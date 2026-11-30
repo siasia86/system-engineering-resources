@@ -36,7 +36,7 @@
 - [claude/claude_code_mode.md](./ai_tools/claude/claude_code_mode.md) — Code Mode 실험 기능, Code 탭·권한 모드와 이름 구분
 - [claude/claude_code_extensions_guide.md](./ai_tools/claude/claude_code_extensions_guide.md) — CLAUDE.md·설정·Skills·Hooks·Subagents·MCP·Plugins
 - [claude/claude_code_settings_guide.md](./ai_tools/claude/claude_code_settings_guide.md) — 설정 파일 층·우선순위, 공유와 개인 구분, 권한 규칙 문법, hook 실패 시 동작·배포 방식, Codex 대응
-- [claude/claude_models_guide.md](./ai_tools/claude/claude_models_guide.md) — Claude 모델 라인업·가격·작업별 선택·폐기 일정
+- [claude/claude_models_guide.md](./ai_tools/claude/claude_models_guide.md) — Claude 모델 라인업·가격·작업별 선택·폐기 일정·제한 제공 Mythos
 - [claude/claude_skills_catalog.md](./ai_tools/claude/claude_skills_catalog.md) — 개인 스킬 14개와 기본 제공·계정 스킬의 한 줄 설명·우선순위
 - [codex/codex_concepts.md](./ai_tools/codex/codex_concepts.md) — Codex 동작 원리, 수정 예시, 설정과 권한, 학습 순서
 - [codex/codex_cli_linux_guide.md](./ai_tools/codex/codex_cli_linux_guide.md) — Codex CLI Linux 설치·인증·샌드박스·자동화

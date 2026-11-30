@@ -7,7 +7,7 @@ tags:
   - anthropic
   - ai-agent
   - cli
-last_checked: 2026-11-26
+last_checked: 2026-11-30
 sources:
   - https://code.claude.com/docs/llms.txt
   - https://code.claude.com/docs/en/overview.md
@@ -30,6 +30,12 @@ sources:
   - https://platform.claude.com/docs/en/about-claude/models/overview.md
   - https://platform.claude.com/docs/en/about-claude/pricing.md
   - https://platform.claude.com/docs/en/about-claude/model-deprecations.md
+  - https://platform.claude.com/docs/en/about-claude/models/choosing-a-model.md
+  - https://platform.claude.com/docs/en/models/mythos-5-2/overview.md
+  - https://www.anthropic.com/claude-fable-and-mythos-5-2
+  - https://www.anthropic.com/news/claude-fable-5-mythos-5
+  - https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card
+  - https://support.claude.com/en/articles/14604842
   - https://claude.com/pricing
   - https://code.claude.com/docs/en/quickstart.md
   - https://code.claude.com/docs/en/interactive-mode.md
@@ -66,7 +72,14 @@ sources:
 - Bedrock ID는 `anthropic.` 접두사를 붙입니다(예: `anthropic.claude-opus-5-5`). Google Cloud·Microsoft Foundry·Claude Platform on AWS는 API ID를 그대로 씁니다.
 - 4.6 세대부터 날짜 없는 ID 자체가 고정 스냅샷입니다.
 - Batch API는 50% 할인, 캐시 읽기는 기본 입력가의 10%입니다(Fable 5.1 2.5%, Opus 5.5·Sonnet 5.5 5%).
-- Claude Mythos 5.1·5는 제한 제공(limited availability) 모델로 공개 라인업 표에는 없습니다. 가격은 Fable과 같습니다.
+- 2026-11-30 추가 확인: Claude Fable 5.2(`claude-fable-5-2`, 2026-11-09 출시, $8 / $40)가 Fable 5.1을 대체해 최상위 공개 모델이 되었습니다. 위 표는 2026-10-14 시점 기록입니다.
+- Claude Mythos(2026-11-30 확인): choosing-a-model 원문 "**Claude Mythos 5.2** (`claude-mythos-5-2`) offers the same capabilities only to organizations verified through Anthropic's verification programs, such as the Cyber Verification Program." 5.2 발표 원문 "Claude Fable and Claude Mythos are the same underlying model."
+  - 판: 5.2(2026-11-09, $8 / $40, 지식 기준 2026-06), 5.1(2026-09-01, $10 / $50, 2026-06), 5(2026-06-09, $10 / $50, 2026-01). 사양·가격은 같은 판 Fable과 같음(1M, 128K, adaptive thinking 상시, API 기본 effort `high`). fast mode는 5.2만($16 / $80).
+  - ID: Claude API·Google Cloud·Foundry는 `claude-mythos-5-2` 등, Bedrock은 `global.anthropic.claude-mythos-5-2`, `anthropic.claude-mythos-5-1`, `anthropic.claude-mythos-5`.
+  - 종료 약속: 5.2 2027-11-09, 5.1 2027-09-01, 5 2027-06-09 이후. `claude-mythos-preview`(2026-04 Project Glasswing)는 2026-06-09 deprecated, 종료일 미발표.
+  - 접근: CVP(사이버)·LSVP(생명과학). CVP 등급 Defense(조직·개인, Pro 이상·API)·Red Team(조직, 최대 75명, Enterprise·API)·Specialized(조직, 최대 25명, 미국 정부와 심사). Free 제외, 데이터 보관 필수, Mythos 등급 트래픽 30일 보관.
+  - 시스템 카드(5.2): "Direct access to Claude Mythos 5.2 is limited to vetted individuals and organizations through our trusted access programs." CB-1 보호 적용.
+  - Claude Code: model-config 문서에 Mythos 별칭·환경 변수 없음. 전체 ID 지정 가능 여부 미확인. Fable 안전 분류기가 막으면 자동 모델 전환.
 - 사용 가능한 이전 모델(legacy): Fable 5, Opus 5, Opus 4.8·4.7·4.6·4.5, Sonnet 5, Sonnet 4.6, Haiku 4.5.
 - 폐기 일정: Claude Sonnet 4.5(`claude-sonnet-4-5-20250929`)는 2026-09-30 폐기 예고, 2026-11-30 API 종료, 대체 모델 `claude-sonnet-5-5`. Sonnet 4·Opus 4는 Claude API에서 종료(Bedrock·Google Cloud 일부 예외).
 
