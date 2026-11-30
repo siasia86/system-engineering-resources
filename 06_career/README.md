@@ -4,11 +4,11 @@
 
 ## 구조
 
-| 디렉토리                 | 설명                                                             | 문서 수 |
-|--------------------------|------------------------------------------------------------------|---------|
-| [roadmap/](./roadmap/)   | 로드맵 — SE, SRE, DBA 커리어 경로, 기술 면접 준비                | 6       |
-| [legal/](./legal/)       | 법률 — DRM, 지적재산권/저작권, 리버스 엔지니어링, 개인정보       | 6       |
-| [ai_tools/](./ai_tools/) | AI 도구 — 공통 문서와 claude/·codex/·kiro/·jev/ 도구별 하위 폴더 | 34      |
+| 디렉토리                 | 설명                                                                     | 문서 수 |
+|--------------------------|--------------------------------------------------------------------------|---------|
+| [roadmap/](./roadmap/)   | 로드맵 — SE, SRE, DBA 커리어 경로, 기술 면접 준비                        | 6       |
+| [legal/](./legal/)       | 법률 — DRM, 지적재산권/저작권, 리버스 엔지니어링, 개인정보               | 6       |
+| [ai_tools/](./ai_tools/) | AI 도구 — 공통 문서와 claude/·codex/·gemini/·kiro/·jev/ 도구별 하위 폴더 | 38      |
 
 ## 주요 문서
 
@@ -46,6 +46,10 @@
 - [codex/codex_gui_guide.md](./ai_tools/codex/codex_gui_guide.md) — ChatGPT 웹·데스크톱에서 Codex 작업 관리
 - [codex/codex_ide_guide.md](./ai_tools/codex/codex_ide_guide.md) — IDE context 기반 수정·리뷰·위임
 - [codex/codex_api_guide.md](./ai_tools/codex/codex_api_guide.md) — Codex SDK, app-server, CI 자동화
+- [gemini/gemini_concepts.md](./ai_tools/gemini/gemini_concepts.md) — Gemini 앱·API·Gemini platform·CLI·Antigravity 구분, 데이터 정책, 계정과 비용
+- [gemini/gemini_models_guide.md](./ai_tools/gemini/gemini_models_guide.md) — Gemini 4·3.x 라인업, 가격, 작업별 선택, thinking 단계, 폐기 일정
+- [gemini/gemini_cli_linux_guide.md](./ai_tools/gemini/gemini_cli_linux_guide.md) — Gemini CLI 설치·인증·GEMINI.md·설정·정책·샌드박스·headless
+- [gemini/gemini_api_guide.md](./ai_tools/gemini/gemini_api_guide.md) — Interactions API, Gen AI SDK, Gemini platform 전환, 한도·결제·보안
 - [kiro/kiro_cli_command_reference.md](./ai_tools/kiro/kiro_cli_command_reference.md) — Kiro CLI 전체 명령어
 - [kiro/kiro_setup_guide.md](./ai_tools/kiro/kiro_setup_guide.md) — Kiro CLI 디렉토리 구조, Skill·Agent·Prompt·Hook 작성, 설정 검증
 - [kiro/kiro_model_guide.md](./ai_tools/kiro/kiro_model_guide.md) — Kiro CLI 모델 목록, 용도별 추천, 모델 변경·고정, 크레딧 확인
@@ -79,6 +83,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-11-30
 
 © 2026 siasia86. Licensed under CC BY 4.0.

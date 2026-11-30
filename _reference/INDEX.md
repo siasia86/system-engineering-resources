@@ -41,6 +41,7 @@ sources:
 | Charset/Encoding                                          | `_reference/charset_encoding_official_notes.md`             | RFC 3629, Unicode 18.0                                                      | 2026-11-09 |
 | Claude Code                                               | `_reference/claude_code_official_notes.md`                  | v2.1.325·모델 5.5/Fable 5.1·권한·설정·hook·확장·앱·Code Mode·Projects       | 2026-11-26 |
 | Codex CLI                                                 | `_reference/codex_cli_official_notes.md`                    | Skills 설정·plugin; v0.167.0 (로컬 도움말 v0.164.0)                         | 2026-11-09 |
+| Gemini                                                    | `_reference/gemini_official_notes.md`                       | Gemini 4 라인업·가격·폐기, Interactions API·SDK 3.6.1, Gemini CLI v0.71.1   | 2026-11-30 |
 | 에이전트 지침 파일                                        | `_reference/agent_instruction_files_official_notes.md`      | AGENTS.md·Codex·Claude Code 비교, 버전 표기 없음                            | 2026-11-13 |
 | Agent Skills 규격                                         | `_reference/agent_skills_spec_official_notes.md`            | SKILL.md 필드·폴더·단계적 로딩, 버전 표기 없음                              | 2026-11-13 |
 | Jev                                                       | `_reference/jev_official_notes.md`                          | jev-1.14.0·Choice·Score·HTTP·Python SDK                                     | 2026-11-16 |
@@ -228,6 +229,6 @@ sources:
 
 **작성일**: 2026-05-22
 
-**마지막 업데이트**: 2026-11-28
+**마지막 업데이트**: 2026-11-30
 
 © 2026 siasia86. Licensed under CC BY 4.0.

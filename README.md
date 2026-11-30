@@ -551,6 +551,10 @@ RDBMS, NoSQL, 운영, 포렌식.
 | [Codex GUI 가이드](06_career/ai_tools/codex/codex_gui_guide.md)                          | ChatGPT 웹·데스크톱 작업 관리                |
 | [Codex IDE 가이드](06_career/ai_tools/codex/codex_ide_guide.md)                          | 편집기 context 기반 수정·리뷰                |
 | [Codex API·자동화 가이드](06_career/ai_tools/codex/codex_api_guide.md)                   | SDK, app-server, CI 자동화                   |
+| [Gemini 공통 개념](06_career/ai_tools/gemini/gemini_concepts.md)                         | 제품 구분, 데이터 정책, 계정과 비용          |
+| [Gemini 모델 가이드](06_career/ai_tools/gemini/gemini_models_guide.md)                   | 라인업, 가격, thinking 단계, 폐기 일정       |
+| [Gemini CLI Linux 가이드](06_career/ai_tools/gemini/gemini_cli_linux_guide.md)           | 설치, 인증, GEMINI.md, 정책, headless        |
+| [Gemini API·자동화 가이드](06_career/ai_tools/gemini/gemini_api_guide.md)                | Interactions API, SDK, 한도·결제, 보안       |
 | [Kiro CLI 레퍼런스](06_career/ai_tools/kiro/kiro_cli_command_reference.md)               | 명령어 전체 정리                             |
 | [Kiro 모델 가이드](06_career/ai_tools/kiro/kiro_model_guide.md)                          | 모델 선택 기준                               |
 | [Kiro 설정 가이드](06_career/ai_tools/kiro/kiro_setup_guide.md)                          | CLI 초기 설정                                |
@@ -686,6 +690,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-28
+**마지막 업데이트**: 2026-11-30
 
 © 2026 siasia86. Licensed under CC BY 4.0.
