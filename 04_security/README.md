@@ -4,12 +4,12 @@
 
 ## 구조
 
-| 디렉토리                   | 설명                                                                             | 문서 수 |
-|----------------------------|----------------------------------------------------------------------------------|---------|
-| [hardening/](./hardening/) | 서버 강화 — iptables/nftables, SSH, 시크릿 관리, gitleaks, AIDE, auditd, SELinux | 22      |
-| [cloud/](./cloud/)         | 클라우드 보안 — AWS Security, DDoS 방어, Network Firewall, Kubernetes 비밀값     | 5       |
-| [cve/](./cve/)             | CVE 분석 — 2026년 Linux 커널·PHP 취약점 (Dirty Frag 등)                          | 9       |
-| [web_cwe/](./web_cwe/)     | 웹 취약점 — CWE-22, CWE-78, CWE-200, CWE-434                                     | 4       |
+| 디렉토리                   | 설명                                                                                             | 문서 수 |
+|----------------------------|--------------------------------------------------------------------------------------------------|---------|
+| [hardening/](./hardening/) | 서버 강화 — iptables/nftables, SSH, 시크릿 관리, 로컬 보호 저장, gitleaks, AIDE, auditd, SELinux | 27      |
+| [cloud/](./cloud/)         | 클라우드 보안 — AWS Security, DDoS 방어, Network Firewall, Kubernetes 비밀값                     | 5       |
+| [cve/](./cve/)             | CVE 분석 — 2026년 Linux 커널·PHP 취약점 (Dirty Frag 등)                                          | 9       |
+| [web_cwe/](./web_cwe/)     | 웹 취약점 — CWE-22, CWE-78, CWE-200, CWE-434                                                     | 4       |
 
 ## 주요 문서
 
@@ -18,6 +18,11 @@
 - [ssh_security.md](./hardening/ssh_security.md) — SSH 키 관리, 2FA, 포트 변경
 - [ddos_defense_architecture.md](./cloud/ddos_defense_architecture.md) — 다층 DDoS 방어 아키텍처
 - [secret_management.md](./hardening/secret_management.md) — Vault, SOPS, AWS SSM 비교
+- [local_credential_protected_storage.md](./hardening/local_credential_protected_storage.md) — PC·시험 VM 보호 저장 개요: 평문·보호 저장·키 인증·Vault 비교
+- [windows_dpapi_credential_manager.md](./hardening/windows_dpapi_credential_manager.md) — DPAPI, Export-Clixml, SecretManagement, 자격 증명 관리자
+- [windows_autologon_lsa_secret.md](./hardening/windows_autologon_lsa_secret.md) — Windows 자동 로그인: 평문 레지스트리와 LSA secret, 확인·해제
+- [linux_credential_storage.md](./hardening/linux_credential_storage.md) — 파일 권한, ssh-agent, secret-tool, pass, systemd-creds, keyctl
+- [secret_safe_script_patterns.md](./hardening/secret_safe_script_patterns.md) — 스크립트의 비밀 값 처리: 인자·환경 변수·기록·로그, gitleaks
 - [trivy_guide.md](./hardening/trivy_guide.md) — 이미지·IaC·호스트 취약점 스캔과 공급망 안전 설치
 - [tls_certificate_expiry_monitoring.md](./hardening/tls_certificate_expiry_monitoring.md) — 인증서 만료 감시와 갱신 자동화 점검
 - [lynis_audit_guide.md](./hardening/lynis_audit_guide.md) — Lynis 서버 감사, 역할별 프로필과 정기 점검·결과 비교
@@ -46,6 +51,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-11-24
+**마지막 업데이트**: 2026-12-01
 
 © 2026 siasia86. Licensed under CC BY 4.0.

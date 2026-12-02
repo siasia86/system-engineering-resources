@@ -392,27 +392,32 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 
 - [AI Agent 샌드박스 개념](04_security/hardening/ai_agent_sandbox_concepts.md) — OS 권한·승인·실행기와 다층 안전장치 설계.
 
-| 문서                                                                                  | 설명                          |
-|---------------------------------------------------------------------------------------|-------------------------------|
-| [Linux 서버 보안 강화](04_security/hardening/linux_hardening.md)                      | sysctl, auditd, umask         |
-| [방화벽](04_security/hardening/firewall_iptables_nftables.md)                         | iptables/nftables             |
-| [ufw·firewalld](04_security/hardening/ufw_firewalld.md)                               | 호스트 방화벽 관리 도구       |
-| [메일 인증](04_security/hardening/email_authentication.md)                            | SPF·DKIM·DMARC, 그레이 리스트 |
-| [SSH 보안](04_security/hardening/ssh_security.md)                                     | 키 인증, fail2ban             |
-| [TLS/SSL](04_security/hardening/tls_ssl_guide.md)                                     | 인증서, Let's Encrypt, mTLS   |
-| [시크릿 관리](04_security/hardening/secret_management.md)                             | Vault, AWS Secrets Manager    |
-| [취약점 스캔](04_security/hardening/vulnerability_scanning.md)                        | nmap, trivy, lynis            |
-| [Gitleaks 가이드](04_security/hardening/gitleaks_guide.md)                            | 민감정보 탐지, pre-commit     |
-| [Trivy 가이드](04_security/hardening/trivy_guide.md)                                  | 이미지·IaC 스캔, CI 연동      |
-| [TLS 인증서 만료 감시](04_security/hardening/tls_certificate_expiry_monitoring.md)    | 만료 감시, 갱신 점검          |
-| [Lynis 서버 감사](04_security/hardening/lynis_audit_guide.md)                         | 서버 감사, 정기 점검·비교     |
-| [AIDE 파일 무결성 감시](04_security/hardening/aide_file_integrity_monitoring.md)      | 기준 DB, 정기 점검, 변경 승인 |
-| [auditd 규칙과 조회](04_security/hardening/auditd_rules_and_search_guide.md)          | 감사 규칙, ausearch, 보존     |
-| [SELinux 거부 분석](04_security/hardening/selinux_troubleshooting_guide.md)           | AVC 해석, fcontext, 불리언    |
-| [침해 의심 서버 초동 점검](04_security/hardening/linux_intrusion_triage_checklist.md) | 휘발성 수집, 지속 실행, 격리  |
-| [Vault 설치](04_security/hardening/vault_install.md)                                  | HashiCorp Vault 설치·운영     |
-| [Windows OpenSSH](04_security/hardening/windows_openssh_install.md)                   | Windows SSH 서버 설치         |
-| [Windows 코드 서명](04_security/hardening/windows_code_signing_guide.md)              | 게임 배포, SmartScreen·UAC    |
+| 문서                                                                                        | 설명                                   |
+|---------------------------------------------------------------------------------------------|----------------------------------------|
+| [Linux 서버 보안 강화](04_security/hardening/linux_hardening.md)                            | sysctl, auditd, umask                  |
+| [방화벽](04_security/hardening/firewall_iptables_nftables.md)                               | iptables/nftables                      |
+| [ufw·firewalld](04_security/hardening/ufw_firewalld.md)                                     | 호스트 방화벽 관리 도구                |
+| [메일 인증](04_security/hardening/email_authentication.md)                                  | SPF·DKIM·DMARC, 그레이 리스트          |
+| [SSH 보안](04_security/hardening/ssh_security.md)                                           | 키 인증, fail2ban                      |
+| [TLS/SSL](04_security/hardening/tls_ssl_guide.md)                                           | 인증서, Let's Encrypt, mTLS            |
+| [시크릿 관리](04_security/hardening/secret_management.md)                                   | Vault, AWS Secrets Manager             |
+| [취약점 스캔](04_security/hardening/vulnerability_scanning.md)                              | nmap, trivy, lynis                     |
+| [Gitleaks 가이드](04_security/hardening/gitleaks_guide.md)                                  | 민감정보 탐지, pre-commit              |
+| [로컬 자격증명 보호 저장](04_security/hardening/local_credential_protected_storage.md)      | 방식 비교, 위협 모델, 문서 지도        |
+| [Windows DPAPI·자격 증명 관리자](04_security/hardening/windows_dpapi_credential_manager.md) | DPAPI 범위, PowerShell 저장, cmdkey    |
+| [Windows 자동 로그인](04_security/hardening/windows_autologon_lsa_secret.md)                | 평문과 LSA secret, 확인·해제           |
+| [Linux 자격증명 보호 저장](04_security/hardening/linux_credential_storage.md)               | 권한, 키 에이전트, pass, systemd-creds |
+| [스크립트의 비밀 값 처리](04_security/hardening/secret_safe_script_patterns.md)             | 인자·기록·로그 노출, gitleaks          |
+| [Trivy 가이드](04_security/hardening/trivy_guide.md)                                        | 이미지·IaC 스캔, CI 연동               |
+| [TLS 인증서 만료 감시](04_security/hardening/tls_certificate_expiry_monitoring.md)          | 만료 감시, 갱신 점검                   |
+| [Lynis 서버 감사](04_security/hardening/lynis_audit_guide.md)                               | 서버 감사, 정기 점검·비교              |
+| [AIDE 파일 무결성 감시](04_security/hardening/aide_file_integrity_monitoring.md)            | 기준 DB, 정기 점검, 변경 승인          |
+| [auditd 규칙과 조회](04_security/hardening/auditd_rules_and_search_guide.md)                | 감사 규칙, ausearch, 보존              |
+| [SELinux 거부 분석](04_security/hardening/selinux_troubleshooting_guide.md)                 | AVC 해석, fcontext, 불리언             |
+| [침해 의심 서버 초동 점검](04_security/hardening/linux_intrusion_triage_checklist.md)       | 휘발성 수집, 지속 실행, 격리           |
+| [Vault 설치](04_security/hardening/vault_install.md)                                        | HashiCorp Vault 설치·운영              |
+| [Windows OpenSSH](04_security/hardening/windows_openssh_install.md)                         | Windows SSH 서버 설치                  |
+| [Windows 코드 서명](04_security/hardening/windows_code_signing_guide.md)                    | 게임 배포, SmartScreen·UAC             |
 
 ### Cloud Security
 
@@ -455,21 +460,22 @@ RDBMS, NoSQL, 운영, 포렌식.
 
 ### DB Operations
 
-| 문서                                                                     | 설명                    |
-|--------------------------------------------------------------------------|-------------------------|
-| [MySQL 설치](05_database/operations/mysql_install.md)                    | Ubuntu/RHEL, 초기 보안  |
-| [PostgreSQL 설치](05_database/operations/postgresql_install.md)          | pg_hba.conf, ICU        |
-| [Replication](05_database/operations/rdbms_replication.md)               | binlog, GTID, Streaming |
-| [Partition](05_database/operations/rdbms_partition.md)                   | Range/List/Hash         |
-| [Schema Migration](05_database/operations/rdbms_schema_migration.md)     | pt-osc, gh-ost          |
-| [Server Config](05_database/operations/rdbms_server_config.md)           | my.cnf, 메모리별 템플릿 |
-| [Slow Query](05_database/operations/rdbms_slow_query.md)                 | 슬로우 쿼리 분석        |
-| [Tuning](05_database/operations/rdbms_tuning.md)                         | 버퍼풀, 캐시, I/O       |
-| [Percona XtraBackup](05_database/operations/percona_xtrabackup_guide.md) | MySQL 물리 백업·복구    |
-| [PostgreSQL 백업·PITR](05_database/operations/postgresql_backup_pitr.md) | pg_dump, WAL 아카이브   |
-| [MySQL 논리 백업](05_database/operations/mysql_logical_backup.md)        | mysqldump, binlog PITR  |
-| [PostgreSQL VACUUM](05_database/operations/postgresql_vacuum.md)         | autovacuum, 랩어라운드  |
-| [PgBouncer](05_database/operations/pgbouncer_connection_pooling.md)      | 연결 풀링, 풀 모드      |
+| 문서                                                                                | 설명                             |
+|-------------------------------------------------------------------------------------|----------------------------------|
+| [MySQL 설치](05_database/operations/mysql_install.md)                               | Ubuntu/RHEL, 초기 보안           |
+| [PostgreSQL 설치](05_database/operations/postgresql_install.md)                     | pg_hba.conf, ICU                 |
+| [Replication](05_database/operations/rdbms_replication.md)                          | binlog, GTID, Streaming          |
+| [Partition](05_database/operations/rdbms_partition.md)                              | Range/List/Hash                  |
+| [Schema Migration](05_database/operations/rdbms_schema_migration.md)                | pt-osc, gh-ost                   |
+| [Server Config](05_database/operations/rdbms_server_config.md)                      | my.cnf, 메모리별 템플릿          |
+| [Slow Query](05_database/operations/rdbms_slow_query.md)                            | 슬로우 쿼리 분석                 |
+| [Tuning](05_database/operations/rdbms_tuning.md)                                    | 버퍼풀, 캐시, I/O                |
+| [Percona XtraBackup](05_database/operations/percona_xtrabackup_guide.md)            | MySQL 물리 백업·복구             |
+| [PostgreSQL 백업·PITR](05_database/operations/postgresql_backup_pitr.md)            | pg_dump, WAL 아카이브            |
+| [MySQL 논리 백업](05_database/operations/mysql_logical_backup.md)                   | mysqldump, binlog PITR           |
+| [MySQL 접속 자격 보호 저장](05_database/operations/mysql_login_path_credentials.md) | login path, 옵션 파일, 소켓 인증 |
+| [PostgreSQL VACUUM](05_database/operations/postgresql_vacuum.md)                    | autovacuum, 랩어라운드           |
+| [PgBouncer](05_database/operations/pgbouncer_connection_pooling.md)                 | 연결 풀링, 풀 모드               |
 
 ### NoSQL
 
@@ -575,6 +581,7 @@ AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방
 | [AI Transformation 안내](07_ai_transformation/README.md)                            | 나누는 기준과 문서 목록                    |
 | [에이전트 설계 원칙](07_ai_transformation/agent_design_principles.md)               | 작업 형태 선택, 지침 수준, 문맥 예산, 도구 |
 | [에이전트 보안 위협 점검](07_ai_transformation/agent_security_risks.md)             | OWASP 에이전트 위협 10개와 AX 환경 점검    |
+| [에이전트 환경의 자격증명 취급](07_ai_transformation/agent_credential_handling.md)  | 값 비노출 구조, 승인과 구분, 교체          |
 | [에이전트 평가 설계](07_ai_transformation/agent_evaluation_design.md)               | 과제·채점기·pass^k·회귀 평가               |
 | [MCP 서버 도입·운영 점검](07_ai_transformation/mcp_server_adoption_checklist.md)    | 전송·권한·도구 안전 점검                   |
 | [에이전트 실행 관측과 감사 기록](07_ai_transformation/agent_observability_audit.md) | OpenTelemetry GenAI 규약, 감사 기록        |
@@ -690,6 +697,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-30
+**마지막 업데이트**: 2026-12-01
 
 © 2026 siasia86. Licensed under CC BY 4.0.
