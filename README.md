@@ -527,53 +527,59 @@ RDBMS, NoSQL, 운영, 포렌식.
 
 ### AI Tools
 
-| 문서                                                                                     | 설명                                         |
-|------------------------------------------------------------------------------------------|----------------------------------------------|
-| [AI 개발 요청 템플릿](06_career/ai_tools/ai_development_request_template.md)             | AI 활용 요청 양식                            |
-| [AI Markdown 패턴](06_career/ai_tools/ai_markdown_design_patterns.md)                    | 에이전트용 문서 패턴                         |
-| [MCP 프로토콜 가이드](06_career/ai_tools/mcp_protocol_guide.md)                          | 구조, 전송, 인증, 보안 점검                  |
-| [AI 작성 인프라 코드 검토](06_career/ai_tools/ai_generated_infra_code_review.md)         | 오류 유형, 자동 검사, 검토 점검표            |
-| [AI 코딩 도구 비교](06_career/ai_tools/ai_coding_tools_comparison.md)                    | Kiro·Claude Code·Codex·Cursor·Copilot 비교   |
-| [AI 에이전트 운영 도구](06_career/ai_tools/ai_agent_workspace_tools.md)                  | herdr·omp·Orca 등 실행·병렬·관리 도구        |
-| [AI 에이전트 운영 도구 비교](06_career/ai_tools/ai_agent_workspace_tools_comparison.md)  | herdr·Orca·Zed·Paseo·T3 Code·opencode 비교   |
-| [herdr 가이드](06_career/ai_tools/agent_workspace/herdr_guide.md)                        | 터미널 유지·상태 표시·SSH 원격               |
-| [Orca 가이드](06_career/ai_tools/agent_workspace/orca_guide.md)                          | worktree 병렬·diff 검토·휴대폰               |
-| [Zed 에이전트 기능](06_career/ai_tools/agent_workspace/zed_agent_guide.md)               | ACP 외부 agent·Terminal Threads              |
-| [Paseo 가이드](06_career/ai_tools/agent_workspace/paseo_guide.md)                        | 데몬·휴대폰 원격·종단 간 암호화 중계         |
-| [T3 Code 가이드](06_career/ai_tools/agent_workspace/t3_code_guide.md)                    | 대화별 agent·공급자 바꾸기·원격              |
-| [opencode 가이드](06_career/ai_tools/agent_workspace/opencode_guide.md)                  | 공급자 무관 agent·서버·권한 규칙             |
-| [AI 시대 다섯 업무 원형](06_career/ai_tools/ai_work_archetypes.md)                       | Boris Cherny의 역할 구분과 팀 구성           |
-| [Aside AI 브라우저](06_career/ai_tools/aside_browser_guide.md)                           | 기능·플랫폼·요금·권한·CLI·MCP                |
-| [Harness Engineering](06_career/ai_tools/harness_engineering.md)                         | 에이전트 환경·검증·상태 전달·참고 구현       |
-| [Loop Engineering](06_career/ai_tools/loop_engineering.md)                               | 목표·피드백·정지 조건·참고 실행기            |
-| [Claude Code 공통 개념](06_career/ai_tools/claude/claude_code_concepts.md)               | 구성 요소, 사용 환경, 권한 모드, 계정과 비용 |
-| [Claude Code CLI Linux 가이드](06_career/ai_tools/claude/claude_code_cli_linux_guide.md) | 설치, 인증, 권한 규칙, 비대화형·CI           |
-| [Claude Code 기본 사용법](06_career/ai_tools/claude/claude_code_basics_guide.md)         | plan 모드, 컨텍스트 관리, 되돌리기           |
-| [Claude Code 데스크톱 앱](06_career/ai_tools/claude/claude_code_desktop_guide.md)        | Code 탭, SSH 세션, 사이드바 정리             |
-| [Claude Code의 Projects](06_career/ai_tools/claude/claude_code_projects.md)              | 스레드 조정, 공통 문맥, 사용량, 제한         |
-| [Claude Code의 Code Mode](06_career/ai_tools/claude/claude_code_mode.md)                 | 도구 호출을 코드로 묶는 실험 기능, 이름 구분 |
-| [Claude Code 확장 기능](06_career/ai_tools/claude/claude_code_extensions_guide.md)       | CLAUDE.md, 설정, Skills, Hooks, MCP          |
-| [Claude Code 설정 파일](06_career/ai_tools/claude/claude_code_settings_guide.md)         | 설정 층, 우선순위, 권한 규칙, hook 실패 동작 |
-| [Claude 모델 가이드](06_career/ai_tools/claude/claude_models_guide.md)                   | 라인업, 가격, 작업별 선택, Mythos            |
-| [Claude 스킬 목록](06_career/ai_tools/claude/claude_skills_catalog.md)                   | 개인 스킬 14개·한 줄 설명·우선순위           |
-| [Codex 공통 개념](06_career/ai_tools/codex/codex_concepts.md)                            | 동작 원리, 수정 예시, 설정과 권한            |
-| [Codex CLI Linux 가이드](06_career/ai_tools/codex/codex_cli_linux_guide.md)              | TUI, 로컬 작업, 비대화형 실행                |
-| [Codex Skills 설정 가이드](06_career/ai_tools/codex/codex_skills_setup_guide.md)         | skill 작성·설치·호출·비활성화, 참고 URL      |
-| [Codex 스킬 목록](06_career/ai_tools/codex/codex_skills_catalog.md)                      | 세션 제공 스킬 31개·한 줄 설명·호출 예시     |
-| [ASD-STE100과 Codex 소통](06_career/ai_tools/codex/asd_ste100_codex_communication.md)    | 공식 표준·GitHub 후보·한국어 사용 방안       |
-| [Codex GUI 가이드](06_career/ai_tools/codex/codex_gui_guide.md)                          | ChatGPT 웹·데스크톱 작업 관리                |
-| [Codex IDE 가이드](06_career/ai_tools/codex/codex_ide_guide.md)                          | 편집기 context 기반 수정·리뷰                |
-| [Codex API·자동화 가이드](06_career/ai_tools/codex/codex_api_guide.md)                   | SDK, app-server, CI 자동화                   |
-| [Gemini 공통 개념](06_career/ai_tools/gemini/gemini_concepts.md)                         | 제품 구분, 데이터 정책, 계정과 비용          |
-| [Gemini 모델 가이드](06_career/ai_tools/gemini/gemini_models_guide.md)                   | 라인업, 가격, thinking 단계, 폐기 일정       |
-| [Gemini CLI Linux 가이드](06_career/ai_tools/gemini/gemini_cli_linux_guide.md)           | 설치, 인증, GEMINI.md, 정책, headless        |
-| [Gemini API·자동화 가이드](06_career/ai_tools/gemini/gemini_api_guide.md)                | Interactions API, SDK, 한도·결제, 보안       |
-| [Kiro CLI 레퍼런스](06_career/ai_tools/kiro/kiro_cli_command_reference.md)               | 명령어 전체 정리                             |
-| [Kiro 모델 가이드](06_career/ai_tools/kiro/kiro_model_guide.md)                          | 모델 선택 기준                               |
-| [Kiro 설정 가이드](06_career/ai_tools/kiro/kiro_setup_guide.md)                          | CLI 초기 설정                                |
-| [Kiro Agent Lock](06_career/ai_tools/kiro/kiro_agent_lock.md)                            | 동시 실행 방지                               |
-| [Jev 개념](06_career/ai_tools/jev/jev_concepts.md)                                       | 구조화된 판단, 질문 유형, 확률·신뢰도        |
-| [Jev 사용 가이드](06_career/ai_tools/jev/jev_guide.md)                                   | Playground, HTTP API, Python SDK             |
+| 문서                                                                                                          | 설명                                         |
+|---------------------------------------------------------------------------------------------------------------|----------------------------------------------|
+| [AI 개발 요청 템플릿](06_career/ai_tools/ai_development_request_template.md)                                  | AI 활용 요청 양식                            |
+| [AI Markdown 패턴](06_career/ai_tools/ai_markdown_design_patterns.md)                                         | 에이전트용 문서 패턴                         |
+| [MCP 프로토콜 가이드](06_career/ai_tools/mcp_protocol_guide.md)                                               | 구조, 전송, 인증, 보안 점검                  |
+| [AI 작성 인프라 코드 검토](06_career/ai_tools/ai_generated_infra_code_review.md)                              | 오류 유형, 자동 검사, 검토 점검표            |
+| [AI 코딩 도구 비교](06_career/ai_tools/ai_coding_tools_comparison.md)                                         | Kiro·Claude Code·Codex·Cursor·Copilot 비교   |
+| [AI 에이전트 운영 도구](06_career/ai_tools/ai_agent_workspace_tools.md)                                       | herdr·omp·Orca 등 실행·병렬·관리 도구        |
+| [AI 에이전트 운영 도구 비교](06_career/ai_tools/ai_agent_workspace_tools_comparison.md)                       | herdr·Orca·Zed·Paseo·T3 Code·opencode 비교   |
+| [herdr 가이드](06_career/ai_tools/agent_workspace/herdr_guide.md)                                             | 터미널 유지·상태 표시·SSH 원격               |
+| [Orca 가이드](06_career/ai_tools/agent_workspace/orca_guide.md)                                               | worktree 병렬·diff 검토·휴대폰               |
+| [Zed 에이전트 기능](06_career/ai_tools/agent_workspace/zed_agent_guide.md)                                    | ACP 외부 agent·Terminal Threads              |
+| [Paseo 가이드](06_career/ai_tools/agent_workspace/paseo_guide.md)                                             | 데몬·휴대폰 원격·종단 간 암호화 중계         |
+| [T3 Code 가이드](06_career/ai_tools/agent_workspace/t3_code_guide.md)                                         | 대화별 agent·공급자 바꾸기·원격              |
+| [opencode 가이드](06_career/ai_tools/agent_workspace/opencode_guide.md)                                       | 공급자 무관 agent·서버·권한 규칙             |
+| [게임 제작 agent skill 개요](06_career/ai_tools/game_skills/game_dev_agent_skills_overview.md)                | skill·MCP·pipeline 차이, 고르는 기준         |
+| [게임 제작 범용 skill 묶음](06_career/ai_tools/game_skills/game_studio_skill_bundles.md)                      | 스튜디오 template·router 라이브러리          |
+| [Godot 게임 제작 agent skill](06_career/ai_tools/game_skills/godot_agent_skills.md)                           | Godot skill·pipeline·MCP 서버                |
+| [Unity·Unreal·Roblox·Defold skill](06_career/ai_tools/game_skills/unity_unreal_roblox_defold_agent_skills.md) | 엔진 공식 plugin·MCP와 커뮤니티 도구         |
+| [게임 에셋 제작 agent skill](06_career/ai_tools/game_skills/game_asset_agent_skills.md)                       | 스프라이트·VFX·Blender skill                 |
+| [웹 게임·기획 agent skill](06_career/ai_tools/game_skills/web_and_design_game_skills.md)                      | 브라우저 3D·소설 각색·기획 지식              |
+| [AI 시대 다섯 업무 원형](06_career/ai_tools/ai_work_archetypes.md)                                            | Boris Cherny의 역할 구분과 팀 구성           |
+| [Aside AI 브라우저](06_career/ai_tools/aside_browser_guide.md)                                                | 기능·플랫폼·요금·권한·CLI·MCP                |
+| [Harness Engineering](06_career/ai_tools/harness_engineering.md)                                              | 에이전트 환경·검증·상태 전달·참고 구현       |
+| [Loop Engineering](06_career/ai_tools/loop_engineering.md)                                                    | 목표·피드백·정지 조건·참고 실행기            |
+| [Claude Code 공통 개념](06_career/ai_tools/claude/claude_code_concepts.md)                                    | 구성 요소, 사용 환경, 권한 모드, 계정과 비용 |
+| [Claude Code CLI Linux 가이드](06_career/ai_tools/claude/claude_code_cli_linux_guide.md)                      | 설치, 인증, 권한 규칙, 비대화형·CI           |
+| [Claude Code 기본 사용법](06_career/ai_tools/claude/claude_code_basics_guide.md)                              | plan 모드, 컨텍스트 관리, 되돌리기           |
+| [Claude Code 데스크톱 앱](06_career/ai_tools/claude/claude_code_desktop_guide.md)                             | Code 탭, SSH 세션, 사이드바 정리             |
+| [Claude Code의 Projects](06_career/ai_tools/claude/claude_code_projects.md)                                   | 스레드 조정, 공통 문맥, 사용량, 제한         |
+| [Claude Code의 Code Mode](06_career/ai_tools/claude/claude_code_mode.md)                                      | 도구 호출을 코드로 묶는 실험 기능, 이름 구분 |
+| [Claude Code 확장 기능](06_career/ai_tools/claude/claude_code_extensions_guide.md)                            | CLAUDE.md, 설정, Skills, Hooks, MCP          |
+| [Claude Code 설정 파일](06_career/ai_tools/claude/claude_code_settings_guide.md)                              | 설정 층, 우선순위, 권한 규칙, hook 실패 동작 |
+| [Claude 모델 가이드](06_career/ai_tools/claude/claude_models_guide.md)                                        | 라인업, 가격, 작업별 선택, Mythos            |
+| [Claude 스킬 목록](06_career/ai_tools/claude/claude_skills_catalog.md)                                        | 개인 스킬 14개·한 줄 설명·우선순위           |
+| [Codex 공통 개념](06_career/ai_tools/codex/codex_concepts.md)                                                 | 동작 원리, 수정 예시, 설정과 권한            |
+| [Codex CLI Linux 가이드](06_career/ai_tools/codex/codex_cli_linux_guide.md)                                   | TUI, 로컬 작업, 비대화형 실행                |
+| [Codex Skills 설정 가이드](06_career/ai_tools/codex/codex_skills_setup_guide.md)                              | skill 작성·설치·호출·비활성화, 참고 URL      |
+| [Codex 스킬 목록](06_career/ai_tools/codex/codex_skills_catalog.md)                                           | 세션 제공 스킬 31개·한 줄 설명·호출 예시     |
+| [ASD-STE100과 Codex 소통](06_career/ai_tools/codex/asd_ste100_codex_communication.md)                         | 공식 표준·GitHub 후보·한국어 사용 방안       |
+| [Codex GUI 가이드](06_career/ai_tools/codex/codex_gui_guide.md)                                               | ChatGPT 웹·데스크톱 작업 관리                |
+| [Codex IDE 가이드](06_career/ai_tools/codex/codex_ide_guide.md)                                               | 편집기 context 기반 수정·리뷰                |
+| [Codex API·자동화 가이드](06_career/ai_tools/codex/codex_api_guide.md)                                        | SDK, app-server, CI 자동화                   |
+| [Gemini 공통 개념](06_career/ai_tools/gemini/gemini_concepts.md)                                              | 제품 구분, 데이터 정책, 계정과 비용          |
+| [Gemini 모델 가이드](06_career/ai_tools/gemini/gemini_models_guide.md)                                        | 라인업, 가격, thinking 단계, 폐기 일정       |
+| [Gemini CLI Linux 가이드](06_career/ai_tools/gemini/gemini_cli_linux_guide.md)                                | 설치, 인증, GEMINI.md, 정책, headless        |
+| [Gemini API·자동화 가이드](06_career/ai_tools/gemini/gemini_api_guide.md)                                     | Interactions API, SDK, 한도·결제, 보안       |
+| [Kiro CLI 레퍼런스](06_career/ai_tools/kiro/kiro_cli_command_reference.md)                                    | 명령어 전체 정리                             |
+| [Kiro 모델 가이드](06_career/ai_tools/kiro/kiro_model_guide.md)                                               | 모델 선택 기준                               |
+| [Kiro 설정 가이드](06_career/ai_tools/kiro/kiro_setup_guide.md)                                               | CLI 초기 설정                                |
+| [Kiro Agent Lock](06_career/ai_tools/kiro/kiro_agent_lock.md)                                                 | 동시 실행 방지                               |
+| [Jev 개념](06_career/ai_tools/jev/jev_concepts.md)                                                            | 구조화된 판단, 질문 유형, 확률·신뢰도        |
+| [Jev 사용 가이드](06_career/ai_tools/jev/jev_guide.md)                                                        | Playground, HTTP API, Python SDK             |
 
 [⬆ 목차로 돌아가기](#목차)
 

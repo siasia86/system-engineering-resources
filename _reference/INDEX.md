@@ -124,6 +124,7 @@ sources:
 | Storage Tools                                             | `_reference/storage_tools_official_notes.md`                | 15개 도구·공식 매뉴얼 범위                                                       | 2026-11-09 |
 | AI 코딩 도구                                              | `_reference/ai_coding_tools_official_notes.md`              | 가격·모델·벤치마크 (2026-11-18), Windsurf→Devin Desktop                          | 2026-11-18 |
 | AI 에이전트 운영 도구                                     | `_reference/ai_agent_workspace_tools_official_notes.md`     | herdr·omp·Orca·pi·OpenCode·cmux·Zed·Paseo·T3 Code, Anthropic Agent SDK 구독 정책 | 2026-12-02 |
+| 게임 제작 agent skill                                     | `_reference/game_dev_agent_skills_official_notes.md`        | Unity·Unreal·Roblox 공식 도구, 커뮤니티 skill·MCP 저장소 30개                    | 2026-12-02 |
 | AI 업무 원형                                              | `_reference/ai_work_archetypes_notes.md`                    | Boris Cherny 제안·전재 대조·원문 직접 열람 제한                                  | 2026-11-09 |
 | Aside AI 브라우저                                         | `_reference/aside_browser_official_notes.md`                | v1.0.1116.1·플랫폼·요금·권한·데이터 처리·CLI·MCP                                 | 2026-11-16 |
 | ASD-STE100                                                | `_reference/asd_ste100_official_notes.md`                   | Issue 9 공식 설명·GitHub 5개·Codex 적용 근거                                     | 2026-10-09 |

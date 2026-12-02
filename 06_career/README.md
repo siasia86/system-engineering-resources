@@ -4,11 +4,11 @@
 
 ## 구조
 
-| 디렉토리                 | 설명                                                                                                      | 문서 수 |
-|--------------------------|-----------------------------------------------------------------------------------------------------------|---------|
-| [roadmap/](./roadmap/)   | 로드맵 — SE, SRE, DBA 커리어 경로, 기술 면접 준비                                                         | 6       |
-| [legal/](./legal/)       | 법률 — DRM, 지적재산권/저작권, 리버스 엔지니어링, 개인정보                                                | 6       |
-| [ai_tools/](./ai_tools/) | AI 도구 — 공통 문서와 claude/·codex/·gemini/·kiro/·jev/ 도구별 하위 폴더, agent_workspace/ 운영 도구 안내 | 45      |
+| 디렉토리                 | 설명                                                                                                                                          | 문서 수 |
+|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|---------|
+| [roadmap/](./roadmap/)   | 로드맵 — SE, SRE, DBA 커리어 경로, 기술 면접 준비                                                                                             | 6       |
+| [legal/](./legal/)       | 법률 — DRM, 지적재산권/저작권, 리버스 엔지니어링, 개인정보                                                                                    | 6       |
+| [ai_tools/](./ai_tools/) | AI 도구 — 공통 문서와 claude/·codex/·gemini/·kiro/·jev/ 도구별 하위 폴더, agent_workspace/ 운영 도구 안내, game_skills/ 게임 제작 agent skill | 51      |
 
 ## 주요 문서
 
@@ -24,6 +24,7 @@
 - [ai_agent_workspace_tools.md](./ai_tools/ai_agent_workspace_tools.md) — herdr·omp·Orca와 pi·OpenCode·cmux 등 agent 운영 도구
 - [ai_agent_workspace_tools_comparison.md](./ai_tools/ai_agent_workspace_tools_comparison.md) — herdr·Orca·Zed·Paseo·T3 Code·opencode 비교, Claude 구독과 실행 방식
 - agent_workspace/: [herdr](./ai_tools/agent_workspace/herdr_guide.md), [Orca](./ai_tools/agent_workspace/orca_guide.md), [Zed 에이전트 기능](./ai_tools/agent_workspace/zed_agent_guide.md), [Paseo](./ai_tools/agent_workspace/paseo_guide.md), [T3 Code](./ai_tools/agent_workspace/t3_code_guide.md), [opencode](./ai_tools/agent_workspace/opencode_guide.md) — 도구별 안내
+- game_skills/: [개요](./ai_tools/game_skills/game_dev_agent_skills_overview.md), [범용 묶음](./ai_tools/game_skills/game_studio_skill_bundles.md), [Godot](./ai_tools/game_skills/godot_agent_skills.md), [Unity·Unreal·Roblox·Defold](./ai_tools/game_skills/unity_unreal_roblox_defold_agent_skills.md), [에셋](./ai_tools/game_skills/game_asset_agent_skills.md), [웹 게임·기획](./ai_tools/game_skills/web_and_design_game_skills.md) — 게임 제작 agent skill·MCP 조사
 - [ai_work_archetypes.md](./ai_tools/ai_work_archetypes.md) — Boris Cherny의 다섯 업무 원형·제품 단계별 조합·인프라 적용 예시
 - [aside_browser_guide.md](./ai_tools/aside_browser_guide.md) — Aside AI 브라우저의 기능·요금·권한·데이터 처리·CLI·MCP
 - [ai_development_request_template.md](./ai_tools/ai_development_request_template.md) — AI 개발 요청 양식(배경·환경·AS-IS/TO-BE·요구사항·테스트·배포)

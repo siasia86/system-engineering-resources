@@ -181,6 +181,7 @@ Cowork·클라우드 세션은 내 컴퓨터의 `~/.claude/skills/`를 읽지 �
 
 - [_reference/claude_code_official_notes.md](../../../_reference/claude_code_official_notes.md) — 버전·스킬 검증 근거 노트
 - [Codex 스킬 목록](../codex/codex_skills_catalog.md) — 같은 형식의 Codex 쪽 목록
+- [게임 제작 agent skill 개요](../game_skills/game_dev_agent_skills_overview.md) — 게임 엔진·에셋용 제3자 skill과 MCP 조사
 - Skills: [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills) — ★★★☆☆
 - Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆
 
@@ -199,6 +200,6 @@ Cowork·클라우드 세션은 내 컴퓨터의 `~/.claude/skills/`를 읽지 �
 
 **작성일**: 2026-10-15
 
-**마지막 업데이트**: 2026-10-15
+**마지막 업데이트**: 2026-12-02
 
 © 2026 siasia86. Licensed under CC BY 4.0.
