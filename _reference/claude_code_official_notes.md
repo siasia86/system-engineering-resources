@@ -7,7 +7,7 @@ tags:
   - anthropic
   - ai-agent
   - cli
-last_checked: 2026-11-30
+last_checked: 2026-12-02
 sources:
   - https://code.claude.com/docs/llms.txt
   - https://code.claude.com/docs/en/overview.md
@@ -43,6 +43,9 @@ sources:
   - https://code.claude.com/docs/en/best-practices.md
   - https://code.claude.com/docs/en/checkpointing.md
   - https://code.claude.com/docs/en/commands.md
+  - https://code.claude.com/docs/en/discover-plugins.md
+  - https://github.com/anthropics/skills
+  - https://github.com/anthropics/claude-plugins-official
   - https://code.claude.com/docs/en/desktop.md
   - https://code.claude.com/docs/en/claude-projects.md
   - https://github.com/anthropics/claude-code/releases
@@ -168,6 +171,11 @@ sources:
 - 같은 이름이면 조직 > 개인 > 프로젝트 순으로 우선합니다.
 - `.claude/commands/*.md`(이전 custom command 형식)는 skill로 통합되었으며 계속 동작합니다.
 - [Agent Skills](https://agentskills.io) 공개 표준을 따르고 Claude Code 전용 frontmatter를 추가합니다. 주요 필드: `name`, `description`, `when_to_use`, `disable-model-invocation`, `user-invocable`, `allowed-tools`, `model`, `effort`, `context: fork`, `paths`.
+- 2026-12-02 재확인(commands·skills·discover-plugins 원문): 명령 표에서 Purpose가 **Skill**인 행은 25개입니다(artifact-capabilities, artifact-diagramming, batch, claude-api, claude-approvals, claude-in-chrome, code-review, dataviz, debug, design, design-sync, doctor, fewer-permission-prompts, loop, motion, run, run-skill-generator, ship, simplify, slides, steward, update-config, verify, whiteboard, workflow-authoring). `/init`·`/security-review`·`/schedule`은 Skill 표시가 없는 일반 명령으로 적혀 있으나 데스크톱 앱 세션의 스킬 목록에는 보였습니다.
+- 판 조건 예: `/claude-approvals` v2.1.331 이상, `/design-sync` 게시 v2.1.329 이상, `/whiteboard`·`/motion` v2.1.323 이상, `/doctor prompt-audit` v2.1.283 이상, `/skill-doctor` v2.1.252 이상, `/workflow-authoring` v2.1.248 이상. 이 서버는 v2.1.323입니다.
+- 이름이 같을 때: 내 스킬이 기본 제공 스킬·내장 명령을 대신하지만 별칭은 원래 것을 실행합니다. `ship`·`ship-local`·`steward` 이름의 내 스킬은 `/ship`을 쓸 수 있는 곳에서 불러오지 않습니다.
+- 계정 스킬은 터미널에서 `~/.claude/skills/synced/`로 동기화되고, 작업 중 약 10분·유휴 시 약 40분마다 확인합니다. API 키 전용·제3자 공급자·bare 모드·`--safe-mode`에서는 동기화하지 않습니다.
+- 공식 스킬 저장소 `anthropics/skills`는 스킬 폴더 19개이며 README가 "demonstration and educational purposes only"라고 밝힙니다. 공식 plugin 마켓 `anthropics/claude-plugins-official`의 목록 파일은 항목 316개, 저자 Anthropic 42개이고, 첫 대화형 실행 때 자동 등록되며 자동 갱신이 기본으로 켜져 있습니다. 문서: [스킬 목록](../06_career/ai_tools/claude/claude_skills_catalog.md), [쓸 만한 스킬 고르기](../06_career/ai_tools/claude/claude_skills_selection_guide.md).
 
 ### Hooks (hooks-guide)
 
@@ -233,6 +241,7 @@ sources:
 - 4차 대조(2026-11-09): claude.com/pricing·setup·costs·claude-projects 원문과 GitHub 릴리스 API로 Ultra 플랜, 필요 계정, Projects 제공 범위, 최신 릴리스를 다시 확인했습니다.
 - 5차 대조(2026-11-19): settings·settings-reference·permissions·hooks 원문을 내려받아 [설정 파일 가이드](../06_career/ai_tools/claude/claude_code_settings_guide.md)의 층·우선순위·규칙 문법·hook 실패 동작을 확인했습니다. 로컬 `claude --version`은 `2.1.311 (Claude Code)`입니다. Codex 대응은 Codex rules 공식 문서(developers.openai.com/codex/rules)로 확인했습니다. 권한 규칙 예시의 실제 일치 여부는 세션에서 시험하지 않았습니다.
 - 6차 대조(2026-11-26): code-mode·claude-projects·agents 원문과 `llms.txt`, npm latest로 Code Mode와 Projects를 확인했습니다. Code Mode는 실행하지 않았습니다.
+- 7차 대조(2026-12-02): commands·skills·discover-plugins 원문과 GitHub API(`anthropics/skills`, `anthropics/claude-plugins-official`의 목록 파일)로 기본 제공 스킬 25개와 판 조건, 계정 스킬 동기화, 공식 스킬 저장소·plugin 마켓을 확인했습니다. 이 서버의 `claude --version`은 2.1.323이고 개인 스킬은 16개입니다. 스킬·plugin 실행은 하지 않았습니다.
 - 미검증: `claude --version` 외의 터미널 명령, 직접 설치·로그인, 단축키 동작은 실행하지 않았습니다. Max 20배 요금제의 정확한 가격은 pricing 페이지 본문에서 확인하지 못했습니다.
 
 ## 13. 공식 자료

@@ -1,31 +1,40 @@
 # Claude Code 스킬 목록과 한 줄 설명
 <!-- reference: _reference/claude_code_official_notes.md -->
 
-2026-10-15 Linux 서버의 Claude Code 세션에서 제공된 스킬의 용도를 정리합니다. 직접 설치한 개인 스킬 14개를 중심으로, Claude Code 기본 제공 스킬과 claude.ai 계정 스킬 중 자주 쓰는 것을 함께 적습니다. 스킬 작성법과 frontmatter는 [확장 기능 가이드](claude_code_extensions_guide.md#4-skills)를 참고합니다.
+Claude Code에서 쓸 수 있는 스킬을 출처별로 정리합니다. 출처는 직접 설치한 개인 스킬, Claude Code 기본 제공 스킬, claude.ai 계정 스킬, 공식 스킬 저장소와 공식 plugin 마켓입니다. 2026-10-15에 처음 정리했고 2026-12-02에 Linux 서버의 Claude Code v2.1.323과 공식 문서 원문으로 다시 확인했습니다. 상황별로 무엇을 고를지는 [쓸 만한 스킬 고르기](claude_skills_selection_guide.md), 스킬 작성법과 frontmatter는 [확장 기능 가이드](claude_code_extensions_guide.md#4-skills)를 참고합니다.
 
 ## 목차
 
-| 섹션                                                                                              |
-|---------------------------------------------------------------------------------------------------|
-| [1. 목록의 확인 범위](#1-목록의-확인-범위) / [2. 개인 스킬](#2-개인-스킬)                         |
-| [3. 기본 제공 스킬](#3-기본-제공-스킬) / [4. claude.ai 계정 스킬](#4-claudeai-계정-스킬)          |
-| [5. 호출 방법](#5-호출-방법) / [6. 같은 이름의 우선순위](#6-같은-이름의-우선순위)                 |
-| [7. 업무별 선택 예시](#7-업무별-선택-예시) / [8. 목록 유지와 스킬 수정](#8-목록-유지와-스킬-수정) |
+| 섹션                                                                                                  |
+|-------------------------------------------------------------------------------------------------------|
+| [1. 목록의 확인 범위](#1-목록의-확인-범위) / [2. 개인 스킬](#2-개인-스킬)                             |
+| [3. 기본 제공 스킬](#3-기본-제공-스킬) / [4. claude.ai 계정 스킬](#4-claudeai-계정-스킬)              |
+| [5. 공식 스킬 저장소와 plugin 마켓](#5-공식-스킬-저장소와-plugin-마켓) / [6. 호출 방법](#6-호출-방법) |
+| [7. 같은 이름의 우선순위](#7-같은-이름의-우선순위) / [8. 업무별 선택 예시](#8-업무별-선택-예시)       |
+| [9. 목록 유지와 스킬 수정](#9-목록-유지와-스킬-수정)                                                  |
 
 ---
 
 ## 1. 목록의 확인 범위
 
-출처는 해당 세션에 제공된 스킬 목록과 `~/.claude/skills/*/SKILL.md`의 `name`·`description`입니다. 다른 서버나 다른 세션에 같은 스킬이 있다는 뜻은 아닙니다.
+출처는 다음 다섯 가지입니다.
+- 세션에 제공된 스킬 목록
+- `~/.claude/skills/*/SKILL.md`의 `name`·`description`
+- 공식 문서 [Commands](https://code.claude.com/docs/en/commands)·[Skills](https://code.claude.com/docs/en/skills) 원문(2026-12-02)
+- 공식 저장소 [`anthropics/skills`](https://github.com/anthropics/skills)
+- 공식 plugin 마켓 [`anthropics/claude-plugins-official`](https://github.com/anthropics/claude-plugins-official)
 
-| 구분           | 위치                               | 개수·비고                             |
-|----------------|------------------------------------|---------------------------------------|
-| 개인 스킬      | `~/.claude/skills/<이름>/SKILL.md` | 14개, 이 서버의 모든 프로젝트에 적용  |
-| 기본 제공 스킬 | Claude Code에 포함                 | 버전·기능 설정에 따라 다름            |
-| 계정 스킬      | claude.ai 계정에서 동기화          | `anthropic-skills:이름` 형식으로 표시 |
-| 프로젝트 스킬  | 저장소의 `.claude/skills/`         | 이 세션에서는 없음                    |
+다른 서버나 다른 세션에 같은 스킬이 있다는 뜻은 아닙니다.
 
-목록에 보이는 것과 실제로 동작하는 것은 별개입니다. 이 문서 작성 과정에서는 목록과 파일을 대조했으며, 각 스킬이 새 세션에서 자동 선택되는지는 새로 시험하지 않았습니다.
+| 구분           | 위치                                                   | 개수·비고(2026-12-02)                                     |
+|----------------|--------------------------------------------------------|-----------------------------------------------------------|
+| 개인 스킬      | `~/.claude/skills/<이름>/SKILL.md`                     | 16개, 이 서버의 모든 프로젝트에 적용                      |
+| 기본 제공 스킬 | Claude Code에 포함                                     | 공식 명령 표에서 **Skill** 표시 25개. 판·기능에 따라 다름 |
+| 계정 스킬      | claude.ai 계정에서 `~/.claude/skills/synced/`로 동기화 | 이 세션 목록에 15개. 계정·로그인 방식에 따라 다름         |
+| plugin 스킬    | 설치한 plugin                                          | `/plugin이름:스킬이름` 형식                               |
+| 프로젝트 스킬  | 저장소의 `.claude/skills/`                             | 이 저장소에는 없음                                        |
+
+🟡 목록에 보이는 것과 실제로 동작하는 것은 별개입니다. 이 문서는 목록과 파일, 공식 문서를 대조했고, 각 스킬을 새 세션에서 실행해 보지는 않았습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -33,16 +42,20 @@
 
 ## 2. 개인 스킬
 
-개인 스킬 14개는 SKILL-35(`35_agent-skill`)의 `claude_linux/` 관리 원본에서 설치했습니다. 대부분 Codex용 원본을 옮기면서 `CODEX-COMPAT` 절만 `CLAUDE-COMPAT`로 바꿨습니다.
+개인 스킬 16개는 SKILL-35(`35_agent-skill`)의 `claude_linux/` 관리 원본에서 설치했습니다. 대부분 Codex용 원본을 옮기면서 `CODEX-COMPAT` 절만 `CLAUDE-COMPAT`로 바꿨습니다.
 
-### 작업 규칙
+### 작업 규칙과 보고
 
-| 스킬              | 한 줄 설명                                                                              |
-|-------------------|-----------------------------------------------------------------------------------------|
-| `git-commit-rule` | 한국어 type 접두사 commit 메시지, 검토한 파일만 staging, branch·push 규칙을 적용합니다. |
-| `repo-governance` | 저장소의 `.governance/` 규칙을 찾고 전역 규칙과의 우선순위를 적용합니다.                |
-| `readme-template` | Markdown 문서의 필수 footer(배지·날짜·라이선스) 양식을 적용합니다.                      |
-| `md-link-check`   | Markdown 파일 링크·앵커·목차·헤딩 구조를 검사합니다.                                    |
+| 스킬              | 한 줄 설명                                                                                             |
+|-------------------|--------------------------------------------------------------------------------------------------------|
+| `git-commit-rule` | 한국어 type 접두사 commit 메시지, 검토한 파일만 staging, branch·push 규칙을 적용합니다.                |
+| `repo-governance` | 저장소의 `.governance/` 규칙을 찾고 전역 규칙과의 우선순위를 적용합니다.                               |
+| `md-link-check`   | Markdown 파일 링크·앵커·목차·헤딩 구조·문체를 검사합니다.                                              |
+| `status-report`   | 완료·중단·인계 보고와 결정 요청 답의 양식(결론, 작업 정리 표, 다음 작업 표)을 적용합니다.              |
+| `prompt-refine`   | 요청을 원문·확인한 사실·추정·다듬은 지시로 정리해 보이고 멈춥니다. 사용자가 직접 부를 때만 실행됩니다. |
+| `skill-review`    | 스킬·hook·프롬프트를 고치지 않고 9개 관점(범위·보안·이식성·검증 등)으로 검토합니다.                    |
+
+- `readme-template`은 은퇴했습니다. 문서 footer 양식은 저장소에 적용된 양식을 따르며, `md-link-check`가 함께 싣는 문서 규칙이 그 기준을 안내합니다.
 
 ### 인프라 작업 흐름
 
@@ -70,23 +83,66 @@
 
 ## 3. 기본 제공 스킬
 
-Claude Code에 포함된 스킬입니다. 고정 동작을 실행하는 내장 명령과 달리, Claude에게 절차를 알려 주고 도구로 작업하게 합니다. 공식 명령 참조 문서(Commands)에서 Purpose가 **Skill**로 표시됩니다.
+Claude Code에 포함된 스킬입니다. 공식 문서는 둘의 차이를 이렇게 설명합니다.
 
-| 스킬                        | 한 줄 설명                                                    |
-|-----------------------------|---------------------------------------------------------------|
-| `/init`                     | 저장소를 분석해 `CLAUDE.md` 초안을 만듭니다.                  |
-| `/code-review`              | 현재 diff나 PR의 정확성 문제를 검토합니다.                    |
-| `/security-review`          | 현재 branch의 변경을 보안 관점에서 검토합니다.                |
-| `/simplify`                 | 바뀐 코드의 재사용·단순화·효율 개선점을 찾아 고칩니다.        |
-| `/run`                      | 프로젝트 앱을 실행해 변경이 실제로 동작하는지 확인합니다.     |
-| `/loop`                     | 명령이나 요청을 정해진 간격으로 반복 실행합니다.              |
-| `/schedule`                 | 정해진 시각에 실행되는 클라우드 에이전트(routine)를 만듭니다. |
-| `/claude-api`               | Claude API·SDK 사용법, 모델 ID, 가격을 참고합니다.            |
-| `/update-config`            | `settings.json`의 권한·hook·환경 변수를 설정합니다.           |
-| `/fewer-permission-prompts` | 자주 쓰는 읽기 명령을 허용 목록에 넣어 확인 요청을 줄입니다.  |
+> "Bundled skills are prompt-based: they give Claude detailed instructions and let it orchestrate the work using its tools. Most built-in commands instead execute fixed logic directly."
+> — [Skills](https://code.claude.com/docs/en/skills)
 
-- `/doctor`(설치 점검), `/batch`, `/debug`, `/verify`도 기본 제공 스킬입니다. 일부는 사용자가 직접 호출할 때만 실행됩니다.
-- 모든 기본 제공 스킬을 끄려면 `disableBundledSkills` 설정을 씁니다.
+기본 제공 스킬은 Claude에게 절차를 알려 주고 도구로 일하게 하는 반면, 대부분의 내장 명령은 정해진 동작을 바로 실행합니다. 공식 [Commands](https://code.claude.com/docs/en/commands) 표에서 Purpose 칸이 **Skill**로 시작하는 행이 기본 제공 스킬이며, 2026-12-02에는 25개였습니다. 아래 "조건" 칸은 같은 행에 적힌 판·기능·계정 조건입니다.
+
+### 코드 검토와 변경
+
+| 스킬           | 한 줄 설명                                                                  | 조건                                       |
+|----------------|-----------------------------------------------------------------------------|--------------------------------------------|
+| `/code-review` | 현재 diff·PR·경로의 정확성 문제를 검토합니다. `--fix`로 고치기까지 합니다   | GitLab 게시는 v2.1.257 이상                |
+| `/simplify`    | 바뀐 코드의 재사용·단순화·효율·추상화 수준을 검토 agent 4개로 보고 고칩니다 | 버그는 찾지 않음(`/code-review` 몫)        |
+| `/batch`       | 큰 변경을 5~30개 단위로 나눠 worktree에서 병렬로 처리합니다                 | git 저장소 또는 `WorktreeCreate` hook 필요 |
+| `/ship`        | commit·push·PR 생성 뒤 검토하고 PR을 지켜보며 고칩니다                      | `/ship`을 쓸 수 있는 환경                  |
+| `/steward`     | 열린 PR을 지켜보며 검토 의견·실패한 검사를 고칩니다(검토 단계 없음)         | `/ship`과 같음                             |
+
+### 실행·진단
+
+| 스킬                   | 한 줄 설명                                                              | 조건                           |
+|------------------------|-------------------------------------------------------------------------|--------------------------------|
+| `/run`                 | 앱을 실행해 변경이 실제로 동작하는지 봅니다                             | 없음                           |
+| `/verify`              | 앱을 빌드·실행해 시험이 아닌 실제 동작으로 변경을 확인합니다            | 없음                           |
+| `/run-skill-generator` | `/run`·`/verify`가 쓸 실행 절차를 프로젝트 스킬로 기록합니다            | 없음                           |
+| `/doctor`              | 설치·설정·확장·`CLAUDE.md`를 점검하고 확인 뒤 고칩니다. 별칭 `/checkup` | `prompt-audit`은 v2.1.283 이상 |
+| `/debug`               | 세션 debug 로그를 켜고 읽어 문제를 찾습니다                             | 실행한 시점부터 로그 수집      |
+| `/loop`                | 세션이 열린 동안 요청을 반복합니다. 별칭 `/proactive`                   | 없음                           |
+
+### 설정 변경
+
+| 스킬                        | 한 줄 설명                                                       | 조건                       |
+|-----------------------------|------------------------------------------------------------------|----------------------------|
+| `/update-config`            | 설명한 설정 변경(권한·환경 변수·hook)을 `settings.json`에 씁니다 | 없음                       |
+| `/fewer-permission-prompts` | 대화 기록에서 자주 쓴 읽기 명령을 찾아 허용 목록에 넣습니다      | 없음                       |
+| `/claude-approvals`         | Claude Approvals 정책 파일·분류기를 고치거나 설명합니다          | v2.1.331 이상, 기능 플래그 |
+
+### 참고 자료 불러오기
+
+| 스킬                     | 한 줄 설명                                                       | 조건                                     |
+|--------------------------|------------------------------------------------------------------|------------------------------------------|
+| `/claude-api`            | Claude API·Managed Agents 참고 자료를 불러옵니다. 하위 명령 11개 | 하위 명령별 최소 판이 다름               |
+| `/workflow-authoring`    | 동적 workflow 스크립트 작성 참고 자료를 불러옵니다               | 동적 workflow 켜짐, v2.1.248 이상        |
+| `/dataviz`               | 차트·대시보드 설계 지침(색·접근성 검사 포함)을 줍니다            | 없음                                     |
+| `/artifact-capabilities` | artifact가 쓸 수 있는 실행 기능 참고 자료를 불러옵니다           | artifact가 있는 일부 세션                |
+| `/artifact-diagramming`  | artifact 안 도식(SVG) 작성 지침을 줍니다                         | artifact가 있는 일부 세션, v2.1.221 이상 |
+
+### claude.ai 결과물 만들기
+
+| 스킬                | 한 줄 설명                                            | 조건                                                        |
+|---------------------|-------------------------------------------------------|-------------------------------------------------------------|
+| `/design`           | UI 시안·화면 흐름을 Claude Design artifact로 만듭니다 | v2.1.265 이상, artifact 가능 세션, Design template 허용     |
+| `/design-sync`      | 저장소의 React 디자인 시스템을 claude.ai에 올립니다   | 게시는 v2.1.329 이상, 제3자 공급자에서 불가                 |
+| `/slides`           | 발표 자료를 Claude Slides artifact로 만듭니다         | v2.1.265 이상, artifact 가능 세션, Slides template 허용     |
+| `/whiteboard`       | 화이트보드를 만듭니다                                 | v2.1.323 이상, artifact 가능 세션, template 허용            |
+| `/motion`           | 애니메이션을 만듭니다                                 | 데스크톱 앱·클라우드 세션만, v2.1.323 이상, Team·Enterprise |
+| `/claude-in-chrome` | 브라우저에서 페이지 시험·양식 작성 등을 합니다        | Chrome 연동이 켜진 세션                                     |
+
+- 🔵 `/init`·`/security-review`·`/schedule`은 2026-10-15 판 이 문서에서는 기본 제공 스킬로 적었습니다. 2026-12-02 명령 표에서는 Purpose 칸에 **Skill** 표시가 없는 일반 명령으로 나옵니다. 다만 데스크톱 앱 세션의 스킬 목록에는 셋이 여전히 보였습니다. 이처럼 공식 표와 세션 목록이 다를 수 있으므로, 쓰기 전에 `/` 메뉴에서 확인합니다.
+- 🔵 이 서버의 v2.1.323에서는 `/claude-approvals`(v2.1.331 이상)와 `/design-sync` 게시(v2.1.329 이상)를 쓸 수 없습니다. 판이 올라가면 다시 확인합니다.
+- 모든 기본 제공 스킬을 끄려면 `disableBundledSkills`, 하나만 숨기려면 `skillOverrides`에서 그 스킬을 `"off"`로 둡니다. `/doctor`는 `disableBundledSkills`를 켜도 입력할 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -94,33 +150,59 @@ Claude Code에 포함된 스킬입니다. 고정 동작을 실행하는 내장 �
 
 ## 4. claude.ai 계정 스킬
 
-claude.ai 계정으로 로그인한 세션은 계정에서 켠 스킬을 받아 옵니다. 목록에는 `anthropic-skills:이름`으로 보이며, 내가 만든 파일이 아니라 계정에서 내려받은 것입니다.
+claude.ai 계정으로 로그인한 세션은 계정에서 켠 스킬을 받아 옵니다. 터미널 세션에서는 시작할 때 `~/.claude/skills/synced/`로 내려받고, 작업 중에는 약 10분, 쉬는 동안에는 약 40분마다 바뀐 것을 확인합니다. 목록에는 `anthropic-skills:이름`처럼 전체 이름으로 보이며, 내가 만든 파일이 아니라 계정에서 내려받은 것입니다.
 
-| 스킬                             | 한 줄 설명                                       |
-|----------------------------------|--------------------------------------------------|
-| `anthropic-skills:pdf`           | PDF 읽기·병합·분할·양식 작성·OCR을 처리합니다.   |
-| `anthropic-skills:docx`          | Word 문서를 만들거나 읽고 고칩니다.              |
-| `anthropic-skills:xlsx`          | 스프레드시트를 열고 정리하거나 새로 만듭니다.    |
-| `anthropic-skills:pptx`          | PowerPoint 발표 자료를 만들거나 읽고 고칩니다.   |
-| `anthropic-skills:skill-creator` | 새 스킬을 만들고 평가(eval)로 동작을 측정합니다. |
-| `anthropic-skills:deep-research` | 여러 출처를 조사해 종합 보고서를 씁니다.         |
+2026-12-02 이 서버의 데스크톱 앱 세션 목록에 보인 계정 스킬 15개입니다.
 
-Cowork·클라우드 세션은 내 컴퓨터의 `~/.claude/skills/`를 읽지 않습니다. 개인 스킬을 그곳에서 쓰려면 claude.ai 계정에서 켜거나 저장소의 `.claude/skills/`에 commit합니다.
+| 분류        | 스킬                                                   |
+|-------------|--------------------------------------------------------|
+| 문서 파일   | `pdf`, `docx`, `xlsx`, `pptx`, `docs`                  |
+| 조사·작성   | `deep-research`, `skill-creator`                       |
+| 기억·사용량 | `consolidate-memory`, `import-memory`, `explain-usage` |
+| 컴퓨터 조작 | `built-in-browser`, `chrome-browser`, `computer-use`   |
+| 그 밖       | `morning`(아침 요약), `setup-claude`(설정 안내)        |
+
+- 다음 경우에는 계정 스킬을 동기화하지 않는다고 공식 문서가 적었습니다.
+  - API 키만 쓰는 세션
+  - Bedrock 같은 제3자 공급자
+  - bare 모드
+  - `--safe-mode`
+  - 기능 플래그를 받지 않는 세션
+- 계정 스킬과 다른 스킬의 짧은 이름이 같으면 다른 스킬이 실행되고, 계정 스킬은 전체 이름으로만 실행됩니다.
+- Cowork·클라우드 세션은 내 컴퓨터의 `~/.claude/skills/`를 읽지 않습니다. 개인 스킬을 그곳에서 쓰려면 claude.ai 계정에서 켜거나 저장소의 `.claude/skills/`에 commit합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 5. 호출 방법
+## 5. 공식 스킬 저장소와 plugin 마켓
+
+설치해야 쓰는 공식 출처는 두 곳입니다. 무엇을 고를지는 [쓸 만한 스킬 고르기](claude_skills_selection_guide.md#3-설치해서-쓰는-것)에 있습니다.
+
+| 출처                                 | 내용(2026-12-02)                                                               | 성격                                      |
+|--------------------------------------|--------------------------------------------------------------------------------|-------------------------------------------|
+| `anthropics/skills`                  | 스킬 폴더 19개(`pdf`·`docx`·`skill-creator`·`mcp-builder`·`webapp-testing` 등) | README가 시연·교육용이라고 밝힘           |
+| `anthropics/claude-plugins-official` | 마켓 목록 항목 316개, 그중 저자가 Anthropic인 항목 42개                        | Claude Code가 첫 대화형 실행 때 자동 등록 |
+
+- `anthropics/skills` README: "These skills are provided for demonstration and educational purposes only." 실제 Claude의 동작과 다를 수 있으니 중요한 작업 전에 직접 시험하라고 적었습니다.
+- 공식 plugin 마켓은 자동 갱신이 기본으로 켜져 있습니다. plugin은 hook과 MCP 서버를 실행할 수 있으므로 설치 전에 내용을 읽으라고 공식 문서가 경고합니다.
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 6. 호출 방법
 
 스킬은 사용자와 Claude 모두 호출할 수 있습니다.
 
-| 방법      | 예시                    | 설명                                             |
-|-----------|-------------------------|--------------------------------------------------|
-| 직접 호출 | `/git-commit-rule`      | 메시지 맨 앞에 이름을 쓰면 바로 실행             |
-| 인수 전달 | `/code-review high`     | 이름 뒤 문자열이 `$ARGUMENTS`로 전달             |
-| 자동 선택 | "이 변경을 commit해 줘" | Claude가 `description`을 보고 맞는 스킬을 불러옴 |
-| 목록 확인 | `/skills`               | 사용 가능한 스킬 검색, 보이기·숨기기 설정        |
+| 방법      | 예시                    | 설명                                                      |
+|-----------|-------------------------|-----------------------------------------------------------|
+| 직접 호출 | `/git-commit-rule`      | 메시지 맨 앞에 이름을 쓰면 바로 실행                      |
+| 인수 전달 | `/code-review high`     | 이름 뒤 문자열이 `$ARGUMENTS`로 전달                      |
+| 자동 선택 | "이 변경을 commit해 줘" | Claude가 `description`을 보고 맞는 스킬을 불러옴          |
+| 목록 확인 | `/skills`               | 사용 가능한 스킬 검색, 토큰 수 정렬, 보이기·숨기기 설정   |
+| 사용 점검 | `/skill-doctor`         | 스킬별 문맥 비용과 사용 빈도, 끌 만한 스킬(v2.1.252 이상) |
+| 다시 읽기 | `/reload-skills`        | 세션 중 추가·수정한 스킬을 다시 시작하지 않고 불러옴      |
 
 - 문장 중간에 쓴 스킬 이름은 실행 허락일 뿐 바로 실행하지 않습니다. 확실히 실행하려면 메시지 맨 앞에 씁니다.
 - `disable-model-invocation: true`인 스킬은 Claude가 스스로 부르지 않습니다. 배포처럼 부작용이 있는 스킬에 씁니다.
@@ -130,17 +212,19 @@ Cowork·클라우드 세션은 내 컴퓨터의 `~/.claude/skills/`를 읽지 �
 
 ---
 
-## 6. 같은 이름의 우선순위
+## 7. 같은 이름의 우선순위
 
-같은 이름의 스킬이 여러 곳에 있으면 어디에 있는지로 실행 대상이 정해집니다.
+같은 이름의 스킬이 여러 곳에 있으면 어디에 있는지로 실행 대상이 정해집니다(공식 문서 2026-12-02 기준).
 
-| 같은 이름이 있는 곳             | 실행되는 것                                           |
-|---------------------------------|-------------------------------------------------------|
-| 개인 스킬과 프로젝트 스킬       | **개인 스킬** (enterprise > 개인 > 프로젝트)          |
-| 내 스킬과 기본 제공 스킬        | 내 스킬. 단, 기본 제공 스킬의 별칭은 원래 스킬 실행   |
-| 스킬과 `.claude/commands/` 파일 | 스킬                                                  |
-| 플러그인 스킬과 다른 스킬       | 둘 다 사용. 플러그인은 `/플러그인:스킬` 이름으로 구분 |
-| 계정 동기화 스킬과 다른 스킬    | 다른 스킬. 동기화 스킬은 전체 이름으로만 실행         |
+| 같은 이름이 있는 곳                               | 실행되는 것                                                         |
+|---------------------------------------------------|---------------------------------------------------------------------|
+| 조직·개인·프로젝트 중 둘                          | **enterprise > 개인 > 프로젝트**                                    |
+| 내 스킬과 기본 제공 스킬                          | 내 스킬. 단, 기본 제공 스킬의 별칭(예: `/checkup`)은 원래 스킬 실행 |
+| 내 스킬과 내장 명령(로컬 터미널)                  | 내 스킬. 내장 명령의 별칭은 원래 명령 실행                          |
+| 스킬과 `.claude/commands/` 파일                   | 스킬                                                                |
+| 내 스킬·명령 이름이 `ship`·`ship-local`·`steward` | `/ship`을 쓸 수 있는 곳에서는 기본 제공 스킬. 내 것은 불러오지 않음 |
+| plugin 스킬과 다른 스킬                           | 둘 다 사용. plugin은 `/plugin이름:스킬이름`으로 구분                |
+| 계정 동기화 스킬과 다른 스킬                      | 다른 스킬. 동기화 스킬은 전체 이름으로만 실행                       |
 
 🟡 저장소에 넣은 프로젝트 스킬이 반영되지 않는 것처럼 보이면, 같은 이름의 개인 스킬이 `~/.claude/skills/`에 있는지 먼저 확인합니다.
 
@@ -148,7 +232,7 @@ Cowork·클라우드 세션은 내 컴퓨터의 `~/.claude/skills/`를 읽지 �
 
 ---
 
-## 7. 업무별 선택 예시
+## 8. 업무별 선택 예시
 
 | 업무                    | 선택할 스킬                                                           |
 |-------------------------|-----------------------------------------------------------------------|
@@ -157,18 +241,22 @@ Cowork·클라우드 세션은 내 컴퓨터의 `~/.claude/skills/`를 읽지 �
 | Ansible·Terraform 적용  | `incremental-change` → `shipping-checklist`                           |
 | 장애 원인 분석          | `debugging-and-recovery`                                              |
 | 점검 스크립트 작성      | `bash-script-template` 또는 `python-script-template`, `testing-guide` |
-| 문서 작성 후 검사       | `md-link-check`, `readme-template`                                    |
+| 문서 작성 후 검사       | `md-link-check`                                                       |
+| 작업 보고               | `status-report`                                                       |
 | 변경 검토와 게시        | `/code-review` → `git-commit-rule`                                    |
+| 스킬을 고친 뒤 검토     | `skill-review` → `/skill-doctor`                                      |
+
+상황별로 기본 제공·계정·plugin 스킬까지 넓혀 고르는 방법은 [쓸 만한 스킬 고르기](claude_skills_selection_guide.md)에 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 8. 목록 유지와 스킬 수정
+## 9. 목록 유지와 스킬 수정
 
 - 개인 스킬은 SKILL-35의 관리 원본에서 고치고 검증한 뒤 `~/.claude/skills/`에 반영합니다. 설치본만 따로 고치지 않습니다.
 - Codex 스킬(`codex_*` 원본)은 Claude가 직접 고치지 않고 상호 검토로 제안합니다.
-- 설치본과 원본이 같은지는 파일 해시로 확인합니다. 2026-10-15 기준 14개 스킬·79개 파일이 원본과 같습니다.
+- 설치본과 원본이 같은지는 파일 해시로 확인합니다. 2026-10-15에는 14개 스킬·79개 파일이 원본과 같았습니다. 2026-12-02에는 개수만 다시 셌고(16개) 해시는 다시 대조하지 않았습니다.
 - 스킬이 사라졌으면 `~/.claude/skills/.trash/`를 확인합니다. 휴지통 항목은 기본 30일 뒤 정리됩니다.
 - `claude plugin validate ~/.claude/skills`로 frontmatter 해석 오류를 찾을 수 있습니다(v2.1.233 이상).
 - 스킬을 추가·삭제하면 이 문서의 개수와 표를 함께 고칩니다.
@@ -180,10 +268,13 @@ Cowork·클라우드 세션은 내 컴퓨터의 `~/.claude/skills/`를 읽지 �
 ## 참고 자료
 
 - [_reference/claude_code_official_notes.md](../../../_reference/claude_code_official_notes.md) — 버전·스킬 검증 근거 노트
+- [쓸 만한 스킬 고르기](claude_skills_selection_guide.md) — 상황별 선택과 주의할 스킬
 - [Codex 스킬 목록](../codex/codex_skills_catalog.md) — 같은 형식의 Codex 쪽 목록
 - [게임 제작 agent skill 개요](../game_skills/game_dev_agent_skills_overview.md) — 게임 엔진·에셋용 제3자 skill과 MCP 조사
 - Skills: [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills) — ★★★☆☆
 - Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆
+- 공식 스킬 저장소: [anthropics/skills](https://github.com/anthropics/skills) — ★★★☆☆
+- 공식 plugin 마켓: [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) — ★★★☆☆
 
 ---
 

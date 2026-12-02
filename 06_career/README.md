@@ -8,7 +8,7 @@
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|---------|
 | [roadmap/](./roadmap/)   | 로드맵 — SE, SRE, DBA 커리어 경로, 기술 면접 준비                                                                                             | 6       |
 | [legal/](./legal/)       | 법률 — DRM, 지적재산권/저작권, 리버스 엔지니어링, 개인정보                                                                                    | 6       |
-| [ai_tools/](./ai_tools/) | AI 도구 — 공통 문서와 claude/·codex/·gemini/·kiro/·jev/ 도구별 하위 폴더, agent_workspace/ 운영 도구 안내, game_skills/ 게임 제작 agent skill | 51      |
+| [ai_tools/](./ai_tools/) | AI 도구 — 공통 문서와 claude/·codex/·gemini/·kiro/·jev/ 도구별 하위 폴더, agent_workspace/ 운영 도구 안내, game_skills/ 게임 제작 agent skill | 52      |
 
 ## 주요 문서
 
@@ -40,7 +40,8 @@
 - [claude/claude_code_extensions_guide.md](./ai_tools/claude/claude_code_extensions_guide.md) — CLAUDE.md·설정·Skills·Hooks·Subagents·MCP·Plugins
 - [claude/claude_code_settings_guide.md](./ai_tools/claude/claude_code_settings_guide.md) — 설정 파일 층·우선순위, 공유와 개인 구분, 권한 규칙 문법, hook 실패 시 동작·배포 방식, Codex 대응
 - [claude/claude_models_guide.md](./ai_tools/claude/claude_models_guide.md) — Claude 모델 라인업·가격·작업별 선택·폐기 일정·제한 제공 Mythos
-- [claude/claude_skills_catalog.md](./ai_tools/claude/claude_skills_catalog.md) — 개인 스킬 14개와 기본 제공·계정 스킬의 한 줄 설명·우선순위
+- [claude/claude_skills_catalog.md](./ai_tools/claude/claude_skills_catalog.md) — 개인 스킬 16개, 기본 제공 25개(판 조건), 계정 스킬, 공식 스킬 저장소·plugin 마켓, 같은 이름 우선순위
+- [claude/claude_skills_selection_guide.md](./ai_tools/claude/claude_skills_selection_guide.md) — 쓸 만한 스킬 고르기: 기본 제공·판에 따라 다름·설치해야 씀 구분, 상황별 선택, 주의할 설정 변경 스킬
 - [codex/codex_concepts.md](./ai_tools/codex/codex_concepts.md) — Codex 동작 원리, 수정 예시, 설정과 권한, 학습 순서
 - [codex/codex_cli_linux_guide.md](./ai_tools/codex/codex_cli_linux_guide.md) — Codex CLI Linux 설치·인증·샌드박스·자동화
 - [codex/codex_skills_setup_guide.md](./ai_tools/codex/codex_skills_setup_guide.md) — Codex skill 작성·설치·호출·비활성화와 참고 URL
