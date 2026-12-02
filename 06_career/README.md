@@ -4,11 +4,11 @@
 
 ## 구조
 
-| 디렉토리                 | 설명                                                                     | 문서 수 |
-|--------------------------|--------------------------------------------------------------------------|---------|
-| [roadmap/](./roadmap/)   | 로드맵 — SE, SRE, DBA 커리어 경로, 기술 면접 준비                        | 6       |
-| [legal/](./legal/)       | 법률 — DRM, 지적재산권/저작권, 리버스 엔지니어링, 개인정보               | 6       |
-| [ai_tools/](./ai_tools/) | AI 도구 — 공통 문서와 claude/·codex/·gemini/·kiro/·jev/ 도구별 하위 폴더 | 38      |
+| 디렉토리                 | 설명                                                                                                      | 문서 수 |
+|--------------------------|-----------------------------------------------------------------------------------------------------------|---------|
+| [roadmap/](./roadmap/)   | 로드맵 — SE, SRE, DBA 커리어 경로, 기술 면접 준비                                                         | 6       |
+| [legal/](./legal/)       | 법률 — DRM, 지적재산권/저작권, 리버스 엔지니어링, 개인정보                                                | 6       |
+| [ai_tools/](./ai_tools/) | AI 도구 — 공통 문서와 claude/·codex/·gemini/·kiro/·jev/ 도구별 하위 폴더, agent_workspace/ 운영 도구 안내 | 45      |
 
 ## 주요 문서
 
@@ -22,6 +22,8 @@
 - [technical_writing_for_engineers.md](./technical_writing_for_engineers.md) — 런북·작업 계획서·README 작성 규칙, 검토 점검표
 - AI 공통: [ai_coding_tools_comparison.md](./ai_tools/ai_coding_tools_comparison.md) — 도구 비교, [harness_engineering.md](./ai_tools/harness_engineering.md) — 에이전트 환경·검증, [loop_engineering.md](./ai_tools/loop_engineering.md) — 제한된 반복 설계
 - [ai_agent_workspace_tools.md](./ai_tools/ai_agent_workspace_tools.md) — herdr·omp·Orca와 pi·OpenCode·cmux 등 agent 운영 도구
+- [ai_agent_workspace_tools_comparison.md](./ai_tools/ai_agent_workspace_tools_comparison.md) — herdr·Orca·Zed·Paseo·T3 Code·opencode 비교, Claude 구독과 실행 방식
+- agent_workspace/: [herdr](./ai_tools/agent_workspace/herdr_guide.md), [Orca](./ai_tools/agent_workspace/orca_guide.md), [Zed 에이전트 기능](./ai_tools/agent_workspace/zed_agent_guide.md), [Paseo](./ai_tools/agent_workspace/paseo_guide.md), [T3 Code](./ai_tools/agent_workspace/t3_code_guide.md), [opencode](./ai_tools/agent_workspace/opencode_guide.md) — 도구별 안내
 - [ai_work_archetypes.md](./ai_tools/ai_work_archetypes.md) — Boris Cherny의 다섯 업무 원형·제품 단계별 조합·인프라 적용 예시
 - [aside_browser_guide.md](./ai_tools/aside_browser_guide.md) — Aside AI 브라우저의 기능·요금·권한·데이터 처리·CLI·MCP
 - [ai_development_request_template.md](./ai_tools/ai_development_request_template.md) — AI 개발 요청 양식(배경·환경·AS-IS/TO-BE·요구사항·테스트·배포)
@@ -83,6 +85,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-11-30
+**마지막 업데이트**: 2026-12-02
 
 © 2026 siasia86. Licensed under CC BY 4.0.

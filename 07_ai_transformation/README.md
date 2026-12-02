@@ -29,6 +29,7 @@ AX(AI 전환) 환경 구축 참고 자료를 모읍니다. 특정 AI 도구에 �
 ## 관련 문서
 
 - [harness_engineering.md](../06_career/ai_tools/harness_engineering.md) — 에이전트 환경·검증·상태 전달
+- [ai_agent_workspace_tools_comparison.md](../06_career/ai_tools/ai_agent_workspace_tools_comparison.md) — 에이전트 여러 개를 돌리고 원격으로 보는 도구 여섯 비교
 - [loop_engineering.md](../06_career/ai_tools/loop_engineering.md) — 목표·피드백·정지 조건을 둔 반복 설계
 - [ai_work_archetypes.md](../06_career/ai_tools/ai_work_archetypes.md) — AI 시대 다섯 업무 원형과 팀 구성
 - [ai_markdown_design_patterns.md](../06_career/ai_tools/ai_markdown_design_patterns.md) — 에이전트용 Markdown 패턴
@@ -45,6 +46,6 @@ AX(AI 전환) 환경 구축 참고 자료를 모읍니다. 특정 AI 도구에 �
 
 **작성일**: 2026-11-12
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-02
 
 © 2026 siasia86. Licensed under CC BY 4.0.

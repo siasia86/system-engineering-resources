@@ -1,7 +1,7 @@
 # AI 코딩 에이전트 운영 도구 (herdr·omp·Orca 외)
 <!-- reference: _reference/ai_agent_workspace_tools_official_notes.md -->
 
-Claude Code·Codex 같은 coding agent를 여러 개 띄우고, 끊기지 않게 유지하고, 병렬로 맡기고, 결과를 검토하는 데 쓰는 도구를 정리합니다. 2026-10-27에 각 도구의 공식 GitHub 저장소와 README를 확인한 조사 문서이며, 도구를 설치하거나 실행해 본 결과는 아닙니다. Agent 자체의 비교는 [AI 코딩 도구 비교](ai_coding_tools_comparison.md)를 참조합니다.
+Claude Code·Codex 같은 coding agent를 여러 개 띄우고, 끊기지 않게 유지하고, 병렬로 맡기고, 결과를 검토하는 데 쓰는 도구를 정리합니다. 2026-10-27에 각 도구의 공식 GitHub 저장소와 README를 확인한 조사 문서이며, 도구를 설치하거나 실행해 본 결과는 아닙니다. Agent 자체의 비교는 [AI 코딩 도구 비교](ai_coding_tools_comparison.md)를 참조합니다. herdr·Orca·Zed·Paseo·T3 Code·opencode 여섯 도구의 비교와 Claude 구독 방식은 [에이전트 운영 도구 비교](ai_agent_workspace_tools_comparison.md)에 있습니다(2026-12-02).
 
 ## 목차
 
@@ -41,34 +41,13 @@ coding agent를 오래, 여러 개 쓰기 시작하면 agent 성능보다 운영
 
 ## 2. herdr
 
-herdr는 coding agent를 위한 터미널 작업 공간 관리자입니다. 공식 설명은 "the runtime your coding agents live on"이며, tmux처럼 터미널을 백그라운드 서버에 두되 agent 상태를 알아보는 기능을 더했습니다.
+herdr는 coding agent를 위한 터미널 작업 공간 관리자입니다. agent CLI를 감싸지 않고 터미널만 백그라운드 서버에 맡겨, 클라이언트를 닫거나 SSH가 끊겨도 작업이 이어지고 pane마다 working·blocked·idle 상태를 표시합니다(Apache-2.0, Rust 단일 바이너리).
 
-| 항목       | 내용                                                                         |
-|------------|------------------------------------------------------------------------------|
-| 공식       | [herdr.dev](https://herdr.dev), `herdrdev/herdr`                             |
-| 형태       | Rust 단일 바이너리, 기존 터미널 안에서 실행(Electron 아님)                   |
-| 지원 agent | Claude Code·Codex·Cursor·OpenCode·Grok 등. agent를 감싸지 않고 터미널만 맡음 |
-| 플랫폼     | macOS·Linux, Windows는 beta                                                  |
+설치·기능·Claude Code 연동·SSH 원격은 [herdr 가이드](agent_workspace/herdr_guide.md)에 있습니다. 2026-12-02 재확인에서 달라진 점은 다음과 같습니다.
 
-### 주요 기능
-
-- **분리해도 계속 실행:** 클라이언트를 닫거나 SSH가 끊겨도 작업이 이어집니다. 서버·기기를 재시작하면 배치를 복원하고 지원 agent의 세션을 재개할 수 있지만, 원래 프로세스는 남지 않습니다.
-- **상태 표시:** 각 pane을 working·blocked·idle로 표시해, 답을 기다리는 agent를 바로 찾습니다.
-- **여러 기기:** 로컬과 저장한 SSH 기기를 한 창에서 보고 각각 다시 연결합니다.
-- **agent가 직접 조작:** agent가 CLI와 socket API로 pane을 만들고, 다른 agent에 지시하고, 다른 agent가 막힐 때까지 기다립니다.
-- **조작 방식:** tmux식 prefix 키와 마우스 클릭·드래그·분할을 모두 지원하며 plugin을 추가할 수 있습니다.
-
-### 시작
-
-```bash
-# 설치 (스크립트 내용을 먼저 확인한 뒤 실행)
-curl -fsSL https://herdr.dev/install.sh | sh
-# 또는
-brew install herdr
-
-# 작업 폴더에서 시작, ctrl+b q로 분리, herdr로 다시 연결
-herdr
-```
+- 정식 릴리스는 v0.9.5(2026-10-14) 그대로이며 별도 preview 판이 나옵니다.
+- README에 Windows PowerShell 설치 줄이 들어갔고, Windows 문서에 정식 지원 문구가 생겼다는 보고가 있습니다(미검증).
+- Claude Code 연동(`herdr integration install claude`)은 `SessionStart` hook만 더하고, 상태는 화면 감지로 읽습니다.
 
 **잘 맞는 경우:** SSH로 서버에 접속해 agent를 오래 돌리는 경우, tmux를 이미 쓰면서 agent 상태 표시가 필요한 경우.
 
@@ -116,35 +95,14 @@ brew install can1357/tap/omp
 
 ## 4. Orca
 
-Orca는 여러 coding agent를 병렬로 다루는 데스크톱 작업 공간입니다. 소개 글에서는 ADE(Agent Development Environment)라고 부르며, 각 agent에 별도 git worktree를 주는 것이 핵심입니다.
+Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 결과를 비교·검토하는 데스크톱 작업 공간입니다(MIT, macOS·Windows·Linux, iOS·Android 앱).
 
-| 항목       | 내용                                                          |
-|------------|---------------------------------------------------------------|
-| 공식       | [onorca.dev](https://www.onorca.dev), `stablyai/orca`         |
-| 형태       | 데스크톱(macOS·Windows·Linux) + 모바일 동반 앱(iOS·Android)   |
-| 지원 agent | 터미널에서 실행되는 모든 CLI agent, 각자의 구독을 그대로 사용 |
+설치·기능·채팅 방식과 CLI 방식·원격·원격 수집은 [Orca 가이드](agent_workspace/orca_guide.md)에 있습니다. 2026-12-02 재확인에서 달라진 점은 다음과 같습니다.
 
-### 주요 기능
-
-- **병렬 worktree:** 한 prompt를 여러 agent에 나눠 각자 worktree에서 실행하고, 결과를 비교해 하나를 병합합니다.
-- **리뷰:** AI가 만든 diff의 줄마다 주석을 달아 agent에 돌려보내고 앱 안에서 commit합니다.
-- **연동:** GitHub PR·issue와 Linear 보드를 앱에서 보고, 작업에서 바로 worktree를 엽니다.
-- **원격:** SSH worktree로 원격 서버에서 agent를 실행하며 자동 재연결과 포트 전달을 지원합니다.
-- **UI 작업:** Design Mode에서 Chromium 창의 요소를 클릭하면 HTML·CSS·캡처가 prompt에 들어갑니다.
-- **자동화:** agent가 `orca worktree create` 등 Orca CLI로 작업 공간을 직접 만듭니다.
-- **사용량:** Claude·Codex 사용량과 한도 초기화 시각을 보고 계정을 바꿉니다.
-- **모바일:** 휴대폰에서 완료 알림을 받고 후속 지시를 보냅니다.
-
-### 시작
-
-```bash
-# macOS (이름 orca만 쓰면 다른 Plotly cask가 설치됨)
-brew install --cask stablyai/orca/orca
-# Arch Linux
-yay -S stably-orca-bin
-```
-
-그 밖의 OS는 [onorca.dev/download](https://onorca.dev/download)나 GitHub 릴리스에서 받습니다.
+- 공식 사이트가 `onorca.dev`에서 `orca.dev`로 바뀌었고 판은 v1.4.286(2026-12-01)입니다.
+- agent를 채팅 화면(Chat UI)과 실제 CLI 터미널 중 골라 돌립니다.
+- 원격 실행이 SSH 호스트, 직접 관리하는 `orca serve`, worktree별 클라우드 VM(실험)으로 늘었습니다.
+- 사용 기록을 보내는 원격 수집이 있으며 설정이나 `DO_NOT_TRACK=1`로 끌 수 있습니다.
 
 **잘 맞는 경우:** 같은 작업을 여러 agent·모델에 시켜 비교하는 경우, GUI에서 diff 리뷰와 PR 흐름을 함께 다루는 경우.
 
@@ -154,14 +112,14 @@ yay -S stably-orca-bin
 
 세 도구와 같은 문제를 다루거나 함께 쓰기 좋은 도구입니다. 모두 2026-10-27에 공식 저장소를 확인했습니다.
 
-| 도구          | 계층      | 라이선스      | 용도                                                                                 |
-|---------------|-----------|---------------|--------------------------------------------------------------------------------------|
-| pi            | Agent     | MIT           | omp의 바탕인 agent toolkit. 통합 LLM API·agent loop·TUI·coding agent CLI             |
-| OpenCode      | Agent     | MIT           | 오픈소스 coding agent. `build`(전체 권한)와 `plan`(읽기 전용) agent를 `Tab`으로 전환 |
-| cmux          | Workspace | 자체 라이선스 | Ghostty 기반 macOS 터미널. 응답 대기 알림·브라우저 분할·PR 상태 사이드바             |
-| Claude Squad  | Workspace | AGPL-3.0      | 한 터미널에서 여러 agent를 작업별 git workspace로 관리(`cs`)                         |
-| container-use | Isolation | Apache-2.0    | agent마다 자기 branch의 컨테이너 환경을 주는 MCP 서버(Dagger 기반)                   |
-| ccusage       | Observe   | MIT           | Claude Code·Codex·OpenCode·Amp 등의 로컬 기록으로 토큰 사용량·비용 집계              |
+| 도구          | 계층      | 라이선스      | 용도                                                                                                       |
+|---------------|-----------|---------------|------------------------------------------------------------------------------------------------------------|
+| pi            | Agent     | MIT           | omp의 바탕인 agent toolkit. 통합 LLM API·agent loop·TUI·coding agent CLI                                   |
+| OpenCode      | Agent     | MIT           | 오픈소스 coding agent. 2026-12 기준 v2, 자세한 내용은 [opencode 가이드](agent_workspace/opencode_guide.md) |
+| cmux          | Workspace | 자체 라이선스 | Ghostty 기반 macOS 터미널. 응답 대기 알림·브라우저 분할·PR 상태 사이드바                                   |
+| Claude Squad  | Workspace | AGPL-3.0      | 한 터미널에서 여러 agent를 작업별 git workspace로 관리(`cs`)                                               |
+| container-use | Isolation | Apache-2.0    | agent마다 자기 branch의 컨테이너 환경을 주는 MCP 서버(Dagger 기반)                                         |
+| ccusage       | Observe   | MIT           | Claude Code·Codex·OpenCode·Amp 등의 로컬 기록으로 토큰 사용량·비용 집계                                    |
 
 `npx ccusage@latest`는 설치 없이 바로 일별 사용량을 보여 주므로, 여러 agent를 병렬로 돌리기 전 비용 기준선을 잡는 데 유용합니다.
 
@@ -210,7 +168,7 @@ yay -S stably-orca-bin
 
 - herdr: [GitHub](https://github.com/herdrdev/herdr), [문서](https://herdr.dev/docs/) — ★★★☆☆
 - omp (Oh My Pi): [GitHub](https://github.com/can1357/oh-my-pi), [omp.sh](https://omp.sh/) — ★★★☆☆
-- Orca: [GitHub](https://github.com/stablyai/orca), [문서](https://www.onorca.dev/docs) — ★★★☆☆
+- Orca: [GitHub](https://github.com/stablyai/orca), [문서](https://orca.dev/docs) — ★★★☆☆
 - pi: [GitHub](https://github.com/earendil-works/pi) — ★★★☆☆
 - OpenCode: [GitHub](https://github.com/anomalyco/opencode) — ★★★☆☆
 - cmux: [GitHub](https://github.com/manaflow-ai/cmux) — ★★★☆☆
@@ -222,6 +180,7 @@ yay -S stably-orca-bin
 - Orca 소개 기사: [AgentConn](https://agentconn.com/blog/orca-ade-agent-fleet-parallel-coding-agents-2026/) — ★★☆☆☆
 - [공식 참조 노트](../../_reference/ai_agent_workspace_tools_official_notes.md)
 - [AI 코딩 도구 비교](ai_coding_tools_comparison.md)
+- [에이전트 운영 도구 비교](ai_agent_workspace_tools_comparison.md)
 - [Harness Engineering](harness_engineering.md)
 
 ---
@@ -239,6 +198,6 @@ yay -S stably-orca-bin
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-10-27
+**마지막 업데이트**: 2026-12-02
 
 © 2026 siasia86. Licensed under CC BY 4.0.

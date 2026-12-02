@@ -1,6 +1,6 @@
 ---
 name: ai-agent-workspace-tools-official-notes
-description: AI 코딩 에이전트를 실행·관리·병렬화하는 도구(herdr, omp, Orca, pi, OpenCode, cmux, Claude Squad, container-use, ccusage)의 공식 저장소·README 기반 참조 노트.
+description: AI 코딩 에이전트를 실행·관리·병렬화하는 도구(herdr, omp, Orca, pi, OpenCode, cmux, Claude Squad, container-use, ccusage, Zed, Paseo, T3 Code)의 공식 저장소·README 기반 참조 노트와 Anthropic의 Agent SDK 구독 정책.
 tags:
   - ai-tools
   - coding-agent
@@ -8,7 +8,10 @@ tags:
   - oh-my-pi
   - orca
   - worktree
-last_checked: 2026-10-27
+  - zed
+  - paseo
+  - t3code
+last_checked: 2026-12-02
 sources:
   - https://github.com/herdrdev/herdr
   - https://herdr.dev/docs/
@@ -24,6 +27,17 @@ sources:
   - https://github.com/ccusage/ccusage
   - https://github.com/BloopAI/vibe-kanban
   - https://github.com/stravu/crystal
+  - https://orca.dev/docs
+  - https://github.com/zed-industries/zed
+  - https://zed.dev/docs/ai/overview
+  - https://zed.dev/docs/ai/external-agents
+  - https://zed.dev/blog/terminal-threads
+  - https://github.com/getpaseo/paseo
+  - https://paseo.sh/docs
+  - https://github.com/pingdotgg/t3code
+  - https://opencode.ai/docs
+  - https://code.claude.com/docs/en/legal-and-compliance
+  - https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan
 ---
 
 # AI 에이전트 운영 도구 참조 노트
@@ -100,7 +114,50 @@ sources:
 - Vibe Kanban(`BloopAI/vibe-kanban`)은 README 첫머리에 서비스 종료(sunsetting)를 알렸습니다.
 - Crystal(`stravu/crystal`)은 저장소 설명에 Nimbalyst로 바뀌었다고 적었고 2026-02 이후 갱신이 없습니다.
 
-## 4. 적용 범위와 제한
+## 4. 2026-12-02 재확인과 추가 도구
+
+에이전트 운영 도구 여섯(herdr·Orca·Zed·Paseo·T3 Code·opencode) 비교를 위해 공식 저장소(GitHub API)와 공식 문서를 다시 확인했습니다. 일부 항목은 하위 조사 도구가 원문을 읽어 요약했고, 핵심 문장(Paseo 구독·중계, T3 Code 원격 수집·권한·FAQ, herdr README, Orca 원격 수집, Anthropic 정책 문장, opencode 변경 이력)은 원문에서 다시 대조했습니다.
+
+### 저장소 정보 (2026-12-02)
+
+| 도구     | 공식 저장소          | 라이선스                                                  | 확인한 판             | 저장소 생성 | GitHub 별 |
+|----------|----------------------|-----------------------------------------------------------|-----------------------|-------------|-----------|
+| herdr    | `herdrdev/herdr`     | Apache-2.0                                                | v0.9.5 (2026-10-14)   | 2026-03-27  | 약 5.4만  |
+| Orca     | `stablyai/orca`      | MIT                                                       | v1.4.286 (2026-12-01) | 2026-03-17  | 약 15만   |
+| Zed      | `zed-industries/zed` | Apache-2.0·GPL 파일 공존(GitHub 표시 NOASSERTION)         | v1.30.2 (2026-11-25)  | 2021-02-20  | 약 9.6만  |
+| Paseo    | `getpaseo/paseo`     | Apache-2.0, 제3자 구성 요소 제외(GitHub 표시 NOASSERTION) | v0.18.2 (2026-11-30)  | 2025-10-13  | 약 2.7만  |
+| T3 Code  | `pingdotgg/t3code`   | MIT(상표 제외)                                            | v0.1.13 (2026-11-26)  | 2026-02-08  | 약 8.6만  |
+| OpenCode | `anomalyco/opencode` | MIT                                                       | v2.4.3 (2026-11-29)   | 2025-04-30  | 약 23만   |
+
+- OpenCode는 GitHub "Latest" 표시가 v1.19.6(2026-11-17)에 남아 있으나 v2.x 릴리스가 이어지고 문서도 v2 기준입니다.
+- Orca 공식 사이트는 `orca.dev`로 바뀌었습니다.
+
+### 10-27 이후 달라진 점
+
+- herdr: 새 정식 릴리스 없음(preview 판은 별도). README에 Windows 설치 줄(`install.ps1`) 추가. Windows 문서의 정식 지원 문구는 하위 조사 보고이며 원문 대조 못 함. Claude Code 연동은 `SessionStart` hook과 화면 감지. 원격은 SSH만.
+- Orca: "Run any agent in Chat UI or as the raw CLI". 채팅 방식은 코드상 `@anthropic-ai/claude-agent-sdk`로 실제 CLI 프로세스를 띄움. 휴대폰 앱(beta)과 Orca Relay·LAN·Tailscale 연결, `orca serve`, 클라우드 VM(실험). 원격 수집은 설정·`DO_NOT_TRACK=1`·`ORCA_TELEMETRY_DISABLED=1`로 끔.
+- OpenCode: v1.3.0(2026-03-22) "Removed anthropic oauth plugin". v2.2.3(2026-10-30) Claude Agent 공급자 추가("Claude Agent in /connect to use your Claude Code login and models").
+
+### 새로 확인한 도구
+
+- Zed: 외부 agent는 ACP Registry로 설치하며 "Claude Agent owns its own authentication and billing". Claude 어댑터 `agentclientprotocol/claude-agent-acp`의 설명은 "Use Claude Agent SDK from any ACP client". Terminal Threads(2026-05-20 블로그), Parallel Agents, `agent.tool_permissions`. 공식 휴대폰 기능 없음.
+- Paseo: "Paseo runs Claude Code through the official `claude` CLI and the Claude Agent SDK", "counts against your normal Claude plan limits". "Relay is off on new installations", 중계 사용 시 종단 간 암호화. "Paseo collects no telemetry, requires no account".
+- T3 Code: Claude 어댑터가 Agent SDK 사용(`apps/server/package.json`). FAQ "Can I use T3 Code with my Claude Code subscription?" → "Yes." 새 대화 기본 권한 Full access. 원격 수집 기본 켜짐, `T3CODE_TELEMETRY_ENABLED=false`·`DO_NOT_TRACK=1`로 끔.
+
+### Anthropic 정책
+
+- 법률·준수 문서: Agent SDK를 쓰는 제품·서비스는 API 키 인증을 써야 하며, 제3자 개발자가 Claude.ai 로그인을 제공하는 것은 허용하지 않음. 최종 사용자가 "unmodified Claude Code binary with their own Claude subscription"으로 로그인하는 것은 막지 않음.
+- 지원 문서(2026-10-30 판): "Update June 15, 2026: We've paused the previously-announced changes to Claude Agent SDK usage." "Claude Agent SDK, `claude -p`, and third-party app usage still draw from your subscription limits." 2026-10-07 갱신의 월 API 크레딧은 플랜 로그인 상태 SDK 사용에는 쓰이지 않음.
+- Zed 블로그(2026-05-20)의 "Terminal Threads are now the only way to keep using Claude Code in Zed with your existing Claude subscription"은 보류 전 공지에 근거한 설명입니다.
+- 6월 변경의 첫 공지 원문은 찾지 못했습니다(2차 보도만 확인).
+
+### 미확인
+
+- Orca Relay·T3 Connect의 종단 간 암호화 여부, 중계 직접 운영 절차(Paseo 포함).
+- Orca의 Claude 구독·API 키 사용 방식(문서 없음), 각 도구의 Claude Code hook 처리.
+- herdr 원격 수집 여부, Paseo Windows 정식 지원, Zed `tool_permissions`의 외부 agent 적용 여부, OpenCode 공식 휴대폰 앱.
+
+## 5. 적용 범위와 제한
 
 - 기능 설명은 각 README의 주장이며 성능 수치(예: 토큰 절감률)는 독립 검증하지 않았습니다.
 - 설치 스크립트를 `curl | sh`로 실행하는 방식은 실행 전에 스크립트 내용과 출처를 확인합니다.

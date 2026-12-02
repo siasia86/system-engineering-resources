@@ -535,6 +535,13 @@ RDBMS, NoSQL, 운영, 포렌식.
 | [AI 작성 인프라 코드 검토](06_career/ai_tools/ai_generated_infra_code_review.md)         | 오류 유형, 자동 검사, 검토 점검표            |
 | [AI 코딩 도구 비교](06_career/ai_tools/ai_coding_tools_comparison.md)                    | Kiro·Claude Code·Codex·Cursor·Copilot 비교   |
 | [AI 에이전트 운영 도구](06_career/ai_tools/ai_agent_workspace_tools.md)                  | herdr·omp·Orca 등 실행·병렬·관리 도구        |
+| [AI 에이전트 운영 도구 비교](06_career/ai_tools/ai_agent_workspace_tools_comparison.md)  | herdr·Orca·Zed·Paseo·T3 Code·opencode 비교   |
+| [herdr 가이드](06_career/ai_tools/agent_workspace/herdr_guide.md)                        | 터미널 유지·상태 표시·SSH 원격               |
+| [Orca 가이드](06_career/ai_tools/agent_workspace/orca_guide.md)                          | worktree 병렬·diff 검토·휴대폰               |
+| [Zed 에이전트 기능](06_career/ai_tools/agent_workspace/zed_agent_guide.md)               | ACP 외부 agent·Terminal Threads              |
+| [Paseo 가이드](06_career/ai_tools/agent_workspace/paseo_guide.md)                        | 데몬·휴대폰 원격·종단 간 암호화 중계         |
+| [T3 Code 가이드](06_career/ai_tools/agent_workspace/t3_code_guide.md)                    | 대화별 agent·공급자 바꾸기·원격              |
+| [opencode 가이드](06_career/ai_tools/agent_workspace/opencode_guide.md)                  | 공급자 무관 agent·서버·권한 규칙             |
 | [AI 시대 다섯 업무 원형](06_career/ai_tools/ai_work_archetypes.md)                       | Boris Cherny의 역할 구분과 팀 구성           |
 | [Aside AI 브라우저](06_career/ai_tools/aside_browser_guide.md)                           | 기능·플랫폼·요금·권한·CLI·MCP                |
 | [Harness Engineering](06_career/ai_tools/harness_engineering.md)                         | 에이전트 환경·검증·상태 전달·참고 구현       |
@@ -697,6 +704,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-02
 
 © 2026 siasia86. Licensed under CC BY 4.0.

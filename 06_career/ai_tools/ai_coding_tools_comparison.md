@@ -366,6 +366,7 @@ UI 컴포넌트와 풀스택 앱을 프롬프트로 생성하는 웹 기반 도�
 
 - [AI 코딩 도구 참조 노트](../../_reference/ai_coding_tools_official_notes.md) — 가격·모델·벤치마크 검증 기록
 - [Claude Code 참조 노트](../../_reference/claude_code_official_notes.md) — Claude Code·Claude 모델 검증 기록
+- [에이전트 운영 도구 비교](ai_agent_workspace_tools_comparison.md) — herdr·Orca·Zed·Paseo·T3 Code·opencode 등 agent를 여러 개 돌리고 원격으로 보는 도구
 - Kiro Pricing: [kiro.dev/pricing](https://kiro.dev/pricing) — ★★★☆☆
 - Kiro Models: [kiro.dev/docs/models](https://kiro.dev/docs/models/) — ★★★☆☆
 - Kiro Headless (CI) 모드: [kiro.dev/docs/cli/headless](https://kiro.dev/docs/cli/headless/) — ★★★☆☆
@@ -404,6 +405,6 @@ UI 컴포넌트와 풀스택 앱을 프롬프트로 생성하는 웹 기반 도�
 
 **작성일**: 2026-07-27
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-02
 
 © 2026 siasia86. Licensed under CC BY 4.0.
