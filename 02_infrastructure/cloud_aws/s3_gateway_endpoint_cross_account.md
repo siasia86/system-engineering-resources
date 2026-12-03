@@ -2,17 +2,39 @@
 
 ## 목차
 
-| 섹션                                                                                                                                                                                                                 |
-|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [구성도](#구성도) / [1단계: A계정 - S3 Gateway Endpoint 생성](#1단계-a계정---s3-gateway-endpoint-생성) / [2단계: B계정 - S3 버킷 정책 (크로스 계정 허용)](#2단계-b계정---s3-버킷-정책-크로스-계정-허용)              |
-| [3단계: A계정 - IAM 정책 (EC2에서 B계정 S3 접근)](#3단계-a계정---iam-정책-ec2에서-b계정-s3-접근) / [4단계: A계정 - VPC Endpoint 정책 (선택)](#4단계-a계정---vpc-endpoint-정책-선택) / [5단계: 테스트](#5단계-테스트) |
-| [확인 체크리스트](#확인-체크리스트) / [AWS 콘솔(웹)에서 설정하는 방법](#aws-콘솔웹에서-설정하는-방법) / [주의사항](#주의사항)                                                                                        |
+| 섹션                                                                                                                                                                                                                              |
+|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [검토 요약](#검토-요약) / [구성도](#구성도) / [1단계: A계정 - S3 Gateway Endpoint 생성](#1단계-a계정---s3-gateway-endpoint-생성) / [2단계: B계정 - S3 버킷 정책 (크로스 계정 허용)](#2단계-b계정---s3-버킷-정책-크로스-계정-허용) |
+| [3단계: A계정 - IAM 정책 (EC2에서 B계정 S3 접근)](#3단계-a계정---iam-정책-ec2에서-b계정-s3-접근) / [4단계: A계정 - VPC Endpoint 정책 (선택)](#4단계-a계정---vpc-endpoint-정책-선택) / [5단계: 테스트](#5단계-테스트)              |
+| [보안 보완 사항](#보안-보완-사항) / [작업 유형별 선택](#작업-유형별-선택) / [확인 체크리스트](#확인-체크리스트) / [AWS 콘솔(웹)에서 설정하는 방법](#aws-콘솔웹에서-설정하는-방법)                                                 |
+| [주의사항](#주의사항) / [확인 범위](#확인-범위)                                                                                                                                                                                   |
 
 
 ---
 
 
 A계정 EC2 (10.120.0.0/20) → B계정 S3 버킷 업로드 구성 (동일 리전: us-east-1)
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 검토 요약
+
+이 구성은 EC2 IAM Role, B계정 버킷 정책, A계정 S3 Gateway Endpoint 세 가지를 조합합니다. 키 관리와 네트워크 비용 면에서는 맞는 방향입니다. 다만 아래 보완 사항을 함께 적용해야 권한 범위와 객체 소유 문제가 생기지 않습니다.
+
+| 관점           | 평가      | 근거와 보완                                                                                                                                               |
+|----------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 키 관리        | 적절      | EC2 Instance Profile의 임시 자격증명을 쓰므로 장기 Access Key를 서버에 두지 않습니다. IMDSv2를 강제해 자격증명 탈취 경로를 줄입니다                       |
+| 네트워크·비용  | 적절      | Gateway Endpoint는 추가 요금이 없고, 같은 리전 S3 트래픽을 NAT Gateway 없이 보냅니다                                                                      |
+| 양쪽 정책      | 적절      | 계정 간 접근은 A계정 IAM 정책과 B계정 버킷 정책이 모두 허용해야 합니다                                                                                    |
+| Principal 범위 | 보완 필요 | `arn:aws:iam::<A계정>:root`는 A계정에서 S3 권한을 가진 모든 사용자와 Role을 허용합니다. 업로드 Role ARN으로 좁힙니다                                      |
+| 권한 범위      | 보완 필요 | 업로드만 한다면 `s3:PutObject`로 충분합니다. 읽기가 필요할 때만 `GetObject`·`ListBucket`을 더합니다                                                       |
+| 객체 소유권    | 확인 필요 | 버킷이 ACL 사용(Object writer) 설정이면 A계정이 업로드한 객체를 A계정이 소유합니다. `BucketOwnerEnforced`인지 확인합니다                                  |
+| KMS 암호화     | 확인 필요 | B 버킷이 SSE-KMS를 쓰면 고객 관리 키의 키 정책과 A Role의 KMS 권한이 모두 필요합니다. AWS 관리 키 `aws/s3`로 암호화한 객체는 계정 간에 공유할 수 없습니다 |
+| Endpoint 정책  | 주의      | 버킷 하나만 허용하면 같은 VPC의 다른 S3 접근이 함께 막힙니다                                                                                              |
+
+자세한 근거와 예제는 [보안 보완 사항](#보안-보완-사항)에, 단발성과 반복 작업별 대안은 [작업 유형별 선택](#작업-유형별-선택)에 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -25,10 +47,10 @@ A계정 EC2 (10.120.0.0/20) → B계정 S3 버킷 업로드 구성 (동일 리�
 │  Account-A (us-east-1)    │          │  Account-B (us-east-1)    │
 │                           │          │                           │
 │  EC2 (10.120.0.0/20)      │          │  S3 Bucket                │
-│    │                      │          │    (b-account-bucket)     │
+│    │  (IAM Role)          │          │    (b-account-bucket)     │
 │    v                      │          │                           │
 │  S3 Gateway Endpoint      │ ───────> │  Bucket Policy            │
-│  (vpce-xxxx)              │          │    (Allow Account-A)      │
+│  (vpce-xxxx)              │          │    (Allow Role + VPCE)    │
 └───────────────────────────┘          └───────────────────────────┘
 ```
 
@@ -60,36 +82,56 @@ aws ec2 create-vpc-endpoint \
   --region us-east-1
 ```
 
+**원문 인용과 풀이**
+
+> "There is no additional charge for using gateway endpoints."
+> — [AWS PrivateLink: Gateway endpoints for Amazon S3](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)
+
+Gateway Endpoint 자체에는 시간당 요금이나 데이터 처리 요금이 붙지 않습니다. NAT Gateway를 거치면 처리한 데이터 양만큼 요금이 붙으므로, 업로드 양이 많을수록 Endpoint를 두는 효과가 커집니다.
+
+> "A gateway endpoint is available only in the Region where you created it."
+> — [AWS PrivateLink: Gateway endpoints for Amazon S3](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)
+
+이 구성은 A계정과 B계정 버킷이 모두 us-east-1에 있어서 Gateway Endpoint를 쓸 수 있습니다. B계정 버킷이 다른 리전에 있다면 Gateway Endpoint를 거치지 않으므로 NAT Gateway나 다른 경로가 필요합니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
 ## 2단계: B계정 - S3 버킷 정책 (크로스 계정 허용)
 
-B계정의 S3 버킷에 아래 정책을 적용합니다.
+B계정의 S3 버킷에 아래 정책을 적용합니다. Principal은 A계정 전체(`:root`)가 아니라 업로드에 쓰는 Role ARN으로 지정하고, 업로드 경로와 동작을 좁힙니다.
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "AllowFromAccountAVpce",
+      "Sid": "AllowUploadFromAccountARoleViaVpce",
       "Effect": "Allow",
       "Principal": {
-        "AWS": "arn:aws:iam::<A계정 12자리 ID>:root"
+        "AWS": "arn:aws:iam::<A계정 12자리 ID>:role/<업로드 Role 이름>"
       },
-      "Action": [
-        "s3:PutObject",
-        "s3:GetObject",
-        "s3:ListBucket"
-      ],
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::b-account-bucket/<업로드 경로>/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:sourceVpce": "vpce-xxxxxxxx"
+        }
+      }
+    },
+    {
+      "Sid": "DenyInsecureTransport",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
       "Resource": [
         "arn:aws:s3:::b-account-bucket",
         "arn:aws:s3:::b-account-bucket/*"
       ],
       "Condition": {
-        "StringEquals": {
-          "aws:sourceVpce": "vpce-xxxxxxxx"
+        "Bool": {
+          "aws:SecureTransport": "false"
         }
       }
     }
@@ -97,7 +139,18 @@ B계정의 S3 버킷에 아래 정책을 적용합니다.
 }
 ```
 
-> 🟡 `aws:sourceVpce` 조건은 선택사항입니다. VPC Endpoint를 통한 접근만 허용하려면 추가하고, 제한 없이 A계정 전체를 허용하려면 `Condition` 블록을 제거합니다.
+- `:root` Principal은 "A계정 안에서 IAM 정책으로 허용받은 누구나"라는 뜻입니다. A계정에 S3 전체 권한을 가진 다른 Role이 있으면 그 Role도 B 버킷에 쓸 수 있게 되므로, Role ARN으로 좁히는 편이 안전합니다.
+- `s3:PutObject` 하나로 일반 업로드와 멀티파트 업로드(`CreateMultipartUpload`, `CompleteMultipartUpload`)를 모두 처리합니다. 업로드 결과를 A계정에서 다시 읽어야 할 때만 `s3:GetObject`(객체 ARN)와 `s3:ListBucket`(버킷 ARN)을 별도 Statement로 더합니다.
+- `DenyInsecureTransport`는 HTTP(평문) 요청을 거부합니다. AWS CLI와 SDK는 기본적으로 HTTPS를 쓰므로 정상 업로드에는 영향이 없습니다.
+
+> 🟡 `aws:sourceVpce` 조건은 선택사항입니다. 넣으면 해당 Endpoint를 거친 요청만 허용됩니다. 넣었는데 EC2 서브넷의 라우트 테이블에 Endpoint가 연결되지 않았다면, 요청이 NAT Gateway로 나가서 AccessDenied가 납니다. 업로드가 거부되면 이 연결부터 확인합니다.
+
+**원문 인용과 풀이**
+
+> "You can't use the aws:SourceIp condition"
+> — [AWS PrivateLink: Gateway endpoints for Amazon S3](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html) (일부 발췌)
+
+Endpoint를 거친 요청에는 공인 IP가 없어서 버킷 정책에 `aws:SourceIp` 조건을 쓸 수 없습니다. 같은 페이지는 IP로 제한하려면 `aws:VpcSourceIp`를 쓰라고 안내합니다. "어느 Endpoint를 거쳤는가"로 제한할 때는 위 예시처럼 `aws:sourceVpce`를 씁니다. 두 조건은 확인하는 대상이 다르므로 목적에 맞게 고릅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -105,27 +158,23 @@ B계정의 S3 버킷에 아래 정책을 적용합니다.
 
 ## 3단계: A계정 - IAM 정책 (EC2에서 B계정 S3 접근)
 
-A계정의 EC2에 연결된 IAM Role에 아래 정책을 추가합니다.
+A계정의 EC2에 연결된 IAM Role에 아래 정책을 추가합니다. 버킷 정책과 같은 범위로 맞춥니다.
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
+      "Sid": "UploadToAccountBBucket",
       "Effect": "Allow",
-      "Action": [
-        "s3:PutObject",
-        "s3:GetObject",
-        "s3:ListBucket"
-      ],
-      "Resource": [
-        "arn:aws:s3:::b-account-bucket",
-        "arn:aws:s3:::b-account-bucket/*"
-      ]
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::b-account-bucket/<업로드 경로>/*"
     }
   ]
 }
 ```
+
+B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 더합니다. 자세한 내용은 [KMS 암호화](#kms-암호화)에 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -133,7 +182,9 @@ A계정의 EC2에 연결된 IAM Role에 아래 정책을 추가합니다.
 
 ## 4단계: A계정 - VPC Endpoint 정책 (선택)
 
-Endpoint에서 B계정 버킷만 허용하도록 제한할 수 있습니다.
+Endpoint 정책은 이 VPC에서 Endpoint를 거쳐 갈 수 있는 S3 범위를 정합니다. 정책은 두 가지 방식으로 쓸 수 있습니다.
+
+**방식 1: 버킷 단위로 제한**
 
 ```bash
 aws ec2 modify-vpc-endpoint \
@@ -144,20 +195,46 @@ aws ec2 modify-vpc-endpoint \
       {
         "Effect": "Allow",
         "Principal": "*",
-        "Action": [
-          "s3:PutObject",
-          "s3:GetObject",
-          "s3:ListBucket"
-        ],
-        "Resource": [
-          "arn:aws:s3:::b-account-bucket",
-          "arn:aws:s3:::b-account-bucket/*"
-        ]
+        "Action": "s3:PutObject",
+        "Resource": "arn:aws:s3:::b-account-bucket/*"
       }
     ]
   }' \
   --region us-east-1
 ```
+
+이렇게 하면 B 버킷 외의 모든 S3 접근이 이 Endpoint에서 막힙니다. 같은 VPC의 다른 서버가 A계정 자체 버킷이나 AWS 서비스 버킷을 쓰고 있다면 함께 실패합니다.
+
+**방식 2: 버킷 소유 계정 단위로 제한**
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowOnlyTrustedAccounts",
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "s3:ResourceAccount": [
+            "<A계정 12자리 ID>",
+            "<B계정 12자리 ID>"
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+
+허용한 계정이 소유한 버킷으로만 나갈 수 있게 합니다. 버킷을 새로 만들 때마다 정책을 고칠 필요가 없고, 모르는 계정의 버킷으로 데이터가 유출되는 경로도 막습니다.
+
+**원문 인용과 풀이**
+
+AWS 문서는 Endpoint 정책을 좁힐 때, 사용하는 AWS 서비스가 S3 버킷 접근을 필요로 하는지 먼저 확인하고 필요하면 그 버킷에 `s3:GetObject`를 허용하라고 안내합니다([Gateway endpoints for Amazon S3](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)). 방식 2는 AWS가 소유한 버킷을 허용 목록에 넣지 않으므로, OS 패키지 저장소나 에이전트 설치 파일처럼 AWS 소유 버킷에서 받는 것이 있다면 해당 버킷을 별도 Statement로 허용합니다. 어떤 버킷이 필요한지는 쓰는 서비스와 OS의 공식 문서에서 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -165,11 +242,362 @@ aws ec2 modify-vpc-endpoint \
 
 ## 5단계: 테스트
 
+업로드 전용 권한이면 `aws s3 ls`는 거부되는 것이 정상입니다. 업로드는 A계정에서, 결과 확인은 B계정에서 합니다.
+
 ```bash
-# A계정 EC2에서 실행
-aws s3 ls s3://b-account-bucket/ --region us-east-1
-aws s3 cp test.txt s3://b-account-bucket/test.txt --region us-east-1
+# A계정 EC2에서 실행: 업로드
+aws s3 cp test.txt s3://b-account-bucket/<업로드 경로>/test.txt --region us-east-1
+
+# A계정 EC2에서 실행: 지금 쓰는 자격증명이 EC2 Role인지 확인
+aws sts get-caller-identity
+
+# B계정에서 실행: 객체 소유자와 암호화 방식 확인
+aws s3api head-object \
+  --bucket b-account-bucket \
+  --key <업로드 경로>/test.txt \
+  --region us-east-1
 ```
+
+- `get-caller-identity`의 `Arn`이 `assumed-role/<업로드 Role 이름>/i-...` 형태이면 EC2 Role의 임시 자격증명을 쓰고 있는 것입니다. `user/...`로 나오면 서버 어딘가에 장기 Access Key가 설정되어 있다는 뜻이므로 찾아서 제거합니다.
+- B계정에서 `head-object`가 성공하고 `ServerSideEncryption` 값이 버킷 기본 암호화와 같으면 정상입니다.
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 보안 보완 사항
+
+### 객체 소유권
+
+B 버킷의 Object Ownership 설정에 따라, A계정이 업로드한 객체를 누가 소유하는지가 달라집니다.
+
+**원문 인용과 풀이**
+
+> "By default, Object Ownership is set to the Bucket owner enforced setting and all ACLs are disabled."
+> — [Controlling ownership of objects and disabling ACLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html)
+
+기본값인 `BucketOwnerEnforced`에서는 ACL이 꺼져 있고, 누가 업로드했든 버킷 소유자(B계정)가 객체를 소유합니다. 계정 간 업로드에서 가장 다루기 쉬운 설정입니다.
+
+> "The AWS account that uploads an object owns the object."
+> — [Controlling ownership of objects and disabling ACLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html) (Object writer 설정 설명)
+
+예전에 만든 버킷이 `ObjectWriter` 설정으로 남아 있으면 A계정이 업로드한 객체를 A계정이 소유합니다. 이 경우 B계정은 버킷 소유자인데도 해당 객체를 읽지 못할 수 있습니다.
+
+```bash
+# B계정에서 실행: 현재 설정 확인
+aws s3api get-bucket-ownership-controls --bucket b-account-bucket
+
+# 기대 결과
+# "ObjectOwnership": "BucketOwnerEnforced"
+
+# B계정에서 실행: 다른 값이면 BucketOwnerEnforced로 변경
+aws s3api put-bucket-ownership-controls \
+  --bucket b-account-bucket \
+  --ownership-controls 'Rules=[{ObjectOwnership=BucketOwnerEnforced}]'
+```
+
+> 🟡 이미 ACL로 다른 계정에 권한을 준 객체가 있다면, 변경하기 전에 그 권한을 버킷 정책으로 옮겨야 합니다. 그렇지 않으면 ACL로 주었던 접근이 끊깁니다.
+
+### KMS 암호화
+
+B 버킷의 기본 암호화가 SSE-S3이면 추가 설정이 필요 없습니다. SSE-KMS이면 어떤 키를 쓰는지에 따라 달라집니다.
+
+**원문 인용과 풀이**
+
+> "Objects encrypted using SSE-KMS with AWS managed keys can't be shared cross-account."
+> — [Using server-side encryption with AWS KMS keys (SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html)
+
+AWS 관리 키 `aws/s3`로 암호화한 객체는 다른 계정과 공유할 수 없습니다. 같은 페이지는 업로드하는 주체와 읽는 주체가 같은 계정이면 `aws/s3`를 계정 간 작업에도 쓸 수 있다고 덧붙입니다. 하지만 이 구성처럼 A계정이 올리고 B계정이 읽는 경우는 여기에 해당하지 않습니다.
+
+> "you cannot change any properties of AWS managed keys, rotate them, change their key policies"
+> — [AWS KMS concepts: AWS managed keys](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html) (일부 발췌)
+
+AWS 관리 키는 키 정책을 바꿀 수 없어서 A계정을 허용하도록 고칠 방법이 없습니다. 계정 간 업로드에는 B계정의 고객 관리 키를 씁니다.
+
+> "The key policy for the KMS key must give the external account"
+> — [Allowing users in other accounts to use a KMS key](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html) (일부 발췌)
+
+고객 관리 키는 두 곳에서 허용해야 합니다. B계정 키 정책이 A계정(또는 A Role)을 허용하고, A계정 IAM 정책이 그 키 사용을 허용해야 합니다. 버킷 정책과 IAM 정책의 관계와 같습니다.
+
+```json
+{
+  "Sid": "AllowAccountAUploadRoleUseOfKey",
+  "Effect": "Allow",
+  "Principal": {
+    "AWS": "arn:aws:iam::<A계정 12자리 ID>:role/<업로드 Role 이름>"
+  },
+  "Action": [
+    "kms:GenerateDataKey",
+    "kms:Decrypt"
+  ],
+  "Resource": "*"
+}
+```
+
+위 Statement는 B계정 고객 관리 키의 키 정책에 더합니다. A계정 Role에는 아래 정책을 더합니다.
+
+```json
+{
+  "Sid": "UseAccountBBucketKey",
+  "Effect": "Allow",
+  "Action": [
+    "kms:GenerateDataKey",
+    "kms:Decrypt"
+  ],
+  "Resource": "arn:aws:kms:us-east-1:<B계정 12자리 ID>:key/<키 ID>"
+}
+```
+
+- `kms:GenerateDataKey`는 업로드할 때 데이터 키를 만드는 데 씁니다.
+- `kms:Decrypt`는 멀티파트 업로드를 마무리할 때 필요합니다. `aws s3 cp`는 큰 파일을 자동으로 멀티파트로 올리므로 함께 둡니다.
+
+```bash
+# B계정에서 실행: 버킷 기본 암호화와 키 확인
+aws s3api get-bucket-encryption --bucket b-account-bucket
+```
+
+### EC2 자격증명 보호 (IMDSv2)
+
+EC2 Role의 임시 자격증명은 인스턴스 메타데이터 서비스(IMDS)에서 받습니다. IMDSv2를 강제하면 세션 토큰 없이는 메타데이터를 읽을 수 없어서, 웹 애플리케이션의 SSRF 취약점 등으로 자격증명이 새어 나가는 경로가 줄어듭니다.
+
+```bash
+# A계정에서 실행: IMDSv2 강제, 홉 제한 1
+aws ec2 modify-instance-metadata-options \
+  --instance-id i-xxxxxxxxxxxxxxxxx \
+  --http-tokens required \
+  --http-put-response-hop-limit 1 \
+  --region us-east-1
+```
+
+- 홉 제한 1이면 인스턴스 밖으로 토큰 응답이 나가지 않습니다. 같은 인스턴스에서 컨테이너가 IMDS를 써야 한다면 2로 둡니다.
+
+### Organizations 조건 (같은 조직인 경우)
+
+A계정과 B계정이 같은 AWS Organization에 속하면 조직 ID로 한 번 더 제한할 수 있습니다.
+
+**원문 인용과 풀이**
+
+> "Use this key to compare the identifier of the organization in AWS Organizations."
+> — [AWS global condition context keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html) (`aws:PrincipalOrgID`)
+
+요청한 주체가 속한 조직 ID를 비교하는 조건입니다. 버킷 정책의 Allow Statement에 더하면, 실수로 Principal을 넓게 적어도 조직 밖 계정은 허용되지 않습니다.
+
+```json
+"Condition": {
+  "StringEquals": {
+    "aws:sourceVpce": "vpce-xxxxxxxx",
+    "aws:PrincipalOrgID": "o-xxxxxxxxxx"
+  }
+}
+```
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 작업 유형별 선택
+
+이 문서의 기본 구성(Role + 버킷 정책 + Gateway Endpoint)은 같은 경로로 계속 업로드하는 경우에 맞춘 것입니다. 작업 빈도에 따라 더 가벼운 방법이나 더 관리하기 쉬운 방법을 고를 수 있습니다.
+
+| 작업 유형                     | 권장 방식                                     | 남는 권한                    | 준비 비용 |
+|-------------------------------|-----------------------------------------------|------------------------------|-----------|
+| 간헐적·단발성                 | B계정이 만든 Pre-signed URL                   | 없음(만료 후 무효)           | 낮음      |
+| 간헐적·단발성                 | 기간 제한 버킷 정책                           | 정책 문장(만료 후 효력 없음) | 낮음      |
+| 반복, 파이프라인 1개          | 기본 구성 + [보안 보완 사항](#보안-보완-사항) | 상시                         | 중간      |
+| 반복, KMS·권한을 B계정이 관리 | B계정 Role을 AssumeRole                       | 상시(B계정이 회수)           | 중간      |
+| 반복, 업로드 주체 여러 개     | S3 Access Point                               | 상시(주체별 분리)            | 중간      |
+| 반복, A계정도 원본 보관       | A계정 버킷 + 복제                             | 상시                         | 높음      |
+
+### 1. 간헐적·단발성 작업인 경우
+
+준비가 적고, 작업이 끝나면 권한이 남지 않는 방법이 맞습니다.
+
+#### 방법 1: B계정이 만든 Pre-signed URL (권장)
+
+B계정에서 PUT용 서명 URL을 만들어 A계정 담당자에게 넘기면, A계정 EC2에서는 IAM 설정 없이 `curl`로 업로드합니다. 객체는 처음부터 B계정이 소유합니다.
+
+**원문 인용과 풀이**
+
+> "If you use the AWS CLI or AWS SDKs, the expiration time can be set as high as 7 days."
+> — [Download and upload objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)
+
+CLI나 SDK로 만들면 유효 기간을 최대 7일까지 줄 수 있습니다(콘솔에서 만들면 최대 12시간). 단발성 작업이라면 업로드에 필요한 시간만큼 짧게 줍니다.
+
+> "If you created a presigned URL by using a temporary token, then the URL expires when the token expires."
+> — [Download and upload objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)
+
+Role의 임시 자격증명으로 서명하면, 정한 만료 시간보다 자격증명이 먼저 끝날 때 URL도 함께 무효가 됩니다. 오래 써야 하는 URL이라면 서명에 쓰는 자격증명의 남은 시간도 확인합니다.
+
+> "With a single `PUT` operation, you can upload a single object up to 5 GB in size."
+> — [Uploading objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/upload-objects.html)
+
+Pre-signed URL 하나는 PUT 한 번에 해당하므로 파일 하나는 5GB까지입니다. 더 큰 파일은 멀티파트 업로드의 파트마다 URL을 따로 만들어야 해서 단발성 작업에는 번거롭습니다. 이 경우 방법 2가 낫습니다.
+
+`aws s3 presign` 명령은 다운로드(GET)용 URL만 만들므로, 업로드용 URL은 SDK로 만듭니다.
+
+```python
+# B계정 자격증명으로 실행: 업로드용 URL 생성 (유효 1시간)
+import boto3
+
+s3 = boto3.client("s3", region_name="us-east-1")
+url = s3.generate_presigned_url(
+    ClientMethod="put_object",
+    Params={"Bucket": "b-account-bucket", "Key": "<업로드 경로>/data.tar.gz"},
+    ExpiresIn=3600,
+)
+print(url)
+```
+
+```bash
+# A계정 EC2에서 실행: 받은 URL로 업로드
+curl --fail -T data.tar.gz "<받은 URL>"
+```
+
+- URL을 가진 사람은 누구나 그 키로 업로드할 수 있습니다. 메신저나 티켓에 남기지 말고 짧은 만료로 전달합니다.
+- 업로드 대상 키가 URL에 고정되므로, URL이 유출되어도 다른 경로에는 쓸 수 없습니다.
+- 요청은 서명한 B계정 주체의 권한으로 처리되므로, A계정 Role 전용 Allow 문장의 `aws:sourceVpce` 조건과는 관계가 없습니다. 다만 버킷 정책에 Endpoint 밖 접근을 막는 Deny 문장이 있다면 이 요청에도 적용되므로 함께 확인합니다.
+
+#### 방법 2: 기간 제한 버킷 정책
+
+이미 EC2 Role이 있고 파일이 크거나 여러 개라면, 기본 구성의 버킷 정책에 만료 시각을 넣습니다. 정한 시각이 지나면 그 Statement는 아무것도 허용하지 않습니다.
+
+```json
+{
+  "Sid": "TemporaryUploadFromAccountA",
+  "Effect": "Allow",
+  "Principal": {
+    "AWS": "arn:aws:iam::<A계정 12자리 ID>:role/<업로드 Role 이름>"
+  },
+  "Action": "s3:PutObject",
+  "Resource": "arn:aws:s3:::b-account-bucket/<업로드 경로>/*",
+  "Condition": {
+    "DateLessThan": {
+      "aws:CurrentTime": "2026-12-10T00:00:00Z"
+    }
+  }
+}
+```
+
+- 시각은 UTC로 적습니다.
+- 효력이 끝나도 문장은 정책에 남으므로, 작업이 끝나면 지웁니다. A계정 Role에 더한 정책도 함께 지웁니다.
+
+#### Gateway Endpoint는 필요한가
+
+- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다.
+- NAT Gateway가 있고 데이터가 작다면 생략해도 됩니다. Endpoint는 무료이므로 만들어 두어도 손해는 없습니다.
+- 데이터가 크다면 NAT Gateway의 데이터 처리 요금을 피하기 위해 만드는 편이 낫습니다.
+
+#### 피할 방법
+
+B계정 IAM User의 Access Key를 A계정 EC2에 넣는 방식은 빠르지만 권장하지 않습니다. 작업이 끝난 뒤 키가 서버나 셸 기록에 남기 쉽고, 삭제를 잊으면 장기 키가 계속 유효합니다.
+
+### 2. 반복적인 작업인 경우
+
+같은 경로로 계속 업로드한다면 이 문서의 기본 구성에 [보안 보완 사항](#보안-보완-사항)을 반영하는 것이 기본입니다. 양쪽 계정의 정책은 Terraform 같은 IaC로 관리해, 누가 언제 권한을 바꿨는지 기록이 남게 합니다. 아래는 요구가 커질 때 고르는 대안입니다.
+
+#### 방법 1: B계정 Role을 AssumeRole
+
+B계정에 업로드 전용 Role을 만들고, A계정 EC2 Role이 그 Role을 맡아(AssumeRole) 업로드합니다. 업로드 요청은 B계정 주체로 처리됩니다.
+
+- 객체 소유권과 KMS 키가 모두 B계정 안에서 해결되므로, 계정 간 KMS 키 정책을 따로 열 필요가 없습니다.
+- 권한을 회수할 때는 B계정 Role의 신뢰 정책만 고치면 됩니다.
+- 업로드 기록(CloudTrail)이 B계정에 남습니다.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TrustAccountAUploadRole",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<A계정 12자리 ID>:role/<업로드 Role 이름>"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+```
+
+위 정책은 B계정 업로드 Role의 신뢰 정책입니다. 이 Role의 권한 정책에는 `s3:PutObject`(필요하면 KMS 권한)를 둡니다. A계정 EC2 Role에는 아래 정책을 둡니다.
+
+```json
+{
+  "Sid": "AssumeAccountBUploadRole",
+  "Effect": "Allow",
+  "Action": "sts:AssumeRole",
+  "Resource": "arn:aws:iam::<B계정 12자리 ID>:role/<B계정 업로드 Role 이름>"
+}
+```
+
+A계정 EC2의 AWS CLI 설정(`~/.aws/config`)에 profile을 두면 CLI가 AssumeRole과 자격증명 갱신을 자동으로 처리합니다.
+
+```ini
+[profile b-upload]
+role_arn = arn:aws:iam::<B계정 12자리 ID>:role/<B계정 업로드 Role 이름>
+credential_source = Ec2InstanceMetadata
+region = us-east-1
+```
+
+```bash
+aws s3 cp data.tar.gz s3://b-account-bucket/<업로드 경로>/ --profile b-upload
+```
+
+#### 방법 2: S3 Access Point
+
+업로드하는 계정이나 시스템이 여러 개라면, 버킷 정책 하나에 모든 주체를 적는 대신 주체마다 Access Point를 둡니다. 각 Access Point에는 그 주체만을 위한 정책을 둡니다.
+
+**원문 인용과 풀이**
+
+> "To create an access point to a bucket that's owned by another account"
+> — [Configuring IAM policies for using access points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-policies.html) (일부 발췌)
+
+다른 계정이 소유한 버킷에도 Access Point를 만들 수 있습니다. 이때 버킷 소유자는 버킷 정책에서 Access Point로 권한을 위임해야 합니다. 아래 예시는 B계정 버킷 정책에서, A계정이 소유한 Access Point로 들어오는 요청에 권한을 위임합니다.
+
+```json
+{
+  "Sid": "DelegateToAccountAAccessPoints",
+  "Effect": "Allow",
+  "Principal": { "AWS": "*" },
+  "Action": "*",
+  "Resource": [
+    "arn:aws:s3:::b-account-bucket",
+    "arn:aws:s3:::b-account-bucket/*"
+  ],
+  "Condition": {
+    "StringEquals": {
+      "s3:DataAccessPointAccount": "<A계정 12자리 ID>"
+    }
+  }
+}
+```
+
+- 실제 허용 범위는 각 Access Point 정책에서 좁힙니다. 위 문장만 두고 Access Point 정책을 넓게 두면, A계정이 만든 모든 Access Point가 버킷 전체에 접근하게 됩니다.
+
+#### 방법 3: A계정 버킷에 업로드한 뒤 B계정으로 복제
+
+A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업로드가 멈추지 않게 하고 싶다면, A계정 자체 버킷에 업로드하고 S3 Replication으로 B계정 버킷에 복제합니다.
+
+**원문 인용과 풀이**
+
+> "change replica ownership to the AWS account that owns the destination bucket."
+> — [Changing the replica owner](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-change-owner.html) (일부 발췌)
+
+복제 규칙에 소유자 변경 옵션을 두면, B계정 버킷에 생기는 복제본을 B계정이 소유합니다. 이 옵션이 없으면 복제본의 소유자가 원본 계정으로 남을 수 있습니다.
+
+```json
+"Destination": {
+  "Bucket": "arn:aws:s3:::b-account-bucket",
+  "Account": "<B계정 12자리 ID>",
+  "AccessControlTranslation": {
+    "Owner": "Destination"
+  }
+}
+```
+
+- 양쪽 버킷 모두 버전 관리(Versioning)를 켜야 합니다.
+- B계정 버킷 정책은 A계정 복제 Role에 `s3:ReplicateObject`와 `s3:ObjectOwnerOverrideToBucketOwner`를 허용해야 합니다.
+- 저장 비용이 양쪽에서 들고 복제 요금이 더해지므로, 원본 보관이 꼭 필요할 때만 고릅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -177,13 +605,17 @@ aws s3 cp test.txt s3://b-account-bucket/test.txt --region us-east-1
 
 ## 확인 체크리스트
 
-| # | 항목                         | 확인 방법               |
-|---|------------------------------|-------------------------|
-| 1 | Gateway Endpoint 생성        | describe-vpc-endpoints  |
-| 2 | 라우트 테이블에 pl-xxx 경로  | describe-route-tables   |
-| 3 | B계정 버킷 정책 (A계정 허용) | s3api get-bucket-policy |
-| 4 | A계정 IAM Role (B버킷 접근)  | iam get-role-policy     |
-| 5 | EC2 → S3 업로드 테스트       | aws s3 cp               |
+| # | 항목                                 | 확인 방법                                       |
+|---|--------------------------------------|-------------------------------------------------|
+| 1 | Gateway Endpoint 생성                | describe-vpc-endpoints                          |
+| 2 | 라우트 테이블에 pl-xxx 경로          | describe-route-tables                           |
+| 3 | B계정 버킷 정책 (업로드 Role만 허용) | s3api get-bucket-policy                         |
+| 4 | A계정 IAM Role (B버킷 PutObject)     | iam get-role-policy                             |
+| 5 | B 버킷 Object Ownership              | s3api get-bucket-ownership-controls             |
+| 6 | B 버킷 기본 암호화와 KMS 키 정책     | s3api get-bucket-encryption, kms get-key-policy |
+| 7 | EC2 IMDSv2 강제                      | ec2 describe-instances (MetadataOptions)        |
+| 8 | 자격증명이 EC2 Role인지              | sts get-caller-identity                         |
+| 9 | EC2 → S3 업로드와 B계정 확인         | aws s3 cp, s3api head-object                    |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -199,79 +631,30 @@ aws s3 cp test.txt s3://b-account-bucket/test.txt --region us-east-1
    - 서비스: `com.amazonaws.us-east-1.s3` (Type: Gateway)
    - VPC: `10.120.0.0/20` VPC 선택
    - 라우트 테이블: EC2가 속한 서브넷의 라우트 테이블 체크
-   - 정책: `전체 액세스` (기본값)
+   - 정책: `전체 액세스` (기본값). 제한이 필요하면 [4단계](#4단계-a계정---vpc-endpoint-정책-선택)의 방식 2를 참고합니다
 3. `엔드포인트 생성` 클릭
 
 ### 2단계: B계정 - S3 버킷 정책
 
 1. B계정 AWS 콘솔 → S3 → 대상 버킷 선택
-2. `권한` 탭 → `버킷 정책` → `편집`
-3. 아래 JSON 붙여넣기:
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "AllowFromAccountAVpce",
-      "Effect": "Allow",
-      "Principal": {
-        "AWS": "arn:aws:iam::<A계정 12자리 ID>:root"
-      },
-      "Action": [
-        "s3:PutObject",
-        "s3:GetObject",
-        "s3:ListBucket"
-      ],
-      "Resource": [
-        "arn:aws:s3:::b-account-bucket",
-        "arn:aws:s3:::b-account-bucket/*"
-      ]
-    }
-  ]
-}
-```
-
-4. `변경 사항 저장`
+2. `권한` 탭 → `객체 소유권`이 `버킷 소유자 적용`인지 확인합니다.
+3. `권한` 탭 → `버킷 정책` → `편집`
+4. [2단계](#2단계-b계정---s3-버킷-정책-크로스-계정-허용)의 JSON을 붙여넣고 Role 이름, 업로드 경로, vpce ID를 바꿉니다.
+5. `변경 사항 저장`
 
 ### 3단계: A계정 - IAM 정책
 
 1. A계정 AWS 콘솔 → IAM → 역할 → EC2에 연결된 Role 선택
 2. `권한 추가` → `인라인 정책 생성` → `JSON`
-3. 아래 JSON 붙여넣기:
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": [
-        "s3:PutObject",
-        "s3:GetObject",
-        "s3:ListBucket"
-      ],
-      "Resource": [
-        "arn:aws:s3:::b-account-bucket",
-        "arn:aws:s3:::b-account-bucket/*"
-      ]
-    }
-  ]
-}
-```
-
+3. [3단계](#3단계-a계정---iam-정책-ec2에서-b계정-s3-접근)의 JSON을 붙여넣습니다. B 버킷이 SSE-KMS를 쓰면 [KMS 암호화](#kms-암호화)의 A계정 정책도 더합니다.
 4. 정책 이름 입력 (예: `cross-account-s3-upload`) → `정책 생성`
 
 ### 4단계: 확인
 
 1. VPC → 엔드포인트 → 생성된 vpce 상태가 `사용 가능` 확인
 2. VPC → 라우트 테이블 → 해당 라우트 테이블에 `pl-xxxxxxxx` (S3 prefix list) 경로 자동 추가 확인
-3. EC2에서 테스트:
-
-```bash
-aws s3 ls s3://b-account-bucket/ --region us-east-1
-aws s3 cp test.txt s3://b-account-bucket/test.txt --region us-east-1
-```
+3. EC2 → 인스턴스 → `작업` → `인스턴스 설정` → `인스턴스 메타데이터 옵션 수정`에서 IMDSv2가 `필수`인지 확인
+4. [5단계](#5단계-테스트)의 명령으로 업로드하고 B계정에서 결과를 확인
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -279,9 +662,38 @@ aws s3 cp test.txt s3://b-account-bucket/test.txt --region us-east-1
 
 ## 주의사항
 
-- 양쪽 모두 정책이 필요합니다 (A계정 IAM + B계정 버킷 정책)
+- 양쪽 모두 정책이 필요합니다 (A계정 IAM + B계정 버킷 정책). SSE-KMS 고객 관리 키를 쓰면 KMS 키 정책과 A계정 KMS 권한도 필요합니다
 - Gateway Endpoint는 무료이며, 같은 리전 S3 트래픽이 인터넷을 거치지 않습니다
 - EC2가 NAT Gateway 없는 Private 서브넷이면 Gateway Endpoint가 필수, NAT Gateway나 Public 서브넷 경로가 있으면 선택사항 (NAT 처리 비용 절감 목적)
+- 버킷 정책의 Principal에 `:root`를 쓰면 A계정 전체가 대상이 됩니다. 업로드 Role ARN으로 좁힙니다
+- Endpoint 정책을 좁히면 같은 VPC의 다른 S3 접근이 함께 막힐 수 있습니다
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 확인 범위
+
+2026-12-03에 아래 AWS 공식 문서에서 이 문서의 인용문을 원문과 대조했습니다. 정책과 명령 예시는 실제 계정에서 실행해 보지 않았습니다.
+
+| 내용                                                         | 확인 결과                                     |
+|--------------------------------------------------------------|-----------------------------------------------|
+| Gateway Endpoint 무료, 같은 리전만                           | 공식 문서 원문 확인                           |
+| Endpoint 경유 시 `aws:SourceIp` 불가, `aws:VpcSourceIp` 안내 | 공식 문서 원문 확인                           |
+| Endpoint 정책 예시의 `s3:ResourceAccount`                    | 공식 문서 예시 확인                           |
+| Object Ownership 기본값과 Object writer 소유                 | 공식 문서 원문 확인                           |
+| `aws/s3` 관리 키 계정 간 공유 불가, 키 정책 변경 불가        | 공식 문서 원문 확인                           |
+| 고객 관리 키의 외부 계정 허용                                | 공식 문서 원문 확인                           |
+| `s3:PutObject`가 멀티파트 시작·완료를 포함                   | 공식 권한 표 확인(`UploadPart`는 원문 미확인) |
+| Pre-signed URL 최대 7일, 임시 자격증명 만료 시 무효          | 공식 문서 원문 확인                           |
+| 단일 PUT 5GB                                                 | 공식 문서 원문 확인                           |
+| `aws:PrincipalOrgID`                                         | 공식 문서 원문 확인                           |
+| 복제본 소유자 변경, 다른 계정 버킷의 Access Point            | 공식 문서 원문 확인                           |
+| 멀티파트 업로드의 `kms:Decrypt` 필요                         | 이번 대조에서 원문 미확인                     |
+| `credential_source = Ec2InstanceMetadata` 설정               | 이번 대조에서 원문 미확인                     |
+| Endpoint 정책이 막는 AWS 소유 버킷의 구체적인 이름           | 미확인(서비스·OS별 공식 문서에서 확인)        |
+
+[⬆ 목차로 돌아가기](#목차)
 
 ---
 
@@ -289,6 +701,14 @@ aws s3 cp test.txt s3://b-account-bucket/test.txt --region us-east-1
 
 - AWS S3 Gateway Endpoint: [docs.aws.amazon.com](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html) — ★★★☆☆
 - AWS Cross-Account S3 Access: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-walkthroughs-managing-access-example2.html) — ★★★☆☆
+- S3 Object Ownership: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html) — ★★★☆☆
+- S3 SSE-KMS: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html) — ★★★☆☆
+- KMS 외부 계정 허용: [docs.aws.amazon.com](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html) — ★★★☆☆
+- S3 Pre-signed URL: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html) — ★★★☆☆
+- S3 업로드 한도: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/upload-objects.html) — ★★★☆☆
+- IAM 전역 조건 키: [docs.aws.amazon.com](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html) — ★★★☆☆
+- S3 Access Point 정책: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-policies.html) — ★★★☆☆
+- S3 복제본 소유자 변경: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-change-owner.html) — ★★★☆☆
 
 ---
 
@@ -305,6 +725,6 @@ aws s3 cp test.txt s3://b-account-bucket/test.txt --region us-east-1
 
 **작성일**: 2026-04-08
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-03
 
 © 2026 siasia86. Licensed under CC BY 4.0.
