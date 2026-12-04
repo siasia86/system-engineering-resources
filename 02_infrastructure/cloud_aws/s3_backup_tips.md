@@ -534,7 +534,7 @@ aws ec2 stop-instances --instance-ids i-verify-server
 - AWS S3 EventBridge 이벤트 유형: [EventBridge](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html) — ★★★☆☆
 - Amazon VPC 요금(NAT Gateway): [aws.amazon.com/vpc/pricing](https://aws.amazon.com/vpc/pricing/) — ★★★☆☆
 - [s3_object_lock.md](s3_object_lock.md)
-- s3_cross_account_backup.md (private repo: system-engineering-resources_private, `99_archive/03_aws_jobs/01_AWS_jobs/`)
+- [STS AssumeRole 설정 가이드](sts_assume_role.md)
 
 ---
 
@@ -551,6 +551,6 @@ aws ec2 stop-instances --instance-ids i-verify-server
 
 **작성일**: 2026-07-01
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-04
 
 © 2026 siasia86. Licensed under CC BY 4.0.
