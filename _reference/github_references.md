@@ -55,7 +55,7 @@ sources:
 
 Codex skill 설정 절차는 [Codex Skills 설정 가이드](../06_career/ai_tools/codex/codex_skills_setup_guide.md)에서 확인합니다. 아래 20개는 개발 절차, 분야별 예제, 공식 명세와 탐색 도구를 함께 살펴볼 참고 목록입니다.
 
-GitHub stars는 2026-10-03 GitHub REST API의 `stargazers_count` 조회값입니다. 용도와 Codex 지원 근거는 각 저장소의 README에서 확인했습니다. 실제 clone·정적 검토 상태는 [41 참고 기록](https://github.com/siasia86/41_clone-repo/blob/main/docs/reference_repositories.md)에서 관리하며, 설치·실행과 Windows 동작 검증은 이 목록 작성의 결과가 아닙니다.
+GitHub stars는 2026-10-03 GitHub REST API의 `stargazers_count` 조회값입니다. 용도와 Codex 지원 근거는 각 저장소의 README에서 확인했습니다. 실제 clone·정적 검토, 설치·실행과 Windows 동작 검증은 이 목록 작성의 결과가 아닙니다.
 
 ### 1.1. 개발 행동과 엔지니어링 절차
 

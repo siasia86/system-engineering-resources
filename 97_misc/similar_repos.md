@@ -89,13 +89,13 @@
 
 ### 품질 관리 비교
 
-| 항목               | 확인된 구현                               | 위치                                                                                                        |
-|--------------------|-------------------------------------------|-------------------------------------------------------------------------------------------------------------|
-| 스타일 검사 (lint) | Markdown 스타일 및 표 정렬 검사           | 30 release wrapper: `sia-md-style-check`                                                                    |
-| 사실 검증          | 공식 출처 대조 프롬프트와 팩트 노트       | [35 agent-skill](https://github.com/siasia86/35_agent-skill) `kiro/prompts/fact-check.md`, 32 `_reference/` |
-| 보안 검사 설정     | 비밀정보 탐지 예외 설정                   | `.gitleaks.toml`                                                                                            |
-| 링크 유효성        | 내부 링크·앵커·목차 검사                  | 30 release wrapper: `sia-md-link-check`                                                                     |
-| 공통 정책          | repository·infrastructure·security policy | [31 governances](https://github.com/siasia86/31_governances)                                                |
+| 항목               | 확인된 구현                     | 위치                                                |
+|--------------------|---------------------------------|-----------------------------------------------------|
+| 스타일 검사 (lint) | Markdown 스타일 및 표 정렬 검사 | 검사 도구 `sia-md-style-check`(CI에서 고정 판 실행) |
+| 사실 검증          | 공식 출처 대조 팩트 노트        | `_reference/`                                       |
+| 보안 검사 설정     | 비밀정보 탐지 예외 설정         | `.gitleaks.toml`                                    |
+| 링크 유효성        | 내부 링크·앵커·목차 검사        | 검사 도구 `sia-md-link-check`(CI에서 고정 판 실행)  |
+| 공통 정책          | 저장소 작업 지침과 관리 문서    | `AGENTS.md`, `.governance/`                         |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -169,6 +169,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-04
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -120,7 +120,6 @@ Python 설치:
 ~/.local/bin/uv python list --only-installed
 ```
 
-- 위 절차를 스크립트로 만든 예는 30 저장소의 [devenv README 4절](https://github.com/siasia86/30_sia-scripts/blob/main/devenv/README.md#4-linux-python과-시스템-python-보호)과 `devenv/linux/install_python.sh`에 있습니다. 비공개 저장소라 권한이 있는 사용자만 열 수 있습니다.
 - 갱신: 직접 설치한 경우 새 판을 같은 방법으로 받아 교체합니다. `uv self update`는 공식 독립 설치기로 설치했을 때만 동작하며 셸 profile을 바꿀 수 있습니다(`UV_NO_MODIFY_PATH=1`로 막음).
 - 제거: `uv cache clean` 뒤 `uv python dir`·`uv tool dir`이 가리키는 디렉토리와 `~/.local/bin/uv`·`~/.local/bin/uvx`를 지웁니다.
 
@@ -257,6 +256,6 @@ uv tool uninstall ruff
 
 **작성일**: 2026-11-19
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-04
 
 © 2026 siasia86. Licensed under CC BY 4.0.
