@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+- DOCS-32 저장·불러오기 검증 자료 보완 (2026-12-04, 사용자 직접 요청): [저장·불러오기 테스트](../01_fundamentals/cs/game_testing/save_load_testing.md)에 .NET 10 Windows의 첫 쌍 자연 종료·같은 판 자동 재시작·독립 조회를 구별하는 근거표와 최초 차이 분석을 추가했습니다. MySQL 8.4 COMMIT·읽기 스냅샷 및 Windows 프로세스·출력·Job 공식 문서를 확인했습니다. 범용 절차만 작성했으며 제품·DB 실행과 해당 조합의 현장 수용은 미검증입니다.
+
 - S3-02 S3 크로스 계정 문서 범용화와 보완 (2026-12-04, 사용자 직접 요청, 사용자 확인 "push 진행"): [S3 Gateway Endpoint 크로스 계정 설정 가이드](../02_infrastructure/cloud_aws/s3_gateway_endpoint_cross_account.md)에서 특정 CIDR·리전·버킷 이름·날짜를 자리표시자로 바꾸고 특정 사례 검토 문구를 일반 설명으로 바꿨습니다. H2 번호와 목차를 정리하고 트러블슈팅·비용 절을 새로 썼으며, AssumeRole 상세는 [STS AssumeRole 설정 가이드](../02_infrastructure/cloud_aws/sts_assume_role.md) 링크로 정리했습니다. 정책·명령 실행은 미검증. 문서 `9e53d47`, CI 47254270860 성공.
 - PUB-03 32 공개 문서의 비공개 저장소 링크·이름 정리 (2026-12-04, 사용자 확인 "PUB-03 진행"): 조회 시점에 PRIVATE이던 30·31·35·41 저장소 링크를 [README](../README.md)·[유사 레포 비교](../97_misc/similar_repos.md)·[uv 문서](../01_fundamentals/programming/python/python_uv.md)·`_reference` 노트에서 빼거나 일반화하고, 법률 문서 2개와 gitleaks 노트의 비공개 저장소 이름 언급을 일반화했습니다. 31은 공개 상태가 간헐적으로 바뀌므로 31 링크 복원은 따로 정합니다. 문서 `b1cb2e6`, CI 47247738248 성공.
 - PUB-02 32 본문의 비공개 저장소 경로 언급 정리 (2026-12-04, 사용자 확인 "PUB-02 진행"): [S3 Object Lock](../02_infrastructure/cloud_aws/s3_object_lock.md)과 [S3 백업 팁](../02_infrastructure/cloud_aws/s3_backup_tips.md)이 가리키던 비공개 문서 경로를 공개 문서 [STS AssumeRole 설정 가이드](../02_infrastructure/cloud_aws/sts_assume_role.md) 링크로 바꿨습니다. 본문 점검에서 찾은 비공개 저장소 링크·이름 언급은 TODO의 PUB-03으로 남겼습니다. 문서 `9e43ff3`, CI 47246230181 성공.
