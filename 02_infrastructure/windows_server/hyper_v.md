@@ -3,7 +3,7 @@
 Windows에 들어 있는 하이퍼바이저입니다. Windows Server와 Windows 10·11 Pro·Enterprise에서 켜서 가상 머신(VM)을 만들고 운영합니다. 이 문서만으로 요구 사항 확인 → 설치 → 가상 스위치 → Linux VM 만들기 → 검증까지 PowerShell로 따라 할 수 있게 썼습니다.
 
 - 기준: Windows Server 2025, Windows 11 Pro·Enterprise의 Hyper-V
-- 예제 시험: 미실행. 명령과 요구 사항은 Microsoft Learn 문서와 Microsoft 공식 저장소의 스크립트(2026-11-23 확인)와 대조했습니다
+- 예제 시험: 2026-12-05, Windows 11 Pro(Hyper-V 켜짐)에서 이미 있는 2세대 Linux VM으로 7절 체크포인트(Standard 형식)와 9절 1~4번·6~10번 조회를 실행했습니다. 3절 설치, 4절 스위치 만들기, 5절 VM 만들기, 8절 설정 변경, 9절 5번(5절대로 만든 VM 필요)은 미실행이며 Microsoft Learn 문서와 Microsoft 공식 저장소의 스크립트(2026-11-23 확인)와 대조했습니다
 
 ## 목차
 
@@ -185,14 +185,17 @@ Restore-VMSnapshot -VMName ubuntu01 -Name 'clean-install' -Confirm:$false
 Remove-VMSnapshot  -VMName ubuntu01 -Name 'clean-install'
 ```
 
-| 종류              | 동작                                                  | 용도              |
-|-------------------|-------------------------------------------------------|-------------------|
-| Production (기본) | 게스트 안에서 VSS·파일 시스템 동결로 일관된 상태 저장 | 운영 VM           |
-| Standard          | 메모리까지 그대로 저장                                | 시험 중 상태 보존 |
+| 종류              | 동작                                                                                        | 적용(복원) 뒤                  | 용도              |
+|-------------------|---------------------------------------------------------------------------------------------|--------------------------------|-------------------|
+| Production (기본) | 게스트 안에서 VSS(Linux는 파일 시스템 동결)로 일관된 상태 저장, 메모리 상태는 저장하지 않음 | VM이 꺼진(Off) 상태            | 운영 VM           |
+| Standard          | 메모리까지 그대로 저장                                                                      | 저장 당시의 실행 상태로 돌아감 | 시험 중 상태 보존 |
 
 ```powershell
 Set-VM -Name ubuntu01 -CheckpointType Standard
 ```
+
+- `-CheckpointType Production`은 Production 체크포인트가 실패하면 Standard 체크포인트를 대신 만들고, `ProductionOnly`는 대신 만들지 않습니다.
+- 시험: Standard 형식 VM에서 `Checkpoint-VM` → 파일 만들기 → `Restore-VMSnapshot` 뒤 파일이 없어졌고 VM은 실행 중이었습니다. `Remove-VMSnapshot` 뒤 체크포인트와 `.avhdx`가 남지 않았습니다. Production 형식의 복원은 시험하지 않았고 위 표는 공식 문서 기준입니다.
 
 체크포인트는 차등 디스크(`.avhdx`)로 쌓여 디스크 성능과 공간에 영향을 주므로, 백업으로 오래 두지 않고 시험이 끝나면 지웁니다.
 
@@ -234,18 +237,18 @@ grep -c -E 'vmx|svm' /proc/cpuinfo       # 0보다 크면 노출됨
 
 ## 9. 검증
 
-| 순서 | 확인 내용        | 명령                                                           | 기대 결과                                                                |
-|------|------------------|----------------------------------------------------------------|--------------------------------------------------------------------------|
-| 1    | 요구 사항        | `systeminfo`                                                   | Hyper-V Requirements 모두 "Yes"                                          |
-| 2    | 설치             | `Get-WindowsFeature Hyper-V` 또는 `Get-WindowsOptionalFeature` | Installed / Enabled                                                      |
-| 3    | 스위치           | `Get-VMSwitch`                                                 | 만든 스위치와 종류                                                       |
-| 4    | VM 상태          | `Get-VM -Name ubuntu01`                                        | `State Running`                                                          |
-| 5    | 보안 부팅 템플릿 | `Get-VMFirmware -VMName ubuntu01`                              | `MicrosoftUEFICertificateAuthority`                                      |
-| 6    | VM IP            | `Get-VMNetworkAdapter -VMName ubuntu01`                        | `IPAddresses`에 주소 (KVP 데몬 필요)                                     |
-| 7    | 게스트 네트워크  | 게스트에서 `ip -br addr`, `ping <게이트웨이>`                  | 주소와 응답                                                              |
-| 8    | 원격 접속        | 다른 PC에서 `ssh <VM IP>`                                      | 접속                                                                     |
-| 9    | 체크포인트       | `Checkpoint-VM` → 변경 → `Restore-VMSnapshot`                  | 변경 전 상태로 돌아옴                                                    |
-| 10   | 8절 설정         | `Get-VMProcessor`, `Get-VMNetworkAdapter`                      | 필요할 때만 `ExposeVirtualizationExtensions`·`MacAddressSpoofing`이 켜짐 |
+| 순서 | 확인 내용        | 명령                                                           | 기대 결과                                                                                                                                                            |
+|------|------------------|----------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1    | 요구 사항        | `systeminfo`                                                   | Hyper-V Requirements 모두 "Yes". Hyper-V를 이미 켠 호스트에서는 `A hypervisor has been detected. Features required for Hyper-V will not be displayed.`만 나오면 정상 |
+| 2    | 설치             | `Get-WindowsFeature Hyper-V` 또는 `Get-WindowsOptionalFeature` | Installed / Enabled                                                                                                                                                  |
+| 3    | 스위치           | `Get-VMSwitch`                                                 | 만든 스위치와 종류                                                                                                                                                   |
+| 4    | VM 상태          | `Get-VM -Name ubuntu01`                                        | `State Running`                                                                                                                                                      |
+| 5    | 보안 부팅 템플릿 | `Get-VMFirmware -VMName ubuntu01`                              | `MicrosoftUEFICertificateAuthority`                                                                                                                                  |
+| 6    | VM IP            | `Get-VMNetworkAdapter -VMName ubuntu01`                        | `IPAddresses`에 주소 (KVP 데몬 필요)                                                                                                                                 |
+| 7    | 게스트 네트워크  | 게스트에서 `ip -br addr`, `ping <게이트웨이>`                  | 주소와 응답                                                                                                                                                          |
+| 8    | 원격 접속        | 다른 PC에서 `ssh <VM IP>`                                      | 접속                                                                                                                                                                 |
+| 9    | 체크포인트       | `Checkpoint-VM` → 변경 → `Restore-VMSnapshot`                  | 변경 전 상태로 돌아옴                                                                                                                                                |
+| 10   | 8절 설정         | `Get-VMProcessor`, `Get-VMNetworkAdapter`                      | 필요할 때만 `ExposeVirtualizationExtensions`·`MacAddressSpoofing`이 켜짐                                                                                             |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -291,6 +294,7 @@ grep -c -E 'vmx|svm' /proc/cpuinfo       # 0보다 크면 노출됨
 - Microsoft Learn: [Best practices for running Linux on Hyper-V](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/best-practices-for-running-linux-on-hyper-v) — ★★★☆☆
 - Microsoft Learn: [Nested virtualization](https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/user-guide/nested-virtualization) — ★★★☆☆
 - Microsoft Learn: [Set-VMFirmware](https://learn.microsoft.com/en-us/powershell/module/hyper-v/set-vmfirmware) · [Checkpoint-VM](https://learn.microsoft.com/en-us/powershell/module/hyper-v/checkpoint-vm) — ★★★☆☆
+- Microsoft Learn: [Using checkpoints](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/checkpoints) — Production·Standard 차이, 적용 뒤 상태 — ★★★☆☆
 
 ---
 
@@ -307,6 +311,6 @@ grep -c -E 'vmx|svm' /proc/cpuinfo       # 0보다 크면 노출됨
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-28
+**마지막 업데이트**: 2026-12-05
 
 © 2026 siasia86. Licensed under CC BY 4.0.

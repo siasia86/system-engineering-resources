@@ -4,6 +4,7 @@ kind(Kubernetes IN Docker)는 Docker 컨테이너를 Kubernetes 노드로 써서
 
 - 기준 판: kind v0.33.0(2026-08-26 release), 기본 노드 이미지 `kindest/node:v1.37.0`
 - 예제 시험: 2026-11-27 설치(체크섬 일치)와 단일 노드 클러스터 생성·삭제를 실행(`kind create cluster --wait 180s` 약 36초, 노드 `v1.37.0`, 노드 OS Debian 13). 여러 노드 구성, 포트 매핑, 이미지 로드 등 나머지 명령은 미실행이며 kind 공식 문서 원본(kubernetes-sigs/kind `site/content/docs/user/`, 2026-11-23 확인)과 대조했습니다
+- 추가 시험: 2026-12-05, 다른 Linux 환경(kind v0.33.0, kubectl v1.37.3)에서 4절 3노드 클러스터(생성 약 21초), 5절 배포·접속, 6절 로컬 이미지, 7절 여러 클러스터, 8절 검증 1~9번을 실행해 기대 결과와 일치
 
 ## 목차
 
@@ -120,6 +121,7 @@ nodes:
 
 ```bash
 kind create cluster --config kind-config.yaml
+kubectl wait --for=condition=Ready nodes --all --timeout=120s   # 만든 직후에는 NotReady일 수 있음
 kubectl get nodes                            # lab-control-plane, lab-worker, lab-worker2
 ```
 
@@ -204,8 +206,8 @@ docker exec lab-control-plane crictl images | grep my-app     # 노드 안 이�
 ```bash
 kind create cluster --name dev
 kind create cluster --name test
-kind get clusters                            # dev, test
-kubectl config get-contexts                  # kind-dev, kind-test
+kind get clusters                            # dev, test (앞서 만든 클러스터가 있으면 함께 나옴)
+kubectl config get-contexts                  # kind-dev, kind-test (앞서 만든 context도 함께 나옴)
 kubectl config use-context kind-dev
 kind delete cluster --name test
 ```
@@ -292,6 +294,6 @@ sudo sysctl fs.inotify.max_user_instances=512
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-05
 
 © 2026 siasia86. Licensed under CC BY 4.0.

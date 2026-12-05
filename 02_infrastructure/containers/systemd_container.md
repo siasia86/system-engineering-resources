@@ -3,7 +3,7 @@
 컨테이너 안에서 systemd를 PID 1로 실행해, 실제 서버처럼 `systemctl`로 서비스를 등록·시작할 수 있게 하는 방법입니다. Ansible playbook이나 서비스 설치 스크립트를 가상 머신 대신 가벼운 컨테이너에서 시험할 때 씁니다. 이 문서만으로 이미지 만들기 → 실행 → 서비스 확인 → 검증까지 따라 할 수 있게 썼습니다.
 
 - 기준 환경: Docker Engine 29.x, cgroup v2 호스트, Ubuntu 24.04 이미지(systemd 255)
-- 예제 시험: 2026-11-23, Docker Engine 29.8.1(cgroup v2)에서 3절 이미지 빌드, 4절 구성 비교, 6절 서비스 실행을 확인. 4-3절 공개 이미지 동작과 10절 inotify 사용량은 같은 판의 다른 cgroup v2 환경에서 systemd 237~259 공개 이미지로 확인한 결과. 5절 Compose 기동과 7절 Ansible 접속은 실행 미확인
+- 예제 시험: 2026-11-23, Docker Engine 29.8.1(cgroup v2)에서 3절 이미지 빌드, 4절 구성 비교, 6절 서비스 실행을 확인. 4-3절 공개 이미지 동작과 10절 inotify 사용량은 같은 판의 다른 cgroup v2 환경에서 systemd 237~259 공개 이미지로 확인한 결과. 5절 Compose 기동과 7절 Ansible 접속은 2026-12-05 다른 cgroup v2 환경(Docker Engine 29.8.1, Compose v5.5.1, ansible-core 2.20.5 + community.docker)에서 확인. 그 시험은 폴더 이름을 프로젝트 이름으로 썼고 인벤토리에 실제 컨테이너 이름을 넣어 성공했으며, 아래 `name: lab` 지정은 같은 결과를 내도록 고정한 것
 
 ## 목차
 
@@ -149,6 +149,7 @@ ENTRYPOINT ["/entrypoint.sh"]
 
 ```yaml
 # compose.yaml
+name: lab                        # 프로젝트 이름 → 컨테이너 이름 lab-node1-1, lab-node2-1
 services:
   node1:
     image: local/ubuntu-systemd:24.04
@@ -206,8 +207,8 @@ SSH 서버를 넣지 않고 `community.docker.docker` 연결 플러그인으로 
 ```ini
 # inventory.ini
 [nodes]
-node1
-node2
+lab-node1-1
+lab-node2-1
 
 [nodes:vars]
 ansible_connection=community.docker.docker
@@ -219,7 +220,7 @@ ansible -i inventory.ini nodes -m ansible.builtin.ping
 ansible -i inventory.ini nodes -m ansible.builtin.systemd -a "name=dbus"
 ```
 
-인벤토리의 호스트 이름은 컨테이너 이름입니다(Compose는 `<프로젝트>-<서비스>-1`). 플러그인 설치 여부는 `ansible-doc -t connection community.docker.docker`로 확인합니다.
+인벤토리의 호스트 이름은 서비스 이름(`node1`)이 아니라 실제 컨테이너 이름입니다. Compose는 `<프로젝트>-<서비스>-1`로 이름을 붙이므로, 5절처럼 `name: lab`을 두면 `lab-node1-1`이 됩니다. 실제 이름은 `docker ps --format '{{.Names}}'`로 확인합니다. 이름이 다르면 `UNREACHABLE`과 함께 `Failed to create temporary directory` 문구가 나와 원인을 알기 어렵습니다(10절). 플러그인 설치 여부는 `ansible-doc -t connection community.docker.docker`로 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -256,17 +257,18 @@ ansible -i inventory.ini nodes -m ansible.builtin.systemd -a "name=dbus"
 
 ## 10. 트러블슈팅
 
-| 증상                                                                                   | 원인                                                       | 해결 방법                                                          |
-|----------------------------------------------------------------------------------------|------------------------------------------------------------|--------------------------------------------------------------------|
-| 바로 종료, `Failed to create /init.scope control group: Read-only file system`         | `--privileged` 없음 (cgroup 읽기 전용)                     | 4-1 구성 A로 실행                                                  |
-| 바로 종료, `Failed to allocate manager object: Too many open files`                    | 호스트 inotify 인스턴스 한도 초과                          | `fs.inotify.max_user_instances`를 올림 (아래)                      |
-| 공개 이미지가 구성 A에서 바로 종료, `Failed to mount cgroup at /sys/fs/cgroup/systemd` | 이미지의 `VOLUME /sys/fs/cgroup`에 빈 익명 볼륨이 붙음     | 4-3 진입 스크립트, 또는 직접 만든 이미지                           |
-| 호스트 콘솔 `getty@tty1` 실패                                                          | privileged 컨테이너의 systemd가 호스트 tty1에 getty를 띄움 | 이미지에서 `getty@tty1.service` mask (4-3)                         |
-| `System has not been booted with systemd`                                              | PID 1이 systemd가 아님                                     | `CMD ["/sbin/init"]` 확인, `docker run` 끝에 다른 명령을 주지 않음 |
-| 컨테이너 안에서 호스트 서비스 이름이 보임                                              | 4-1 구성 B (`--cgroupns=host` + bind mount)                | 구성 A로 바꿈                                                      |
-| `docker stop`이 10초 기다린 뒤 끝남                                                    | systemd가 SIGTERM을 종료 신호로 받지 않음                  | `STOPSIGNAL SIGRTMIN+3`                                            |
-| `is-system-running`이 `degraded`                                                       | 컨테이너에 맞지 않는 단위 실패                             | `systemctl --failed` 확인 후 이미지에서 `mask`                     |
-| `docker logs`에 아무것도 없음                                                          | systemd가 터미널이 없으면 콘솔 출력을 줄임                 | 원인 확인 때만 `docker run --rm -t ...`로 출력 보기                |
+| 증상                                                                                   | 원인                                                                         | 해결 방법                                                             |
+|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------|-----------------------------------------------------------------------|
+| 바로 종료, `Failed to create /init.scope control group: Read-only file system`         | `--privileged` 없음 (cgroup 읽기 전용)                                       | 4-1 구성 A로 실행                                                     |
+| 바로 종료, `Failed to allocate manager object: Too many open files`                    | 호스트 inotify 인스턴스 한도 초과                                            | `fs.inotify.max_user_instances`를 올림 (아래)                         |
+| 공개 이미지가 구성 A에서 바로 종료, `Failed to mount cgroup at /sys/fs/cgroup/systemd` | 이미지의 `VOLUME /sys/fs/cgroup`에 빈 익명 볼륨이 붙음                       | 4-3 진입 스크립트, 또는 직접 만든 이미지                              |
+| 호스트 콘솔 `getty@tty1` 실패                                                          | privileged 컨테이너의 systemd가 호스트 tty1에 getty를 띄움                   | 이미지에서 `getty@tty1.service` mask (4-3)                            |
+| `System has not been booted with systemd`                                              | PID 1이 systemd가 아님                                                       | `CMD ["/sbin/init"]` 확인, `docker run` 끝에 다른 명령을 주지 않음    |
+| 컨테이너 안에서 호스트 서비스 이름이 보임                                              | 4-1 구성 B (`--cgroupns=host` + bind mount)                                  | 구성 A로 바꿈                                                         |
+| `docker stop`이 10초 기다린 뒤 끝남                                                    | systemd가 SIGTERM을 종료 신호로 받지 않음                                    | `STOPSIGNAL SIGRTMIN+3`                                               |
+| `is-system-running`이 `degraded`                                                       | 컨테이너에 맞지 않는 단위 실패                                               | `systemctl --failed` 확인 후 이미지에서 `mask`                        |
+| Ansible이 `UNREACHABLE`, `Failed to create temporary directory`                        | 인벤토리 이름이 실제 컨테이너 이름과 다름(Compose는 `<프로젝트>-<서비스>-1`) | `docker ps --format '{{.Names}}'`로 확인한 이름을 인벤토리에 씀 (7절) |
+| `docker logs`에 아무것도 없음                                                          | systemd가 터미널이 없으면 콘솔 출력을 줄임                                   | 원인 확인 때만 `docker run --rm -t ...`로 출력 보기                   |
 
 inotify 한도는 systemd 인스턴스마다 여러 개씩 쓰므로, systemd 컨테이너를 여러 대 띄우면 기본값(배포판에 따라 128)을 넘기 쉽습니다. 컨테이너 한 대가 inotify 인스턴스를 대략 6~7개 쓰므로, 호스트의 다른 프로그램이 쓰는 몫까지 더하면 한도 128에서는 십여 대 안팎에서 이 오류가 납니다. 한도를 1024로 올리면 20대 넘게 동시에 띄워도 여유가 있습니다. 현재 사용량은 `find /proc/*/fd -lname 'anon_inode:inotify' 2>/dev/null | wc -l`로 봅니다. 호스트 설정이므로 영향 범위를 확인한 뒤 바꿉니다.
 
@@ -315,6 +317,6 @@ echo 'fs.inotify.max_user_instances = 512' | sudo tee /etc/sysctl.d/99-inotify.c
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-05
 
 © 2026 siasia86. Licensed under CC BY 4.0.
