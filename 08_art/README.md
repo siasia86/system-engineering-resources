@@ -30,9 +30,19 @@
 | [Blender 애드온](blender/blender_addons.md)                       | 확장 manifest, 빌드·설치, 켜기 범위         | 2026-11-26 |
 | [Blender 트러블슈팅](blender/blender_troubleshooting.md)          | 진단 순서, 충돌 로그, 복구, 자동 실행       | 2026-11-26 |
 
+게임 아트 문서(조사 문서, 실행 시험 없음):
+
+| 문서                                                               | 내용                                                    | 확인일     |
+|--------------------------------------------------------------------|---------------------------------------------------------|------------|
+| [게임 맵·아이템 제작 흐름](blender/blender_game_asset_workflow.md) | 단위·축, 모듈식 맵 키트, 트림 시트, 베이크, LOD, 콜리전 | 2026-12-05 |
+| [게임 이펙트 리소스](blender/blender_game_vfx.md)                  | 스킬·장비 이펙트 메시, 텍스처, 플립북, 엔진 넘기기      | 2026-12-05 |
+| [게임 캐릭터 동작](blender/blender_game_character_motion.md)       | 스킬 시전·공격 모션, 게임용 리그, 루트 모션, 리타겟팅   | 2026-12-05 |
+| [게임 아트 자료 목록](blender/blender_game_art_resources.md)       | 애드온, 엔진 연결, 무료 에셋·텍스처·모션 자료           | 2026-12-05 |
+
 공식 원문 정리:
 
 - [Blender 참조 노트](../_reference/blender_official_notes.md) — 5.3 판, LTS, 명령줄 인수, 컨테이너 확인 결과(확인일 2026-11-26)
+- [Blender 게임 아트 참조 노트](../_reference/blender_game_art_official_notes.md) — 게임 아트 문서의 출처, 라이선스, 미확인 목록(확인일 2026-12-05)
 
 ## 관련 섹션
 
@@ -44,6 +54,6 @@
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-05
 
 © 2026 siasia86. Licensed under CC BY 4.0.

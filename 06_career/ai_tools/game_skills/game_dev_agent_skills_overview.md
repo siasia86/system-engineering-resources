@@ -63,6 +63,7 @@ MCP 일반 구조와 보안 점검은 [MCP 프로토콜 가이드](../mcp_protoc
 ├── godot_agent_skills.md                    Godot skill 4개, pipeline 1개, MCP 3개
 ├── unity_unreal_roblox_defold_agent_skills.md  엔진 공식 도구와 Unity·Roblox·Defold 커뮤니티 도구
 ├── game_asset_agent_skills.md               스프라이트·픽셀·가짜 3D·VFX·Blender skill 6개
+├── blender_mcp_and_art_skills.md            Blender MCP·아트 skill·3D 생성 연동 16개
 └── web_and_design_game_skills.md            브라우저 3D 게임·소설 각색·기획 지식 skill 3개
 ```
 
@@ -72,6 +73,7 @@ MCP 일반 구조와 보안 점검은 [MCP 프로토콜 가이드](../mcp_protoc
 | 새 게임을 처음부터 agent와 만들고 싶다   | [범용 skill 묶음](./game_studio_skill_bundles.md)                          |
 | Godot 프로젝트에 붙이고 싶다             | [Godot](./godot_agent_skills.md)                                           |
 | 스프라이트·이펙트·3D 에셋을 만들고 싶다  | [에셋](./game_asset_agent_skills.md)                                       |
+| Blender를 agent로 조작하고 싶다          | [Blender MCP·아트 skill](./blender_mcp_and_art_skills.md)                  |
 | 웹 게임, 원작 각색, 기획 검토가 필요하다 | [웹 게임·기획](./web_and_design_game_skills.md)                            |
 | 출처·판·라이선스 원자료를 보고 싶다      | [참조 노트](../../../_reference/game_dev_agent_skills_official_notes.md)   |
 
@@ -179,6 +181,6 @@ MCP 일반 구조와 보안 점검은 [MCP 프로토콜 가이드](../mcp_protoc
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-05
 
 © 2026 siasia86. Licensed under CC BY 4.0.
