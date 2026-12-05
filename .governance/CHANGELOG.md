@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- ART-02 Blender 게임 아트 문서 6편 (2026-12-05, 사용자 직접 요청 /prompt-refine 다듬은 지시 "그대로 진행", 구성안 "승인", push "승인"): 맵·아이템 제작 흐름, 스킬·장비 이펙트 리소스, 스킬 시전 캐릭터 동작, 애드온·에셋·모션 자료 목록을 [08_art/blender/](../08_art/blender/)에, Blender MCP·아트 skill 16개 비교를 [game_skills](../06_career/ai_tools/game_skills/blender_mcp_and_art_skills.md)에, 출처·라이선스·미확인 목록을 [참조 노트](../_reference/blender_game_art_official_notes.md)에 추가. 조사 문서이며 실행 시험 없음. `e506c38`, CI 47528442867 성공
 - DOCS-32 저장·불러오기 검증 자료 보완 (2026-12-04, 사용자 직접 요청): [저장·불러오기 테스트](../01_fundamentals/cs/game_testing/save_load_testing.md)에 .NET 10 Windows의 첫 쌍 자연 종료·같은 판 자동 재시작·독립 조회를 구별하는 근거표와 최초 차이 분석을 추가했습니다. MySQL 8.4 COMMIT·읽기 스냅샷 및 Windows 프로세스·출력·Job 공식 문서를 확인했습니다. 범용 절차만 작성했으며 제품·DB 실행과 해당 조합의 현장 수용은 미검증입니다.
 
 - S3-02 S3 크로스 계정 문서 범용화와 보완 (2026-12-04, 사용자 직접 요청, 사용자 확인 "push 진행"): [S3 Gateway Endpoint 크로스 계정 설정 가이드](../02_infrastructure/cloud_aws/s3_gateway_endpoint_cross_account.md)에서 특정 CIDR·리전·버킷 이름·날짜를 자리표시자로 바꾸고 특정 사례 검토 문구를 일반 설명으로 바꿨습니다. H2 번호와 목차를 정리하고 트러블슈팅·비용 절을 새로 썼으며, AssumeRole 상세는 [STS AssumeRole 설정 가이드](../02_infrastructure/cloud_aws/sts_assume_role.md) 링크로 정리했습니다. 정책·명령 실행은 미검증. 문서 `9e53d47`, CI 47254270860 성공.
@@ -1242,6 +1243,6 @@
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-05
 
 © 2026 siasia86. Licensed under CC BY 4.0.
