@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- DO-03 00 실기 결과 반영 (2026-12-06, 00 세션 직접 요청 경로, 이 세션 사용자 확인 "push 진행"): 00 세션의 2026-12-05 실기 결과로 [systemd 포함 컨테이너](../02_infrastructure/containers/systemd_container.md)의 Ansible 인벤토리를 실제 컨테이너 이름으로 고치고 compose에 `name: lab`과 10절 오류 행을 더함, [kind](../02_infrastructure/containers/kind.md) 4절에 노드 Ready 대기와 7절 주석 보완, [Hyper-V](../02_infrastructure/windows_server/hyper_v.md) 9절 1번 기대 결과와 7절 체크포인트 적용 뒤 상태(Microsoft Learn 대조) 보완. 남은 Hyper-V 생성·변경과 macvlan은 TODO 대기. `deb24b7`, CI 47534950154 성공
 - ART-02 Blender 게임 아트 문서 6편 (2026-12-05, 사용자 직접 요청 /prompt-refine 다듬은 지시 "그대로 진행", 구성안 "승인", push "승인"): 맵·아이템 제작 흐름, 스킬·장비 이펙트 리소스, 스킬 시전 캐릭터 동작, 애드온·에셋·모션 자료 목록을 [08_art/blender/](../08_art/blender/)에, Blender MCP·아트 skill 16개 비교를 [game_skills](../06_career/ai_tools/game_skills/blender_mcp_and_art_skills.md)에, 출처·라이선스·미확인 목록을 [참조 노트](../_reference/blender_game_art_official_notes.md)에 추가. 조사 문서이며 실행 시험 없음. `e506c38`, CI 47528442867 성공
 - DOCS-32 저장·불러오기 검증 자료 보완 (2026-12-04, 사용자 직접 요청): [저장·불러오기 테스트](../01_fundamentals/cs/game_testing/save_load_testing.md)에 .NET 10 Windows의 첫 쌍 자연 종료·같은 판 자동 재시작·독립 조회를 구별하는 근거표와 최초 차이 분석을 추가했습니다. MySQL 8.4 COMMIT·읽기 스냅샷 및 Windows 프로세스·출력·Job 공식 문서를 확인했습니다. 범용 절차만 작성했으며 제품·DB 실행과 해당 조합의 현장 수용은 미검증입니다.
 
@@ -1243,6 +1244,6 @@
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-05
+**마지막 업데이트**: 2026-12-06
 
 © 2026 siasia86. Licensed under CC BY 4.0.
