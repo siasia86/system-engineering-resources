@@ -96,22 +96,34 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [FTP와 SFTP](01_fundamentals/networking/ftp_sftp.md)                                         | FTPS(vsftpd), SFTP chroot          |
 | [SSH 사용](01_fundamentals/networking/ssh.md)                                                | 키, config, ProxyJump, 포워딩      |
 | [메일 프로토콜](01_fundamentals/networking/mail_protocols.md)                                | SMTP·IMAP·POP3, Postfix·Dovecot    |
+| [API 스타일 비교](01_fundamentals/networking/top_8_api_styles.md)                            | REST·GraphQL·gRPC·WebSocket 등 8종 |
 
 ### CS
 
-| 문서                                                             | 설명                              |
-|------------------------------------------------------------------|-----------------------------------|
-| [CPU CISC vs RISC](01_fundamentals/cs/cpu_cisc_risc_concepts.md) | 명령어 집합 아키텍처 비교         |
-| [Git 개념](01_fundamentals/cs/git_concepts.md)                   | 내부 구조, 객체 모델              |
-| [버전 관리 개념](01_fundamentals/cs/version_control_concepts.md) | VCS 비교, 브랜치 전략             |
-| [압축 알고리즘](01_fundamentals/cs/compression_algorithms.md)    | 허프만, DEFLATE, gzip, ZIP, zstd  |
-| [분산 기초](01_fundamentals/cs/distributed_systems_concepts.md)  | CAP·쿼럼·Raft·논리 시계           |
-| [수 표현](01_fundamentals/cs/number_representation.md)           | 2의 보수, IEEE 754, 엔디언        |
-| [자료구조](01_fundamentals/cs/data_structures/)                  | Tree·Hash·블룸 필터·HLL 등        |
-| [테스팅](01_fundamentals/cs/testing/)                            | Black/White Box, 테스트 레벨      |
-| [게임 테스트](01_fundamentals/cs/game_testing/)                  | 게임 상태·시나리오·경제·성능      |
-| [웹 서버 테스트](01_fundamentals/cs/web_testing/)                | HTTP·프록시·TLS·LB·캐시·보안·관측 |
-| [알고리즘](01_fundamentals/cs/algorithms/)                       | 복잡도 계산, 일관된 해싱          |
+| 문서                                                                                   | 설명                              |
+|----------------------------------------------------------------------------------------|-----------------------------------|
+| [CPU CISC vs RISC](01_fundamentals/cs/cpu_cisc_risc_concepts.md)                       | 명령어 집합 아키텍처 비교         |
+| [CPU 시스템 운영 개념](01_fundamentals/cs/cpu_system_engineering_concepts.md)          | 스케줄링, NUMA, 가상화, 성능 진단 |
+| [Git 개념](01_fundamentals/cs/git_concepts.md)                                         | 내부 구조, 객체 모델              |
+| [버전 관리 개념](01_fundamentals/cs/version_control_concepts.md)                       | VCS 비교, 브랜치 전략             |
+| [압축 알고리즘](01_fundamentals/cs/compression_algorithms.md)                          | 허프만, DEFLATE, gzip, ZIP, zstd  |
+| [분산 기초](01_fundamentals/cs/distributed_systems_concepts.md)                        | CAP·쿼럼·Raft·논리 시계           |
+| [수 표현](01_fundamentals/cs/number_representation.md)                                 | 2의 보수, IEEE 754, 엔디언        |
+| [배열](01_fundamentals/cs/data_structures/array.md)                                    | 메모리 구조, 동적 배열 확장       |
+| [연결 리스트](01_fundamentals/cs/data_structures/linked_list.md)                       | 단일·이중 연결, 사이클 탐지       |
+| [스택](01_fundamentals/cs/data_structures/stack.md)                                    | LIFO, 호출 스택                   |
+| [큐](01_fundamentals/cs/data_structures/queue.md)                                      | FIFO, 원형 큐, 덱                 |
+| [해시 테이블](01_fundamentals/cs/data_structures/hash_table.md)                        | 해시 함수, 충돌 처리              |
+| [힙](01_fundamentals/cs/data_structures/heap.md)                                       | 완전 이진 트리, 우선순위 큐       |
+| [이진 트리](01_fundamentals/cs/data_structures/binary_tree.md)                         | 순회, 균형 이진 트리              |
+| [그래프](01_fundamentals/cs/data_structures/graph.md)                                  | 인접 행렬·리스트, BFS·DFS         |
+| [머클 트리](01_fundamentals/cs/data_structures/merkle_tree.md)                         | 검증 증명, Git 객체 적용          |
+| [확률적 자료구조](01_fundamentals/cs/data_structures/probabilistic_data_structures.md) | 블룸 필터, HyperLogLog, Count-Min |
+| [테스팅](01_fundamentals/cs/testing/)                                                  | Black/White Box, 테스트 레벨      |
+| [게임 테스트](01_fundamentals/cs/game_testing/)                                        | 게임 상태·시나리오·경제·성능      |
+| [웹 서버 테스트](01_fundamentals/cs/web_testing/)                                      | HTTP·프록시·TLS·LB·캐시·보안·관측 |
+| [시간·공간 복잡도](01_fundamentals/cs/algorithms/time_complexity_patterns.md)          | 점근 표기법, 점화식, 계산 패턴    |
+| [일관된 해싱](01_fundamentals/cs/algorithms/consistent_hashing.md)                     | 해시 링, 가상 노드, 랑데부·Maglev |
 
 ### Windows
 
@@ -217,27 +229,28 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 
 ### IaC
 
-| 문서                                                                           | 설명                         |
-|--------------------------------------------------------------------------------|------------------------------|
-| [Ansible 기초](02_infrastructure/iac/ansible_basic_guide.md)                   | 인벤토리, 플레이북, 롤       |
-| [Ansible 팀 운영](02_infrastructure/iac/ansible_install_and_team_operation.md) | 설치, 팀 운영, 권한 관리     |
-| [Ansible Vault](02_infrastructure/iac/ansible_vault.md)                        | 시크릿 암호화                |
-| [SOPS](02_infrastructure/iac/sops.md)                                          | 값 단위 암호화, age          |
-| [ansible-lint](02_infrastructure/iac/ansible_lint.md)                          | 정적 검사, profile, CI       |
-| [Jinja2](02_infrastructure/iac/jinja2.md)                                      | 템플릿 문법, template 모듈   |
-| [yamllint](02_infrastructure/iac/yamllint.md)                                  | YAML 형식 검사, CI           |
-| [Ansible Playbook Fields](02_infrastructure/iac/ansible_playbook_fields.md)    | 필드 레퍼런스                |
-| [Ansible Linux](02_infrastructure/iac/ansible_playbook_linux.md)               | Linux 플레이북               |
-| [Ansible Windows](02_infrastructure/iac/ansible_playbook_windows.md)           | Windows 플레이북             |
-| [Molecule](02_infrastructure/iac/molecule.md)                                  | 역할 테스트                  |
-| [Terraform](02_infrastructure/iac/terraform.md)                                | HCL, State, Module           |
-| [Pulumi](02_infrastructure/iac/pulumi.md)                                      | 일반 언어 IaC, 로컬 backend  |
-| [AWS CDK와 CloudFormation](02_infrastructure/iac/aws_cdk_cloudformation.md)    | 템플릿, cfn-lint, synth      |
-| [설정 관리 도구 비교](02_infrastructure/iac/config_management_comparison.md)   | Ansible·Chef·Puppet·Salt     |
-| [Packer](02_infrastructure/iac/packer.md)                                      | 이미지 빌드                  |
-| [Vagrant](02_infrastructure/iac/vagrant.md)                                    | 개발 환경 프로비저닝         |
-| [VM 이미지 판 관리](02_infrastructure/iac/vm_image_versioning.md)              | box catalog, Packer manifest |
-| [YAML 문법](02_infrastructure/iac/yaml_syntax.md)                              | YAML 1.2 규칙                |
+| 문서                                                                           | 설명                            |
+|--------------------------------------------------------------------------------|---------------------------------|
+| [Ansible 기초](02_infrastructure/iac/ansible_basic_guide.md)                   | 인벤토리, 플레이북, 롤          |
+| [Ansible 팀 운영](02_infrastructure/iac/ansible_install_and_team_operation.md) | 설치, 팀 운영, 권한 관리        |
+| [Ansible Vault](02_infrastructure/iac/ansible_vault.md)                        | 시크릿 암호화                   |
+| [SOPS](02_infrastructure/iac/sops.md)                                          | 값 단위 암호화, age             |
+| [ansible-lint](02_infrastructure/iac/ansible_lint.md)                          | 정적 검사, profile, CI          |
+| [Jinja2](02_infrastructure/iac/jinja2.md)                                      | 템플릿 문법, template 모듈      |
+| [yamllint](02_infrastructure/iac/yamllint.md)                                  | YAML 형식 검사, CI              |
+| [Ansible Playbook Fields](02_infrastructure/iac/ansible_playbook_fields.md)    | 필드 레퍼런스                   |
+| [Ansible Linux](02_infrastructure/iac/ansible_playbook_linux.md)               | Linux 플레이북                  |
+| [Ansible Windows](02_infrastructure/iac/ansible_playbook_windows.md)           | Windows 플레이북                |
+| [Molecule](02_infrastructure/iac/molecule.md)                                  | 역할 테스트                     |
+| [Terraform](02_infrastructure/iac/terraform.md)                                | HCL, State, Module              |
+| [Pulumi](02_infrastructure/iac/pulumi.md)                                      | 일반 언어 IaC, 로컬 backend     |
+| [AWS CDK와 CloudFormation](02_infrastructure/iac/aws_cdk_cloudformation.md)    | 템플릿, cfn-lint, synth         |
+| [설정 관리 도구 비교](02_infrastructure/iac/config_management_comparison.md)   | Ansible·Chef·Puppet·Salt        |
+| [Packer](02_infrastructure/iac/packer.md)                                      | 이미지 빌드                     |
+| [Vagrant](02_infrastructure/iac/vagrant.md)                                    | 개발 환경 프로비저닝            |
+| [VM 이미지 판 관리](02_infrastructure/iac/vm_image_versioning.md)              | box catalog, Packer manifest    |
+| [YAML 문법](02_infrastructure/iac/yaml_syntax.md)                              | YAML 1.2 규칙                   |
+| [IaC 학습 저장소 비교](02_infrastructure/iac/iac_learning_repositories.md)     | GitHub 실습 저장소, 목적별 선택 |
 
 ### Monitoring
 
@@ -351,6 +364,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [Toil 관리](03_engineering/reliability/toil_reduction.md)                  | Toil 판별·측정·자동화 우선순위         |
 | [Resilience Patterns](03_engineering/reliability/resilience_patterns.md)   | Timeout, Retry Budget, Circuit Breaker |
 | [클라우드 설계 패턴](03_engineering/reliability/cloud_design_patterns.md)  | Azure 카탈로그 44개, 4개 영역          |
+| [엔지니어링 실무 용어](03_engineering/reliability/engineering_terms.md)    | 장애·동시성·설계·운영 용어             |
 
 ### Delivery
 
@@ -363,6 +377,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [ADR 가이드](03_engineering/delivery/adr_guide.md)                                | 아키텍처 의사결정 기록           |
 | [Progressive Delivery](03_engineering/delivery/progressive_delivery.md)           | Rolling, Blue-Green, Canary 분석 |
 | [Feature Flag 관리](03_engineering/delivery/feature_flag_management.md)           | 플래그 분류, 수명 주기, 제거     |
+| [게임 서비스 테스트 실행 계획](03_engineering/delivery/game_service_testing/)     | 오픈 전 부하·성능·복구 계획      |
 
 ### Organization
 
@@ -399,8 +414,10 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [ufw·firewalld](04_security/hardening/ufw_firewalld.md)                                     | 호스트 방화벽 관리 도구                |
 | [메일 인증](04_security/hardening/email_authentication.md)                                  | SPF·DKIM·DMARC, 그레이 리스트          |
 | [SSH 보안](04_security/hardening/ssh_security.md)                                           | 키 인증, fail2ban                      |
+| [rsync 보안·튜닝](04_security/hardening/rsync_security_tuning_guide.md)                     | SSH 제한, daemon hardening, 성능       |
 | [TLS/SSL](04_security/hardening/tls_ssl_guide.md)                                           | 인증서, Let's Encrypt, mTLS            |
 | [시크릿 관리](04_security/hardening/secret_management.md)                                   | Vault, AWS Secrets Manager             |
+| [HashiCorp Vault 개념](04_security/hardening/hashicorp_vault_concepts.md)                   | Barrier, Shamir, Secret Engine, Policy |
 | [취약점 스캔](04_security/hardening/vulnerability_scanning.md)                              | nmap, trivy, lynis                     |
 | [Gitleaks 가이드](04_security/hardening/gitleaks_guide.md)                                  | 민감정보 탐지, pre-commit              |
 | [로컬 자격증명 보호 저장](04_security/hardening/local_credential_protected_storage.md)      | 방식 비교, 위협 모델, 문서 지도        |
@@ -714,6 +731,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-05
+**마지막 업데이트**: 2026-12-06
 
 © 2026 siasia86. Licensed under CC BY 4.0.
