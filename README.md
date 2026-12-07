@@ -624,31 +624,32 @@ AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방
 
 ## 8. Art
 
-3D·그래픽 제작 도구의 설치·조작·제작 흐름. 도구별 폴더로 나눕니다.
+3D·2D 그래픽 제작 도구의 설치·조작·제작 흐름. 도구별 폴더로 나눕니다.
 
-| 문서                                                                              | 설명                                           |
-|-----------------------------------------------------------------------------------|------------------------------------------------|
-| [Art 안내](08_art/README.md)                                                      | 나누는 기준과 문서 목록                        |
-| [Blender 설치](08_art/blender/blender_install.md)                                 | 판 고르기(LTS·최신), OS별 설치, 설정 폴더      |
-| [Blender 화면 구성](08_art/blender/blender_interface.md)                          | 작업 공간, 편집기, 모드, 시점                  |
-| [Blender 단축키](08_art/blender/blender_shortcuts.md)                             | 초기 설정 기준 상황별 단축키                   |
-| [Blender 모델링 기초](08_art/blender/blender_modeling.md)                         | 메시 구조, Edit 모드 도구, 토폴로지            |
-| [Blender 모디파이어](08_art/blender/blender_modifiers.md)                         | 스택 순서, 자주 쓰는 6종, 적용 시점            |
-| [Blender 재질과 셰이딩](08_art/blender/blender_materials_shading.md)              | Principled BSDF, 텍스처, 색 공간               |
-| [Blender UV와 텍스처링](08_art/blender/blender_uv_texturing.md)                   | 심, 펼치기, 텍스처 페인팅, 베이크              |
-| [Blender 조명과 렌더](08_art/blender/blender_lighting_rendering.md)               | 조명, 카메라, EEVEE·Cycles, 출력               |
-| [Blender 스컬프팅](08_art/blender/blender_sculpting.md)                           | 브러시, 복셀 리메시, Multires, 마스크          |
-| [Blender 애니메이션과 리깅](08_art/blender/blender_animation_rigging.md)          | 키프레임, 그래프 편집기, 뼈대, 스키닝          |
-| [Blender 지오메트리 노드](08_art/blender/blender_geometry_nodes.md)               | 필드, 인스턴스, 모디파이어 입력, 존            |
-| [Blender 파일 형식](08_art/blender/blender_file_formats.md)                       | glTF·FBX·OBJ·USD 내보내기, 왕복 시험           |
-| [Blender Python 스크립트](08_art/blender/blender_python_scripting.md)             | bpy 구조, 데이터 API, 문맥, 연산자 등록        |
-| [Blender 명령줄과 일괄 렌더](08_art/blender/blender_cli_batch_render.md)          | 인수 순서, 프레임 지정, 나눠 렌더, 컨테이너    |
-| [Blender 애드온](08_art/blender/blender_addons.md)                                | 확장 manifest, 빌드·설치, 켜기 범위            |
-| [Blender 트러블슈팅](08_art/blender/blender_troubleshooting.md)                   | 진단 순서, 충돌 로그, 복구, 자동 실행          |
-| [Blender 게임 맵·아이템 제작 흐름](08_art/blender/blender_game_asset_workflow.md) | 모듈식 맵 키트, 트림 시트, 베이크, LOD, 콜리전 |
-| [Blender 게임 이펙트 리소스](08_art/blender/blender_game_vfx.md)                  | 스킬·장비 이펙트 메시, 플립북, 엔진 넘기기     |
-| [Blender 게임 캐릭터 동작](08_art/blender/blender_game_character_motion.md)       | 스킬 시전·공격 모션, 게임용 리그, 루트 모션    |
-| [Blender 게임 아트 자료 목록](08_art/blender/blender_game_art_resources.md)       | 애드온, 무료 에셋·텍스처·모션 자료             |
+| 문서                                                                              | 설명                                              |
+|-----------------------------------------------------------------------------------|---------------------------------------------------|
+| [Art 안내](08_art/README.md)                                                      | 나누는 기준과 문서 목록                           |
+| [Blender 설치](08_art/blender/blender_install.md)                                 | 판 고르기(LTS·최신), OS별 설치, 설정 폴더         |
+| [Blender 화면 구성](08_art/blender/blender_interface.md)                          | 작업 공간, 편집기, 모드, 시점                     |
+| [Blender 단축키](08_art/blender/blender_shortcuts.md)                             | 초기 설정 기준 상황별 단축키                      |
+| [Blender 모델링 기초](08_art/blender/blender_modeling.md)                         | 메시 구조, Edit 모드 도구, 토폴로지               |
+| [Blender 모디파이어](08_art/blender/blender_modifiers.md)                         | 스택 순서, 자주 쓰는 6종, 적용 시점               |
+| [Blender 재질과 셰이딩](08_art/blender/blender_materials_shading.md)              | Principled BSDF, 텍스처, 색 공간                  |
+| [Blender UV와 텍스처링](08_art/blender/blender_uv_texturing.md)                   | 심, 펼치기, 텍스처 페인팅, 베이크                 |
+| [Blender 조명과 렌더](08_art/blender/blender_lighting_rendering.md)               | 조명, 카메라, EEVEE·Cycles, 출력                  |
+| [Blender 스컬프팅](08_art/blender/blender_sculpting.md)                           | 브러시, 복셀 리메시, Multires, 마스크             |
+| [Blender 애니메이션과 리깅](08_art/blender/blender_animation_rigging.md)          | 키프레임, 그래프 편집기, 뼈대, 스키닝             |
+| [Blender 지오메트리 노드](08_art/blender/blender_geometry_nodes.md)               | 필드, 인스턴스, 모디파이어 입력, 존               |
+| [Blender 파일 형식](08_art/blender/blender_file_formats.md)                       | glTF·FBX·OBJ·USD 내보내기, 왕복 시험              |
+| [Blender Python 스크립트](08_art/blender/blender_python_scripting.md)             | bpy 구조, 데이터 API, 문맥, 연산자 등록           |
+| [Blender 명령줄과 일괄 렌더](08_art/blender/blender_cli_batch_render.md)          | 인수 순서, 프레임 지정, 나눠 렌더, 컨테이너       |
+| [Blender 애드온](08_art/blender/blender_addons.md)                                | 확장 manifest, 빌드·설치, 켜기 범위               |
+| [Blender 트러블슈팅](08_art/blender/blender_troubleshooting.md)                   | 진단 순서, 충돌 로그, 복구, 자동 실행             |
+| [Blender 게임 맵·아이템 제작 흐름](08_art/blender/blender_game_asset_workflow.md) | 모듈식 맵 키트, 트림 시트, 베이크, LOD, 콜리전    |
+| [Blender 게임 이펙트 리소스](08_art/blender/blender_game_vfx.md)                  | 스킬·장비 이펙트 메시, 플립북, 엔진 넘기기        |
+| [Blender 게임 캐릭터 동작](08_art/blender/blender_game_character_motion.md)       | 스킬 시전·공격 모션, 게임용 리그, 루트 모션       |
+| [Blender 게임 아트 자료 목록](08_art/blender/blender_game_art_resources.md)       | 애드온, 무료 에셋·텍스처·모션 자료                |
+| [AI 2D 게임 에셋 생성 오픈소스](08_art/ai_image/ai_2d_game_asset_generation.md)   | ComfyUI·InvokeAI, 모델 라이선스, 픽셀 아트·타일링 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -731,6 +732,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-06
+**마지막 업데이트**: 2026-12-07
 
 © 2026 siasia86. Licensed under CC BY 4.0.
