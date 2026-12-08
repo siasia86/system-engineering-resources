@@ -170,8 +170,8 @@ python mutex.py --agent Agent_01 --release --changes "Added validate_input()"
 
 ## 참고 자료
 
-- BEXAI/Mutex: [github.com/BEXAI/Mutex](https://github.com/BEXAI/Mutex) — ★★☆☆☆
-- async-crud-mcp: [github.com/RoscoeTheDog/async-crud-mcp](https://github.com/RoscoeTheDog/async-crud-mcp) — ★★☆☆☆
+- BEXAI/Mutex: [github.com/BEXAI/Mutex](https://github.com/BEXAI/Mutex) — ★★☆☆☆ (확인일 2026-12-08)
+- async-crud-mcp: [github.com/RoscoeTheDog/async-crud-mcp](https://github.com/RoscoeTheDog/async-crud-mcp) — ★★☆☆☆ (확인일 2026-12-08)
 - flock(1) man page: [linux.die.net/man/1/flock](https://linux.die.net/man/1/flock) — ★★★☆☆
 
 ---
@@ -189,6 +189,6 @@ python mutex.py --agent Agent_01 --release --changes "Added validate_input()"
 
 **작성일**: 2026-06-09
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

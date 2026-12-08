@@ -1,6 +1,6 @@
 # Kiro CLI Command Reference
 
-> 🟡 이 문서는 Kiro CLI 2.x(V2 하네스, 일부 Classic 화면 전용 기능 포함) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌었고 hooks·권한·에이전트 설정 형식과 일부 명령이 달라졌습니다. 2.x 동작은 `kiro-cli --v2`로 실행하며 변경 내용은 [Upgrade from CLI 2.x](https://kiro.dev/docs/cli/v3/)에서 확인합니다.
+> 🟡 이 문서는 Kiro CLI 2.x(V2 하네스, 일부 Classic 화면 전용 기능 포함) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌었고 hooks·권한·에이전트 설정 형식과 일부 명령이 달라졌습니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택하며 변경 내용은 [Upgrade from CLI 2.x](https://kiro.dev/docs/cli/v3/)에서 확인합니다. 최신 판은 3.8.2(2026-12-03)입니다(확인일 2026-12-08).
 
 ## 목차
 
@@ -217,6 +217,8 @@ AI가 현재 사용할 수 있는 도구 목록과 권한을 보여줍니다.
 @server-check             ← server-check 프롬프트 실행
 @deploy-check prd nginx   ← 인자 전달
 ```
+
+🟡 V3에서는 `/`로 저장된 프롬프트와 MCP 프롬프트를 찾고 `/<프롬프트 이름> [인자]`로 실행합니다. `@<이름>` 호출은 다른 하네스(2.x 등)의 방식입니다.
 
 #### 프롬프트 파일 형식
 
@@ -651,25 +653,26 @@ kiro-cli inline status
 
 ### CLI 서브커맨드 전체 목록
 
-| 명령어                       | 설명                                         |
-|------------------------------|----------------------------------------------|
-| `kiro-cli chat`              | AI 채팅 시작                                 |
-| `kiro-cli agent`             | 에이전트 관리                                |
-| `kiro-cli settings`          | 설정 관리                                    |
-| `kiro-cli translate`         | 자연어 → 쉘 명령어 변환 (3.0.0 제거)         |
-| `kiro-cli inline`            | 쉘 인라인 자동완성 (3.0.0 제거)              |
-| `kiro-cli init <shell> pre`  | 쉘 통합 pre 훅 생성                          |
-| `kiro-cli init <shell> post` | 쉘 통합 post 훅 생성                         |
-| `kiro-cli mcp`               | MCP 서버 관리                                |
-| `kiro-cli doctor`            | 설치 문제 진단 (3.0.0부터 `diagnostic` 안내) |
-| `kiro-cli update`            | Kiro CLI 업데이트                            |
-| `kiro-cli login`             | 로그인                                       |
-| `kiro-cli logout`            | 로그아웃                                     |
-| `kiro-cli whoami`            | 현재 사용자 정보                             |
-| `kiro-cli issue`             | GitHub 이슈 생성                             |
-| `kiro-cli diagnostic`        | 진단 테스트 실행                             |
-| `kiro-cli --version`         | 버전 확인                                    |
-| `kiro-cli --help-all`        | 전체 서브커맨드 도움말                       |
+| 명령어                       | 설명                                            |
+|------------------------------|-------------------------------------------------|
+| `kiro-cli chat`              | AI 채팅 시작                                    |
+| `kiro-cli agent`             | 에이전트 관리                                   |
+| `kiro-cli settings`          | 설정 관리                                       |
+| `kiro-cli translate`         | 자연어 → 쉘 명령어 변환 (3.0.0 제거)            |
+| `kiro-cli inline`            | 쉘 인라인 자동완성 (3.0.0 제거)                 |
+| `kiro-cli init <shell> pre`  | 쉘 통합 pre 훅 생성 (3.x 명령 레퍼런스에 없음)  |
+| `kiro-cli init <shell> post` | 쉘 통합 post 훅 생성 (3.x 명령 레퍼런스에 없음) |
+| `kiro-cli integrations`      | 통합 설치·제거·상태 확인 (3.x)                  |
+| `kiro-cli mcp`               | MCP 서버 관리                                   |
+| `kiro-cli doctor`            | 설치 문제 진단 (3.0.0부터 `diagnostic` 안내)    |
+| `kiro-cli update`            | Kiro CLI 업데이트                               |
+| `kiro-cli login`             | 로그인                                          |
+| `kiro-cli logout`            | 로그아웃                                        |
+| `kiro-cli whoami`            | 현재 사용자 정보                                |
+| `kiro-cli issue`             | GitHub 이슈 생성                                |
+| `kiro-cli diagnostic`        | 진단 테스트 실행                                |
+| `kiro-cli --version`         | 버전 확인 (3.x 레퍼런스는 `kiro-cli version`)   |
+| `kiro-cli --help-all`        | 전체 서브커맨드 도움말                          |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -700,6 +703,8 @@ kiro-cli chat --trust-tools=fs_read,fs_write,execute_bash
 # 모든 도구 확인 모드 (자동 승인 없음)
 kiro-cli chat --trust-tools=
 ```
+
+🟡 3.x 명령 레퍼런스 기준으로 대화형 V3는 `--trust-tools`를 무시하며, 3.3.0부터 `--trust-tools`가 2.x 도구 이름도 받습니다. V3 세션 전체 승인은 `--trust-all-tools` 또는 `/tools trust-all`을 씁니다.
 
 ### `--trust-tools` 에 사용 가능한 도구 목록
 
@@ -1770,7 +1775,7 @@ SKILL.md에 응답 규칙을 정의하면 모든 에이전트에 공통 적용�
 
 `/experiment` 명령어로 토글하거나 설정으로 활성화하는 실험적 기능입니다.
 
-🟡 공식 설정 레퍼런스는 `chat.enableTangentMode`·`chat.enableCheckpoint`·`chat.enableDelegate`·`chat.enableContextUsageIndicator`를 Classic 화면 전용으로 표시하며, V3에는 `thinking`·`delegate`·TODO 도구가 없습니다.
+🟡 공식 설정 레퍼런스는 `chat.enableTangentMode`·`chat.enableCheckpoint`·`chat.enableDelegate`·`chat.enableContextUsageIndicator`를 Classic 화면 전용으로 표시하며, V3에는 `thinking`·`delegate`·TODO 도구가 없습니다. Knowledge는 V3에서 기본으로 켜져 있고(`chat.enableKnowledge false`로 끔), 2.x 이하에서는 실험적 기능입니다.
 
 ### 기능 목록
 
@@ -2095,6 +2100,7 @@ kiro-cli chat --no-interactive --trust-tools=fs_read \
 | `--trust-tools=fs_read`   | 특정 도구만 자동 승인                    |
 | `--agent <name>`          | 특정 에이전트 사용                       |
 | `--model <model>`         | 특정 모델 지정                           |
+| `--v2` / `--v3`           | 하네스 지정 (파이프라인마다 명시 권장)   |
 | `--wrap <always / never>` | 줄 바꿈 제어 (기본: auto-detect)         |
 
 ### GitLab CI 예시
@@ -2146,7 +2152,7 @@ code-review:
 | 도구 승인 | 확인 프롬프트 불가 → `--trust-all-tools` 또는 `--trust-tools` 지정 |
 | diff 크기 | 너무 크면 파일별로 나눠서 리뷰하는 방식 권장                       |
 
-PR diff처럼 외부 입력을 넣는 리뷰 작업은 공식 Headless 문서의 권고대로 `--trust-all-tools` 대신 필요한 도구만 `--trust-tools`로 지정합니다. 위 예시는 읽기 도구만 허용합니다.
+PR diff처럼 외부 입력을 넣는 리뷰 작업은 공식 Headless 문서의 권고대로 `--trust-all-tools` 대신 필요한 도구만 `--trust-tools`로 지정합니다. 위 예시는 읽기 도구만 허용합니다. 이름 없는 로컬 headless 실행은 기본으로 V2를 쓰지만 `--trust-all-tools` 사용 여부에 따라 하네스가 달라질 수 있으므로, 공식 문서는 모든 headless 명령에 `--v2` 또는 `--v3`를 적도록 권장합니다.
 
 > 도구 권한 상세는 [섹션 7. 도구 권한 관리](#7-도구-권한-관리-tool-trust) 참고
 
@@ -2456,7 +2462,7 @@ kiro-cli settings open
 | `minimax-m2.5`      | 0.25x       | 오픈 웨이트, 정식(Active)  |
 | `qwen3-coder-next`  | 0.05x       | 실험적 프리뷰, 최저 비용   |
 
-🟡 모델 목록은 리전과 시점에 따라 달라질 수 있습니다. 2026-11 기준 최신 모델(Claude Opus 5.5·Sonnet 5.5·Haiku 5.5, GPT-5.6 등)과 배율은 [Kiro 모델 문서](https://kiro.dev/docs/models/)와 `kiro-cli chat --list-models`로 확인합니다.
+🟡 모델 목록은 리전과 시점에 따라 달라질 수 있습니다. 위 표는 기존 모델만 정리했으며, 공식 모델 문서에는 Claude Opus 5.5(2.0x)·Sonnet 5.5(1.3x)·Haiku 5.5(0.06x, 100K 토큰 초과 0.3x)와 GPT-5.6 Sol·Terra·Luna 등 더 새로운 모델이 있습니다(확인일 2026-12-08). `claude-sonnet-4`(공식 표기 Claude Sonnet 4.0)는 2026-10-14에 지원이 종료되었습니다. 현재 목록과 배율은 [Kiro 모델 문서](https://kiro.dev/docs/models/)와 `kiro-cli chat --list-models`로 확인합니다.
 
 ### 모델 변경 방법
 
@@ -2597,10 +2603,15 @@ kiro-cli chat --delete-session <ID>   # 대화 삭제
 ## 참고 자료
 
 - Kiro CLI Documentation: [kiro.dev](https://kiro.dev/docs/cli/) — ★★★☆☆
-- Kiro CLI 2.x → V3 업그레이드(제거된 명령·변경 사항): [kiro.dev/docs/cli/v3](https://kiro.dev/docs/cli/v3/) — ★★★☆☆
-- Kiro CLI 설정 레퍼런스(Classic 전용 표시): [kiro.dev/docs/reference/settings](https://kiro.dev/docs/reference/settings/) — ★★★☆☆
-- Kiro 헤드리스 모드(`KIRO_API_KEY`): [kiro.dev/docs/cli/headless](https://kiro.dev/docs/cli/headless/) — ★★★☆☆
-- Kiro 모델 목록: [kiro.dev/docs/models](https://kiro.dev/docs/models/) — ★★★☆☆
+- Kiro CLI 2.x → V3 업그레이드(제거된 명령·변경 사항): [kiro.dev/docs/cli/v3](https://kiro.dev/docs/cli/v3/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro CLI 3.0.0 변경 이력(V3 기본, 제거된 명령): [kiro.dev/changelog/cli/3-0](https://kiro.dev/changelog/cli/3-0/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro CLI 변경 이력(최신 판): [kiro.dev/changelog/cli](https://kiro.dev/changelog/cli/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro CLI 명령 레퍼런스(서브커맨드·`chat` 옵션): [kiro.dev/docs/reference/cli-commands](https://kiro.dev/docs/reference/cli-commands/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro 슬래시 명령 레퍼런스: [kiro.dev/docs/reference/slash-commands](https://kiro.dev/docs/reference/slash-commands/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro CLI 설정 레퍼런스(Classic 전용 표시, `chat.agentEngine`): [kiro.dev/docs/reference/settings](https://kiro.dev/docs/reference/settings/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro 헤드리스 모드(`KIRO_API_KEY`, 하네스 지정): [kiro.dev/docs/cli/headless](https://kiro.dev/docs/cli/headless/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro 모델 목록: [kiro.dev/docs/models](https://kiro.dev/docs/models/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro 모델 수명 주기(EOL 날짜): [kiro.dev/docs/models/available-models](https://kiro.dev/docs/models/available-models/) — ★★★☆☆ (확인일 2026-12-08)
 - mcp-server-git 실행 옵션: [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers/tree/main/src/git) — ★★★☆☆
 - GitHub MCP Server: [github/github-mcp-server](https://github.com/github/github-mcp-server) — ★★★☆☆
 - Claude Code 출력 스타일(`/output-style`): [code.claude.com](https://code.claude.com/docs/en/output-styles) — ★★★☆☆
@@ -2620,6 +2631,6 @@ kiro-cli chat --delete-session <ID>   # 대화 삭제
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

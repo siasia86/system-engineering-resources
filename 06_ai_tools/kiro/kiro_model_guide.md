@@ -23,13 +23,13 @@
 | `auto` (기본)       | 1.00x       | -        | 작업별 최적 모델 자동 선택 |
 | `claude-opus-4.6`   | 2.20x       | 1M       | 복잡한 추론에 적합         |
 | `claude-sonnet-4.6` | 1.30x       | 1M       | 성능/비용 균형             |
-| `claude-sonnet-4`   | 1.30x       | -        | 2026-10-14 지원 종료(EOL)  |
-| `claude-haiku-4.5`  | 0.40x       | -        | 경량, 빠른 응답            |
-| `deepseek-3.2`      | 0.25x       | -        | 실험적 프리뷰              |
-| `minimax-m2.5`      | 0.25x       | -        | 오픈 웨이트, 정식(Active)  |
-| `qwen3-coder-next`  | 0.05x       | -        | 최저 비용, 코딩 특화       |
+| `claude-sonnet-4`   | 1.30x       | 200K     | 2026-10-14 지원 종료(EOL)  |
+| `claude-haiku-4.5`  | 0.40x       | 200K     | 경량, 빠른 응답            |
+| `deepseek-3.2`      | 0.25x       | 128K     | 실험적(Experimental)       |
+| `minimax-m2.5`      | 0.25x       | 200K     | 오픈 웨이트, 정식(Active)  |
+| `qwen3-coder-next`  | 0.05x       | 256K     | 최저 비용, 실험적          |
 
-> 🟡 모델 목록은 리전과 시점에 따라 달라질 수 있습니다. 2026-11 기준 공식 목록에는 Claude Opus 5.5(2.0x)·Sonnet 5.5(1.3x)·Haiku 5.5(0.06x, 100K 토큰 초과 0.3x)와 GPT-5.6 Sol·Terra·Luna 등 더 새로운 모델이 있으므로 [Kiro 모델 문서](https://kiro.dev/docs/models/)를 확인합니다.
+> 🟡 모델 목록은 리전과 시점에 따라 달라질 수 있습니다. 위 표는 기존 모델만 정리했으며, 공식 목록에는 Claude Opus 5.5(2.0x)·Sonnet 5.5(1.3x)·Haiku 5.5(0.06x, 100K 토큰 초과 0.3x), GPT-5.6 Sol(4.4x)·Terra(2.2x)·Luna(0.6x, 272K 토큰 초과 2배) 등 더 새로운 모델이 있습니다(확인일 2026-12-08). 공식 문서는 표시 이름만 적으므로 CLI 모델 ID는 `kiro-cli chat --list-models`로 확인하고, 현재 목록은 [Kiro 모델 문서](https://kiro.dev/docs/models/)를 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -149,8 +149,9 @@ kiro-cli chat --list-models
 ## 참고 자료
 
 - Kiro CLI Documentation: [kiro.dev](https://kiro.dev/docs/) — ★★★☆☆
-- Kiro 모델 목록·크레딧 배율: [kiro.dev/docs/models](https://kiro.dev/docs/models/) — ★★★☆☆
-- Kiro CLI 명령(`--model` 우선순위): [kiro.dev/docs/reference/cli-commands](https://kiro.dev/docs/reference/cli-commands/) — ★★★☆☆
+- Kiro 모델 목록·크레딧 배율: [kiro.dev/docs/models](https://kiro.dev/docs/models/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro 모델 수명 주기(EOL 날짜): [kiro.dev/docs/models/available-models](https://kiro.dev/docs/models/available-models/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro CLI 명령(`--model` 우선순위): [kiro.dev/docs/reference/cli-commands](https://kiro.dev/docs/reference/cli-commands/) — ★★★☆☆ (확인일 2026-12-08)
 - Anthropic Claude Models: [platform.claude.com](https://platform.claude.com/docs/en/models/overview) — ★★★☆☆
 
 ---
@@ -168,6 +169,6 @@ kiro-cli chat --list-models
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -15,7 +15,7 @@
 Kiro CLI의 커스터마이징은 `~/.kiro/` (글로벌) 또는 `.kiro/` (프로젝트 로컬) 디렉토리 아래
 4가지 구성 요소로 이루어집니다.
 
-> 🟡 이 문서의 agent JSON·hooks·`toolsSettings` 형식은 Kiro CLI 2.x(V2 하네스) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌어 hooks는 PascalCase 배열 또는 `.kiro/hooks/*.json`, 도구 권한은 `permissions`(permissions.yaml)로 관리하며 `/upgrade-agent`로 변환합니다. 2.x 동작은 `kiro-cli --v2`로 실행합니다.
+> 🟡 이 문서의 agent JSON·hooks·`toolsSettings` 형식은 Kiro CLI 2.x(V2 하네스) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌어 hooks는 PascalCase 배열 또는 `.kiro/hooks/*.json`, 도구 권한은 `permissions`(permissions.yaml)로 관리하며 `/upgrade-agent`로 변환합니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택합니다(최신 판 3.8.2, 확인일 2026-12-08).
 
 | 구성 요소 | 위치                | 역할                           |
 |-----------|---------------------|--------------------------------|
@@ -218,6 +218,8 @@ Agent는 Skill, 도구 권한, 페르소나를 묶은 JSON 설정 파일입니�
   "welcomeMessage": "인프라 운영 에이전트입니다. 무엇을 도와드릴까요?"
 }
 ```
+
+🟡 `toolsSettings`와 `keyboardShortcut`은 2.x 전용 필드로 V3 스키마에 없습니다. V3는 도구 권한을 `permissions`로 관리하며, `hooks`는 camelCase 객체 형식도 호환으로 받지만 `/upgrade-agent`가 PascalCase 배열 형식으로 바꿉니다.
 
 ### 4.3 주요 필드 비교
 
@@ -708,10 +710,11 @@ Task arrives
 
 - addyosmani/agent-skills: [github.com](https://github.com/addyosmani/agent-skills) — ★★★☆☆
 - Kiro CLI 공식 문서: [kiro.dev/docs/cli](https://kiro.dev/docs/cli/) — ★★★☆☆
-- Kiro CLI 2.x → V3 업그레이드: [kiro.dev/docs/cli/v3](https://kiro.dev/docs/cli/v3/) — ★★★☆☆
+- Kiro CLI 2.x → V3 업그레이드: [kiro.dev/docs/cli/v3](https://kiro.dev/docs/cli/v3/) — ★★★☆☆ (확인일 2026-12-08)
 - Hooks 마이그레이션(V2 도구 그룹): [kiro.dev/docs/cli/v3/hooks-migration](https://kiro.dev/docs/cli/v3/hooks-migration/) — ★★★☆☆
-- 기본 도구 참조(2.x 도구 이름·별칭): [kiro.dev/docs/reference/built-in-tools](https://kiro.dev/docs/reference/built-in-tools/) — ★★★☆☆ (확인일 2026-11-16)
-- Agent 설정 참조(`tools` 값·V3 카테고리 태그): [kiro.dev/docs/custom-agents/configuration-reference](https://kiro.dev/docs/custom-agents/configuration-reference/) — ★★★☆☆ (확인일 2026-11-16)
+- 기본 도구 참조(2.x 도구 이름·별칭): [kiro.dev/docs/reference/built-in-tools](https://kiro.dev/docs/reference/built-in-tools/) — ★★★☆☆ (확인일 2026-12-08)
+- Agent 설정 참조(`tools` 값·V3 카테고리 태그): [kiro.dev/docs/custom-agents/configuration-reference](https://kiro.dev/docs/custom-agents/configuration-reference/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro CLI 설정 레퍼런스(`chat.agentEngine`): [kiro.dev/docs/reference/settings](https://kiro.dev/docs/reference/settings/) — ★★★☆☆ (확인일 2026-12-08)
 - 프롬프트 관리: [kiro.dev/docs/cli/chat/manage-prompts](https://kiro.dev/docs/cli/chat/manage-prompts/) — ★★★☆☆
 - [kiro_cli_command_reference.md](./kiro_cli_command_reference.md)
 
@@ -732,6 +735,6 @@ Task arrives
 
 **작성일**: 2026-06-09
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.
