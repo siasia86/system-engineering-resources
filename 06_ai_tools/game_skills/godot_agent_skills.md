@@ -1,7 +1,7 @@
 # Godot 게임 제작 agent skill
 <!-- reference: _reference/game_dev_agent_skills_official_notes.md -->
 
-Godot 엔진으로 게임을 만들 때 Claude Code·Codex 같은 coding agent에 붙이는 skill, 무인 pipeline, MCP 서버를 정리합니다. 저장소마다 원문 인용과 동작 방식, 설치 방법, 라이선스, 주의할 점을 자세히 적습니다. 2026-12-02에 공식 저장소와 문서를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 전체 분류와 고르는 기준은 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
+Godot 엔진으로 게임을 만들 때 Claude Code·Codex 같은 coding agent에 붙이는 skill, 무인 pipeline, MCP 서버를 정리합니다. 저장소마다 원문 인용과 동작 방식, 설치 방법, 라이선스, 주의할 점을 자세히 적습니다. 2026-12-08에 공식 저장소와 문서를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 전체 분류와 고르는 기준은 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
 
 ## 목차
 
@@ -15,7 +15,7 @@ Godot 엔진으로 게임을 만들 때 Claude Code·Codex 같은 coding agent�
 
 ## 1. 개요: 공식 도구와 세 가지 방식
 
-2026-12-02 기준으로 Godot 엔진이나 Godot Foundation이 직접 낸 agent skill·MCP 서버는 찾지 못했습니다. 이 문서의 도구는 모두 커뮤니티 저장소입니다.
+2026-12-08 기준으로 Godot 엔진이나 Godot Foundation이 직접 낸 agent skill·MCP 서버는 찾지 못했습니다. 이 문서의 도구는 모두 커뮤니티 저장소입니다.
 
 - 🔵 [2차 자료] 웹 검색 결과에 나온 Godot Asset Library의 MCP 도구 항목과 PyPI의 Godot MCP 패키지는 스스로 Godot Foundation과 관계없다고 밝힙니다. 공식 입장 자료는 찾지 못했습니다.
 
@@ -274,15 +274,15 @@ godotmaker-cli --agent claude-code
 
 ### 4.1 youichi-uda/godot-mcp-pro
 
-Godot 편집기 plugin과 Node.js MCP 서버를 WebSocket으로 이어 도구 190개로 편집기와 실행 중인 게임을 조작하는 유료 MCP 서버입니다.
+Godot 편집기 plugin과 Node.js MCP 서버를 WebSocket으로 이어 도구 194개로 편집기와 실행 중인 게임을 조작하는 유료 MCP 서버입니다.
 
 | 항목      | 내용                                                                        |
 |-----------|-----------------------------------------------------------------------------|
 | 저장소    | [`youichi-uda/godot-mcp-pro`](https://github.com/youichi-uda/godot-mcp-pro) |
-| 판        | v1.18.1(2026-12-01)                                                         |
+| 판        | v1.20.1(2026-12-08)                                                         |
 | 라이선스  | 편집기 addon은 MIT, MCP 서버는 독점(유료). GitHub 표시는 NOASSERTION        |
 | Godot 판  | 4.4 이상(4.4~4.7 시험, 4.8 beta 확인). 일부 도구는 4.6·4.7·4.8 이상         |
-| 도구 모드 | Full 190(기본), 3D 100, Lite 88, Minimal 35                                 |
+| 도구 모드 | Full 194(기본), 3D 100, Lite 89, Minimal 35                                 |
 
 **원문 인용과 풀이**
 
@@ -349,7 +349,7 @@ Godot 편집기 안의 WebSocket 서버 plugin과 Node.js MCP 서버로 Claude D
 |----------|---------------------------------------------------------------------------|
 | 저장소   | [`ee0pdt/Godot-MCP`](https://github.com/ee0pdt/Godot-MCP)                 |
 | 라이선스 | MIT                                                                       |
-| 갱신     | 생성 2025-02-27, 마지막 push 2025-03-19. 약 20개월 갱신 없음              |
+| 갱신     | 생성 2025-02-27, 마지막 push 2025-03-19. 약 21개월 갱신 없음              |
 | 구성     | 명령 19개(노드 5, 스크립트 5, 장면 4, 프로젝트 2, 편집기 3), resource 3개 |
 
 > "A comprehensive integration between Godot Engine and AI assistants using the Model Context Protocol (MCP)."
@@ -371,8 +371,8 @@ Godot 편집기 안의 WebSocket 서버 plugin과 Node.js MCP 서버로 Claude D
 | Game-Dev-Agentic-Skills | skill + CLI   | 184(Godot 100)     | LGPL-3.0                  | 4.7+         | 없음(언급 없음)           | 2026-10-16  |
 | haxqer/godot-skill      | skill + CLI   | 1                  | MIT                       | 4.7(4.x)     | 없음(언급 없음)           | 2026-09-23  |
 | GodotMaker              | 무인 pipeline | 41                 | BUSL 1.1                  | 4.5+         | agent 실행 시간 큼        | 2026-10-23  |
-| godot-mcp-pro           | MCP           | 도구 190           | addon MIT, 서버 독점      | 4.4+         | 서버 유료                 | 2026-12-01  |
-| IvanMurzak/Godot-MCP    | MCP + skill   | 도구 21            | Apache-2.0(의존 PolyForm) | 4.3~4.7 .NET | 없음("free" 클라우드)     | 2026-12-02  |
+| godot-mcp-pro           | MCP           | 도구 194           | addon MIT, 서버 독점      | 4.4+         | 서버 유료                 | 2026-12-08  |
+| IvanMurzak/Godot-MCP    | MCP + skill   | 도구 21            | Apache-2.0(의존 PolyForm) | 4.3~4.7 .NET | 없음("free" 클라우드)     | 2026-12-05  |
 | ee0pdt/Godot-MCP        | MCP           | 명령 19            | MIT                       | 4.x          | 없음                      | 2025-03-19  |
 
 - **처음 시작하면 skill부터 씁니다.** GodotPrompter처럼 지식만 주는 skill은 포트·인증 문제가 없고, 기존 작업 방식에 바로 더할 수 있습니다.
@@ -399,9 +399,9 @@ Godot 편집기 안의 WebSocket 서버 plugin과 Node.js MCP 서버로 Claude D
 
 ## 참고 자료
 
-- skill: [godogen](https://github.com/htdt/godogen), [GodotPrompter](https://github.com/jame581/GodotPrompter), [Game-Dev-Agentic-Skills](https://github.com/thedivergentai/Game-Dev-Agentic-Skills), [godot-skill](https://github.com/haxqer/godot-skill) — ★★☆☆☆
-- pipeline: [GodotMaker](https://github.com/RandallLiuXin/GodotMaker) — ★★☆☆☆
-- MCP: [godot-mcp-pro](https://github.com/youichi-uda/godot-mcp-pro), [IvanMurzak/Godot-MCP](https://github.com/IvanMurzak/Godot-MCP), [ee0pdt/Godot-MCP](https://github.com/ee0pdt/Godot-MCP) — ★★☆☆☆
+- skill: [godogen](https://github.com/htdt/godogen), [GodotPrompter](https://github.com/jame581/GodotPrompter), [Game-Dev-Agentic-Skills](https://github.com/thedivergentai/Game-Dev-Agentic-Skills), [godot-skill](https://github.com/haxqer/godot-skill) — ★★☆☆☆ (확인일 2026-12-08)
+- pipeline: [GodotMaker](https://github.com/RandallLiuXin/GodotMaker) — ★★☆☆☆ (확인일 2026-12-08)
+- MCP: [godot-mcp-pro](https://github.com/youichi-uda/godot-mcp-pro), [IvanMurzak/Godot-MCP](https://github.com/IvanMurzak/Godot-MCP), [ee0pdt/Godot-MCP](https://github.com/ee0pdt/Godot-MCP) — ★★☆☆☆ (확인일 2026-12-08)
 - Godot 공식 문서: [docs.godotengine.org](https://docs.godotengine.org/) — ★★★☆☆
 - [공식 참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)
 - [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)
@@ -422,6 +422,6 @@ Godot 편집기 안의 WebSocket 서버 plugin과 Node.js MCP 서버로 Claude D
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -1,7 +1,7 @@
 # 웹 게임·기획 agent skill
 <!-- reference: _reference/game_dev_agent_skills_official_notes.md -->
 
-브라우저 3D 게임 제작, 소설 원작 각색, 게임 기획 지식을 coding agent에 주는 skill 3개를 정리합니다. 저장소마다 원문 인용과 풀이, 작업 단계, 라이선스와 원작 권리 문제를 자세히 적습니다. 세 저장소 모두 문서의 기본 언어가 중국어나 일본어이므로, 영어 원문이 있는 부분만 인용하고 나머지는 `[번역]` 표시를 붙여 한국어로 풀어 씁니다. 2026-12-02에 공식 저장소를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 전체 분류는 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
+브라우저 3D 게임 제작, 소설 원작 각색, 게임 기획 지식을 coding agent에 주는 skill 3개를 정리합니다. 저장소마다 원문 인용과 풀이, 작업 단계, 라이선스와 원작 권리 문제를 자세히 적습니다. 세 저장소 모두 문서의 기본 언어가 중국어나 일본어이므로, 영어 원문이 있는 부분만 인용하고 나머지는 `[번역]` 표시를 붙여 한국어로 풀어 씁니다. 2026-12-08에 공식 저장소를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 전체 분류는 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
 
 ## 목차
 
@@ -228,9 +228,9 @@ cp -r sakurai-skill/skills/sakurai ~/.claude/skills/
 
 ## 참고 자료
 
-- [guizang-game-skill](https://github.com/op7418/guizang-game-skill) — ★★☆☆☆
-- [novel-to-game](https://github.com/zenstory-ai/novel-to-game) — ★★☆☆☆
-- [sakurai-skill](https://github.com/kociden/sakurai-skill) — ★☆☆☆☆
+- [guizang-game-skill](https://github.com/op7418/guizang-game-skill) — ★★☆☆☆ (확인일 2026-12-08)
+- [novel-to-game](https://github.com/zenstory-ai/novel-to-game) — ★★☆☆☆ (확인일 2026-12-08)
+- [sakurai-skill](https://github.com/kociden/sakurai-skill) — ★☆☆☆☆ (확인일 2026-12-08)
 - three.js: [threejs.org/docs](https://threejs.org/docs/) — ★★★☆☆
 - [공식 참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)
 - [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)
@@ -251,6 +251,6 @@ cp -r sakurai-skill/skills/sakurai ~/.claude/skills/
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

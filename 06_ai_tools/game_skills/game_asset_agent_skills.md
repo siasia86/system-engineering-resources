@@ -1,7 +1,7 @@
 # 게임 에셋 제작 agent skill
 <!-- reference: _reference/game_dev_agent_skills_official_notes.md -->
 
-스프라이트·픽셀 아트·가짜 3D·실시간 VFX·Blender 3D 에셋을 coding agent로 만드는 skill 6개를 정리합니다. 저장소마다 원문 인용과 풀이, 입력과 출력, 호출하는 생성 모델, 비용, 생성물 권리를 자세히 적습니다. 2026-12-02에 공식 저장소를 확인한 조사 문서이며, 설치·실행·생성해 본 결과는 아닙니다. 전체 분류와 고르는 기준은 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
+스프라이트·픽셀 아트·가짜 3D·실시간 VFX·Blender 3D 에셋을 coding agent로 만드는 skill 6개를 정리합니다. 저장소마다 원문 인용과 풀이, 입력과 출력, 호출하는 생성 모델, 비용, 생성물 권리를 자세히 적습니다. 2026-12-08에 공식 저장소를 확인한 조사 문서이며, 설치·실행·생성해 본 결과는 아닙니다. 전체 분류와 고르는 기준은 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
 
 ## 목차
 
@@ -127,7 +127,7 @@ git clone https://github.com/mankidev/codixel ~/.claude/skills/codixel
 | 항목      | 내용                                                                    |
 |-----------|-------------------------------------------------------------------------|
 | 저장소    | [`Sunghwan0112/spritecast`](https://github.com/Sunghwan0112/spritecast) |
-| 갱신      | 생성 2026-11-03, 마지막 push 2026-12-01, 릴리스 없음                    |
+| 갱신      | 생성 2026-11-03, 마지막 push 2026-12-06, 릴리스 없음                    |
 | 라이선스  | MIT(코드·예제). 동봉 동작 데이터·효과는 CC0 1.0, three.js는 MIT         |
 | 지원 도구 | Claude Code. Python·Playwright·로컬 Chrome/Chromium 필요                |
 | 내보내기  | Godot 4, Unity, Phaser 3, Aseprite                                      |
@@ -277,7 +277,7 @@ agent가 Effekseer 실시간 게임 VFX를 Python 레시피 코드로 짜고, �
 | 항목      | 내용                                                                  |
 |-----------|-----------------------------------------------------------------------|
 | 저장소    | [`EL4CTEO/blender-skills`](https://github.com/EL4CTEO/blender-skills) |
-| 판        | v1.3.5(2026-12-01). `blender-core` SKILL.md의 판 표기는 1.2.0         |
+| 판        | v1.4.3(2026-12-07). `blender-core` SKILL.md의 판 표기는 1.2.0         |
 | 라이선스  | MIT                                                                   |
 | 지원 도구 | Claude Code, Codex, OpenCode, Gemini CLI, Copilot, Cursor             |
 | 요구 사항 | Blender 5.2 LTS 이상(5.3에서 검증). Blender MCP 서버는 선택           |
@@ -323,7 +323,7 @@ npx @el4cteo/blender-skills
 
 - 🟠 agent가 임의 bpy Python 코드를 Blender에서 실행합니다. Blender MCP 서버는 열린 Blender에 코드 실행 권한을 주므로 믿을 수 있는 서버만 씁니다.
 - 🔵 생성 AI를 부르지 않고 Blender 기능(절차적 모델링·지오메트리 노드·시뮬레이션)으로 작업합니다. 외부 에셋(HDRI 등) 내려받기 여부는 미확인입니다.
-- 🔵 "Every script is tested in a real Blender."는 저장소 주장입니다. README 개발 절은 headless Blender 시험 79개를 언급합니다.
+- 🔵 "Every script is tested in a real Blender."는 저장소 주장입니다. README 개발 절은 headless Blender 시험 실행 명령(`python tools/run_tests.py`)을 안내합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -359,9 +359,9 @@ npx @el4cteo/blender-skills
 
 ## 참고 자료
 
-- 2D: [sprite-gen](https://github.com/aldegad/sprite-gen), [codixel](https://github.com/mankidev/codixel), [spritecast](https://github.com/Sunghwan0112/spritecast) — ★★☆☆☆
-- 가짜 3D·VFX: [sprite-stacking](https://github.com/danielwh2/sprite-stacking), [effekseer-vfx-skill](https://github.com/kanaworksai-hue/effekseer-vfx-skill) — ★★☆☆☆
-- 3D: [blender-skills](https://github.com/EL4CTEO/blender-skills) — ★★☆☆☆
+- 2D: [sprite-gen](https://github.com/aldegad/sprite-gen), [codixel](https://github.com/mankidev/codixel), [spritecast](https://github.com/Sunghwan0112/spritecast) — ★★☆☆☆ (확인일 2026-12-08)
+- 가짜 3D·VFX: [sprite-stacking](https://github.com/danielwh2/sprite-stacking), [effekseer-vfx-skill](https://github.com/kanaworksai-hue/effekseer-vfx-skill) — ★★☆☆☆ (확인일 2026-12-08)
+- 3D: [blender-skills](https://github.com/EL4CTEO/blender-skills) — ★★☆☆☆ (확인일 2026-12-08)
 - Effekseer: [effekseer.github.io](https://effekseer.github.io/en/) — ★★★☆☆
 - [Blender Python 스크립팅](../../08_art/blender/blender_python_scripting.md)
 - [공식 참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)
@@ -382,6 +382,6 @@ npx @el4cteo/blender-skills
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

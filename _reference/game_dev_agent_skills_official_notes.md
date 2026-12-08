@@ -11,7 +11,7 @@ tags:
   - unreal
   - roblox
   - godot
-last_checked: 2026-12-02
+last_checked: 2026-12-08
 sources:
   - https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin
   - https://docs.unity.com/en-us/ai/unity-plugin/claude-code
@@ -20,6 +20,7 @@ sources:
   - https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor
   - https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin
   - https://create.roblox.com/docs/studio/mcp
+  - https://forums.unrealengine.com/t/unreal-engine-5-8-released/2729274
   - https://github.com/Roblox/studio-rust-mcp-server
   - https://github.com/Donchitos/Claude-Code-Game-Studios
   - https://github.com/gamedev-skills/awesome-gamedev-agent-skills
@@ -55,65 +56,66 @@ sources:
 
 ## 1. 확인 범위
 
-2026-12-02에 다음을 확인했습니다.
+2026-12-08에 다음을 확인했습니다.
 
 - 엔진 공식 자료: Unity·Epic·Roblox 공식 문서 원문(Markdown·HTML)과 공식 GitHub 저장소.
 - 커뮤니티 저장소: GitHub API(`gh api`)로 저장소 정보·최신 릴리스·README·`SKILL.md` 목록·LICENSE를 읽기 전용으로 받았습니다. 후보는 GitHub 저장소 검색(별 수 순)으로 골랐습니다.
 - 인용: 문서에 옮긴 영어 원문은 받은 원본 파일과 글자 단위로 대조했습니다(`grep -F`). 중국어·일본어 원문은 옮기지 않고 한국어로 풀었습니다.
 - 하지 않은 것: 설치, 스크립트 실행, 편집기 연결, 생성 API 호출, 비용 실측.
 
-별 수·판은 확인 시점 값이며 빠르게 바뀝니다. 저장소 본문 분석 일부는 하위 조사 agent가 원문을 읽고 정리한 것을 표본 대조로 확인했습니다.
+별 수·판은 확인 시점 값이며 빠르게 바뀝니다. 본문 문서의 GitHub 원문 인용은 README·SKILL.md 원본과 대조했습니다.
 
 ## 2. 엔진 공식 자료
 
 | 엔진   | 자료                                                    | 판·상태                                        | 라이선스                                    | 확인한 핵심                                                                    |
 |--------|---------------------------------------------------------|------------------------------------------------|---------------------------------------------|--------------------------------------------------------------------------------|
-| Unity  | `Unity-Technologies/unity-agent-plugin`                 | v0.1.10-beta(2026-11-16), 문서 갱신 2026-11-17 | Unity Companion License(GitHub NOASSERTION) | 라우터 skill `using-unity` 1개 + `references/` 하위 skill 33개, Unity 6.0 이상 |
-| Unity  | `Unity-Technologies/skills`                             | 마지막 push 2026-12-01                         | Unity Companion License                     | SKILL.md 37개. Claude Code·Codex는 plugin 사용을 권함                          |
-| Unreal | Unreal MCP(편집기 plugin)                               | Experimental, UE 5.9 문서로 확인               | 엔진 라이선스                               | 로컬 HTTP `127.0.0.1:8000/mcp`, 인증 없음, Tools·Resources 지원                |
-| Unreal | `EpicGames/unreal-engine-skills-for-claude-code-plugin` | 마지막 push 2026-10-27, 별 2,056               | MIT                                         | `claude-plugins-official` 배포, SKILL.md 3개, SessionStart hook                |
-| Roblox | Roblox Studio MCP 서버                                  | 문서 갱신 2026-12-01                           | Roblox 약관                                 | Studio 내장, stdio, 빠른 연결 7개 client                                       |
+| Unity  | `Unity-Technologies/unity-agent-plugin`                 | v0.1.10-beta(2026-11-16), 문서 갱신 2026-11-17 | Unity Companion License(GitHub NOASSERTION) | 라우터 skill `using-unity` 1개 + `references/` 하위 skill 35개, Unity 6.0 이상 |
+| Unity  | `Unity-Technologies/skills`                             | 마지막 push 2026-12-07                         | Unity Companion License                     | SKILL.md 37개. Claude Code·Codex는 plugin 사용을 권함                          |
+| Unreal | Unreal MCP(편집기 plugin)                               | Experimental, UE 5.8에 처음 포함, UE 5.9 문서  | 엔진 라이선스                               | 로컬 HTTP `127.0.0.1:8000/mcp`, 인증 없음, Tools·Resources 지원                |
+| Unreal | `EpicGames/unreal-engine-skills-for-claude-code-plugin` | 마지막 push 2026-10-27, 별 2,116               | MIT                                         | `claude-plugins-official` 배포, SKILL.md 3개, SessionStart hook                |
+| Roblox | Roblox Studio MCP 서버                                  | 공개 원본 마지막 변경 2026-11-24               | Roblox 약관                                 | Studio 내장, stdio, 빠른 연결 7개 client                                       |
 | Roblox | `Roblox/studio-rust-mcp-server`                         | 보관(archived), 마지막 push 2026-04-03         | MIT                                         | 옛 참조 구현                                                                   |
 | Godot  | 없음                                                    | -                                              | -                                           | 공식 agent 도구를 찾지 못함                                                    |
 
-- 🔵 [2차 자료] Unity plugin 발표 보도는 2026-09-09 발표와 "29 built-in engine skills"를 적었습니다. 저장소 트리 기준 현재 하위 skill은 33개입니다.
-- 🔵 [2차 자료] Unreal MCP가 UE 5.8(2026-06-17)에 처음 들어갔다는 보도가 있습니다. Epic 릴리스 노트는 직접 확인하지 않았습니다.
+- 🔵 [2차 자료] Unity plugin 발표 보도는 2026-09-09 발표와 "29 built-in engine skills"를 적었습니다. 저장소 트리 기준 현재 하위 skill은 35개입니다.
+- 🔵 Unreal MCP는 UE 5.8(2026-06-17)에 처음 들어갔습니다. Epic 포럼의 UE 5.8 출시 공지가 "The new MCP plugin connects LLMs directly to Unreal Engine"이라고 적었습니다.
+- 🔵 Epic plugin의 SKILL.md 3개: `unreal-mcp`(편집기 MCP 도구 사용), `unreal-skill`(편집기 안 agent용 Agent Skill 작성), `create-toolset`(ToolsetRegistry toolset 작성).
 - 🔵 Unity의 Claude Code 설치 문서에는 Claude Code를 "Third Party Product"로 보는 면책 고지가 붙어 있습니다.
 
-## 3. 커뮤니티 저장소 정보 (2026-12-02)
+## 3. 커뮤니티 저장소 정보 (2026-12-08)
 
 | 분류      | 저장소                                        | 별     | 라이선스(GitHub 표시 → 실제)       | 최신 릴리스         | 마지막 push | SKILL.md(실측) |
 |-----------|-----------------------------------------------|--------|------------------------------------|---------------------|-------------|----------------|
-| 범용      | `Donchitos/Claude-Code-Game-Studios`          | 41,751 | MIT                                | v1.3.0(2026-11-09)  | 2026-11-09  | 78             |
-| 범용      | `gamedev-skills/awesome-gamedev-agent-skills` | 12,811 | Apache-2.0                         | v2.0.0(2026-11-11)  | 2026-11-30  | 80             |
-| 범용      | `MRCalderon3D/everything-game-dev-code`       | 114    | MIT                                | 없음                | 2026-11-06  | 109            |
-| 범용      | `nexu-io/opengame`                            | 4,777  | Apache-2.0(+제3자)                 | 없음                | 2026-12-02  | 433(게임 2~3)  |
-| 범용      | `Yuki001/game-dev-skills`                     | 134    | 없음                               | 없음                | 2026-11-09  | 22             |
-| Godot     | `htdt/godogen`                                | 7,479  | MIT                                | 없음                | 2026-11-21  | 2              |
-| Godot     | `jame581/GodotPrompter`                       | 1,013  | MIT                                | v1.18.0(2026-11-29) | 2026-12-01  | 59(배포)       |
-| Godot     | `thedivergentai/Game-Dev-Agentic-Skills`      | 1,021  | LGPL-3.0                           | 없음                | 2026-10-16  | 184            |
-| Godot     | `haxqer/godot-skill`                          | 259    | MIT                                | v0.5.0(2026-09-23)  | 2026-09-23  | 1              |
-| Godot     | `RandallLiuXin/GodotMaker`                    | 568    | NOASSERTION → BUSL 1.1             | v1.1.0(2026-09-11)  | 2026-10-23  | 41             |
-| Godot MCP | `youichi-uda/godot-mcp-pro`                   | 650    | NOASSERTION → addon MIT, 서버 독점 | v1.18.1(2026-12-01) | 2026-12-01  | 0              |
-| Godot MCP | `IvanMurzak/Godot-MCP`                        | 396    | Apache-2.0(의존 PolyForm Shield)   | v0.45.1(2026-12-02) | 2026-12-02  | 0(생성 방식)   |
-| Godot MCP | `ee0pdt/Godot-MCP`                            | 624    | MIT                                | 없음                | 2025-03-19  | 0              |
-| Unity     | `IvanMurzak/Unity-MCP`                        | 4,760  | Apache-2.0(의존 PolyForm Shield)   | 2.0.1(2026-12-02)   | 2026-12-02  | 0(생성 방식)   |
-| Unity     | `CoderGamester/mcp-unity`                     | 2,021  | MIT                                | 1.5.0(2026-09-03)   | 2026-10-11  | 0              |
-| Unity     | `nuskey8/UnityAgentClient`                    | 288    | MIT                                | v0.1.0(2025-11-05)  | 2025-11-05  | 0              |
-| Roblox    | `TabooHarmony/roblox-brain`                   | 233    | MIT                                | v3.0.1(2026-12-02)  | 2026-12-02  | 23             |
-| Roblox    | `brockmartin/roblox-game-skill`               | 544    | 없음                               | 없음                | 2026-03-04  | 1              |
-| Defold    | `indiesoftby/defold-agent-config`             | 110    | NOASSERTION → CC0 1.0              | 없음                | 2026-04-23  | 13             |
-| 에셋      | `aldegad/sprite-gen`                          | 4,432  | Apache-2.0                         | v4.4.0(2026-11-26)  | 2026-12-01  | 1              |
-| 에셋      | `mankidev/codixel`                            | 315    | MIT                                | 없음                | 2026-11-02  | 1              |
-| 에셋      | `Sunghwan0112/spritecast`                     | 616    | MIT                                | 없음                | 2026-12-01  | 1              |
-| 에셋      | `danielwh2/sprite-stacking`                   | 1,384  | MIT                                | 없음                | 2026-11-28  | 1              |
-| 에셋      | `kanaworksai-hue/effekseer-vfx-skill`         | 198    | MIT                                | 없음                | 2026-10-29  | 2              |
-| 에셋      | `EL4CTEO/blender-skills`                      | 4,234  | MIT                                | v1.3.5(2026-12-01)  | 2026-12-01  | 28             |
-| 웹·기획   | `op7418/guizang-game-skill`                   | 546    | AGPL-3.0                           | 없음                | 2026-11-11  | 1              |
-| 웹·기획   | `zenstory-ai/novel-to-game`                   | 1,325  | MIT                                | v0.9.0(2026-11-15)  | 2026-11-27  | 5              |
-| 웹·기획   | `kociden/sakurai-skill`                       | 797    | 없음                               | 없음                | 2026-11-12  | 1              |
+| 범용      | `Donchitos/Claude-Code-Game-Studios`          | 42,543 | MIT                                | v1.3.0(2026-11-09)  | 2026-11-09  | 78             |
+| 범용      | `gamedev-skills/awesome-gamedev-agent-skills` | 13,873 | Apache-2.0                         | v2.0.0(2026-11-11)  | 2026-12-07  | 80             |
+| 범용      | `MRCalderon3D/everything-game-dev-code`       | 118    | MIT                                | 없음                | 2026-11-06  | 109            |
+| 범용      | `nexu-io/opengame`                            | 6,148  | Apache-2.0(+제3자)                 | 없음                | 2026-12-08  | 436(게임 2~3)  |
+| 범용      | `Yuki001/game-dev-skills`                     | 143    | 없음                               | 없음                | 2026-11-09  | 22             |
+| Godot     | `htdt/godogen`                                | 7,585  | MIT                                | 없음                | 2026-11-21  | 2              |
+| Godot     | `jame581/GodotPrompter`                       | 1,030  | MIT                                | v1.18.0(2026-11-29) | 2026-12-01  | 59(배포)       |
+| Godot     | `thedivergentai/Game-Dev-Agentic-Skills`      | 1,041  | LGPL-3.0                           | 없음                | 2026-10-16  | 184            |
+| Godot     | `haxqer/godot-skill`                          | 260    | MIT                                | v0.5.0(2026-09-23)  | 2026-09-23  | 1              |
+| Godot     | `RandallLiuXin/GodotMaker`                    | 567    | NOASSERTION → BUSL 1.1             | v1.1.0(2026-09-11)  | 2026-10-23  | 41             |
+| Godot MCP | `youichi-uda/godot-mcp-pro`                   | 653    | NOASSERTION → addon MIT, 서버 독점 | v1.20.1(2026-12-08) | 2026-12-08  | 0              |
+| Godot MCP | `IvanMurzak/Godot-MCP`                        | 409    | Apache-2.0(의존 PolyForm Shield)   | v0.45.1(2026-12-02) | 2026-12-05  | 0(생성 방식)   |
+| Godot MCP | `ee0pdt/Godot-MCP`                            | 626    | MIT                                | 없음                | 2025-03-19  | 0              |
+| Unity     | `IvanMurzak/Unity-MCP`                        | 4,804  | Apache-2.0(의존 PolyForm Shield)   | 2.0.1(2026-12-02)   | 2026-12-03  | 0(생성 방식)   |
+| Unity     | `CoderGamester/mcp-unity`                     | 2,022  | MIT                                | 1.5.0(2026-09-03)   | 2026-10-11  | 0              |
+| Unity     | `nuskey8/UnityAgentClient`                    | 286    | MIT                                | v0.1.0(2025-11-05)  | 2025-11-05  | 0              |
+| Roblox    | `TabooHarmony/roblox-brain`                   | 252    | MIT                                | v3.0.1(2026-12-02)  | 2026-12-02  | 23             |
+| Roblox    | `brockmartin/roblox-game-skill`               | 576    | 없음                               | 없음                | 2026-03-04  | 1              |
+| Defold    | `indiesoftby/defold-agent-config`             | 111    | NOASSERTION → CC0 1.0              | 없음                | 2026-04-23  | 13             |
+| 에셋      | `aldegad/sprite-gen`                          | 4,559  | Apache-2.0                         | v4.4.0(2026-11-26)  | 2026-12-05  | 1              |
+| 에셋      | `mankidev/codixel`                            | 423    | MIT                                | 없음                | 2026-11-02  | 1              |
+| 에셋      | `Sunghwan0112/spritecast`                     | 644    | MIT                                | 없음                | 2026-12-06  | 1              |
+| 에셋      | `danielwh2/sprite-stacking`                   | 1,871  | MIT                                | 없음                | 2026-11-28  | 1              |
+| 에셋      | `kanaworksai-hue/effekseer-vfx-skill`         | 221    | MIT                                | 없음                | 2026-10-29  | 2              |
+| 에셋      | `EL4CTEO/blender-skills`                      | 5,222  | MIT                                | v1.4.3(2026-12-07)  | 2026-12-07  | 28             |
+| 웹·기획   | `op7418/guizang-game-skill`                   | 566    | AGPL-3.0                           | 없음                | 2026-11-11  | 1              |
+| 웹·기획   | `zenstory-ai/novel-to-game`                   | 1,361  | MIT                                | v0.9.0(2026-11-15)  | 2026-11-27  | 5              |
+| 웹·기획   | `kociden/sakurai-skill`                       | 832    | 없음                               | 없음                | 2026-11-12  | 1              |
 
-- SKILL.md 수는 저장소 트리의 `SKILL.md` 경로 수입니다. 관리용·시험용 SKILL.md를 뺀 배포 수와 다를 때는 표에 배포 수를 적고 본문에 설명했습니다(GodotPrompter 전체 96개 중 배포 59개, GodotMaker 목록 43줄 중 SKILL.md 41개).
+- SKILL.md 수는 저장소 트리의 `SKILL.md` 경로 수입니다. 관리용·시험용 SKILL.md를 뺀 배포 수와 다를 때는 표에 배포 수를 적고 본문에 설명했습니다(GodotPrompter 전체 70개 중 배포 59개, GodotMaker 목록 43줄 중 SKILL.md 41개).
 - "생성 방식"은 저장소에 SKILL.md가 없고 편집기나 CLI가 사용자 프로젝트에 skill을 생성하는 구조입니다.
 
 ## 4. 확인 사항

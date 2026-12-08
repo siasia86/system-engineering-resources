@@ -1,13 +1,13 @@
 ---
 name: blender-game-art-official-notes
-description: Blender 게임 아트(맵·아이템, 이펙트, 캐릭터 동작) 문서와 Blender MCP·아트 skill 문서의 판·출처·라이선스·미확인 목록 정리. 2026-12-05 조사, 실행 시험 없음.
+description: Blender 게임 아트(맵·아이템, 이펙트, 캐릭터 동작) 문서와 Blender MCP·아트 skill 문서의 판·출처·라이선스·미확인 목록 정리. 2026-12-05 조사, 2026-12-08 판·저장소 수치 재확인, 실행 시험 없음.
 tags:
   - blender
   - game-art
   - vfx
   - animation
   - mcp
-last_checked: 2026-12-05
+last_checked: 2026-12-08
 sources:
   - https://projects.blender.org/blender/blender-developer-docs/raw/branch/main/docs/release_notes/index.md
   - https://download.blender.org/release/
@@ -20,6 +20,7 @@ sources:
   - https://github.com/effekseer/Effekseer
   - https://projects.blender.org/lab/blender_mcp
   - https://github.com/wrong-nebula/sculta
+  - https://github.com/Tencent-Hunyuan/Hunyuan3D-2
   - https://extensions.blender.org/add-ons/sprite-sheet-generator/
 ---
 
@@ -33,6 +34,7 @@ sources:
 | 실행    | 설치·실행·생성 시험 없음                                                                                                              |
 | 막힌 곳 | docs.blender.org·extensions.blender.org 개별 페이지가 일부 도구에서 403. curl·검색 발췌·API로 대신한 항목은 아래 "미확인"에 적음      |
 | 분담    | 맵·아이템, 이펙트, 캐릭터 동작, agent skill·MCP의 네 갈래를 나눠 조사                                                                 |
+| 재확인  | 2026-12-08: 2절 Blender 판(release_notes index, `blender/blender` 태그), 7절 저장소 수치(`gh api`, projects.blender.org Gitea API)    |
 
 ## 2. Blender 판
 
@@ -42,7 +44,7 @@ sources:
 | LTS         | 5.2 LTS (2026-07-14, 2028-07까지), 4.5 LTS (2025-07-15, 2027-07까지) | 같은 문서                                    |
 | 최신 패치   | 5.3.0, 5.2.5 (2026-11-24), 4.5.17                                    | GitHub `blender/blender` 태그(git ls-remote) |
 
-- 4.5 LTS는 [Blender 공식 노트](./blender_official_notes.md)(2026-11-26) 확인 때의 4.5.16 뒤에 4.5.17 태그가 생겼습니다. 조사 중 download 목록에서 읽은 4.5.9는 태그 대조로 틀린 값이어서 버렸습니다.
+- 4.5 LTS의 최신 패치는 4.5.17입니다(GitHub `blender/blender` 태그, 확인일 2026-12-08). [Blender 공식 노트](./blender_official_notes.md)의 4.5 값과 다르면 태그 기준 값을 씁니다.
 
 ## 3. 맵·아이템 근거
 
@@ -97,27 +99,31 @@ sources:
 | Mixamo              | royalty-free(FAQ). 현행 약관 원문 미확인                        |
 | FreeMoCap           | AGPL-3.0                                                        |
 
-## 7. agent skill·MCP 수치 (2026-12-05)
+## 7. agent skill·MCP 수치 (2026-12-08)
 
-| 저장소                                          | 라이선스         | 갱신·판             | 별     |
-|-------------------------------------------------|------------------|---------------------|--------|
-| lab/blender_mcp                                 | GPL-3.0+         | v1.0.3 (2026-09-11) | 41     |
-| ahujasid/mcp-for-blender                        | GPL-3.0          | push 2026-12-04     | 37,359 |
-| EL4CTEO/rust-blender-mcp                        | Apache-2.0       | push 2026-12-04     | 102    |
-| dcc-mcp/dcc-mcp-blender                         | MIT              | push 2026-12-05     | 75     |
-| bpy-dev/blender-mcp                             | GPL-3.0          | push 2026-11-26     | 102    |
-| seehiong/blender-mcp-bridge                     | MIT              | push 2026-09-13     | 151    |
-| EL4CTEO/blender-skills                          | MIT              | v1.4.2 (2026-12-04) | 4,867  |
-| kanaworksai-hue/effekseer-vfx-skill             | MIT              | push 2026-10-29     | 212    |
-| luccacerfz/character-factory-skills             | MIT              | push 2026-12-05     | 46     |
-| SamuelAsherRivello/ai-skills-blender            | MIT              | push 2026-10-23     | 18     |
-| ProfRino/Blender-MCP-Assembly-Skill             | 없음             | push 2026-05-25     | 114    |
-| ig-shadow-walker/BlenderXAlpha-3DGenSkill       | MIT              | push 2026-07-21     | 32     |
-| meshy-dev/meshy-mcp-server                      | MIT              | push 2026-12-03     | 99     |
-| Tripo-Developer/tripo-mcp                       | MIT              | push 2025-04-14     | 243    |
-| Tencent-Hunyuan/Hunyuan3D-2                     | 자체             | push 2025-10-28     | 15,674 |
-| FishWoWater/trellis_blender                     | 없음             | push 2025-12-29     | 81     |
-| wrong-nebula/sculta (옛 forma, 2026-12-08 추가) | GPL-3.0-or-later | v0.4.6 (2026-12-07) | 12,840 |
+| 저장소                                    | 라이선스                | 갱신·판              | 별     |
+|-------------------------------------------|-------------------------|----------------------|--------|
+| lab/blender_mcp                           | GPL-3.0+                | v1.0.3 (2026-09-11)  | 42     |
+| ahujasid/mcp-for-blender                  | GPL-3.0                 | push 2026-12-08      | 37,836 |
+| EL4CTEO/rust-blender-mcp                  | Apache-2.0              | v0.5.0 (2026-12-07)  | 855    |
+| dcc-mcp/dcc-mcp-blender                   | MIT                     | v0.2.30 (2026-11-20) | 78     |
+| bpy-dev/blender-mcp                       | GPL-3.0                 | push 2026-11-26      | 102    |
+| seehiong/blender-mcp-bridge               | MIT                     | v0.1.4 (2026-09-13)  | 153    |
+| EL4CTEO/blender-skills                    | MIT                     | v1.4.3 (2026-12-07)  | 5,222  |
+| kanaworksai-hue/effekseer-vfx-skill       | MIT                     | push 2026-10-29      | 221    |
+| luccacerfz/character-factory-skills       | MIT                     | push 2026-12-05      | 47     |
+| SamuelAsherRivello/ai-skills-blender      | MIT                     | push 2026-10-23      | 19     |
+| ProfRino/Blender-MCP-Assembly-Skill       | 없음                    | v1.0.0 (2026-05-25)  | 115    |
+| ig-shadow-walker/BlenderXAlpha-3DGenSkill | MIT                     | push 2026-07-21      | 34     |
+| meshy-dev/meshy-mcp-server                | MIT                     | push 2026-12-07      | 101    |
+| Tripo-Developer/tripo-mcp                 | MIT                     | push 2025-04-14      | 248    |
+| Tencent-Hunyuan/Hunyuan3D-2               | 자체(EU·영국·한국 제외) | push 2025-10-28      | 15,705 |
+| FishWoWater/trellis_blender               | 없음                    | push 2025-12-29      | 81     |
+| wrong-nebula/sculta (옛 이름 forma)       | GPL-3.0-or-later        | v0.4.6 (2026-12-07)  | 13,271 |
+
+- 임의 Python 실행 도구: dcc-mcp-blender `execute_python`(`DCC_MCP_BLENDER_DISABLE_EXECUTE_PYTHON`으로 끔), bpy-dev/blender-mcp `execute_blender_code`. 각 README 기준.
+- Hunyuan3D-2 LICENSE의 Territory는 "excluding the territory of the European Union, United Kingdom and South Korea"입니다.
+- rust-blender-mcp README는 도구를 "21 typed tools"라고 적었습니다.
 
 ## 8. 쿼터뷰 MMORPG 에셋 근거 (2026-12-08 추가)
 
@@ -147,4 +153,4 @@ sources:
 - Sculta README 벤치마크(자체 측정)의 제3자 재현, hullyeah 라이선스(GitHub 표기 NOASSERTION)
 - 쿼터뷰 렌더 도구 중 검색 발췌로만 본 Omnidirectional Isometric Render·2DFactory·8 Directions Render Plugin의 라이선스·판
 - Godot TileMap·Unity Isometric Tilemap 공식 문서 대조
-- dcc-mcp-blender·bpy-dev/blender-mcp·blender-mcp-bridge의 임의 Python 실행 여부, Lab MCP 최소 판, Hunyuan3D 지역 제한 조항
+- blender-mcp-bridge의 임의 Python 실행 여부, Lab MCP 최소 판

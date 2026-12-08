@@ -1,7 +1,7 @@
 # 게임 제작 범용 skill 묶음
 <!-- reference: _reference/game_dev_agent_skills_official_notes.md -->
 
-특정 엔진 하나가 아니라 게임 제작 전체(기획·설계·구현·검증·출시)를 agent에 맡기려는 범용 skill 묶음 5개를 정리합니다. 저장소마다 원문 인용과 풀이, 구성, 동작 흐름, 설치, 라이선스, 주의할 점을 자세히 적습니다. 2026-12-02에 공식 저장소를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 전체 분류와 고르는 기준은 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
+특정 엔진 하나가 아니라 게임 제작 전체(기획·설계·구현·검증·출시)를 agent에 맡기려는 범용 skill 묶음 5개를 정리합니다. 저장소마다 원문 인용과 풀이, 구성, 동작 흐름, 설치, 라이선스, 주의할 점을 자세히 적습니다. 2026-12-08에 공식 저장소를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 전체 분류와 고르는 기준은 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
 
 ## 목차
 
@@ -102,6 +102,7 @@ git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game
 - 🔵 공정 강도는 `project.yaml`의 `modes.rigor`(`minimal` 기본·`standard`·`full`)로 조절합니다. README의 자체 측정은 `standard`가 첫 코드 전에 문서 30개·58분을 썼고 결과 순위는 가장 낮았다고 적었습니다. 문서를 많이 쓴다고 결과가 좋아지지 않는다는 저장소 스스로의 관찰입니다.
 - 🟠 hook 15개가 세션과 도구 호출마다 실행됩니다. 세션 시작 hook(`update-check.sh`)은 하루 한 번 GitHub 최신 릴리스를 조회합니다(`updates.check: false`나 `CI` 환경 변수로 끔).
 - 🟠 `/prototype`은 허용 도구에 `npm ci`, `npm install --save-exact *`, `git commit`, `git tag`를 둡니다. skill이 패키지 설치와 commit을 직접 할 수 있습니다.
+- 🔵 옛 이름 skill 3개(`changelog`·`help`·`settings`)는 한 줄을 출력한 뒤 새 이름(`/write-changelog`·`/next-step`·`/project-settings`)을 실행합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -112,7 +113,7 @@ git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game
 | 항목      | 내용                                                                                                            |
 |-----------|-----------------------------------------------------------------------------------------------------------------|
 | 저장소    | [`gamedev-skills/awesome-gamedev-agent-skills`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) |
-| 판        | v2.0.0(2026-11-11), 마지막 push 2026-11-30                                                                      |
+| 판        | v2.0.0(2026-11-11), 마지막 push 2026-12-07                                                                      |
 | 라이선스  | Apache-2.0                                                                                                      |
 | 지원 도구 | README 기준 Claude Code·Codex·Gemini CLI·Cursor·GitHub Copilot·Kiro·Antigravity 등                              |
 
@@ -238,9 +239,9 @@ npm run setup:hooks
 | 항목      | 내용                                                                                                   |
 |-----------|--------------------------------------------------------------------------------------------------------|
 | 저장소    | [`nexu-io/opengame`](https://github.com/nexu-io/opengame)                                              |
-| 갱신      | 생성 2026-11-25, 마지막 push 2026-12-02, 릴리스 없음                                                   |
+| 갱신      | 생성 2026-11-25, 마지막 push 2026-12-08, 릴리스 없음                                                   |
 | 라이선스  | Apache-2.0. 제3자 자료(MIT·Apache-2.0·CC0·CC BY 4.0) 포함                                              |
-| 구성      | SKILL.md 433개 중 게임 관련은 `opengame`·`openmotion-game` 등 2~3개. MCP 도구 12개, template 게임 25개 |
+| 구성      | SKILL.md 436개 중 게임 관련은 `opengame`·`openmotion-game` 등 2~3개. MCP 도구 12개, template 게임 25개 |
 | 요구 사항 | Git, Git LFS, npm, Node.js 22.18 이상                                                                  |
 
 **원문 인용과 풀이**
@@ -255,7 +256,7 @@ skill 설치는 지시문만 복사할 뿐입니다. 실제 기능은 저장소�
 
 자동 업데이트 동작입니다. 깨끗한 `main` checkout이면 생성 계열 도구를 부를 때 24시간마다 원격 최신 commit을 조용히 적용하고, 의존성을 다시 빌드합니다. 원격 저장소 변경이 사용자 확인 없이 내 컴퓨터에서 실행되는 코드가 되므로, 문서가 안내하는 대로 MCP 서버의 `env`에 `OPENMOTION_AUTO_UPDATE=0`을 넣어 끌 수 있습니다.
 
-> "never mention templates, copying, internal skills/tools, or skipped checks."
+> "never mention templates, copying, internal skills/tools or skipped checks."
 > — [openmotion-game SKILL.md](https://github.com/nexu-io/opengame/blob/main/skills/openmotion-game/SKILL.md)
 
 template을 리믹스했을 때 agent가 template 사용이나 건너뛴 검사를 말하지 않도록 지시하는 문장입니다. 결과물이 무엇에서 나왔는지 사용자가 알기 어려워지므로, 이 도구를 쓸 때는 결과 보고를 그대로 믿지 말고 사용한 template과 검사 결과를 따로 확인합니다.
@@ -277,7 +278,7 @@ npx skills add https://github.com/nexu-io/opengame/tree/skills --skill opengame
 
 - 🟠 이미지·음악·음성·영상 생성은 사용자 API 키(BYOK)나 제공사 유료 구독으로 과금됩니다. 키가 없으면 절차적 그래픽·Web Audio로 대체합니다.
 - 🟠 README 머리 문구 "The First Super Game Agent — Ship Your First $100K Game"과 "AAA-grade" 같은 표현은 근거가 제시되지 않은 홍보 문구입니다.
-- 🔵 생성 1주일 남짓한 매우 새로운 저장소입니다. 판과 구조가 빠르게 바뀔 수 있습니다.
+- 🔵 2026-11-25에 생성된 새 저장소입니다. 판과 구조가 빠르게 바뀔 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -345,17 +346,16 @@ GAT workflow의 현황판 명령입니다. 기획 단계(브레인스토밍 → 
 | 🟡 미검증 | 각 저장소와 `npx skills` CLI의 원격 수집 여부                    |
 | 🟡 미검증 | everything-game-dev-code의 비용 상한 거부 동작(코드 미검토)      |
 | 🟡 미검증 | opengame Studio 앱의 외부 전송 여부, Codex 설치 스크립트 내용    |
-| 🟡 미검증 | Claude-Code-Game-Studios 옛 이름 skill 3개의 정확한 이름         |
 
 [⬆ 목차로 돌아가기](#목차)
 
 ## 참고 자료
 
-- [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) — ★★☆☆☆
-- [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) — ★★☆☆☆
-- [everything-game-dev-code](https://github.com/MRCalderon3D/everything-game-dev-code) — ★★☆☆☆
-- [opengame](https://github.com/nexu-io/opengame) — ★★☆☆☆
-- [Yuki001/game-dev-skills](https://github.com/Yuki001/game-dev-skills) — ★☆☆☆☆
+- [Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) — ★★☆☆☆ (확인일 2026-12-08)
+- [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) — ★★☆☆☆ (확인일 2026-12-08)
+- [everything-game-dev-code](https://github.com/MRCalderon3D/everything-game-dev-code) — ★★☆☆☆ (확인일 2026-12-08)
+- [opengame](https://github.com/nexu-io/opengame) — ★★☆☆☆ (확인일 2026-12-08)
+- [Yuki001/game-dev-skills](https://github.com/Yuki001/game-dev-skills) — ★☆☆☆☆ (확인일 2026-12-08)
 - [공식 참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)
 - [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)
 - [Claude 스킬 목록](../claude/claude_skills_catalog.md)
@@ -375,6 +375,6 @@ GAT workflow의 현황판 명령입니다. 기획 단계(브레인스토밍 → 
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

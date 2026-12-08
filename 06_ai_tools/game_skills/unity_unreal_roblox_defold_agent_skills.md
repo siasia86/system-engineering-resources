@@ -1,7 +1,7 @@
 # Unity·Unreal·Roblox·Defold 게임 제작 agent skill
 <!-- reference: _reference/game_dev_agent_skills_official_notes.md -->
 
-Unity·Unreal Engine·Roblox·Defold에서 Claude Code·Codex 같은 coding agent로 게임을 만들 때 쓰는 skill과 MCP 연동을 정리합니다. 엔진 회사가 직접 낸 공식 도구와 커뮤니티 저장소를 나누어, 원문 인용과 동작 방식, 설치 방법, 주의할 점을 함께 적습니다. 2026-12-02에 공식 문서와 GitHub 저장소를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 전체 분류와 고르는 기준은 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
+Unity·Unreal Engine·Roblox·Defold에서 Claude Code·Codex 같은 coding agent로 게임을 만들 때 쓰는 skill과 MCP 연동을 정리합니다. 엔진 회사가 직접 낸 공식 도구와 커뮤니티 저장소를 나누어, 원문 인용과 동작 방식, 설치 방법, 주의할 점을 함께 적습니다. 2026-12-08에 공식 문서와 GitHub 저장소를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 전체 분류와 고르는 기준은 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)를 참고합니다.
 
 ## 목차
 
@@ -27,7 +27,7 @@ Unity·Unreal Engine·Roblox·Defold에서 Claude Code·Codex 같은 coding agen
 | 동작 방식 | 편집기 연동 | 편집기 안에서 agent 프로세스를 띄우고 대화 화면을 둠(ACP 등)                                   |
 
 - skill은 "어떻게 할지"를, MCP 서버는 "무엇을 할 수 있는지"를 agent에 줍니다. 두 가지를 함께 쓰는 구성이 많습니다. 예를 들어 Epic의 Claude Code plugin은 skill 하나가 MCP 도구 쓰는 법을 설명하고, Unity 공식 plugin은 skill이 Unity CLI로 편집기를 조작합니다.
-- 엔진별 공식 도구가 있는지는 2026-12-02 기준으로 다음과 같습니다. Godot은 [Godot 문서](./godot_agent_skills.md)에서 따로 다룹니다.
+- 엔진별 공식 도구가 있는지는 2026-12-08 기준으로 다음과 같습니다. Godot은 [Godot 문서](./godot_agent_skills.md)에서 따로 다룹니다.
 
 | 엔진   | 공식 도구                                             | 형태                    | 상태                     |
 |--------|-------------------------------------------------------|-------------------------|--------------------------|
@@ -53,7 +53,7 @@ Unity가 직접 내는 agent용 plugin입니다. 설치하면 Unity 기능별 sk
 | 라이선스   | Unity Companion License(Unity 의존 프로젝트용). GitHub 표시는 NOASSERTION                                       |
 | 지원 agent | 문서: Claude Code·Codex·Grok·Google Antigravity. README는 GitHub Copilot CLI도 적음                             |
 | 엔진 판    | Unity 6.0 이상                                                                                                  |
-| 구성       | 라우터 skill `using-unity` 1개와 `references/` 아래 하위 skill 33개(2026-12-02 저장소 트리 기준)                |
+| 구성       | 라우터 skill `using-unity` 1개와 `references/` 아래 하위 skill 35개(2026-12-08 저장소 트리 기준)                |
 
 **원문 인용과 풀이**
 
@@ -80,7 +80,7 @@ agent가 프로젝트 파일을 직접 고치고, Unity CLI가 있으면 열려 
 - plugin이 있으면 agent가 변경 전에 질문을 합니다. 자동 파이프라인에서는 질문이 필요 없을 만큼 자세히 지시합니다.
 - 자동으로 skill이 선택되지 않으면 skill 이름을 직접 부릅니다.
 
-**하위 skill 예시(33개 중 일부)**
+**하위 skill 예시(35개 중 일부)**
 
 | 분야      | skill 폴더 이름                                                                                             |
 |-----------|-------------------------------------------------------------------------------------------------------------|
@@ -91,7 +91,7 @@ agent가 프로젝트 파일을 직접 고치고, Unity CLI가 있으면 열려 
 | 게임 운영 | `build-live-game`, `implement-in-app-purchases`, `levelplay-unity-integration`, `instrument-game-telemetry` |
 | 멀티·XR   | `build-multiplayer-game`, `setup-vivox-voice-chat`, `create-xr`                                             |
 
-- 🔵 [2차 자료] 발표 당시 보도는 "29 built-in engine skills"라고 적었습니다. 2026-12-02 저장소 트리에는 하위 skill 폴더가 33개 있습니다. 판이 올라가며 늘어난 것으로 보이며, 정확한 증가 시점은 확인하지 않았습니다.
+- 🔵 [2차 자료] 발표 보도는 "29 built-in engine skills"라고 적었습니다. 현재 저장소 트리의 하위 skill 폴더는 35개입니다(`craft-game-floors`·`transform-cli` 등 포함, 확인일 2026-12-08).
 
 **설치(Claude Code, 문서 그대로)**
 
@@ -264,19 +264,19 @@ agent가 할 수 있는 일의 범위입니다. 액터 배치·수정, Blueprint
 
 - Codex 설정(`.codex/config.toml`)은 한 번만 써집니다. 파일이 이미 있으면 오류만 남기므로 `[mcp_servers.unreal-mcp]` 항목을 손으로 고칩니다.
 - agent가 자기 편집기를 따로 띄울 때는 `-ModelContextProtocolPort=<port>`로 포트를 나눠 충돌을 피합니다.
-- 🔵 [2차 자료] 이 기능이 UE 5.8(2026-06-17)에 처음 들어갔다는 보도가 있습니다. Epic 릴리스 노트는 직접 확인하지 않았습니다.
+- 🔵 이 기능은 UE 5.8(2026-06-17)에 처음 들어갔습니다. Epic의 UE 5.8 출시 공지는 "The new MCP plugin connects LLMs directly to Unreal Engine"이라고 적었습니다([Unreal Engine 5.8 Released](https://forums.unrealengine.com/t/unreal-engine-5-8-released/2729274)).
 
 ### 3.2 Epic Claude Code plugin
 
 Unreal MCP를 Claude Code에서 잘 쓰게 하는 Epic의 plugin입니다.
 
-| 항목     | 내용                                                                                                                                |
-|----------|-------------------------------------------------------------------------------------------------------------------------------------|
-| 저장소   | [`EpicGames/unreal-engine-skills-for-claude-code-plugin`](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) |
-| 라이선스 | MIT                                                                                                                                 |
-| 갱신     | 생성 2026-06-08, 마지막 push 2026-10-27                                                                                             |
-| 배포처   | Anthropic 공식 plugin 마켓 `claude-plugins-official`                                                                                |
-| 구성     | README는 skill `unreal-mcp`와 SessionStart hook을 설명. 저장소 트리에는 SKILL.md 3개(`unreal-mcp`·`unreal-skill`·`create-toolset`)  |
+| 항목     | 내용                                                                                                                                                |
+|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| 저장소   | [`EpicGames/unreal-engine-skills-for-claude-code-plugin`](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin)                 |
+| 라이선스 | MIT                                                                                                                                                 |
+| 갱신     | 생성 2026-06-08, 마지막 push 2026-10-27                                                                                                             |
+| 배포처   | Anthropic 공식 plugin 마켓 `claude-plugins-official`                                                                                                |
+| 구성     | SKILL.md 3개: `unreal-mcp`(MCP 도구 사용), `unreal-skill`(편집기 안 agent용 Agent Skill 작성), `create-toolset`(새 toolset 작성). SessionStart hook |
 
 > "Control Unreal Editor directly from Claude Code via MCP. Hundreds of tools exposed via Unreal's ToolsetRegistry across 30+ toolsets"
 > — [Epic plugin README](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin)
@@ -310,12 +310,12 @@ Epic이 직접 단 보안 경고입니다. Origin 검사는 브라우저 탭을 
 
 Roblox Studio에 들어 있는 MCP 서버입니다. 따로 설치하지 않고 Studio 설정에서 켭니다.
 
-| 항목      | 내용                                                                                                       |
-|-----------|------------------------------------------------------------------------------------------------------------|
-| 문서      | [Connect to the Roblox Studio MCP server](https://create.roblox.com/docs/studio/mcp)(문서 갱신 2026-12-01) |
-| 연결      | 내 컴퓨터의 로컬 프로세스, `stdio` 전송                                                                    |
-| 빠른 연결 | Antigravity·Codex CLI·Claude Code·Claude Desktop·Cursor·Gemini CLI·VS Code                                 |
-| 옛 구현   | [`Roblox/studio-rust-mcp-server`](https://github.com/Roblox/studio-rust-mcp-server)는 보관(archived) 상태  |
+| 항목      | 내용                                                                                                                   |
+|-----------|------------------------------------------------------------------------------------------------------------------------|
+| 문서      | [Connect to the Roblox Studio MCP server](https://create.roblox.com/docs/studio/mcp)(공개 원본 마지막 변경 2026-11-24) |
+| 연결      | 내 컴퓨터의 로컬 프로세스, `stdio` 전송                                                                                |
+| 빠른 연결 | Antigravity·Codex CLI·Claude Code·Claude Desktop·Cursor·Gemini CLI·VS Code                                             |
+| 옛 구현   | [`Roblox/studio-rust-mcp-server`](https://github.com/Roblox/studio-rust-mcp-server)는 보관(archived) 상태              |
 
 **원문 인용과 풀이**
 
@@ -401,7 +401,7 @@ Claude Code용 단일 skill(`roblox-game`)입니다.
 
 skill 본문에 둔 상시 규칙입니다. Roblox에서 클라이언트가 보내는 RemoteEvent 값은 조작될 수 있으므로 서버에서 다시 검사해야 한다는 보안 원칙입니다.
 
-- 🟡 skill이 감지하는 서버는 커뮤니티 서버와 보관된 옛 공식 서버입니다. 2026-12-02 기준 Studio 내장 MCP(4.1)와 도구 이름이 달라 Full·Standard 판정이 맞지 않을 수 있습니다(미검증).
+- 🟡 skill이 감지하는 서버는 커뮤니티 서버와 보관된 옛 공식 서버입니다. 현재 Studio 내장 MCP(4.1)와 도구 이름이 달라 Full·Standard 판정이 맞지 않을 수 있습니다(미검증).
 - 🔵 README의 설치 안내는 작성자 PC에 이미 설치되어 있다는 한 줄뿐입니다. 라이선스도 없으므로 내용을 참고하는 데 그치는 편이 안전합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -454,13 +454,13 @@ Defold 프로젝트에 복사해 쓰는 `AGENTS.md`와 skill 13개 묶음입니�
 
 | 도구                    | 엔진   | 공식   | 형태                   | 라이선스                  | 편집기 직접 조작   | 마지막 갱신 |
 |-------------------------|--------|--------|------------------------|---------------------------|--------------------|-------------|
-| Unity 공식 plugin       | Unity  | 예     | skill + Unity CLI      | Unity Companion           | 예(CLI)            | 2026-12-01  |
-| Unity-MCP               | Unity  | 아니오 | MCP + CLI + skill 생성 | Apache-2.0(의존 PolyForm) | 예                 | 2026-12-02  |
+| Unity 공식 plugin       | Unity  | 예     | skill + Unity CLI      | Unity Companion           | 예(CLI)            | 2026-12-07  |
+| Unity-MCP               | Unity  | 아니오 | MCP + CLI + skill 생성 | Apache-2.0(의존 PolyForm) | 예                 | 2026-12-03  |
 | mcp-unity               | Unity  | 아니오 | MCP                    | MIT                       | 예                 | 2026-10-11  |
 | UnityAgentClient        | Unity  | 아니오 | 편집기 연동(ACP)       | MIT                       | 일부               | 2025-11-05  |
 | Unreal MCP              | Unreal | 예     | 편집기 내장 MCP        | 엔진 라이선스             | 예                 | UE 5.9 문서 |
 | Epic Claude Code plugin | Unreal | 예     | skill + hook           | MIT                       | 예(MCP 경유)       | 2026-10-27  |
-| Roblox Studio MCP       | Roblox | 예     | Studio 내장 MCP        | Roblox 약관               | 예                 | 2026-12-01  |
+| Roblox Studio MCP       | Roblox | 예     | Studio 내장 MCP        | Roblox 약관               | 예                 | 2026-11-24  |
 | roblox-brain            | Roblox | 아니오 | skill 23개             | MIT                       | 아니오(MCP와 함께) | 2026-12-02  |
 | roblox-game-skill       | Roblox | 아니오 | skill 1개              | 없음                      | 아니오             | 2026-03-04  |
 | defold-agent-config     | Defold | 아니오 | AGENTS.md + skill 13개 | CC0                       | 빌드만(HTTP)       | 2026-04-23  |
@@ -491,24 +491,22 @@ Defold 프로젝트에 복사해 쓰는 `AGENTS.md`와 skill 13개 묶음입니�
 
 ## 8. 미검증 항목
 
-| 구분      | 내용                                                                                      |
-|-----------|-------------------------------------------------------------------------------------------|
-| 🟡 미검증 | 모든 도구의 설치·실행·편집기 연결을 직접 해 보지 않았습니다                               |
-| 🟡 미검증 | Unity 공식 plugin의 skill 수 변화 시점(보도 29개 → 저장소 33개)                           |
-| 🟡 미검증 | Unreal MCP가 처음 들어간 판(UE 5.8 보도, Epic 릴리스 노트 미확인)                         |
-| 🟡 미검증 | Epic plugin 저장소의 SKILL.md 3개 중 README에 없는 `unreal-skill`·`create-toolset`의 역할 |
-| 🟡 미검증 | roblox-game-skill이 Studio 내장 MCP를 올바르게 감지하는지                                 |
-| 🟡 미검증 | Unity-MCP가 생성하는 skill의 수와 내용, 클라우드 중계의 세부 수집 범위                    |
-| 🟡 미검증 | UnityAgentClient가 다른 컴퓨터에서 내장 MCP를 정상 등록하는지(소스 관찰만)                |
+| 구분      | 내용                                                                       |
+|-----------|----------------------------------------------------------------------------|
+| 🟡 미검증 | 모든 도구의 설치·실행·편집기 연결을 직접 해 보지 않았습니다                |
+| 🟡 미검증 | Unity 공식 plugin의 skill 수가 바뀐 시점(보도 29개, 현재 저장소 35개)      |
+| 🟡 미검증 | roblox-game-skill이 Studio 내장 MCP를 올바르게 감지하는지                  |
+| 🟡 미검증 | Unity-MCP가 생성하는 skill의 수와 내용, 클라우드 중계의 세부 수집 범위     |
+| 🟡 미검증 | UnityAgentClient가 다른 컴퓨터에서 내장 MCP를 정상 등록하는지(소스 관찰만) |
 
 [⬆ 목차로 돌아가기](#목차)
 
 ## 참고 자료
 
-- Unity: [About Unity's plugin](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin), [Unity's plugin for Claude Code](https://docs.unity.com/en-us/ai/unity-plugin/claude-code), [unity-agent-plugin](https://github.com/Unity-Technologies/unity-agent-plugin), [Unity skills](https://github.com/Unity-Technologies/skills) — ★★★☆☆
-- Unreal: [Unreal MCP in Unreal Editor](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), [Epic Claude Code plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin) — ★★★☆☆
-- Roblox: [Connect to the Roblox Studio MCP server](https://create.roblox.com/docs/studio/mcp) — ★★★☆☆
-- 커뮤니티: [Unity-MCP](https://github.com/IvanMurzak/Unity-MCP), [mcp-unity](https://github.com/CoderGamester/mcp-unity), [UnityAgentClient](https://github.com/nuskey8/UnityAgentClient), [roblox-brain](https://github.com/TabooHarmony/roblox-brain), [roblox-game-skill](https://github.com/brockmartin/roblox-game-skill), [defold-agent-config](https://github.com/indiesoftby/defold-agent-config) — ★★☆☆☆
+- Unity: [About Unity's plugin](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin), [Unity's plugin for Claude Code](https://docs.unity.com/en-us/ai/unity-plugin/claude-code), [unity-agent-plugin](https://github.com/Unity-Technologies/unity-agent-plugin), [Unity skills](https://github.com/Unity-Technologies/skills) — ★★★☆☆ (확인일 2026-12-08)
+- Unreal: [Unreal MCP in Unreal Editor](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), [Epic Claude Code plugin](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin), [Unreal Engine 5.8 Released](https://forums.unrealengine.com/t/unreal-engine-5-8-released/2729274) — ★★★☆☆ (확인일 2026-12-08)
+- Roblox: [Connect to the Roblox Studio MCP server](https://create.roblox.com/docs/studio/mcp) — ★★★☆☆ (확인일 2026-12-08)
+- 커뮤니티: [Unity-MCP](https://github.com/IvanMurzak/Unity-MCP), [mcp-unity](https://github.com/CoderGamester/mcp-unity), [UnityAgentClient](https://github.com/nuskey8/UnityAgentClient), [roblox-brain](https://github.com/TabooHarmony/roblox-brain), [roblox-game-skill](https://github.com/brockmartin/roblox-game-skill), [defold-agent-config](https://github.com/indiesoftby/defold-agent-config) — ★★☆☆☆ (확인일 2026-12-08)
 - [공식 참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)
 - [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)
 
@@ -527,6 +525,6 @@ Defold 프로젝트에 복사해 쓰는 `AGENTS.md`와 skill 13개 묶음입니�
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

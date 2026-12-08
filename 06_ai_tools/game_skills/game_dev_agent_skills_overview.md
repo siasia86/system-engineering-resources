@@ -1,7 +1,7 @@
 # 게임 제작 agent skill 개요
 <!-- reference: _reference/game_dev_agent_skills_official_notes.md -->
 
-Claude Code·Codex 같은 coding agent로 게임을 만들 때 쓰는 skill과 MCP 연동을 한눈에 정리한 개요입니다. 무엇이 있는지, 서로 어떻게 다른지, 어떤 기준으로 고르고 어떤 순서로 들이면 되는지를 다룹니다. 도구별 자세한 인용·설치·주의 사항은 아래 다섯 문서에 있습니다. 2026-12-02에 엔진 공식 문서와 GitHub 저장소 30여 개를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다.
+Claude Code·Codex 같은 coding agent로 게임을 만들 때 쓰는 skill과 MCP 연동을 한눈에 정리한 개요입니다. 무엇이 있는지, 서로 어떻게 다른지, 어떤 기준으로 고르고 어떤 순서로 들이면 되는지를 다룹니다. 도구별 자세한 인용·설치·주의 사항은 아래 다섯 문서에 있습니다. 2026-12-08에 엔진 공식 문서와 GitHub 저장소 30여 개를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다.
 
 ## 목차
 
@@ -158,7 +158,7 @@ MCP 일반 구조와 보안 점검은 [MCP 프로토콜 가이드](../mcp_protoc
 
 ## 참고 자료
 
-- 엔진 공식: [Unity's plugin](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin), [Unreal MCP](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), [Roblox Studio MCP](https://create.roblox.com/docs/studio/mcp) — ★★★☆☆
+- 엔진 공식: [Unity's plugin](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin), [Unreal MCP](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), [Roblox Studio MCP](https://create.roblox.com/docs/studio/mcp) — ★★★☆☆ (확인일 2026-12-08)
 - [공식 참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)
 - [Agent Skills 규격 참조 노트](../../_reference/agent_skills_spec_official_notes.md)
 - [Claude 스킬 목록](../claude/claude_skills_catalog.md), [Codex 스킬 목록](../codex/codex_skills_catalog.md)
