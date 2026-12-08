@@ -19,7 +19,7 @@
 | `01_fundamentals/linux/vim_airline.md`                        | `emoji-disallow` | 외부 프로젝트 README 원문 보존 — 목차 아이콘 포함                                                                           | 상시       |
 | `02_infrastructure/monitoring/game_infra_kpi_presentation.md` | `diagram-kr`     | 발표 자료의 다이어그램 내부 한글을 보존                                                                                     | 상시       |
 | `04_security/cloud/ddos_defense_architecture.md`              | `diagram-width`  | 오른쪽 연결선이 끝난 아래 행(127~130행)의 폭 차이. 공백으로 채우면 줄 끝 공백 검사와 충돌하고, 다시 그리면 화살표 뜻이 바뀜 | 2027-02-28 |
-| `06_career/ai_tools/kiro/kiro_cli_command_reference.md`       | `diagram-kr`     | Kiro CLI 문서 다이어그램 내부 한글을 보존                                                                                   | 상시       |
+| `06_ai_tools/kiro/kiro_cli_command_reference.md`              | `diagram-kr`     | Kiro CLI 문서 다이어그램 내부 한글을 보존                                                                                   | 상시       |
 
 ### 현장 검사 명령
 

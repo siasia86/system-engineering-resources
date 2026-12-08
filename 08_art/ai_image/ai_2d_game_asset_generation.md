@@ -4,7 +4,7 @@
 텍스트나 그림을 넣으면 게임용 2D 에셋(아이템 아이콘, 맵 타일·텍스처, 픽셀 아트 스프라이트, 캐릭터 일러스트)을 만들어 주는 오픈소스 도구를 정리합니다. 3D 생성 서비스처럼 한 번에 끝나는 완성형 오픈소스는 찾지 못했고, 실제로는 실행 도구·이미지 모델·보조 도구를 조합해 씁니다. 2026-12-07에 GitHub API와 Hugging Face API로 확인한 조사 문서이며, 설치·생성해 본 결과는 아닙니다.
 
 - 판·날짜·별 수는 확인 당시 값이며 바뀝니다. 쓰기 전에 원래 페이지를 다시 확인합니다.
-- 3D 생성 연동과 Blender MCP는 [Blender MCP와 게임 아트 skill](../../06_career/ai_tools/game_skills/blender_mcp_and_art_skills.md)에, 손으로 만드는 이펙트는 [Blender 게임 이펙트 리소스](../blender/blender_game_vfx.md)에 있습니다.
+- 3D 생성 연동과 Blender MCP는 [Blender MCP와 게임 아트 skill](../../06_ai_tools/game_skills/blender_mcp_and_art_skills.md)에, 손으로 만드는 이펙트는 [Blender 게임 이펙트 리소스](../blender/blender_game_vfx.md)에 있습니다.
 
 ## 목차
 

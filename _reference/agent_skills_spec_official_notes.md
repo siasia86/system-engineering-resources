@@ -57,8 +57,8 @@ Agent Skill은 `SKILL.md` 하나를 반드시 둔 폴더입니다. 에이전트�
 
 ## 5. 도구별 세부
 
-- Claude Code skill 위치·호출: [Claude Code 노트 8절 Skills](claude_code_official_notes.md#skills-skills), [Claude Code 확장 가이드 4절](../06_career/ai_tools/claude/claude_code_extensions_guide.md#4-skills)
-- Codex skill 설정·배포: [Codex CLI 노트 8절](codex_cli_official_notes.md#8-skills-설정과-배포), [Codex Skills 설정 가이드](../06_career/ai_tools/codex/codex_skills_setup_guide.md)
+- Claude Code skill 위치·호출: [Claude Code 노트 8절 Skills](claude_code_official_notes.md#skills-skills), [Claude Code 확장 가이드 4절](../06_ai_tools/claude/claude_code_extensions_guide.md#4-skills)
+- Codex skill 설정·배포: [Codex CLI 노트 8절](codex_cli_official_notes.md#8-skills-설정과-배포), [Codex Skills 설정 가이드](../06_ai_tools/codex/codex_skills_setup_guide.md)
 - 규격을 따르는 공개 skill 저장소: [GitHub 참고 목록 1.3절](github_references.md#13-공식-명세-설치-도구와-탐색-목록)
 
 ## 6. 미확인

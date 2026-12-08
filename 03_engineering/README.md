@@ -31,7 +31,7 @@
 
 - 인프라 도구: [02_infrastructure/](../02_infrastructure/)
 - 보안 아키텍처: [04_security/cloud/](../04_security/cloud/)
-- SRE 로드맵: [06_career/roadmap/sre_roadmap.md](../06_career/roadmap/sre_roadmap.md)
+- SRE 로드맵: [09_career/roadmap/sre_roadmap.md](../09_career/roadmap/sre_roadmap.md)
 
 [⬆ 루트 README로 돌아가기](../README.md)
 

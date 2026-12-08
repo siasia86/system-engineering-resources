@@ -106,8 +106,8 @@ notes/
 
 # 원문 자료 제외 — 법령 원문은 비공개 저장소 37_law, 개인정보 등 민감 자료는
 # system-engineering-resources_private에 보관합니다. 이 저장소에는 해설과 출처 주소만 둡니다.
-06_career/legal/_reference/*.pdf
-06_career/legal/_reference/*.hwp
-06_career/legal/_reference/*.hwpx
-06_career/legal/_reference/*.txt
+09_career/legal/_reference/*.pdf
+09_career/legal/_reference/*.hwp
+09_career/legal/_reference/*.hwpx
+09_career/legal/_reference/*.txt
 # END CONSUMER LOCAL

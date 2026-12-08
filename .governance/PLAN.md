@@ -30,7 +30,10 @@
 03_engineering
 04_security
 05_database
-06_career
+06_ai_tools
+07_ai_transformation
+08_art
+09_career
 96_scripts
 97_misc
 98_image

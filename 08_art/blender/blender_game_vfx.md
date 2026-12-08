@@ -192,7 +192,7 @@ Blender에는 이미지 시퀀스를 한 장의 시트로 합치는 기본 기�
 - [Blender 게임 캐릭터 동작](./blender_game_character_motion.md) — 이펙트를 맞출 스킬 시전 모션
 - [Blender 게임 아트 자료 목록](./blender_game_art_resources.md) — 플립북 애드온, 무료 이펙트 텍스처
 - [Blender 지오메트리 노드](./blender_geometry_nodes.md) — Simulation Zone
-- [게임 에셋 제작 agent skill](../../06_career/ai_tools/game_skills/game_asset_agent_skills.md) — effekseer-vfx-skill
+- [게임 에셋 제작 agent skill](../../06_ai_tools/game_skills/game_asset_agent_skills.md) — effekseer-vfx-skill
 
 ---
 

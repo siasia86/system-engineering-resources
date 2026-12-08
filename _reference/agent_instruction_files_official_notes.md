@@ -57,7 +57,7 @@ Claude Code가 `AGENTS.md`를 직접 읽지 않는 경우가 있으므로 가져
 
 - Codex 지침 파일·설정: [Codex CLI 노트 7절](codex_cli_official_notes.md#7-설정-및-지침-파일)
 - Claude Code 지침 파일·설정: [Claude Code 노트 7절](claude_code_official_notes.md#7-설정과-지침-파일-settings-memory)
-- Claude Code 지침 파일 사용법: [Claude Code 확장 가이드 1절](../06_career/ai_tools/claude/claude_code_extensions_guide.md#1-지침-파일)
+- Claude Code 지침 파일 사용법: [Claude Code 확장 가이드 1절](../06_ai_tools/claude/claude_code_extensions_guide.md#1-지침-파일)
 
 ## 5. 미확인
 

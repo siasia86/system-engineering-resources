@@ -31,7 +31,7 @@
 | `01_fundamentals/linux/vim_airline.md`                        | `emoji-disallow`, heading `level` | 외부 프로젝트(vim-airline) README 원본  |
 | `02_infrastructure/monitoring/game_infra_kpi_presentation.md` | `diagram-kr`                      | 발표 자료의 다이어그램 내부 한글 보존   |
 | `04_security/cloud/ddos_defense_architecture.md`              | `diagram-width`                   | 오른쪽 연결선이 끝난 아래 행의 폭 차이  |
-| `06_career/ai_tools/kiro/kiro_cli_command_reference.md`       | `diagram-kr`                      | Kiro CLI 문서 다이어그램 내부 한글 보존 |
+| `06_ai_tools/kiro/kiro_cli_command_reference.md`              | `diagram-kr`                      | Kiro CLI 문서 다이어그램 내부 한글 보존 |
 
 [⬆ 목차로 돌아가기](#목차)
 

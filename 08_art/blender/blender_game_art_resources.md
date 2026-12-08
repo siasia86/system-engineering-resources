@@ -5,7 +5,7 @@ Blender로 게임 맵·아이템·이펙트·캐릭터 동작을 만들 때 쓸 
 
 - 판·날짜·별 수는 확인 당시 값이며 바뀝니다. 쓰기 전에 원래 페이지를 다시 확인합니다.
 - Blender Extensions 항목의 지원 판은 API의 최소 판만 확인했습니다. 최신 판(5.3)에서의 동작은 확인하지 않았습니다.
-- AI agent skill과 Blender MCP는 [Blender MCP와 게임 아트 skill](../../06_career/ai_tools/game_skills/blender_mcp_and_art_skills.md)에 따로 정리했습니다.
+- AI agent skill과 Blender MCP는 [Blender MCP와 게임 아트 skill](../../06_ai_tools/game_skills/blender_mcp_and_art_skills.md)에 따로 정리했습니다.
 
 ## 목차
 

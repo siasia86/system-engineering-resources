@@ -94,7 +94,7 @@ AX 환경을 만들 때 작업 형태·지침·문맥·도구를 어떻게 정�
 - Anthropic: [Building effective agents](https://www.anthropic.com/research/building-effective-agents) — ★★★☆☆ (확인일 2026-11-13)
 - Anthropic: [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) — ★★★☆☆ (확인일 2026-11-13)
 - Anthropic: [Extend Claude Code](https://code.claude.com/docs/en/features-overview), [How Claude remembers your project](https://code.claude.com/docs/en/memory) — 2.2절 표의 도구 문서 예 — ★★★☆☆ (확인일 2026-11-13)
-- [Harness Engineering](../06_career/ai_tools/harness_engineering.md), [Loop Engineering](../06_career/ai_tools/loop_engineering.md)
+- [Harness Engineering](../06_ai_tools/harness_engineering.md), [Loop Engineering](../06_ai_tools/loop_engineering.md)
 
 [⬆ 07 README로 돌아가기](README.md)
 

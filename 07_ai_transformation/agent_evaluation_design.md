@@ -200,7 +200,7 @@ metric: pass_pow_k
 - Anthropic: [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)(2026-01-09) — ★★★☆☆ (확인일 2026-11-16)
 - OpenAI: [Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) — ★★★☆☆ (확인일 2026-11-16)
 - Yao et al.: [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045)(arXiv:2406.12045) — ★★★★☆ (확인일 2026-11-16)
-- [에이전트 설계 원칙](agent_design_principles.md), [Harness Engineering](../06_career/ai_tools/harness_engineering.md), [Loop Engineering](../06_career/ai_tools/loop_engineering.md)
+- [에이전트 설계 원칙](agent_design_principles.md), [Harness Engineering](../06_ai_tools/harness_engineering.md), [Loop Engineering](../06_ai_tools/loop_engineering.md)
 
 [⬆ 07 README로 돌아가기](README.md)
 

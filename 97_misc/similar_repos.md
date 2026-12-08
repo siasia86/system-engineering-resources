@@ -75,7 +75,7 @@
 
 ### 커버리지 비교
 
-이 repo 열의 문서 수는 2026-11-16 기준이며, 해당 폴더(Linux `01_fundamentals/linux`, DB `05_database`, IaC `02_infrastructure/iac`, AWS `02_infrastructure/cloud_aws`, 파이프라인 `02_infrastructure/data_pipeline`, AI `06_career/ai_tools`) 아래 README를 뺀 `.md` 수입니다.
+이 repo 열의 문서 수는 2026-11-16 기준이며, 해당 폴더(Linux `01_fundamentals/linux`, DB `05_database`, IaC `02_infrastructure/iac`, AWS `02_infrastructure/cloud_aws`, 파이프라인 `02_infrastructure/data_pipeline`, AI `06_ai_tools`) 아래 README를 뺀 `.md` 수입니다.
 
 | 분야             | awesome-sysadmin      | devops-exercises      | 이 repo                    |
 |------------------|-----------------------|-----------------------|----------------------------|

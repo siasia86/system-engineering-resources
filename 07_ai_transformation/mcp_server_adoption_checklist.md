@@ -1,6 +1,6 @@
 # MCP 서버 도입·운영 점검
 
-AX 환경에 MCP(Model Context Protocol) 서버를 연결하기 전과 운영 중에 확인할 항목을 정리한 방법 문서입니다. 특정 에이전트 도구의 설정법이 아니라 MCP 규격 2026-07-28 판이 정한 전송·권한·도구 안전 요구를 점검 순서로 바꿨습니다. 도구별 연결 설정은 [Claude Code 확장 가이드](../06_career/ai_tools/claude/claude_code_extensions_guide.md) 7절, [Codex skill 설정 가이드](../06_career/ai_tools/codex/codex_skills_setup_guide.md) 5절에서 확인합니다.
+AX 환경에 MCP(Model Context Protocol) 서버를 연결하기 전과 운영 중에 확인할 항목을 정리한 방법 문서입니다. 특정 에이전트 도구의 설정법이 아니라 MCP 규격 2026-07-28 판이 정한 전송·권한·도구 안전 요구를 점검 순서로 바꿨습니다. 도구별 연결 설정은 [Claude Code 확장 가이드](../06_ai_tools/claude/claude_code_extensions_guide.md) 7절, [Codex skill 설정 가이드](../06_ai_tools/codex/codex_skills_setup_guide.md) 5절에서 확인합니다.
 
 ## 목차
 

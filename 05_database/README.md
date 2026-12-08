@@ -36,7 +36,7 @@ SQL 기본 문법. [01_fundamentals/linux/](../01_fundamentals/linux/) 파일시
 ## 관련 섹션
 
 - 로그 파이프라인: [02_infrastructure/data_pipeline/](../02_infrastructure/data_pipeline/)
-- DBA 로드맵: [06_career/roadmap/dba_roadmap.md](../06_career/roadmap/dba_roadmap.md)
+- DBA 로드맵: [09_career/roadmap/dba_roadmap.md](../09_career/roadmap/dba_roadmap.md)
 
 [⬆ 루트 README로 돌아가기](../README.md)
 

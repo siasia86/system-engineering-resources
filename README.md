@@ -6,13 +6,13 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 
 ## 목차
 
-| 섹션                                                                        |
-|-----------------------------------------------------------------------------|
-| [1. Fundamentals](#1-fundamentals) / [2. Infrastructure](#2-infrastructure) |
-| [3. Engineering](#3-engineering) / [4. Security](#4-security)               |
-| [5. Database](#5-database) / [6. Career](#6-career)                         |
-| [7. AI Transformation](#7-ai-transformation) / [8. Art](#8-art)             |
-| [추천 학습 순서](#추천-학습-순서) / [기타 문서](#기타-문서)                 |
+| 섹션                                                                                     |
+|------------------------------------------------------------------------------------------|
+| [1. Fundamentals](#1-fundamentals) / [2. Infrastructure](#2-infrastructure)              |
+| [3. Engineering](#3-engineering) / [4. Security](#4-security)                            |
+| [5. Database](#5-database) / [6. AI Tools](#6-ai-tools)                                  |
+| [7. AI Transformation](#7-ai-transformation) / [8. Art](#8-art) / [9. Career](#9-career) |
+| [추천 학습 순서](#추천-학습-순서) / [기타 문서](#기타-문서)                              |
 
 ---
 
@@ -517,88 +517,66 @@ RDBMS, NoSQL, 운영, 포렌식.
 
 ---
 
-## 6. Career
+## 6. AI Tools
 
-커리어 로드맵, 법률, AI 도구.
+AI 코딩 도구·agent 사용법과 게임 제작 agent skill. 도구와 무관한 AX 환경 구축은 [7. AI Transformation](#7-ai-transformation)에 있습니다.
 
-### Roadmap
-
-| 문서                                                                            | 설명                       |
-|---------------------------------------------------------------------------------|----------------------------|
-| [SE 로드맵](06_career/roadmap/se_roadmap.md)                                    | 시스템 엔지니어 경로       |
-| [SRE 로드맵](06_career/roadmap/sre_roadmap.md)                                  | Site Reliability 경로      |
-| [DBA 로드맵](06_career/roadmap/dba_roadmap.md)                                  | DBA 역할, 자격증           |
-| [언어별 가이드](06_career/roadmap/se_complete_roadmap_programming_languages.md) | 언어 선택 기준             |
-| [인프라 직무 비교](06_career/roadmap/infra_roles_comparison.md)                 | 직무·역할·기술 비교        |
-| [SE 기술 면접 준비](06_career/roadmap/se_technical_interview_guide.md)          | 질문 유형, 답변 틀, 점검표 |
-
-### Legal
-
-| 문서                                                                              | 설명                             |
-|-----------------------------------------------------------------------------------|----------------------------------|
-| [DRM 가이드](06_career/legal/drm_guide.md)                                        | DRM, Tivoization, DMCA           |
-| [업무 외 저작물](06_career/legal/ip_ownership_guide.md)                           | 저작권법 제9조, 귀속             |
-| [리버스 엔지니어링 법적 기준](06_career/legal/reverse_engineering_legal_guide.md) | 역분석 요건, 보호조치, DMCA 예외 |
-| [개인정보 보호 법령](06_career/legal/privacy_law_guide.md)                        | 법령, 감독기관                   |
-| [개인정보 보호 개선 체크리스트](06_career/legal/privacy_improvement_checklist.md) | 관리·기술 보호조치 점검          |
-
-### AI Tools
-
-| 문서                                                                                                          | 설명                                            |
-|---------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| [AI 개발 요청 템플릿](06_career/ai_tools/ai_development_request_template.md)                                  | AI 활용 요청 양식                               |
-| [AI Markdown 패턴](06_career/ai_tools/ai_markdown_design_patterns.md)                                         | 에이전트용 문서 패턴                            |
-| [MCP 프로토콜 가이드](06_career/ai_tools/mcp_protocol_guide.md)                                               | 구조, 전송, 인증, 보안 점검                     |
-| [AI 작성 인프라 코드 검토](06_career/ai_tools/ai_generated_infra_code_review.md)                              | 오류 유형, 자동 검사, 검토 점검표               |
-| [AI 코딩 도구 비교](06_career/ai_tools/ai_coding_tools_comparison.md)                                         | Kiro·Claude Code·Codex·Cursor·Copilot 비교      |
-| [AI 에이전트 운영 도구](06_career/ai_tools/ai_agent_workspace_tools.md)                                       | herdr·omp·Orca 등 실행·병렬·관리 도구           |
-| [AI 에이전트 운영 도구 비교](06_career/ai_tools/ai_agent_workspace_tools_comparison.md)                       | herdr·Orca·Zed·Paseo·T3 Code·opencode 비교      |
-| [herdr 가이드](06_career/ai_tools/agent_workspace/herdr_guide.md)                                             | 터미널 유지·상태 표시·SSH 원격                  |
-| [Orca 가이드](06_career/ai_tools/agent_workspace/orca_guide.md)                                               | worktree 병렬·diff 검토·휴대폰                  |
-| [Zed 에이전트 기능](06_career/ai_tools/agent_workspace/zed_agent_guide.md)                                    | ACP 외부 agent·Terminal Threads                 |
-| [Paseo 가이드](06_career/ai_tools/agent_workspace/paseo_guide.md)                                             | 데몬·휴대폰 원격·종단 간 암호화 중계            |
-| [T3 Code 가이드](06_career/ai_tools/agent_workspace/t3_code_guide.md)                                         | 대화별 agent·공급자 바꾸기·원격                 |
-| [opencode 가이드](06_career/ai_tools/agent_workspace/opencode_guide.md)                                       | 공급자 무관 agent·서버·권한 규칙                |
-| [게임 제작 agent skill 개요](06_career/ai_tools/game_skills/game_dev_agent_skills_overview.md)                | skill·MCP·pipeline 차이, 고르는 기준            |
-| [게임 제작 범용 skill 묶음](06_career/ai_tools/game_skills/game_studio_skill_bundles.md)                      | 스튜디오 template·router 라이브러리             |
-| [Godot 게임 제작 agent skill](06_career/ai_tools/game_skills/godot_agent_skills.md)                           | Godot skill·pipeline·MCP 서버                   |
-| [Unity·Unreal·Roblox·Defold skill](06_career/ai_tools/game_skills/unity_unreal_roblox_defold_agent_skills.md) | 엔진 공식 plugin·MCP와 커뮤니티 도구            |
-| [게임 에셋 제작 agent skill](06_career/ai_tools/game_skills/game_asset_agent_skills.md)                       | 스프라이트·VFX·Blender skill                    |
-| [Blender MCP와 게임 아트 skill](06_career/ai_tools/game_skills/blender_mcp_and_art_skills.md)                 | Blender MCP·아트 skill·3D 생성 연동·Sculta 17개 |
-| [웹 게임·기획 agent skill](06_career/ai_tools/game_skills/web_and_design_game_skills.md)                      | 브라우저 3D·소설 각색·기획 지식                 |
-| [AI 시대 다섯 업무 원형](06_career/ai_tools/ai_work_archetypes.md)                                            | Boris Cherny의 역할 구분과 팀 구성              |
-| [Aside AI 브라우저](06_career/ai_tools/aside_browser_guide.md)                                                | 기능·플랫폼·요금·권한·CLI·MCP                   |
-| [Harness Engineering](06_career/ai_tools/harness_engineering.md)                                              | 에이전트 환경·검증·상태 전달·참고 구현          |
-| [Loop Engineering](06_career/ai_tools/loop_engineering.md)                                                    | 목표·피드백·정지 조건·참고 실행기               |
-| [Claude Code 공통 개념](06_career/ai_tools/claude/claude_code_concepts.md)                                    | 구성 요소, 사용 환경, 권한 모드, 계정과 비용    |
-| [Claude Code CLI Linux 가이드](06_career/ai_tools/claude/claude_code_cli_linux_guide.md)                      | 설치, 인증, 권한 규칙, 비대화형·CI              |
-| [Claude Code 기본 사용법](06_career/ai_tools/claude/claude_code_basics_guide.md)                              | plan 모드, 컨텍스트 관리, 되돌리기              |
-| [Claude Code 데스크톱 앱](06_career/ai_tools/claude/claude_code_desktop_guide.md)                             | Code 탭, SSH 세션, 사이드바 정리                |
-| [Claude Code의 Projects](06_career/ai_tools/claude/claude_code_projects.md)                                   | 스레드 조정, 공통 문맥, 사용량, 제한            |
-| [Claude Code의 Code Mode](06_career/ai_tools/claude/claude_code_mode.md)                                      | 도구 호출을 코드로 묶는 실험 기능, 이름 구분    |
-| [Claude Code 확장 기능](06_career/ai_tools/claude/claude_code_extensions_guide.md)                            | CLAUDE.md, 설정, Skills, Hooks, MCP             |
-| [Claude Code 설정 파일](06_career/ai_tools/claude/claude_code_settings_guide.md)                              | 설정 층, 우선순위, 권한 규칙, hook 실패 동작    |
-| [Claude 모델 가이드](06_career/ai_tools/claude/claude_models_guide.md)                                        | 라인업, 가격, 작업별 선택, Mythos               |
-| [Claude 스킬 목록](06_career/ai_tools/claude/claude_skills_catalog.md)                                        | 개인·기본 제공·계정 스킬, 공식 저장소·마켓      |
-| [쓸 만한 Claude 스킬 고르기](06_career/ai_tools/claude/claude_skills_selection_guide.md)                      | 세 가지 구분, 상황별 선택, 주의할 스킬          |
-| [Codex 공통 개념](06_career/ai_tools/codex/codex_concepts.md)                                                 | 동작 원리, 수정 예시, 설정과 권한               |
-| [Codex CLI Linux 가이드](06_career/ai_tools/codex/codex_cli_linux_guide.md)                                   | TUI, 로컬 작업, 비대화형 실행                   |
-| [Codex Skills 설정 가이드](06_career/ai_tools/codex/codex_skills_setup_guide.md)                              | skill 작성·설치·호출·비활성화, 참고 URL         |
-| [Codex 스킬 목록](06_career/ai_tools/codex/codex_skills_catalog.md)                                           | 세션 제공 스킬 31개·한 줄 설명·호출 예시        |
-| [ASD-STE100과 Codex 소통](06_career/ai_tools/codex/asd_ste100_codex_communication.md)                         | 공식 표준·GitHub 후보·한국어 사용 방안          |
-| [Codex GUI 가이드](06_career/ai_tools/codex/codex_gui_guide.md)                                               | ChatGPT 웹·데스크톱 작업 관리                   |
-| [Codex IDE 가이드](06_career/ai_tools/codex/codex_ide_guide.md)                                               | 편집기 context 기반 수정·리뷰                   |
-| [Codex API·자동화 가이드](06_career/ai_tools/codex/codex_api_guide.md)                                        | SDK, app-server, CI 자동화                      |
-| [Gemini 공통 개념](06_career/ai_tools/gemini/gemini_concepts.md)                                              | 제품 구분, 데이터 정책, 계정과 비용             |
-| [Gemini 모델 가이드](06_career/ai_tools/gemini/gemini_models_guide.md)                                        | 라인업, 가격, thinking 단계, 폐기 일정          |
-| [Gemini CLI Linux 가이드](06_career/ai_tools/gemini/gemini_cli_linux_guide.md)                                | 설치, 인증, GEMINI.md, 정책, headless           |
-| [Gemini API·자동화 가이드](06_career/ai_tools/gemini/gemini_api_guide.md)                                     | Interactions API, SDK, 한도·결제, 보안          |
-| [Kiro CLI 레퍼런스](06_career/ai_tools/kiro/kiro_cli_command_reference.md)                                    | 명령어 전체 정리                                |
-| [Kiro 모델 가이드](06_career/ai_tools/kiro/kiro_model_guide.md)                                               | 모델 선택 기준                                  |
-| [Kiro 설정 가이드](06_career/ai_tools/kiro/kiro_setup_guide.md)                                               | CLI 초기 설정                                   |
-| [Kiro Agent Lock](06_career/ai_tools/kiro/kiro_agent_lock.md)                                                 | 동시 실행 방지                                  |
-| [Jev 개념](06_career/ai_tools/jev/jev_concepts.md)                                                            | 구조화된 판단, 질문 유형, 확률·신뢰도           |
-| [Jev 사용 가이드](06_career/ai_tools/jev/jev_guide.md)                                                        | Playground, HTTP API, Python SDK                |
+| 문서                                                                                                   | 설명                                            |
+|--------------------------------------------------------------------------------------------------------|-------------------------------------------------|
+| [AI Tools 안내](06_ai_tools/README.md)                                                                 | 나누는 기준과 문서 목록                         |
+| [AI 개발 요청 템플릿](06_ai_tools/ai_development_request_template.md)                                  | AI 활용 요청 양식                               |
+| [AI Markdown 패턴](06_ai_tools/ai_markdown_design_patterns.md)                                         | 에이전트용 문서 패턴                            |
+| [MCP 프로토콜 가이드](06_ai_tools/mcp_protocol_guide.md)                                               | 구조, 전송, 인증, 보안 점검                     |
+| [AI 작성 인프라 코드 검토](06_ai_tools/ai_generated_infra_code_review.md)                              | 오류 유형, 자동 검사, 검토 점검표               |
+| [AI 코딩 도구 비교](06_ai_tools/ai_coding_tools_comparison.md)                                         | Kiro·Claude Code·Codex·Cursor·Copilot 비교      |
+| [AI 에이전트 운영 도구](06_ai_tools/ai_agent_workspace_tools.md)                                       | herdr·omp·Orca 등 실행·병렬·관리 도구           |
+| [AI 에이전트 운영 도구 비교](06_ai_tools/ai_agent_workspace_tools_comparison.md)                       | herdr·Orca·Zed·Paseo·T3 Code·opencode 비교      |
+| [herdr 가이드](06_ai_tools/agent_workspace/herdr_guide.md)                                             | 터미널 유지·상태 표시·SSH 원격                  |
+| [Orca 가이드](06_ai_tools/agent_workspace/orca_guide.md)                                               | worktree 병렬·diff 검토·휴대폰                  |
+| [Zed 에이전트 기능](06_ai_tools/agent_workspace/zed_agent_guide.md)                                    | ACP 외부 agent·Terminal Threads                 |
+| [Paseo 가이드](06_ai_tools/agent_workspace/paseo_guide.md)                                             | 데몬·휴대폰 원격·종단 간 암호화 중계            |
+| [T3 Code 가이드](06_ai_tools/agent_workspace/t3_code_guide.md)                                         | 대화별 agent·공급자 바꾸기·원격                 |
+| [opencode 가이드](06_ai_tools/agent_workspace/opencode_guide.md)                                       | 공급자 무관 agent·서버·권한 규칙                |
+| [게임 제작 agent skill 개요](06_ai_tools/game_skills/game_dev_agent_skills_overview.md)                | skill·MCP·pipeline 차이, 고르는 기준            |
+| [게임 제작 범용 skill 묶음](06_ai_tools/game_skills/game_studio_skill_bundles.md)                      | 스튜디오 template·router 라이브러리             |
+| [Godot 게임 제작 agent skill](06_ai_tools/game_skills/godot_agent_skills.md)                           | Godot skill·pipeline·MCP 서버                   |
+| [Unity·Unreal·Roblox·Defold skill](06_ai_tools/game_skills/unity_unreal_roblox_defold_agent_skills.md) | 엔진 공식 plugin·MCP와 커뮤니티 도구            |
+| [게임 에셋 제작 agent skill](06_ai_tools/game_skills/game_asset_agent_skills.md)                       | 스프라이트·VFX·Blender skill                    |
+| [Blender MCP와 게임 아트 skill](06_ai_tools/game_skills/blender_mcp_and_art_skills.md)                 | Blender MCP·아트 skill·3D 생성 연동·Sculta 17개 |
+| [웹 게임·기획 agent skill](06_ai_tools/game_skills/web_and_design_game_skills.md)                      | 브라우저 3D·소설 각색·기획 지식                 |
+| [AI 시대 다섯 업무 원형](06_ai_tools/ai_work_archetypes.md)                                            | Boris Cherny의 역할 구분과 팀 구성              |
+| [Aside AI 브라우저](06_ai_tools/aside_browser_guide.md)                                                | 기능·플랫폼·요금·권한·CLI·MCP                   |
+| [Harness Engineering](06_ai_tools/harness_engineering.md)                                              | 에이전트 환경·검증·상태 전달·참고 구현          |
+| [Loop Engineering](06_ai_tools/loop_engineering.md)                                                    | 목표·피드백·정지 조건·참고 실행기               |
+| [Claude Code 공통 개념](06_ai_tools/claude/claude_code_concepts.md)                                    | 구성 요소, 사용 환경, 권한 모드, 계정과 비용    |
+| [Claude Code CLI Linux 가이드](06_ai_tools/claude/claude_code_cli_linux_guide.md)                      | 설치, 인증, 권한 규칙, 비대화형·CI              |
+| [Claude Code 기본 사용법](06_ai_tools/claude/claude_code_basics_guide.md)                              | plan 모드, 컨텍스트 관리, 되돌리기              |
+| [Claude Code 데스크톱 앱](06_ai_tools/claude/claude_code_desktop_guide.md)                             | Code 탭, SSH 세션, 사이드바 정리                |
+| [Claude Code의 Projects](06_ai_tools/claude/claude_code_projects.md)                                   | 스레드 조정, 공통 문맥, 사용량, 제한            |
+| [Claude Code의 Code Mode](06_ai_tools/claude/claude_code_mode.md)                                      | 도구 호출을 코드로 묶는 실험 기능, 이름 구분    |
+| [Claude Code 확장 기능](06_ai_tools/claude/claude_code_extensions_guide.md)                            | CLAUDE.md, 설정, Skills, Hooks, MCP             |
+| [Claude Code 설정 파일](06_ai_tools/claude/claude_code_settings_guide.md)                              | 설정 층, 우선순위, 권한 규칙, hook 실패 동작    |
+| [Claude 모델 가이드](06_ai_tools/claude/claude_models_guide.md)                                        | 라인업, 가격, 작업별 선택, Mythos               |
+| [Claude 스킬 목록](06_ai_tools/claude/claude_skills_catalog.md)                                        | 개인·기본 제공·계정 스킬, 공식 저장소·마켓      |
+| [쓸 만한 Claude 스킬 고르기](06_ai_tools/claude/claude_skills_selection_guide.md)                      | 세 가지 구분, 상황별 선택, 주의할 스킬          |
+| [Codex 공통 개념](06_ai_tools/codex/codex_concepts.md)                                                 | 동작 원리, 수정 예시, 설정과 권한               |
+| [Codex CLI Linux 가이드](06_ai_tools/codex/codex_cli_linux_guide.md)                                   | TUI, 로컬 작업, 비대화형 실행                   |
+| [Codex Skills 설정 가이드](06_ai_tools/codex/codex_skills_setup_guide.md)                              | skill 작성·설치·호출·비활성화, 참고 URL         |
+| [Codex 스킬 목록](06_ai_tools/codex/codex_skills_catalog.md)                                           | 세션 제공 스킬 31개·한 줄 설명·호출 예시        |
+| [ASD-STE100과 Codex 소통](06_ai_tools/codex/asd_ste100_codex_communication.md)                         | 공식 표준·GitHub 후보·한국어 사용 방안          |
+| [Codex GUI 가이드](06_ai_tools/codex/codex_gui_guide.md)                                               | ChatGPT 웹·데스크톱 작업 관리                   |
+| [Codex IDE 가이드](06_ai_tools/codex/codex_ide_guide.md)                                               | 편집기 context 기반 수정·리뷰                   |
+| [Codex API·자동화 가이드](06_ai_tools/codex/codex_api_guide.md)                                        | SDK, app-server, CI 자동화                      |
+| [Gemini 공통 개념](06_ai_tools/gemini/gemini_concepts.md)                                              | 제품 구분, 데이터 정책, 계정과 비용             |
+| [Gemini 모델 가이드](06_ai_tools/gemini/gemini_models_guide.md)                                        | 라인업, 가격, thinking 단계, 폐기 일정          |
+| [Gemini CLI Linux 가이드](06_ai_tools/gemini/gemini_cli_linux_guide.md)                                | 설치, 인증, GEMINI.md, 정책, headless           |
+| [Gemini API·자동화 가이드](06_ai_tools/gemini/gemini_api_guide.md)                                     | Interactions API, SDK, 한도·결제, 보안          |
+| [Kiro CLI 레퍼런스](06_ai_tools/kiro/kiro_cli_command_reference.md)                                    | 명령어 전체 정리                                |
+| [Kiro 모델 가이드](06_ai_tools/kiro/kiro_model_guide.md)                                               | 모델 선택 기준                                  |
+| [Kiro 설정 가이드](06_ai_tools/kiro/kiro_setup_guide.md)                                               | CLI 초기 설정                                   |
+| [Kiro Agent Lock](06_ai_tools/kiro/kiro_agent_lock.md)                                                 | 동시 실행 방지                                  |
+| [Jev 개념](06_ai_tools/jev/jev_concepts.md)                                                            | 구조화된 판단, 질문 유형, 확률·신뢰도           |
+| [Jev 사용 가이드](06_ai_tools/jev/jev_guide.md)                                                        | Playground, HTTP API, Python SDK                |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -606,7 +584,7 @@ RDBMS, NoSQL, 운영, 포렌식.
 
 ## 7. AI Transformation
 
-AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방법을 다루며, 특정 도구 사용법은 [6. Career](#6-career)의 AI Tools에 있습니다.
+AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방법을 다루며, 특정 도구 사용법은 [6. AI Tools](#6-ai-tools)에 있습니다.
 
 | 문서                                                                                | 설명                                       |
 |-------------------------------------------------------------------------------------|--------------------------------------------|
@@ -656,6 +634,35 @@ AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방
 
 ---
 
+## 9. Career
+
+커리어 로드맵과 법률. 안내: [Career 안내](09_career/README.md)
+
+### Roadmap
+
+| 문서                                                                            | 설명                       |
+|---------------------------------------------------------------------------------|----------------------------|
+| [SE 로드맵](09_career/roadmap/se_roadmap.md)                                    | 시스템 엔지니어 경로       |
+| [SRE 로드맵](09_career/roadmap/sre_roadmap.md)                                  | Site Reliability 경로      |
+| [DBA 로드맵](09_career/roadmap/dba_roadmap.md)                                  | DBA 역할, 자격증           |
+| [언어별 가이드](09_career/roadmap/se_complete_roadmap_programming_languages.md) | 언어 선택 기준             |
+| [인프라 직무 비교](09_career/roadmap/infra_roles_comparison.md)                 | 직무·역할·기술 비교        |
+| [SE 기술 면접 준비](09_career/roadmap/se_technical_interview_guide.md)          | 질문 유형, 답변 틀, 점검표 |
+
+### Legal
+
+| 문서                                                                              | 설명                             |
+|-----------------------------------------------------------------------------------|----------------------------------|
+| [DRM 가이드](09_career/legal/drm_guide.md)                                        | DRM, Tivoization, DMCA           |
+| [업무 외 저작물](09_career/legal/ip_ownership_guide.md)                           | 저작권법 제9조, 귀속             |
+| [리버스 엔지니어링 법적 기준](09_career/legal/reverse_engineering_legal_guide.md) | 역분석 요건, 보호조치, DMCA 예외 |
+| [개인정보 보호 법령](09_career/legal/privacy_law_guide.md)                        | 법령, 감독기관                   |
+| [개인정보 보호 개선 체크리스트](09_career/legal/privacy_improvement_checklist.md) | 관리·기술 보호조치 점검          |
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
 ## 추천 학습 순서
 
 ### 초급 (Linux 입문)
@@ -668,7 +675,7 @@ AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방
 
 ### 고급 (SRE/아키텍트)
 
-[Security](04_security/README.md) → [Engineering](03_engineering/README.md) → [SE 로드맵](06_career/roadmap/se_roadmap.md)
+[Security](04_security/README.md) → [Engineering](03_engineering/README.md) → [SE 로드맵](09_career/roadmap/se_roadmap.md)
 
 ---
 
@@ -683,8 +690,8 @@ AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방
 | [Android ADB 트러블슈팅](97_misc/android_adb_troubleshooting.md)                                                   | 앱 강제 종료·크래시 원인을 ADB 로그로 분석                         |
 | [게임 서버 아키텍처 유형](97_misc/game_server_architecture.md)                                                     | 게임 서비스의 서버 운영 방식 분류                                  |
 | [Kiro 라이선스·비용](97_misc/kiro_license_guide.md)                                                                | Kiro 요금제와 비용 가이드                                          |
-| [IT 레퍼런스 블로그](06_career/it_reference_blogs.md)                                                              | IT 기술 블로그·학습 사이트 모음                                    |
-| [엔지니어 기술 문서 작성](06_career/technical_writing_for_engineers.md)                                            | 런북·작업 계획서·README 작성 규칙                                  |
+| [IT 레퍼런스 블로그](09_career/it_reference_blogs.md)                                                              | IT 기술 블로그·학습 사이트 모음                                    |
+| [엔지니어 기술 문서 작성](09_career/technical_writing_for_engineers.md)                                            | 런북·작업 계획서·README 작성 규칙                                  |
 | [파닉스 영어 학습법](97_misc/phonics_english.md)                                                                   | 영어 파닉스 학습법(기술 외 개인 자료)                              |
 | [Windows 인시던트 로그 수집](96_scripts/windows/collect_incident_logs.py)                                          | 장애 시 로그 자동 수집 스크립트                                    |
 | [Windows Hosts 관리](96_scripts/windows/win_hosts_manager.py)                                                      | hosts 파일 관리 도구                                               |

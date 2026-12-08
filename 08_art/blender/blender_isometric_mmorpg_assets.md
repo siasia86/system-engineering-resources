@@ -4,7 +4,7 @@
 2.5D 쿼터뷰(아이소메트릭) MMORPG의 지형 타일, 건물, 소품, 8방향 캐릭터·몬스터 스프라이트를 Blender로 만들고, AI agent와 코드로 반복 작업을 자동화하는 흐름을 정리합니다. 3D로 만들어 쿼터뷰 고정 카메라로 렌더한 뒤 스프라이트·타일로 굽는 방식을 중심으로 다룹니다. 2026-12-08에 Blender Extensions API, GitHub API, Hugging Face API, 웹 검색으로 확인한 조사 문서이며, 설치·렌더해 본 결과는 아닙니다.
 
 - 3D 소품 제작 흐름은 [게임 맵·아이템 제작 흐름](./blender_game_asset_workflow.md), 이펙트는 [게임 이펙트 리소스](./blender_game_vfx.md), 동작은 [게임 캐릭터 동작](./blender_game_character_motion.md)에 있습니다.
-- AI 이미지 생성 도구 전반은 [AI 2D 게임 에셋 생성 오픈소스](../ai_image/ai_2d_game_asset_generation.md), Blender MCP는 [Blender MCP와 게임 아트 skill](../../06_career/ai_tools/game_skills/blender_mcp_and_art_skills.md)에 있습니다.
+- AI 이미지 생성 도구 전반은 [AI 2D 게임 에셋 생성 오픈소스](../ai_image/ai_2d_game_asset_generation.md), Blender MCP는 [Blender MCP와 게임 아트 skill](../../06_ai_tools/game_skills/blender_mcp_and_art_skills.md)에 있습니다.
 
 ## 목차
 
@@ -165,7 +165,7 @@
 
 - LoRA 라이선스 표기와 기본 모델 라이선스는 별개입니다. 결과물 사용 조건은 둘 다 확인합니다.
 - 생성은 배경 원화, 건물·지형 콘셉트, 아이콘에 맞습니다. 8방향 캐릭터 시트는 방향·프레임마다 모양이 흔들려 3D 렌더가 낫습니다.
-- 3D 가이드를 렌더하고 AI가 화풍을 덧그리는 중간형은 [게임 에셋 제작 agent skill](../../06_career/ai_tools/game_skills/game_asset_agent_skills.md)의 spritecast를 참고합니다.
+- 3D 가이드를 렌더하고 AI가 화풍을 덧그리는 중간형은 [게임 에셋 제작 agent skill](../../06_ai_tools/game_skills/game_asset_agent_skills.md)의 spritecast를 참고합니다.
 - 쿼터뷰 8방향 캐릭터·타일셋을 한 번에 만드는 도구는 PixelLab, Ludo.ai 같은 유료 서비스였고, 같은 수준의 오픈소스는 찾지 못했습니다(검색 발췌, 기능·약관 미확인).
 
 [⬆ 목차로 돌아가기](#목차)
@@ -183,7 +183,7 @@
 | 맵 초안             | 스크립트로 Tiled 맵 생성 → Tiled에서 사람이 수정       | 자동 생성 맵은 길찾기·충돌 영역을 따로 검사 |
 
 - 렌더 설정(카메라 각도, Ortho Scale, 해상도, 방향 순서)은 한 파일에 모아 두고 agent가 그 값을 읽어 쓰게 합니다. 대화마다 값을 다시 말하면 방향·크기가 어긋납니다.
-- Blender MCP 대부분은 임의 Python 코드를 실행합니다. 보안 주의는 [Blender MCP와 게임 아트 skill](../../06_career/ai_tools/game_skills/blender_mcp_and_art_skills.md)의 보안 절을 따릅니다.
+- Blender MCP 대부분은 임의 Python 코드를 실행합니다. 보안 주의는 [Blender MCP와 게임 아트 skill](../../06_ai_tools/game_skills/blender_mcp_and_art_skills.md)의 보안 절을 따릅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

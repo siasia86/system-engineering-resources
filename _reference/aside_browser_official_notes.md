@@ -36,7 +36,7 @@ sources:
 
 2026-10-13 기준 `aside.com`의 Aside AI 브라우저를 조사했습니다. 공식 제품·도움말·요금·정책과 제작사가 공개한 벤치마크 자료를 사용했습니다. 설치·로그인·결제·브라우저 자동화는 실행하지 않았습니다.
 
-본문: [Aside AI 브라우저 가이드](../06_career/ai_tools/aside_browser_guide.md).
+본문: [Aside AI 브라우저 가이드](../06_ai_tools/aside_browser_guide.md).
 
 YC 회사 페이지는 Aside를 Fall 2025 기업으로 소개하고 공식 사이트를 `aside.com`으로 연결합니다. 회사명은 정책 문서의 Aside Computer Inc.를 기준으로 기록합니다. [YC](https://www.ycombinator.com/companies/aside), [이용약관](https://aside.com/policy/terms).
 

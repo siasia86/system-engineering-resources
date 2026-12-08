@@ -45,4 +45,4 @@ path = "05_database/operations/rdbms_replication.md"
 
 [[allow]]
 rule = "internal-host"
-path = "06_career/ai_tools/ai_development_request_template.md"
+path = "06_ai_tools/ai_development_request_template.md"
