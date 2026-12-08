@@ -19,6 +19,7 @@ sources:
   - https://docs.unity3d.com/Manual/FBXImporter-Model.html
   - https://github.com/effekseer/Effekseer
   - https://projects.blender.org/lab/blender_mcp
+  - https://github.com/wrong-nebula/sculta
 ---
 
 # Blender 게임 아트 공식 자료 참조 노트
@@ -97,24 +98,25 @@ sources:
 
 ## 7. agent skill·MCP 수치 (2026-12-05)
 
-| 저장소                                    | 라이선스   | 갱신·판             | 별     |
-|-------------------------------------------|------------|---------------------|--------|
-| lab/blender_mcp                           | GPL-3.0+   | v1.0.3 (2026-09-11) | 41     |
-| ahujasid/mcp-for-blender                  | GPL-3.0    | push 2026-12-04     | 37,359 |
-| EL4CTEO/rust-blender-mcp                  | Apache-2.0 | push 2026-12-04     | 102    |
-| dcc-mcp/dcc-mcp-blender                   | MIT        | push 2026-12-05     | 75     |
-| bpy-dev/blender-mcp                       | GPL-3.0    | push 2026-11-26     | 102    |
-| seehiong/blender-mcp-bridge               | MIT        | push 2026-09-13     | 151    |
-| EL4CTEO/blender-skills                    | MIT        | v1.4.2 (2026-12-04) | 4,867  |
-| kanaworksai-hue/effekseer-vfx-skill       | MIT        | push 2026-10-29     | 212    |
-| luccacerfz/character-factory-skills       | MIT        | push 2026-12-05     | 46     |
-| SamuelAsherRivello/ai-skills-blender      | MIT        | push 2026-10-23     | 18     |
-| ProfRino/Blender-MCP-Assembly-Skill       | 없음       | push 2026-05-25     | 114    |
-| ig-shadow-walker/BlenderXAlpha-3DGenSkill | MIT        | push 2026-07-21     | 32     |
-| meshy-dev/meshy-mcp-server                | MIT        | push 2026-12-03     | 99     |
-| Tripo-Developer/tripo-mcp                 | MIT        | push 2025-04-14     | 243    |
-| Tencent-Hunyuan/Hunyuan3D-2               | 자체       | push 2025-10-28     | 15,674 |
-| FishWoWater/trellis_blender               | 없음       | push 2025-12-29     | 81     |
+| 저장소                                          | 라이선스         | 갱신·판             | 별     |
+|-------------------------------------------------|------------------|---------------------|--------|
+| lab/blender_mcp                                 | GPL-3.0+         | v1.0.3 (2026-09-11) | 41     |
+| ahujasid/mcp-for-blender                        | GPL-3.0          | push 2026-12-04     | 37,359 |
+| EL4CTEO/rust-blender-mcp                        | Apache-2.0       | push 2026-12-04     | 102    |
+| dcc-mcp/dcc-mcp-blender                         | MIT              | push 2026-12-05     | 75     |
+| bpy-dev/blender-mcp                             | GPL-3.0          | push 2026-11-26     | 102    |
+| seehiong/blender-mcp-bridge                     | MIT              | push 2026-09-13     | 151    |
+| EL4CTEO/blender-skills                          | MIT              | v1.4.2 (2026-12-04) | 4,867  |
+| kanaworksai-hue/effekseer-vfx-skill             | MIT              | push 2026-10-29     | 212    |
+| luccacerfz/character-factory-skills             | MIT              | push 2026-12-05     | 46     |
+| SamuelAsherRivello/ai-skills-blender            | MIT              | push 2026-10-23     | 18     |
+| ProfRino/Blender-MCP-Assembly-Skill             | 없음             | push 2026-05-25     | 114    |
+| ig-shadow-walker/BlenderXAlpha-3DGenSkill       | MIT              | push 2026-07-21     | 32     |
+| meshy-dev/meshy-mcp-server                      | MIT              | push 2026-12-03     | 99     |
+| Tripo-Developer/tripo-mcp                       | MIT              | push 2025-04-14     | 243    |
+| Tencent-Hunyuan/Hunyuan3D-2                     | 자체             | push 2025-10-28     | 15,674 |
+| FishWoWater/trellis_blender                     | 없음             | push 2025-12-29     | 81     |
+| wrong-nebula/sculta (옛 forma, 2026-12-08 추가) | GPL-3.0-or-later | v0.4.6 (2026-12-07) | 12,840 |
 
 ## 8. 미확인
 
@@ -125,4 +127,5 @@ sources:
 - Godot BaseMaterial3D의 UV1 offset·Particles Anim 속성 설명, Unity 셰이더 그래프 UV 스크롤 문서
 - Expy Kit·GameRig 라이선스, Retarget 판, 유료 애드온 판, Blender Extensions 항목 날짜
 - Mixamo 현행 약관, OpenGameArt 개별 묶음 라이선스(403), SpriteSheetMaker 라이선스 불일치
+- Sculta README 벤치마크(자체 측정)의 제3자 재현, hullyeah 라이선스(GitHub 표기 NOASSERTION)
 - dcc-mcp-blender·bpy-dev/blender-mcp·blender-mcp-bridge의 임의 Python 실행 여부, Lab MCP 최소 판, Hunyuan3D 지역 제한 조항
