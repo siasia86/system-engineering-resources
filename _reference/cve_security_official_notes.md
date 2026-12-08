@@ -6,7 +6,7 @@ tags:
   - security
   - vulnerability
   - nvd
-last_checked: 2026-11-09
+last_checked: 2026-12-08
 sources:
   - https://nvd.nist.gov/developers/vulnerabilities
   - https://www.cve.org/
@@ -16,6 +16,7 @@ sources:
   - https://ubuntu.com/security/cves
   - https://security-tracker.debian.org/tracker/
   - https://alas.aws.amazon.com/
+  - https://github.com/NVIDIA/product-security
 ---
 
 # CVE/보안 취약점 공식 참조 노트
@@ -40,6 +41,13 @@ sources:
 | Debian       | https://security-tracker.debian.org/tracker/CVE-YYYY-NNNNN | 패키지별 상태   |
 | Amazon Linux | https://alas.aws.amazon.com/                               | ALAS 공지 목록  |
 | SUSE         | https://www.suse.com/security/cve/CVE-YYYY-NNNNN           | 개별 CVE 페이지 |
+
+### 제조사 보안 공지 (커널 밖 드라이버·소프트웨어)
+
+| 제조사 | URL                                                                  | 형식                                                     |
+|--------|----------------------------------------------------------------------|----------------------------------------------------------|
+| NVIDIA | https://github.com/NVIDIA/product-security/tree/main/YYYY/{공지번호} | 공지 Markdown·JSON과 CVE별 JSON(SHA-256 포함), 개정 이력 |
+| NVIDIA | https://www.nvidia.com/security/                                     | 공지 목록(웹 화면, 자동 조회는 막힐 수 있음)             |
 
 ### 보안 연구 기업/개인 (PoC, 기술 분석)
 

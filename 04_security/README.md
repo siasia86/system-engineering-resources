@@ -8,7 +8,7 @@
 |----------------------------|--------------------------------------------------------------------------------------------------|---------|
 | [hardening/](./hardening/) | 서버 강화 — iptables/nftables, SSH, 시크릿 관리, 로컬 보호 저장, gitleaks, AIDE, auditd, SELinux | 27      |
 | [cloud/](./cloud/)         | 클라우드 보안 — AWS Security, DDoS 방어, Network Firewall, Kubernetes 비밀값                     | 5       |
-| [cve/](./cve/)             | CVE 분석 — 2026년 Linux 커널·PHP 취약점 (Dirty Frag 등)                                          | 9       |
+| [cve/](./cve/)             | CVE 분석 — 2026년 Linux 커널·PHP·NVIDIA GPU 드라이버 취약점 (Dirty Frag 등)                      | 10      |
 | [web_cwe/](./web_cwe/)     | 웹 취약점 — CWE-22, CWE-78, CWE-200, CWE-434                                                     | 4       |
 
 ## 주요 문서
@@ -51,6 +51,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.
