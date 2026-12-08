@@ -16,7 +16,7 @@ MCP는 AI 애플리케이션이 외부 데이터와 도구에 연결하는 방�
 
 MCP는 [JSON-RPC 2.0](https://www.jsonrpc.org/specification) 메시지로 통신합니다. JSON-RPC는 `method`·`params`·`id`를 담은 JSON 객체로 원격 호출을 표현하는 가벼운 규약입니다. 사양은 언어 서버 프로토콜(LSP, 편집기와 언어 분석기를 잇는 규약)에서 영향을 받았다고 밝히며, 여러 AI 애플리케이션이 같은 서버를 재사용할 수 있게 하는 것이 목적입니다.
 
-사양은 날짜 형식의 판 번호를 씁니다. 2026-11-16 확인 기준 최신 판은 `2026-07-28`이고, 직전 판은 `2025-11-25`입니다.
+사양은 날짜 형식의 판 번호를 씁니다. 최신 판은 `2026-07-28`이고, 직전 판은 `2025-11-25`입니다(확인일 2026-12-08).
 
 | 판           | 주요 특징                                                               |
 |--------------|-------------------------------------------------------------------------|
@@ -246,7 +246,7 @@ MCP 사양 밖이지만 함께 봐야 할 위험이 있습니다.
 
 ## 7. 점검과 디버깅
 
-공식 점검 도구는 MCP Inspector입니다. 하나의 패키지(`@modelcontextprotocol/inspector`)로 웹 UI, CLI, TUI 세 가지 클라이언트를 제공합니다. 공식 문서 기준 Node.js 22.23.4 이상, 24.22.1 이상, 또는 26.12.1 이상이 필요합니다(2026-11-16 확인).
+공식 점검 도구는 MCP Inspector입니다. 하나의 패키지(`@modelcontextprotocol/inspector`)로 웹 UI, CLI, TUI 세 가지 클라이언트를 제공하며, 같은 패키지에 실험 기능인 연결 클라이언트 `mcpdo`도 들어 있습니다. 공식 문서 기준 Node.js 22.23.4 이상, 24.22.1 이상, 또는 26.12.1 이상이 필요합니다(확인일 2026-12-08).
 
 ```bash
 # 로컬 stdio 서버를 웹 UI로 점검
@@ -308,13 +308,13 @@ npx @modelcontextprotocol/inspector --server-url https://mcp.example.com/mcp --t
 
 ## 참고 자료
 
-- MCP: [Specification (latest)](https://modelcontextprotocol.io/specification/latest) — ★★★☆☆ (확인일 2026-11-16)
-- MCP: [Key Changes 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) — ★★★☆☆ (확인일 2026-11-16)
-- MCP: [Transports: stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) — ★★★☆☆ (확인일 2026-11-16)
-- MCP: [Server Features: Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) — ★★★☆☆ (확인일 2026-11-16)
-- MCP: [Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) — ★★★☆☆ (확인일 2026-11-16)
+- MCP: [Specification (latest)](https://modelcontextprotocol.io/specification/latest) — ★★★☆☆ (확인일 2026-12-08)
+- MCP: [Key Changes 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) — ★★★☆☆ (확인일 2026-12-08)
+- MCP: [Transports: stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) — ★★★☆☆ (확인일 2026-12-08)
+- MCP: [Server Features: Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) — ★★★☆☆ (확인일 2026-12-08)
+- MCP: [Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) — ★★★☆☆ (확인일 2026-12-08)
 - MCP: [Security Best Practices](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices) — ★★★☆☆ (확인일 2026-11-16)
-- MCP: [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) — ★★★☆☆ (확인일 2026-11-16)
+- MCP: [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) — ★★★☆☆ (확인일 2026-12-08)
 - [JSON-RPC 2.0 Specification](https://www.jsonrpc.org/specification) — ★★★☆☆ (확인일 2026-11-16)
 - IETF: [RFC 9728 OAuth 2.0 Protected Resource Metadata](https://datatracker.ietf.org/doc/html/rfc9728) — ★★★★☆ (확인일 2026-11-16)
 - IETF: [RFC 8707 Resource Indicators for OAuth 2.0](https://www.rfc-editor.org/rfc/rfc8707.html) — ★★★★☆ (확인일 2026-11-16)
@@ -335,6 +335,6 @@ npx @modelcontextprotocol/inspector --server-url https://mcp.example.com/mcp --t
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

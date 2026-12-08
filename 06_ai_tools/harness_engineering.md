@@ -399,7 +399,7 @@ git worktree는 작업 파일을 분리하는 수단입니다. OS 권한·네트
 - [Harness/Loop 참고 저장소](../_reference/github_references.md#4-harnessloop)
 - martinfowler.com: [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html) (2026-04-02) — ★★☆☆☆
 - LangChain: [The Anatomy of an Agent Harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (2026-03-10) — ★★☆☆☆
-- [1차 자료 대조 노트](../_reference/harness_loop_engineering_sources_notes.md) (확인일 2026-11-28)
+- [1차 자료 대조 노트](../_reference/harness_loop_engineering_sources_notes.md) (확인일 2026-12-08)
 - GitHub: [ai-boost/awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) — ★★☆☆☆
 - GitHub: [walkinglabs/awesome-harness-engineering](https://github.com/walkinglabs/awesome-harness-engineering) — ★★☆☆☆
 - Learn Harness Engineering: [walkinglabs.github.io](https://walkinglabs.github.io/learn-harness-engineering/en/) — ★★☆☆☆
@@ -419,6 +419,6 @@ git worktree는 작업 파일을 분리하는 수단입니다. OS 권한·네트
 
 **작성일**: 2026-06-19
 
-**마지막 업데이트**: 2026-11-28
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

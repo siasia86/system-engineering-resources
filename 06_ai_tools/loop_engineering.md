@@ -261,7 +261,7 @@ Automations 탭:
 
 `/goal`은 완료 조건을 설정하고 후속 턴을 진행합니다. 별도 evaluator는 대화에 나타난 증거로 조건을 판단하며 독립적으로 파일을 읽거나 명령을 실행하지 않습니다. 조건에 검사 방법과 턴·시간 상한을 포함하고 실제 결과물 검토를 별도로 수행합니다. [공식 Goals 설명](https://code.claude.com/docs/en/goal)
 
-`/loop`는 주기에 따른 재호출 기능입니다. 공식 문서의 반복 예약은 생성 후 7일 만료가 있으며 실행 중인 세션·재개 방식에 제약이 있습니다. 지속 예약은 별도 scheduling 기능을 확인합니다. hooks·목표 유지·주기 실행을 같은 기능으로 묶지 않습니다. [공식 Scheduled tasks 설명](https://code.claude.com/docs/en/scheduled-tasks)
+`/loop`는 주기에 따른 재호출 기능입니다. 공식 문서 기준 반복 예약은 생성 후 30일에 만료되고(v2.1.330 이전 판에서 만든 예약은 7일), Claude Code가 실행 중이고 유휴 상태일 때만 실행되며 재개 시 복원에도 제약이 있습니다(확인일 2026-12-08). 세션과 무관한 지속 예약은 cloud scheduled task, Desktop scheduled task, GitHub Actions를 확인합니다. hooks·목표 유지·주기 실행을 같은 기능으로 묶지 않습니다. [공식 Scheduled tasks 설명](https://code.claude.com/docs/en/scheduled-tasks)
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -434,11 +434,11 @@ Inner loop: observe -> act -> inspect feedback -> next action
 - Addy Osmani: [Loop Engineering](https://addyosmani.com/blog/loop-engineering/) (2026-06-07) — ★★☆☆☆
 - Addy Osmani: [Practical Loop Engineering](https://addyosmani.com/blog/practical-loop-engineering/) (2026-08-14), [O'Reilly Radar 재게재](https://www.oreilly.com/radar/practical-loop-engineering/) (2026-11-02) — ★★☆☆☆
 - Geoffrey Huntley: [Ralph Wiggum as a "software engineer"](https://ghuntley.com/ralph) (2025-07-14) — ★★☆☆☆
-- [1차 자료 대조 노트](../_reference/harness_loop_engineering_sources_notes.md) (확인일 2026-11-28)
-- Anthropic: [Goals](https://code.claude.com/docs/en/goal), [Scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks) — ★★★☆☆
+- [1차 자료 대조 노트](../_reference/harness_loop_engineering_sources_notes.md) (확인일 2026-12-08)
+- Anthropic: [Goals](https://code.claude.com/docs/en/goal), [Scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks) — ★★★☆☆ (확인일 2026-12-08)
 - [Harness/Loop 참고 저장소](../_reference/github_references.md#4-harnessloop)
 - OpenAI Skills: [learn.chatgpt.com/docs/build-skills](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆
-- OpenAI Goals: [Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) — ★★★☆☆
+- OpenAI Goals: [Using Goals in Codex](https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex) — ★★★☆☆ (확인일 2026-12-08)
 - [Harness Engineering](./harness_engineering.md)
 
 ---
@@ -456,6 +456,6 @@ Inner loop: observe -> act -> inspect feedback -> next action
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-11-28
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

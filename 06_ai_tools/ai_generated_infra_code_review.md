@@ -17,16 +17,16 @@ AI 코딩 도구가 작성한 셸 스크립트, Terraform, Ansible, Dockerfile, 
 
 AI가 만든 코드는 문법이 맞고 그럴듯해 보여서 검토가 느슨해지기 쉽습니다. 인프라 코드는 실행 결과가 곧 운영 환경 변경이므로, 작은 실수도 데이터 손실·권한 노출·비용 증가로 이어집니다.
 
-OWASP는 LLM 애플리케이션의 주요 위험 10가지(Top 10 for LLM, 2025판)를 정리하며, 그중 다음 항목이 AI 코드 작성과 직접 관련됩니다.
+OWASP는 LLM 애플리케이션의 주요 위험 10가지(Top 10 for LLM, 2026판)를 정리하며, 그중 다음 항목이 AI 코드 작성과 직접 관련됩니다.
 
 | 항목                                | AI 코드 작성에서 나타나는 모습                           |
 |-------------------------------------|----------------------------------------------------------|
-| LLM09:2025 Misinformation           | 없는 옵션·없는 패키지·안전하지 않은 코드를 사실처럼 제시 |
-| LLM05:2025 Improper Output Handling | 모델 출력을 검증 없이 셸·SQL·설정에 그대로 사용          |
-| LLM06:2025 Excessive Agency         | 에이전트에 필요 이상 권한을 줘 의도하지 않은 변경 실행   |
-| LLM03:2025 Supply Chain             | 출처가 불분명한 모듈·이미지·패키지 도입                  |
+| LLM07:2026 Misinformation           | 없는 옵션·없는 패키지·안전하지 않은 코드를 사실처럼 제시 |
+| LLM10:2026 Improper Output Handling | 모델 출력을 검증 없이 셸·SQL·설정에 그대로 사용          |
+| LLM03:2026 Excessive Agency         | 에이전트에 필요 이상 권한을 줘 의도하지 않은 변경 실행   |
+| LLM04:2026 Supply Chain             | 출처가 불분명한 모듈·이미지·패키지 도입                  |
 
-OWASP의 Misinformation 항목은 코딩 도우미가 존재하지 않는 패키지 이름을 제안하고, 공격자가 그 이름으로 악성 패키지를 등록하는 시나리오를 예로 듭니다. 이 문서의 검토 기준은 이런 위험을 사람이 걸러 내기 위한 것입니다.
+OWASP의 Misinformation 항목은 코딩 도우미가 존재하지 않는 패키지 이름을 제안하고, 공격자가 그 이름으로 악성 패키지를 등록해 두는 시나리오를 예로 들며, 그 이름을 악용하는 공급망 경로는 Supply Chain 항목에서 다룹니다. 이 문서의 검토 기준은 이런 위험을 사람이 걸러 내기 위한 것입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -141,7 +141,7 @@ gitleaks dir -v .           # 작업 디렉터리 검사
 gitleaks git -v .           # 저장소 이력 검사
 ```
 
-Gitleaks 공식 저장소는 v8.19.0부터 `detect`·`protect` 하위 명령이 폐기 예정이 되었고 `git`·`dir`·`stdin`을 쓰라고 안내합니다(2026-11-16 확인).
+Gitleaks 공식 저장소는 v8.19.0부터 `detect`·`protect` 하위 명령이 폐기 예정이 되었고 `git`·`dir`·`stdin`을 쓰라고 안내합니다(확인일 2026-12-08).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -250,15 +250,15 @@ rm -rf "${TARGET:?TARGET is empty}/"
 
 ## 참고 자료
 
-- OWASP GenAI Security Project: [LLM Top 10 for 2025](https://genai.owasp.org/llm-top-10/) — ★★★☆☆ (확인일 2026-11-16)
-- OWASP: [LLM09:2025 Misinformation](https://genai.owasp.org/llmrisk/llm092025-misinformation/) — ★★★☆☆ (확인일 2026-11-16)
+- OWASP GenAI Security Project: [LLM Top 10 for 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) — ★★★☆☆ (확인일 2026-12-08)
+- OWASP: [LLM07:2026 Misinformation (canonical source)](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM07_Misinformation.md) — ★★★☆☆ (확인일 2026-12-08)
 - [ShellCheck](https://www.shellcheck.net/) — ★★★☆☆ (확인일 2026-11-16)
-- HashiCorp: [terraform validate](https://developer.hashicorp.com/terraform/cli/commands/validate), [terraform plan](https://developer.hashicorp.com/terraform/cli/commands/plan) — ★★★☆☆ (확인일 2026-11-16)
-- GitHub: [terraform-linters/tflint](https://github.com/terraform-linters/tflint) — ★★★☆☆ (확인일 2026-11-16)
-- Checkov: [Terraform Plan Scanning](https://www.checkov.io/7.Scan%20Examples/Terraform%20Plan%20Scanning.html) — ★★★☆☆ (확인일 2026-11-16)
+- HashiCorp: [terraform validate](https://developer.hashicorp.com/terraform/cli/commands/validate), [terraform plan](https://developer.hashicorp.com/terraform/cli/commands/plan) — ★★★☆☆ (확인일 2026-12-08)
+- GitHub: [terraform-linters/tflint](https://github.com/terraform-linters/tflint) — ★★★☆☆ (확인일 2026-12-08)
+- Checkov: [Terraform Plan Scanning](https://www.checkov.io/7.Scan%20Examples/Terraform%20Plan%20Scanning.html) — ★★★☆☆ (확인일 2026-12-08)
 - Ansible: [Ansible Lint Documentation](https://ansible.readthedocs.io/projects/lint/) — ★★★☆☆ (확인일 2026-11-16)
 - GitHub: [hadolint/hadolint](https://github.com/hadolint/hadolint) — ★★★☆☆ (확인일 2026-11-16)
-- GitHub: [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) — ★★★☆☆ (확인일 2026-11-16)
+- GitHub: [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) — ★★★☆☆ (확인일 2026-12-08)
 - 관련 문서: [Harness Engineering](./harness_engineering.md), [Loop Engineering](./loop_engineering.md), [AI 에이전트 보안 위험](../07_ai_transformation/agent_security_risks.md)
 
 ---
@@ -276,6 +276,6 @@ rm -rf "${TARGET:?TARGET is empty}/"
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.
