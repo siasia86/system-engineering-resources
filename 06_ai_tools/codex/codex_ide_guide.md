@@ -26,7 +26,7 @@ IDE 통합은 현재 열어 둔 파일, 선택한 코드, 편집 중인 변경�
 
 ## 2. 설치와 로그인
 
-지원 IDE에서 Codex 통합을 설치 또는 활성화한 후 ChatGPT 계정이나 조직이 허용한 인증 방식으로 로그인합니다. VS Code 및 호환 편집기는 Codex extension을 사용하며, JetBrains IDE와 Xcode는 각 IDE의 AI chat에서 Codex를 선택하는 방식이 제공될 수 있습니다.
+지원 IDE에서 Codex 통합을 설치 또는 활성화한 후 ChatGPT 계정이나 조직이 허용한 인증 방식으로 로그인합니다. 공식 IDE 문서는 VS Code·VS Code Insiders·Cursor·Windsurf에서 Codex extension(`openai.chatgpt`)을 사용하고, Xcode는 coding assistant에서, JetBrains IDE는 AI Chat에서 Codex를 선택하는 방식을 안내합니다(확인일 2026-12-08).
 
 IDE와 extension 버전, 조직 정책에 따라 메뉴 이름과 지원 범위가 달라질 수 있습니다. 설치 전에는 extension publisher와 요구 권한을 확인하고, 최신 지원 편집기 목록은 [공식 IDE 문서](https://learn.chatgpt.com/docs/codex/ide)를 확인합니다.
 
@@ -85,8 +85,8 @@ IDE와 CLI를 병행할 때는 둘 다 같은 working tree에서 수정 중인�
 
 ## 참고 자료
 
-- OpenAI Codex IDE extension: [learn.chatgpt.com/docs/codex/ide](https://learn.chatgpt.com/docs/codex/ide) — ★★★☆☆
-- OpenAI Codex 권한: [learn.chatgpt.com/docs/permissions](https://learn.chatgpt.com/docs/permissions) — ★★★☆☆
+- OpenAI Codex IDE extension: [learn.chatgpt.com/docs/codex/ide](https://learn.chatgpt.com/docs/codex/ide) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex 권한: [learn.chatgpt.com/docs/permissions](https://learn.chatgpt.com/docs/permissions) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -103,6 +103,6 @@ IDE와 CLI를 병행할 때는 둘 다 같은 working tree에서 수정 중인�
 
 **작성일**: 2026-09-22
 
-**마지막 업데이트**: 2026-10-14
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -6,7 +6,7 @@ tags:
   - skill-md
   - specification
   - ax
-last_checked: 2026-11-13
+last_checked: 2026-12-08
 sources:
   - https://agentskills.io/specification
   - https://github.com/agentskills/agentskills
@@ -18,8 +18,8 @@ sources:
 | 항목               | 내용                                                                        |
 |--------------------|-----------------------------------------------------------------------------|
 | 출처               | agentskills.io Specification, Anthropic 글(2025-10-16 게시)                 |
-| 확인일             | 2026-11-13                                                                  |
-| 버전               | 규격 버전 표기 없음, agentskills 저장소 최근 갱신 2026-11-04                |
+| 확인일             | 2026-12-08                                                                  |
+| 버전               | 규격 버전 표기 없음, agentskills 저장소 최근 커밋 2026-11-04, 태그 없음     |
 | 라이선스·인용 범위 | 규격 저장소 Apache-2.0, 필드 제한은 사실로 정리. Anthropic 글은 요약·링크만 |
 
 ## 1. 요약
@@ -76,6 +76,6 @@ Agent Skill은 `SKILL.md` 하나를 반드시 둔 폴더입니다. 에이전트�
 
 **작성일**: 2026-11-13
 
-**마지막 업데이트**: 2026-11-13
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

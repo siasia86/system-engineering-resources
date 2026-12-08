@@ -46,7 +46,7 @@ GUI 대화에서 얻은 계획을 로컬에서 실행할 때는 계획 전문을
 3. 변경 후 diff와 프로젝트 test를 검토합니다.
 4. commit·push·배포는 이미 승인된 작업 범위와 팀 절차를 확인하고, 범위를 넘는 변경은 추가 승인을 받습니다.
 
-Linux, Windows, macOS의 지원 환경과 설치 방식은 수시로 바뀔 수 있으므로 OpenAI 공식 문서의 Desktop app 항목을 기준으로 확인합니다.
+데스크톱 앱은 macOS·Windows용을 공식 다운로드 페이지에서 받고, Linux용은 preview로 제공됩니다(Ubuntu 24.04·26.04 LTS, Debian 13, Fedora 43·44, Arch Linux, x64·ARM64). 지원 환경과 설치 방식은 바뀔 수 있으므로 설치 전에 [공식 Desktop app 문서](https://learn.chatgpt.com/docs/app)와 [Linux 설치 안내](https://learn.chatgpt.com/docs/linux/linux-app)를 확인합니다(확인일 2026-12-08).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -81,8 +81,10 @@ GUI에서 완료 보고를 받으면 다음 정보를 남겨 다른 인터페이
 
 ## 참고 자료
 
-- OpenAI ChatGPT와 Codex 시작하기: [learn.chatgpt.com/docs/quickstart](https://learn.chatgpt.com/docs/quickstart) — ★★★☆☆
-- OpenAI Codex CLI: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs/codex/cli) — ★★★☆☆
+- OpenAI ChatGPT와 Codex 시작하기: [learn.chatgpt.com/docs/quickstart](https://learn.chatgpt.com/docs/quickstart) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex CLI: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs/codex/cli) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI ChatGPT desktop app: [learn.chatgpt.com/docs/app](https://learn.chatgpt.com/docs/app) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI ChatGPT desktop app for Linux: [learn.chatgpt.com/docs/linux/linux-app](https://learn.chatgpt.com/docs/linux/linux-app) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -99,6 +101,6 @@ GUI에서 완료 보고를 받으면 다음 정보를 남겨 다른 인터페이
 
 **작성일**: 2026-09-22
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

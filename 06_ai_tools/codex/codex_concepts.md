@@ -218,16 +218,16 @@ Codex가 “수정했습니다”라고 보고하면, 먼저 **변경 내용이 
 
 ## 참고 자료
 
-- OpenAI Codex CLI: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs/codex/cli) — ★★★☆☆
-- OpenAI Codex 요청 작성: [learn.chatgpt.com/docs/prompting](https://learn.chatgpt.com/docs/prompting) — ★★★☆☆
-- OpenAI Codex Cloud: [learn.chatgpt.com/docs/cloud](https://learn.chatgpt.com/docs/cloud) — ★★★☆☆
-- OpenAI Codex 설정: [learn.chatgpt.com/docs/config-file/config-basic](https://learn.chatgpt.com/docs/config-file/config-basic) — ★★★☆☆
-- OpenAI Codex 지침: [learn.chatgpt.com/docs/agent-configuration/agents-md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) — ★★★☆☆
-- OpenAI Codex Skills: [learn.chatgpt.com/docs/build-skills](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆
-- OpenAI Codex MCP: [learn.chatgpt.com/docs/extend/mcp](https://learn.chatgpt.com/docs/extend/mcp) — ★★★☆☆
-- OpenAI Codex 권한: [learn.chatgpt.com/docs/agent-approvals-security](https://learn.chatgpt.com/docs/agent-approvals-security) — ★★★☆☆
-- OpenAI Codex 인증: [learn.chatgpt.com/docs/auth](https://learn.chatgpt.com/docs/auth) — ★★★☆☆
-- OpenAI Codex subagents: [learn.chatgpt.com/docs/agent-configuration/subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) — ★★★☆☆
+- OpenAI Codex CLI: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs/codex/cli) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex 요청 작성: [learn.chatgpt.com/docs/prompting](https://learn.chatgpt.com/docs/prompting) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex Cloud: [learn.chatgpt.com/docs/cloud](https://learn.chatgpt.com/docs/cloud) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex 설정: [learn.chatgpt.com/docs/config-file/config-basic](https://learn.chatgpt.com/docs/config-file/config-basic) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex 지침: [learn.chatgpt.com/docs/agent-configuration/agents-md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex Skills: [learn.chatgpt.com/docs/build-skills](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex MCP: [learn.chatgpt.com/docs/extend/mcp](https://learn.chatgpt.com/docs/extend/mcp) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex 권한: [learn.chatgpt.com/docs/agent-approvals-security](https://learn.chatgpt.com/docs/agent-approvals-security) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex 인증: [learn.chatgpt.com/docs/auth](https://learn.chatgpt.com/docs/auth) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex subagents: [learn.chatgpt.com/docs/agent-configuration/subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -244,6 +244,6 @@ Codex가 “수정했습니다”라고 보고하면, 먼저 **변경 내용이 
 
 **작성일**: 2026-09-22
 
-**마지막 업데이트**: 2026-10-14
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

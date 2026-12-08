@@ -3,7 +3,7 @@
 
 Codex CLI와 IDE에서 재사용할 skill을 작성·설치하고, 호출과 비활성화 상태를 확인하는 가이드입니다. 처음에는 프로젝트의 `.agents/skills/`에 하나의 작업 절차를 배치하고 명시적으로 호출해 확인하는 방식을 권장합니다. 여러 사람에게 배포하거나 MCP 연결을 함께 제공할 때는 plugin 구성을 참고합니다.
 
-Codex 설치·인증은 [CLI Linux 가이드](codex_cli_linux_guide.md), 기능의 역할 구분은 [Codex 공통 개념](codex_concepts.md#52-agentsmdskillsmcp의-차이)을 먼저 확인합니다. 공식 문서와 GitHub 참고 자료의 확인일은 2026-10-03이며, 명령 예제의 설치·실행 결과는 사용하는 Codex 버전과 환경에서 별도로 확인합니다.
+Codex 설치·인증은 [CLI Linux 가이드](codex_cli_linux_guide.md), 기능의 역할 구분은 [Codex 공통 개념](codex_concepts.md#52-agentsmdskillsmcp의-차이)을 먼저 확인합니다. 공식 문서와 GitHub 참고 자료의 확인일은 2026-12-08이며, 명령 예제의 설치·실행 결과는 사용하는 Codex 버전과 환경에서 별도로 확인합니다.
 
 세션에서 제공된 스킬의 한 줄 설명과 업무별 선택 예시는 [Codex 스킬 목록](codex_skills_catalog.md)에서 확인합니다.
 
@@ -37,7 +37,7 @@ Codex 설치·인증은 [CLI Linux 가이드](codex_cli_linux_guide.md), 기능�
 
 ## 2. 저장 위치
 
-아래는 [공식 Build skills 안내](https://learn.chatgpt.com/docs/build-skills#where-to-save-skills)의 로컬 탐색 위치입니다.
+아래는 [공식 Build skills 안내](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)의 로컬 탐색 위치입니다.
 
 | 범위     | 위치                                         | 용도                              |
 |----------|----------------------------------------------|-----------------------------------|
@@ -48,7 +48,7 @@ Codex 설치·인증은 [CLI Linux 가이드](codex_cli_linux_guide.md), 기능�
 
 프로젝트에서는 현재 작업 디렉토리부터 Git 저장소 루트까지의 `.agents/skills/`를 탐색합니다. 같은 `name`이 여러 위치에 있으면 자동 병합하지 않으므로, 목록에서 출처를 확인합니다. symlink로 배치한 경우에는 링크 대상과 접근 가능 여부도 확인합니다.
 
-일부 설치 도구는 사용자 skill을 공식 경로와 다른 곳(예: `~/.codex/skills/`)에 배치할 수 있습니다. 2026-11-09 확인 기준 [Vercel skills CLI의 agent 경로 표](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)는 Codex 전역 경로를 `~/.agents/skills/`로 안내합니다. 공식 사용자 경로와 설치 도구의 목적지가 다를 수 있으므로, 프로젝트 범위로 시작하거나 설치 결과의 경로를 확인한 뒤 Codex의 `/skills`에서 발견 여부를 검증합니다.
+[Vercel skills CLI의 agent 경로 표](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)는 Codex 전역 경로를 공식 사용자 경로와 같은 `~/.agents/skills/`로 안내합니다(확인일 2026-12-08). 다른 설치 도구는 사용자 skill을 공식 경로와 다른 곳(예: `~/.codex/skills/`)에 배치할 수 있으므로, 프로젝트 범위로 시작하거나 설치 결과의 경로를 확인한 뒤 Codex의 `/skills`에서 발견 여부를 검증합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -132,7 +132,7 @@ npx skills list --agent codex
 
 `--skill`은 설치 대상을 선택하고 `--agent codex`는 적용할 도구를 지정합니다. `--global`을 추가하면 사용자 범위에 설치하므로 2절의 경로 차이를 함께 확인합니다. 명령과 옵션은 [Vercel skills CLI README](https://github.com/vercel-labs/skills)를 기준으로 합니다.
 
-2026-10-03 확인 당시 [Addy Osmani README](https://github.com/addyosmani/agent-skills)는 개별 skill 설치 시 저장소 루트의 공유 `references/`가 함께 복사되지 않는 문제를 안내합니다. 단일 폴더만 설치했다면 필요한 참조 파일을 별도로 확인하거나 저장소 전체를 제공하는 plugin 구성을 검토합니다.
+[Addy Osmani README](https://github.com/addyosmani/agent-skills)의 skill은 저장소 루트 `references/`의 체크리스트를 필요할 때 읽습니다. 현재 README(확인일 2026-12-08)는 개별 설치 시의 복사 범위를 따로 안내하지 않으므로, 단일 폴더만 설치했다면 필요한 참조 파일이 함께 있는지 확인하거나 저장소 전체를 제공하는 plugin 구성을 검토합니다.
 
 ### Plugin으로 설치
 
@@ -144,7 +144,7 @@ codex plugin add agent-skills@agent-skills
 codex plugin list --json
 ```
 
-이 명령은 marketplace 등록과 plugin 설치 상태를 변경합니다. 로컬 `codex-cli 0.160.0`의 `--help`에서 명령과 인수 형식만 확인했으며 실제 설치는 실행하지 않았습니다. 설치 전에는 [Codex 전용 설정 안내](https://github.com/addyosmani/agent-skills/blob/main/docs/codex-setup.md)와 사용하는 버전의 `codex plugin --help`를 확인합니다.
+이 명령은 marketplace 등록과 plugin 설치 상태를 변경합니다. 저장소 README는 Codex CLI v0.122 이상을 요구합니다(확인일 2026-12-08). 이 문서의 명령 예제는 실행 검증 결과가 아닙니다. 설치 전에는 [Codex 전용 설정 안내](https://github.com/addyosmani/agent-skills/blob/main/docs/codex-setup.md)와 사용하는 버전의 `codex plugin --help`를 확인합니다.
 
 직접 배포할 plugin의 구조와 marketplace 설정은 [공식 Package your plugin 안내](https://developers.openai.com/plugins/build/plugins)를 참고합니다.
 
@@ -228,9 +228,9 @@ skill 본문 변경은 기존 파일을 보관하거나 Git으로 관리하고, 
 | [공식 명세, 설치 도구와 탐색 목록](../../_reference/github_references.md#13-공식-명세-설치-도구와-탐색-목록) | Agent Skills 명세, OpenAI plugin 예제, 설치 CLI와 카탈로그    |
 | [Windows에서 확인할 범위](../../_reference/github_references.md#14-windows에서-확인할-범위)                  | Git Bash·WSL·PowerShell, 설치 경로와 부가 도구 조건           |
 
-Karpathy skills의 `CLAUDE.md` 기반 지침, gstack의 Codex host 설치, 다른 도구용 skill 예제는 각 원문이 안내하는 적용 방식으로 검토합니다. 이번 참고 자료 조사는 README와 GitHub API 확인이며, clone·설치·hook 동작·Windows 실행은 진행하지 않았습니다.
+Karpathy skills의 `CLAUDE.md` 기반 지침, gstack의 Codex host 설치, 다른 도구용 skill 예제는 각 원문이 안내하는 적용 방식으로 검토합니다. 참고 자료의 근거는 README와 GitHub API 조회이며, clone·설치·hook 동작·Windows 실행 결과는 미확인입니다.
 
-2026-10-03 확인 당시 [openai/skills README](https://github.com/openai/skills)는 deprecated를 표시하고 후속 자료로 `openai/plugins`를 안내합니다. 공식 Build skills 문서에 남아 있는 과거 카탈로그 링크와 구분하여, 새 배포 예제는 `openai/plugins`에서 확인합니다.
+[openai/skills README](https://github.com/openai/skills)는 deprecated를 표시하고 후속 자료로 `openai/plugins`를 안내합니다(저장소는 보관되지 않음, 확인일 2026-12-08). 공식 Build skills 문서에 남아 있는 `openai/skills` 카탈로그 링크와 구분하여, 새 배포 예제는 `openai/plugins`에서 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -238,10 +238,10 @@ Karpathy skills의 `CLAUDE.md` 기반 지침, gstack의 Codex host 설치, 다�
 
 ## 참고 자료
 
-- OpenAI Build skills: [learn.chatgpt.com/docs/build-skills](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆
-- OpenAI Skill 작성: [developers.openai.com/plugins/build/skills](https://developers.openai.com/plugins/build/skills) — ★★★☆☆
-- OpenAI Package your plugin: [developers.openai.com/plugins/build/plugins](https://developers.openai.com/plugins/build/plugins) — ★★★☆☆
-- OpenAI Customization: [learn.chatgpt.com/docs/customization/overview](https://learn.chatgpt.com/docs/customization/overview) — ★★★☆☆
+- OpenAI Build skills: [learn.chatgpt.com/docs/build-skills](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Skill 작성: [developers.openai.com/plugins/build/skills](https://developers.openai.com/plugins/build/skills) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Package your plugin: [developers.openai.com/plugins/build/plugins](https://developers.openai.com/plugins/build/plugins) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Customization: [learn.chatgpt.com/docs/customization/overview](https://learn.chatgpt.com/docs/customization/overview) — ★★★☆☆ (확인일 2026-12-08)
 - GitHub 설정 자료: [GitHub 참고 목록](../../_reference/github_references.md) — ★★★☆☆
 
 ---
@@ -259,6 +259,6 @@ Karpathy skills의 `CLAUDE.md` 기반 지침, gstack의 Codex host 설치, 다�
 
 **작성일**: 2026-10-03
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

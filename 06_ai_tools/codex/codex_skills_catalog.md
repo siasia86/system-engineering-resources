@@ -1,7 +1,7 @@
 # Codex 스킬 목록과 한 줄 설명
 <!-- reference: _reference/codex_cli_official_notes.md, _reference/agent_skills_spec_official_notes.md -->
 
-2026-10-04 문서 작성 세션에서 제공된 스킬 31개의 용도를 정리합니다. 개인 스킬 7개, 기본 스킬 4개, 플러그인 스킬 20개이며, 필요한 작업 절차를 고르는 참고 목록입니다.
+2026-10-04 기준 한 Codex 세션에 제공된 스킬 31개의 용도를 정리합니다. 개인 스킬 7개, 기본 스킬 4개, 플러그인 스킬 20개이며, 필요한 작업 절차를 고르는 참고 목록입니다.
 
 작성·설치·비활성화 방법은 [Codex Skills 설정 가이드](codex_skills_setup_guide.md)에서 확인합니다.
 
@@ -19,7 +19,7 @@
 
 출처는 해당 세션에 제공된 스킬 이름·설명·분류 경로입니다. 모든 PC나 모든 Codex 세션에 같은 스킬이 설치되어 있다는 뜻은 아닙니다. 아래 이름은 제공된 식별자를 유지하며, 플러그인은 `플러그인:스킬` 형식으로 구분합니다.
 
-목록에 표시되는 상태와 실제 도구 실행 가능 여부는 별개입니다. 예를 들어 PC 제어·Excel 연결·사이트 게시에는 해당 도구의 연결, 권한과 지원 환경 확인이 필요합니다. 이 문서 작성 과정에서는 목록 대조와 문서 검사를 수행하며 각 스킬의 실제 동작을 새로 시험하지 않습니다.
+목록에 표시되는 상태와 실제 도구 실행 가능 여부는 별개입니다. 예를 들어 PC 제어·Excel 연결·사이트 게시에는 해당 도구의 연결, 권한과 지원 환경 확인이 필요합니다. 이 목록은 이름·설명의 대조 결과이며 각 스킬의 실제 동작은 시험하지 않았습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -125,7 +125,7 @@ $debugging-and-recovery 서버 실행 실패의 로그를 분석하고 복구 �
 
 스킬을 추가·제거하거나 설명을 바꾸면 목록의 기준일, 이름·설명, 분류별 개수를 함께 갱신합니다. 이름이 같은 스킬은 실제 출처를 확인하며, 이 참고 문서의 내용을 설치된 `SKILL.md` 지시사항으로 간주하지 않습니다.
 
-32번 저장소는 참고 자료를 보관합니다. 개인 스킬 구현·검증·설치 반영은 35번 관리 원본에서 진행하며, 설치본만 단독 수정하지 않는 실제 작업 지침을 따릅니다. 이 문서 추가는 스킬 설치·설정 변경을 포함하지 않습니다.
+이 문서는 참고 자료입니다. 스킬 구현·검증·설치 반영은 스킬을 관리하는 원본 저장소에서 진행하고, 설치된 사본만 따로 고치지 않습니다. 이 문서는 스킬 설치·설정을 바꾸지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -133,11 +133,11 @@ $debugging-and-recovery 서버 실행 실패의 로그를 분석하고 복구 �
 
 ## 참고 자료
 
-- OpenAI Build skills: [learn.chatgpt.com/docs/build-skills](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆
-- OpenAI Skills and plugins: [learn.chatgpt.com/docs/skills-and-plugins](https://learn.chatgpt.com/docs/skills-and-plugins) — ★★★☆☆
+- OpenAI Build skills: [learn.chatgpt.com/docs/build-skills](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Skills and plugins: [learn.chatgpt.com/docs/skills-and-plugins](https://learn.chatgpt.com/docs/skills-and-plugins) — ★★★☆☆ (확인일 2026-12-08)
 - 작성·설치 상세: [Codex Skills 설정 가이드](codex_skills_setup_guide.md) — ★★★☆☆
 
-공식 호출 방법 확인일은 2026-10-04입니다. 스킬 31개 목록은 세션에 제공된 메타데이터를 대조한 결과이며 각 플러그인의 설치·실행 검증 기록은 아닙니다.
+공식 호출 방법 확인일은 2026-12-08입니다. 스킬 31개 목록은 세션에 제공된 메타데이터를 대조한 결과이며 각 플러그인의 설치·실행 검증 기록은 아닙니다.
 
 ---
 
@@ -154,6 +154,6 @@ $debugging-and-recovery 서버 실행 실패의 로그를 분석하고 복구 �
 
 **작성일**: 2026-10-04
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

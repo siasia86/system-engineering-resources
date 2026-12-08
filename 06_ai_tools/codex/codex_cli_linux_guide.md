@@ -197,6 +197,7 @@ codex
 |-----------------------|------------------------------------------------|
 | `/model`              | 현재 모델과 reasoning effort 선택              |
 | `/status`             | 모델·승인 정책·writable roots·token usage 확인 |
+| `/usage`              | 계정의 일·주·누적 token 활동 확인              |
 | `/permissions`        | 세션의 활성 권한 프로필 선택·변경              |
 | `/diff`               | 현재 Git 변경 확인                             |
 | `/review`             | working tree·commit·base branch 코드 리뷰      |
@@ -207,7 +208,7 @@ codex
 | `codex resume --last` | 현재 디렉토리의 최근 대화 재개                 |
 | `codex fork --last`   | 최근 대화를 새 세션으로 분기                   |
 
-장시간 작업에서는 `/status`로 현재 권한과 context 사용량을 확인하고, 중간 결과·결정·다음 작업을 파일에 기록한 후 `/compact`를 실행합니다. `/status`에 표시되는 사용량 창은 계정·클라이언트에 따라 일부일 수 있으므로, 5시간 단위 한도·크레딧·정확한 리셋 시각은 [Codex Usage Dashboard](https://chatgpt.com/codex/settings/usage)에서 확인합니다.
+장시간 작업에서는 `/status`로 현재 권한과 context 사용량을 확인하고, 중간 결과·결정·다음 작업을 파일에 기록한 후 `/compact`를 실행합니다. `/status`에 표시되는 사용량 창은 계정·클라이언트에 따라 일부일 수 있습니다. 계정의 token 활동은 `/usage`로 볼 수 있고, 5시간 단위 한도·크레딧·정확한 리셋 시각은 [Codex Usage Dashboard](https://chatgpt.com/codex/settings/usage)에서 확인합니다.
 
 ### `/permissions`로 세션 권한 변경
 
@@ -346,7 +347,7 @@ codex exec --sandbox workspace-write -c approval_policy=never "테스트 실패�
 ```toml
 # ~/.codex/config.toml
 # Use a model available to this account.
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 # Supported values depend on the selected model.
 model_reasoning_effort = "medium"
 approval_policy = "on-request"
@@ -447,7 +448,7 @@ Codex는 실행 시작 시 사용자 지침과 프로젝트 지침을 다음 순
 
 기존 파일이 있다면 내용을 검토해 필요한 규칙만 병합합니다. 지침 파일을 수정하면 다음 CLI 실행에서 탐색 결과를 다시 확인합니다. [공식 지침 탐색 규칙](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 
-`project_doc_max_bytes`는 지침을 읽는 바이트 제한입니다. 2026-10-01 확인 기준으로 [공식 AGENTS.md 안내](https://learn.chatgpt.com/docs/agent-configuration/agents-md)는 결합 크기 제한과 기본값 32 KiB를 설명하지만, [고급 설정 안내](https://learn.chatgpt.com/docs/config-file/config-advanced#project-instructions-discovery)는 파일별 제한으로 표현합니다. 이 문서는 AGENTS.md 안내를 기준으로 프로젝트 지침의 합계를 32 KiB 이내로 유지하도록 권장합니다. 파일마다 32 KiB를 읽는다고 단정하지 않으며, 더 큰 지침이 필요하면 사용하는 버전의 실제 탐색·절단 동작을 검증합니다.
+`project_doc_max_bytes`는 지침을 읽는 바이트 제한입니다. [공식 AGENTS.md 안내](https://learn.chatgpt.com/docs/agent-configuration/agents-md)는 결합 크기 제한과 기본값 32 KiB를 설명하지만, [고급 설정 안내](https://learn.chatgpt.com/docs/config-file/config-advanced#project-instructions-discovery)는 파일별 제한으로 표현합니다(확인일 2026-12-08). 이 문서는 AGENTS.md 안내를 기준으로 프로젝트 지침의 합계를 32 KiB 이내로 유지하도록 권장합니다. 파일마다 32 KiB를 읽는다고 단정하지 않으며, 더 큰 지침이 필요하면 사용하는 버전의 실제 탐색·절단 동작을 검증합니다.
 
 전역 `~/.codex/AGENTS.md`의 내용 예시는 다음과 같습니다.
 
@@ -608,16 +609,16 @@ codex --help
 
 ## 참고 자료
 
-- OpenAI Codex CLI: [developers.openai.com/codex/cli.md](https://developers.openai.com/codex/cli.md) — ★★★☆☆
-- OpenAI Authentication: [developers.openai.com/codex/auth.md](https://developers.openai.com/codex/auth.md) — ★★★☆☆
-- OpenAI Sandbox: [developers.openai.com/codex/sandboxing.md](https://developers.openai.com/codex/sandboxing.md) — ★★★☆☆
-- OpenAI Non-interactive mode: [developers.openai.com/codex/non-interactive-mode.md](https://developers.openai.com/codex/non-interactive-mode.md) — ★★★☆☆
-- OpenAI Configuration reference: [developers.openai.com/codex/config-file/config-reference.md](https://developers.openai.com/codex/config-file/config-reference.md) — ★★★☆☆
-- OpenAI Skills & Plugins: [developers.openai.com/codex/skills-and-plugins.md](https://developers.openai.com/codex/skills-and-plugins.md) — ★★★☆☆
-- OpenAI Build skills: [developers.openai.com/codex/build-skills.md](https://developers.openai.com/codex/build-skills.md) — ★★★☆☆
-- OpenAI Codex releases: [github.com/openai/codex/releases](https://github.com/openai/codex/releases) — ★★★☆☆
-- OpenAI Codex models: [learn.chatgpt.com/docs/models](https://learn.chatgpt.com/docs/models) — ★★★☆☆
-- OpenAI Codex slash commands: [learn.chatgpt.com/docs/cli/slash-commands](https://learn.chatgpt.com/docs/cli/slash-commands) — ★★★☆☆
+- OpenAI Codex CLI: [developers.openai.com/codex/cli.md](https://developers.openai.com/codex/cli.md) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Authentication: [developers.openai.com/codex/auth.md](https://developers.openai.com/codex/auth.md) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Sandbox: [developers.openai.com/codex/sandboxing.md](https://developers.openai.com/codex/sandboxing.md) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Non-interactive mode: [developers.openai.com/codex/non-interactive-mode.md](https://developers.openai.com/codex/non-interactive-mode.md) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Configuration reference: [developers.openai.com/codex/config-file/config-reference.md](https://developers.openai.com/codex/config-file/config-reference.md) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Skills & Plugins: [developers.openai.com/codex/skills-and-plugins.md](https://developers.openai.com/codex/skills-and-plugins.md) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Build skills: [developers.openai.com/codex/build-skills.md](https://developers.openai.com/codex/build-skills.md) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex releases: [github.com/openai/codex/releases](https://github.com/openai/codex/releases) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex models: [learn.chatgpt.com/docs/models](https://learn.chatgpt.com/docs/models) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex slash commands: [learn.chatgpt.com/docs/cli/slash-commands](https://learn.chatgpt.com/docs/cli/slash-commands) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -634,6 +635,6 @@ codex --help
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

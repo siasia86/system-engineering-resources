@@ -114,10 +114,10 @@ API key와 access token은 secret manager 또는 workload identity로 job 실행
 
 ## 참고 자료
 
-- OpenAI Codex SDK: [learn.chatgpt.com/docs/codex-sdk](https://learn.chatgpt.com/docs/codex-sdk) — ★★★☆☆
-- OpenAI Codex app-server: [learn.chatgpt.com/docs/app-server](https://learn.chatgpt.com/docs/app-server) — ★★★☆☆
-- OpenAI Codex CLI: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs/codex/cli) — ★★★☆☆
-- OpenAI API Quickstart: [developers.openai.com/api/docs/quickstart](https://developers.openai.com/api/docs/quickstart) — ★★★☆☆
+- OpenAI Codex SDK: [learn.chatgpt.com/docs/codex-sdk](https://learn.chatgpt.com/docs/codex-sdk) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex app-server: [learn.chatgpt.com/docs/app-server](https://learn.chatgpt.com/docs/app-server) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI Codex CLI: [learn.chatgpt.com/docs/codex/cli](https://learn.chatgpt.com/docs/codex/cli) — ★★★☆☆ (확인일 2026-12-08)
+- OpenAI API Quickstart: [developers.openai.com/api/docs/quickstart](https://developers.openai.com/api/docs/quickstart) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -134,6 +134,6 @@ API key와 access token은 secret manager 또는 workload identity로 job 실행
 
 **작성일**: 2026-09-22
 
-**마지막 업데이트**: 2026-10-14
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

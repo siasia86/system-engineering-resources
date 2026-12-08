@@ -6,7 +6,7 @@ tags:
   - cli
   - linux
   - openai
-last_checked: 2026-11-09
+last_checked: 2026-12-08
 sources:
   - https://developers.openai.com/codex/cli.md
   - https://developers.openai.com/codex/auth.md
@@ -39,13 +39,10 @@ sources:
 
 ## 1. 버전 상태
 
-- 2026-09-14 당시 확인한 OpenAI Codex GitHub 릴리스 태그: `rust-v0.154.0`.
-- 2026-10-01 설정·지침·MCP·Skills 문서와 CLI 인수 문법을 재검증했습니다. 로컬 검증 버전은 `codex-cli 0.159.3`이며, 이 버전이 현재 GitHub 최신 릴리스라는 뜻은 아닙니다.
-- 2026-10-03 Skills 설정·plugin 배포 안내를 재확인하고 8절에 정리했습니다. 로컬 `codex-cli 0.160.0`에서 `plugin`·`plugin add`·`plugin marketplace add`의 도움말만 확인했습니다. 실제 skill·plugin 설치와 암묵적 호출은 검증하지 않았으며, 그 밖의 CLI 항목은 기존 확인일을 유지합니다.
-- 2026-11-09 확인: GitHub 최신 안정판은 `rust-v0.167.0`(2026-11-06 게시)입니다. 같은 날 로컬 `codex-cli 0.164.0`의 `--help`로 `--full-auto` 제거와 `--approve-for-me`를 확인했습니다.
-- 공식 설치 경로: macOS/Linux standalone installer, npm, Homebrew.
-- Linux 샌드박스 의존성: `bubblewrap` 패키지의 `bwrap` 실행 파일.
-- 설치·인증·릴리스 항목은 2026-09-14 검증 기록을 유지합니다. 2026-10-01 재검증은 설정 관련 항목과 CLI 문법에 한정하며, 실제 모델 호출·OAuth 로그인·배포는 실행하지 않았습니다.
+- GitHub 최신 안정판: `rust-v0.174.0`(2026-12-04 게시). 그 뒤 `0.176.0-alpha.*` 사전 릴리스가 이어지고 있습니다(GitHub 릴리스, 확인일 2026-12-08).
+- 공식 설치 경로: macOS/Linux standalone installer, Windows PowerShell installer, npm, Homebrew.
+- Linux·WSL2 샌드박스 의존성: `bubblewrap` 패키지의 `bwrap` 실행 파일. Windows PowerShell에서는 Windows 전용 샌드박스를 사용합니다.
+- 이 노트는 공식 문서와 GitHub 릴리스를 대조한 기록입니다. 실제 모델 호출·OAuth 로그인·skill·plugin 설치·배포는 실행하지 않았습니다.
 
 ## 2. Linux 설치 및 업데이트
 
@@ -75,9 +72,10 @@ API key와 `~/.codex/auth.json`은 자격증명으로 취급하며 commit·채�
 ## 4. 대화형 CLI
 
 - `codex`: 현재 프로젝트에서 대화형 TUI 시작.
-- `/model`: 모델과 reasoning effort 선택. 2026-11-09 공식 Models 문서 기준 `max`는 한 작업을 더 오래 추론하고, `ultra`는 subagent로 작업을 나눠 병렬 처리합니다(지원 모델만).
+- `/model`: 모델과 reasoning effort 선택. 공식 Models 문서 기준 `max`는 한 작업을 더 오래 추론하고, `ultra`는 subagent로 작업을 나눠 병렬 처리합니다(지원 모델만).
 - `/subagents`: 현재 세션의 subagent thread를 확인·전환.
 - `/status`: 모델, 승인 정책, writable roots, token usage 확인.
+- `/usage`: 계정의 일·주·누적 token 활동 확인.
 - `/permissions`: 활성 권한 프로필 변경.
 - `/diff`: Git 변경 확인.
 - `/review`: working tree·commit·base branch 검토.
@@ -105,12 +103,12 @@ API key와 `~/.codex/auth.json`은 자격증명으로 취급하며 commit·채�
 - 기본 `codex exec` 샌드박스: read-only.
 - 파일 수정: `codex exec --sandbox workspace-write "<task>"`.
 - 사용자 입력 없는 CI 예시: `codex exec --sandbox read-only -c approval_policy=never "<task>"`.
-- 로컬 `0.159.3`에서는 `codex exec --ask-for-approval ...`가 인수 오류를 발생시킴. `exec` 예제에서는 `-c approval_policy=...`를 사용하며, `--help`로 인수 파싱만 확인했음.
+- `exec` 예제의 승인 정책은 `-c approval_policy=...`로 지정. 공식 비대화형 문서의 `exec` 절은 `--ask-for-approval` 예시를 두지 않으며, `codex exec --ask-for-approval` 지원 여부는 미확인.
 - JSON Lines 출력: `codex exec --json "<task>"`.
 - 세션 파일 미저장: `codex exec --ephemeral "<task>"`.
 - 최근 세션 재개: `codex exec resume --last "<task>"`.
 - Git 저장소 확인을 건너뛰는 `--skip-git-repo-check`는 안전성을 직접 확인한 경우에만 사용.
-- `--full-auto`는 더 이상 지원되지 않습니다(2026-11-09 공식 비대화형 문서, 로컬 0.164.0 `codex --help`·`codex exec --help`에 없음). 파일 수정은 `--sandbox workspace-write`, 승인 요청 자동 검토는 `--approve-for-me`(workspace-write 샌드박스)를 사용합니다.
+- `--full-auto`는 더 이상 지원되지 않습니다(공식 비대화형 문서). 파일 수정은 `--sandbox workspace-write`, 승인 요청 자동 검토는 `--approve-for-me`(workspace-write 샌드박스)를 사용합니다.
 - CI에서는 저장소 코드가 credential을 읽지 못하도록 `OPENAI_API_KEY`를 job 전체 환경변수로 두지 않으며, 가능하면 공식 Codex GitHub Action을 사용.
 
 ## 7. 설정 및 지침 파일
@@ -125,7 +123,7 @@ API key와 `~/.codex/auth.json`은 자격증명으로 취급하며 commit·채�
 - 사용자 지침: `$CODEX_HOME`의 `AGENTS.override.md`를 우선 탐색하고 없으면 `AGENTS.md` 탐색.
 - 프로젝트 지침: 프로젝트 루트(보통 Git root)부터 현재 디렉토리까지 탐색. 루트를 찾지 못하면 현재 디렉토리만 확인.
 - 각 디렉토리에서 `AGENTS.override.md` → `AGENTS.md` → 설정한 fallback 이름 순으로 최대 한 파일 선택. 빈 파일 제외. 상위 지침 뒤에 하위 지침 결합.
-- `project_doc_max_bytes`는 지침 읽기 제한. 2026-10-01 [AGENTS.md 안내](https://learn.chatgpt.com/docs/agent-configuration/agents-md)는 결합 크기 제한과 기본값 32 KiB를, [고급 설정 안내](https://learn.chatgpt.com/docs/config-file/config-advanced#project-instructions-discovery)는 파일별 제한을 설명하여 공식 문서 간 표현이 다름. 프로젝트 지침 합계를 32 KiB 이내로 유지하도록 권장하며, 더 큰 지침은 설치 버전의 탐색·절단 동작을 별도 검증.
+- `project_doc_max_bytes`는 지침 읽기 제한. [AGENTS.md 안내](https://learn.chatgpt.com/docs/agent-configuration/agents-md)는 결합 크기 제한과 기본값 32 KiB를, [고급 설정 안내](https://learn.chatgpt.com/docs/config-file/config-advanced#project-instructions-discovery)는 파일별 제한을 설명하여 공식 문서 간 표현이 다름(확인일 2026-12-08). 프로젝트 지침 합계를 32 KiB 이내로 유지하도록 권장하며, 더 큰 지침은 설치 버전의 탐색·절단 동작을 별도 검증.
 - Skills: 시스템 Skills는 기본 제공. 추가 Skills는 별도 설치·배치. 시작 시 이름·설명 등 메타데이터를 읽고, 선택한 Skill의 본문을 로드. 로컬 경로는 repository `.agents/skills/`, 사용자 `$HOME/.agents/skills/`, admin `/etc/codex/skills/`.
 - MCP: 로컬 프로세스는 STDIO, URL 서버는 Streamable HTTP. `codex mcp add`는 사용자 설정에 등록. 프로젝트 전용 설정은 신뢰된 프로젝트의 `.codex/config.toml`에 배치.
 - Docs MCP 등록: `codex mcp add openaiDeveloperDocs --url https://developers.openai.com/mcp`. 공식 문서 검색·읽기용이며 OpenAI API를 대신 호출하지 않음.
@@ -139,14 +137,14 @@ API key와 `~/.codex/auth.json`은 자격증명으로 취급하며 commit·채�
 - 작성 형식: skill 폴더의 `SKILL.md`에 필수 `name`·`description`과 작업 절차를 작성합니다. 상세 배경은 `references/`, 템플릿은 `assets/`, 필요한 실행 코드는 `scripts/`에 둡니다.
 - 호출: Codex CLI·IDE에서는 `/skills`로 확인하거나 `$skill-name`으로 명시적으로 선택합니다. 암묵적 선택은 `description`에 의존하므로 적용할 요청과 제외할 요청을 구체적으로 작성합니다.
 - 로컬 위치: repository `.agents/skills/`, 사용자 `$HOME/.agents/skills/`, admin `/etc/codex/skills/`, Codex 기본 제공 system skill. repository는 현재 디렉토리부터 Git root까지 탐색합니다. 동일한 `name`은 자동 병합하지 않습니다.
-- 경로 차이: 공식 Build skills 문서의 사용자 위치는 `~/.agents/skills/`이지만 Vercel skills CLI README의 Codex global 목적지는 `~/.codex/skills/`입니다. 도구의 설치 목적지와 Codex의 실제 발견 결과를 각각 확인합니다.
+- 설치 도구 경로: 공식 Build skills 문서의 사용자 위치는 `~/.agents/skills/`이며, Vercel skills CLI의 agent 경로 표도 Codex 전역 경로를 `~/.agents/skills/`로 안내합니다(확인일 2026-12-08). 다른 설치 도구는 목적지가 다를 수 있으므로 설치 목적지와 Codex의 실제 발견 결과를 각각 확인합니다.
 - 선택 메타데이터: `agents/openai.yaml`에서 표시 이름·기본 요청·도구 의존성을 설정합니다. `policy.allow_implicit_invocation: false`는 암묵적 선택을 막으며 명시적 호출은 유지합니다.
 - 로컬 비활성화: 공식 Build skills 예제는 `~/.codex/config.toml`의 `[[skills.config]]`에 skill의 `SKILL.md` 절대 경로와 `enabled = false`를 지정합니다. 설정 파일 변경 후 Codex를 재시작합니다.
 - 검증: 명시적 요청, 간접 요청, 입력 부족, 범위 밖 요청, 도구 실패를 각각 확인합니다. 목록 표시만 확인한 결과를 작업 수행 검증으로 보고하지 않습니다.
 - 배포: 로컬 작성·저장소 작업에는 skill 폴더를 사용하고, 다른 사람에게 skill과 MCP 연결을 함께 제공할 때는 plugin으로 패키징합니다. 현재 공식 패키징 문서는 root `plugin.json`을 안내하고 `.codex-plugin/plugin.json`은 compatibility fallback으로 지원합니다.
-- 카탈로그 상태: 2026-10-03 `openai/skills` README는 deprecated를 표시하고 `openai/plugins`를 후속 예제로 연결합니다. Build skills 문서에는 과거 `openai/skills` 링크가 남아 있으므로 두 자료의 안내 시점을 구분합니다.
+- 카탈로그 상태: `openai/skills` README는 deprecated를 표시하고 `openai/plugins`를 후속 예제로 연결합니다(저장소는 보관되지 않음). Build skills 문서에는 `openai/skills`의 curated skill 링크가 남아 있으므로, 새 배포 예제는 `openai/plugins`에서 확인합니다(확인일 2026-12-08).
 
-1차로 [Build skills](https://learn.chatgpt.com/docs/build-skills)와 GitHub README를 대조했습니다. 2차로 [skill 작성·검증 안내](https://developers.openai.com/plugins/build/skills), [plugin 패키징 안내](https://developers.openai.com/plugins/build/plugins), 로컬 CLI 도움말을 대조했습니다. 사용자·repository skill 검색과 암묵적 호출의 실제 실행 결과는 미검증입니다.
+근거는 [Build skills](https://learn.chatgpt.com/docs/build-skills), [skill 작성·검증 안내](https://developers.openai.com/plugins/build/skills), [plugin 패키징 안내](https://developers.openai.com/plugins/build/plugins)와 GitHub README입니다. 사용자·repository skill 검색과 암묵적 호출의 실제 실행 결과는 미검증입니다.
 
 ## 9. 공식 자료
 
