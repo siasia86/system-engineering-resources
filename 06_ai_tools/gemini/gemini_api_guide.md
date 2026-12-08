@@ -1,7 +1,7 @@
 # Gemini API와 자동화 가이드
 <!-- reference: _reference/gemini_official_notes.md -->
 
-Gemini 모델을 코드·CI·내부 도구에서 호출할 때 Gemini API와 Gemini platform(구 Vertex AI)의 차이, Google Gen AI SDK 사용법, 키·비용·데이터 경계를 정리합니다. 2026-11-30 공식 문서 기준이며, 예시 코드는 공식 문서와 대조했지만 이 저장소 환경에서 실행하지는 않았습니다. 제품 구분은 [Gemini 공통 개념](gemini_concepts.md), 모델 선택은 [모델 가이드](gemini_models_guide.md)를 참고합니다.
+Gemini 모델을 코드·CI·내부 도구에서 호출할 때 Gemini API와 Gemini platform(구 Vertex AI)의 차이, Google Gen AI SDK 사용법, 키·비용·데이터 경계를 정리합니다. 2026-12-08 공식 문서 기준이며, 예시 코드는 공식 문서와 대조했지만 이 저장소 환경에서 실행하지는 않았습니다. 제품 구분은 [Gemini 공통 개념](gemini_concepts.md), 모델 선택은 [모델 가이드](gemini_models_guide.md)를 참고합니다.
 
 ## 목차
 
@@ -34,7 +34,7 @@ Gemini 모델을 코드·CI·내부 도구에서 호출할 때 Gemini API와 Gem
 
 ## 2. SDK 설치와 키
 
-공식 SDK는 Google Gen AI SDK입니다. 2026-11-18 기준 Python `google-genai`와 JavaScript `@google/genai`는 3.6.1입니다.
+공식 SDK는 Google Gen AI SDK입니다. 최신 판은 Python `google-genai`와 JavaScript `@google/genai` 모두 3.8.0(2026-12-08)입니다.
 
 ```bash
 pip install google-genai              # Python
@@ -133,6 +133,7 @@ for event in stream:
 - Interactions API는 요청을 기본 저장합니다(`store=true`). 보관 기간은 유료 등급 55일(7·14·28·55일 선택), 무료 등급 1일입니다.
 - `store=false`로 저장을 끌 수 있지만, 그러면 background 실행과 `previous_interaction_id`를 쓸 수 없습니다.
 - 개인정보·비밀 자료를 다루는 처리는 `store=false`와 유료 등급(또는 Gemini platform)을 함께 검토합니다.
+- 대화 중 system 지시나 함수 도구를 바꾸는 `system_input` step은 Public Preview(v1beta, Gemini 4 전용)이며, 프롬프트 캐시를 무효화하지 않습니다. Python SDK는 3.7.0부터 `SystemInputStep`을 지원합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -209,20 +210,20 @@ gcloud auth application-default login     # 로컬 개발. 서버는 서비스 �
 
 ## 6. 주요 기능
 
-| 기능               | 핵심 사실                                                                       |
-|--------------------|---------------------------------------------------------------------------------|
-| 함수 호출          | 여러 함수 동시 호출(parallel)·연쇄 호출(compositional), 호출 강제 모드 지원     |
-| 구조화 출력        | JSON schema 지정(3절 예시)                                                      |
-| 암묵 캐시          | Gemini 2.5 이상 기본 적용, Gemini 4·3.x는 4,096 토큰 이상, 절감 보장 없음       |
-| 명시적 캐시        | Gemini 3·2.5만, v1beta 전용, 기본 TTL 1시간, Gemini 4 미지원                    |
-| Batch API          | 표준의 50%, 목표 24시간, 48시간 지나면 만료, 동시 배치 100개                    |
-| Flex 추론          | `service_tier: flex`, 50% 할인(preview)                                         |
-| Files API          | 파일당 2GB, 프로젝트당 20GB, 48시간 뒤 자동 삭제                                |
-| Google Search 연결 | Gemini 3 이상 월 5,000건 무료, 이후 1,000건당 $14, 하루 기본 1,500건            |
-| 코드 실행          | Python만, 최대 30초, 추가 요금 없이 토큰만 과금                                 |
-| URL context        | 요청당 URL 20개, URL당 34MB, 공개 URL만                                         |
-| 토큰 계산          | `client.models.count_tokens(...)`는 입력만 셈. 실제 사용량은 응답의 사용량 필드 |
-| Safety 설정        | 조절 가능한 필터는 Gemini 2.5 이상에서 기본 Off. 핵심 위해는 항상 차단          |
+| 기능               | 핵심 사실                                                                                                                            |
+|--------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| 함수 호출          | 여러 함수 동시 호출(parallel)·연쇄 호출(compositional), 호출 강제 모드 지원                                                          |
+| 구조화 출력        | JSON schema 지정(3절 예시)                                                                                                           |
+| 암묵 캐시          | Gemini 2.5 이상 기본 적용, Gemini 4·3.x는 4,096 토큰 이상, 절감 보장 없음. Gemini 4는 SSD에 최대 12시간 보관(ZDR 예외 프로젝트 제외) |
+| 명시적 캐시        | Gemini 3·2.5만, v1beta 전용, 기본 TTL 1시간, Gemini 4 미지원                                                                         |
+| Batch API          | 표준의 50%, 목표 24시간, 48시간 지나면 만료, 동시 배치 100개                                                                         |
+| Flex 추론          | `service_tier: flex`, 50% 할인(preview)                                                                                              |
+| Files API          | 파일당 2GB, 프로젝트당 20GB, 48시간 뒤 자동 삭제                                                                                     |
+| Google Search 연결 | Gemini 3 이상 월 5,000건 무료, 이후 1,000건당 $14, 하루 기본 1,500건                                                                 |
+| 코드 실행          | Python만, 최대 30초, 추가 요금 없이 토큰만 과금                                                                                      |
+| URL context        | 요청당 URL 20개, URL당 34MB, 공개 URL만                                                                                              |
+| 토큰 계산          | `client.models.count_tokens(...)`는 입력만 셈. 실제 사용량은 응답의 사용량 필드                                                      |
+| Safety 설정        | 조절 가능한 필터는 Gemini 2.5 이상에서 기본 Off. 핵심 위해는 항상 차단                                                               |
 
 - 안전 필터가 기본 Off이므로 사용자 입력을 그대로 받는 서비스는 필요한 차단 단계(`BLOCK_MEDIUM_AND_ABOVE` 등)를 직접 정합니다.
 
@@ -234,12 +235,12 @@ gcloud auth application-default login     # 로컬 개발. 서버는 서비스 �
 
 - **한도는 프로젝트 단위**입니다. "Rate limits are applied per project, not per API key." RPM·TPM·RPD로 재며, RPD는 태평양 시간 자정에 초기화됩니다. 모델별 수치는 AI Studio에서 확인합니다.
 
-| 등급   | 조건               | 결제 상한         | 10분당 지출 상한 |
-|--------|--------------------|-------------------|------------------|
-| Free   | 활성 프로젝트      | 해당 없음         | 해당 없음        |
-| Tier 1 | 결제 계정 연결     | $250              | $10              |
-| Tier 2 | $100 결제 + 3일    | $2,000            | $200             |
-| Tier 3 | $1,000 결제 + 30일 | $20,000~$100,000+ | $200             |
+| 등급   | 조건                                                 | 결제 상한         | 10분당 지출 상한 |
+|--------|------------------------------------------------------|-------------------|------------------|
+| Free   | 활성 프로젝트                                        | 해당 없음         | 해당 없음        |
+| Tier 1 | 선불 $5 이상 충전, 후불은 결제 계정 연결             | $250              | $10              |
+| Tier 2 | 선불 누적 $100(대기 없음), 후불 $100 결제 + 3일      | $2,000            | $200             |
+| Tier 3 | 선불 누적 $1,000(대기 없음), 후불 $1,000 결제 + 30일 | $20,000~$100,000+ | $200             |
 
 - 한도나 10분당 지출 상한을 넘으면 429 `RESOURCE_EXHAUSTED`가 반환됩니다. 지수 백오프로 재시도하고 재시도 횟수에 상한을 둡니다.
 - **선불이 기본**입니다(2026-03-23 시행). 크레딧은 12개월 뒤 만료되고 환불되지 않으며, 잔액이 0이면 그 결제 계정의 키가 모두 402를 받습니다. 운영 서비스는 자동 충전과 잔액 알림을 둡니다.
@@ -281,13 +282,13 @@ gcloud auth application-default login     # 로컬 개발. 서버는 서비스 �
 ## 참고 자료
 
 - [_reference/gemini_official_notes.md](../../_reference/gemini_official_notes.md) — API·SDK 검증 근거 노트
-- Gemini API quickstart: [aistudio.google.com/docs/get-started](https://aistudio.google.com/docs/get-started) — ★★★☆☆
-- Interactions API overview: [aistudio.google.com/docs/interactions-overview](https://aistudio.google.com/docs/interactions-overview) — ★★★☆☆
-- API keys: [aistudio.google.com/docs/api-key](https://aistudio.google.com/docs/api-key) — ★★★☆☆
-- Rate limits: [aistudio.google.com/docs/rate-limits](https://aistudio.google.com/docs/rate-limits) — ★★★☆☆
-- Billing: [aistudio.google.com/docs/billing](https://aistudio.google.com/docs/billing) — ★★★☆☆
-- Migrate to Gemini platform: [aistudio.google.com/docs/migrate-to-cloud](https://aistudio.google.com/docs/migrate-to-cloud) — ★★★☆☆
-- Google Gen AI Python SDK: [github.com/googleapis/python-genai](https://github.com/googleapis/python-genai) — ★★★★☆
+- Gemini API quickstart: [aistudio.google.com/docs/get-started](https://aistudio.google.com/docs/get-started) — ★★★☆☆ (확인일 2026-12-08)
+- Interactions API overview: [aistudio.google.com/docs/interactions-overview](https://aistudio.google.com/docs/interactions-overview) — ★★★☆☆ (확인일 2026-12-08)
+- API keys: [aistudio.google.com/docs/api-key](https://aistudio.google.com/docs/api-key) — ★★★☆☆ (확인일 2026-12-08)
+- Rate limits: [aistudio.google.com/docs/rate-limits](https://aistudio.google.com/docs/rate-limits) — ★★★☆☆ (확인일 2026-12-08)
+- Billing: [aistudio.google.com/docs/billing](https://aistudio.google.com/docs/billing) — ★★★☆☆ (확인일 2026-12-08)
+- Migrate to Gemini platform: [aistudio.google.com/docs/migrate-to-cloud](https://aistudio.google.com/docs/migrate-to-cloud) — ★★★☆☆ (확인일 2026-12-08)
+- Google Gen AI Python SDK: [github.com/googleapis/python-genai](https://github.com/googleapis/python-genai) — ★★★★☆ (확인일 2026-12-08)
 
 ---
 
@@ -304,6 +305,6 @@ gcloud auth application-default login     # 로컬 개발. 서버는 서비스 �
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-11-30
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

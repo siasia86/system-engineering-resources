@@ -56,6 +56,8 @@ Jev 자체는 대화나 파일 편집을 수행하지 않습니다. 코딩 에�
 
 `network`, `application`, `storage`, `unknown`을 정의하면 코드가 선택 ID를 처리할 수 있습니다. `unknown`의 의미에는 정보 부족과 어느 선택지에도 해당하지 않는 경우를 명시합니다.
 
+이 밖에 이미지 안에서 대상의 위치를 상자 좌표로 답하는 Box 유형이 있으며 Jev 1.14가 필요합니다. 이 문서는 텍스트 판단에 쓰는 Choice·Score·Noul만 다룹니다. [Box](https://docs.typesafe.ai/primitives/box).
+
 ### 3.2 Score
 
 영향도처럼 낮은 수준에서 높은 수준으로 정렬할 수 있는 판단에 사용합니다. `criteria` 배열의 위치가 0부터 시작하는 수준 번호입니다. [Score](https://docs.typesafe.ai/primitives/score).
@@ -107,7 +109,7 @@ Ticket -> Input validation -> Jev evaluation -> Routing policy -> Queue
 
 ## 6. 한계와 평가
 
-공식 Jev 1.13 한계 문서는 수치 계산·날짜 비교·간접 참조·적대적 입력을 주의 대상으로 설명합니다. 문장 생성은 생성형 모델을 사용하고, 정확한 계산과 정책 불변조건은 코드로 구현합니다. [알려진 한계](https://docs.typesafe.ai/model-jaggedness/jev-1.13).
+공식 Model jaggedness 문서는 문자 그대로의 해석, 수치 계산, 날짜 비교, 간접 참조, 관련 없는 내용이 많은 상태, 적대적 입력, 서로 모순된 지시와 기준, 선택지 순서, 문장 생성을 주의 대상으로 설명합니다. 문장 생성은 생성형 모델을 사용하고, 정확한 계산과 정책 불변조건은 코드로 구현합니다. [알려진 한계](https://docs.typesafe.ai/model-jaggedness).
 
 한국어 티켓, 축약어, 정보 부족, 서로 모순되는 내용, 입력 내 지시문을 포함한 사례를 평가합니다. 자동 분류 비율과 잘못된 자동 분류 비율을 함께 측정하면 신뢰도 임계값을 조정할 수 있습니다.
 
@@ -119,10 +121,10 @@ Ticket -> Input validation -> Jev evaluation -> Routing policy -> Queue
 
 ## 참고 자료
 
-- [TypeSafe Introduction](https://docs.typesafe.ai/introduction) — ★★★☆☆
-- [TypeSafe Primitives](https://docs.typesafe.ai/primitives) — ★★★☆☆
-- [TypeSafe Confidence](https://docs.typesafe.ai/confidence) — ★★★☆☆
-- [Jev 1.13 jaggedness](https://docs.typesafe.ai/model-jaggedness/jev-1.13) — ★★★☆☆
+- [TypeSafe Introduction](https://docs.typesafe.ai/introduction) — ★★★☆☆ (확인일 2026-12-08)
+- [TypeSafe Primitives](https://docs.typesafe.ai/primitives) — ★★★☆☆ (확인일 2026-12-08)
+- [TypeSafe Confidence](https://docs.typesafe.ai/confidence) — ★★★☆☆ (확인일 2026-12-08)
+- [Model jaggedness](https://docs.typesafe.ai/model-jaggedness) — ★★★☆☆ (확인일 2026-12-08)
 - [Jev 공식 참조 노트](../../_reference/jev_official_notes.md)
 
 ---
@@ -140,6 +142,6 @@ Ticket -> Input validation -> Jev evaluation -> Routing policy -> Queue
 
 **작성일**: 2026-10-01
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

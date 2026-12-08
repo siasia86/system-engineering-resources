@@ -3,7 +3,7 @@
 
 Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여러 제품(소비자 앱, 개발자 API, 기업용 클라우드 플랫폼, 코딩 도구)을 함께 가리키는 이름입니다. 같은 "Gemini"라도 제품마다 과금, 데이터 사용 정책, 인증 방식이 다르므로 먼저 어느 제품을 쓰는지 구분해야 합니다.
 
-이 문서는 Gemini를 처음 다루는 사람이 **어떤 제품이 무엇을 하는지, 어디에 돈과 데이터가 걸리는지** 이해하기 위한 입문 문서입니다. 수치와 제품 상태는 2026-11-30 공식 문서 기준입니다. 모델 선택은 [모델 가이드](gemini_models_guide.md), 터미널 에이전트는 [Gemini CLI Linux 가이드](gemini_cli_linux_guide.md), 코드에서 호출하는 방법은 [API 가이드](gemini_api_guide.md)에서 다룹니다.
+이 문서는 Gemini를 처음 다루는 사람이 **어떤 제품이 무엇을 하는지, 어디에 돈과 데이터가 걸리는지** 이해하기 위한 입문 문서입니다. 수치와 제품 상태는 2026-12-08 공식 문서 기준입니다. 모델 선택은 [모델 가이드](gemini_models_guide.md), 터미널 에이전트는 [Gemini CLI Linux 가이드](gemini_cli_linux_guide.md), 코드에서 호출하는 방법은 [API 가이드](gemini_api_guide.md)에서 다룹니다.
 
 ## 목차
 
@@ -48,7 +48,7 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 | Jules                         | 개발자           | 무료·Pro·Ultra별 일일 작업 수             | GitHub 저장소를 VM에서 다루는 비동기 코딩 에이전트 |
 | Firebase AI Logic             | 모바일·웹 앱     | 선택한 공급자(API 또는 platform) 과금     | 클라이언트 SDK, API 키를 서버 쪽 프록시에 둠       |
 
-- Vertex AI의 문서 주소는 "Gemini Enterprise Agent Platform"으로 옮겨졌고, SDK README는 "Gemini platform (formerly Gemini Enterprise Agent Platform and Vertex AI)"라고 씁니다. 이 문서는 **Gemini platform(구 Vertex AI)**으로 적습니다.
+- Vertex AI의 문서 주소는 `gemini-enterprise-agent-platform` 경로로 옮겨졌고, SDK README는 "Gemini platform (formerly Vertex AI)"라고 씁니다. 이 문서는 **Gemini platform(구 Vertex AI)**으로 적습니다.
 - 공식 개발자 문서 주소도 `ai.google.dev/gemini-api/docs`에서 `aistudio.google.com/docs`로 옮겨졌습니다. 옛 주소는 새 주소로 이동합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -86,6 +86,7 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 | 2026-06-18 | Gemini CLI의 무료 개인 사용(Code Assist for individuals)과 Google AI Pro·Ultra 사용이 Antigravity CLI로 이동 |
 | 2026-06    | Interactions API GA, 새 프로젝트의 권장 API가 됨(generateContent는 legacy)                                   |
 | 2026-10~11 | Gemini 4 세대(Argon·Carbon·Hydrogen·Neon) GA                                                                 |
+| 2026-12-15 | Gemini API에서 `gemini-4-argon` 요청이 `gemini-4-carbon`으로 자동 전환(Argon deprecated)                     |
 
 - Gemini CLI README 원문: "No free tier or Google AI plans", "Not optimized for Gemini 4+". Code Assist Standard·Enterprise, Code Assist for GitHub, 유료 API 키 사용자는 계속 쓸 수 있습니다.
 - Gemini Code Assist는 "New Gemini Code Assist subscriptions are no longer available for purchase."라고 안내합니다. 기존 라이선스 조직만 해당합니다.
@@ -157,12 +158,12 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 ## 참고 자료
 
 - [_reference/gemini_official_notes.md](../../_reference/gemini_official_notes.md) — 제품·정책 검증 근거 노트
-- Gemini API docs: [aistudio.google.com/docs](https://aistudio.google.com/docs) — ★★★☆☆
-- Gemini API terms: [aistudio.google.com/docs/terms](https://aistudio.google.com/docs/terms) — ★★★☆☆
-- Gemini platform overview: [docs.cloud.google.com/gemini-enterprise-agent-platform/overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview) — ★★★☆☆
-- Gemini CLI → Antigravity CLI 전환 공지: [developers.googleblog.com](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) — ★★★☆☆
-- Gemini Code Assist overview: [docs.cloud.google.com/gemini/docs/codeassist/overview](https://docs.cloud.google.com/gemini/docs/codeassist/overview) — ★★★☆☆
-- Google Antigravity: [antigravity.google](https://antigravity.google/) — ★★★☆☆
+- Gemini API docs: [aistudio.google.com/docs](https://aistudio.google.com/docs) — ★★★☆☆ (확인일 2026-12-08)
+- Gemini API terms: [aistudio.google.com/docs/terms](https://aistudio.google.com/docs/terms) — ★★★☆☆ (확인일 2026-12-08)
+- Gemini platform overview: [docs.cloud.google.com/gemini-enterprise-agent-platform/overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview) — ★★★☆☆ (확인일 2026-12-08)
+- Gemini CLI → Antigravity CLI 전환 공지: [developers.googleblog.com](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) — ★★★☆☆ (확인일 2026-12-08)
+- Gemini Code Assist overview: [docs.cloud.google.com/gemini/docs/codeassist/overview](https://docs.cloud.google.com/gemini/docs/codeassist/overview) — ★★★☆☆ (확인일 2026-12-08)
+- Google Antigravity: [antigravity.google](https://antigravity.google/) — ★★★☆☆ (확인일 2026-12-08)
 - Firebase AI Logic: [firebase.google.com/docs/ai-logic](https://firebase.google.com/docs/ai-logic) — ★★★☆☆
 
 ---
@@ -180,6 +181,6 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-11-30
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

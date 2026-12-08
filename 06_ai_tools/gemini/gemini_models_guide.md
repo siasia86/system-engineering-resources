@@ -1,7 +1,7 @@
 # Gemini 모델 선택 가이드
 <!-- reference: _reference/gemini_official_notes.md -->
 
-Google Gemini 모델의 현재 라인업, 가격, 선택 기준과 API·Gemini CLI에서 모델과 thinking 단계를 지정하는 방법을 정리합니다. 수치는 2026-11-30 공식 문서 기준이며, 가격과 제공 모델은 자주 바뀌므로 사용 전 공식 문서를 확인합니다. 제품 구분은 [Gemini 공통 개념](gemini_concepts.md)에서 다룹니다.
+Google Gemini 모델의 현재 라인업, 가격, 선택 기준과 API·Gemini CLI에서 모델과 thinking 단계를 지정하는 방법을 정리합니다. 수치는 2026-12-08 공식 문서 기준이며, 가격과 제공 모델은 자주 바뀌므로 사용 전 공식 문서를 확인합니다. 제품 구분은 [Gemini 공통 개념](gemini_concepts.md)에서 다룹니다.
 
 ## 목차
 
@@ -16,16 +16,16 @@ Google Gemini 모델의 현재 라인업, 가격, 선택 기준과 API·Gemini C
 
 ## 1. 현재 라인업
 
-| 모델                  | ID                      | 성격                                         | 기본 thinking | 무료 등급 |
-|-----------------------|-------------------------|----------------------------------------------|---------------|-----------|
-| Gemini 4 Carbon       | `gemini-4-carbon`       | 가장 깊은 추론, 장시간 비동기 작업·검증      | `medium`      | 없음      |
-| Gemini 4 Neon         | `gemini-4-neon`         | 복잡한 대화형 개발·분석, Carbon보다 빠름     | `high`        | 없음      |
-| Gemini 4 Hydrogen     | `gemini-4-hydrogen`     | 빠르고 저렴한 일상 코딩·에이전트 (기본 예시) | `high`        | 있음      |
-| Gemini 4 Argon        | `gemini-4-argon`        | Carbon보다 빠른 응답과 적은 토큰 사용        | `medium`      | 없음      |
-| Gemini 3.8 Flash      | `gemini-3.8-flash`      | 이전 세대 범용 Flash                         | `medium`      | 있음      |
-| Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` | 가장 빠르고 저렴한 대량 처리                 | `minimal`     | 있음      |
+| 모델                  | ID                      | 성격                                            | 기본 thinking | 무료 등급 |
+|-----------------------|-------------------------|-------------------------------------------------|---------------|-----------|
+| Gemini 4 Carbon       | `gemini-4-carbon`       | 가장 깊은 추론, 장시간 비동기 작업·검증         | `medium`      | 없음      |
+| Gemini 4 Neon         | `gemini-4-neon`         | 복잡한 대화형 개발·분석, Carbon보다 빠름        | `high`        | 없음      |
+| Gemini 4 Hydrogen     | `gemini-4-hydrogen`     | 빠르고 저렴한 일상 코딩·에이전트 (기본 예시)    | `high`        | 있음      |
+| Gemini 4 Argon        | `gemini-4-argon`        | deprecated, 2026-12-15부터 Carbon으로 자동 전환 | `medium`      | 없음      |
+| Gemini 3.8 Flash      | `gemini-3.8-flash`      | 이전 세대 범용 Flash                            | `medium`      | 있음      |
+| Gemini 3.5 Flash-Lite | `gemini-3.5-flash-lite` | 가장 빠르고 저렴한 대량 처리                    | `minimal`     | 있음      |
 
-- Gemini 4 공통: 입력은 텍스트·이미지·영상·음성·PDF, 출력은 텍스트입니다. 컨텍스트는 1,048,576 토큰이고, 동기 호출의 최대 출력 기본값은 65,536 토큰입니다. background 실행의 long decode는 출력 1,048,576 토큰까지 가능합니다.
+- Gemini 4 공통: 입력은 텍스트·이미지·영상·음성·문서(PDF, Office, OpenDocument), 출력은 텍스트입니다. 컨텍스트는 1,048,576 토큰이고, 동기 호출의 최대 출력 기본값은 65,536 토큰입니다. background 실행의 long decode는 출력 1,048,576 토큰까지 가능합니다.
 - 지식 기준일: Gemini 4 Carbon·Neon·Hydrogen과 3.8 Flash·3.5 Flash-Lite는 2026년 3월입니다.
 - 공식 권장: 새 프로젝트는 **Hydrogen** 또는 **3.5 Flash-Lite**로 시작합니다. Neon을 `high`·`xhigh`로 올려도 막히는 문제만 **Carbon**으로 올립니다.
 - 이 밖에 `gemini-3.6-flash`, `gemini-3.1-flash-lite`(stable), `gemini-3.1-pro-preview`, `gemini-3-flash-preview`(preview), `gemini-2.5-flash-lite`(legacy)가 남아 있습니다. 7절의 대체 경로를 따릅니다.
@@ -47,10 +47,10 @@ Gemini API 유료 등급 가격(1M 토큰당, USD)입니다. 2026-12-01부터 �
 | Gemini 3.8 Flash      | $1.50 | $7.50  | $0.15     |
 | Gemini 3.5 Flash-Lite | $0.30 | $2.50  | $0.03     |
 
-- Carbon·Argon은 2026-11-30까지 할인가($2.00 / $10.00)였습니다. 3.8 Flash·3.6 Flash는 2026-12-31까지 할인가($0.75 / $3.75)가 적용되고 2027-01-01부터 위 표 값이 됩니다.
+- 3.8 Flash·3.6 Flash는 2026-12-31까지 할인가(입력 $0.75 / 출력 $3.75, 캐시 읽기 $0.075)가 적용되고 2027-01-01부터 위 표 값이 됩니다.
 - `gemini-3.1-pro-preview`는 프롬프트 길이별 가격입니다(200K 토큰 이하 $2.00 / $12.00, 초과 $4.00 / $18.00). Gemini 4와 3.x Flash 계열은 길이별 가격이 없습니다.
 - Batch API와 Flex 추론은 표준의 50%입니다. Priority 추론은 더 비쌉니다.
-- 캐시: Gemini 4는 암묵 캐시만 씁니다. 4,096 토큰 이상 프롬프트에 기본으로 적용되며 캐시된 입력 토큰을 95% 할인합니다. 명시적 캐시는 Gemini 3·2.5 계열에서만 되고 저장 시간당 요금이 붙습니다.
+- 캐시: Gemini 4는 암묵 캐시만 씁니다. 4,096 토큰 이상 프롬프트에 기본으로 적용되며 캐시된 입력 토큰을 95% 할인합니다. 밀려난 캐시 접두부는 암호화된 SSD에 최대 12시간 추가 요금 없이 보관됩니다. 명시적 캐시는 Gemini 3·2.5 계열에서만 되고 저장 시간당 요금이 붙습니다.
 - thinking 토큰은 출력 토큰으로 과금됩니다. 모델을 바꾸기 전에 thinking 단계를 먼저 조정하는 것이 공식 권장입니다(4절).
 - Google Search grounding(Gemini 3 이상)은 월 5,000건 무료, 이후 1,000건당 $14입니다.
 - 무료 등급 입력·출력은 제품 개선에 쓰이고, 유료 등급은 쓰이지 않습니다([공통 개념](gemini_concepts.md) 5절).
@@ -165,7 +165,7 @@ export GEMINI_MODEL=gemini-4-hydrogen
 | Gemini platform(구 Vertex AI) | `gemini-4-hydrogen` | API ID와 같음         |
 
 - 현재 Gemini 모델은 두 경로의 ID가 같고 `@001` 같은 접미사가 없습니다. 접미사는 옛 임베딩 모델에만 남아 있습니다.
-- Gemini platform 전용 ID: 허용 목록 신청이 필요한 보안 연구용 변형(`gemini-4-neon-cyber-permissive` 등)과, API에서는 자동 전환되는 `gemini-3.7-flash`·`gemini-3.5-flash`가 platform 목록에는 남아 있습니다.
+- Gemini platform 전용 ID: 허용 목록 신청이 필요한 보안 연구용 변형(`gemini-4-neon-cyber-permissive` 등)이 있습니다. API에서는 자동 전환되는 `gemini-3.7-flash`·`gemini-3.5-flash`와 deprecated된 `gemini-4-argon`도 platform 목록에는 남아 있습니다.
 - Gemini platform은 리전(global, us, eu 등)마다 제공 모델이 다릅니다. Hydrogen은 global과 us·eu 멀티 리전에서 제공됩니다.
 - Cursor·Antigravity 등 다른 도구에서 Gemini를 쓸 때는 그 도구가 보여 주는 모델 이름과 목록을 따릅니다.
 
@@ -177,6 +177,7 @@ export GEMINI_MODEL=gemini-4-hydrogen
 
 | 모델                                   | 상태                                                  | 대체 모델                       |
 |----------------------------------------|-------------------------------------------------------|---------------------------------|
+| `gemini-4-argon`                       | deprecated, 2026-12-15부터 Carbon으로 자동 전환·과금  | Carbon, 빠른 응답은 Neon        |
 | `gemini-2.5-pro`                       | deprecated, 2026-12-01부터 3.8 Flash로 자동 전환·과금 | Hydrogen 또는 Carbon            |
 | `gemini-2.5-flash`                     | deprecated, 2026-12-01부터 3.5 Flash-Lite로 자동 전환 | Hydrogen 또는 3.5 Flash-Lite    |
 | `gemini-2.5-flash-lite`                | 사용 가능, 폐기 예고 없음                             | 3.5 Flash-Lite                  |
@@ -188,7 +189,7 @@ export GEMINI_MODEL=gemini-4-hydrogen
 
 - 폐기 표의 날짜는 "the earliest possible dates on which a model might be retired"입니다. 실제 종료는 더 늦을 수 있지만 빨라지지는 않습니다.
 - 자동 전환은 오류 대신 다른 모델이 답하고 그 모델 요금으로 과금되므로, 품질·비용이 조용히 바뀝니다. 스크립트·CI에 고정한 모델 ID를 폐기 일정 페이지와 주기적으로 대조합니다.
-- Gemini platform은 GA 모델을 출시 후 최소 12개월 제공하고, 종료 전 최소 45일의 이전 기간을 둡니다. 종료일이 Gemini API와 다를 수 있습니다.
+- Gemini platform은 GA 모델을 출시 후 최소 12개월 제공하고, 종료 전 최소 45일의 이전 기간을 둡니다. 종료일이 Gemini API와 다를 수 있습니다. 예: platform에서 `gemini-4-argon`은 2027-10-13 이후까지 제공되고, `gemini-3.7-flash`·`gemini-3.6-flash`는 2027-01-28 종료 예정입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -196,16 +197,17 @@ export GEMINI_MODEL=gemini-4-hydrogen
 
 ## 8. 전문 모델
 
-| 용도             | 시작 모델                | 비고                                           |
-|------------------|--------------------------|------------------------------------------------|
-| 이미지 생성·편집 | `gemini-nano-banana-2.1` | Nano Banana 계열                               |
-| 영상 생성        | `gemini-omni-1.2-flash`  | Gemini API의 Veo는 종료됨                      |
-| 실시간 음성 대화 | `gemini-3.8-live`        | Live API                                       |
-| 음성 합성(TTS)   | `gemini-3.8-flash-tts`   | 130개 언어                                     |
-| 음성 인식        | `gemini-3.5-transcribe`  | 실시간판 `gemini-3.5-transcribe-live`          |
-| 임베딩           | `gemini-embedding-2`     | 멀티모달. `gemini-embedding-001`은 텍스트 전용 |
-| 분류·점수        | `gemini-decision-1`      | Decisions API, 출력 토큰 없음                  |
-| 음악             | `lyria-3.5`              |                                                |
+| 용도             | 시작 모델                 | 비고                                           |
+|------------------|---------------------------|------------------------------------------------|
+| 이미지 생성·편집 | `gemini-nano-banana-2.1`  | Nano Banana 계열                               |
+| 영상 생성        | `gemini-omni-1.2-flash`   | Gemini API의 Veo는 종료됨                      |
+| 실시간 음성 대화 | `gemini-4-live`           | Live API. `gemini-3.8-live`는 이전 세대        |
+| 실시간 통역      | `gemini-4-live-translate` | Live API, 70개 이상 언어                       |
+| 음성 합성(TTS)   | `gemini-3.8-flash-tts`    | 130개 언어                                     |
+| 음성 인식        | `gemini-3.5-transcribe`   | 실시간판 `gemini-3.5-transcribe-live`          |
+| 임베딩           | `gemini-embedding-2`      | 멀티모달. `gemini-embedding-001`은 텍스트 전용 |
+| 분류·점수        | `gemini-decision-1`       | Decisions API, 출력 토큰 없음                  |
+| 음악             | `lyria-3.5`               |                                                |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -214,12 +216,12 @@ export GEMINI_MODEL=gemini-4-hydrogen
 ## 참고 자료
 
 - [_reference/gemini_official_notes.md](../../_reference/gemini_official_notes.md) — 모델·가격 검증 근거 노트
-- Gemini models: [aistudio.google.com/docs/models](https://aistudio.google.com/docs/models) — ★★★☆☆
-- Choosing a model: [aistudio.google.com/docs/choosing-a-model](https://aistudio.google.com/docs/choosing-a-model) — ★★★☆☆
-- Pricing: [aistudio.google.com/docs/pricing](https://aistudio.google.com/docs/pricing) — ★★★☆☆
-- Thinking: [aistudio.google.com/docs/thinking](https://aistudio.google.com/docs/thinking) — ★★★☆☆
-- Deprecations: [aistudio.google.com/docs/deprecations](https://aistudio.google.com/docs/deprecations) — ★★★☆☆
-- Gemini platform models: [docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) — ★★★☆☆
+- Gemini models: [aistudio.google.com/docs/models](https://aistudio.google.com/docs/models) — ★★★☆☆ (확인일 2026-12-08)
+- Choosing a model: [aistudio.google.com/docs/choosing-a-model](https://aistudio.google.com/docs/choosing-a-model) — ★★★☆☆ (확인일 2026-12-08)
+- Pricing: [aistudio.google.com/docs/pricing](https://aistudio.google.com/docs/pricing) — ★★★☆☆ (확인일 2026-12-08)
+- Thinking: [aistudio.google.com/docs/thinking](https://aistudio.google.com/docs/thinking) — ★★★☆☆ (확인일 2026-12-08)
+- Deprecations: [aistudio.google.com/docs/deprecations](https://aistudio.google.com/docs/deprecations) — ★★★☆☆ (확인일 2026-12-08)
+- Gemini platform models: [docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -236,6 +238,6 @@ export GEMINI_MODEL=gemini-4-hydrogen
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-11-30
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

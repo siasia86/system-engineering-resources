@@ -50,7 +50,7 @@ API 호출은 계정 사용량을 소비합니다. 실습에는 비민감 예시
 ```bash
 cat > request.json <<'JSON'
 {
-  "model": "jev-1.13.0",
+  "model": "jev-1.14.0",
   "state": "Several users cannot sign in after a configuration change.",
   "questions": {
     "user_impact": {
@@ -113,7 +113,7 @@ questions = {
     ),
 }
 
-with TypeSafeClient(model="jev-1.13.0", timeout=15.0) as client:
+with TypeSafeClient(model="jev-1.14.0", timeout=15.0) as client:
     response = client.system_one(state=state, questions=questions)
 
 owner = response.choices["owner"]
@@ -158,16 +158,19 @@ print("suggested queue:", destination)
 
 ## 6. 오류 대응
 
-| 증상            | 대응                                     |
-|-----------------|------------------------------------------|
-| `401`           | 키와 인증 헤더 확인                      |
-| `422`           | 필수 필드·질문 유형·`criteria` 형식 확인 |
-| `429`           | 호출량을 줄이고 지수 백오프로 재시도     |
-| `529`           | 과부하 응답에 지수 백오프 적용           |
-| 낮은 신뢰도     | 상태·기준 보완 또는 검토 큐로 전달       |
-| SDK import 실패 | 가상환경·패키지 설치·Python 버전 확인    |
+| 증상            | 대응                                                                                |
+|-----------------|-------------------------------------------------------------------------------------|
+| `400`           | UTF-8·중첩 깊이·숫자 형식 등 요청 규칙 확인, `max_tokens_exceeded`면 문맥 길이 초과 |
+| `401`           | 키와 인증 헤더 확인                                                                 |
+| `413`           | 요청 본문 32MiB 초과, 상태를 줄임                                                   |
+| `415`           | 지원하지 않는 `Content-Encoding` 확인                                               |
+| `422`           | 필수 필드·질문 유형·`criteria` 형식 확인                                            |
+| `429`           | 호출량을 줄이고 지수 백오프로 재시도                                                |
+| `529`           | 과부하 응답에 지수 백오프 적용                                                      |
+| 낮은 신뢰도     | 상태·기준 보완 또는 검토 큐로 전달                                                  |
+| SDK import 실패 | 가상환경·패키지 설치·Python 버전 확인                                               |
 
-공식 SDK는 기본 재시도 정책을 제공합니다. 재시도 대상, 횟수와 전체 예산은 실제 설치 버전의 `RetryPolicy`를 확인합니다. [API 오류](https://docs.typesafe.ai/api), [Retries](https://docs.typesafe.ai/sdk/python/api/retries).
+공식 SDK는 기본 재시도 정책을 제공합니다. 재시도 대상, 횟수와 전체 예산은 실제 설치 버전의 `RetryPolicy`를 확인합니다. [API 오류](https://docs.typesafe.ai/api/errors), [Retries](https://docs.typesafe.ai/sdk/python/api/retries).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -181,7 +184,7 @@ print("suggested queue:", destination)
 - API 실패 시 검토 큐에 보관하고, 예외를 임의의 기본 담당 팀으로 처리하지 않습니다.
 - 입력 내 지시문·모순·숫자·날짜 경계 사례를 평가합니다.
 
-숫자 비교와 날짜 계산은 코드로 수행합니다. [알려진 한계](https://docs.typesafe.ai/model-jaggedness/jev-1.13).
+숫자 비교와 날짜 계산은 코드로 수행합니다. [알려진 한계](https://docs.typesafe.ai/model-jaggedness).
 
 SDK의 로그는 요청·응답 본문을 가리지 않으므로 운영 로그 수준과 저장 내용을 검토합니다. [SDK logging](https://docs.typesafe.ai/sdk/python/api/clients/sync).
 
@@ -193,10 +196,11 @@ SDK의 로그는 요청·응답 본문을 가리지 않으므로 운영 로그 �
 
 ## 참고 자료
 
-- [TypeSafe Quick start](https://docs.typesafe.ai/introduction/quickstart) — ★★★☆☆
-- [TypeSafe API reference](https://docs.typesafe.ai/api) — ★★★☆☆
-- [TypeSafe Python SDK](https://docs.typesafe.ai/sdk/python) — ★★★☆☆
-- [TypeSafe Models](https://docs.typesafe.ai/models) — ★★★☆☆
+- [TypeSafe Quick start](https://docs.typesafe.ai/introduction/quickstart) — ★★★☆☆ (확인일 2026-12-08)
+- [TypeSafe API reference](https://docs.typesafe.ai/api) — ★★★☆☆ (확인일 2026-12-08)
+- [TypeSafe Request rules and errors](https://docs.typesafe.ai/api/errors) — ★★★☆☆ (확인일 2026-12-08)
+- [TypeSafe Python SDK](https://docs.typesafe.ai/sdk/python) — ★★★☆☆ (확인일 2026-12-08)
+- [TypeSafe Models](https://docs.typesafe.ai/models) — ★★★☆☆ (확인일 2026-12-08)
 - [Jev 개념](./jev_concepts.md)
 - [Jev 공식 참조 노트](../../_reference/jev_official_notes.md)
 
@@ -215,6 +219,6 @@ SDK의 로그는 요청·응답 본문을 가리지 않으므로 운영 로그 �
 
 **작성일**: 2026-10-01
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

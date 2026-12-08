@@ -1,7 +1,7 @@
 # Gemini CLI Linux 가이드
 <!-- reference: _reference/gemini_official_notes.md -->
 
-Google의 오픈소스 터미널 에이전트 Gemini CLI를 Linux에 설치하고, 인증·지침 파일·권한·샌드박스·비대화형 실행을 안전하게 설정하는 가이드입니다. 기준 버전은 v0.71.1(2026-11-24)이며, 내용은 해당 태그의 공식 문서와 2026-11-30 공지를 대조해 정리했습니다. 제품 구분은 [Gemini 공통 개념](gemini_concepts.md), 모델 선택은 [모델 가이드](gemini_models_guide.md)를 참고합니다.
+Google의 오픈소스 터미널 에이전트 Gemini CLI를 Linux에 설치하고, 인증·지침 파일·권한·샌드박스·비대화형 실행을 안전하게 설정하는 가이드입니다. 기준 버전은 v0.72.1(2026-12-07)이며, 내용은 해당 태그의 공식 문서·README와 전환 공지를 대조해 정리했습니다(확인일 2026-12-08). 제품 구분은 [Gemini 공통 개념](gemini_concepts.md), 모델 선택은 [모델 가이드](gemini_models_guide.md)를 참고합니다.
 
 ## 목차
 
@@ -71,7 +71,7 @@ command -v gemini
 
 - 갱신: `gemini update` 또는 설치 명령을 다시 실행합니다. 자동 갱신은 설정 `general.enableAutoUpdate`로 제어합니다.
 - 제거: `npm uninstall -g @google/gemini-cli`, `brew uninstall gemini-cli`. npx 캐시는 `rm -rf "$(npm config get cache)/_npx"`로 지웁니다.
-- 운영 서버에는 `npm install -g @google/gemini-cli@0.71.1`처럼 버전을 고정하고, 갱신은 시험 환경에서 먼저 확인합니다.
+- 운영 서버에는 `npm install -g @google/gemini-cli@0.72.1`처럼 버전을 고정하고, 갱신은 시험 환경에서 먼저 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -95,7 +95,7 @@ export GOOGLE_GENAI_USE_VERTEXAI=true
 gcloud auth application-default login
 ```
 
-- 환경 변수로 인증을 고르는 순서(v0.71.1 소스): `GOOGLE_GENAI_USE_GCA=true` → `GOOGLE_GENAI_USE_VERTEXAI=true` → `GOOGLE_GEMINI_BASE_URL` → `GEMINI_API_KEY` → Cloud Shell·Compute ADC.
+- 환경 변수로 인증을 고르는 순서(v0.72.1 소스 기준): `GOOGLE_GENAI_USE_GCA=true` → `GOOGLE_GENAI_USE_VERTEXAI=true` → `GOOGLE_GEMINI_BASE_URL` → `GEMINI_API_KEY` → Cloud Shell·Compute ADC.
 - 비대화형 실행은 저장된 로그인 정보가 없으면 API 키나 platform 환경 변수가 필요합니다.
 - `.env` 파일: 현재 디렉토리에서 위로 `.gemini/.env`·`.env`를 찾고, 없으면 `~/.gemini/.env`·`~/.env`를 씁니다. **처음 찾은 파일 하나만** 읽고 합치지 않습니다.
 - 🟡 API 키를 저장소의 `.env`에 두면 실수로 commit될 수 있습니다. `~/.gemini/.env`(권한 600)나 secret manager에 두고, 저장소 `.gitignore`에 `.env`를 넣습니다.
@@ -349,11 +349,11 @@ prompt = """
 ## 참고 자료
 
 - [_reference/gemini_official_notes.md](../../_reference/gemini_official_notes.md) — 버전·설정 검증 근거 노트
-- Gemini CLI repository: [github.com/google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) — ★★★★☆
-- Gemini CLI docs: [geminicli.com/docs](https://geminicli.com/docs/) — ★★★☆☆
-- Gemini CLI → Antigravity CLI 전환 공지: [developers.googleblog.com](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) — ★★★☆☆
-- Gemini CLI in Code Assist: [developers.google.com/gemini-code-assist/docs/gemini-cli](https://developers.google.com/gemini-code-assist/docs/gemini-cli) — ★★★☆☆
-- run-gemini-cli GitHub Action: [github.com/google-github-actions/run-gemini-cli](https://github.com/google-github-actions/run-gemini-cli) — ★★★☆☆
+- Gemini CLI repository: [github.com/google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) — ★★★★☆ (확인일 2026-12-08)
+- Gemini CLI docs: [geminicli.com/docs](https://geminicli.com/docs/) — ★★★☆☆ (확인일 2026-12-08)
+- Gemini CLI → Antigravity CLI 전환 공지: [developers.googleblog.com](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) — ★★★☆☆ (확인일 2026-12-08)
+- Gemini CLI in Code Assist: [developers.google.com/gemini-code-assist/docs/gemini-cli](https://developers.google.com/gemini-code-assist/docs/gemini-cli) — ★★★☆☆ (확인일 2026-12-08)
+- run-gemini-cli GitHub Action: [github.com/google-github-actions/run-gemini-cli](https://github.com/google-github-actions/run-gemini-cli) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -370,6 +370,6 @@ prompt = """
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-11-30
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.
