@@ -1,7 +1,7 @@
 # Aside AI 브라우저 가이드
 <!-- reference: _reference/aside_browser_official_notes.md -->
 
-Aside AI 브라우저의 기능, 지원 플랫폼, 요금, 사용 흐름과 데이터 처리 범위를 정리합니다. 2026-10-13에 공식 사이트와 도움말을 확인한 조사 문서이며 실제 설치·실행 리뷰는 아닙니다.
+Aside AI 브라우저의 기능, 지원 플랫폼, 요금, 사용 흐름과 데이터 처리 범위를 정리합니다. 공식 사이트와 도움말을 확인한 조사 문서이며(최근 확인일 2026-12-08) 실제 설치·실행 리뷰는 아닙니다.
 
 ## 목차
 
@@ -26,21 +26,21 @@ Aside는 웹사이트에 로그인한 상태와 브라우저 문맥을 이용해
 
 ## 2. 플랫폼과 시작 방법
 
-| 항목         | 확인 내용                                                          |
-|--------------|--------------------------------------------------------------------|
-| macOS        | 다운로드 제공; 시작 도움말은 macOS 15.0 이상 명시                  |
-| Windows      | 다운로드 제공; v1.0.914.1에서 공식 제공 공지                       |
-| Linux·모바일 | 조사한 공식 자료에서 설치 지원 확인 못함                           |
-| 버전         | 변경 이력 상단 v1.0.1116.1(2026-11-16 확인); 설치 파일 버전 미확인 |
+| 항목         | 확인 내용                                                                        |
+|--------------|----------------------------------------------------------------------------------|
+| macOS        | ARM64·x64 다운로드 제공; 시작 도움말은 macOS 15.0 이상 명시                      |
+| Windows      | ARM64·x64 다운로드 제공; 시작 도움말은 Windows 10 22H2 이상 또는 Windows 11 명시 |
+| Linux·모바일 | 다운로드 페이지에 없음("an AI browser for macOS and Windows")                    |
+| 버전         | 변경 이력 상단 v1.0.1125.1(2026-12-08 확인); 설치 파일 버전 미확인               |
 
-출처: [다운로드](https://aside.com/download), [시작 도움말](https://docs.aside.com/help/get-started), [변경 이력](https://docs.aside.com/changelog/native). 시작 도움말은 macOS를 중심으로 설명하지만 다운로드·변경 이력은 Windows 지원도 확인해 줍니다. Windows 최소 버전은 미확인이며, 변경 이력 v1.0.1022.1에 Windows ARM64 공식 지원이 기록되어 있습니다(2026-11-09 확인).
+출처: [다운로드](https://aside.com/download), [시작 도움말](https://docs.aside.com/help/get-started), [변경 이력](https://docs.aside.com/changelog/native). 변경 이력 v1.0.1022.1에 "Windows ARM64 is now officially supported."가 기록되어 있습니다. 변경 이력에는 항목별 날짜가 없습니다(확인일 2026-12-08).
 
 공식 안내의 기본 시작 흐름은 다음과 같습니다. [Get started](https://docs.aside.com/help/get-started).
 
 1. 공식 다운로드에서 OS에 맞는 설치 파일을 받습니다.
 2. Aside를 실행하고 계정을 생성하거나 로그인합니다.
-3. 필요한 브라우저 프로필의 기록·쿠키·북마크를 가져옵니다.
-4. 비밀번호 관리자와 모델 공급자를 설정합니다.
+3. 선택: `Settings > General`에서 기본 브라우저로 지정합니다.
+4. 필요하면 다른 브라우저 프로필을 가져오고 모델 공급자를 설정합니다.
 5. 사용할 웹사이트·파일·결과를 지정해 첫 작업을 시작합니다.
 
 여러 사이트에 걸친 작업은 작업 화면, 현재 페이지를 중심으로 한 작업은 사이드 패널에서 시작하도록 안내합니다. [Tasks](https://docs.aside.com/help/tasks).
@@ -68,13 +68,14 @@ Routine은 Cron과 Heartbeat로 구분됩니다. Cron은 별도의 반복 작업
 
 ### 4.1 모델 공급자
 
-`Settings > Models > Providers`에서 세 유형을 구성합니다. 다음 지원 목록은 Aside의 안내입니다. [AI providers](https://docs.aside.com/help/ai).
+`Settings > Models`의 Providers에서 구성합니다. 다음 지원 목록은 Aside의 안내입니다(확인일 2026-12-08). [AI providers](https://docs.aside.com/help/ai).
 
-| 유형         | 연결 대상                                                                      |
-|--------------|--------------------------------------------------------------------------------|
-| Aside        | Aside 플랜에 포함된 모델                                                       |
-| Subscription | ChatGPT Plus/Pro, Claude Pro/Max, GitHub Copilot 구독                          |
-| API          | OpenAI·Anthropic·OpenRouter·Google·xAI·Vercel AI Gateway·Cloudflare AI Gateway |
+| 유형         | 연결 대상                                                                                                    |
+|--------------|--------------------------------------------------------------------------------------------------------------|
+| Aside        | Aside 플랜에 포함된 모델                                                                                     |
+| Subscription | ChatGPT(Plus·Pro, Codex 사용 가능한 Business), Claude Pro/Max, GitHub Copilot, Grok, Muse Code, Kimi Code 등 |
+| API          | API 키·게이트웨이 연결("API Keys & Gateways"). 개별 공급자 목록은 미확인                                     |
+| Local        | Ollama, LM Studio                                                                                            |
 
 구독형 공급자는 OAuth 로그인 흐름으로 연결하도록 설명합니다. 연결 가능 여부와 실제 모델·사용 한도는 계정 및 현재 제공 조건에서 확인해야 합니다. 이 조사에서는 로그인하거나 계정을 연결하지 않았습니다.
 
@@ -82,16 +83,16 @@ Routine은 Cron과 Heartbeat로 구분됩니다. Cron은 별도의 반복 작업
 
 월간 선택 상태의 공식 요금 페이지에서 확인한 금액입니다. [Pricing](https://aside.com/pricing).
 
-| 플랜       | 표시 가격  | 주요 내용                                                                 |
-|------------|------------|---------------------------------------------------------------------------|
-| Free       | USD 0      | 월 500 credits, routine 최대 3개, 비밀번호 관리자·메모리                  |
-| Pro        | USD 20/월  | Free 사용량 3배, Ultrabrowse, routine 무제한, Channels·Cloud handoff 표기 |
-| Max        | USD 200/월 | Pro 포함, 사용량 확대, early access                                       |
-| Enterprise | 별도 문의  | 팀 설정·공유 계정·권한 관리                                               |
+| 플랜       | 표시 가격  | 주요 내용                                                         |
+|------------|------------|-------------------------------------------------------------------|
+| Free       | USD 0      | 월 500 credits, routine 최대 3개, 비밀번호 관리자·메모리          |
+| Pro        | USD 20/월  | Free 사용량 3배, Ultrabrowse, routine 무제한, Channels(원격 조작) |
+| Max        | USD 200/월 | Pro 포함, Free 사용량 40배, early access                          |
+| Enterprise | 별도 문의  | 팀 설정·공유 계정·권한 관리                                       |
 
-**Max 사용량은 2026-11-09 확인에서 요금 페이지와 구독 도움말 모두 Free의 40배로 표기합니다.** 2026-10-13 조사 때는 구독 도움말이 30배로 표기해 자료끼리 달랐습니다. 실제 부여량은 `Settings > Plan & Usage`에서 확인합니다. [Pricing](https://aside.com/pricing), [Subscription](https://docs.aside.com/help/subscription).
+**Max 사용량은 요금 페이지와 구독 도움말 모두 Free의 40배로 표기합니다(확인일 2026-12-08).** 구독 도움말은 Free 사용량을 주 125 credits로, 요금 페이지는 월 500 credits로 적습니다. 실제 부여량은 `Settings > Plan & Usage`에서 확인합니다. [Pricing](https://aside.com/pricing), [Subscription](https://docs.aside.com/help/subscription).
 
-Aside credits는 외부 AI 구독·API 비용과 별개입니다. API 키를 연결하면 해당 공급자 계정에 비용이 청구될 수 있습니다. [구독·credits 설명](https://docs.aside.com/help/subscription). 표시 가격을 모든 모델 사용 비용이 포함된 총비용으로 해석하지 않습니다.
+Aside credits는 외부 AI 구독·API 비용과 별개입니다. 연결한 구독·API 키·로컬 모델로 처리한 모델 호출은 Aside credits를 쓰지 않지만, 기본 모델 공급자가 백그라운드 작업을 Aside 모델로 보내면 그 작업은 credits를 씁니다. API 키를 연결하면 해당 공급자 계정에 비용이 청구될 수 있습니다. [구독·credits 설명](https://docs.aside.com/help/subscription). 표시 가격을 모든 모델 사용 비용이 포함된 총비용으로 해석하지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -107,7 +108,7 @@ Aside credits는 외부 AI 구독·API 비용과 별개입니다. API 키를 연
 | Guard       | 허용된 폴더에서 작업하고 다른 폴더 접근 시 확인 |
 | Full access | 컴퓨터 전체의 파일 읽기·쓰기 범위 확대          |
 
-도구 규칙은 `Allow`, `Ask`, `Deny`로 구분되며 Deny가 우선합니다. 파일 권한, 도구 권한과 OS 샌드박스는 별도로 설정합니다. `Read only`의 파일 제한만으로 모든 웹사이트의 쓰기 동작까지 금지된다고 가정하지 않습니다. 실제 요청의 도구 규칙도 확인합니다. [Permissions](https://docs.aside.com/help/security).
+도구 규칙은 `Allow`, `Ask`, `Deny`로 구분되며 "Deny > Ask > Allow" 순서로 평가합니다. 파일 권한, 도구 권한과 OS 샌드박스는 별도로 설정합니다. `Read only`의 파일 제한만으로 모든 웹사이트의 쓰기 동작까지 금지된다고 가정하지 않습니다. 실제 요청의 도구 규칙도 확인합니다. [Permissions](https://docs.aside.com/help/security).
 
 결제·게시·메시지 같은 민감한 동작은 사용자 확인을 기다린다고 제품 페이지와 YC 소개가 설명합니다. 실제 확인 화면과 적용 범위는 실행 검증하지 않았습니다. [홈페이지](https://aside.com/), [YC](https://www.ycombinator.com/companies/aside).
 
@@ -170,7 +171,7 @@ aside mcp
 
 공개 실행에는 모델·추론 설정·시간 및 단계 제한·LLM 평가기가 포함됩니다. 실시간 웹사이트 상태에 따라 결과도 달라질 수 있습니다. 표의 수치는 모든 계정·모델·업무에 적용되는 성공률 보장이 아닙니다.
 
-이번 조사에서 설치, 로그인·MFA, 모델 연결, 메모리 생성, routine 실행, MCP 연결, 권한 차단과 암호화 구조는 직접 시험하지 않았습니다. Linux 지원과 Windows 최소 사양도 추가 확인 항목입니다. 출처별 확인과 두 차례 사실 대조는 [공식 참조 노트](../_reference/aside_browser_official_notes.md)에 기록했습니다.
+이번 조사에서 설치, 로그인·MFA, 모델 연결, 메모리 생성, routine 실행, MCP 연결, 권한 차단과 암호화 구조는 직접 시험하지 않았습니다. Linux 지원은 공식 다운로드에 없습니다. 출처별 확인과 두 차례 사실 대조는 [공식 참조 노트](../_reference/aside_browser_official_notes.md)에 기록했습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -196,13 +197,14 @@ aside mcp
 
 ## 참고 자료
 
-- [Aside 공식 사이트](https://aside.com/) — ★★★☆☆
-- [시작 도움말](https://docs.aside.com/help/get-started) — ★★★☆☆
-- [모델 공급자 설정](https://docs.aside.com/help/ai) — ★★★☆☆
-- [요금 페이지](https://aside.com/pricing), [구독 도움말](https://docs.aside.com/help/subscription) — ★★★☆☆
-- [권한 설정](https://docs.aside.com/help/security), [개인정보 정책](https://aside.com/policy/privacy) — ★★★☆☆
+- [Aside 공식 사이트](https://aside.com/), [다운로드](https://aside.com/download) — ★★★☆☆ (확인일 2026-12-08)
+- [시작 도움말](https://docs.aside.com/help/get-started) — ★★★☆☆ (확인일 2026-12-08)
+- [모델 공급자 설정](https://docs.aside.com/help/ai) — ★★★☆☆ (확인일 2026-12-08)
+- [요금 페이지](https://aside.com/pricing), [구독 도움말](https://docs.aside.com/help/subscription) — ★★★☆☆ (확인일 2026-12-08)
+- [권한 설정](https://docs.aside.com/help/security) — ★★★☆☆ (확인일 2026-12-08)
+- [개인정보 정책](https://aside.com/policy/privacy) — ★★★☆☆
 - [CLI·MCP·REPL](https://docs.aside.com/help/developers) — ★★★☆☆
-- [브라우저 변경 이력](https://docs.aside.com/changelog/native) — ★★★☆☆
+- [브라우저 변경 이력](https://docs.aside.com/changelog/native) — ★★★☆☆ (확인일 2026-12-08)
 - [제작사 공개 벤치마크](https://github.com/at-inc/aside-benchmarks) — ★★★☆☆
 - [공식 참조 노트](../_reference/aside_browser_official_notes.md).
 
@@ -221,6 +223,6 @@ aside mcp
 
 **작성일**: 2026-10-13
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

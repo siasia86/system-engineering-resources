@@ -1,7 +1,7 @@
 # herdr 가이드
 <!-- reference: _reference/ai_agent_workspace_tools_official_notes.md -->
 
-herdr는 coding agent가 도는 터미널을 백그라운드 서버에 맡기고, 각 agent가 일하는지·막혔는지를 표시하는 터미널 작업 공간입니다. 2026-12-02에 공식 저장소(`herdrdev/herdr`, v0.9.5)와 herdr.dev 문서를 다시 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 첫 조사(2026-10-27) 내용은 [AI 에이전트 운영 도구](../ai_agent_workspace_tools.md), 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)에 있습니다.
+herdr는 coding agent가 도는 터미널을 백그라운드 서버에 맡기고, 각 agent가 일하는지·막혔는지를 표시하는 터미널 작업 공간입니다. 2026-12-08에 공식 저장소(`herdrdev/herdr`, v0.9.5)와 herdr.dev 문서를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 다른 운영 도구는 [AI 에이전트 운영 도구](../ai_agent_workspace_tools.md), 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)에 있습니다.
 
 ## 목차
 
@@ -21,13 +21,13 @@ herdr는 coding agent가 도는 터미널을 백그라운드 서버에 맡기고
 |---------------|----------------------------------------------------------------------------------------------|
 | 공식 저장소   | [`herdrdev/herdr`](https://github.com/herdrdev/herdr), 사이트 [herdr.dev](https://herdr.dev) |
 | 라이선스      | Apache-2.0                                                                                   |
-| 확인한 판     | v0.9.5(2026-10-14). 2026-12-02까지 새 정식 릴리스 없음(별도 preview 판은 있음)               |
+| 확인한 판     | v0.9.5(2026-10-14)가 최신 정식 릴리스. 별도 preview 판이 있음(최근 2026-12-05)               |
 | 형태          | Rust 단일 바이너리, 기존 터미널 안에서 실행("one rust binary, no electron")                  |
-| 지원 운영체제 | macOS·Linux·Windows(아래 참고)                                                               |
+| 지원 운영체제 | macOS·Linux·Windows(정식 지원, 아래 참고)                                                    |
 | 지원 agent    | Claude Code·Codex·Cursor·OpenCode·Grok 등 터미널에서 도는 agent                              |
-| 확인일        | 2026-12-02                                                                                   |
+| 확인일        | 2026-12-08                                                                                   |
 
-- 🔵 Windows: 10-27에는 beta였습니다. 12-02 확인에서 Windows 문서가 "Native Windows support is generally available"이라고 적었다는 보고가 있습니다([보고] 하위 조사, 페이지 주소는 아직 `/windows-beta`). 같은 문서는 plugin을 preview로, `herdr terminal attach`·live handoff·서명된 바이너리를 미지원으로 적었습니다.
+- 🔵 Windows: 정식 지원입니다. 공식 Windows 문서(제목 "Windows support", 주소는 `/docs/windows-beta/`)가 "Native Windows support is generally available."이라고 적었습니다(확인일 2026-12-08). 같은 문서는 plugin을 preview("best-effort on Windows")로, `herdr terminal attach`·live server handoff·Unix 파일 기술자 넘기기·로컬 pane의 클립보드 이미지 연결·서명된 바이너리(SmartScreen 회피)를 미지원으로 적었습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -62,7 +62,7 @@ herdr
 powershell -ExecutionPolicy Bypass -c "irm https://herdr.dev/install.ps1 | iex"
 ```
 
-- 🟡 미검증: 위 명령은 README 그대로이며 실행하지 않았습니다. 백신 등 엔드포인트 보호가 있는 Windows는 공식 문서의 별도 안내를 봅니다.
+- 🟡 미검증: 위 명령은 README 그대로이며 실행하지 않았습니다. 엔드포인트 보호가 PowerShell 설치 줄을 막으면 Windows 문서가 명령 프롬프트에서 `curl.exe`로 설치하는 대안을 안내합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -98,21 +98,20 @@ herdr는 agent CLI를 그대로 터미널에서 돌립니다. agent의 로그인
 
 ## 6. 제한과 미검증 항목
 
-| 구분      | 내용                                                                                        |
-|-----------|---------------------------------------------------------------------------------------------|
-| 🟡 미검증 | 설치·실행·SSH 원격 연결을 직접 해 보지 않았습니다                                           |
-| 🟡 미검증 | 원격 수집(telemetry) 여부. 문서에 언급이 없고 코드 검색 결과도 0건이지만 없다는 증거는 아님 |
-| 🟡 미검증 | Windows 정식 지원 문구는 하위 조사 보고이며 페이지 원문을 직접 대조하지 못했습니다          |
-| 🔵 참고   | 연동 문서의 연동 판 표기(v6·v10)가 서로 맞지 않습니다. 연동 판은 설치 후 직접 확인합니다    |
+| 구분      | 내용                                                                                                                                         |
+|-----------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| 🟡 미검증 | 설치·실행·SSH 원격 연결을 직접 해 보지 않았습니다                                                                                            |
+| 🟡 미검증 | 원격 수집(telemetry) 여부. 문서에 언급이 없고 코드 검색 결과도 0건이지만 없다는 증거는 아님                                                  |
+| 🔵 참고   | 연동 문서는 matcher 판을 "Claude integration v10", 세션 복원 요구 판을 "Claude Code version `6`"으로 따로 적고 둘의 관계는 설명하지 않습니다 |
 
 [⬆ 목차로 돌아가기](#목차)
 
 ## 참고 자료
 
-- herdr: [GitHub](https://github.com/herdrdev/herdr), [문서](https://herdr.dev/docs/) — ★★★☆☆
-- herdr 연동: [herdr.dev/docs/integrations](https://herdr.dev/docs/integrations/) — ★★★☆☆
+- herdr: [GitHub](https://github.com/herdrdev/herdr), [문서](https://herdr.dev/docs/) — ★★★☆☆ (확인일 2026-12-08)
+- herdr 연동: [herdr.dev/docs/integrations](https://herdr.dev/docs/integrations/) — ★★★☆☆ (확인일 2026-12-08)
 - herdr 유지·원격: [herdr.dev/docs/persistence-remote](https://herdr.dev/docs/persistence-remote/) — ★★★☆☆
-- herdr Windows: [herdr.dev/docs/windows-beta](https://herdr.dev/docs/windows-beta/) — ★★★☆☆
+- herdr Windows 지원(제목 "Windows support"): [herdr.dev/docs/windows-beta](https://herdr.dev/docs/windows-beta/) — ★★★☆☆ (확인일 2026-12-08)
 - [공식 참조 노트](../../_reference/ai_agent_workspace_tools_official_notes.md)
 - [AI 에이전트 운영 도구](../ai_agent_workspace_tools.md)
 - [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)
@@ -132,6 +131,6 @@ herdr는 agent CLI를 그대로 터미널에서 돌립니다. agent의 로그인
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

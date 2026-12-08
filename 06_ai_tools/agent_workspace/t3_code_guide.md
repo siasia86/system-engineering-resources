@@ -1,7 +1,7 @@
 # T3 Code 가이드
 <!-- reference: _reference/ai_agent_workspace_tools_official_notes.md -->
 
-T3 Code는 Claude Code·Codex 등 여러 coding agent를 한 앱에서 대화(thread) 단위로 다루고, 휴대폰이나 다른 컴퓨터에서 원격으로 조작하는 도구입니다. 2026-12-02에 공식 저장소(`pingdotgg/t3code`, v0.1.13)와 저장소 안 사용자 문서를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)를 참고합니다.
+T3 Code는 Claude Code·Codex 등 여러 coding agent를 한 앱에서 대화(thread) 단위로 다루고, 휴대폰이나 다른 컴퓨터에서 원격으로 조작하는 도구입니다. 2026-12-08에 공식 저장소(`pingdotgg/t3code`, v0.1.15)와 저장소 안 사용자 문서를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)를 참고합니다.
 
 ## 목차
 
@@ -17,15 +17,15 @@ T3 Code는 Claude Code·Codex 등 여러 coding agent를 한 앱에서 대화(th
 
 저장소 설명은 "The best way to control Claude Code, Codex and more from any computer or phone"입니다. agent는 내 컴퓨터(호스트)에서 돌고, 데스크톱 앱·휴대폰 앱은 그 호스트를 조작합니다.
 
-| 항목          | 내용                                                                                                             |
-|---------------|------------------------------------------------------------------------------------------------------------------|
-| 공식 저장소   | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code), 사이트 [t3.codes](https://t3.codes)                   |
-| 라이선스      | MIT(소스 코드만 해당, 상표는 제외)                                                                               |
-| 확인한 판     | v0.1.13(2026-11-26). 그 뒤 nightly 판이 따로 나옴                                                                |
-| 지원 운영체제 | macOS·Windows·Linux(Arch·Debian/Ubuntu·Nix), WSL                                                                 |
-| 지원 agent    | README 기준 Claude Code·Codex·Cursor·OpenCode·Grok Build·Antigravity·Kiro·Pi·Muse Code·fx와 ACP를 지원하는 agent |
-| 원격 수집     | 기본으로 사용 이벤트를 보냄. "Prompts, responses, file contents, and credentials are never included"             |
-| 확인일        | 2026-12-02                                                                                                       |
+| 항목          | 내용                                                                                                      |
+|---------------|-----------------------------------------------------------------------------------------------------------|
+| 공식 저장소   | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code), 사이트 [t3.codes](https://t3.codes)            |
+| 라이선스      | MIT(소스 코드만 해당, 상표는 제외)                                                                        |
+| 확인한 판     | v0.1.15(2026-12-08). nightly 판이 따로 나옴                                                               |
+| 지원 운영체제 | macOS·Windows·Linux(Arch·Debian/Ubuntu·Nix), WSL                                                          |
+| 지원 agent    | README 기준 Claude Code·Codex·OpenCode·Grok Build·Antigravity·Kiro·Pi·Muse Code·fx와 ACP를 지원하는 agent |
+| 원격 수집     | 기본으로 사용 이벤트를 보냄. "Prompts, responses, file contents, and credentials are never included"      |
+| 확인일        | 2026-12-08                                                                                                |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -65,6 +65,8 @@ npx t3@latest
 winget install T3Tools.T3Code
 # 또는
 scoop install extras/t3code
+# CLI(서버) 설치 스크립트: 내용을 먼저 확인한 뒤 실행
+irm https://t3.codes/install.ps1 | iex
 ```
 
 - Debian/Ubuntu는 GitHub Releases의 `.deb`, Nix는 nixpkgs의 `t3code`를 씁니다.
@@ -91,12 +93,12 @@ scoop install extras/t3code
 
 휴대폰 앱(iOS·Android)은 "a remote control—your host computer runs the agents"입니다. 연결 방법은 네 가지입니다.
 
-| 연결 방법  | 내용                                                                                                                                |
-|------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| T3 Connect | 계정 로그인 필요. 트래픽은 Cloudflare tunnel(`cloudflared`)로 흐르고 T3 중계는 연결만 조율("without proxying"). 호스트 3대까지 무료 |
-| LAN 짝짓기 | `t3 pair`                                                                                                                           |
-| Tailscale  | Tailscale HTTPS 주소로 연결                                                                                                         |
-| SSH        | SSH로 호스트에 연결                                                                                                                 |
+| 연결 방법  | 내용                                                                                                                                                                                    |
+|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| T3 Connect | 계정 로그인 필요. 트래픽은 Cloudflare tunnel(`cloudflared`)로 흐르고 T3 중계는 연결만 조율("without proxying"). 무료 계정은 호스트 3대까지(T3 Chat 유료 연결 시 Pro 10대·Premier 100대) |
+| LAN 짝짓기 | `t3 pair`                                                                                                                                                                               |
+| Tailscale  | Tailscale HTTPS 주소로 연결                                                                                                                                                             |
+| SSH        | SSH로 호스트에 연결                                                                                                                                                                     |
 
 - 🟡 미검증: T3 Connect가 종단 간 암호화인지는 문서에 적혀 있지 않습니다. 회사 코드를 다룰 때는 LAN·Tailscale·SSH처럼 직접 관리하는 경로를 먼저 검토합니다.
 
@@ -116,8 +118,8 @@ scoop install extras/t3code
 
 ## 참고 자료
 
-- T3 Code: [GitHub](https://github.com/pingdotgg/t3code), [t3.codes](https://t3.codes) — ★★★☆☆
-- 사용자 문서(저장소 `docs/user/`): [설치](https://github.com/pingdotgg/t3code/blob/main/docs/user/install.md), [권한 모드](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md), [원격 접속](https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md), [원격 수집](https://github.com/pingdotgg/t3code/blob/main/docs/user/telemetry.md), [FAQ](https://github.com/pingdotgg/t3code/blob/main/docs/user/faq.md) — ★★★☆☆
+- T3 Code: [GitHub](https://github.com/pingdotgg/t3code), [t3.codes](https://t3.codes) — ★★★☆☆ (확인일 2026-12-08)
+- 사용자 문서(저장소 `docs/user/`): [설치](https://github.com/pingdotgg/t3code/blob/main/docs/user/install.md), [권한 모드](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md), [원격 접속](https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md), [원격 수집](https://github.com/pingdotgg/t3code/blob/main/docs/user/telemetry.md), [FAQ](https://github.com/pingdotgg/t3code/blob/main/docs/user/faq.md) — ★★★☆☆ (확인일 2026-12-08)
 - [공식 참조 노트](../../_reference/ai_agent_workspace_tools_official_notes.md)
 - [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)
 
@@ -136,6 +138,6 @@ scoop install extras/t3code
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

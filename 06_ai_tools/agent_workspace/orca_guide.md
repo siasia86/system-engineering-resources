@@ -1,7 +1,7 @@
 # Orca 가이드
 <!-- reference: _reference/ai_agent_workspace_tools_official_notes.md -->
 
-Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고, 결과를 비교·검토하는 데스크톱 작업 공간입니다. 휴대폰 앱과 원격 서버 실행도 지원합니다. 2026-12-02에 공식 저장소(`stablyai/orca`, v1.4.286)와 orca.dev 문서를 다시 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 첫 조사(2026-10-27) 내용은 [AI 에이전트 운영 도구](../ai_agent_workspace_tools.md), 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)에 있습니다.
+Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고, 결과를 비교·검토하는 데스크톱 작업 공간입니다. 휴대폰 앱과 원격 서버 실행도 지원합니다. 2026-12-08에 공식 저장소(`stablyai/orca`, v1.4.298)와 orca.dev 문서를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 다른 운영 도구는 [AI 에이전트 운영 도구](../ai_agent_workspace_tools.md), 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)에 있습니다.
 
 ## 목차
 
@@ -15,17 +15,17 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고,
 
 ## 1. 개요와 기본 정보
 
-저장소 설명은 "Orca lets you run a fleet of bots with your own subscription"입니다. 공식 사이트 주소는 10-27의 `onorca.dev`에서 `orca.dev`로 바뀌었습니다.
+저장소 설명은 "Orca lets you run a fleet of bots with your own subscription"입니다. 공식 사이트는 `orca.dev`입니다(옛 주소 `onorca.dev`).
 
 | 항목          | 내용                                                                                             |
 |---------------|--------------------------------------------------------------------------------------------------|
 | 공식 저장소   | [`stablyai/orca`](https://github.com/stablyai/orca), 사이트 [orca.dev](https://orca.dev)         |
 | 라이선스      | MIT                                                                                              |
-| 확인한 판     | v1.4.286(2026-12-01). 거의 매일 릴리스                                                           |
+| 확인한 판     | v1.4.298(2026-12-08). 거의 매일 릴리스                                                           |
 | 지원 운영체제 | macOS(arm64·x64), Windows, Linux(AppImage, AUR)                                                  |
-| 휴대폰        | iOS·Android 앱(beta)                                                                             |
+| 휴대폰        | iOS·Android 앱(beta, 문서 "The mobile companion is in beta.")                                    |
 | 지원 agent    | "any CLI agent". README 로고 기준 Claude Code·Codex·Cursor·Copilot·Grok·OpenCode·Kiro 등 30여 개 |
-| 확인일        | 2026-12-02                                                                                       |
+| 확인일        | 2026-12-08                                                                                       |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -76,15 +76,15 @@ yay -S stably-orca-bin
 
 ## 5. 원격과 휴대폰
 
-| 방식           | 내용                                                                                             |
-|----------------|--------------------------------------------------------------------------------------------------|
-| SSH 호스트     | "Agents keep running on the host; laptop reattaches"                                             |
-| 원격 Orca 서버 | 직접 관리하는 컴퓨터에서 `orca serve`. Tailscale 사용을 권장                                     |
-| 클라우드 VM    | worktree마다 VM을 띄우는 실험 기능. 사용자의 클라우드 계정을 씀                                  |
-| 휴대폰 짝짓기  | 10분 뒤 만료되는 일회용 코드·QR로 짝짓고 기기 토큰을 만듭니다                                    |
-| 휴대폰 연결    | Orca Relay(로그인 필요) 또는 LAN·Tailscale 직접 연결(기본 포트 6768). 세션은 데스크톱이 가집니다 |
+| 방식           | 내용                                                                                                   |
+|----------------|--------------------------------------------------------------------------------------------------------|
+| SSH 호스트     | "Agents keep running on the host; laptop reattaches"                                                   |
+| 원격 Orca 서버 | 직접 관리하는 컴퓨터에서 `orca serve`. Tailscale 사용을 권장                                           |
+| 클라우드 VM    | worktree마다 VM을 띄우는 실험 기능. 사용자의 클라우드 계정을 씀                                        |
+| 휴대폰 짝짓기  | 일회용 코드·QR로 짝짓고 기기 토큰을 만듭니다. 코드는 휴대폰용 10분, runtime 클라이언트용 1시간 뒤 만료 |
+| 휴대폰 연결    | Orca Relay(로그인 필요) 또는 LAN·Tailscale 직접 연결(기본 포트 6768). 세션은 데스크톱이 가집니다       |
 
-- 🟡 미검증: Orca Relay의 암호화 방식(종단 간 여부)과 중계 서버 직접 운영 방법은 문서에서 찾지 못했습니다.
+- 🟡 미검증: Orca Relay의 종단 간 암호화 여부와 중계 서버 직접 운영 방법은 문서에서 찾지 못했습니다. 휴대폰 문서는 중계가 바깥으로 여는 WSS 연결을 쓴다는 전송 방식만 적었습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -103,10 +103,10 @@ yay -S stably-orca-bin
 
 ## 참고 자료
 
-- Orca: [GitHub](https://github.com/stablyai/orca), [orca.dev](https://orca.dev) — ★★★☆☆
+- Orca: [GitHub](https://github.com/stablyai/orca), [orca.dev](https://orca.dev) — ★★★☆☆ (확인일 2026-12-08)
 - Orca 채팅 화면: [orca.dev/docs/agents/native-chat](https://orca.dev/docs/agents/native-chat) — ★★★☆☆
 - Orca 실행 방식: [orca.dev/docs/ways-to-run](https://orca.dev/docs/ways-to-run) — ★★★☆☆
-- Orca 휴대폰: [orca.dev/docs/mobile](https://orca.dev/docs/mobile) — ★★★☆☆
+- Orca 휴대폰: [orca.dev/docs/mobile](https://orca.dev/docs/mobile) — ★★★☆☆ (확인일 2026-12-08)
 - Orca 원격 수집: [orca.dev/docs/telemetry](https://orca.dev/docs/telemetry) — ★★★☆☆
 - Orca Bots 보안: [orca.dev/docs/bots/security](https://orca.dev/docs/bots/security) — ★★★☆☆
 - [공식 참조 노트](../../_reference/ai_agent_workspace_tools_official_notes.md)
@@ -128,6 +128,6 @@ yay -S stably-orca-bin
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

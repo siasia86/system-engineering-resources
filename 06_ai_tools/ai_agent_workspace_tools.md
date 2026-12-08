@@ -1,7 +1,7 @@
 # AI 코딩 에이전트 운영 도구 (herdr·omp·Orca 외)
 <!-- reference: _reference/ai_agent_workspace_tools_official_notes.md -->
 
-Claude Code·Codex 같은 coding agent를 여러 개 띄우고, 끊기지 않게 유지하고, 병렬로 맡기고, 결과를 검토하는 데 쓰는 도구를 정리합니다. 2026-10-27에 각 도구의 공식 GitHub 저장소와 README를 확인한 조사 문서이며, 도구를 설치하거나 실행해 본 결과는 아닙니다. Agent 자체의 비교는 [AI 코딩 도구 비교](ai_coding_tools_comparison.md)를 참조합니다. herdr·Orca·Zed·Paseo·T3 Code·opencode 여섯 도구의 비교와 Claude 구독 방식은 [에이전트 운영 도구 비교](ai_agent_workspace_tools_comparison.md)에 있습니다(2026-12-02).
+Claude Code·Codex 같은 coding agent를 여러 개 띄우고, 끊기지 않게 유지하고, 병렬로 맡기고, 결과를 검토하는 데 쓰는 도구를 정리합니다. 각 도구의 공식 GitHub 저장소와 README를 확인한 조사 문서이며(최근 확인일 2026-12-08), 도구를 설치하거나 실행해 본 결과는 아닙니다. Agent 자체의 비교는 [AI 코딩 도구 비교](ai_coding_tools_comparison.md)를 참조합니다. herdr·Orca·Zed·Paseo·T3 Code·opencode 여섯 도구의 비교와 Claude 구독 방식은 [에이전트 운영 도구 비교](ai_agent_workspace_tools_comparison.md)에 있습니다.
 
 ## 목차
 
@@ -35,7 +35,7 @@ coding agent를 오래, 여러 개 쓰기 시작하면 agent 성능보다 운영
 | omp   | Agent(harness) | 터미널 coding agent       | MIT        | LSP·디버거·subagent를 갖춘 pi 기반 agent           |
 | Orca  | Orchestrator   | 데스크톱 앱 + 모바일 앱   | MIT        | 한 작업을 여러 agent에 worktree로 나눠 맡기고 비교 |
 
-별 수·버전은 [참조 노트](../_reference/ai_agent_workspace_tools_official_notes.md)의 2026-10-27 값을 참고합니다. 세 도구 모두 2025-12 이후 만들어져 매일 가까이 릴리스되므로 기능과 명령이 자주 바뀝니다.
+별 수·버전은 [참조 노트](../_reference/ai_agent_workspace_tools_official_notes.md)의 2026-12-08 값을 참고합니다. 세 도구 모두 2025-12 이후 만들어져 매일 가까이 릴리스되므로 기능과 명령이 자주 바뀝니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -43,10 +43,10 @@ coding agent를 오래, 여러 개 쓰기 시작하면 agent 성능보다 운영
 
 herdr는 coding agent를 위한 터미널 작업 공간 관리자입니다. agent CLI를 감싸지 않고 터미널만 백그라운드 서버에 맡겨, 클라이언트를 닫거나 SSH가 끊겨도 작업이 이어지고 pane마다 working·blocked·idle 상태를 표시합니다(Apache-2.0, Rust 단일 바이너리).
 
-설치·기능·Claude Code 연동·SSH 원격은 [herdr 가이드](agent_workspace/herdr_guide.md)에 있습니다. 2026-12-02 재확인에서 달라진 점은 다음과 같습니다.
+설치·기능·Claude Code 연동·SSH 원격은 [herdr 가이드](agent_workspace/herdr_guide.md)에 있습니다. 현재 상태(2026-12-08 확인)는 다음과 같습니다.
 
-- 정식 릴리스는 v0.9.5(2026-10-14) 그대로이며 별도 preview 판이 나옵니다.
-- README에 Windows PowerShell 설치 줄이 들어갔고, Windows 문서에 정식 지원 문구가 생겼다는 보고가 있습니다(미검증).
+- 최신 정식 릴리스는 v0.9.5(2026-10-14)이며 별도 preview 판이 나옵니다.
+- Windows는 정식 지원입니다(공식 Windows 문서 "Native Windows support is generally available."). README에 Windows PowerShell 설치 줄이 있습니다.
 - Claude Code 연동(`herdr integration install claude`)은 `SessionStart` hook만 더하고, 상태는 화면 감지로 읽습니다.
 
 **잘 맞는 경우:** SSH로 서버에 접속해 agent를 오래 돌리는 경우, tmux를 이미 쓰면서 agent 상태 표시가 필요한 경우.
@@ -97,9 +97,9 @@ brew install can1357/tap/omp
 
 Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 결과를 비교·검토하는 데스크톱 작업 공간입니다(MIT, macOS·Windows·Linux, iOS·Android 앱).
 
-설치·기능·채팅 방식과 CLI 방식·원격·원격 수집은 [Orca 가이드](agent_workspace/orca_guide.md)에 있습니다. 2026-12-02 재확인에서 달라진 점은 다음과 같습니다.
+설치·기능·채팅 방식과 CLI 방식·원격·원격 수집은 [Orca 가이드](agent_workspace/orca_guide.md)에 있습니다. 현재 상태(2026-12-08 확인)는 다음과 같습니다.
 
-- 공식 사이트가 `onorca.dev`에서 `orca.dev`로 바뀌었고 판은 v1.4.286(2026-12-01)입니다.
+- 공식 사이트는 `orca.dev`(옛 `onorca.dev`)이고 판은 v1.4.298(2026-12-08)입니다.
 - agent를 채팅 화면(Chat UI)과 실제 CLI 터미널 중 골라 돌립니다.
 - 원격 실행이 SSH 호스트, 직접 관리하는 `orca serve`, worktree별 클라우드 VM(실험)으로 늘었습니다.
 - 사용 기록을 보내는 원격 수집이 있으며 설정이나 `DO_NOT_TRACK=1`로 끌 수 있습니다.
@@ -110,7 +110,7 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 
 ## 5. 함께 볼 도구
 
-세 도구와 같은 문제를 다루거나 함께 쓰기 좋은 도구입니다. 모두 2026-10-27에 공식 저장소를 확인했습니다.
+세 도구와 같은 문제를 다루거나 함께 쓰기 좋은 도구입니다. 모두 2026-12-08에 공식 저장소의 라이선스·릴리스·보관 여부를 확인했습니다.
 
 | 도구          | 계층      | 라이선스      | 용도                                                                                                       |
 |---------------|-----------|---------------|------------------------------------------------------------------------------------------------------------|
@@ -125,11 +125,11 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 
 ### 상태 주의
 
-| 도구          | 상태                                                              |
-|---------------|-------------------------------------------------------------------|
-| Vibe Kanban   | README에 서비스 종료(sunsetting)를 알림. 새로 도입하지 않음       |
-| Crystal       | Nimbalyst로 바뀌었다고 안내하며 2026-02 이후 저장소 갱신 없음     |
-| container-use | 마지막 릴리스가 2025-08. 저장소 활동은 이어지나 도입 전 상태 확인 |
+| 도구          | 상태                                                                          |
+|---------------|-------------------------------------------------------------------------------|
+| Vibe Kanban   | README에 서비스 종료("Vibe Kanban is sunsetting.")를 알림. 새로 도입하지 않음 |
+| Crystal       | Nimbalyst로 바뀌었다고 안내하며 2026-02 이후 저장소 갱신 없음                 |
+| container-use | 마지막 릴리스가 2025-08. 저장소 활동은 이어지나 도입 전 상태 확인             |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -166,15 +166,15 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 
 ## 참고 자료
 
-- herdr: [GitHub](https://github.com/herdrdev/herdr), [문서](https://herdr.dev/docs/) — ★★★☆☆
-- omp (Oh My Pi): [GitHub](https://github.com/can1357/oh-my-pi), [omp.sh](https://omp.sh/) — ★★★☆☆
-- Orca: [GitHub](https://github.com/stablyai/orca), [문서](https://orca.dev/docs) — ★★★☆☆
-- pi: [GitHub](https://github.com/earendil-works/pi) — ★★★☆☆
-- OpenCode: [GitHub](https://github.com/anomalyco/opencode) — ★★★☆☆
-- cmux: [GitHub](https://github.com/manaflow-ai/cmux) — ★★★☆☆
-- Claude Squad: [GitHub](https://github.com/smtg-ai/claude-squad) — ★★★☆☆
-- container-use: [GitHub](https://github.com/dagger/container-use) — ★★★☆☆
-- ccusage: [GitHub](https://github.com/ccusage/ccusage) — ★★★☆☆
+- herdr: [GitHub](https://github.com/herdrdev/herdr), [문서](https://herdr.dev/docs/), [Windows 지원](https://herdr.dev/docs/windows-beta/) — ★★★☆☆ (확인일 2026-12-08)
+- omp (Oh My Pi): [GitHub](https://github.com/can1357/oh-my-pi), [omp.sh](https://omp.sh/) — ★★★☆☆ (확인일 2026-12-08)
+- Orca: [GitHub](https://github.com/stablyai/orca), [문서](https://orca.dev/docs) — ★★★☆☆ (확인일 2026-12-08)
+- pi: [GitHub](https://github.com/earendil-works/pi) — ★★★☆☆ (확인일 2026-12-08)
+- OpenCode: [GitHub](https://github.com/anomalyco/opencode) — ★★★☆☆ (확인일 2026-12-08)
+- cmux: [GitHub](https://github.com/manaflow-ai/cmux) — ★★★☆☆ (확인일 2026-12-08)
+- Claude Squad: [GitHub](https://github.com/smtg-ai/claude-squad) — ★★★☆☆ (확인일 2026-12-08)
+- container-use: [GitHub](https://github.com/dagger/container-use) — ★★★☆☆ (확인일 2026-12-08)
+- ccusage: [GitHub](https://github.com/ccusage/ccusage) — ★★★☆☆ (확인일 2026-12-08)
 - herdr 소개 기사: [TecMint](https://www.tecmint.com/herdr-run-ai-coding-agents-in-linux-terminal/) — ★★☆☆☆
 - omp 소개 기사: [Better Stack](https://betterstack.com/community/guides/ai/oh-my-pi-ai-coding-agent/) — ★★☆☆☆
 - Orca 소개 기사: [AgentConn](https://agentconn.com/blog/orca-ade-agent-fleet-parallel-coding-agents-2026/) — ★★☆☆☆
@@ -198,6 +198,6 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

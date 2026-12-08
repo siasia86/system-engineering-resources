@@ -1,7 +1,7 @@
 # opencode 가이드
 <!-- reference: _reference/ai_agent_workspace_tools_official_notes.md -->
 
-opencode는 모델 공급자를 가리지 않는 오픈소스 터미널 coding agent입니다. 이 묶음의 다른 도구가 agent를 띄우고 관리하는 쪽이라면, opencode는 agent 자체이면서 서버·웹 화면도 갖췄습니다. 2026-12-02에 공식 저장소(`anomalyco/opencode`)와 opencode.ai 문서·변경 이력을 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)를 참고합니다.
+opencode는 모델 공급자를 가리지 않는 오픈소스 터미널 coding agent입니다. 이 묶음의 다른 도구가 agent를 띄우고 관리하는 쪽이라면, opencode는 agent 자체이면서 서버·웹 화면도 갖췄습니다. 2026-12-08에 공식 저장소(`anomalyco/opencode`)와 opencode.ai 문서·변경 이력을 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)를 참고합니다.
 
 ## 목차
 
@@ -19,12 +19,12 @@ opencode는 모델 공급자를 가리지 않는 오픈소스 터미널 coding a
 |---------------|-------------------------------------------------------------------------------------------------------------------------------------|
 | 공식 저장소   | [`anomalyco/opencode`](https://github.com/anomalyco/opencode)(옛 `sst/opencode`), 문서 [opencode.ai/docs](https://opencode.ai/docs) |
 | 라이선스      | MIT                                                                                                                                 |
-| 확인한 판     | v2.4.3(2026-11-29). GitHub의 "Latest" 표시는 v1.19.6(2026-11-17)에 남아 있고 현재 문서는 v2 기준                                    |
-| 지원 운영체제 | CLI와 데스크톱 앱이 macOS·Windows·Linux(.deb·.rpm·AppImage)용으로 나옴                                                              |
+| 확인한 판     | v2.4.6(2026-12-08, GitHub "Latest"). 현재 문서는 v2 기준                                                                            |
+| 지원 운영체제 | CLI와 데스크톱 앱이 macOS·Windows(x64·ARM64)·Linux(.deb·.rpm·AppImage, x64·ARM64)용으로 나옴                                        |
 | 모델 공급자   | models.dev 목록 기준 OpenAI·Anthropic·Google·xAI·Bedrock·Azure·Vertex·OpenRouter·Ollama·LM Studio·vLLM 등                           |
-| 확인일        | 2026-12-02                                                                                                                          |
+| 확인일        | 2026-12-08                                                                                                                          |
 
-- 🔵 2026-10-27 조사 때 판은 v1.19.4였습니다. 그 뒤 v2로 올라가며 설치 경로(`/v2/install`, `opencode-v2`)와 문서가 바뀌었습니다.
+- 🔵 v2부터 설치 경로(`/v2/install`, `opencode-v2`)가 v1과 다릅니다. v1 기준 글의 설치 명령은 그대로 쓰지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -51,12 +51,13 @@ curl -fsSL https://opencode.ai/v2/install | bash
 # 또는
 brew install anomalyco/tap/opencode-v2
 npm install -g @opencode/cli
+mise use -g opencode
 
 # 작업 폴더에서 실행
 opencode
 ```
 
-- 공식 문서: "Windows package managers are not supported." Windows는 내려받기 빌드를 씁니다.
+- 공식 문서: "Windows package managers are not supported." Windows는 내려받기 빌드(ARM64·x64·x64 baseline)를 씁니다.
 - 🟡 미검증: 위 명령은 공식 문서 그대로이며 실행하지 않았습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -83,7 +84,7 @@ opencode에서 Claude 모델을 쓰는 길은 바뀌어 왔습니다.
 |-------------|-----------------------------------------------------------------------------------------------------------|
 | 서버 포트   | 기본 49374(Windows는 28894)                                                                               |
 | 인증        | Basic 인증. 사용자 이름 `opencode`, 비밀번호는 `OPENCODE_PASSWORD` 환경 변수                              |
-| 원격 짝짓기 | `opencode pair`가 일회용 연결 주소를 출력하고, `--remote`는 OpenTunnel을 거칩니다                         |
+| 원격 짝짓기 | `opencode pair`가 일회용 연결 주소(5분 뒤 만료)를 출력하고, `--remote`는 OpenTunnel을 거칩니다            |
 | 컨테이너    | `ghcr.io/anomalyco/opencode` 이미지                                                                       |
 | 휴대폰      | 문서에 "Scanning the QR code from the OpenCode app" 문구가 있으나 공식 휴대폰 앱의 배포처는 확인하지 못함 |
 
@@ -93,23 +94,23 @@ opencode에서 Claude 모델을 쓰는 길은 바뀌어 왔습니다.
 
 ## 6. 제한과 미검증 항목
 
-| 구분      | 내용                                                                                     |
-|-----------|------------------------------------------------------------------------------------------|
-| 🟡 미검증 | 설치·실행·서버 연결을 직접 해 보지 않았습니다                                            |
-| 🟡 미검증 | 공식 휴대폰 앱의 존재와 배포처(검색에는 제3자 앱만 나옴)                                 |
-| 🟡 미검증 | Claude 구독 로그인을 뺀 공식 이유                                                        |
-| 🟡 미검증 | v2.4.3의 계정 순환(`configDir`) 기능은 검색 결과로만 확인                                |
-| 🔵 참고   | 판이 빠르게 바뀝니다(10-27 v1.19.4 → 12-02 v2.4.3). 명령은 공식 문서에서 다시 확인합니다 |
+| 구분      | 내용                                                                             |
+|-----------|----------------------------------------------------------------------------------|
+| 🟡 미검증 | 설치·실행·서버 연결을 직접 해 보지 않았습니다                                    |
+| 🟡 미검증 | 공식 휴대폰 앱의 존재와 배포처(검색에는 제3자 앱만 나옴)                         |
+| 🟡 미검증 | Claude 구독 로그인을 뺀 공식 이유                                                |
+| 🟡 미검증 | v2.4.3의 계정 순환(`configDir`) 기능은 검색 결과로만 확인                        |
+| 🔵 참고   | 판이 빠르게 바뀝니다(며칠 간격으로 릴리스). 명령은 공식 문서에서 다시 확인합니다 |
 
 [⬆ 목차로 돌아가기](#목차)
 
 ## 참고 자료
 
-- opencode: [GitHub](https://github.com/anomalyco/opencode), [문서](https://opencode.ai/docs) — ★★★☆☆
-- 공급자: [opencode.ai/docs/providers](https://opencode.ai/docs/providers) — ★★★☆☆
+- opencode: [GitHub](https://github.com/anomalyco/opencode), [문서](https://opencode.ai/docs) — ★★★☆☆ (확인일 2026-12-08)
+- 공급자: [opencode.ai/docs/providers](https://opencode.ai/docs/providers) — ★★★☆☆ (확인일 2026-12-08)
 - agent: [opencode.ai/docs/agents](https://opencode.ai/docs/agents) — ★★★☆☆
 - 권한: [opencode.ai/docs/permissions](https://opencode.ai/docs/permissions) — ★★★☆☆
-- 웹·서버: [opencode.ai/docs/cli/web](https://opencode.ai/docs/cli/web) — ★★★☆☆
+- 웹·서버: [opencode.ai/docs/cli/web](https://opencode.ai/docs/cli/web) — ★★★☆☆ (확인일 2026-12-08)
 - ACP: [opencode.ai/docs/acp](https://opencode.ai/docs/acp) — ★★★☆☆
 - 변경 이력 v1.3.0: [opencode.ai/changelog/v1.3.0](https://opencode.ai/changelog/v1.3.0.md) — ★★★☆☆
 - 변경 이력 v2.2.3: [opencode.ai/changelog/v2.2.3](https://opencode.ai/changelog/v2.2.3) — ★★★☆☆
@@ -131,6 +132,6 @@ opencode에서 Claude 모델을 쓰는 길은 바뀌어 왔습니다.
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

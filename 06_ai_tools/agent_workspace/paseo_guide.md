@@ -1,7 +1,7 @@
 # Paseo 가이드
 <!-- reference: _reference/ai_agent_workspace_tools_official_notes.md -->
 
-Paseo는 내 컴퓨터에서 도는 데몬이 coding agent를 실행하고, 데스크톱·휴대폰·웹·CLI 화면이 그 데몬에 붙어 agent를 지켜보고 지시하는 도구입니다. 2026-12-02에 공식 저장소(`getpaseo/paseo`, v0.18.2)와 공식 문서를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)를 참고합니다.
+Paseo는 내 컴퓨터에서 도는 데몬이 coding agent를 실행하고, 데스크톱·휴대폰·웹·CLI 화면이 그 데몬에 붙어 agent를 지켜보고 지시하는 도구입니다. 2026-12-08에 공식 저장소(`getpaseo/paseo`, v0.20.2)와 공식 문서를 확인한 조사 문서이며, 설치·실행해 본 결과는 아닙니다. 다른 도구와의 비교는 [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)를 참고합니다.
 
 ## 목차
 
@@ -27,15 +27,15 @@ Paseo의 구조는 README의 한 문장으로 요약됩니다. "Paseo runs a loc
       [Claude Code] [Codex] [OpenCode] [Copilot] ...
 ```
 
-| 항목           | 내용                                                                                                   |
-|----------------|--------------------------------------------------------------------------------------------------------|
-| 공식 저장소    | [`getpaseo/paseo`](https://github.com/getpaseo/paseo), 사이트 [paseo.sh](https://paseo.sh)             |
-| 라이선스       | Apache-2.0(제3자 구성 요소 제외). GitHub에는 NOASSERTION으로 표시됨                                    |
-| 확인한 판      | v0.18.2(2026-11-30)                                                                                    |
-| 배포 파일      | Windows(x64·arm64) 설치 파일, macOS dmg·zip, Linux deb·rpm·AppImage·tar.gz, Android apk, iOS 앱        |
-| 지원 agent     | README 기준 Claude Code·Codex·Copilot·OpenCode·Pi·Antigravity·Muse Code. Cursor·Gemini CLI도 실행 가능 |
-| 계정·원격 수집 | "Paseo collects no telemetry, requires no account"                                                     |
-| 확인일         | 2026-12-02                                                                                             |
+| 항목           | 내용                                                                                                              |
+|----------------|-------------------------------------------------------------------------------------------------------------------|
+| 공식 저장소    | [`getpaseo/paseo`](https://github.com/getpaseo/paseo), 사이트 [paseo.sh](https://paseo.sh)                        |
+| 라이선스       | Apache-2.0(제3자 구성 요소 제외). GitHub에는 NOASSERTION으로 표시됨                                               |
+| 확인한 판      | v0.20.2(2026-12-08)                                                                                               |
+| 배포 파일      | Windows(x64·arm64) 설치 파일, macOS dmg·zip, Linux deb·rpm·AppImage·tar.gz, Android apk, iOS 앱                   |
+| 지원 agent     | README 기준 Claude Code·Codex·Copilot·OpenCode·Pi·Antigravity·Muse Code·fx·Hoplite. Cursor·Gemini CLI도 실행 가능 |
+| 계정·원격 수집 | "Paseo collects no telemetry, requires no account"                                                                |
+| 확인일         | 2026-12-08                                                                                                        |
 
 - 🔵 Windows 지원을 명시한 지원 목록은 찾지 못했습니다. 릴리스에 Windows 설치 파일이 있고 문제 해결 문서에 Windows 설명이 있다는 점까지만 확인했습니다.
 - 🔵 저작권자는 개인 한 명이고, 커밋 대부분이 같은 개발자의 것입니다(GitHub 기여자 집계). 도입 전 유지 체계를 고려합니다.
@@ -64,8 +64,11 @@ Paseo의 구조는 README의 한 문장으로 요약됩니다. "Paseo runs a loc
 npm install -g @getpaseo/cli
 paseo
 
-# 컨테이너 이미지
-docker pull ghcr.io/getpaseo/paseo:latest
+# 컨테이너(데몬과 웹 화면): 접속 비밀번호는 미리 환경 변수 PASEO_PASSWORD에 넣어 둠
+docker run -d --name paseo -p 6767:6767 \
+  -e PASEO_PASSWORD \
+  -v "$PWD/paseo-home:/home/paseo" -v "$PWD:/workspace" \
+  ghcr.io/getpaseo/paseo:latest
 
 # agent용 skill 추가
 npx skills add getpaseo/paseo
@@ -93,12 +96,12 @@ npx skills add getpaseo/paseo
 
 ## 5. 원격과 휴대폰
 
-| 항목      | 내용                                                                                                        |
-|-----------|-------------------------------------------------------------------------------------------------------------|
-| 기본 상태 | 데몬은 `127.0.0.1:6767`에서 듣습니다. "Relay is off on new installations."                                  |
-| 중계      | 켜면 휴대폰과 데몬 사이를 중계 서버가 잇습니다. 중계 서버는 오픈소스(`getpaseo/paseo-relay`, Elixir)        |
-| 암호화    | 중계 사용 시 "All traffic between your phone and daemon is end-to-end encrypted"(X25519·ChaCha20-Poly1305)  |
-| 접속 제어 | "By default, anyone who can reach the daemon's listening address can connect." 비밀번호를 선택해 둘 수 있음 |
+| 항목      | 내용                                                                                                             |
+|-----------|------------------------------------------------------------------------------------------------------------------|
+| 기본 상태 | 데몬은 `127.0.0.1:6767`에서 듣습니다. "Relay is off on new installations." 기기를 짝지을 때 중계를 켤지 묻습니다 |
+| 중계      | 켜면 휴대폰과 데몬 사이를 중계 서버가 잇습니다. 중계 서버는 오픈소스(`getpaseo/paseo-relay`, Elixir)             |
+| 암호화    | 중계 사용 시 "All traffic between your phone and daemon is end-to-end encrypted"(X25519·ChaCha20-Poly1305)       |
+| 접속 제어 | "By default, anyone who can reach the daemon's listening address can connect." 비밀번호를 선택해 둘 수 있음      |
 
 - 🟠 데몬의 듣는 주소를 `127.0.0.1` 밖으로 바꾸면, 기본값으로는 그 주소에 닿는 누구나 붙을 수 있습니다. 주소를 넓힐 때는 비밀번호를 설정하고 방화벽·VPN 안으로 제한합니다.
 - 🟡 미검증: 중계 서버를 직접 운영하는 절차는 문서에서 찾지 못했습니다(저장소 이름만 확인).
@@ -119,9 +122,9 @@ npx skills add getpaseo/paseo
 
 ## 참고 자료
 
-- Paseo: [GitHub](https://github.com/getpaseo/paseo), [문서](https://paseo.sh/docs) — ★★★☆☆
+- Paseo: [GitHub](https://github.com/getpaseo/paseo), [문서](https://paseo.sh/docs) — ★★★☆☆ (확인일 2026-12-08)
 - Paseo Claude Code 공급자: [paseo.sh/docs/supported-providers/claude-code](https://paseo.sh/docs/supported-providers/claude-code) — ★★★☆☆
-- Paseo 보안: [paseo.sh/docs/security](https://paseo.sh/docs/security) — ★★★☆☆
+- Paseo 보안: [paseo.sh/docs/security](https://paseo.sh/docs/security) — ★★★☆☆ (확인일 2026-12-08)
 - Paseo 중계 서버: [GitHub](https://github.com/getpaseo/paseo-relay) — ★★★☆☆
 - [공식 참조 노트](../../_reference/ai_agent_workspace_tools_official_notes.md)
 - [에이전트 운영 도구 비교](../ai_agent_workspace_tools_comparison.md)
@@ -141,6 +144,6 @@ npx skills add getpaseo/paseo
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.
