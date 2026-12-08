@@ -39,6 +39,7 @@
 | [게임 이펙트 리소스](blender/blender_game_vfx.md)                  | 스킬·장비 이펙트 메시, 텍스처, 플립북, 엔진 넘기기      | 2026-12-05 |
 | [게임 캐릭터 동작](blender/blender_game_character_motion.md)       | 스킬 시전·공격 모션, 게임용 리그, 루트 모션, 리타겟팅   | 2026-12-05 |
 | [게임 아트 자료 목록](blender/blender_game_art_resources.md)       | 애드온, 엔진 연결, 무료 에셋·텍스처·모션 자료           | 2026-12-05 |
+| [쿼터뷰 MMORPG 에셋](blender/blender_isometric_mmorpg_assets.md)   | 2:1 카메라, 8방향 렌더, 렌더 애드온, Aseprite·Tiled MCP | 2026-12-08 |
 
 AI 2D 생성 문서(조사 문서, 실행 시험 없음):
 
@@ -62,6 +63,6 @@ AI 2D 생성 문서(조사 문서, 실행 시험 없음):
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-07
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -20,6 +20,7 @@ sources:
   - https://github.com/effekseer/Effekseer
   - https://projects.blender.org/lab/blender_mcp
   - https://github.com/wrong-nebula/sculta
+  - https://extensions.blender.org/add-ons/sprite-sheet-generator/
 ---
 
 # Blender 게임 아트 공식 자료 참조 노트
@@ -118,7 +119,23 @@ sources:
 | FishWoWater/trellis_blender                     | 없음             | push 2025-12-29     | 81     |
 | wrong-nebula/sculta (옛 forma, 2026-12-08 추가) | GPL-3.0-or-later | v0.4.6 (2026-12-07) | 12,840 |
 
-## 8. 미확인
+## 8. 쿼터뷰 MMORPG 에셋 근거 (2026-12-08 추가)
+
+| 대상                      | 확인한 값                                                                                     | 근거                   |
+|---------------------------|-----------------------------------------------------------------------------------------------|------------------------|
+| Sprite Sheet Generator    | 2.2.3, GPL-3.0-or-later, Blender 4.2+, "armature rotation"                                    | Blender Extensions API |
+| Sprite Sheet Maker        | 5.3.1, GPL-3.0-or-later, Blender 5.1+, 픽셀화 옵션                                            | 같음                   |
+| Isometric Scene Setup     | 1.0.1, GPL-3.0-or-later·MIT, Blender 4.2+, 2D 노멀 맵 렌더                                    | 같음                   |
+| Sequenced Bake            | 1.2.1, GPL-3.0-or-later, Blender 5.0+                                                         | 같음                   |
+| diivi/aseprite-mcp        | MIT, push 2026-11-29, 별 1,137                                                                | GitHub API             |
+| MalloyTheDev/aseprite-mcp | MIT, push 2026-12-06, 별 47                                                                   | 같음                   |
+| mapeditor/tiled           | NOASSERTION, push 2026-12-04, 별 13,128                                                       | 같음                   |
+| chrisgliddon/tiled-mcp    | MIT, push 2026-03-01, 별 6                                                                    | 같음                   |
+| ClassicUO / flare-engine  | BSD-2-Clause / GPL-3.0                                                                        | 같음                   |
+| 쿼터뷰 LoRA 4개           | REDMOND klein·Z-Image Apache-2.0, SDXL slider MIT, Flux-Isometric(FLUX.1 dev 기반) OpenRAIL-M | Hugging Face API       |
+| 2:1 카메라(X 60°, Z 45°)  | 투영 계산(고도 30°에서 √2 : √2 sin 30° = 2 : 1). 공식 문서 근거 아님                          | 계산                   |
+
+## 9. 미확인
 
 - Unreal 기본 단위(1 uu = 1 cm) 공식 문서 대조
 - 격자 규격, texel density 목표값, 트림 시트, 이펙트 UV 배치: 공식 근거 없는 관행
@@ -128,4 +145,6 @@ sources:
 - Expy Kit·GameRig 라이선스, Retarget 판, 유료 애드온 판, Blender Extensions 항목 날짜
 - Mixamo 현행 약관, OpenGameArt 개별 묶음 라이선스(403), SpriteSheetMaker 라이선스 불일치
 - Sculta README 벤치마크(자체 측정)의 제3자 재현, hullyeah 라이선스(GitHub 표기 NOASSERTION)
+- 쿼터뷰 렌더 도구 중 검색 발췌로만 본 Omnidirectional Isometric Render·2DFactory·8 Directions Render Plugin의 라이선스·판
+- Godot TileMap·Unity Isometric Tilemap 공식 문서 대조
 - dcc-mcp-blender·bpy-dev/blender-mcp·blender-mcp-bridge의 임의 Python 실행 여부, Lab MCP 최소 판, Hunyuan3D 지역 제한 조항

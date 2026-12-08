@@ -649,6 +649,7 @@ AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방
 | [Blender 게임 이펙트 리소스](08_art/blender/blender_game_vfx.md)                  | 스킬·장비 이펙트 메시, 플립북, 엔진 넘기기        |
 | [Blender 게임 캐릭터 동작](08_art/blender/blender_game_character_motion.md)       | 스킬 시전·공격 모션, 게임용 리그, 루트 모션       |
 | [Blender 게임 아트 자료 목록](08_art/blender/blender_game_art_resources.md)       | 애드온, 무료 에셋·텍스처·모션 자료                |
+| [Blender 쿼터뷰 MMORPG 에셋](08_art/blender/blender_isometric_mmorpg_assets.md)   | 2:1 카메라, 8방향 스프라이트 렌더, 타일·맵        |
 | [AI 2D 게임 에셋 생성 오픈소스](08_art/ai_image/ai_2d_game_asset_generation.md)   | ComfyUI·InvokeAI, 모델 라이선스, 픽셀 아트·타일링 |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -732,6 +733,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-07
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.
