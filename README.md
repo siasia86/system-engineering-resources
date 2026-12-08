@@ -377,6 +377,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [ADR 가이드](03_engineering/delivery/adr_guide.md)                                | 아키텍처 의사결정 기록           |
 | [Progressive Delivery](03_engineering/delivery/progressive_delivery.md)           | Rolling, Blue-Green, Canary 분석 |
 | [Feature Flag 관리](03_engineering/delivery/feature_flag_management.md)           | 플래그 분류, 수명 주기, 제거     |
+| [배포 환경 이름과 역할](03_engineering/delivery/deployment_environments.md)       | dev·stage·prod, 이름 규칙        |
 | [게임 서비스 테스트 실행 계획](03_engineering/delivery/game_service_testing/)     | 오픈 전 부하·성능·복구 계획      |
 
 ### Organization
