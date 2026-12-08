@@ -3,7 +3,7 @@
 
 Linux 서버와 WSL에서 Claude Code CLI를 설치·인증하고, 권한을 제한해 대화형·비대화형으로 사용하는 방법을 정리합니다. 개념은 [Claude Code 공통 개념](claude_code_concepts.md), 매일 쓰는 흐름은 [기본 사용법](claude_code_basics_guide.md), 지침 파일과 확장 기능은 [확장 기능 가이드](claude_code_extensions_guide.md)를 참고합니다.
 
-🟡 이 문서의 명령과 옵션은 2026-10-14 공식 문서 기준입니다. 2026-10-15 작성 서버에서는 데스크톱 앱이 SSH 세션용으로 설치한 Claude Code 2.1.295의 `--version`만 실행해 확인했고, 설치·인증·권한 명령은 실제 실행 결과로 확인하지 않았습니다. 최신 GitHub 릴리스는 v2.1.299(2026-10-14)입니다.
+🟡 이 문서의 명령과 옵션은 공식 문서(확인일 2026-12-08) 기준이며, 설치·인증·권한 명령은 직접 실행해 확인하지 않았습니다. 최신 GitHub 릴리스는 v2.1.339(2026-12-07 게시)이고, npm은 `latest` 2.1.337·`stable` 2.1.332입니다(확인일 2026-12-08).
 
 ## 목차
 
@@ -18,13 +18,13 @@ Linux 서버와 WSL에서 Claude Code CLI를 설치·인증하고, 권한을 제
 
 ## 1. 사전 점검
 
-| 항목     | 요구 사항                                                        |
-|----------|------------------------------------------------------------------|
-| OS       | Ubuntu 20.04+, Debian 10+, Alpine 3.19+, RHEL·Fedora(dnf 저장소) |
-| 하드웨어 | RAM 4GB 이상, x64 또는 ARM64                                     |
-| 네트워크 | 인터넷 연결 필요                                                 |
-| 셸       | Bash 또는 Zsh                                                    |
-| 계정     | Pro·Max·Ultra·Team·Enterprise 구독 또는 Claude Console 계정      |
+| 항목     | 요구 사항                                                               |
+|----------|-------------------------------------------------------------------------|
+| OS       | Ubuntu 20.04+, Debian 10+, Alpine 3.19+ (Fedora·RHEL은 dnf 저장소 제공) |
+| 하드웨어 | RAM 4GB 이상, x64 또는 ARM64                                            |
+| 네트워크 | 인터넷 연결 필요                                                        |
+| 셸       | Bash 또는 Zsh (Windows는 PowerShell·CMD)                                |
+| 계정     | Pro·Max·Ultra·Team·Enterprise 구독 또는 Claude Console 계정             |
 
 ```bash
 # OS·아키텍처 확인
@@ -58,7 +58,7 @@ claude --version
 
 ### 패키지 저장소 (apt·dnf)
 
-서명된 저장소에는 `stable`(약 1주 지연, 큰 회귀 제외)과 `latest` 채널이 있습니다. 패키지 설치는 자동 업데이트되지 않습니다.
+서명된 apt·dnf·apk 저장소에는 `stable`(약 1주 지연, 큰 회귀 제외)과 `latest` 채널이 있습니다. 패키지 설치는 Claude Code가 자동 업데이트하지 않고 시스템 업그레이드로 갱신합니다.
 
 ```bash
 # Debian·Ubuntu: 서명 키 등록 후 fingerprint 확인
@@ -92,7 +92,7 @@ sudo dnf install claude-code
 ```bash
 # Node.js 22 이상 필요
 node --version
-npm install -g @anthropic-ai/claude-code
+npm install -g @anthropic-ai/claude-code@latest
 ```
 
 ### 설치 진단
@@ -331,13 +331,13 @@ claude doctor
 ## 참고 자료
 
 - [_reference/claude_code_official_notes.md](../../_reference/claude_code_official_notes.md) — 설치·인증·권한 검증 근거 노트
-- Advanced setup: [code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup) — ★★★☆☆
-- Authentication: [code.claude.com/docs/en/authentication](https://code.claude.com/docs/en/authentication) — ★★★☆☆
-- Permissions: [code.claude.com/docs/en/permissions](https://code.claude.com/docs/en/permissions) — ★★★☆☆
-- Permission modes: [code.claude.com/docs/en/permission-modes](https://code.claude.com/docs/en/permission-modes) — ★★★☆☆
-- Headless: [code.claude.com/docs/en/headless](https://code.claude.com/docs/en/headless) — ★★★☆☆
-- CLI reference: [code.claude.com/docs/en/cli-reference](https://code.claude.com/docs/en/cli-reference) — ★★★☆☆
-- Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆
+- Advanced setup: [code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup) — ★★★☆☆ (확인일 2026-12-08)
+- Authentication: [code.claude.com/docs/en/authentication](https://code.claude.com/docs/en/authentication) — ★★★☆☆ (확인일 2026-12-08)
+- Permissions: [code.claude.com/docs/en/permissions](https://code.claude.com/docs/en/permissions) — ★★★☆☆ (확인일 2026-12-08)
+- Permission modes: [code.claude.com/docs/en/permission-modes](https://code.claude.com/docs/en/permission-modes) — ★★★☆☆ (확인일 2026-12-08)
+- Headless: [code.claude.com/docs/en/headless](https://code.claude.com/docs/en/headless) — ★★★☆☆ (확인일 2026-12-08)
+- CLI reference: [code.claude.com/docs/en/cli-reference](https://code.claude.com/docs/en/cli-reference) — ★★★☆☆ (확인일 2026-12-08)
+- Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -354,6 +354,6 @@ claude doctor
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

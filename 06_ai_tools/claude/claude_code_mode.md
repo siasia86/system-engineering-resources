@@ -3,7 +3,7 @@
 
 Code Mode는 Claude가 도구를 하나씩 부르는 대신, 여러 도구 호출을 담은 JavaScript를 한 번에 써서 실행하게 하는 Claude Code의 실험 기능입니다. 이름이 비슷한 데스크톱 앱의 Code 탭, 권한 모드와는 다른 기능입니다. 이 문서는 이름 구분 → 동작 방식 → 쓰기 좋은 작업 → 요구 조건 → 켜고 끄기 → 권한과 보안 → 제한 → 문제 해결 순서로 정리합니다.
 
-- 기준: 2026-11-26 공식 문서 [Code Mode](https://code.claude.com/docs/en/code-mode.md) 확인. Claude Code 최신판 v2.1.332(npm, 2026-11-26)
+- 기준: 공식 문서 [Code Mode](https://code.claude.com/docs/en/code-mode.md)(확인일 2026-12-08). Claude Code 최신 GitHub 릴리스 v2.1.339(2026-12-07 게시), npm `latest` 2.1.337
 - 예제 시험: 미실행. Code Mode는 실험 기능이고 켜려면 사용자 설정을 바꿔야 해서 실행하지 않았습니다. 명령과 설정은 공식 문서와 대조했습니다
 
 ## 목차
@@ -76,15 +76,15 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 
 ## 4. 요구 조건
 
-| 항목       | 조건                                                                                                                 |
-|------------|----------------------------------------------------------------------------------------------------------------------|
-| 판         | v2.1.323 이상(클라우드 제공자는 v2.1.331 이상). 두 배포 채널 모두                                                    |
-| 계정       | Claude 구독, Console 계정, 또는 Amazon Bedrock·Google Cloud Agent Platform·Microsoft Foundry                         |
-| 안 되는 곳 | gateway 경유, Claude for Government, HIPAA 구성·zero data retention 조직                                             |
-| 모델       | Claude Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2                                                                    |
-| 화면       | 터미널의 대화형 `claude` 세션만. VS Code 패널, 데스크톱 앱, 클라우드 세션은 안 됨                                    |
-| 설치       | 네이티브 빌드. Windows는 Git for Windows 필요                                                                        |
-| 함께 쓸 때 | agent teams v2.1.326 이상, 도구 호출을 거는 mod v2.1.327 이상, OpenTelemetry 이벤트·지표 v2.1.329 이상, tracing은 끔 |
+| 항목       | 조건                                                                                                                                                        |
+|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 판         | v2.1.323 이상(클라우드 제공자는 v2.1.331 이상). 두 배포 채널 모두                                                                                           |
+| 계정       | Claude 구독, Console 계정, 또는 Amazon Bedrock·Google Cloud Agent Platform·Microsoft Foundry                                                                |
+| 안 되는 곳 | gateway 경유, Claude for Government, HIPAA 구성·zero data retention 조직                                                                                    |
+| 모델       | Claude Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2                                                                                                           |
+| 화면       | 터미널의 대화형 `claude` 세션만. VS Code 패널, 데스크톱 앱, 클라우드 세션은 안 됨                                                                           |
+| 설치       | 네이티브 빌드. Windows는 Git for Windows 필요                                                                                                               |
+| 함께 쓸 때 | agent teams v2.1.326 이상, 도구 호출을 거는 mod v2.1.327 이상, OpenTelemetry 이벤트·지표 또는 feature flag 가져오기 끔 v2.1.329 이상, tracing v2.1.333 이상 |
 
 - `apiKeyHelper` 같은 일부 설정이 있으면 시작하지 않습니다(8절).
 - 실험 기능이라 어느 판에서든 바뀌거나 없어질 수 있습니다.
@@ -144,7 +144,7 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 |-------------------|-------------------------------------------------------------------------------------------------------------|
 | 재개              | Code Mode 세션은 Code Mode를 켠 상태에서만 재개. 구독·Console로 실행한 세션은 클라우드 제공자에서 재개 불가 |
 | 실행 시간         | 기다리는 코드는 10분에 멈춤. 백그라운드 코드는 최대 2시간(auto·bypassPermissions로 시작해야 함)             |
-| 함께 못 쓰는 기능 | Remote Control, Claude in Chrome, computer use                                                              |
+| 함께 못 쓰는 기능 | Remote Control, Claude in Chrome, computer use, connector 파일 전송(file transfers)                         |
 | 세션 옮기기       | 데스크톱 앱으로 옮기기, 백그라운드 세션으로 바꾸기, `/fork`로 백그라운드 사본 만들기 불가                   |
 | hook              | `PreToolUse` hook이 끝나지 않으면 호출 거절, 다른 방식으로 실패하면 호출이 계속될 수 있음                   |
 
@@ -186,7 +186,7 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 
 ## 참고 자료
 
-- Claude Code Docs: [Run tool calls from code with Code Mode](https://code.claude.com/docs/en/code-mode.md) — 2026-11-26 확인 — ★★★☆☆
+- Claude Code Docs: [Run tool calls from code with Code Mode](https://code.claude.com/docs/en/code-mode.md) — ★★★☆☆ (확인일 2026-12-08)
 - Claude Code Docs: [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md) · [Hooks reference](https://code.claude.com/docs/en/hooks.md) — ★★★☆☆
 
 ---
@@ -204,6 +204,6 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

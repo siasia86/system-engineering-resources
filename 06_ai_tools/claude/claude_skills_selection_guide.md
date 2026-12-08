@@ -1,7 +1,7 @@
 # 쓸 만한 Claude Code 스킬 고르기
 <!-- reference: _reference/claude_code_official_notes.md -->
 
-Claude Code에서 고를 수 있는 스킬을 "기본 제공", "판·설정에 따라 다름", "설치해야 씀"의 세 가지로 나누고, 상황별로 무엇을 먼저 볼지 정리합니다. 공식 문서와 공식 저장소에는 목록만 있고 추천 순위는 없습니다. 아래 선택은 이 문서의 판단이며 공식 권장이 아닙니다. 2026-12-02에 Claude Code v2.1.323과 공식 문서·저장소 원문으로 확인했고, 각 스킬을 실행해 보지는 않았습니다. 전체 목록과 한 줄 설명은 [스킬 목록](claude_skills_catalog.md)에 있습니다.
+Claude Code에서 고를 수 있는 스킬을 "기본 제공", "판·설정에 따라 다름", "설치해야 씀"의 세 가지로 나누고, 상황별로 무엇을 먼저 볼지 정리합니다. 공식 문서와 공식 저장소에는 목록만 있고 추천 순위는 없습니다. 아래 선택은 이 문서의 판단이며 공식 권장이 아닙니다. 공식 문서·저장소 원문으로 확인했고(확인일 2026-12-08), 각 스킬을 실행해 보지는 않았습니다. 전체 목록과 한 줄 설명은 [스킬 목록](claude_skills_catalog.md)에 있습니다.
 
 ## 목차
 
@@ -40,36 +40,36 @@ Claude Code에서 고를 수 있는 스킬을 "기본 제공", "판·설정에 �
 
 ### 기본 제공(조건 없음)
 
-| 스킬                                          | 무엇에 쓰나                                               |
-|-----------------------------------------------|-----------------------------------------------------------|
-| `/code-review`                                | 현재 변경이나 PR의 정확성 문제 찾기, `--fix`로 고치기     |
-| `/simplify`                                   | 바뀐 코드 정리(재사용·단순화·효율), 버그는 찾지 않음      |
-| `/run`, `/verify`                             | 앱을 실제로 실행해 변경 확인                              |
-| `/run-skill-generator`                        | 앱 실행 절차를 프로젝트 스킬로 기록                       |
-| `/doctor`                                     | 설치·설정·확장·`CLAUDE.md` 점검(고치기 전 확인)           |
-| `/debug`                                      | 세션 debug 로그로 문제 찾기                               |
-| `/loop`                                       | 세션이 열린 동안 요청 반복                                |
-| `/claude-api`                                 | Claude API 코드 작업 참고 자료(하위 명령은 판별 조건)     |
-| `/dataviz`                                    | 차트·대시보드 설계 지침                                   |
-| `/batch`                                      | 큰 변경을 나눠 병렬 처리(git 저장소 필요)                 |
-| `/update-config`, `/fewer-permission-prompts` | 설정 변경. [5절](#5-권하지-않고-주의만-적는-것) 주의 참고 |
+| 스킬                                          | 무엇에 쓰나                                                          |
+|-----------------------------------------------|----------------------------------------------------------------------|
+| `/code-review`                                | 현재 변경이나 PR의 정확성 문제 찾기, `--fix`로 고치기                |
+| `/simplify`                                   | 바뀐 코드 정리(재사용·단순화·효율), 버그는 찾지 않음                 |
+| `/run`, `/verify`                             | 앱을 실제로 실행해 변경 확인                                         |
+| `/run-skill-generator`                        | 앱 실행 절차를 프로젝트 스킬로 기록                                  |
+| `/doctor`                                     | 설치·설정·확장·`CLAUDE.md` 점검(고치기 전 확인)                      |
+| `/debug`                                      | 세션 debug 로그로 문제 찾기                                          |
+| `/loop`                                       | 세션이 열린 동안 요청 반복                                           |
+| `/claude-api`                                 | Claude API 코드 작업 참고 자료(하위 명령은 판별 조건)                |
+| `/dataviz`                                    | 차트·대시보드 설계 지침                                              |
+| `/batch`                                      | 큰 변경을 나눠 병렬 처리(git 저장소 또는 `WorktreeCreate` hook 필요) |
+| `/update-config`, `/fewer-permission-prompts` | 설정 변경. [5절](#5-권하지-않고-주의만-적는-것) 주의 참고            |
 
 ### 판·설정에 따라 다름
 
-| 스킬                                              | 조건(공식 명령 표, 2026-12-02)                                                 |
-|---------------------------------------------------|--------------------------------------------------------------------------------|
-| `/doctor prompt-audit`                            | v2.1.283 이상                                                                  |
-| `/workflow-authoring`                             | 동적 workflow가 켜진 세션, v2.1.248 이상                                       |
-| `/ship`, `/steward`                               | `/ship`을 쓸 수 있는 환경(GitHub PR 기준)                                      |
-| `/claude-in-chrome`                               | Chrome 연동이 켜진 세션                                                        |
-| `/artifact-capabilities`, `/artifact-diagramming` | artifact가 있는 일부 세션                                                      |
-| `/design`, `/slides`, `/whiteboard`               | artifact 가능 세션, 계정의 template 허용, v2.1.265(whiteboard는 v2.1.323) 이상 |
-| `/motion`                                         | 데스크톱 앱·클라우드 세션, Team·Enterprise, v2.1.323 이상                      |
-| `/design-sync`                                    | 게시는 v2.1.329 이상, 제3자 공급자에서 불가                                    |
-| `/claude-approvals`                               | v2.1.331 이상, 기능 플래그                                                     |
-| claude.ai 계정 스킬(`pdf`·`deep-research` 등)     | claude.ai 로그인 세션. API 키 전용·제3자 공급자·bare 모드에서는 동기화 안 됨   |
+| 스킬                                              | 조건(공식 명령 표, 확인일 2026-12-08)                                                      |
+|---------------------------------------------------|--------------------------------------------------------------------------------------------|
+| `/doctor prompt-audit`                            | v2.1.283 이상                                                                              |
+| `/workflow-authoring`                             | 동적 workflow가 켜진 세션, v2.1.248 이상                                                   |
+| `/ship`, `/steward`                               | `/ship`을 쓸 수 있는 환경(GitHub PR 기준)                                                  |
+| `/claude-in-chrome`                               | Chrome 연동이 켜진 세션                                                                    |
+| `/artifact-capabilities`, `/artifact-diagramming` | artifact가 있는 일부 세션                                                                  |
+| `/design`, `/slides`, `/whiteboard`               | artifact 가능 세션, 계정의 template 허용, v2.1.265(whiteboard는 v2.1.323) 이상             |
+| `/motion`                                         | 데스크톱 앱·클라우드 세션, Team·Enterprise, v2.1.323 이상                                  |
+| `/design-sync`                                    | 게시는 v2.1.329 이상, 제3자 공급자에서 불가                                                |
+| `/claude-approvals`                               | v2.1.331 이상, 기능 플래그                                                                 |
+| claude.ai 계정 스킬(`pdf`·`deep-research` 등)     | claude.ai 로그인 세션. API 키 전용·제3자 공급자·bare 모드·`--safe-mode`에서는 동기화 안 됨 |
 
-- 🔵 `/init`·`/security-review`·`/schedule`은 2026-12-02 명령 표에서 **Skill** 표시 없이 일반 명령으로 나오지만, 데스크톱 앱 세션의 스킬 목록에는 보였습니다. 실제로 쓸 수 있는지는 `/` 메뉴로 확인합니다.
+- 🔵 `/init`·`/security-review`·`/schedule`은 공식 명령 표에서 **Skill** 표시 없이 일반 명령으로 나오지만, 데스크톱 앱 세션의 스킬 목록에는 보일 수 있습니다. 실제로 쓸 수 있는지는 `/` 메뉴로 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -77,7 +77,7 @@ Claude Code에서 고를 수 있는 스킬을 "기본 제공", "판·설정에 �
 
 ### 공식 plugin 마켓
 
-[`anthropics/claude-plugins-official`](https://github.com/anthropics/claude-plugins-official)은 Claude Code가 첫 대화형 터미널 실행 때 자동으로 등록하는 마켓입니다. 2026-12-02 목록 파일에는 항목 316개가 있고, 그중 저자가 Anthropic으로 적힌 것이 42개입니다. 나머지는 다른 회사·개인이 올린 것입니다.
+[`anthropics/claude-plugins-official`](https://github.com/anthropics/claude-plugins-official)은 Claude Code가 첫 대화형 터미널 실행 때 자동으로 등록하는 마켓입니다. 목록 파일에는 항목 316개가 있고, 그중 저자가 Anthropic으로 적힌 것이 42개입니다(확인일 2026-12-08). 나머지는 다른 회사·개인이 올린 것입니다.
 
 ```text
 /plugin install skill-creator@claude-plugins-official
@@ -171,14 +171,14 @@ README는 이 스킬들이 시연·교육용이며, Claude가 실제로 보이�
 
 ## 8. 미검증 항목
 
-| 구분      | 내용                                                                                            |
-|-----------|-------------------------------------------------------------------------------------------------|
-| 🟡 미검증 | 이 문서의 스킬·plugin을 실행해 보지 않았습니다. v2.1.323에서 각 스킬이 실제로 동작하는지 미확인 |
-| 🟡 미검증 | plugin 설명 줄 뒤쪽과 각 plugin의 실제 구성(스킬 수, hook 유무)                                 |
-| 🟡 미검증 | 공식 마켓의 Anthropic 외 저자 plugin 274개                                                      |
-| 🟡 미검증 | `anthropics/skills`의 `academy-guide`·`discernment-nudge` 내용                                  |
-| 🟡 미검증 | claude.com의 plugin 목록 화면                                                                   |
-| 🟡 미검증 | 언어 서버 plugin이 별도 실행 파일을 요구하는지                                                  |
+| 구분      | 내용                                                                               |
+|-----------|------------------------------------------------------------------------------------|
+| 🟡 미검증 | 이 문서의 스킬·plugin을 실행해 보지 않았습니다. 각 스킬이 실제로 동작하는지 미확인 |
+| 🟡 미검증 | plugin 설명 줄 뒤쪽과 각 plugin의 실제 구성(스킬 수, hook 유무)                    |
+| 🟡 미검증 | 공식 마켓의 Anthropic 외 저자 plugin 274개                                         |
+| 🟡 미검증 | `anthropics/skills`의 `academy-guide`·`discernment-nudge` 내용                     |
+| 🟡 미검증 | claude.com의 plugin 목록 화면                                                      |
+| 🟡 미검증 | 언어 서버 plugin이 별도 실행 파일을 요구하는지                                     |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -188,11 +188,11 @@ README는 이 스킬들이 시연·교육용이며, Claude가 실제로 보이�
 - [확장 기능 가이드](claude_code_extensions_guide.md)
 - [설정 가이드](claude_code_settings_guide.md)
 - [_reference/claude_code_official_notes.md](../../_reference/claude_code_official_notes.md)
-- Skills: [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills) — ★★★☆☆
-- Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆
-- plugin 찾기·설치: [code.claude.com/docs/en/discover-plugins](https://code.claude.com/docs/en/discover-plugins) — ★★★☆☆
-- 공식 plugin 마켓: [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) — ★★★☆☆
-- 공식 스킬 저장소: [anthropics/skills](https://github.com/anthropics/skills) — ★★★☆☆
+- Skills: [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills) — ★★★☆☆ (확인일 2026-12-08)
+- Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆ (확인일 2026-12-08)
+- plugin 찾기·설치: [code.claude.com/docs/en/discover-plugins](https://code.claude.com/docs/en/discover-plugins) — ★★★☆☆ (확인일 2026-12-08)
+- 공식 plugin 마켓: [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) — ★★★☆☆ (확인일 2026-12-08)
+- 공식 스킬 저장소: [anthropics/skills](https://github.com/anthropics/skills) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -209,6 +209,6 @@ README는 이 스킬들이 시연·교육용이며, Claude가 실제로 보이�
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

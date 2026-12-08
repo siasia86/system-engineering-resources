@@ -3,7 +3,7 @@
 
 Claude Code를 설치한 뒤 매일 쓰는 흐름을 정리합니다. 첫 세션 시작, 요청 작성, plan 모드, 파일 지정, 컨텍스트 관리, 세션 재개와 되돌리기, 변경 검토를 다룹니다. 설치와 인증은 [Linux CLI 가이드](claude_code_cli_linux_guide.md), 구성 요소와 권한 모드의 개념은 [Claude Code 공통 개념](claude_code_concepts.md)을 참고합니다.
 
-🟡 명령과 단축키는 2026-10-15 공식 문서 기준입니다. 이 서버에서는 Claude Code 2.1.295로 `--version`만 실행해 확인했고, 단축키 동작은 다시 시험하지 않았습니다.
+🟡 명령과 단축키는 공식 문서(확인일 2026-12-08) 기준입니다. 단축키 동작은 직접 시험하지 않았습니다.
 
 ## 목차
 
@@ -105,7 +105,7 @@ plan 모드에서 Claude는 파일을 읽고 탐색 명령을 실행해 계획�
 |-----------------|--------------------------------------------------------------------------------|
 | `Esc`           | 진행 중인 응답·도구 실행 중단. 지금까지 한 작업은 유지되어 방향을 바꿀 수 있음 |
 | 작업 중 `Enter` | 메시지를 대기열에 넣음. 도구 실행이 끝나면 같은 턴 안에서 전달                 |
-| `Ctrl+B`        | 오래 걸리는 Bash 명령을 백그라운드로 보냄 (tmux는 두 번)                       |
+| `Ctrl+B`        | 실행 중인 Bash 명령과 subagent를 백그라운드로 보냄 (tmux는 두 번)              |
 | `/btw 질문`     | 대화 기록에 남기지 않고 지금까지의 내용으로 짧게 질문 (도구 사용 없음)         |
 | `Ctrl+O`        | 도구 실행 상세 기록 보기                                                       |
 | `Ctrl+C`        | 실행 중이면 중단, 입력만 있으면 지우기, 두 번 누르면 종료                      |
@@ -234,12 +234,12 @@ checkpoint 파일 사본은 기본으로 약 30일 뒤 정리됩니다. 장기 �
 ## 참고 자료
 
 - [_reference/claude_code_official_notes.md](../../_reference/claude_code_official_notes.md) — 버전·명령 검증 근거 노트
-- Quickstart: [code.claude.com/docs/en/quickstart](https://code.claude.com/docs/en/quickstart) — ★★★☆☆
-- Interactive mode: [code.claude.com/docs/en/interactive-mode](https://code.claude.com/docs/en/interactive-mode) — ★★★☆☆
-- Common workflows: [code.claude.com/docs/en/common-workflows](https://code.claude.com/docs/en/common-workflows) — ★★★☆☆
-- Best practices: [code.claude.com/docs/en/best-practices](https://code.claude.com/docs/en/best-practices) — ★★★☆☆
-- Checkpointing: [code.claude.com/docs/en/checkpointing](https://code.claude.com/docs/en/checkpointing) — ★★★☆☆
-- Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆
+- Quickstart: [code.claude.com/docs/en/quickstart](https://code.claude.com/docs/en/quickstart) — ★★★☆☆ (확인일 2026-12-08)
+- Interactive mode: [code.claude.com/docs/en/interactive-mode](https://code.claude.com/docs/en/interactive-mode) — ★★★☆☆ (확인일 2026-12-08)
+- Common workflows: [code.claude.com/docs/en/common-workflows](https://code.claude.com/docs/en/common-workflows) — ★★★☆☆ (확인일 2026-12-08)
+- Best practices: [code.claude.com/docs/en/best-practices](https://code.claude.com/docs/en/best-practices) — ★★★☆☆ (확인일 2026-12-08)
+- Checkpointing: [code.claude.com/docs/en/checkpointing](https://code.claude.com/docs/en/checkpointing) — ★★★☆☆ (확인일 2026-12-08)
+- Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -256,6 +256,6 @@ checkpoint 파일 사본은 기본으로 약 30일 뒤 정리됩니다. 장기 �
 
 **작성일**: 2026-10-15
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

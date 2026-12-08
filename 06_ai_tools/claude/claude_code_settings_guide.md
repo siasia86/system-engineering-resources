@@ -3,7 +3,7 @@
 
 Claude Code의 설정 파일(`settings.json`)을 자세히 정리합니다. 설정 파일의 층과 우선순위, 저장소에 공유할 설정과 개인 설정의 구분, 권한 규칙 문법, 실수를 막는 `permissions.deny`·`ask`·`allow` 후보, hook 실패 시 동작과 배포 방식, Codex 대응 설정을 다룹니다. 지침 파일과 확장 기능 전반은 [확장 기능 가이드](claude_code_extensions_guide.md), 권한 모드는 [Linux CLI 가이드](claude_code_cli_linux_guide.md)를 참고합니다.
 
-- 기준: code.claude.com 공식 문서(settings·permissions·hooks·settings-reference, 2026-11-19 확인), 로컬 Claude Code `2.1.311`
+- 기준: code.claude.com 공식 문서(settings·permissions·hooks·settings-reference, 확인일 2026-12-08)
 - 이 문서는 설명 자료입니다. 규칙 예시는 공식 문법으로 정리한 후보이며, 실제 세션에서 일치 여부를 시험하지는 않았습니다.
 
 ## 목차
@@ -306,7 +306,7 @@ hook은 종료 코드와 표준 출력으로 결과를 알립니다. 보호용 h
 
 - Codex 사용자 규칙은 `~/.codex/rules/default.rules`이며, TUI에서 허용을 고르면 이 파일에 기록됩니다.
 - Codex는 `bash -lc` 안의 단순 연결(`&&`·`||`·`;`·`|`)을 나눠 평가하지만, 리디렉션·치환·변수·와일드카드·제어문이 있으면 나누지 않고 전체를 한 명령으로 봅니다.
-- 🟡 미확인: Codex에서 Claude Code `PreToolUse` hook과 같은 도구 호출 전 검사 기능의 범위는 이번에 확인하지 않았습니다. Codex 설정 전반은 [Codex CLI Linux 가이드](../codex/codex_cli_linux_guide.md)를 참고합니다.
+- 🟡 미확인: Codex에서 Claude Code `PreToolUse` hook과 같은 도구 호출 전 검사 기능의 범위는 확인하지 못했습니다. Codex 설정 전반은 [Codex CLI Linux 가이드](../codex/codex_cli_linux_guide.md)를 참고합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -328,17 +328,17 @@ hook은 종료 코드와 표준 출력으로 결과를 알립니다. 보호용 h
 
 ## 12. 참고 자료
 
-- Settings files and precedence: [code.claude.com/docs/en/settings](https://code.claude.com/docs/en/settings)
-- All settings (키 목록): [code.claude.com/docs/en/settings-reference](https://code.claude.com/docs/en/settings-reference)
-- Configure permissions: [code.claude.com/docs/en/permissions](https://code.claude.com/docs/en/permissions)
-- Hooks reference: [code.claude.com/docs/en/hooks](https://code.claude.com/docs/en/hooks)
-- Codex rules: [developers.openai.com/codex/rules](https://developers.openai.com/codex/rules)
+- Settings files and precedence: [code.claude.com/docs/en/settings](https://code.claude.com/docs/en/settings) — ★★★☆☆ (확인일 2026-12-08)
+- All settings (키 목록): [code.claude.com/docs/en/settings-reference](https://code.claude.com/docs/en/settings-reference) — ★★★☆☆ (확인일 2026-12-08)
+- Configure permissions: [code.claude.com/docs/en/permissions](https://code.claude.com/docs/en/permissions) — ★★★☆☆ (확인일 2026-12-08)
+- Hooks reference: [code.claude.com/docs/en/hooks](https://code.claude.com/docs/en/hooks) — ★★★☆☆ (확인일 2026-12-08)
+- Codex rules: [developers.openai.com/codex/rules](https://developers.openai.com/codex/rules) — ★★★☆☆
 - 관련 문서: [확장 기능 가이드](claude_code_extensions_guide.md), [Linux CLI 가이드](claude_code_cli_linux_guide.md), [공식 참조 노트](../../_reference/claude_code_official_notes.md)
 
 ---
 
 **작성일**: 2026-11-19
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

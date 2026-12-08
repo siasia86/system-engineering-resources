@@ -7,7 +7,7 @@ tags:
   - anthropic
   - ai-agent
   - cli
-last_checked: 2026-12-02
+last_checked: 2026-12-08
 sources:
   - https://code.claude.com/docs/llms.txt
   - https://code.claude.com/docs/en/overview.md
@@ -43,11 +43,14 @@ sources:
   - https://code.claude.com/docs/en/best-practices.md
   - https://code.claude.com/docs/en/checkpointing.md
   - https://code.claude.com/docs/en/commands.md
-  - https://code.claude.com/docs/en/discover-plugins.md
+  - https://code.claude.com/docs/en/plugins/install.md
   - https://github.com/anthropics/skills
   - https://github.com/anthropics/claude-plugins-official
   - https://code.claude.com/docs/en/desktop.md
   - https://code.claude.com/docs/en/claude-projects.md
+  - https://code.claude.com/docs/en/desktop-linux.md
+  - https://code.claude.com/docs/en/code-mode.md
+  - https://code.claude.com/docs/en/cli-reference.md
   - https://github.com/anthropics/claude-code/releases
 ---
 
@@ -55,36 +58,37 @@ sources:
 
 ## 1. 버전 상태
 
-- 2026-10-14 확인한 GitHub 최신 릴리스: `v2.1.299` (2026-10-14 게시, `gh api repos/anthropics/claude-code/releases/latest`). 2026-11-09 확인: `v2.1.319` (2026-11-06 게시). 2026-11-16 확인: `v2.1.325` (2026-11-13 게시). 2026-11-26 확인: npm `@anthropic-ai/claude-code` latest `2.1.332`.
+- GitHub 최신 릴리스: `v2.1.339` (2026-12-07 게시, `gh api repos/anthropics/claude-code/releases/latest`, 확인일 2026-12-08).
+- npm `@anthropic-ai/claude-code` dist-tags: `latest` 2.1.337, `stable` 2.1.332, `next` 2.1.339 (확인일 2026-12-08).
 - 공식 문서의 설치 확인 예시 출력은 `2.1.211 (Claude Code)`이며, 이는 형식 예시입니다.
-- 작성 서버의 `PATH`에는 `claude` CLI가 없습니다. 2026-10-15 데스크톱 앱이 SSH 세션용으로 설치한 `~/.claude/remote/ccd-cli/2.1.295-<빌드>`에서 `--version`을 실행해 `2.1.295 (Claude Code)`를 확인했습니다. 그 밖의 CLI 도움말·실제 실행 대조는 하지 않았고 명령·옵션은 공식 문서 기준입니다.
+- CLI 도움말·실제 실행 대조는 하지 않았고 명령·옵션은 공식 문서 기준입니다.
 - 문서에 버전 조건이 붙은 기능은 해당 버전을 함께 기록합니다. 예: 내장 기본 권한 모드 `auto`는 v2.1.283 이상.
 
-## 2. 모델 라인업 (platform.claude.com, 2026-10-14)
+## 2. 모델 라인업 (platform.claude.com, 확인일 2026-12-08)
 
 | 모델              | API ID              | 입력 / 출력 (1M 토큰당)                 | 컨텍스트 | 최대 출력 | 기본 effort | 지연      |
 |-------------------|---------------------|-----------------------------------------|----------|-----------|-------------|-----------|
-| Claude Fable 5.1  | `claude-fable-5-1`  | $10 / $50                               | 1M       | 128K      | `high`      | 느림      |
+| Claude Fable 5.2  | `claude-fable-5-2`  | $8 / $40                                | 1M       | 128K      | `high`      | 보통      |
 | Claude Opus 5.5   | `claude-opus-5-5`   | $4 / $20                                | 1M       | 128K      | `medium`    | 보통      |
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` | $2 / $10                                | 1M       | 128K      | `high`      | 빠름      |
 | Claude Haiku 5.5  | `claude-haiku-5-5`  | $0.10 / $0.50 (프롬프트 100K 토큰 이하) | 1M       | 128K      | `medium`    | 가장 빠름 |
 
-- 공식 권장: 대부분의 작업은 Opus 5.5로 시작하고, 어려운 추론·장시간 에이전트 작업은 Fable 5.1을 사용합니다.
+- 공식 권장: 대부분의 작업은 Opus 5.5로 시작하고, 어려운 추론·장시간 에이전트 작업이나 높은 effort의 Opus 5.5로 부족할 때 Fable 5.2를 사용합니다.
 - Haiku 5.5는 프롬프트가 100,000 토큰을 넘으면 $0.50 / $2.50으로 가격이 올라갑니다.
 - 네 모델 모두 지식 기준일(reliable knowledge cutoff)은 2026년 6월입니다.
-- Bedrock ID는 `anthropic.` 접두사를 붙입니다(예: `anthropic.claude-opus-5-5`). Google Cloud·Microsoft Foundry·Claude Platform on AWS는 API ID를 그대로 씁니다.
+- Bedrock ID는 `anthropic.` 접두사를 붙입니다(예: `anthropic.claude-opus-5-5`, Fable 5.2는 `global.anthropic.claude-fable-5-2`). Google Cloud·Microsoft Foundry·Claude Platform on AWS는 API ID를 그대로 씁니다.
 - 4.6 세대부터 날짜 없는 ID 자체가 고정 스냅샷입니다.
-- Batch API는 50% 할인, 캐시 읽기는 기본 입력가의 10%입니다(Fable 5.1 2.5%, Opus 5.5·Sonnet 5.5 5%).
-- 2026-11-30 추가 확인: Claude Fable 5.2(`claude-fable-5-2`, 2026-11-09 출시, $8 / $40)가 Fable 5.1을 대체해 최상위 공개 모델이 되었습니다. 위 표는 2026-10-14 시점 기록입니다.
-- Claude Mythos(2026-11-30 확인): choosing-a-model 원문 "**Claude Mythos 5.2** (`claude-mythos-5-2`) offers the same capabilities only to organizations verified through Anthropic's verification programs, such as the Cyber Verification Program." 5.2 발표 원문 "Claude Fable and Claude Mythos are the same underlying model."
+- Batch API는 50% 할인, 캐시 읽기는 기본 입력가의 10%입니다(Fable 5.2·5.1 2.5%, Opus 5.5·Sonnet 5.5 5%).
+- fast mode(Claude API): Fable 5.2·Mythos 5.2 $16 / $80, Opus 5.5 $8 / $40, Opus 5 $10 / $50(Opus 5는 research preview).
+- Claude Mythos: choosing-a-model 원문 "**Claude Mythos 5.2** (`claude-mythos-5-2`) offers the same capabilities only to organizations verified through Anthropic's verification programs, such as the Cyber Verification Program." 5.2 발표 원문 "Claude Fable and Claude Mythos are the same underlying model."
   - 판: 5.2(2026-11-09, $8 / $40, 지식 기준 2026-06), 5.1(2026-09-01, $10 / $50, 2026-06), 5(2026-06-09, $10 / $50, 2026-01). 사양·가격은 같은 판 Fable과 같음(1M, 128K, adaptive thinking 상시, API 기본 effort `high`). fast mode는 5.2만($16 / $80).
   - ID: Claude API·Google Cloud·Foundry는 `claude-mythos-5-2` 등, Bedrock은 `global.anthropic.claude-mythos-5-2`, `anthropic.claude-mythos-5-1`, `anthropic.claude-mythos-5`.
   - 종료 약속: 5.2 2027-11-09, 5.1 2027-09-01, 5 2027-06-09 이후. `claude-mythos-preview`(2026-04 Project Glasswing)는 2026-06-09 deprecated, 종료일 미발표.
-  - 접근: CVP(사이버)·LSVP(생명과학). CVP 등급 Defense(조직·개인, Pro 이상·API)·Red Team(조직, 최대 75명, Enterprise·API)·Specialized(조직, 최대 25명, 미국 정부와 심사). Free 제외, 데이터 보관 필수, Mythos 등급 트래픽 30일 보관.
+  - 접근: CVP(사이버)·LSVP(생명과학). CVP 등급 Defense(조직·개인, Pro 이상·API)·Red Team(조직, 최대 75명, Enterprise·API)·Specialized(조직, 최대 25명, 미국 정부와 심사). Free 제외, 데이터 보관 필수(CVP 안내 2026-10-06 갱신본). 2026-12-15부터 Defense Access도 피싱 방지 MFA 필수, 고정·장기 API 키 불가. Mythos 등급 트래픽 30일 보관은 현재 CVP 안내에서 찾지 못해 미확인.
   - 시스템 카드(5.2): "Direct access to Claude Mythos 5.2 is limited to vetted individuals and organizations through our trusted access programs." CB-1 보호 적용.
   - Claude Code: model-config 문서에 Mythos 별칭·환경 변수 없음. 전체 ID 지정 가능 여부 미확인. Fable 안전 분류기가 막으면 자동 모델 전환.
-- 사용 가능한 이전 모델(legacy): Fable 5, Opus 5, Opus 4.8·4.7·4.6·4.5, Sonnet 5, Sonnet 4.6, Haiku 4.5.
-- 폐기 일정: Claude Sonnet 4.5(`claude-sonnet-4-5-20250929`)는 2026-09-30 폐기 예고, 2026-11-30 API 종료, 대체 모델 `claude-sonnet-5-5`. Sonnet 4·Opus 4는 Claude API에서 종료(Bedrock·Google Cloud 일부 예외).
+- 사용 가능한 이전 모델(legacy): Fable 5.1·5, Opus 5, Opus 4.8·4.7·4.6, Sonnet 5, Sonnet 4.6, Haiku 4.5.
+- 폐기 일정: Opus 4.5(`claude-opus-4-5-20251101`)는 2026-11-23 폐기 예고, 2027-01-22 종료 예정, 대체 `claude-opus-5-5`. Sonnet 4.5(`claude-sonnet-4-5-20250929`)는 2026-11-30 종료(Bedrock bedrock-runtime 예외), 대체 `claude-sonnet-5-5`. Opus 4.1은 종료(Google Cloud·Bedrock 예외), Sonnet 4·Opus 4는 종료(Google Cloud 예외).
 
 ## 3. 구독과 비용 (claude.com/pricing, code.claude.com/costs)
 
@@ -94,13 +98,13 @@ sources:
 | 플랜       | 가격                                                        | 사용량                     |
 |------------|-------------------------------------------------------------|----------------------------|
 | Pro        | 월 $20 (연간 결제 시 월 $17)                                | Free 대비 5시간당 5배 이상 |
-| Max        | 월 $100                                                     | Pro 대비 5배               |
-| Ultra      | 월 $200                                                     | 주간 기준 Pro 대비 10배    |
+| Max        | 월 $100 (월 $100 API 크레딧 포함)                           | Pro 대비 5배               |
+| Ultra      | 월 $200 (월 $200 API 크레딧 포함)                           | 주간 기준 Pro 대비 10배    |
 | Team       | Standard 좌석 $25 (연간 $20), Premium 좌석 $125 (연간 $100) | Premium은 Standard의 5배   |
-| Enterprise | 좌석당 월 $20 + API 요금 기준 사용량                        | 연간 계약                  |
+| Enterprise | 좌석당 월 $20 + API 요금 기준 사용량                        | 연간 계약, 최소 20석       |
 
 - 사용량 한도는 5시간 단위로 초기화되고, 유료 플랜에는 주간 한도가 추가됩니다. Ultra는 인증된 계정이면 5시간 한도 없이 주간 한도만 적용됩니다.
-- 2026-11-16 확인: 요금 페이지는 Max를 월 $100·Pro 대비 5배로만 표시하고(20배 단계 없음) 그 위 단계로 Ultra를 표시합니다. setup 문서의 필요 계정도 Pro, Max, Ultra, Team, Enterprise, Console입니다.
+- 요금 페이지에는 Max 20배 단계가 없고 Max(5배) 위 단계가 Ultra입니다. Max·Ultra는 Fable을 주간 한도의 절반까지 포함하고, Pro는 Fable을 사용량 크레딧으로 씁니다(확인일 2026-12-08). setup 문서의 필요 계정은 Pro, Max, Ultra, Team, Enterprise, Console입니다.
 - 기업 배포 평균 비용: 활성일 기준 개발자당 약 $13, 월 $150~250, 사용자 90%가 활성일당 $30 미만(costs 문서).
 
 ## 4. 설치와 업데이트 (setup)
@@ -152,8 +156,8 @@ sources:
   - 사용자: `~/.claude/CLAUDE.md`
   - 프로젝트: `./CLAUDE.md` 또는 `./.claude/CLAUDE.md`
   - 개인 프로젝트용: `./CLAUDE.local.md` (`.gitignore` 대상)
-- `AGENTS.md`: 작업 디렉터리나 상위에 `CLAUDE.md`·`.claude/CLAUDE.md`·`CLAUDE.local.md`가 없으면 `AGENTS.md`를 프로젝트 지침으로 읽습니다. 둘 다 있으면 `CLAUDE.md`만 읽고, `CLAUDE.md`에서 `AGENTS.md`를 import하면 함께 읽습니다.
-- 설정 세부 (settings·settings-reference·permissions·hooks, 2026-11-19 확인):
+- `AGENTS.md`: 작업 디렉터리나 상위에 `CLAUDE.md`·`.claude/CLAUDE.md`·`CLAUDE.local.md`가 없으면 `AGENTS.md`를 프로젝트 지침으로 읽습니다(v2.1.277 이상). 둘 다 있으면 `CLAUDE.md`만 읽고, `CLAUDE.md`에서 `AGENTS.md`를 import하면 함께 읽습니다.
+- 설정 세부 (settings·settings-reference·permissions·hooks, 확인일 2026-12-08):
   - 권한 규칙은 deny → ask → allow 순서로 평가하고 처음 일치한 것이 결과입니다. 어느 층의 deny든 다른 층의 allow보다 앞섭니다.
   - 공유 `.claude/settings.json`의 `permissions.allow`·`additionalDirectories`·대부분의 `env`는 폴더 신뢰 수락 뒤 적용되고, deny·ask는 바로 적용됩니다. 공유 파일의 hook은 신뢰 전에도 실행됩니다.
   - `permissions.defaultMode`의 `auto`·`bypassPermissions`는 프로젝트·개인 프로젝트 파일에서 적용되지 않습니다(v2.1.257 이후).
@@ -171,15 +175,15 @@ sources:
 - 같은 이름이면 조직 > 개인 > 프로젝트 순으로 우선합니다.
 - `.claude/commands/*.md`(이전 custom command 형식)는 skill로 통합되었으며 계속 동작합니다.
 - [Agent Skills](https://agentskills.io) 공개 표준을 따르고 Claude Code 전용 frontmatter를 추가합니다. 주요 필드: `name`, `description`, `when_to_use`, `disable-model-invocation`, `user-invocable`, `allowed-tools`, `model`, `effort`, `context: fork`, `paths`.
-- 2026-12-02 재확인(commands·skills·discover-plugins 원문): 명령 표에서 Purpose가 **Skill**인 행은 25개입니다(artifact-capabilities, artifact-diagramming, batch, claude-api, claude-approvals, claude-in-chrome, code-review, dataviz, debug, design, design-sync, doctor, fewer-permission-prompts, loop, motion, run, run-skill-generator, ship, simplify, slides, steward, update-config, verify, whiteboard, workflow-authoring). `/init`·`/security-review`·`/schedule`은 Skill 표시가 없는 일반 명령으로 적혀 있으나 데스크톱 앱 세션의 스킬 목록에는 보였습니다.
-- 판 조건 예: `/claude-approvals` v2.1.331 이상, `/design-sync` 게시 v2.1.329 이상, `/whiteboard`·`/motion` v2.1.323 이상, `/doctor prompt-audit` v2.1.283 이상, `/skill-doctor` v2.1.252 이상, `/workflow-authoring` v2.1.248 이상. 이 서버는 v2.1.323입니다.
+- 명령 표에서 Purpose가 **Skill**인 행은 25개입니다(확인일 2026-12-08, artifact-capabilities, artifact-diagramming, batch, claude-api, claude-approvals, claude-in-chrome, code-review, dataviz, debug, design, design-sync, doctor, fewer-permission-prompts, loop, motion, run, run-skill-generator, ship, simplify, slides, steward, update-config, verify, whiteboard, workflow-authoring). `/init`·`/security-review`·`/schedule`은 Skill 표시가 없는 일반 명령이며, 데스크톱 앱 세션의 스킬 목록에는 보일 수 있습니다. `/claude-api` 하위 명령은 12개입니다.
+- 판 조건 예: `/claude-approvals` v2.1.331 이상, `/design-sync` 게시 v2.1.329 이상, `/whiteboard`·`/motion` v2.1.323 이상, `/doctor prompt-audit` v2.1.283 이상, `/skill-doctor` v2.1.252 이상, `/workflow-authoring` v2.1.248 이상, git 저장소 밖 `/batch` v2.1.281 이상.
 - 이름이 같을 때: 내 스킬이 기본 제공 스킬·내장 명령을 대신하지만 별칭은 원래 것을 실행합니다. `ship`·`ship-local`·`steward` 이름의 내 스킬은 `/ship`을 쓸 수 있는 곳에서 불러오지 않습니다.
-- 계정 스킬은 터미널에서 `~/.claude/skills/synced/`로 동기화되고, 작업 중 약 10분·유휴 시 약 40분마다 확인합니다. API 키 전용·제3자 공급자·bare 모드·`--safe-mode`에서는 동기화하지 않습니다.
-- 공식 스킬 저장소 `anthropics/skills`는 스킬 폴더 19개이며 README가 "demonstration and educational purposes only"라고 밝힙니다. 공식 plugin 마켓 `anthropics/claude-plugins-official`의 목록 파일은 항목 316개, 저자 Anthropic 42개이고, 첫 대화형 실행 때 자동 등록되며 자동 갱신이 기본으로 켜져 있습니다. 문서: [스킬 목록](../06_ai_tools/claude/claude_skills_catalog.md), [쓸 만한 스킬 고르기](../06_ai_tools/claude/claude_skills_selection_guide.md).
+- 계정 스킬은 터미널에서 `~/.claude/skills/synced/`로 동기화되고, 작업 중 약 10분·유휴 시 약 40분마다 확인합니다. API 키 전용·제3자 공급자·Claude apps gateway·bare 모드·`--safe-mode`에서는 동기화하지 않고, `ANTHROPIC_AUTH_TOKEN`·`CLAUDE_CODE_OAUTH_TOKEN`·`apiKeyHelper`가 있으면 자동 동기화가 꺼집니다.
+- 공식 스킬 저장소 `anthropics/skills`는 스킬 폴더 19개이며 README가 "demonstration and educational purposes only"라고 밝힙니다. 공식 plugin 마켓 `anthropics/claude-plugins-official`의 목록 파일은 항목 316개, 저자 Anthropic 42개(언어 서버 plugin 12개 포함)이고(확인일 2026-12-08), 첫 대화형 실행 때 자동 등록되며 자동 갱신이 기본으로 켜져 있습니다. 문서: [스킬 목록](../06_ai_tools/claude/claude_skills_catalog.md), [쓸 만한 스킬 고르기](../06_ai_tools/claude/claude_skills_selection_guide.md).
 
 ### Hooks (hooks-guide)
 
-- 이벤트 예: `SessionStart`, `UserPromptSubmit`, `PreToolUse`(차단 가능), `PermissionRequest`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `SubagentStart`·`SubagentStop`, `Stop`, `PreCompact`·`PostCompact`, `ConfigChange`, `FileChanged`, `SessionEnd` 등 30여 종.
+- 이벤트 예: `SessionStart`, `UserPromptSubmit`, `PreToolUse`(차단 가능), `PermissionRequest`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `SubagentStart`·`SubagentStop`, `Stop`, `PreCompact`·`PostCompact`, `ConfigChange`, `FileChanged`, `SessionEnd` 등 34종(hooks 문서 표 기준).
 - hook 유형: `command`(셸), `http`(URL로 POST), `mcp_tool`, `prompt`(단일 LLM 평가), `agent`(실험적).
 
 ### Subagents (sub-agents)
@@ -211,8 +215,8 @@ sources:
 ## 10. 모델 설정 (model-config)
 
 - 별칭: `default`, `best`, `fable`, `opus`, `sonnet`, `haiku`, `sonnet[1m]`, `opus[1m]`, `opusplan`(plan 모드는 opus, 실행은 sonnet).
-- Anthropic API에서 별칭이 가리키는 모델: `opus` → Opus 5.5, `sonnet` → Sonnet 5.5, `haiku` → Haiku 5.5. Bedrock·Google Cloud에서는 `sonnet` → Sonnet 4.5, `haiku` → Haiku 4.5로 제공자마다 다릅니다.
-- effort 단계: Fable·Opus 5.5·Sonnet 5.5·Haiku 5.5 등은 `low`·`medium`·`high`·`xhigh`·`max`. Opus 4.6·Sonnet 4.6은 `xhigh` 없음.
+- Anthropic API에서 별칭이 가리키는 모델: `opus` → Opus 5.5, `sonnet` → Sonnet 5.5, `haiku` → Haiku 5.5, `fable` → Fable 5.2. 제공자마다 다르며, `sonnet`은 Amazon Bedrock에서 Sonnet 4.5, Claude Platform on AWS에서 Sonnet 4.6, Mantle 단독에서 Sonnet 5, Agent Platform·Foundry에서 Sonnet 5.5(v2.1.332 이전은 Sonnet 4.5)입니다. Anthropic API 밖에서 `haiku`는 Haiku 4.5입니다.
+- effort 단계: Fable 모델, Opus 5.5·Sonnet 5.5·Haiku 5.5·Opus 5·Sonnet 5·Opus 4.8·Opus 4.7은 `low`·`medium`·`high`·`xhigh`·`max`. Opus 4.6·Sonnet 4.6은 `xhigh` 없음. Claude Code 기본 effort는 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5가 `medium`, Opus 4.7이 `xhigh`, 그 밖은 `high`.
 - 별칭 대상 고정: `ANTHROPIC_DEFAULT_{SONNET,OPUS,HAIKU,FABLE}_MODEL`.
 
 ## 11. 사용 환경 (platforms)
@@ -227,22 +231,18 @@ sources:
 | Mobile    | 이동 중 작업 시작·확인, Remote Control |
 
 - 연동: Chrome, GitHub Actions, GitLab CI/CD, Code Review, Slack, Claude Tag.
-- Desktop 앱은 macOS·Windows를 지원하며 Ubuntu·Debian은 apt 설치 베타입니다. 유료 구독이 필요하고 CLI를 따로 설치하지 않아도 됩니다.
+- Desktop 앱은 macOS·Windows를 지원하며 Linux는 beta(Ubuntu 22.04+·Debian 12+, x86_64·arm64, apt·.deb)입니다. 유료 구독이 필요하고 CLI를 따로 설치하지 않아도 됩니다.
 
-- Projects (claude-projects, 2026-10-15, 2026-11-09·2026-11-26 재확인): Pro·Max·Ultra 공개 beta, 단계적 제공(Team·Enterprise 미제공). 대화 하나가 스레드(기본 클라우드 세션)를 시작·추적하고 프로젝트 지침·메모리를 공유합니다. claude.ai/code·데스크톱 앱·모바일 앱에서만 쓰며 터미널 CLI·VS Code·JetBrains·Bedrock·Agent Platform·Foundry에서는 쓸 수 없습니다. 직접 시작한 로컬 세션은 프로젝트에 넣을 수 없고, 로컬 폴더 작업은 Remote Control(v2.1.280 이상)로 연결한 폴더에서 **Work locally** 스레드로 실행합니다(auto 모드, 프로젝트 지침은 적용·메모리 파일은 미적용). 클라우드 sandbox를 다시 열지 못하면 새 clone에서 이어가 commit하지 않은 변경이 사라질 수 있습니다. 한 사용자 전용이며 공유할 수 없습니다. 코드 작업은 github.com 저장소와 Claude GitHub App·push 권한이 필요합니다. 2026-11-26 추가 확인: 스레드 하루 500개 상한, 프로젝트 지침 최대 16,000자, 업로드 1,000개·2GB·파일 480MB·폴더 10개, 클라우드 스레드는 저장소 `CLAUDE.md`·`.claude/rules/`·skill을 읽고 `.mcp.json`·settings의 hook·권한·`env`는 읽지 않음, 새 프로젝트 기본 모델 Opus(스레드 effort medium). 문서: [Projects](../06_ai_tools/claude/claude_code_projects.md).
+- Projects (claude-projects, 확인일 2026-12-08): Pro·Max·Ultra·Team·Enterprise 공개 beta. Pro·Max·Ultra는 단계적 제공(대기 목록), Team·Enterprise는 Owner가 Cloud sessions → Chat and Cowork unified → Project coordinator를 켜야 하며 Enterprise Lite 좌석은 불가. 대화 하나가 스레드(기본 클라우드 세션)를 시작·추적하고 프로젝트 지침·메모리를 공유합니다. claude.ai/code·데스크톱 앱·모바일 앱에서만 쓰며 터미널 CLI·VS Code·JetBrains·Bedrock·Agent Platform·Foundry에서는 쓸 수 없습니다. 직접 시작한 로컬 세션은 프로젝트에 넣을 수 없고, 로컬 폴더 작업은 Remote Control(v2.1.302 이상, 데스크톱 앱 **Let your phone and claude.ai start sessions here**)로 연결한 폴더에서 **Work locally** 스레드로 실행합니다(auto 모드, 프로젝트 지침은 적용·메모리 파일은 미적용). 채팅·클라우드 세션은 **Move to project**로 옮길 수 있습니다(단계적 제공). 클라우드 sandbox를 다시 열지 못하면 새 clone에서 이어가 commit하지 않은 변경이 사라질 수 있습니다. 한 사용자 전용이며 공유할 수 없습니다. 코드 작업은 github.com 저장소와 Claude GitHub App·push 권한이 필요합니다. 프로젝트 지침 최대 16,000자, 업로드 1,000개·2GB·파일 480MB·폴더 10개, 클라우드 스레드는 저장소 `CLAUDE.md`·`.claude/rules/`·skill을 읽고 `.mcp.json`·settings의 hook·권한·`env`는 읽지 않음. 하루 스레드 상한과 새 프로젝트 기본 모델·effort는 현재 문서에 수치가 없어 미확인. 문서: [Projects](../06_ai_tools/claude/claude_code_projects.md).
 
-- Code Mode (code-mode, 2026-11-26): 실험 기능, 기본 꺼짐. Claude가 여러 도구 호출을 담은 JavaScript를 쓰고 `REPL` 도구가 실행. 요구: v2.1.323 이상(클라우드 제공자 v2.1.331), 터미널 대화형 `claude`만(VS Code·데스크톱 앱·클라우드 세션 불가), 모델 Opus 5.5·Sonnet 5.5·Haiku 5.5·Fable 5.2, gateway·Claude for Government·HIPAA·ZDR 불가. 켜기 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`(프로젝트 설정에서는 무시, 어디든 `0`이면 꺼짐, managed settings로 막기만 가능). auto 분류기는 코드 단위로 검토. 코드는 10분 제한, 백그라운드 최대 2시간. Remote Control·Chrome·computer use와 함께 못 씀. 문서: [Code Mode](../06_ai_tools/claude/claude_code_mode.md). 실행 시험 없음.
+- Code Mode (code-mode, 확인일 2026-12-08): 실험 기능, 기본 꺼짐. Claude가 여러 도구 호출을 담은 JavaScript를 쓰고 `REPL` 도구가 실행. 요구: v2.1.323 이상(클라우드 제공자 v2.1.331), 터미널 대화형 `claude`만(VS Code·데스크톱 앱·클라우드 세션 불가), 모델 Opus 5.5·Sonnet 5.5·Haiku 5.5·Fable 5.2, gateway·Claude for Government·HIPAA·ZDR 불가. 켜기 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`(프로젝트 설정에서는 무시, 어디든 `0`이면 꺼짐, managed settings로 막기만 가능). auto 분류기는 코드 단위로 검토. 함께 쓸 때 OpenTelemetry 이벤트·지표 v2.1.329 이상, tracing v2.1.333 이상. 코드는 10분 제한, 백그라운드 최대 2시간. Remote Control·Chrome·computer use·connector 파일 전송과 함께 못 씀. 문서: [Code Mode](../06_ai_tools/claude/claude_code_mode.md). 실행 시험 없음.
 
 ## 12. 검증 기록
 
-- 1차 대조(2026-10-14): code.claude.com의 overview·setup·authentication·permission-modes·settings·memory·skills·hooks-guide·sub-agents·mcp·headless·model-config·platforms 문서 원문을 내려받아 항목별로 확인했습니다.
-- 2차 대조(2026-10-14): platform.claude.com의 models overview·pricing·model-deprecations와 claude.com/pricing, GitHub 릴리스 API로 모델 ID·가격·플랜·버전을 교차 확인했습니다. setup 문서의 "Pro, Max, Team, Enterprise, Console 계정 필요"와 pricing 페이지의 "모든 유료 플랜 포함"이 일치함을 확인했습니다.
-- 3차 대조(2026-10-15): quickstart·interactive-mode·common-workflows·best-practices·checkpointing·commands·desktop·skills 원문을 내려받아 기본 사용법·데스크톱 앱·스킬 목록 문서의 단축키·명령·plan 모드·되돌리기 한계·SSH 요구 사항·스킬 우선순위를 확인했습니다. 사이드바 섹션 구성(Pinned·Routines·Sessions·사용자 그룹)은 공식 문서에 없어 같은 날 데스크톱 앱 SSH 세션에서 관찰한 결과로 적었습니다.
-- 4차 대조(2026-11-09): claude.com/pricing·setup·costs·claude-projects 원문과 GitHub 릴리스 API로 Ultra 플랜, 필요 계정, Projects 제공 범위, 최신 릴리스를 다시 확인했습니다.
-- 5차 대조(2026-11-19): settings·settings-reference·permissions·hooks 원문을 내려받아 [설정 파일 가이드](../06_ai_tools/claude/claude_code_settings_guide.md)의 층·우선순위·규칙 문법·hook 실패 동작을 확인했습니다. 로컬 `claude --version`은 `2.1.311 (Claude Code)`입니다. Codex 대응은 Codex rules 공식 문서(developers.openai.com/codex/rules)로 확인했습니다. 권한 규칙 예시의 실제 일치 여부는 세션에서 시험하지 않았습니다.
-- 6차 대조(2026-11-26): code-mode·claude-projects·agents 원문과 `llms.txt`, npm latest로 Code Mode와 Projects를 확인했습니다. Code Mode는 실행하지 않았습니다.
-- 7차 대조(2026-12-02): commands·skills·discover-plugins 원문과 GitHub API(`anthropics/skills`, `anthropics/claude-plugins-official`의 목록 파일)로 기본 제공 스킬 25개와 판 조건, 계정 스킬 동기화, 공식 스킬 저장소·plugin 마켓을 확인했습니다. 이 서버의 `claude --version`은 2.1.323이고 개인 스킬은 16개입니다. 스킬·plugin 실행은 하지 않았습니다.
-- 미검증: `claude --version` 외의 터미널 명령, 직접 설치·로그인, 단축키 동작은 실행하지 않았습니다. Max 20배 요금제의 정확한 가격은 pricing 페이지 본문에서 확인하지 못했습니다.
+- 대조 방법: code.claude.com과 platform.claude.com 문서의 `.md` 원문을 내려받아 항목별로 대조하고, 판은 GitHub 릴리스 API와 npm 레지스트리, 공식 저장소 수치는 GitHub API(`anthropics/skills`, `anthropics/claude-plugins-official`의 목록 파일)로 확인합니다. 요금제는 claude.com/pricing 본문으로 확인합니다.
+- 최근 대조(2026-12-08): models overview·pricing·model-deprecations·choosing-a-model·Mythos 5.2 model page, CVP 안내, claude.com/pricing, setup·authentication·platforms·permission-modes·settings·settings-reference·permissions·hooks·memory·skills·hooks-guide·sub-agents·mcp·headless·model-config·costs·interactive-mode·common-workflows·checkpointing·commands·cli-reference·plugins(install·overview)·desktop·desktop-linux·claude-projects·code-mode.
+- 사이드바 섹션 구성(Pinned·Routines·Sessions·사용자 그룹)은 공식 문서에 없어 데스크톱 앱 화면에서 관찰한 내용입니다.
+- 미검증: 터미널 명령, 직접 설치·로그인, 단축키 동작, 권한 규칙 예시의 실제 일치 여부, Code Mode·스킬·plugin 실행은 하지 않았습니다.
 
 ## 13. 공식 자료
 
@@ -273,11 +273,13 @@ sources:
 - Commands: https://code.claude.com/docs/en/commands
 - Desktop: https://code.claude.com/docs/en/desktop
 - Projects: https://code.claude.com/docs/en/claude-projects
+- Desktop on Linux: https://code.claude.com/docs/en/desktop-linux
+- Code Mode: https://code.claude.com/docs/en/code-mode
 
 ---
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

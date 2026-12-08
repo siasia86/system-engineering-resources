@@ -174,10 +174,10 @@ Claude Code는 세션을 시작할 때 다음 내용을 자동으로 읽어 작�
 - [_reference/claude_code_official_notes.md](../../_reference/claude_code_official_notes.md) — 버전·모델·권한·설정 검증 근거 노트
 - Claude Code Overview: [code.claude.com/docs/en/overview](https://code.claude.com/docs/en/overview) — ★★★☆☆
 - How Claude Code works: [code.claude.com/docs/en/how-claude-code-works](https://code.claude.com/docs/en/how-claude-code-works) — ★★★☆☆
-- Platforms: [code.claude.com/docs/en/platforms](https://code.claude.com/docs/en/platforms) — ★★★☆☆
-- Permission modes: [code.claude.com/docs/en/permission-modes](https://code.claude.com/docs/en/permission-modes) — ★★★☆☆
-- Memory: [code.claude.com/docs/en/memory](https://code.claude.com/docs/en/memory) — ★★★☆☆
-- Pricing: [claude.com/pricing](https://claude.com/pricing) — ★★★☆☆
+- Platforms: [code.claude.com/docs/en/platforms](https://code.claude.com/docs/en/platforms) — ★★★☆☆ (확인일 2026-12-08)
+- Permission modes: [code.claude.com/docs/en/permission-modes](https://code.claude.com/docs/en/permission-modes) — ★★★☆☆ (확인일 2026-12-08)
+- Memory: [code.claude.com/docs/en/memory](https://code.claude.com/docs/en/memory) — ★★★☆☆ (확인일 2026-12-08)
+- Pricing: [claude.com/pricing](https://claude.com/pricing) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -194,6 +194,6 @@ Claude Code는 세션을 시작할 때 다음 내용을 자동으로 읽어 작�
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

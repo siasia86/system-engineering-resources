@@ -3,7 +3,7 @@
 
 Claude 데스크톱 앱의 **Code 탭**에서 세션을 만들고, SSH로 Linux 서버에 연결해 작업하고, 여러 세션을 정리하는 방법을 다룹니다. 터미널 명령과 권한 규칙은 [Linux CLI 가이드](claude_code_cli_linux_guide.md), 매일 쓰는 요청·컨텍스트 관리는 [기본 사용법](claude_code_basics_guide.md)을 참고합니다.
 
-🟡 내용은 2026-10-15 공식 문서(desktop, claude-projects) 기준입니다. 사이드바 구성은 같은 날 데스크톱 앱의 SSH 세션에서 확인했고, 단축키는 다시 시험하지 않았습니다. 화면 이름과 메뉴 위치는 앱 버전에 따라 바뀔 수 있습니다.
+🟡 내용은 공식 문서(desktop, desktop-linux, claude-projects, 확인일 2026-12-08) 기준입니다. 8절의 사이드바 섹션 구성은 공식 문서에 설명이 없어 앱 화면에서 확인한 내용이며, 단축키는 직접 시험하지 않았습니다. 화면 이름과 메뉴 위치는 앱 버전에 따라 바뀔 수 있습니다.
 
 ## 목차
 
@@ -27,7 +27,7 @@ Claude 데스크톱 앱의 **Code 탭**에서 세션을 만들고, SSH로 Linux 
 | 입력 영역 | 실행 환경·폴더·모델·권한 모드 선택, 파일 첨부(`+` 버튼) |
 | 보조 창   | diff, 터미널, 파일 편집기, 브라우저, 계획, 작업 목록    |
 
-앱에 Claude Code가 들어 있으므로 내 컴퓨터에서 쓸 때는 CLI를 따로 설치하지 않아도 됩니다. Linux용 데스크톱 앱은 beta이며 apt·.deb로 설치합니다.
+앱에 Claude Code가 들어 있으므로 내 컴퓨터에서 쓸 때는 CLI를 따로 설치하지 않아도 됩니다. Linux용 데스크톱 앱은 beta이며 Ubuntu 22.04 이상·Debian 12 이상(x86_64·arm64)에서 apt·.deb로 설치합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -68,7 +68,7 @@ SSH 세션은 Claude Code를 원격 서버에서 실행하고 데스크톱 앱�
 | SSH key         | 개인 키 경로 (비우면 SSH 설정·agent 사용)          |
 | Worktree folder | 원격 서버에서 worktree를 만들 폴더 (비우면 기본값) |
 
-첫 연결 때 앱이 원격 서버의 `~/.claude/remote/`에 Claude Code를 자동으로 설치합니다. 이 서버에서는 `~/.claude/remote/ccd-cli/` 아래 2.1.295가 설치된 것을 확인했습니다.
+첫 연결 때 앱이 원격 서버의 `~/.claude/remote/`에 보조 프로그램과 Claude Code를 자동으로 설치합니다. 원격 서버는 Linux·macOS·Windows를 쓸 수 있습니다.
 
 ### 원격 서버 요구 사항
 
@@ -169,7 +169,7 @@ PR 상태 확인은 GitHub CLI(`gh`) 설치와 인증이 필요합니다.
 
 ## 8. 사이드바 정리
 
-세션이 많아지면 사이드바를 **섹션** 단위로 정리합니다. 2026-10-15 이 앱에서 확인한 기본 섹션은 다음과 같습니다.
+세션이 많아지면 사이드바를 **섹션** 단위로 정리합니다. 기본 섹션은 다음과 같습니다(공식 문서에 설명이 없어 앱 화면에서 확인한 구성).
 
 | 섹션          | 내용                                             |
 |---------------|--------------------------------------------------|
@@ -184,7 +184,7 @@ PR 상태 확인은 GitHub CLI(`gh`) 설치와 인증이 필요합니다.
 
 ### Projects (beta)와 Code 세션
 
-사이드바에 **Projects**가 보이면 Claude가 관련 작업을 여러 스레드로 나눠 실행·추적하는 프로젝트를 만들 수 있습니다. 2026-11-16 기준 Pro·Max·Ultra 플랜의 공개 beta이며 계정별로 단계적으로 제공됩니다(Team·Enterprise 미제공). 프로젝트도 고정할 수 있어 Pinned에 세션과 함께 보일 수 있습니다.
+사이드바에 **Projects**가 보이면 Claude가 관련 작업을 여러 스레드로 나눠 실행·추적하는 프로젝트를 만들 수 있습니다. Pro·Max·Ultra·Team·Enterprise 플랜의 공개 beta입니다. Pro·Max·Ultra는 계정별로 단계적으로 제공되고, Team·Enterprise는 Owner가 조직 설정에서 켜야 합니다. 프로젝트도 고정할 수 있어 Pinned에 세션과 함께 보일 수 있습니다.
 
 | 항목      | Code 세션                    | Project                                             |
 |-----------|------------------------------|-----------------------------------------------------|
@@ -196,10 +196,10 @@ PR 상태 확인은 GitHub CLI(`gh`) 설치와 인증이 필요합니다.
 | 공유      | 세션 단위                    | 한 사용자 전용, 공유 불가                           |
 
 - 직접 시작한 Local·SSH 세션은 프로젝트에 넣을 수 없습니다. 프로젝트가 내 컴퓨터나 서버에 닿는 방법은 그 컴퓨터에서 스레드를 실행하는 것 하나입니다.
-- 그 컴퓨터의 폴더가 필요한 작업은 먼저 폴더를 Remote Control로 연결하고(데스크톱 앱 **Settings > Claude Code > Use this computer from your phone and claude.ai**에서 폴더 추가, 또는 그 폴더에서 `claude remote-control` 실행, v2.1.280 이상), 프로젝트 대화의 **+** 메뉴에서 **Work locally**로 요청합니다. 이 스레드는 auto 모드로 실행되고, 프로젝트 지침은 받지만 메모리 파일은 받지 않으며, 그 컴퓨터가 켜져 연결된 동안만 진행됩니다.
+- 그 컴퓨터의 폴더가 필요한 작업은 먼저 폴더를 Remote Control로 연결하고(데스크톱 앱 **Settings > Code** 또는 **Settings > Claude Code**의 **Let your phone and claude.ai start sessions here**에서 폴더 추가, 또는 그 폴더에서 `claude remote-control` 실행, v2.1.302 이상), 프로젝트 대화의 **+** 메뉴에서 **Work locally**로 요청합니다. 이 스레드는 auto 모드로 실행되고, 프로젝트 지침은 받지만 메모리 파일은 받지 않으며, 그 컴퓨터가 켜져 연결된 동안만 진행됩니다.
 - 클라우드 스레드의 sandbox는 턴 사이에 멈췄다가 다시 열립니다. 다시 열지 못하면 새 clone에서 이어가므로 commit하지 않은 변경이 사라질 수 있습니다. 긴 작업은 중간 commit·push를 요청합니다.
 - claude.ai 채팅의 이전 Projects(대화와 참고 파일 묶음)와는 다른 기능입니다.
-- 개념·구성·지침과 메모리·사용량·제한은 [Claude Code의 Projects](./claude_code_projects.md)에 정리했습니다(2026-11-26 확인).
+- 개념·구성·지침과 메모리·사용량·제한은 [Claude Code의 Projects](./claude_code_projects.md)에 정리했습니다.
 - 한 세션 안에서 끝나는 작업이나 로컬 서버 작업이 중심이면 Code 세션이 단순합니다. 여러 저장소에 걸치거나 계속 작업이 들어오는 목표라면 프로젝트가 맞습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -210,13 +210,13 @@ PR 상태 확인은 GitHub CLI(`gh`) 설치와 인증이 필요합니다.
 
 **Remote Control**을 켠 Local 세션은 claude.ai/code와 같은 계정의 Claude 앱 세션 목록에 나타납니다.
 
-| 범위                | 켜기·끄기                                                           |
-|---------------------|---------------------------------------------------------------------|
-| 세션 하나           | 세션의 **Remote Control** 스위치, 또는 입력란에 `/remote-control`   |
-| 이 컴퓨터의 새 세션 | **Settings > Claude Code > Connect new sessions to Remote Control** |
-| CLI 포함 모든 세션  | `~/.claude/settings.json`에 `"disableRemoteControl": true`          |
+| 범위                | 켜기·끄기                                                                              |
+|---------------------|----------------------------------------------------------------------------------------|
+| 세션 하나           | 세션의 **Remote Control** 스위치, 또는 입력란에 `/remote-control`                      |
+| 이 컴퓨터의 새 세션 | **Settings > Code**(또는 **Claude Code**) **> Connect new sessions to Remote Control** |
+| CLI 포함 모든 세션  | `~/.claude/settings.json`에 `"disableRemoteControl": true`                             |
 
-연결 상태는 세션 제목 앞 노트북 아이콘으로 확인합니다. 이미 다른 기기에 보이는 세션을 숨기려면 앱에서 보관합니다.
+연결 상태는 세션 상세 패널 **Environment** 카드의 **Remote Control** 스위치로 확인합니다. 이미 다른 기기에 보이는 세션을 숨기려면 앱에서 보관합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -268,11 +268,11 @@ Windows·Linux 기준이며 macOS는 `Ctrl` 대신 `Cmd`를 씁니다. 세션 �
 ## 참고 자료
 
 - [_reference/claude_code_official_notes.md](../../_reference/claude_code_official_notes.md) — 버전·사용 환경 검증 근거 노트
-- Desktop application: [code.claude.com/docs/en/desktop](https://code.claude.com/docs/en/desktop) — ★★★☆☆
-- Claude Desktop on Linux: [code.claude.com/docs/en/desktop-linux](https://code.claude.com/docs/en/desktop-linux) — ★★★☆☆
+- Desktop application: [code.claude.com/docs/en/desktop](https://code.claude.com/docs/en/desktop) — ★★★☆☆ (확인일 2026-12-08)
+- Claude Desktop on Linux: [code.claude.com/docs/en/desktop-linux](https://code.claude.com/docs/en/desktop-linux) — ★★★☆☆ (확인일 2026-12-08)
 - Remote Control: [code.claude.com/docs/en/remote-control](https://code.claude.com/docs/en/remote-control) — ★★★☆☆
 - Worktrees: [code.claude.com/docs/en/worktrees](https://code.claude.com/docs/en/worktrees) — ★★★☆☆
-- Projects: [code.claude.com/docs/en/claude-projects](https://code.claude.com/docs/en/claude-projects) — ★★★☆☆
+- Projects: [code.claude.com/docs/en/claude-projects](https://code.claude.com/docs/en/claude-projects) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -289,6 +289,6 @@ Windows·Linux 기준이며 macOS는 `Ctrl` 대신 `Cmd`를 씁니다. 세션 �
 
 **작성일**: 2026-10-15
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

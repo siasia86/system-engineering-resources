@@ -31,7 +31,7 @@ Claude Code의 동작을 프로젝트에 맞게 고정하는 방법을 정리합
 | `AGENTS.md`와 `CLAUDE.md`가 함께 있음 | `CLAUDE.md`만             |
 | `CLAUDE.md`가 `AGENTS.md`를 import    | `CLAUDE.md` + `AGENTS.md` |
 
-🟡 `CLAUDE.local.md`도 같은 판정에 포함됩니다. `AGENTS.md`만 쓰는 저장소에 `CLAUDE.local.md`를 추가하면 `AGENTS.md`를 읽지 않으므로, 둘 다 읽게 하려면 `/config`의 Project instructions를 `claude-md-and-agents-md`로 바꿉니다.
+🟡 `CLAUDE.local.md`도 같은 판정에 포함됩니다. `AGENTS.md`만 쓰는 저장소에 `CLAUDE.local.md`를 추가하면 `AGENTS.md`를 읽지 않으므로, 둘 다 읽게 하려면 `/config`의 Project instructions를 `claude-md-and-agents-md`로 바꿉니다. `AGENTS.md`를 직접 읽는 기능은 Claude Code v2.1.277 이상에서 동작합니다.
 
 Codex 등 다른 도구와 같이 쓰는 저장소는 공통 규칙을 `AGENTS.md`에 두고, `CLAUDE.md`에서 import한 뒤 Claude 전용 내용만 추가합니다.
 
@@ -283,13 +283,13 @@ claude plugin install commit-commands@claude-plugins-official
 ## 참고 자료
 
 - [_reference/claude_code_official_notes.md](../../_reference/claude_code_official_notes.md) — 설정·확장 기능 검증 근거 노트
-- Memory (CLAUDE.md): [code.claude.com/docs/en/memory](https://code.claude.com/docs/en/memory) — ★★★☆☆
-- Settings: [code.claude.com/docs/en/settings](https://code.claude.com/docs/en/settings) — ★★★☆☆
-- Skills: [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills) — ★★★☆☆
-- Hooks guide: [code.claude.com/docs/en/hooks-guide](https://code.claude.com/docs/en/hooks-guide) — ★★★☆☆
-- Subagents: [code.claude.com/docs/en/sub-agents](https://code.claude.com/docs/en/sub-agents) — ★★★☆☆
-- MCP: [code.claude.com/docs/en/mcp](https://code.claude.com/docs/en/mcp) — ★★★☆☆
-- Plugins: [code.claude.com/docs/en/plugins/overview](https://code.claude.com/docs/en/plugins/overview) — ★★★☆☆
+- Memory (CLAUDE.md): [code.claude.com/docs/en/memory](https://code.claude.com/docs/en/memory) — ★★★☆☆ (확인일 2026-12-08)
+- Settings: [code.claude.com/docs/en/settings](https://code.claude.com/docs/en/settings) — ★★★☆☆ (확인일 2026-12-08)
+- Skills: [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills) — ★★★☆☆ (확인일 2026-12-08)
+- Hooks guide: [code.claude.com/docs/en/hooks-guide](https://code.claude.com/docs/en/hooks-guide) — ★★★☆☆ (확인일 2026-12-08)
+- Subagents: [code.claude.com/docs/en/sub-agents](https://code.claude.com/docs/en/sub-agents) — ★★★☆☆ (확인일 2026-12-08)
+- MCP: [code.claude.com/docs/en/mcp](https://code.claude.com/docs/en/mcp) — ★★★☆☆ (확인일 2026-12-08)
+- Plugins: [code.claude.com/docs/en/plugins/overview](https://code.claude.com/docs/en/plugins/overview) — ★★★☆☆ (확인일 2026-12-08)
 - Agent Skills 표준: [agentskills.io](https://agentskills.io) — ★★★☆☆
 
 ---
@@ -307,6 +307,6 @@ claude plugin install commit-commands@claude-plugins-official
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.

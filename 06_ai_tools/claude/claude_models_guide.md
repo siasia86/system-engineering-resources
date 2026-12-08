@@ -1,7 +1,7 @@
 # Claude 모델 선택 가이드
 <!-- reference: _reference/claude_code_official_notes.md -->
 
-Anthropic Claude 모델의 현재 라인업, 가격, 선택 기준과 Claude Code에서 모델·effort를 지정하는 방법을 정리합니다. 수치는 2026-11-16 공식 문서 기준(7절 Mythos는 2026-11-30 확인)이며, 가격과 제공 모델은 자주 바뀌므로 사용 전 공식 문서를 확인합니다.
+Anthropic Claude 모델의 현재 라인업, 가격, 선택 기준과 Claude Code에서 모델·effort를 지정하는 방법을 정리합니다. 수치는 2026-12-08 공식 문서 기준이며, 가격과 제공 모델은 자주 바뀌므로 사용 전 공식 문서를 확인합니다.
 
 ## 목차
 
@@ -104,8 +104,8 @@ claude --model claude-sonnet-5-5
 }
 ```
 
-- 별칭이 가리키는 모델은 제공자마다 다릅니다. Bedrock·Google Cloud에서는 `sonnet`이 Sonnet 4.5, `haiku`가 Haiku 4.5를 가리킵니다. 특정 모델을 고정하려면 `ANTHROPIC_DEFAULT_OPUS_MODEL`·`ANTHROPIC_DEFAULT_SONNET_MODEL` 등 환경 변수나 전체 모델 ID를 사용합니다.
-- effort 단계: Fable·Opus 5.5·Sonnet 5.5·Haiku 5.5는 `low`·`medium`·`high`·`xhigh`·`max`, Opus 4.6·Sonnet 4.6은 `xhigh`가 없습니다.
+- 별칭이 가리키는 모델은 제공자마다 다릅니다. 예를 들어 Amazon Bedrock에서는 `sonnet`이 Sonnet 4.5, Claude Platform on AWS에서는 Sonnet 4.6을 가리키고, Anthropic API 밖의 제공자에서는 `haiku`가 Haiku 4.5를 가리킵니다. 특정 모델을 고정하려면 `ANTHROPIC_DEFAULT_OPUS_MODEL`·`ANTHROPIC_DEFAULT_SONNET_MODEL` 등 환경 변수나 전체 모델 ID를 사용합니다.
+- effort 단계: Fable 모델과 Opus 5.5·Sonnet 5.5·Haiku 5.5·Opus 5·Sonnet 5·Opus 4.8·Opus 4.7은 `low`·`medium`·`high`·`xhigh`·`max`, Opus 4.6·Sonnet 4.6은 `xhigh`가 없습니다.
 - 1절 표의 기본 effort는 Claude API 기준입니다. Claude Code에서는 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5의 기본값이 `medium`입니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -132,13 +132,14 @@ claude --model claude-sonnet-5-5
 
 ## 6. 이전 모델과 폐기 일정
 
-| 모델                          | 상태                                             | 대체 모델             |
-|-------------------------------|--------------------------------------------------|-----------------------|
-| Fable 5.1·5, Opus 5, Sonnet 5 | 사용 가능 (legacy)                               | Fable 5.2, 5.5 세대   |
-| Opus 4.8·4.7·4.6·4.5          | 사용 가능 (legacy)                               | Opus 5.5              |
-| Sonnet 4.6, Haiku 4.5         | 사용 가능 (legacy)                               | Sonnet 5.5, Haiku 5.5 |
-| Sonnet 4.5                    | 폐기 예고, 2026-11-30 Claude API 종료            | Sonnet 5.5            |
-| Sonnet 4, Opus 4, Opus 4.1    | Claude API 종료 (Bedrock·Google Cloud 일부 예외) | 5.5 세대              |
+| 모델                          | 상태                                           | 대체 모델             |
+|-------------------------------|------------------------------------------------|-----------------------|
+| Fable 5.1·5, Opus 5, Sonnet 5 | 사용 가능 (legacy)                             | Fable 5.2, 5.5 세대   |
+| Opus 4.8·4.7·4.6              | 사용 가능 (legacy)                             | Opus 5.5              |
+| Opus 4.5                      | 폐기 예고(2026-11-23), 2027-01-22 종료 예정    | Opus 5.5              |
+| Sonnet 4.6, Haiku 4.5         | 사용 가능 (legacy)                             | Sonnet 5.5, Haiku 5.5 |
+| Sonnet 4.5                    | 2026-11-30 종료 (Bedrock bedrock-runtime 예외) | Sonnet 5.5            |
+| Sonnet 4, Opus 4, Opus 4.1    | 종료 (Google Cloud, Opus 4.1은 Bedrock도 예외) | Sonnet 5.5, Opus 4.8  |
 
 - Anthropic은 현행 모델의 종료를 최소 2027년 9월 이후로 약속하고 있습니다(Fable 5.2 2027-11-09, Opus 5.5 2027-09-22, Sonnet 5.5 2027-09-28, Haiku 5.5 2027-10-07 이후).
 - 스크립트·CI에 모델 ID를 고정했다면 폐기 일정 페이지를 주기적으로 확인합니다.
@@ -168,8 +169,8 @@ Claude Mythos는 Fable과 **같은 기반 모델**을 사이버 보안·생명�
 
 - 원문: "Available only to organizations verified through Anthropic's verification programs, such as the Cyber Verification Program. To request access, apply to the program that covers your use case."
 - 검증 프로그램은 사이버 보안용 Cyber Verification Program(CVP)과 생명과학용 Life Sciences Verification Program(LSVP)이 있습니다.
-- CVP 등급(2026-10-06 갱신 안내): Defense Access는 조직·개인 모두 신청할 수 있고 Pro·Max·Ultra·Team·Enterprise·API에서 씁니다. Red Team Access(최대 75명)와 Specialized Access(최대 25명, 미국 정부와 함께 심사)는 조직만, Enterprise·API에서만 씁니다. Free 플랜은 해당하지 않습니다.
-- 프로그램 참여자는 데이터 보관이 필수이며, Mythos 등급 모델의 모든 트래픽은 30일 보관됩니다. 사용 정책은 그대로 적용되고, 대량 파괴·서비스 거부·물리적 피해 등은 모든 등급에서 금지됩니다.
+- CVP 등급(2026-10-06 갱신 안내 기준): Defense Access는 조직·개인 모두 신청할 수 있고 Pro·Max·Ultra·Team·Enterprise·API에서 씁니다. Red Team Access(최대 75명)와 Specialized Access(최대 25명, 미국 정부와 함께 심사)는 조직만, Enterprise·API에서만 씁니다. Free 플랜은 해당하지 않습니다. 2026-12-15부터 Defense Access도 피싱 방지 MFA를 요구하고 고정·장기 API 키를 허용하지 않습니다.
+- 프로그램 참여자는 데이터 보관이 필수입니다. Mythos 등급 모델 트래픽의 보관 기간(30일)은 현재 CVP 안내에서 찾지 못해 미확인입니다. 사용 정책은 그대로 적용되고, 대량 파괴·서비스 거부·물리적 피해 등은 모든 등급에서 금지됩니다.
 - Claude Enterprise 고객은 Mythos 5.2 기반의 Claude Security 제품으로 보안 점검을 할 수 있습니다.
 
 ### 선택 기준
@@ -191,14 +192,14 @@ Claude Mythos는 Fable과 **같은 기반 모델**을 사이버 보안·생명�
 ## 참고 자료
 
 - [_reference/claude_code_official_notes.md](../../_reference/claude_code_official_notes.md) — 모델·가격 검증 근거 노트
-- Models overview: [platform.claude.com/docs/en/about-claude/models/overview](https://platform.claude.com/docs/en/about-claude/models/overview) — ★★★☆☆
-- Choosing a model: [platform.claude.com/docs/en/about-claude/models/choosing-a-model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) — ★★★☆☆
-- Pricing: [platform.claude.com/docs/en/about-claude/pricing](https://platform.claude.com/docs/en/about-claude/pricing) — ★★★☆☆
-- Model deprecations: [platform.claude.com/docs/en/about-claude/model-deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) — ★★★☆☆
-- Claude Code model configuration: [code.claude.com/docs/en/model-config](https://code.claude.com/docs/en/model-config) — ★★★☆☆
+- Models overview: [platform.claude.com/docs/en/about-claude/models/overview](https://platform.claude.com/docs/en/about-claude/models/overview) — ★★★☆☆ (확인일 2026-12-08)
+- Choosing a model: [platform.claude.com/docs/en/about-claude/models/choosing-a-model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) — ★★★☆☆ (확인일 2026-12-08)
+- Pricing: [platform.claude.com/docs/en/about-claude/pricing](https://platform.claude.com/docs/en/about-claude/pricing) — ★★★☆☆ (확인일 2026-12-08)
+- Model deprecations: [platform.claude.com/docs/en/about-claude/model-deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) — ★★★☆☆ (확인일 2026-12-08)
+- Claude Code model configuration: [code.claude.com/docs/en/model-config](https://code.claude.com/docs/en/model-config) — ★★★☆☆ (확인일 2026-12-08)
 - Claude Fable·Mythos 5.2 발표: [anthropic.com/claude-fable-and-mythos-5-2](https://www.anthropic.com/claude-fable-and-mythos-5-2) — ★★★☆☆
-- Claude Mythos 5.2 model page: [platform.claude.com/docs/en/models/mythos-5-2/overview](https://platform.claude.com/docs/en/models/mythos-5-2/overview) — ★★★☆☆
-- Cyber Verification Program: [support.claude.com/en/articles/14604842](https://support.claude.com/en/articles/14604842) — ★★★☆☆
+- Claude Mythos 5.2 model page: [platform.claude.com/docs/en/models/mythos-5-2/overview](https://platform.claude.com/docs/en/models/mythos-5-2/overview) — ★★★☆☆ (확인일 2026-12-08)
+- Cyber Verification Program: [support.claude.com/en/articles/14604842](https://support.claude.com/en/articles/14604842) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
 
@@ -215,6 +216,6 @@ Claude Mythos는 Fable과 **같은 기반 모델**을 사이버 보안·생명�
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-11-30
+**마지막 업데이트**: 2026-12-08
 
 © 2026 siasia86. Licensed under CC BY 4.0.
