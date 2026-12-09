@@ -51,7 +51,7 @@ sources:
   - https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret
   - https://github.com/gitleaks/gitleaks
   - https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
-  - https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+  - https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM03_ExcessiveAgency.md
   - https://code.claude.com/docs/en/permissions
   - https://code.claude.com/docs/en/sandboxing
   - https://learn.chatgpt.com/docs/config-file/config-advanced
@@ -122,7 +122,7 @@ sources:
 
 ## 6. 에이전트 환경
 
-- OWASP LLM06:2025: 확장 권한 최소화, 고영향 행동에 사람 승인.
+- OWASP LLM03:2026 Excessive Agency(2025판 LLM06): 도구 권한 최소화("Limit the permissions that LLM tools are granted to other systems to the minimum necessary"), 고영향 행동에 사람 승인.
 - Claude Code permissions: Read·Edit deny는 내장 도구와 분석 가능한 Bash 명령에 적용, "don't apply to arbitrary subprocesses". `.claudeignore`는 효과 없음.
 - Claude Code sandboxing: 읽기 기본값이 "still allows reading credential files", 환경 변수는 "Inherited from Claude Code, including any secrets in its environment", "There is no built-in credential deny list".
 - Codex config-advanced: "`ignore_default_excludes` defaults to `true`, so Codex doesn't automatically remove variable names containing `KEY`, `SECRET`, or `TOKEN`." `inherit`는 `all`·`core`·`none`(기본값은 문서에 없음).

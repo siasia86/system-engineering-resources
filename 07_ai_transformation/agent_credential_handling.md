@@ -20,7 +20,7 @@
 - 에이전트가 읽은 내용은 모델 입력이 되어 대화 기록, 세션 저장, 요약, 원격 서비스로 이어집니다. 사람이 보지 않아도 **읽은 순간 노출된 것**으로 봅니다.
 - 에이전트는 문서·웹 페이지·도구 출력에 들어 있는 지시에 흔들릴 수 있습니다(프롬프트 주입). 값에 접근할 수 있는 에이전트는 그 값을 밖으로 보내라는 지시를 따를 수도 있습니다.
 
-OWASP LLM Top 10(2025)의 LLM02 Sensitive Information Disclosure와 LLM06 Excessive Agency가 이 두 위험에 해당합니다. LLM06은 "Limit the permissions that LLM extensions are granted to other systems to the minimum necessary"를 권합니다.
+OWASP LLM Top 10(2026판)의 LLM02 Sensitive Information Disclosure와 LLM03 Excessive Agency가 이 두 위험에 해당합니다. LLM03은 "Limit the permissions that LLM tools are granted to other systems to the minimum necessary"를 권합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -66,7 +66,7 @@ OWASP LLM Top 10(2025)의 LLM02 Sensitive Information Disclosure와 LLM06 Excess
 | 값 비노출 | 값이 문맥·로그·원격 서비스로 가는 것    | 값을 쓰는 명령의 잘못된 실행                          |
 
 - 예: `cat ~/.my.cnf`는 무해해 보여 승인하기 쉽지만, 승인하는 순간 비밀번호가 문맥에 들어갑니다. 승인 화면에서 "이 명령이 비밀을 출력하는가"를 따로 봅니다.
-- 반대로 값을 숨겨도, 그 값으로 운영 DB에 쓰는 명령을 자동 실행하게 두면 위험은 남습니다. OWASP LLM06: "Utilise human-in-the-loop control to require a human to approve high-impact actions before they are taken."
+- 반대로 값을 숨겨도, 그 값으로 운영 DB에 쓰는 명령을 자동 실행하게 두면 위험은 남습니다. OWASP LLM03:2026: "Use human-in-the-loop control to require a human to approve high-impact actions before they are taken."
 - 두 통제를 함께 두고, 승인 규칙에는 "비밀 파일을 출력하는 명령은 거부"를 넣습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -145,8 +145,9 @@ ignore_default_excludes = false  # KEY·SECRET·TOKEN이 든 이름을 자동 �
 ## 참고 자료
 
 - [_reference/local_credential_storage_official_notes.md](../_reference/local_credential_storage_official_notes.md) — 공식 문구 대조 노트
-- OWASP: [LLM02:2025 Sensitive Information Disclosure](https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/) — ★★★☆☆
-- OWASP: [LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) — ★★★☆☆
+- OWASP GenAI Security Project: [LLM Top 10 for 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) — ★★★☆☆ (확인일 2026-12-09)
+- OWASP: [LLM02:2026 Sensitive Information Disclosure (원문)](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM02_SensitiveInformationDisclosure.md) — ★★★☆☆ (확인일 2026-12-09)
+- OWASP: [LLM03:2026 Excessive Agency (원문)](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM03_ExcessiveAgency.md) — ★★★☆☆ (확인일 2026-12-09)
 - Claude Code: [Permissions](https://code.claude.com/docs/en/permissions), [Sandboxing](https://code.claude.com/docs/en/sandboxing), [Security](https://code.claude.com/docs/en/security) — ★★★☆☆
 - Codex: [Advanced configuration](https://learn.chatgpt.com/docs/config-file/config-advanced) — ★★★☆☆
 - MCP: [Security Best Practices (draft)](https://modelcontextprotocol.io/specification/draft/basic/security_best_practices) — ★★★☆☆
@@ -158,6 +159,6 @@ ignore_default_excludes = false  # KEY·SECRET·TOKEN이 든 이름을 자동 �
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-09
 
 © 2026 siasia86. Licensed under CC BY 4.0.
