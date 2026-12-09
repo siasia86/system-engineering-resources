@@ -1,7 +1,7 @@
 # 쓸 만한 Claude Code 스킬 고르기
 <!-- reference: _reference/claude_code_official_notes.md -->
 
-Claude Code에서 고를 수 있는 스킬을 "기본 제공", "판·설정에 따라 다름", "설치해야 씀"의 세 가지로 나누고, 상황별로 무엇을 먼저 볼지 정리합니다. 공식 문서와 공식 저장소에는 목록만 있고 추천 순위는 없습니다. 아래 선택은 이 문서의 판단이며 공식 권장이 아닙니다. 공식 문서·저장소 원문으로 확인했고(확인일 2026-12-08), 각 스킬을 실행해 보지는 않았습니다. 전체 목록과 한 줄 설명은 [스킬 목록](claude_skills_catalog.md)에 있습니다.
+Claude Code에서 고를 수 있는 스킬을 "기본 제공", "판·설정에 따라 다름", "설치해야 씀"의 세 가지로 나누고, 상황별로 무엇을 먼저 볼지 정리합니다. 공식 문서와 공식 저장소에는 목록만 있고 추천 순위는 없습니다. 아래 선택은 이 문서의 판단이며 공식 권장이 아닙니다. 공식 문서·저장소 원문으로 확인했고(확인일 2026-12-08), 각 스킬을 실행해 보지는 않았습니다. 스킬을 두는 위치와 `SKILL.md` 형식은 [확장 기능 가이드의 Skills 절](claude_code_extensions_guide.md#4-skills)에 있습니다.
 
 ## 목차
 
@@ -155,7 +155,7 @@ README는 이 스킬들이 시연·교육용이며, Claude가 실제로 보이�
 | `commit-commands`(plugin), `/ship`, 개인 commit 규칙 스킬  | commit·push 흐름이 겹침. 저장소 commit 규칙이 있으면 그것을 따르는 쪽 하나만 씀      |
 | `explain-usage`(계정), `session-report`·`receipts`(plugin) | 사용량 보기. 설명은 대화 안 차트, 보고서는 HTML, `receipts`는 성과 보고용            |
 
-같은 이름의 실행 순서는 [스킬 목록의 우선순위 표](claude_skills_catalog.md#7-같은-이름의-우선순위)를 참고합니다.
+같은 이름의 실행 순서는 [확장 기능 가이드의 Skills 절](claude_code_extensions_guide.md#4-skills)과 공식 [Skills 문서](https://code.claude.com/docs/en/skills)를 참고합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -184,7 +184,6 @@ README는 이 스킬들이 시연·교육용이며, Claude가 실제로 보이�
 
 ## 참고 자료
 
-- [스킬 목록](claude_skills_catalog.md)
 - [확장 기능 가이드](claude_code_extensions_guide.md)
 - [설정 가이드](claude_code_settings_guide.md)
 - [_reference/claude_code_official_notes.md](../../_reference/claude_code_official_notes.md)
@@ -209,6 +208,6 @@ README는 이 스킬들이 시연·교육용이며, Claude가 실제로 보이�
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-09
 
 © 2026 siasia86. Licensed under CC BY 4.0.

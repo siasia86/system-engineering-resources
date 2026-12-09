@@ -358,7 +358,7 @@ GAT workflow의 현황판 명령입니다. 기획 단계(브레인스토밍 → 
 - [Yuki001/game-dev-skills](https://github.com/Yuki001/game-dev-skills) — ★☆☆☆☆ (확인일 2026-12-08)
 - [공식 참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)
 - [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md)
-- [Claude 스킬 목록](../claude/claude_skills_catalog.md)
+- [Claude 스킬 고르기](../claude/claude_skills_selection_guide.md)
 
 ---
 
@@ -375,6 +375,6 @@ GAT workflow의 현황판 명령입니다. 기획 단계(브레인스토밍 → 
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-09
 
 © 2026 siasia86. Licensed under CC BY 4.0.

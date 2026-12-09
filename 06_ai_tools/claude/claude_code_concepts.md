@@ -161,7 +161,7 @@ Claude Code는 세션을 시작할 때 다음 내용을 자동으로 읽어 작�
 2. [Linux CLI 가이드](claude_code_cli_linux_guide.md)로 설치·로그인합니다. 데스크톱 앱을 쓰면 [데스크톱 앱 가이드](claude_code_desktop_guide.md)로 세션과 SSH 연결을 만듭니다.
 3. [기본 사용법](claude_code_basics_guide.md)으로 `plan` 모드, 파일 지정, 컨텍스트 관리, 되돌리기를 익히며 작은 저장소를 분석해 봅니다.
 4. [확장 기능 가이드](claude_code_extensions_guide.md)로 `CLAUDE.md`와 프로젝트 설정을 만듭니다.
-5. 반복 작업을 Skills·Hooks로 고정합니다. 설치된 스킬은 [스킬 목록](claude_skills_catalog.md)에서 고릅니다.
+5. 반복 작업을 Skills·Hooks로 고정합니다. 어떤 스킬부터 쓸지는 [스킬 고르기](claude_skills_selection_guide.md)를 참고합니다.
 6. [모델 가이드](claude_models_guide.md)로 작업별 모델과 effort를 조정합니다.
 7. CI에서는 `claude -p`와 `dontAsk` 모드로 허용 범위를 좁혀 자동화합니다.
 
@@ -194,6 +194,6 @@ Claude Code는 세션을 시작할 때 다음 내용을 자동으로 읽어 작�
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-09
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -7,7 +7,7 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 | 위치                                   | 설명                                                                             | 문서 수 |
 |----------------------------------------|----------------------------------------------------------------------------------|---------|
 | (이 폴더)                              | 공통 문서 — 도구 비교, harness·loop engineering, MCP, agent 운영 도구, 요청 양식 | 11      |
-| [claude/](./claude/)                   | Claude Code 개념·설치·사용·데스크톱·설정·확장·모델·skill                         | 11      |
+| [claude/](./claude/)                   | Claude Code 개념·설치·사용·데스크톱·설정·확장·모델·skill                         | 10      |
 | [codex/](./codex/)                     | Codex 개념·CLI·GUI·IDE·API·skill                                                 | 8       |
 | [gemini/](./gemini/)                   | Gemini 개념·모델·CLI·API                                                         | 4       |
 | [kiro/](./kiro/)                       | Kiro CLI 명령·설정·모델·lock                                                     | 4       |
@@ -37,7 +37,6 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 - [claude/claude_code_extensions_guide.md](./claude/claude_code_extensions_guide.md) — CLAUDE.md·설정·Skills·Hooks·Subagents·MCP·Plugins
 - [claude/claude_code_settings_guide.md](./claude/claude_code_settings_guide.md) — 설정 파일 층·우선순위, 공유와 개인 구분, 권한 규칙 문법, hook 실패 시 동작·배포 방식, Codex 대응
 - [claude/claude_models_guide.md](./claude/claude_models_guide.md) — Claude 모델 라인업·가격·작업별 선택·폐기 일정·제한 제공 Mythos
-- [claude/claude_skills_catalog.md](./claude/claude_skills_catalog.md) — 개인 스킬 16개, 기본 제공 25개(판 조건), 계정 스킬, 공식 스킬 저장소·plugin 마켓, 같은 이름 우선순위
 - [claude/claude_skills_selection_guide.md](./claude/claude_skills_selection_guide.md) — 쓸 만한 스킬 고르기: 기본 제공·판에 따라 다름·설치해야 씀 구분, 상황별 선택, 주의할 설정 변경 스킬
 - [codex/codex_concepts.md](./codex/codex_concepts.md) — Codex 동작 원리, 수정 예시, 설정과 권한, 학습 순서
 - [codex/codex_cli_linux_guide.md](./codex/codex_cli_linux_guide.md) — Codex CLI Linux 설치·인증·샌드박스·자동화
@@ -70,6 +69,6 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 
 **작성일**: 2026-12-08
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-09
 
 © 2026 siasia86. Licensed under CC BY 4.0.

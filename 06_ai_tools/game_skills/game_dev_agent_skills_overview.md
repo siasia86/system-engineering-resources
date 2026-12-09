@@ -16,7 +16,7 @@ Claude Code·Codex 같은 coding agent로 게임을 만들 때 쓰는 skill과 M
 
 ## 1. 게임 제작 skill이란
 
-skill은 agent가 필요할 때 읽는 지침 묶음입니다. 폴더 하나에 `SKILL.md`(이름·설명·본문)와 참조 문서·스크립트가 들어 있고, agent는 설명을 보고 지금 일에 맞는 skill을 골라 읽습니다. skill의 일반 구조와 호출 방식은 [Claude Code 확장 가이드](../claude/claude_code_extensions_guide.md)와 [Claude 스킬 목록](../claude/claude_skills_catalog.md)에 있습니다.
+skill은 agent가 필요할 때 읽는 지침 묶음입니다. 폴더 하나에 `SKILL.md`(이름·설명·본문)와 참조 문서·스크립트가 들어 있고, agent는 설명을 보고 지금 일에 맞는 skill을 골라 읽습니다. skill의 일반 구조와 호출 방식은 [Claude Code 확장 가이드](../claude/claude_code_extensions_guide.md)와 [Claude 스킬 고르기](../claude/claude_skills_selection_guide.md)에 있습니다.
 
 게임 제작 skill이 따로 필요한 이유는 다음과 같습니다.
 
@@ -161,7 +161,7 @@ MCP 일반 구조와 보안 점검은 [MCP 프로토콜 가이드](../mcp_protoc
 - 엔진 공식: [Unity's plugin](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin), [Unreal MCP](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), [Roblox Studio MCP](https://create.roblox.com/docs/studio/mcp) — ★★★☆☆ (확인일 2026-12-08)
 - [공식 참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)
 - [Agent Skills 규격 참조 노트](../../_reference/agent_skills_spec_official_notes.md)
-- [Claude 스킬 목록](../claude/claude_skills_catalog.md), [Codex 스킬 목록](../codex/codex_skills_catalog.md)
+- [Claude 스킬 고르기](../claude/claude_skills_selection_guide.md), [Codex 스킬 목록](../codex/codex_skills_catalog.md)
 - [MCP 프로토콜 가이드](../mcp_protocol_guide.md)
 - [하네스 엔지니어링](../harness_engineering.md)
 - 게임 테스트: [게임 테스트 문서](../../01_fundamentals/cs/game_testing/README.md)
@@ -181,6 +181,6 @@ MCP 일반 구조와 보안 점검은 [MCP 프로토콜 가이드](../mcp_protoc
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-09
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -179,7 +179,7 @@ sources:
 - 판 조건 예: `/claude-approvals` v2.1.331 이상, `/design-sync` 게시 v2.1.329 이상, `/whiteboard`·`/motion` v2.1.323 이상, `/doctor prompt-audit` v2.1.283 이상, `/skill-doctor` v2.1.252 이상, `/workflow-authoring` v2.1.248 이상, git 저장소 밖 `/batch` v2.1.281 이상.
 - 이름이 같을 때: 내 스킬이 기본 제공 스킬·내장 명령을 대신하지만 별칭은 원래 것을 실행합니다. `ship`·`ship-local`·`steward` 이름의 내 스킬은 `/ship`을 쓸 수 있는 곳에서 불러오지 않습니다.
 - 계정 스킬은 터미널에서 `~/.claude/skills/synced/`로 동기화되고, 작업 중 약 10분·유휴 시 약 40분마다 확인합니다. API 키 전용·제3자 공급자·Claude apps gateway·bare 모드·`--safe-mode`에서는 동기화하지 않고, `ANTHROPIC_AUTH_TOKEN`·`CLAUDE_CODE_OAUTH_TOKEN`·`apiKeyHelper`가 있으면 자동 동기화가 꺼집니다.
-- 공식 스킬 저장소 `anthropics/skills`는 스킬 폴더 19개이며 README가 "demonstration and educational purposes only"라고 밝힙니다. 공식 plugin 마켓 `anthropics/claude-plugins-official`의 목록 파일은 항목 316개, 저자 Anthropic 42개(언어 서버 plugin 12개 포함)이고(확인일 2026-12-08), 첫 대화형 실행 때 자동 등록되며 자동 갱신이 기본으로 켜져 있습니다. 문서: [스킬 목록](../06_ai_tools/claude/claude_skills_catalog.md), [쓸 만한 스킬 고르기](../06_ai_tools/claude/claude_skills_selection_guide.md).
+- 공식 스킬 저장소 `anthropics/skills`는 스킬 폴더 19개이며 README가 "demonstration and educational purposes only"라고 밝힙니다. 공식 plugin 마켓 `anthropics/claude-plugins-official`의 목록 파일은 항목 316개, 저자 Anthropic 42개(언어 서버 plugin 12개 포함)이고(확인일 2026-12-08), 첫 대화형 실행 때 자동 등록되며 자동 갱신이 기본으로 켜져 있습니다. 문서: [쓸 만한 스킬 고르기](../06_ai_tools/claude/claude_skills_selection_guide.md).
 
 ### Hooks (hooks-guide)
 
