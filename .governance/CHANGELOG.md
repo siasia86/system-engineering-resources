@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+- RDBMS-01 (2026-12-13) [RDBMS 상세 설계와 검증 실무](../05_database/rdbms/rdbms_design_validation.md) 추가 및 README 연결. 재고 예약 사례로 공통 원칙과 MySQL 8.4의 잠금, 실행 계획, 시점 복구를 구분하고 공식 원문과 대조했습니다. SQL과 장애 시험은 미실행입니다.
+
 - OWASP-01 OWASP LLM Top 10 2026판 번호 맞춤 (2026-12-09, 사용자 직접 요청 "권장 다음 작업 진행할것"): [에이전트 자격증명 처리](../07_ai_transformation/agent_credential_handling.md)와 `_reference/local_credential_storage_official_notes.md`의 LLM06:2025 Excessive Agency를 LLM03:2026으로, LLM02는 번호 유지하고 2026판 원문 링크로 바꿈. 인용문 두 개는 2026판 원문 문장("LLM tools", "Use human-in-the-loop")으로 교체(GenAI-Security-Project/GenAI-LLM-Top10 `2026/final` 원문 대조). 저장소에 2025판 번호 표기 0건. 검사 링크·스타일·헤딩·gitleaks 0건, `8dac1e2`
 - PRIV-01 Claude 스킬 목록 비공개 이동 (2026-12-09, 사용자 결정 "파일 전체를 비공개로 이동해"): `06_ai_tools/claude/claude_skills_catalog.md`가 작성 환경의 개인 스킬 16개 목록·운영 절차를 담아 공개 범위 기준에 맞지 않아 비공개 저장소로 옮기고 32에서 지움(`e45ad8c`, [삭제 기록](REMOVED.md)). 이 파일을 가리키던 링크 9곳(README 2, claude 문서 4, game_skills 2, 참조 노트 1)을 [스킬 고르기](../06_ai_tools/claude/claude_skills_selection_guide.md)·[확장 기능 가이드 Skills 절](../06_ai_tools/claude/claude_code_extensions_guide.md#4-skills)로 바꾸고 06_ai_tools README의 claude 문서 수를 11에서 10으로 고침. 공개 Git 이력에는 이전 판이 남음
 - SEC-01 NVIDIA GPU 드라이버 CVE 3건 (2026-12-08, 사용자 직접 요청 "cve 공식 확인 후 .md 생성 진행"): [CVE-2026-47561·47511·47500 문서](../04_security/cve/cve_2026_47561_nvidia_gpu_driver.md) 신규. 데일리시큐 기사(KISA 권고 보도)를 CVE.org·NVD 레코드, NVIDIA 공지 5861 GitHub 원문, CISA KEV(2026-12-07판, 미등재), Ubuntu·Debian 추적으로 대조. 기사와 다른 점: CVE-2026-47561은 Linux 전용, 공지 개정 이력에 11-25 갱신 없음(최신 4.0.0 2026-12-07). KISA 권고문 원문과 사고 CVE는 미확인. cve README·04_security README·루트 README 목록, CVE 참조 노트에 NVIDIA 공지 출처 추가. 검사 링크·스타일 2종·헤딩·README 목록·gitleaks 0건, security_check high 0건, `2ce41ee`
@@ -1253,6 +1255,6 @@
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-06
+**마지막 업데이트**: 2026-12-13
 
 © 2026 siasia86. Licensed under CC BY 4.0.

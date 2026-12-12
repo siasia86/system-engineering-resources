@@ -466,6 +466,7 @@ RDBMS, NoSQL, 운영, 포렌식.
 
 | 문서                                                        | 설명                    |
 |-------------------------------------------------------------|-------------------------|
+| [설계 검증](05_database/rdbms/rdbms_design_validation.md)   | 예약, 동시성, 복구      |
 | [정규화](05_database/rdbms/rdbms_normalization.md)          | 1NF~BCNF, 반정규화      |
 | [JOIN](05_database/rdbms/rdbms_join.md)                     | JOIN 종류, 실행 방식    |
 | [Index](05_database/rdbms/rdbms_index.md)                   | B-Tree, 복합/커버링     |
@@ -740,6 +741,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-09
+**마지막 업데이트**: 2026-12-13
 
 © 2026 siasia86. Licensed under CC BY 4.0.
