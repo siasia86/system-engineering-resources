@@ -528,6 +528,7 @@ AI 코딩 도구·agent 사용법과 게임 제작 agent skill. 도구와 무관
 | [AI Tools 안내](06_ai_tools/README.md)                                                                 | 나누는 기준과 문서 목록                         |
 | [AI 개발 요청 템플릿](06_ai_tools/ai_development_request_template.md)                                  | AI 활용 요청 양식                               |
 | [AI Markdown 패턴](06_ai_tools/ai_markdown_design_patterns.md)                                         | 에이전트용 문서 패턴                            |
+| [도구 간 skill 공유](06_ai_tools/agent_skills_cross_tool_portability.md)                               | Claude Code·Codex·Gemini CLI 경로·필드·배치     |
 | [MCP 프로토콜 가이드](06_ai_tools/mcp_protocol_guide.md)                                               | 구조, 전송, 인증, 보안 점검                     |
 | [AI 작성 인프라 코드 검토](06_ai_tools/ai_generated_infra_code_review.md)                              | 오류 유형, 자동 검사, 검토 점검표               |
 | [AI 코딩 도구 비교](06_ai_tools/ai_coding_tools_comparison.md)                                         | Kiro·Claude Code·Codex·Cursor·Copilot 비교      |
@@ -741,6 +742,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-13
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
