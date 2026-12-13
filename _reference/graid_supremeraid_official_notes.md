@@ -7,7 +7,7 @@ tags:
   - nvme
   - raid
   - storage
-last_checked: 2026-11-16
+last_checked: 2026-12-14
 sources:
   - https://docs.graidtech.com/sr/
   - https://docs.graidtech.com/sr/user-guide/linux/2.0.0/
@@ -16,6 +16,10 @@ sources:
   - https://download.graidtech.com/document/user-guide/supreme-raid/linux/1.5.0/SupremeRAID-Linux-User-Guide-v1.5.0-20240312.pdf
   - https://docs.graidtech.com/sr/user-guide/linux/2.0.1/
   - https://docs.graidtech.com/sr/release-notes/linux/2.0/2.0.1-262/
+  - https://docs.graidtech.com/sr/release-notes/linux/1.7/1.7.2-92/
+  - https://docs.graidtech.com/sr/release-notes/linux/2.1/2.1.0/
+  - https://docs.graidtech.com/sr/release-notes/linux/
+  - https://docs.graidtech.com/support/graid-driver-support-policy/
 ---
 
 # GRAID SupremeRAID 공식 문서 참조 노트
@@ -24,7 +28,7 @@ sources:
 
 | 항목                | 값                                  |
 |---------------------|-------------------------------------|
-| 최신 Linux 드라이버 | 2.0.1 Update 262 (2026-11-02)       |
+| 최신 Linux 드라이버 | 2.1.0 (2026-11-24)                  |
 | 최신 Windows        | 1.2.6 Update 190 (2026-11-03)       |
 | User Guide          | Linux 2.0.1 Rev.001 (2026-08-21)    |
 | 사용자 버전 (예시)  | 1.5.0-706 (graidctl + graid_server) |
@@ -196,6 +200,27 @@ NVMe SSD → (graidctl create physical_drive)
 - 미지원 커널 사용 시 데이터 접근 불가 위험
 - 롤백 또는 베타 드라이버 필요할 수 있음
 - 공식 지원 목록: https://docs.graidtech.com/
+
+## NVIDIA 드라이버 지정 판 (2026-12-09·12-14 확인)
+
+| 릴리스           | 날짜       | 지정 NVIDIA 드라이버                      | 사전 설치 파일                                    |
+|------------------|------------|-------------------------------------------|---------------------------------------------------|
+| 1.7.2 Update 92  | 2026-03-04 | `NVIDIA-Linux-x86_64-570.195.03.run`      | `graid-sr-pre-installer-1.7.2-nv550·nv570-235`    |
+| 2.0.1 Update 262 | 2026-11-02 | `NVIDIA-Linux-x86_64-580.178.04.run`      | `graid-sr-pre-installer-2.0.1-nv580-295`          |
+| 2.1.0            | 2026-11-24 | 본문에 판 번호 없음(통합 드라이버 패키지) | pre-installer 사용 또는 NVIDIA 드라이버 별도 설치 |
+
+- 2.1.0부터 GPU 아키텍처·배포판별 설치 파일을 나누지 않고 패키지 하나를 씁니다.
+- 1.5.0 Update 703 릴리스 노트 주소는 404였습니다. 목록에는 1.5.0 Update 706만 있습니다.
+- 릴리스 목록(2026-12-14)의 1.7 계열 최신 판은 1.7.2 Update 92입니다.
+
+## 드라이버 지원 정책 (Graid Driver Support Policy, 2026-12-09 확인)
+
+- SupremeRAID Linux: 활성 분기 2.x, LTS 1.7.2(2025-06-30 ~ 2028-06-30). LTS는 유지보수·안정성 업데이트 한정
+- SupremeRAID SE·AE: 1.x LTS 없음, 계속 지원받으려면 V2 라이선스로 2.x 이동
+- 구형 GPU SR-1000(T1000)·SR-1001(T400)·SR-1010(A2000)·SR-HE-1000·SR-HE-1010: 1.7.2 LTS 끝(2028-06-30)까지 지원, 이후 2.x 이상에서 best-effort
+- 주력 GPU SR-CAM2(A400)·SR-PAM2(A1000)·SR-UAD2(2000 Ada)·SR-UADE2(2000E Ada): Linux 2.x 지원
+- NVIDIA가 GPU EOL을 발표해도 자동 중단하지는 않지만, NVIDIA 드라이버 EOL 이후 나온 커널·배포판 지원은 보장하지 않음
+- 2.1.0 호환 GPU 표에는 SR-1010(A2000)이 포함됨
 
 ## 알림 설정
 

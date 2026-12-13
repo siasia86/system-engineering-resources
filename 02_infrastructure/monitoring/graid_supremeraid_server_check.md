@@ -856,6 +856,31 @@ graidctl list drive_group
 
 🟡 커널 업데이트와 GRAID 드라이버 업데이트는 동시에 하지 않습니다.
 
+### NVIDIA 드라이버 판 고정과 보안 공지 대응
+
+SupremeRAID는 NVIDIA 드라이버 위에서 동작합니다. 릴리스마다 함께 쓸 NVIDIA 드라이버 판과 사전 설치 파일(pre-installer)을 릴리스 노트에 지정합니다. 그래서 NVIDIA가 보안 공지를 내도 **NVIDIA 드라이버만 따로 올리지 않고**, 수정 판을 지정한 SupremeRAID 릴리스가 있는지 먼저 확인합니다. 지정되지 않은 판을 섞으면 지원 범위를 벗어납니다.
+
+| SupremeRAID Linux 릴리스   | 날짜       | 지정 NVIDIA 드라이버                 | 사전 설치 파일 | [NVIDIA 공지 5861](../../04_security/cve/cve_2026_47561_nvidia_gpu_driver.md) 기준 |
+|----------------------------|------------|--------------------------------------|----------------|------------------------------------------------------------------------------------|
+| 1.7.2 Update 92 (LTS 분기) | 2026-03-04 | 570.195.03 (R570)                    | nv550, nv570   | 수정 분기(R580·R595·R610·R615)에 없음, 취약 가능                                   |
+| 2.0.1 Update 262           | 2026-11-02 | 580.178.04 (R580)                    | nv580          | R580 수정 판과 같음                                                                |
+| 2.1.0                      | 2026-11-24 | 릴리스 노트 본문에 판 번호 표기 없음 | 통합 패키지    | 미확인                                                                             |
+
+판단 순서는 다음과 같습니다.
+
+1. 현재 판을 확인합니다: `graidctl version`, `cat /proc/driver/nvidia/version`
+2. 사용 중인 SupremeRAID 판의 릴리스 노트에서 지정 NVIDIA 드라이버를 찾아 NVIDIA 공지의 수정 버전 표와 대조합니다.
+3. 수정 판을 지정한 SupremeRAID 릴리스로 올립니다. 1.x에서 2.0.1 Update 262로 가려면 **V2 라이선스 키**가 필요하고, **최신 1.7.2를 먼저 거쳐야** 합니다(2.0.1 Update 262 릴리스 노트). 릴리스 노트는 1.x에서 만든 배열이 데이터와 구성을 잃지 않고 올라간다고 적지만, 작업 전 데이터 백업과 점검 시간 확보는 따로 합니다.
+4. 바로 올릴 수 없으면 GPU 장치 접근 제한, 로그인 계정 최소화 같은 노출 축소를 먼저 적용하고([CVE 문서 4절](../../04_security/cve/cve_2026_47561_nvidia_gpu_driver.md#4-대처-방안)), 판매사·GRAID 지원 창구에 수정 판 일정을 묻습니다.
+
+**LTS와 구형 GPU 정책**(GRAID Driver Support Policy):
+
+- Linux 1.7.2가 현재 유일한 LTS이며 지원 기간은 2025-06-30부터 2028-06-30까지입니다. LTS 분기는 유지보수와 안정성 업데이트로 한정됩니다.
+- SR-1000(T1000), SR-1001(T400), SR-1010(A2000), SR-HE-1000, SR-HE-1010은 1.7.2 LTS가 끝날 때까지 지원되고, 그 뒤 2.x에서는 best-effort로만 지원됩니다. 정책은 1.7.2 LTS에 머물거나 하드웨어 교체를 계획하라고 권합니다.
+- 2.1.0 호환 GPU 표에는 SR-1010(A2000)도 올라 있습니다.
+
+🟡 2026-12-14에 확인한 릴리스 목록 기준으로, 1.7.2 LTS의 최신 판(Update 92)이 지정한 NVIDIA 드라이버는 R570 계열입니다. LTS에 머무르면 NVIDIA 공지 5861의 수정 판을 지정 조합으로는 쓸 수 없는 상태가 됩니다. 1.7.2 새 판이 나오는지 릴리스 목록을 계속 확인합니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -902,7 +927,11 @@ graidctl list drive_group
 - GRAID SupremeRAID Documentation: [docs.graidtech.com/sr/](https://docs.graidtech.com/sr/) — ★★★☆☆
 - GRAID SupremeRAID FAQ: [graidtech.com/faq/](https://www.graidtech.com/faq/) — ★★★☆☆
 - SupremeRAID User Guide for Linux 2.0.0: [docs.graidtech.com/sr/user-guide/linux/2.0.0/](https://docs.graidtech.com/sr/user-guide/linux/2.0.0/) — ★★★☆☆
-- SupremeRAID Linux 2.0.1 Update 262 Release Notes: [docs.graidtech.com/sr/release-notes/linux/2.0/2.0.1-262/](https://docs.graidtech.com/sr/release-notes/linux/2.0/2.0.1-262/) — ★★★☆☆
+- SupremeRAID Linux 2.0.1 Update 262 Release Notes: [docs.graidtech.com/sr/release-notes/linux/2.0/2.0.1-262/](https://docs.graidtech.com/sr/release-notes/linux/2.0/2.0.1-262/) — ★★★☆☆ (확인일 2026-12-09)
+- SupremeRAID Linux 1.7.2 Update 92 Release Notes: [docs.graidtech.com/sr/release-notes/linux/1.7/1.7.2-92/](https://docs.graidtech.com/sr/release-notes/linux/1.7/1.7.2-92/) — ★★★☆☆ (확인일 2026-12-09)
+- SupremeRAID Linux 2.1.0 Release Notes: [docs.graidtech.com/sr/release-notes/linux/2.1/2.1.0/](https://docs.graidtech.com/sr/release-notes/linux/2.1/2.1.0/) — ★★★☆☆ (확인일 2026-12-14)
+- SupremeRAID Linux Release Notes 목록: [docs.graidtech.com/sr/release-notes/linux/](https://docs.graidtech.com/sr/release-notes/linux/) — ★★★☆☆ (확인일 2026-12-14)
+- Graid Driver Support Policy: [docs.graidtech.com/support/graid-driver-support-policy/](https://docs.graidtech.com/support/graid-driver-support-policy/) — ★★★☆☆ (확인일 2026-12-09)
 - [_reference/graid_supremeraid_official_notes.md](../../_reference/graid_supremeraid_official_notes.md)
 
 ---
@@ -920,6 +949,6 @@ graidctl list drive_group
 
 **작성일**: 2026-07-10
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

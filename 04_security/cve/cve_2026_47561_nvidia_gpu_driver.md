@@ -141,6 +141,7 @@ ls -l /dev/nvidia*
 3. vGPU는 NVIDIA Licensing Portal에서 vGPU 19.6 또는 20.2를 받아 호스트 Manager와 게스트 드라이버를 함께 올립니다.
 4. 컨테이너 환경은 **호스트 드라이버**를 올려야 합니다. 컨테이너 이미지 안의 사용자 공간 라이브러리만 바꿔서는 커널 모듈이 바뀌지 않습니다.
 5. 커널 모듈 교체가 끝나도록 GPU를 쓰는 프로세스를 멈추고 모듈을 다시 읽거나 재부팅합니다.
+6. 다른 제품이 NVIDIA 드라이버 판을 지정해 배포하는 경우(GPU 기반 RAID, 장비 일체형 소프트웨어 등)에는 드라이버만 따로 올리지 않습니다. 그 제품의 릴리스 노트에서 수정 판을 지정한 새 판을 찾아 함께 올립니다. 예시는 [GRAID SupremeRAID의 드라이버 판 고정](../../02_infrastructure/monitoring/graid_supremeraid_server_check.md#nvidia-드라이버-판-고정과-보안-공지-대응)을 봅니다.
 
 ### 업데이트 전 위험 줄이기 (일반 강화, NVIDIA 공지 출처 아님)
 
@@ -215,6 +216,6 @@ nvidia-smi -q | grep -i "driver version"
 
 **작성일**: 2026-12-08
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
