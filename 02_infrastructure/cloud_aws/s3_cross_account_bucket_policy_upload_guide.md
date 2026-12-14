@@ -695,37 +695,39 @@ A계정이 올린 데이터라도 저장 비용은 B계정(버킷 소유자)이 
 
 ## 12. AWS 콘솔(웹)에서 설정하는 방법
 
+한국어 콘솔 이름을 먼저 적고 괄호에 영어 콘솔 이름을 적었습니다. 화면 구성과 번역은 바뀔 수 있으므로 위치나 이름이 다르면 AWS 문서의 현재 절차를 확인합니다.
+
 ### A계정: S3 Gateway Endpoint 생성
 
-1. AWS 콘솔 → VPC → 좌측 메뉴 `엔드포인트` → `엔드포인트 생성`
+1. AWS 콘솔 → VPC → 왼쪽 메뉴 `엔드포인트`(Endpoints) → `엔드포인트 생성`(Create endpoint)
 2. 설정:
-   - 서비스 카테고리: `AWS 서비스`
+   - 서비스 카테고리(Service category): `AWS 서비스`(AWS services)
    - 서비스: `com.amazonaws.<리전>.s3` (Type: Gateway)
    - VPC: EC2가 속한 VPC 선택
-   - 라우트 테이블: EC2가 속한 서브넷의 라우트 테이블 체크
-   - 정책: `전체 액세스` (기본값). 제한이 필요하면 [5. A계정: VPC Endpoint 정책](#5-a계정-vpc-endpoint-정책-선택)의 방식 2를 참고합니다
-3. `엔드포인트 생성` 클릭
+   - 라우트 테이블(Route tables): EC2가 속한 서브넷의 라우트 테이블 체크
+   - 정책: `전체 액세스`(Full access) (기본값). 제한이 필요하면 [5. A계정: VPC Endpoint 정책](#5-a계정-vpc-endpoint-정책-선택)의 방식 2를 참고합니다
+3. `엔드포인트 생성`(Create endpoint) 클릭
 
 ### B계정: S3 버킷 정책
 
 1. B계정 AWS 콘솔 → S3 → 대상 버킷 선택
-2. `권한` 탭 → `객체 소유권`이 `버킷 소유자 적용`인지 확인합니다.
-3. `권한` 탭 → `버킷 정책` → `편집`
+2. `권한`(Permissions) 탭 → `객체 소유권`(Object Ownership)이 `버킷 소유자 적용`(Bucket owner enforced)인지 확인합니다.
+3. `권한`(Permissions) 탭 → `버킷 정책`(Bucket policy) → `편집`(Edit)
 4. [3. B계정: 버킷 정책](#3-b계정-버킷-정책)의 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿉니다.
-5. `변경 사항 저장`
+5. `변경 사항 저장`(Save changes)
 
 ### A계정: IAM 정책
 
-1. A계정 AWS 콘솔 → IAM → 역할 → EC2에 연결된 Role 선택
-2. `권한 추가` → `인라인 정책 생성` → `JSON`
+1. A계정 AWS 콘솔 → IAM → 역할(Roles) → EC2에 연결된 Role 선택
+2. `권한 추가`(Add permissions) → `인라인 정책 생성`(Create inline policy) → `JSON`
 3. [4. A계정: IAM 정책](#4-a계정-iam-정책)의 JSON을 붙여넣습니다. B 버킷이 SSE-KMS를 쓰면 [KMS 암호화](#kms-암호화)의 A계정 정책도 더합니다.
-4. 정책 이름 입력 (예: `cross-account-s3-upload`) → `정책 생성`
+4. 정책 이름 입력 (예: `cross-account-s3-upload`) → `정책 생성`(Create policy)
 
 ### 확인
 
-1. VPC → 엔드포인트 → 생성된 vpce 상태가 `사용 가능` 확인
-2. VPC → 라우트 테이블 → 해당 라우트 테이블에 `pl-xxxxxxxx` (S3 prefix list) 경로 자동 추가 확인
-3. EC2 → 인스턴스 → `작업` → `인스턴스 설정` → `인스턴스 메타데이터 옵션 수정`에서 IMDSv2가 `필수`인지 확인
+1. VPC → 엔드포인트 → 생성된 vpce 상태가 `사용 가능`(Available) 확인
+2. VPC → 라우트 테이블(Route tables) → 해당 라우트 테이블에 `pl-xxxxxxxx` (S3 prefix list) 경로 자동 추가 확인
+3. EC2 → 인스턴스(Instances) → `작업`(Actions) → `인스턴스 설정`(Instance settings) → `인스턴스 메타데이터 옵션 수정`(Modify instance metadata options)에서 IMDSv2가 `필수`(Required)인지 확인
 4. [6. 테스트](#6-테스트)의 명령으로 업로드하고 B계정에서 결과를 확인
 
 [⬆ 목차로 돌아가기](#목차)

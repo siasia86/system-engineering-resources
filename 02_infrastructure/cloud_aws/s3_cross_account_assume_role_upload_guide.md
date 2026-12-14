@@ -61,7 +61,7 @@ Account-A (region R)                         Account-B (region R)
 | `<업로드 경로>`     | 업로드를 허용할 접두사                  | `a-account/ec2`        |
 | `<키 ID>`           | B계정 KMS 고객 관리 키 ID(SSE-KMS일 때) | 콘솔이나 CLI 조회 결과 |
 
-🔵 콘솔 메뉴 이름은 영어 콘솔 기준이며 한국어 콘솔에서는 번역된 이름으로 보입니다. 화면 구성은 바뀔 수 있으므로 위치가 다르면 AWS 문서의 현재 절차를 확인합니다.
+🔵 콘솔 메뉴 이름은 영어 콘솔 이름을 먼저 적고 괄호에 한국어 콘솔 이름을 적었습니다(예: **Permissions**(권한) 탭). 화면 구성과 번역은 바뀔 수 있으므로 위치나 이름이 다르면 AWS 문서의 현재 절차를 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -82,10 +82,10 @@ Account-A (region R)                         Account-B (region R)
 ### 웹 콘솔
 
 1. B계정 콘솔 → **S3** → 대상 버킷 선택
-2. **Permissions** 탭 → **Object Ownership** → **Edit** → **ACLs disabled (recommended)** 선택 → 저장
-3. **Permissions** 탭 → **Block public access (bucket settings)** → 네 항목이 모두 켜져 있는지 확인
-4. **Properties** 탭 → **Bucket Versioning** → **Edit** → **Enable** → 저장
-5. **Properties** 탭 → **Default encryption** → **Edit** → **SSE-KMS** 선택 → B계정 고객 관리 키 선택 → **Bucket Key** 켬 → 저장
+2. **Permissions**(권한) 탭 → **Object Ownership**(객체 소유권) → **Edit**(편집) → **ACLs disabled (recommended)**(ACL 비활성화됨 - 권장) 선택 → **Save changes**(변경 사항 저장)
+3. **Permissions**(권한) 탭 → **Block public access (bucket settings)**(퍼블릭 액세스 차단 - 버킷 설정) → 네 항목이 모두 켜져 있는지 확인
+4. **Properties**(속성) 탭 → **Bucket Versioning**(버킷 버전 관리) → **Edit**(편집) → **Enable**(활성화) → **Save changes**(변경 사항 저장)
+5. **Properties**(속성) 탭 → **Default encryption**(기본 암호화) → **Edit**(편집) → **SSE-KMS** 선택 → B계정 고객 관리 키 선택 → **Bucket Key**(버킷 키) 켬 → **Save changes**(변경 사항 저장)
 
 ### CLI
 
@@ -150,9 +150,9 @@ SSE-KMS 고객 관리 키를 쓰면 키 정책에 B계정 업로드 Role을 허�
 
 ### 웹 콘솔
 
-1. B계정 콘솔 → **Key Management Service (KMS)** → **Customer managed keys** → 대상 키 선택
-2. **Key policy** 영역 → **Switch to policy view**(화면에 **Policy view (JSON)**이 보이면 그것을 선택) → **Edit**
-3. **Add new statement**를 누르거나 `Statement` 배열 끝에 위 문장을 직접 추가 → **Save changes**
+1. B계정 콘솔 → **Key Management Service (KMS)** → **Customer managed keys**(고객 관리형 키) → 대상 키 선택
+2. **Key policy**(키 정책) 영역 → **Switch to policy view**(화면에 **Policy view (JSON)**(정책 보기(JSON))이 보이면 그것을 선택) → **Edit**(편집)
+3. **Add new statement**(새 문 추가)를 누르거나 `Statement` 배열 끝에 위 문장을 직접 추가 → **Save changes**(변경 사항 저장)
 
 ### CLI
 
@@ -224,12 +224,12 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 ### 웹 콘솔
 
-1. B계정 콘솔 → **IAM** → **Roles** → **Create role**
-2. Role 유형으로 **AWS account** 선택 → **Another AWS account** 선택 → **Account ID**에 `<A계정 ID>` 입력 → **Next**(**Require external ID**는 켜지 않음. 켜면 콘솔 역할 전환이 막히고 CLI·API로만 맡을 수 있습니다)
-3. 권한 선택 화면은 건너뛰고(**Next**) Role 이름 `<B 업로드 Role>` 입력 → **Create role**
-4. 만든 Role → **Trust relationships** 탭 → **Edit trust policy** → Principal을 위 신뢰 정책처럼 `arn:aws:iam::<A계정 ID>:role/<A 인스턴스 Role>`로 바꿈 → **Update policy**
-5. **Permissions** 탭 → **Add permissions** → **Create inline policy** → **JSON** → 위 권한 정책 붙여넣기 → 정책 이름(예: `put-backup-objects`) → **Create policy**
-6. (선택) **Summary** 영역 → **Edit** → **Maximum session duration**을 업로드 시간에 맞게 조정(기본 1시간, 1~12시간) → **Save changes**
+1. B계정 콘솔 → **IAM** → **Roles**(역할) → **Create role**(역할 생성)
+2. Role 유형으로 **AWS account**(AWS 계정) 선택 → **Another AWS account**(다른 AWS 계정) 선택 → **Account ID**(계정 ID)에 `<A계정 ID>` 입력 → **Next**(**Require external ID**(외부 ID 필요)는 켜지 않음. 켜면 콘솔 역할 전환이 막히고 CLI·API로만 맡을 수 있습니다)
+3. 권한 선택 화면은 건너뛰고(**Next**(다음)) Role 이름 `<B 업로드 Role>` 입력 → **Create role**(역할 생성)
+4. 만든 Role → **Trust relationships**(신뢰 관계) 탭 → **Edit trust policy**(신뢰 정책 편집) → Principal을 위 신뢰 정책처럼 `arn:aws:iam::<A계정 ID>:role/<A 인스턴스 Role>`로 바꿈 → **Update policy**(정책 업데이트)
+5. **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON** → 위 권한 정책 붙여넣기 → 정책 이름(예: `put-backup-objects`) → **Create policy**(정책 생성)
+6. (선택) **Summary**(요약) 영역 → **Edit**(편집) → **Maximum session duration**(최대 세션 기간)을 업로드 시간에 맞게 조정(기본 1시간, 1~12시간) → **Save changes**(변경 사항 저장)
 
 🔵 2단계에서 계정 ID만 넣으면 신뢰 정책이 A계정 전체(`:root`)로 만들어집니다. 4단계에서 반드시 Role ARN으로 좁힙니다.
 
@@ -279,11 +279,11 @@ A계정 EC2에 연결한 인스턴스 Role에는 B계정 Role을 맡는 권한�
 
 ### 웹 콘솔
 
-1. A계정 콘솔 → **IAM** → **Roles** → EC2에 연결된 `<A 인스턴스 Role>` 선택
-   - Role이 없으면 **Create role** → **AWS service** → **EC2** 선택 → 이름 입력 → **Create role**
-2. **Permissions** 탭 → **Add permissions** → **Create inline policy** → **JSON** → 위 정책 붙여넣기 → 정책 이름(예: `assume-b-uploader`) → **Create policy**
-3. Role이 EC2에 아직 연결되지 않았다면 **EC2** → **Instances** → 대상 인스턴스 → **Actions** → **Security** → **Modify IAM role** → Role 선택 → **Update IAM role**
-4. 같은 인스턴스 → **Actions** → **Instance settings** → **Modify instance metadata options** → **IMDSv2**를 **Required**로 → 저장
+1. A계정 콘솔 → **IAM** → **Roles**(역할) → EC2에 연결된 `<A 인스턴스 Role>` 선택
+   - Role이 없으면 **Create role**(역할 생성) → **AWS service**(AWS 서비스) → **EC2** 선택 → 이름 입력 → **Create role**(역할 생성)
+2. **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON** → 위 정책 붙여넣기 → 정책 이름(예: `assume-b-uploader`) → **Create policy**(정책 생성)
+3. Role이 EC2에 아직 연결되지 않았다면 **EC2** → **Instances**(인스턴스) → 대상 인스턴스 → **Actions**(작업) → **Security**(보안) → **Modify IAM role**(IAM 역할 수정) → Role 선택 → **Update IAM role**(IAM 역할 업데이트)
+4. 같은 인스턴스 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2**를 **Required**(필수)로 → **Save**(저장)
 
 ### CLI
 
@@ -363,7 +363,7 @@ aws s3 ls s3://<B계정 버킷>/<업로드 경로>/ --profile backup-b   # Acces
 B계정 콘솔에서 확인합니다.
 
 1. **S3** → 버킷 → `<업로드 경로>/`에 파일이 있는지 확인
-2. 파일 선택 → **Properties**에서 **Server-side encryption**이 버킷 기본 암호화와 같은지 확인
+2. 파일 선택 → **Properties**(속성)에서 **Server-side encryption**(서버 측 암호화)이 버킷 기본 암호화와 같은지 확인
 3. 같은 화면의 소유자(Owner)가 B계정인지 확인
 
 ```bash
@@ -468,18 +468,18 @@ EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성�
 
 준비 조건은 세 가지입니다.
 
-- VPC의 **DNS resolution**과 **DNS hostnames**가 켜져 있어야 private DNS를 쓸 수 있습니다.
+- VPC의 **DNS resolution**(DNS 확인)과 **DNS hostnames**(DNS 호스트 이름)가 켜져 있어야 private DNS를 쓸 수 있습니다.
 - Endpoint에 붙일 보안 그룹은 EC2 서브넷(또는 VPC CIDR)에서 오는 HTTPS(443) 인바운드를 허용해야 합니다.
 - EC2가 있는 AZ의 서브넷에 Endpoint를 둡니다(AZ마다 서브넷 하나).
 
 #### 웹 콘솔
 
-1. A계정 콘솔 → **VPC** → **Endpoints** → **Create endpoint**
-2. **Type**에서 **AWS services** 선택 → **Service name**에서 `com.amazonaws.<리전>.sts` 선택
-3. **VPC**에서 EC2가 있는 VPC 선택 → **Enable DNS name**이 켜져 있는지 확인(기본값 유지)
-4. **Subnets**에서 EC2가 있는 AZ의 서브넷 선택
-5. **Security groups**에서 443 인바운드를 허용한 보안 그룹 선택 → **Create endpoint**
-6. 상태가 **Available**이 되면 EC2에서 [확인 명령](#확인-명령)을 실행
+1. A계정 콘솔 → **VPC** → **Endpoints**(엔드포인트) → **Create endpoint**(엔드포인트 생성)
+2. **Type**(유형)에서 **AWS services**(AWS 서비스) 선택 → **Service name**(서비스 이름)에서 `com.amazonaws.<리전>.sts` 선택
+3. **VPC**에서 EC2가 있는 VPC 선택 → **Enable DNS name**(DNS 이름 활성화)이 켜져 있는지 확인(기본값 유지)
+4. **Subnets**(서브넷)에서 EC2가 있는 AZ의 서브넷 선택
+5. **Security groups**(보안 그룹)에서 443 인바운드를 허용한 보안 그룹 선택 → **Create endpoint**(엔드포인트 생성)
+6. 상태가 **Available**(사용 가능)이 되면 EC2에서 [확인 명령](#확인-명령)을 실행
 
 #### CLI
 
@@ -624,6 +624,7 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 | 전역 STS 주소가 Interface Endpoint를 거치는지                    | 미확인                                    |
 | Object Ownership 기본값 `BucketOwnerEnforced`                    | 공식 문서 원문 확인                       |
 | 콘솔 메뉴 이름(영어 콘솔)                                        | 공식 문서 절차 기준, 화면 직접 확인 안 함 |
+| 괄호 안 한국어 콘솔 이름                                         | 미확인(한국어 콘솔 화면 직접 확인 안 함)  |
 
 [⬆ 목차로 돌아가기](#목차)
 
