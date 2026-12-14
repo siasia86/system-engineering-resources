@@ -36,7 +36,7 @@ Account-A (region R)                         Account-B (region R)
 
 ### 버킷 정책 방식과 비교
 
-다른 계정 S3에 올리는 방법은 크게 두 가지입니다. 버킷 정책 방식(A계정 Role이 직접 쓰기)은 [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_gateway_endpoint_cross_account.md)에 웹·CLI 절차가 있습니다.
+다른 계정 S3에 올리는 방법은 크게 두 가지입니다. 버킷 정책 방식(A계정 Role이 직접 쓰기)은 [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md)에 웹·CLI 절차가 있습니다.
 
 | 관점             | 버킷 정책 방식 (A계정 Role이 직접 쓰기)  | AssumeRole 방식 (이 문서)                              |
 |------------------|------------------------------------------|--------------------------------------------------------|
@@ -461,8 +461,8 @@ systemctl list-timers s3-backup.timer
 | 9  | KMS 키를 B계정이 소유, 삭제 권한 제한         | `aws kms get-key-policy`                                           |
 | 10 | 누락 감지 경보와 정기 복원 테스트             | CloudWatch 경보, 복원 기록                                         |
 
-- 버킷 정책에 `aws:SecureTransport`가 `false`인 요청을 거부하는 문장을 두면 평문 HTTP 요청을 막습니다. 예시는 [버킷 정책 가이드 3절](s3_gateway_endpoint_cross_account.md#3-b계정-버킷-정책)에 있습니다.
-- A계정 VPC에 S3 Gateway Endpoint를 두면 업로드가 NAT Gateway나 인터넷을 거치지 않습니다([버킷 정책 가이드 2절](s3_gateway_endpoint_cross_account.md#2-a계정-s3-gateway-endpoint-생성)). STS 호출은 Gateway Endpoint 대상이 아니므로, 인터넷 경로가 없는 서브넷이면 STS Interface Endpoint가 필요합니다.
+- 버킷 정책에 `aws:SecureTransport`가 `false`인 요청을 거부하는 문장을 두면 평문 HTTP 요청을 막습니다. 예시는 [버킷 정책 가이드 3절](s3_cross_account_bucket_policy_upload_guide.md#3-b계정-버킷-정책)에 있습니다.
+- A계정 VPC에 S3 Gateway Endpoint를 두면 업로드가 NAT Gateway나 인터넷을 거치지 않습니다([버킷 정책 가이드 2절](s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)). STS 호출은 Gateway Endpoint 대상이 아니므로, 인터넷 경로가 없는 서브넷이면 STS Interface Endpoint가 필요합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -517,7 +517,7 @@ systemctl list-timers s3-backup.timer
 - Amazon S3: [Uploading and copying objects using multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html) — ★★★☆☆
 - Amazon S3: [Controlling ownership of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html) — ★★★☆☆
 - [STS AssumeRole 설정 가이드](sts_assume_role.md) — STS 개념, 세션 유형, 파라미터
-- [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_gateway_endpoint_cross_account.md) — 버킷 정책 방식(웹·CLI)
+- [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md) — 버킷 정책 방식(웹·CLI)
 - [S3 Object Lock](s3_object_lock.md)
 - [EC2 → S3 백업 운영 팁](s3_backup_tips.md)
 
