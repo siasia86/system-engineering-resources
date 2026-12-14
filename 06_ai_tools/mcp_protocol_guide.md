@@ -2,13 +2,19 @@
 
 MCP는 AI 애플리케이션이 외부 데이터와 도구에 연결하는 방식을 표준화한 공개 프로토콜입니다. 이 문서는 특정 도구의 설정 방법이 아니라, 시스템 엔지니어가 MCP 서버를 도입·운영·검토할 때 알아야 할 구조, 전송 방식, 인증, 보안 점검 항목을 공식 사양 기준으로 정리합니다. 도구별 등록 명령은 [Claude Code 확장 기능](./claude/claude_code_extensions_guide.md#7-mcp)과 각 도구 문서를 참고합니다.
 
+| 문서                                                                                | 다루는 것                                               | 이럴 때 읽음                          |
+|-------------------------------------------------------------------------------------|---------------------------------------------------------|---------------------------------------|
+| 이 문서                                                                             | 구조, 기능 단위, 전송, 인증, 위협, 점검 도구, 확장      | MCP가 어떻게 동작하는지 알고 싶을 때  |
+| [MCP 서버 도입·운영 점검](../07_ai_transformation/mcp_server_adoption_checklist.md) | 도입 전 검토 순서, 점검 명령, 운영·판 관리, 점검표      | 서버 하나를 실제로 들이거나 운영할 때 |
+| [MCP gateway 가이드](mcp_gateway_guide.md)                                          | 여러 서버를 묶는 중계 서버의 구성, 사양 요구, 제품 비교 | 팀·조직 단위로 서버를 모아 관리할 때  |
+
 ## 목차
 
 | 섹션                                                                                                         |
 |--------------------------------------------------------------------------------------------------------------|
 | [1. 개요와 판 번호](#1-개요와-판-번호) / [2. 구성 요소](#2-구성-요소) / [3. 기능 단위](#3-기능-단위)         |
 | [4. 전송 방식](#4-전송-방식) / [5. 인증과 권한](#5-인증과-권한) / [6. 보안 위협과 대응](#6-보안-위협과-대응) |
-| [7. 점검과 디버깅](#7-점검과-디버깅) / [8. 도입 점검표](#8-도입-점검표)                                      |
+| [7. 점검과 디버깅](#7-점검과-디버깅) / [8. 확장과 서버 탐색](#8-확장과-서버-탐색)                            |
 
 ---
 
@@ -246,7 +252,7 @@ MCP 사양 밖이지만 함께 봐야 할 위험이 있습니다.
 
 ## 7. 점검과 디버깅
 
-공식 점검 도구는 MCP Inspector입니다. 하나의 패키지(`@modelcontextprotocol/inspector`)로 웹 UI, CLI, TUI 세 가지 클라이언트를 제공하며, 같은 패키지에 실험 기능인 연결 클라이언트 `mcpdo`도 들어 있습니다. 공식 문서 기준 Node.js 22.23.4 이상, 24.22.1 이상, 또는 26.12.1 이상이 필요합니다(확인일 2026-12-08).
+공식 점검 도구는 MCP Inspector입니다. 하나의 패키지(`@modelcontextprotocol/inspector`)로 웹 UI, CLI, TUI 세 가지 클라이언트를 제공하며, 같은 패키지에 실험 기능인 연결 클라이언트 `mcpdo`도 들어 있습니다. 공식 문서 기준 Node.js 22.23.4 이상, 24.22.1 이상, 또는 26.12.1 이상이 필요합니다. npm 최신 판은 2.19.0입니다(확인일 2026-12-14).
 
 ```bash
 # 로컬 stdio 서버를 웹 UI로 점검
@@ -276,31 +282,19 @@ npx @modelcontextprotocol/inspector --server-url https://mcp.example.com/mcp --t
 
 ---
 
-## 8. 도입 점검표
+## 8. 확장과 서버 탐색
 
-새 MCP 서버를 팀 환경에 넣기 전에 확인할 항목입니다.
+핵심 사양 밖의 기능은 확장(extension)으로 정의합니다. 확장 식별자는 `{vendor-prefix}/{extension-name}` 형식이고, 공식 확장은 `io.modelcontextprotocol` 접두사를 씁니다. 공식 확장은 MCP GitHub 조직의 `ext-` 저장소에 있으며, 단계는 `experimental`·`beta`·`stable` 디렉터리로 구분합니다. `stable` 확장은 핵심 사양 판(예: `2026-07-28`)에 맞춘 개정으로 고정됩니다.
 
-### 출처와 실행
+| 이름                   | 성격                                     | 운영에서 보는 점                                                                                                           |
+|------------------------|------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| Server Cards(SEP-2127) | 연결 전에 읽는 서버 메타데이터 문서      | 권장 위치는 `<Streamable HTTP 주소>/server-card`, 도구 목록은 일부러 담지 않음                                             |
+| MCP Registry           | 공개 서버 메타데이터(`server.json`) 목록 | 미리보기 단계이고 비공개 서버는 다루지 않음. 사내용은 같은 API로 별도 registry를 둠                                        |
+| Skills(SEP-2640)       | 서버가 skill 지시문을 배포하는 확장      | 클라이언트 지원이 아직 일부만 있음. 세부는 [도구 간 skill 공유](agent_skills_cross_tool_portability.md#6-mcp로-skill-배포) |
 
-- [ ] 서버 저장소·배포자·최근 유지 보수 상태를 확인했다
-- [ ] 실행 명령 전체(인자 포함)를 읽고, `sudo`·네트워크 전송·홈 디렉터리 접근이 없는지 확인했다
-- [ ] 패키지 판 번호를 고정했다(`npx -y 패키지` 같은 최신판 자동 실행을 피함)
-- [ ] 컨테이너·별도 사용자 등으로 파일 시스템과 네트워크 접근 범위를 줄였다
+확장은 클라이언트와 서버가 서로 지원한다고 협상했을 때만 동작합니다. 쓰는 클라이언트가 어떤 확장을 지원하는지는 공식 [client matrix](https://modelcontextprotocol.io/extensions/client-matrix)에서 확인합니다. registry와 gateway를 함께 쓰는 구성은 [MCP gateway 가이드](mcp_gateway_guide.md#registry와의-관계)에 있습니다.
 
-### 권한과 데이터
-
-- [ ] 도구 목록을 Inspector로 확인하고, 쓰기·삭제 도구가 무엇인지 표시했다
-- [ ] 쓰기 도구는 호출 전 사용자 승인을 받도록 클라이언트 정책을 설정했다
-- [ ] 서버에 넘기는 자격증명은 읽기 전용 또는 최소 권한 계정으로 만들었다
-- [ ] 자격증명을 설정 파일에 평문으로 저장하지 않고 환경 변수·비밀 저장소를 사용했다
-
-### 원격 서버 운영
-
-- [ ] HTTPS와 OAuth 인증을 적용했고 토큰 audience 검증을 확인했다
-- [ ] `Origin` 검증과 로컬 바인딩 규칙을 확인했다
-- [ ] 도구 호출 로그(누가, 어떤 도구, 어떤 인자, 결과)를 남기고 보존 기간을 정했다
-- [ ] 도구 호출 속도 제한과 시간 제한을 설정했다
-- [ ] 사양 판 번호와 SDK 판 번호를 기록하고 갱신 주기를 정했다
+새 서버를 팀 환경에 넣기 전 점검표는 [MCP 서버 도입·운영 점검](../07_ai_transformation/mcp_server_adoption_checklist.md#8-점검표)으로 합쳤습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -314,11 +308,12 @@ npx @modelcontextprotocol/inspector --server-url https://mcp.example.com/mcp --t
 - MCP: [Server Features: Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) — ★★★☆☆ (확인일 2026-12-08)
 - MCP: [Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) — ★★★☆☆ (확인일 2026-12-08)
 - MCP: [Security Best Practices](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices) — ★★★☆☆ (확인일 2026-11-16)
-- MCP: [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) — ★★★☆☆ (확인일 2026-12-08)
+- MCP: [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) — ★★★☆☆ (확인일 2026-12-14)
+- MCP: [Extensions overview](https://modelcontextprotocol.io/extensions/overview), [SEP-2127 Server Cards](https://modelcontextprotocol.io/seps/2127-mcp-server-cards), [MCP Registry](https://modelcontextprotocol.io/registry/about) — ★★★☆☆ (확인일 2026-12-14)
 - [JSON-RPC 2.0 Specification](https://www.jsonrpc.org/specification) — ★★★☆☆ (확인일 2026-11-16)
 - IETF: [RFC 9728 OAuth 2.0 Protected Resource Metadata](https://datatracker.ietf.org/doc/html/rfc9728) — ★★★★☆ (확인일 2026-11-16)
 - IETF: [RFC 8707 Resource Indicators for OAuth 2.0](https://www.rfc-editor.org/rfc/rfc8707.html) — ★★★★☆ (확인일 2026-11-16)
-- 관련 문서: [MCP gateway 가이드](mcp_gateway_guide.md), [Claude Code 확장 기능](./claude/claude_code_extensions_guide.md), [AI 에이전트 보안 위험](../07_ai_transformation/agent_security_risks.md)
+- 관련 문서: [MCP gateway 가이드](mcp_gateway_guide.md), [MCP 서버 도입·운영 점검](../07_ai_transformation/mcp_server_adoption_checklist.md), [Claude Code 확장 기능](./claude/claude_code_extensions_guide.md), [AI 에이전트 보안 위험](../07_ai_transformation/agent_security_risks.md)
 
 ---
 

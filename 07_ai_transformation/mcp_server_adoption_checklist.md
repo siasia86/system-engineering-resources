@@ -1,6 +1,6 @@
 # MCP 서버 도입·운영 점검
 
-AX 환경에 MCP(Model Context Protocol) 서버를 연결하기 전과 운영 중에 확인할 항목을 정리한 방법 문서입니다. 특정 에이전트 도구의 설정법이 아니라 MCP 규격 2026-07-28 판이 정한 전송·권한·도구 안전 요구를 점검 순서로 바꿨습니다. 도구별 연결 설정은 [Claude Code 확장 가이드](../06_ai_tools/claude/claude_code_extensions_guide.md) 7절, [Codex skill 설정 가이드](../06_ai_tools/codex/codex_skills_setup_guide.md) 5절에서 확인합니다.
+AX 환경에 MCP(Model Context Protocol) 서버를 연결하기 전과 운영 중에 확인할 항목을 정리한 방법 문서입니다. 특정 에이전트 도구의 설정법이 아니라 MCP 규격 2026-07-28 판이 정한 전송·권한·도구 안전 요구를 점검 순서로 바꿨습니다. 도구별 연결 설정은 [Claude Code 확장 가이드](../06_ai_tools/claude/claude_code_extensions_guide.md) 7절, [Codex skill 설정 가이드](../06_ai_tools/codex/codex_skills_setup_guide.md) 5절에서 확인합니다. 프로토콜 구조와 인증 흐름은 [MCP 프로토콜 가이드](../06_ai_tools/mcp_protocol_guide.md), 여러 서버를 한 접속점으로 묶는 구성은 [MCP gateway 가이드](../06_ai_tools/mcp_gateway_guide.md)에서 다룹니다.
 
 ## 목차
 
@@ -29,7 +29,7 @@ MCP는 LLM 응용과 외부 자료·도구를 잇는 공개 규약입니다. 메
 | Prompts   | 사용자가 고르는 정형 메시지·흐름 | 사용자                 |
 | Tools     | 모델이 실행하는 함수             | 모델(사용자 확인 권장) |
 
-판 번호는 `YYYY-MM-DD` 형식이며 하위 호환이 깨지는 변경이 있던 날짜를 뜻합니다. 2026-11-16 확인 기준 현재(Current) 판은 2026-07-28입니다. 이 판에서 운영에 영향이 큰 변화는 다음과 같습니다.
+판 번호는 `YYYY-MM-DD` 형식이며 하위 호환이 깨지는 변경이 있던 날짜를 뜻합니다. 2026-12-14 확인 기준 현재(Current) 판은 2026-07-28입니다. 이 판에서 운영에 영향이 큰 변화는 다음과 같습니다.
 
 - 프로토콜 수준 세션이 없어졌습니다(stateless). 요청마다 판 번호와 클라이언트 기능을 `_meta`에 싣고, 연결 초기 `initialize` 절차 대신 `server/discover`로 서버 판·기능을 조회할 수 있습니다.
 - 서버가 클라이언트에게 직접 요청을 보내지 않고, 추가 입력이 필요하면 결과에 입력 요청을 담아 돌려줍니다(Multi Round-Trip Requests).
@@ -64,15 +64,25 @@ MCP는 LLM 응용과 외부 자료·도구를 잇는 공개 규약입니다. 메
 # Listening address should be 127.0.0.1, not 0.0.0.0 or [::]
 ss -ltnp | grep ':<PORT> '
 
-# A foreign Origin should be rejected with 403
-curl -s -o /dev/null -w '%{http_code}\n' -X POST "http://127.0.0.1:<PORT>/mcp" \
-  -H 'Origin: https://example.com' \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{}}'
+# Valid 2026-07-28 request body and headers
+BODY='{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"check","version":"0"},"io.modelcontextprotocol/clientCapabilities":{}}}}'
+mcp_post() {
+  curl -s -o /dev/null -w '%{http_code}\n' -X POST "http://127.0.0.1:<PORT>/mcp" \
+    -H 'Content-Type: application/json' \
+    -H 'Accept: application/json, text/event-stream' \
+    -H 'MCP-Protocol-Version: 2026-07-28' \
+    -H 'Mcp-Method: server/discover' \
+    "$@" -d "$BODY"
+}
+
+# 1) Without Origin: expect 200 (the request itself is valid)
+mcp_post
+
+# 2) With a foreign Origin: expect 403
+mcp_post -H 'Origin: https://example.com'
 ```
 
-두 번째 명령이 403이 아니면 `Origin` 검사가 빠졌거나 허용 목록이 넓은 것입니다. 자기가 운영하는 서버에만 실행합니다.
+1번이 200이 아니면 요청 형식이나 인증 문제이므로 그것부터 해결합니다. 1번이 200인데 2번이 403이 아니면 `Origin` 검사가 빠졌거나 허용 목록이 넓은 것입니다. 헤더를 빼고 보내면 `Origin`과 상관없이 400(`HeaderMismatch` 등)이 나올 수 있어 판정이 흐려지므로 두 요청 모두 필수 헤더를 넣습니다. 인증이 걸린 서버는 두 요청에 같은 `Authorization` 헤더를 더합니다. 자기가 운영하는 서버에만 실행합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -180,13 +190,19 @@ SSRF(Server-Side Request Forgery)는 프로그램이 공격자가 고른 내부 
 - [ ] 요구 권한·토큰 범위가 맡길 일에 맞게 좁은가
 - [ ] 필요 없는 도구를 껐는가
 - [ ] 클라이언트와 공통으로 지원하는 MCP 판이 있는가
+- [ ] 컨테이너·별도 사용자로 파일 시스템과 네트워크 접근 범위를 줄였는가
+- [ ] 도구 목록을 MCP Inspector 등으로 직접 받아 쓰기·삭제 도구를 표시했는가
+- [ ] 서버에 넘기는 자격증명이 읽기 전용 또는 최소 권한 계정인가
 
 운영 중:
 
 - [ ] 로컬 HTTP 서버가 127.0.0.1에만 바인딩되고 외부 `Origin`을 403으로 거부하는가
 - [ ] 삭제·배포·외부 전송 도구에 사람 확인이 강제되는가
 - [ ] 도구 주석이 아니라 권한 설정으로 쓰기를 통제하는가
-- [ ] 도구 호출과 범위 상향이 기록되는가
+- [ ] 원격 서버는 HTTPS와 OAuth를 쓰고 토큰 audience를 검증하는가
+- [ ] 도구 호출과 범위 상향이 기록되고 보존 기간이 정해져 있는가
+- [ ] 도구 호출에 횟수 제한과 시간 제한이 있는가
+- [ ] 사양 판과 SDK 판을 기록하고 갱신 주기를 정했는가
 - [ ] 서버 목록과 담당자가 최신인가
 - [ ] 폐기한 서버의 토큰을 회수했는가
 
@@ -196,20 +212,22 @@ SSRF(Server-Side Request Forgery)는 프로그램이 공격자가 고른 내부 
 
 - 이 문서는 2026-07-28 판 기준입니다. 이전 판을 구현한 서버는 세션·초기화 절차가 다르므로 해당 판 문서를 봅니다.
 - 5절 표의 호스트 행 "must"는 규격 개요의 원칙 문장이며 RFC 2119 대문자 표기가 아닙니다. 강제 수준 해석은 구현마다 다를 수 있습니다.
-- 인가(Authorization) 문서 전체는 읽지 않았고 Security Best Practices와 전송·도구 문서를 중심으로 정리했습니다. OAuth 세부 흐름은 원문을 확인합니다.
+- OAuth 인가 흐름(Protected Resource Metadata, `resource` 매개변수, PKCE)은 [MCP 프로토콜 가이드](../06_ai_tools/mcp_protocol_guide.md#5-인증과-권한)에 정리했습니다. 이 문서는 도입·운영자가 확인할 항목만 둡니다.
+- 2절 점검 명령은 사양 원문의 `server/discover` 요청 예를 따랐으며, 실제 서버에 실행해 보지는 않았습니다.
 - 2절의 점검 명령은 Linux `ss`·`curl` 기준이며, 서버 구현에 따라 `server/discover` 외 다른 요청으로 확인해야 할 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
 ## 참고 자료
 
-- MCP: [Specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) — ★★★☆☆ (확인일 2026-11-16)
-- MCP: [Versioning](https://modelcontextprotocol.io/specification/versioning), [Deprecated features](https://modelcontextprotocol.io/specification/2026-07-28/deprecated) — ★★★☆☆ (확인일 2026-11-16)
-- MCP: [Transports: stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) — ★★★☆☆ (확인일 2026-11-16)
+- MCP: [Specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) — ★★★☆☆ (확인일 2026-12-14)
+- MCP: [Versioning](https://modelcontextprotocol.io/specification/versioning), [Deprecated features](https://modelcontextprotocol.io/specification/2026-07-28/deprecated) — ★★★☆☆ (Versioning 확인일 2026-12-14, Deprecated 2026-11-16)
+- MCP: [Transports: stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) — ★★★☆☆ (Streamable HTTP 확인일 2026-12-14, stdio 2026-11-16)
 - MCP: [Server Features: Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools), [schema.ts](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/schema/2026-07-28/schema.ts) — ★★★☆☆ (확인일 2026-11-16)
-- MCP: [Security Best Practices](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices) — ★★★☆☆ (확인일 2026-11-16)
+- MCP: [Security Best Practices](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices) — ★★★☆☆ (확인일 2026-12-14)
+- MCP: [server/discover](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) — ★★★☆☆ (확인일 2026-12-14)
 - IETF: [RFC 9700 OAuth 2.0 Security Best Current Practice](https://datatracker.ietf.org/doc/html/rfc9700) — ★★★★☆ (확인일 2026-11-16)
-- [에이전트 보안 위협 점검](agent_security_risks.md), [에이전트 설계 원칙](agent_design_principles.md)
+- [에이전트 보안 위협 점검](agent_security_risks.md), [에이전트 설계 원칙](agent_design_principles.md), [MCP 프로토콜 가이드](../06_ai_tools/mcp_protocol_guide.md), [MCP gateway 가이드](../06_ai_tools/mcp_gateway_guide.md)
 
 [⬆ 07 README로 돌아가기](README.md)
 
@@ -217,6 +235,6 @@ SSRF(Server-Side Request Forgery)는 프로그램이 공격자가 고른 내부 
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
