@@ -187,7 +187,7 @@ aws s3api list-object-versions \
 
 ## 8. 기본 암호화
 
-S3 서버 측 암호화(SSE)는 저장 데이터의 **기밀성**을 보장합니다. 암호화 키를 누가 관리하느냐에 따라 3가지 방식으로 나뉩니다.
+S3 서버 측 암호화(SSE)는 저장 데이터의 **기밀성**을 보장합니다. 암호화 키를 누가 관리하느냐에 따라 3가지 방식으로 나뉩니다. 2023년 1월 5일부터 새로 올리는 객체는 따로 설정하지 않아도 SSE-S3로 암호화되므로, 이 설정은 SSE-KMS 같은 다른 방식이 필요할 때 바꿉니다.
 
 ### SSE 방식 비교
 
@@ -258,14 +258,14 @@ AWS KMS(Key Management Service)의 CMK를 사용합니다. 키 접근 권한을 
 
 > CMK(Customer Master Key): KMS에 저장되는 최상위 키입니다. CMK 자체는 KMS 밖으로 나오지 않으며, 모든 암호화/복호화 요청은 KMS API를 통해 처리됩니다.
 
-**STS와의 연동**: STS로 발급된 임시 자격증명이 SSE-KMS 버킷에 접근하려면 S3 권한 외에 KMS Key Policy에서 `kms:GenerateDataKey`(업로드)와 `kms:Decrypt`(다운로드)를 별도로 허용해야 합니다.
+**STS와의 연동**: STS로 발급된 임시 자격증명이 SSE-KMS 버킷에 접근하려면 S3 권한 외에 KMS Key Policy에서 `kms:GenerateDataKey`(업로드)와 `kms:Decrypt`(다운로드)를 별도로 허용해야 합니다. 멀티파트 업로드는 업로드인데도 `kms:Decrypt`가 함께 필요하며, `aws s3 cp`는 큰 파일을 자동으로 멀티파트로 올리므로 업로드 전용 주체에도 두 권한을 함께 둡니다([Uploading and copying objects using multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)).
 
-| 단계 | 체크포인트          | 필요 권한                  | 없을 때 결과       |
-|------|---------------------|----------------------------|--------------------|
-| 1    | STS AssumeRole      | sts:AssumeRole             | AssumeRole 실패    |
-| 2    | S3 PutObject        | s3:PutObject               | AccessDenied (S3)  |
-| 3    | KMS GenerateDataKey | kms:GenerateDataKey        | AccessDenied (KMS) |
-| 4    | S3 GetObject        | s3:GetObject + kms:Decrypt | AccessDenied (KMS) |
+| 단계 | 체크포인트          | 필요 권한                                      | 없을 때 결과       |
+|------|---------------------|------------------------------------------------|--------------------|
+| 1    | STS AssumeRole      | sts:AssumeRole                                 | AssumeRole 실패    |
+| 2    | S3 PutObject        | s3:PutObject                                   | AccessDenied (S3)  |
+| 3    | KMS GenerateDataKey | kms:GenerateDataKey (멀티파트는 + kms:Decrypt) | AccessDenied (KMS) |
+| 4    | S3 GetObject        | s3:GetObject + kms:Decrypt                     | AccessDenied (KMS) |
 
 **적합한 경우**: 내부 백업, DB 스냅샷, 감사 로그, 규제 환경
 
@@ -401,14 +401,14 @@ Account-A EC2                 AWS STS                      Account-B
 
 ### STS 임시 자격증명 vs IAM 영구 키
 
-| 항목          | IAM 영구 키                  | STS 임시 자격증명         |
-|---------------|------------------------------|---------------------------|
-| 유효 기간     | 만료 없음 (수동 삭제 전까지) | 15분~12시간 (설정 가능)   |
-| 키 유출 시    | 즉시 악용 가능               | 만료 후 자동 무효화       |
-| 권한 범위     | IAM Policy 전체              | AssumeRole 시점 Policy만  |
-| Cross-account | 별도 IAM 사용자 생성 필요    | 역할 위임으로 간단히 처리 |
-| 감사 추적     | CloudTrail: IAM 사용자       | CloudTrail: 역할 + 세션명 |
-| 자격증명 개수 | 키 최대 2개                  | 필요 시마다 발급          |
+| 항목          | IAM 영구 키                             | STS 임시 자격증명              |
+|---------------|-----------------------------------------|--------------------------------|
+| 유효 기간     | 만료 없음 (수동 삭제 전까지)            | 15분~12시간 (설정 가능)        |
+| 키 유출 시    | 즉시 악용 가능                          | 만료 후 자동 무효화            |
+| 권한 범위     | 연결된 정책과 조건에 따라 결정          | 역할 정책과 세션 정책의 교집합 |
+| Cross-account | 대상 계정 사용자 키를 건네야 함(비권장) | Trust Policy로 역할 위임       |
+| 감사 추적     | CloudTrail: IAM 사용자                  | CloudTrail: 역할 + 세션명      |
+| 자격증명 개수 | 키 최대 2개                             | 필요 시마다 발급               |
 
 ### Cross-account S3 + SSE-KMS 권한 체크포인트
 
@@ -453,6 +453,6 @@ SSE-KMS 버킷에 Cross-account로 접근할 때 권한이 누락되기 쉬운 �
 
 **작성일**: 2026-08-12
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

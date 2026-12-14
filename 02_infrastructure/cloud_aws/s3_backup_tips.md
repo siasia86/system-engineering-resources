@@ -238,6 +238,8 @@ aws ec2 modify-vpc-endpoint \
   }'
 ```
 
+🟡 Endpoint 정책에서 버킷 하나만 허용하면, 같은 VPC의 다른 서버가 쓰는 S3 접근(다른 버킷, OS 패키지 저장소·에이전트 설치 파일처럼 AWS가 소유한 버킷)도 이 Endpoint에서 함께 막힙니다. 허용할 버킷을 먼저 정리하거나, 버킷 소유 계정 단위로 제한하는 방식([크로스 계정 가이드 5절](s3_gateway_endpoint_cross_account.md#5-a계정-vpc-endpoint-정책-선택))을 검토합니다.
+
 ### Bucket Policy (VPC 외부 접근 거부)
 
 🟡 아래 정책은 지정 VPC의 S3 Gateway Endpoint를 거치지 않는 모든 요청을 거부합니다. 콘솔·VPC 밖의 관리자 CLI 요청도 막히므로 버킷 정책 수정·삭제까지 못 하게 될 수 있습니다. 적용 전에 관리용 역할을 예외 조건(`aws:PrincipalArn` 등)으로 두거나, 계정 root 사용자로 버킷 정책을 삭제하는 복구 경로를 확인합니다.
