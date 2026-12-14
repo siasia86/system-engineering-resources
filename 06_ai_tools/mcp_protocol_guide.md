@@ -318,7 +318,7 @@ npx @modelcontextprotocol/inspector --server-url https://mcp.example.com/mcp --t
 - [JSON-RPC 2.0 Specification](https://www.jsonrpc.org/specification) — ★★★☆☆ (확인일 2026-11-16)
 - IETF: [RFC 9728 OAuth 2.0 Protected Resource Metadata](https://datatracker.ietf.org/doc/html/rfc9728) — ★★★★☆ (확인일 2026-11-16)
 - IETF: [RFC 8707 Resource Indicators for OAuth 2.0](https://www.rfc-editor.org/rfc/rfc8707.html) — ★★★★☆ (확인일 2026-11-16)
-- 관련 문서: [Claude Code 확장 기능](./claude/claude_code_extensions_guide.md), [AI 에이전트 보안 위험](../07_ai_transformation/agent_security_risks.md)
+- 관련 문서: [MCP gateway 가이드](mcp_gateway_guide.md), [Claude Code 확장 기능](./claude/claude_code_extensions_guide.md), [AI 에이전트 보안 위험](../07_ai_transformation/agent_security_risks.md)
 
 ---
 
@@ -335,6 +335,6 @@ npx @modelcontextprotocol/inspector --server-url https://mcp.example.com/mcp --t
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

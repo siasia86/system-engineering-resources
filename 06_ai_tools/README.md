@@ -6,7 +6,7 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 
 | 위치                                   | 설명                                                                             | 문서 수 |
 |----------------------------------------|----------------------------------------------------------------------------------|---------|
-| (이 폴더)                              | 공통 문서 — 도구 비교, harness·loop engineering, MCP, agent 운영 도구, 요청 양식 | 12      |
+| (이 폴더)                              | 공통 문서 — 도구 비교, harness·loop engineering, MCP, agent 운영 도구, 요청 양식 | 13      |
 | [claude/](./claude/)                   | Claude Code 개념·설치·사용·데스크톱·설정·확장·모델·skill                         | 10      |
 | [codex/](./codex/)                     | Codex 개념·CLI·GUI·IDE·API·skill                                                 | 8       |
 | [gemini/](./gemini/)                   | Gemini 개념·모델·CLI·API                                                         | 4       |
@@ -28,6 +28,7 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 - [ai_markdown_design_patterns.md](./ai_markdown_design_patterns.md) — 에이전트용 Markdown 패턴(4-파일, 3단계 로딩, 스킬 디렉토리, 토큰 효율)
 - [agent_skills_cross_tool_portability.md](./agent_skills_cross_tool_portability.md) — 같은 skill을 Claude Code·Codex·Gemini CLI에서 함께 쓰기(경로, frontmatter 호환, 공통 배치, MCP 배포)
 - [mcp_protocol_guide.md](./mcp_protocol_guide.md) — MCP 구조·전송·인증·보안 점검
+- [mcp_gateway_guide.md](./mcp_gateway_guide.md) — MCP gateway 구성 방식·사양 요구·오픈소스와 관리형 비교·운영 점검
 - [ai_generated_infra_code_review.md](./ai_generated_infra_code_review.md) — AI가 만든 인프라 코드의 자동 검사와 사람 검토 기준
 - [claude/claude_code_concepts.md](./claude/claude_code_concepts.md) — Claude Code 구성 요소, 사용 환경, 권한 모드, 계정과 비용
 - [claude/claude_code_cli_linux_guide.md](./claude/claude_code_cli_linux_guide.md) — Claude Code Linux 설치·인증·권한 규칙·비대화형 실행
