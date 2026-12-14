@@ -152,7 +152,7 @@ you run everything     you run worker nodes          Autopilot, AKS Automatic   
 
 ## 함께 보기
 
-- [Kubernetes 기초](./kubernetes_basic.md) — 관리형이든 아니든 같은 API
+- [Kubernetes 기본](./kubernetes_basic.md) — 관리형이든 아니든 같은 API
 - [Docker Swarm](./docker_swarm.md) — Docker 내장 오케스트레이션
 - [k3s](./k3s.md) — 직접 운영하는 경량 Kubernetes
 
@@ -180,6 +180,6 @@ you run everything     you run worker nodes          Autopilot, AKS Automatic   
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -27,8 +27,8 @@ ansible-vault decrypt vars/secrets.yml
 # 암호화된 파일 편집
 ansible-vault edit vars/secrets.yml
 
-# 암호화된 값 생성 (인라인)
-ansible-vault encrypt_string 'SecurePassword123' --name 'db_password'
+# 암호화된 값 생성 (인라인, 값은 표준 입력으로 받아 명령 기록에 남기지 않음)
+ansible-vault encrypt_string --stdin-name 'db_password'
 
 # 플레이북 실행 시 패스워드 입력
 ansible-playbook site.yml --ask-vault-pass
@@ -100,7 +100,7 @@ secret = json.loads(response['SecretString'])
 password = secret['password']
 ```
 
-```bash
+```text
 # EC2/ECS에서 사용 시 IAM 정책 (최소 권한)
 {
     "Effect": "Allow",
@@ -392,6 +392,6 @@ chmod +x .git/hooks/pre-commit
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

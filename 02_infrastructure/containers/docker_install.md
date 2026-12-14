@@ -221,8 +221,8 @@ sudo firewall-cmd --permanent --add-port=443/tcp
 sudo firewall-cmd --reload
 ```
 
-🟡 Docker가 관리하는 포트는 `ufw status`에 표시되지 않아도 외부에서 접근 가능하다.
-내부 전용 서비스는 `127.0.0.1:PORT:PORT` 형식으로 바인딩할 것.
+🟡 Docker가 관리하는 포트는 `ufw status`에 표시되지 않아도 외부에서 접근할 수 있습니다.
+내부 전용 서비스는 `127.0.0.1:PORT:PORT` 형식으로 바인딩합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -363,6 +363,6 @@ Compose와 네트워크 내용은 기술별 문서로 옮겼습니다.
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

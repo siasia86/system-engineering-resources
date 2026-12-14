@@ -283,7 +283,7 @@ groups:
 ```yaml
 # /etc/alertmanager/alertmanager.yml
 global:
-  slack_api_url: 'https://hooks.slack.com/services/SecureToken123'
+  slack_api_url: 'https://hooks.slack.com/services/<WEBHOOK_PATH>'
 
 route:
   receiver: 'slack-notifications'
@@ -453,6 +453,6 @@ promtool check rules /etc/prometheus/rules/node.yml
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -108,7 +108,7 @@ forks = 10
 roles_path = /opt/ansible/roles
 interpreter_python = /usr/bin/python3
 display_args_to_stdout = True
-callbacks_enabled = timer
+callbacks_enabled = ansible.posix.timer
 
 [privilege_escalation]
 become = True
@@ -186,8 +186,8 @@ ansible-inventory --list -v
 
 ```ini
 [docker_ubuntu]
-ubuntu22  ansible_connection=docker ansible_host=02_compose-ubuntu22-1
-ubuntu24  ansible_connection=docker ansible_host=02_compose-ubuntu24-1
+ubuntu22  ansible_connection=docker ansible_host=lab-ubuntu22-1
+ubuntu24  ansible_connection=docker ansible_host=lab-ubuntu24-1
 
 [docker:children]
 docker_ubuntu
@@ -886,7 +886,7 @@ delegate_to: localhost
 # → 컨테이너 Python 유무와 완전히 무관
 - name: Python 설치 (ubuntu18)
   ansible.builtin.raw: |
-    docker cp /root/scripts/python311_ubuntu18.sh ubuntu18:/tmp/python_install.sh
+    docker cp /opt/scripts/python311_ubuntu18.sh ubuntu18:/tmp/python_install.sh
     docker exec ubuntu18 bash /tmp/python_install.sh
   delegate_to: localhost
   when: inventory_hostname == 'ubuntu18'
@@ -1045,13 +1045,13 @@ ansible-playbook site.yml --tags nginx --list-tasks
 
 ### 특수 태그
 
-| 태그       | 동작                                    |
-|------------|-----------------------------------------|
-| `always`   | `--tags` 지정 여부와 무관하게 항상 실행 |
-| `never`    | `--tags never` 로 명시해야만 실행       |
-| `tagged`   | 태그가 있는 task만 실행                 |
-| `untagged` | 태그가 없는 task만 실행                 |
-| `all`      | 모든 task 실행 (기본값)                 |
+| 태그       | 동작                                                    |
+|------------|---------------------------------------------------------|
+| `always`   | `--tags` 지정 여부와 무관하게 항상 실행                 |
+| `never`    | `--tags never` 또는 함께 붙인 다른 태그를 지정해야 실행 |
+| `tagged`   | 태그가 있는 task만 실행                                 |
+| `untagged` | 태그가 없는 task만 실행                                 |
+| `all`      | 모든 task 실행 (기본값)                                 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -1217,6 +1217,6 @@ playbook을 새로 쓰거나 고친 뒤 아래 순서로 확인합니다. 앞 �
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

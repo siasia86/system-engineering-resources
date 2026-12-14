@@ -350,7 +350,7 @@ Protocol: TCP/UDP
 
 ```bash
 # LAPI 서버에서 실행
-sudo cscli decisions add --ip 1.2.3.4 --duration 4h --reason "DDoS attack"
+sudo cscli decisions add --ip 203.0.113.10 --duration 4h --reason "DDoS attack"
 
 # 10초 후 자동 반영:
 # - 모든 Linux Proxy의 nftables
@@ -360,7 +360,7 @@ sudo cscli decisions add --ip 1.2.3.4 --duration 4h --reason "DDoS attack"
 
 ```bash
 # Redis에 직접 추가
-redis-cli -h redis.xxxxx.cache.amazonaws.com SADD blocked_ips "1.2.3.4"
+redis-cli -h redis.xxxxx.cache.amazonaws.com SADD blocked_ips "203.0.113.10"
 
 # 10초 후 자동 반영:
 # - 모든 Linux Proxy의 XDP BPF Map
@@ -486,16 +486,16 @@ echo "show info" | socat stdio /var/run/haproxy.sock
 
 ```bash
 # CrowdSec 차단 추가
-sudo cscli decisions add --ip 1.2.3.4 --duration 4h
+sudo cscli decisions add --ip 203.0.113.10 --duration 4h
 
 # CrowdSec 차단 해제
-sudo cscli decisions delete --ip 1.2.3.4
+sudo cscli decisions delete --ip 203.0.113.10
 
 # Redis 차단 추가
-redis-cli -h redis.xxxxx.cache.amazonaws.com SADD blocked_ips "1.2.3.4"
+redis-cli -h redis.xxxxx.cache.amazonaws.com SADD blocked_ips "203.0.113.10"
 
 # Redis 차단 해제
-redis-cli -h redis.xxxxx.cache.amazonaws.com SREM blocked_ips "1.2.3.4"
+redis-cli -h redis.xxxxx.cache.amazonaws.com SREM blocked_ips "203.0.113.10"
 
 # Redis 전체 목록
 redis-cli -h redis.xxxxx.cache.amazonaws.com SMEMBERS blocked_ips
@@ -530,6 +530,6 @@ redis-cli -h redis.xxxxx.cache.amazonaws.com SMEMBERS blocked_ips
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

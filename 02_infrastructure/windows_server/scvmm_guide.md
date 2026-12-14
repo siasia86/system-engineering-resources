@@ -206,11 +206,11 @@ Import-Module ActiveDirectory
 New-ADUser `
     -Name "svc-scvmm" `
     -SamAccountName "svc-scvmm" `
-    -AccountPassword (ConvertTo-SecureString "SecurePassword123" -AsPlainText -Force) `
+    -AccountPassword (Read-Host -AsSecureString "svc-scvmm password") `
     -PasswordNeverExpires $true `
     -Enabled $true
 
-# SCVMM 서버 로컬 관리자 그룹에 추가
+# SCVMM 서버에서 실행: 로컬 관리자 그룹에 추가
 Add-LocalGroupMember -Group "Administrators" -Member "DOMAIN\svc-scvmm"
 ```
 
@@ -240,7 +240,7 @@ ProgramFiles=C:\Program Files\Microsoft System Center\Virtual Machine Manager
 .\setup.exe /server /i /f C:\Temp\VMServer.ini `
     /VmmServiceDomain DOMAIN `
     /VmmServiceUserName svc-scvmm `
-    /VmmServiceUserPassword SecurePassword123 `
+    /VmmServiceUserPassword <SERVICE_ACCOUNT_PASSWORD> `
     /IACCEPTSCEULA
 ```
 
@@ -651,7 +651,7 @@ SCVMM + Azure Arc
 
 ## 참고 자료
 
-- Microsoft Docs: [docs.microsoft.com/system-center/vmm](https://docs.microsoft.com/en-us/system-center/vmm/) — ★★★☆☆
+- Microsoft Learn: [learn.microsoft.com/system-center/vmm](https://learn.microsoft.com/en-us/system-center/vmm/) — ★★★☆☆
 - Microsoft Evaluation Center: [microsoft.com/evalcenter](https://www.microsoft.com/en-us/evalcenter/download-system-center-2025) — ★★★☆☆
 - Microsoft Learn: [VMM system requirements](https://learn.microsoft.com/en-us/system-center/vmm/system-requirements?view=sc-vmm-2025) — ★★★☆☆
 - Microsoft Learn: [Install VMM (command line)](https://learn.microsoft.com/en-us/system-center/vmm/install?view=sc-vmm-2025) — ★★★☆☆
@@ -681,6 +681,6 @@ SCVMM + Azure Arc
 
 **작성일**: 2026-08-21
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

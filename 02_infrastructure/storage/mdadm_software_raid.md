@@ -304,7 +304,7 @@ sudo mdadm --zero-superblock /dev/sdb1 /dev/sdc1
 
 ```bash
 # 현재 상태 증거 보존
-for d in /dev/sd[b-e]1; do sudo mdadm --examine "$d"; done > /root/md_examine_$(date +%F).txt
+for d in /dev/sd[b-e]1; do sudo mdadm --examine "$d"; done > /var/tmp/md_examine_$(date +%F).txt
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -339,6 +339,6 @@ for d in /dev/sd[b-e]1; do sudo mdadm --examine "$d"; done > /root/md_examine_$(
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

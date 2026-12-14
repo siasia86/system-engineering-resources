@@ -97,6 +97,8 @@ find / -perm -002 -not -path "/proc/*" -not -path "/sys/*" 2>/dev/null
 
 ## 4. auditd 감사 로그
 
+규칙 파일 구성·성능·조회의 자세한 내용은 [auditd 감사 규칙과 로그 조회 가이드](./auditd_rules_and_search_guide.md)를 봅니다.
+
 ```bash
 # 설치
 sudo apt install auditd audispd-plugins   # Ubuntu
@@ -234,6 +236,6 @@ sudo journalctl -k | grep apparmor | grep DENIED
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

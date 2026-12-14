@@ -169,7 +169,7 @@ CSV
 | 특징       | 노드 간 볼륨 소유권 이전 없이 Failover 가능                |
 | S2D와 관계 | S2D 클러스터는 CSV를 기반으로 동작                         |
 
-🟡 ReFS로 CSV 구성 시 **redirected mode**로 동작합니다 — 모든 쓰기가 coordinator 노드를 경유하므로 Direct I/O 이점이 상실됩니다. Hyper-V VM 스토리지에는 NTFS 권장합니다.
+🟡 ReFS로 CSV 구성 시 **redirected mode**로 동작합니다 — 모든 쓰기가 coordinator 노드를 경유하므로 Direct I/O 이점이 상실됩니다. SAN 기반 CSV의 Hyper-V VM 스토리지에는 NTFS를 권장하며, Storage Spaces Direct에서는 Microsoft가 ReFS를 권장합니다.
 
 ---
 
@@ -366,7 +366,7 @@ Shielded VM 환경
 
 3. VM 실행 중
    └── 디스크: BitLocker 암호화 (vTPM 키 보관)
-   └── 메모리: 암호화 (호스트 관리자 접근 불가)
+   └── 메모리: 덤프·디버거 접근 차단 (호스트 관리자 접근 불가)
 ```
 
 | 항목      | 내용                                                     |
@@ -1026,6 +1026,6 @@ Get-ADComputer -Filter * | Select-Object Name, OperatingSystem
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

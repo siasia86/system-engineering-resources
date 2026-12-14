@@ -274,7 +274,7 @@ max(node_memory_MemAvailable_bytes)
 histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))
 
 # 예측 (4시간 후 디스크 여유 공간)
-predict_linear(node_filesystem_free_bytes[1h], 4 * 3600)
+predict_linear(node_filesystem_avail_bytes[1h], 4 * 3600)
 ```
 
 ### 실용 쿼리 예시
@@ -287,7 +287,7 @@ predict_linear(node_filesystem_free_bytes[1h], 4 * 3600)
 (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100
 
 # 디스크 사용률 (%)
-(1 - node_filesystem_free_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"}) * 100
+(1 - node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"}) * 100
 
 # HTTP 에러율 (%)
 sum(rate(http_requests_total{status=~"5.."}[5m])) /
@@ -327,7 +327,7 @@ groups:
 
       - alert: DiskSpaceLow
         expr: |
-          (1 - node_filesystem_free_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"}) * 100 > 85
+          (1 - node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"}) * 100 > 85
         for: 10m
         labels:
           severity: critical
@@ -603,7 +603,7 @@ curl -s http://localhost:9090/api/v1/status/tsdb | jq '.data.headStats'
 
 🟡 Grafana 기본 admin 비밀번호를 반드시 변경합니다. 외부 접근 시 리버스 프록시(NGINX) + TLS를 적용합니다.
 
-🟡 Prometheus는 고가용성(HA) 구성이 복잡합니다. 대규모 환경에서는 Thanos 또는 Cortex를 검토합니다.
+🟡 Prometheus는 고가용성(HA) 구성이 복잡합니다. 대규모 환경에서는 Thanos, Cortex, Grafana Mimir 같은 장기 저장·수평 확장 도구를 검토합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -636,6 +636,6 @@ curl -s http://localhost:9090/api/v1/status/tsdb | jq '.data.headStats'
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

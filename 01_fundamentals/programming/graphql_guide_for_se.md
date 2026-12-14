@@ -338,7 +338,7 @@ type PageInfo {
 }
 ```
 
-- `first`와 `after`의 최대값을 서버에서 제한합니다.
+- `first`와 `after`의 최댓값을 서버에서 제한합니다.
 - cursor가 정렬 기준과 snapshot 경계를 안정적으로 표현하는지 확인합니다.
 - 데이터 변경 중 페이지 중복·누락, cursor 만료, 권한 변경을 테스트합니다.
 - offset pagination이 필요한 경우에도 최대 offset과 query cost를 제한합니다.
@@ -556,6 +556,6 @@ curl --fail-with-body --silent --show-error \
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

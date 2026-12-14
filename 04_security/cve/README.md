@@ -14,8 +14,6 @@
 
 ## 1. 개요
 
-이 디렉토리는 실제 익스플로잇이 확인되었거나 CVSS HIGH 이상인 취약점의 분석·대응 문서를 관리합니다. 이 문서는 디렉토리 인덱스로서 문서 목록, CVE 간 관계, 등록 기준을 제공합니다.
-
 현재 등록된 취약점은 Linux Kernel skb shared frag in-place 복호화 버그 클래스(page cache write → LPE) 5건, PHP 엔진 원격 코드 실행(PHP2Shell) 2건, NVIDIA GPU 드라이버 커널 모드 계층 3건입니다.
 
 ### 등록 기준
@@ -107,6 +105,6 @@ CISA KEV 등재 대상은 CVE-2026-31431(Copy Fail)과 CVE-2026-46300(Fragnesia,
 
 **작성일**: 2026-06-29
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

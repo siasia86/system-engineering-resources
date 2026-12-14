@@ -1,7 +1,7 @@
 # Windows DPAPI와 자격 증명 관리자
 <!-- reference: _reference/local_credential_storage_official_notes.md -->
 
-Windows에서 비밀번호·토큰을 평문 파일 대신 DPAPI(Data Protection API)와 자격 증명 관리자에 보관하고, PowerShell 스크립트가 한 번 저장한 값을 꺼내 쓰는 방법을 정리합니다. Microsoft Learn 공식 문서 기준(2026-12-01 확인)이며, 이 저장소 환경에 Windows가 없어 명령은 실행하지 않았습니다(미검증). 선택 기준은 [로컬 자격증명 보호 저장 개요](local_credential_protected_storage.md)에서 다룹니다.
+Windows에서 비밀번호·토큰을 평문 파일 대신 DPAPI(Data Protection API)와 자격 증명 관리자에 보관하고, PowerShell 스크립트가 한 번 저장한 값을 꺼내 쓰는 방법을 정리합니다. Microsoft Learn 공식 문서 기준(2026-12-01 확인)이며, 작성 환경에 Windows가 없어 명령은 실행하지 않았습니다(미검증). 선택 기준은 [로컬 자격증명 보호 저장 개요](local_credential_protected_storage.md)에서 다룹니다.
 
 ## 목차
 
@@ -105,7 +105,7 @@ $cred = Get-Secret -Name TestDbPassword  # SecureString으로 반환
 | `PasswordTimeout`                    | 900초       | 잠금 해제 유지 시간                                 |
 | `Interaction`                        | Prompt      | 자동화는 `None` + `Unlock-SecretStore`              |
 
-- 🟠 현재 상태: "The PowerShell team has decided that Secret modules are feature complete and will no longer be actively developed. The modules will continue to be supported for security and critical bug fixes. The code repository has been archived." 새로 도입할 때 이 점을 고려합니다.
+- 🟡 현재 상태: "The PowerShell team has decided that Secret modules are feature complete and will no longer be actively developed. The modules will continue to be supported for security and critical bug fixes. The code repository has been archived." 새로 도입할 때 이 점을 고려합니다.
 - 자동화 예시는 저장소 비밀번호를 `Export-Clixml`(DPAPI)로 저장해 `Unlock-SecretStore`에 넘기는 방식이며, 공식 문서도 "This is a Windows-only solution"이라고 적습니다. 결국 3절 DPAPI 파일에 기대는 구조입니다.
 - 자격 증명 관리자를 저장소로 쓰는 확장(`SecretManagement.JustinGrote.CredMan`)은 커뮤니티 확장이며 Microsoft 소유가 아닙니다.
 
@@ -189,6 +189,6 @@ cmdkey /delete:test-api
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

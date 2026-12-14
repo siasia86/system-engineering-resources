@@ -96,7 +96,7 @@ COPY myapp.war /usr/local/tomcat/webapps/ROOT.war
 
 | 항목        | 설정                                                                   |
 |-------------|------------------------------------------------------------------------|
-| 메모리      | `bin/setenv.sh`에 `JAVA_OPTS="-Xms512m -Xmx1g"` 등                     |
+| 메모리      | `bin/setenv.sh`에 `CATALINA_OPTS="-Xms512m -Xmx1g"` 등                 |
 | 관리 앱     | 운영에서는 `manager`·`host-manager`를 배포하지 않거나 접근 주소를 제한 |
 | 앞단 프록시 | Nginx·HAProxy가 TLS를 처리하고 Tomcat 8080으로 전달                    |
 | 종료 포트   | `server.xml`의 shutdown 포트(기본 8005)는 외부에 열지 않음             |
@@ -163,6 +163,6 @@ COPY myapp.war /usr/local/tomcat/webapps/ROOT.war
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

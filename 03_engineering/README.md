@@ -13,7 +13,7 @@
 
 ## 주요 문서
 
-- [incident_management.md](./reliability/incident_management.md) — 장애 대응 프로세스 (SEV 1~4)
+- [incident_management.md](./reliability/incident_management.md) — 장애 대응 프로세스 (SEV 1~5)
 - [postmortem_framework.md](./reliability/postmortem_framework.md) — 포스트모텀 작성 프레임워크
 - [capacity_planning.md](./delivery/capacity_planning.md) — 용량 산정, 스케일링 전략
 - [platform_engineering.md](./organization/platform_engineering.md) — 플랫폼 팀 구축 가이드
@@ -39,6 +39,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

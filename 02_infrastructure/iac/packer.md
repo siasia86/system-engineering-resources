@@ -272,7 +272,7 @@ Ubuntu 20.04+ live-server ISO는 kickstart 대신 cloud-init autoinstall을 사�
 #### user-data 예시
 
 ```yaml
- #cloud-config
+#cloud-config
 autoinstall:
   version: 1
   locale: en_US.UTF-8
@@ -297,7 +297,7 @@ autoinstall:
 #### password 해시 생성
 
 ```bash
-mkpasswd --method=SHA-512 --salt=randomsalt vagrant
+mkpasswd --method=SHA-512 vagrant   # salt를 생략하면 무작위 salt 사용
 ```
 
 ## 6. 팁
@@ -395,6 +395,6 @@ Remove-Item -Recurse packer_cache
 
 **작성일**: 2026-06-04
 
-**마지막 업데이트**: 2026-11-28
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

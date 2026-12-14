@@ -75,7 +75,7 @@
 ### Ubuntu
 
 ```bash
-curl -fsSL https://get.docker.com | sh
+curl -fsSL https://get.docker.com | sh   # 편의 스크립트: 시험·개발용. 운영 서버는 docker_install.md의 저장소 방식
 sudo usermod -aG docker $USER
 ```
 
@@ -407,6 +407,6 @@ docker system prune -a   # 볼륨 제외 3가지 + 미사용 네트워크 (볼�
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -71,6 +71,7 @@ CVE-2026-31431   algif_aead (Copy Fail)      — Xint Code        (2026-04-22)
 CVE-2026-43284   xfrm/ESP (esp4, esp6)       — @v4bel           (2026-05-07)
 CVE-2026-43500   rxrpc                       — @v4bel           (2026-05-07)
 CVE-2026-46300   XFRM ESP-in-TCP (Fragnesia) — William Bowling  (2026-05-13)
+CVE-2026-43503   skbuff clone (DirtyClone)   — JFrog + @v4bel   (2026-05-23)
 ```
 
 **주요 특징:**
@@ -234,6 +235,7 @@ curl -s "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-46300" 
 - namespaces(7) `/proc/sys/user` 한도: [man7.org](https://man7.org/linux/man-pages/man7/namespaces.7.html) — ★★★☆☆
 - [cve_2026_43284_dirty_frag.md](./cve_2026_43284_dirty_frag.md) — CVE-2026-43284 (xfrm/ESP)
 - [cve_2026_43500_dirty_frag.md](./cve_2026_43500_dirty_frag.md) — CVE-2026-43500 (rxrpc)
+- [cve_2026_43503_dirty_clone.md](./cve_2026_43503_dirty_clone.md) — CVE-2026-43503 (DirtyClone)
 - [cve_2026_31431_copy_fail.md](./cve_2026_31431_copy_fail.md) — CVE-2026-31431 (CISA KEV)
 
 ---
@@ -251,6 +253,6 @@ curl -s "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-46300" 
 
 **작성일**: 2026-05-18
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

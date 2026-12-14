@@ -12,11 +12,6 @@
 
 ---
 
-
-[⬆ 목차로 돌아가기](#목차)
-
----
-
 ## 1. 개요
 
 ### Ansible 이란
@@ -476,7 +471,7 @@ chmod 600 ~/.ansible_vault_pass
 # vault_password_file = ~/.ansible_vault_pass
 ```
 
-🟡 `vault_password_file` 경로는 절대 Git에 커밋하지 않습니다. `.gitignore`에 추가합니다.
+🟡 vault 비밀번호 파일은 절대 Git에 커밋하지 않습니다. `.gitignore`에 추가합니다.
 
 ### 보안 체크리스트
 
@@ -783,6 +778,6 @@ git push -u origin main
 
 **작성일**: 2026-03-24
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

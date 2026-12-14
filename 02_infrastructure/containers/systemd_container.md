@@ -195,7 +195,6 @@ docker exec node1 systemctl is-active demo     # active
 docker exec node1 journalctl -u demo --no-pager | tail -5
 ```
 
-
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -317,6 +316,6 @@ echo 'fs.inotify.max_user_instances = 512' | sudo tee /etc/sysctl.d/99-inotify.c
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-05
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

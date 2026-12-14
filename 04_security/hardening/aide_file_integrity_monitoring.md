@@ -384,7 +384,7 @@ sudo mv /var/lib/aide/aide.db.new.gz /var/lib/aide/aide.db.gz
 
 ```bash
 # 기준 DB 해시 기록 (중앙 저장소에 보관)
-sha256sum /var/lib/aide/aide.db.gz
+sha256sum /var/lib/aide/aide.db.gz > aide.db.gz.sha256   # 이 파일을 중앙 저장소에 복사
 # 점검 전 비교
 sha256sum -c aide.db.gz.sha256
 ```
@@ -426,6 +426,6 @@ aide 실행 파일과 설정 파일(`/etc/aide.conf` 또는 `/etc/aide/`)도 감
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

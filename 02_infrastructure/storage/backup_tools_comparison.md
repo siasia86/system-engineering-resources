@@ -404,7 +404,7 @@ Archive
 
 - 날짜별 Snapshot
 - 삭제 지연
-- 대상의 write-only 권한
+- 대상의 append-only(삭제 불가) 권한
 - Versioning
 - Immutable 저장소
 - 오프라인 또는 별도 계정 백업
@@ -421,7 +421,7 @@ Archive
 둘은 서로 대체하지 않음
 ```
 
-암호화된 Repository도 공격자가 유효한 Delete 권한과 Repository Password를 확보하면 삭제·변조될 수 있습니다.
+암호화된 Repository도 공격자가 저장소의 Delete 권한만 확보하면 삭제될 수 있고, Repository Password까지 확보하면 `forget`·`prune`으로 정리하거나 변조할 수 있습니다.
 
 ### S3 권한 분리
 
@@ -583,6 +583,6 @@ S3 Versioning·IAM·Immutable 보존
 
 **작성일**: 2026-09-21
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -175,7 +175,7 @@ max_file_uploads = 5
 <Directory "/var/www/html/uploads">
     php_admin_flag engine off
     Options -ExecCGI
-    RemoveHandler .php .phtml .phps
+    RemoveHandler .php .phtml .phps .phar
 </Directory>
 ```
 
@@ -229,6 +229,6 @@ max_file_uploads = 5
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

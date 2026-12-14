@@ -108,7 +108,7 @@ INSTALL PLUGIN audit_log SONAME 'audit_log.so';
 -- 설정 (my.cnf)
 [mysqld]
 audit_log_format = JSON
-audit_log_policy = LOGINS    -- CONNECT/DISCONNECT만 (경량)
+audit_log_policy = LOGINS    # CONNECT/DISCONNECT만 (경량)
 audit_log_file = /var/log/mysql/audit.log
 ```
 
@@ -221,6 +221,6 @@ SET PERSIST binlog_rows_query_log_events = ON;
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

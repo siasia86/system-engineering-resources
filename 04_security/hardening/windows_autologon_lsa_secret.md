@@ -1,7 +1,7 @@
 # Windows 자동 로그인과 LSA secret
 <!-- reference: _reference/local_credential_storage_official_notes.md -->
 
-시험 VM·키오스크처럼 재부팅 뒤 사람 없이 데스크톱 세션이 필요한 경우의 Windows 자동 로그인을 정리합니다. 비밀번호를 레지스트리에 평문으로 두는 방식과 LSA secret에 암호화해 두는 방식의 차이, 설정·확인·해제, 남는 위험을 다룹니다. Microsoft 공식 문서 기준(2026-12-01 확인)이며, 이 저장소 환경에 Windows가 없어 명령은 실행하지 않았습니다(미검증). 선택 기준은 [로컬 자격증명 보호 저장 개요](local_credential_protected_storage.md)에서 다룹니다.
+시험 VM·키오스크처럼 재부팅 뒤 사람 없이 데스크톱 세션이 필요한 경우의 Windows 자동 로그인을 정리합니다. 비밀번호를 레지스트리에 평문으로 두는 방식과 LSA secret에 암호화해 두는 방식의 차이, 설정·확인·해제, 남는 위험을 다룹니다. Microsoft 공식 문서 기준(2026-12-01 확인)이며, 작성 환경에 Windows가 없어 명령은 실행하지 않았습니다(미검증). 선택 기준은 [로컬 자격증명 보호 저장 개요](local_credential_protected_storage.md)에서 다룹니다.
 
 ## 목차
 
@@ -176,6 +176,6 @@ Remove-ItemProperty $k -Name AutoLogonCount  -ErrorAction SilentlyContinue
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

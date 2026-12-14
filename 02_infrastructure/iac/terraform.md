@@ -28,7 +28,7 @@ Terraform은 HashiCorp의 IaC(Infrastructure as Code) 도구. 1.5.x까지는 MPL
 
 - **선언형**: 원하는 최종 상태를 정의하면 Terraform이 현재 상태와 비교하여 변경 사항을 적용합니다.
 - **멱등성**: 동일한 코드를 여러 번 실행해도 결과가 동일합니다.
-- **멀티 클라우드**: AWS, GCP, Azure, Kubernetes 등 900개 이상의 Provider를 지원합니다.
+- **멀티 클라우드**: AWS, GCP, Azure, Kubernetes 등 수천 개의 Provider가 Registry에 공개되어 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -742,6 +742,6 @@ terraform show -json
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

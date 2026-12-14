@@ -20,7 +20,7 @@
 
 - 현재 카탈로그는 영역 분류 없이 패턴마다 관련된 Well-Architected 기둥(Reliability, Security, Cost Optimization, Operational Excellence, Performance Efficiency)을 표시합니다.
 - 2014년판은 문제 영역 8개(Availability, Data Management, Design and Implementation, Messaging, Management and Monitoring, Performance and Scalability, Resiliency, Security)로 나눴습니다. 옛 영역 주소(`patterns/category/availability`)는 지금 Well-Architected의 "Reliability 설계 패턴" 문서로 이어집니다.
-- 이 문서는 요청 범위인 4개 영역(가용성, 데이터 관리, 설계와 구현, 관리와 모니터링)으로 묶었습니다. 어느 영역에 넣을지는 이 문서의 판단이며, 표의 "기둥" 열은 현재 카탈로그 표기입니다.
+- 이 문서는 4개 영역(가용성, 데이터 관리, 설계와 구현, 관리와 모니터링)으로 묶었습니다. 어느 영역에 넣을지는 이 문서의 판단이며, 표의 "기둥" 열은 현재 카탈로그 표기입니다.
 
 | 기호 | 기둥                   |
 |------|------------------------|
@@ -126,7 +126,7 @@
 
 ## 6. 그 밖의 패턴
 
-요청 범위 4개 영역 밖(주로 2014년판의 Messaging, Security 영역)에 속하는 카탈로그 패턴입니다.
+이 문서의 4개 영역 밖(주로 2014년판의 Messaging, Security 영역)에 속하는 카탈로그 패턴입니다.
 
 | 영역(2014년판 기준) | 패턴                                                                                                                                                                       |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -195,6 +195,6 @@
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

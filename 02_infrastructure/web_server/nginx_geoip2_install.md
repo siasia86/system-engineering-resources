@@ -54,7 +54,7 @@ apt-get install -y nginx libnginx-mod-http-geoip2
 
 ### Ubuntu 22.04 — nginx 1.30.x (공식 stable 레포 + 모듈 컴파일)
 
-스크립트 사용:
+스크립트 사용(스크립트 첫머리의 `exit 0` 안전장치를 확인·수정한 뒤 실행합니다. 그대로 실행하면 아무 작업 없이 끝납니다):
 
 ```bash
 sudo bash nginx_geoip2_install.sh          # 기본 1.30.6
@@ -181,6 +181,6 @@ nginx -t
 
 **작성일**: 2026-05-20
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -175,7 +175,7 @@ TCP 상태 전이는 [TCP 상태 전이](../networking/tcp_state_concepts.md)를
 | `fs.file-max`                 | 시스템 전체 열린 파일 핸들 상한                          | `cat /proc/sys/fs/file-nr`  |
 | `fs.nr_open`                  | 프로세스 하나가 가질 수 있는 파일 디스크립터 상한        | `sysctl fs.nr_open`         |
 | `fs.inotify.max_user_watches` | 사용자당 inotify 감시 수. IDE·파일 동기화 도구가 많이 씀 | `sysctl fs.inotify`         |
-| `kernel.pid_max`              | PID 최대값. 프로세스·스레드 수 상한에 영향               | `ps -eLf \| wc -l`          |
+| `kernel.pid_max`              | PID 최댓값. 프로세스·스레드 수 상한에 영향               | `ps -eLf \| wc -l`          |
 | `kernel.threads-max`          | 시스템 전체 스레드 상한                                  | `sysctl kernel.threads-max` |
 
 `fs.file-max`를 올려도 프로세스별 제한(`ulimit -n`, systemd의 `LimitNOFILE=`)이 낮으면 "Too many open files"가 계속 납니다. 프로세스별 제한은 `cat /proc/<PID>/limits`로 확인하고 서비스 유닛에서 올립니다. 방법은 [systemd 유닛 관리](./systemd_unit_management.md)의 drop-in 절을 봅니다.
@@ -271,6 +271,6 @@ journalctl -u systemd-sysctl -b --no-pager
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

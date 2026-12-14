@@ -340,7 +340,7 @@ ServerSignature Off
 
 # 디렉토리 기본 설정
 <Directory /var/www/>
-    Options Indexes FollowSymLinks
+    Options -Indexes +FollowSymLinks
     AllowOverride None
     Require all granted
 </Directory>
@@ -601,6 +601,6 @@ apache2ctl status 2>/dev/null || curl -s http://localhost/server-status?auto
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

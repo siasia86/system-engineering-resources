@@ -287,7 +287,7 @@ docker swarm unlock-key                  # 현재 키 보기 (manager에서)
 
 - [Docker Compose](./docker_compose.md) — stack 파일의 바탕
 - [Docker 네트워크](./docker_network.md) — overlay 네트워크
-- [Kubernetes 기초](./kubernetes_basic.md) — 더 큰 규모의 오케스트레이션
+- [Kubernetes 기본](./kubernetes_basic.md) — 더 큰 규모의 오케스트레이션
 
 ---
 
@@ -311,6 +311,6 @@ docker swarm unlock-key                  # 현재 키 보기 (manager에서)
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

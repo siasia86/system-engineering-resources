@@ -58,7 +58,7 @@
 
 - 공식 문서들도 같은 한계를 적습니다. DPAPI: "all applications running under the same user can access any protected data that they know about." MySQL login path: "A user who can gain system administration privileges on your machine ... could unobfuscate the .mylogin.cnf file with some effort." Sysinternals Autologon: "a user with administrative rights can easily retrieve and decrypt it."
 - 그러므로 보호 저장은 **우발적 노출을 줄이는 장치**로 이해하고, 계정 권한 최소화와 값 교체 절차를 함께 둡니다.
-- 꺼낸 뒤의 처리(3열 세 번째 행)가 가장 흔한 실패입니다. [스크립트의 비밀 값 처리](secret_safe_script_patterns.md)를 함께 적용합니다.
+- 꺼낸 뒤의 처리(위 표 '못 막는 것' 열의 세 번째 행)가 가장 흔한 실패입니다. [스크립트의 비밀 값 처리](secret_safe_script_patterns.md)를 함께 적용합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -134,6 +134,6 @@
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

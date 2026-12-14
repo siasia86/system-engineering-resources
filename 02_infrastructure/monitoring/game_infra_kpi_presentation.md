@@ -2,7 +2,7 @@
 
 > 발표일: 2026-03-27
 > 대상: 인프라 / 시스템 엔지니어 / 관심있는 개발자
-> 목적: 게임 서비스 안정 운영을 위한 핵심 모니터링 지표와 실무 대응 방안을 공유 합니다.
+> 목적: 게임 서비스 안정 운영을 위한 핵심 모니터링 지표와 실무 대응 방안을 공유합니다.
 
 ---
 
@@ -39,7 +39,7 @@
 ### 1-3. 게임 서비스의 특수성
 
 - 정기 점검(주 1회 등)은 가용성 산정에서 **제외**하는 것이 일반적입니다.
-- 긴급 점검이나 롤백은 **장애 시간에 포함** 됩니다.
+- 긴급 점검이나 롤백은 **장애 시간에 포함**됩니다.
 - 채널/월드 단위의 부분 장애도 가용성에 영향을 줍니다.
 
 ### 1-4. 모니터링 및 확인 방법
@@ -69,13 +69,14 @@ systemctl status game-server.service
 | (3)  | `active (running)` | 현재 서비스가 정상적으로 실행 중인 상태입니다                                     |
 
 > 주요 Active 상태값: `active (running)` 실행 중 / `inactive (dead)` 중지됨 / `failed` 실행 실패
+
 ### zabbix-server : 배포판에 있는 systemd
 ![systemctl status zabbix 출력 예시](../../98_image/game-infra-kpi-presentation/systemctl_status_zabbix-server.png)
 
 ### n8n  : 수작업으로 만든 systemd 
 ![systemctl status n8n 출력 예시](../../98_image/game-infra-kpi-presentation/systemctl_status_n8n-server.png)
 
-### rsync  : 서버(OS) 시작시 자동으로 실행 되지 않습니다. 
+### rsync  : 서버(OS) 시작 시 자동으로 실행되지 않습니다.
 ![systemctl status rsync 출력 예시](../../98_image/game-infra-kpi-presentation/systemctl_status_rsync.png)
 
 ```bash
@@ -88,7 +89,7 @@ curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/health
 # 서버 가동 시간을 확인합니다.
 uptime
 
-# 프로세서 시작 시간을 확인 합니다.
+# 프로세스 시작 시간을 확인합니다.
 ps -eo lstart,pid,cmd |  grep -i zabbix_server
 ```
 
@@ -124,11 +125,11 @@ journalctl -u game-server.service --since "24 hours ago" | grep -i "start\|stop\
 #### Windows
 
 ```powershell
-# 프로세서 시작 시간을 확인 합니다. 
+# 프로세스 시작 시간을 확인합니다.
 (Get-Process -Name "firefox").StartTime
 (Get-Process -id 21808).StartTime
 
-# 프로세서 시작 시간
+# 프로세스 시작 시간
 Get-Process firefox | Sort-Object StartTime -Descending| Select-Object -First 1|ForEach-Object { "$($_.StartTime.ToString('yyyy-MM-dd HH:mm:ss'))" }
 
 # 서비스 상태를 확인합니다.
@@ -145,7 +146,8 @@ Get-WinEvent -FilterHashtable @{LogName='System'; Level=2; StartTime=(Get-Date).
 # 시스템 부팅 시간을 확인합니다.
 systeminfo | findstr "부팅 시간"
 ```
-### powershell netstat 
+
+### powershell netstat
 ![powershell netstat_출력 예시](../../98_image/game-infra-kpi-presentation/powershell_netstat.png)
 
 ### powershell systeminfo
@@ -180,7 +182,7 @@ systeminfo | findstr "부팅 시간"
 
 - Health Check 주기는 **10~30초**를 권장 (너무 짧으면 오탐이 발생할 수 있습니다)
 - 장애 자동 전환(Failover)을 위해 Keepalived(VIP), HAProxy, AWS ALB Target Group 등을 활용
-- 장애 등급(P1~P4)을 사전에 정의가 필요
+- 장애 등급(P1~P4)을 사전에 정의합니다
 
 ### 1-7. 참고 자료
 
@@ -279,6 +281,7 @@ HOST: server01                    Loss%   Snt   Last   Avg  Best  Wrst StDev
   ...                                                                       
  15.├── tu-in-f102.1e100.net      65.0%    20   27.3  28.2  27.3  30.0   0.9
 ```
+
 ### mtr
 ![mtr_출력 예시](../../98_image/game-infra-kpi-presentation/mtr.png)
 
@@ -338,7 +341,7 @@ Get-Counter "\Web Service(*)\Current Connections" -SampleInterval 5 -MaxSamples 
 
 - 응답 시간은 평균값이 아닌 **P50, P95, P99 백분위**로 측정 (평균값은 이상치를 숨길 수 있습니다)
 - 게임 장르별로 허용 가능한 지연 시간이 다름: FPS < 30ms, MMORPG < 100ms, 턴제 < 500ms
-- 글로벌 서비스 경우, 리전별 Latency 대시보드를 반드시 구성
+- 글로벌 서비스의 경우, 리전별 Latency 대시보드를 반드시 구성
 
 ### 2-6. IDC 내부 네트워크 구간별 지연
 
@@ -474,8 +477,9 @@ sudo mtr --report --report-cycles 10 --tcp --port 443 google.com
 - [Latency 지표의 실무 해석 방법](https://www.sebastianduerr.com/blog/latency-metrics-that-tell-the-truth) — ★★☆☆☆
 - [RTT 최적화를 통한 네트워크 성능 개선 전략](https://www.softwebsolutions.com/resources/reduce-rtt-optimize-network-performance/) — ★★☆☆☆
 
-### 2.9. 추가 자료
-- [[개인자료]ASN 운영 및 IDC DDoS 대응 가이드](../../01_fundamentals/networking/asn_and_cloudflare_ddos.md) — ★★★☆☆
+### 2-9. 추가 자료
+
+- [ASN 운영 및 IDC DDoS 대응 가이드](../../01_fundamentals/networking/asn_and_cloudflare_ddos.md)
 
 
 
@@ -494,7 +498,7 @@ sudo mtr --report --report-cycles 10 --tcp --port 443 google.com
 
 ```
 ┌───────┐     ┌───────┐     ┌───────┐            
-│  DAU  │-───>│  PCU  │-───>│  CCU  │            
+│  DAU  │────>│  PCU  │────>│  CCU  │
 │ (일간 │     │ (최대 │     │ (현재 │            
 │ 활성) │     │ 동접) │     │ 동접) │            
 └───────┘     └───────┘     └───────┘            
@@ -604,7 +608,7 @@ sysctl -p
 
 #### ubuntu-24.04 mysql systemd
 ```bash
-# /etc/security/limits.conf 에서 조절 하였는데, 수치가 반영이 안되는 경우
+# /etc/security/limits.conf 에서 조절했는데 수치가 반영되지 않는 경우
 
 # 해당 서비스 패키지 확인
 dpkg -l | grep -i mysql-server
@@ -649,8 +653,8 @@ LimitNOFILE=10000
 
 ### 3-7. 실무 권장 사항
 
-- 대형 업데이트나 이벤트 전에는 **PCU 예측치의 1.5~2배** 용량 산정하는 것을 권장 합니다. 
-- CCU와 함께 **CPS(Connections Per Second, 초당 연결 수)** 도 모니터링 해야 합니다. (로그인 폭주 대비)
+- 대형 업데이트나 이벤트 전에는 **PCU 예측치의 1.5~2배** 용량을 산정하는 것을 권장합니다.
+- CCU와 함께 **CPS(Connections Per Second, 초당 연결 수)** 도 모니터링해야 합니다. (로그인 폭주 대비)
 
 ### 3-8. AWS Auto Scaling 기준 및 정책
 
@@ -717,7 +721,7 @@ CloudWatch에 커스텀 메트릭을 게시하면 어떤 값이든 스케일링 
 
 > **핵심 포인트**
 > - CPU만으로 스케일링하면 I/O나 네트워크 병목 현상을 놓칠 수 있습니다.
-> - Predictive Scaling은 패턴이 일정한 서비스(매일 비슷한 피크)에서 잘 동작 한다고 합니다.
+> - Predictive Scaling은 패턴이 일정한 서비스(매일 비슷한 피크)에서 잘 동작합니다.
 > - 여러 정책을 동시에 적용할 수 있으며, 가장 많은 인스턴스를 요구하는 정책이 우선됩니다.
 
 ### 3-9. 참고 자료
@@ -846,7 +850,8 @@ du -ah /var/log/ | sort -rh | head -10
 - [서버 리소스 모니터링 가이드라인](https://help.orangehrm.com/hc/en-us/articles/10204491113113-Server-Resource-Monitoring-Guidelines) — ★★☆☆☆
 
 ### 4-8. 추가 자료
-- [[개인자료]resource utilization monitoring.md](./resource_utilization_monitoring.md) — ★★★☆☆
+- [자원 사용률 모니터링](./resource_utilization_monitoring.md)
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -887,7 +892,7 @@ firewall-cmd --list-all
 ss -tlnp
 
 # SSL 인증서의 만료일을 확인합니다.
-echo | openssl s_client -connect api.game.com:443 2>/dev/null | openssl x509 -noout -dates
+echo | openssl s_client -connect api.example.com:443 2>/dev/null | openssl x509 -noout -dates
 
 # 최근 sudo 명령어 사용 이력을 조회합니다.
 grep "sudo" /var/log/auth.log | tail -20
@@ -954,15 +959,15 @@ cat /proc/sys/net/netfilter/nf_conntrack_max
 │   모니터링       │        │ - 접근 제어 감사 │
 └──────────────────┘        └──────────────────┘
 ```
-- 실제 zabbix, ELK 등 시스템 모니터링 툴로 일간/주간 점검을 진행 하고 있습니다.
-- 매월 하진 못하더라도 최소 6개월에 한번씩 월간 점검을 진행 하고 있습니다.
+- Zabbix, ELK 같은 모니터링 도구로 일간·주간 점검을 자동화합니다.
+- 월간 점검을 매월 하기 어렵다면 최소 6개월에 한 번은 진행합니다.
 
 ### 5-6. 실무 권장 사항
 
-- fail2ban 등을 활용하여 SSH 무차별 대입 공격(Brute Force)을 자동으로 차단하도록 설정을 권장 합니다.
-- 게임 서버 포트는 **허용된 IP 대역에서만 접근 가능**하도록 방화벽을 설정을 권장 합니다.
-- 인증서 만료 모니터링은 자동화를 권장 합니다.
-- 보안 패치는 **테스트 환경에서 검증한 후 운영 환경에 적용**하는 원칙을 준수를 권장 합니다.
+- fail2ban 등을 활용하여 SSH 무차별 대입 공격(Brute Force)을 자동으로 차단하도록 설정하는 것을 권장합니다.
+- 게임 서버 포트는 **허용된 IP 대역에서만 접근 가능**하도록 방화벽을 설정하는 것을 권장합니다.
+- 인증서 만료 모니터링은 자동화하는 것을 권장합니다.
+- 보안 패치는 **테스트 환경에서 검증한 후 운영 환경에 적용**하는 원칙을 준수하는 것을 권장합니다.
 
 ### 5-7. 참고 자료
 
@@ -974,14 +979,16 @@ cat /proc/sys/net/netfilter/nf_conntrack_max
 - [fail2ban 설치 및 설정 가이드](https://www.veeble.com/kb/mastering-fail2ban-defense-for-linux-server/) — ★★☆☆☆
 
 ### 5-8. DDoS 관련 추가 자료
-- [[개인자료]ASN 운영 및 IDC DDoS 대응 가이드](../../01_fundamentals/networking/asn_and_cloudflare_ddos.md) — ★★★☆☆
+
+- [ASN 운영 및 IDC DDoS 대응 가이드](../../01_fundamentals/networking/asn_and_cloudflare_ddos.md)
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
 ## 종합 대시보드 구성
 
-- 아래는 5가지 핵심 지표를 한눈에 확인할 수 있는 zabbix 대시보드 화면 입니다.
+- 아래는 5가지 핵심 지표를 한눈에 확인할 수 있는 zabbix 대시보드 화면입니다.
 
 ![zabbix main page](../../98_image/resource-utilization-monitoring/zabbix_main_page.png)
 
@@ -1038,6 +1045,6 @@ cat /proc/sys/net/netfilter/nf_conntrack_max
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

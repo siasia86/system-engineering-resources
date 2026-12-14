@@ -177,7 +177,7 @@ ping -6 -M do -s 1452 -c 3 2001:db8::10
 ping -f -l 1472 192.0.2.10
 ```
 
-응답이 없을 때 크기를 줄여 가며 성공하는 최대값을 찾으면 그 값 + 28이 IPv4 PMTU입니다. ICMP echo 자체를 막는 경로에서는 이 방법을 쓸 수 없으므로 tracepath나 TCP 기반 확인을 함께 씁니다.
+응답이 없을 때 크기를 줄여 가며 성공하는 최댓값을 찾으면 그 값 + 28이 IPv4 PMTU입니다. ICMP echo 자체를 막는 경로에서는 이 방법을 쓸 수 없으므로 tracepath나 TCP 기반 확인을 함께 씁니다.
 
 ### 6.3 tracepath
 
@@ -285,6 +285,6 @@ sudo iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --cl
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

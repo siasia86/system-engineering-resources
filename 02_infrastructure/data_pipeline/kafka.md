@@ -13,7 +13,7 @@
 
 ## 1. 개요
 
-Apache Kafka는 분산 이벤트 스트리밍 플랫폼. 대용량 실시간 데이터 파이프라인, 이벤트 드리븐 아키텍처, 로그 집계에 사용됩니다.
+Apache Kafka는 분산 이벤트 스트리밍 플랫폼입니다. 대용량 실시간 데이터 파이프라인, 이벤트 드리븐 아키텍처, 로그 집계에 사용됩니다.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -117,7 +117,7 @@ services:
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
 
   kafka-ui:
-    image: provectuslabs/kafka-ui:latest
+    image: ghcr.io/kafbat/kafka-ui:latest   # provectuslabs/kafka-ui는 갱신 중단, 후속 fork
     ports:
       - "8080:8080"
     environment:
@@ -584,6 +584,6 @@ except Exception as e:
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

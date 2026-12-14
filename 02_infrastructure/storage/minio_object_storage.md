@@ -415,8 +415,8 @@ MinIO Client(`mc`)를 사용하는 예시입니다. `minio/mc` 저장소도 arch
 
 ```bash
 mc alias set minio https://minio.example.com \
-  Secureuser123 \
-  SecurePassword123
+  <ACCESS_KEY> \
+  <SECRET_KEY>
 
 mc admin info minio
 mc ls minio
@@ -533,6 +533,6 @@ mc retention info --default minio/backup
 
 **작성일**: 2026-09-21
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

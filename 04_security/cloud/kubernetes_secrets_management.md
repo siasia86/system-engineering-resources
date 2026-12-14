@@ -192,7 +192,7 @@ Secrets Store CSI Driver는 외부 저장소의 비밀값을 pod에 볼륨(파�
 | Azure    | AKS `azure-keyvault-secrets-provider` 애드온              | Key Vault 값을 볼륨으로, Kubernetes Secret 동기화와 자동 회전 지원(기본 꺼짐, 주기 2분)                              |
 
 - ESO와 CSI Driver 모두 pod가 외부 저장소에 접근할 클라우드 권한(IRSA·Pod Identity, Workload Identity, 관리 ID)이 필요합니다. 권한은 필요한 비밀값 경로로만 좁힙니다.
-- AWS 쪽 비밀값 서비스는 [AWS 보안](./aws_security.md) 문서를 함께 봅니다.
+- AWS Secrets Manager 등 비밀값 서비스 비교는 [시크릿 관리](../hardening/secret_management.md) 문서를 함께 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -255,7 +255,7 @@ Secrets Store CSI Driver는 외부 저장소의 비밀값을 pod에 볼륨(파�
 - [SOPS](../../02_infrastructure/iac/sops.md) — 파일 단위 암호화, Flux 복호화
 - [FluxCD](../../02_infrastructure/cicd/fluxcd.md) — SOPS 복호화를 쓰는 GitOps
 - [HashiCorp Vault 개념](../hardening/hashicorp_vault_concepts.md) — 외부 비밀 저장소
-- [AWS 보안](./aws_security.md) — Secrets Manager, KMS
+- [AWS 보안](./aws_security.md) — IAM, Security Group, CloudTrail 등 AWS 보안 기본
 
 ---
 
@@ -281,6 +281,6 @@ Secrets Store CSI Driver는 외부 저장소의 비밀값을 pod에 볼륨(파�
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

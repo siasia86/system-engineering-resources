@@ -34,8 +34,8 @@ ansible_connection=ssh
 
 ```ini
 [docker]
-ubuntu22 ansible_connection=docker ansible_host=02_compose-ubuntu22-1
-rocky9   ansible_connection=docker ansible_host=02_compose-rocky9-1
+ubuntu22 ansible_connection=docker ansible_host=lab-ubuntu22-1
+rocky9   ansible_connection=docker ansible_host=lab-rocky9-1
 
 [docker:vars]
 ansible_remote_tmp=/tmp/.ansible/tmp
@@ -277,6 +277,6 @@ ansible all -m ansible.builtin.copy -a "src=/tmp/test.txt dest=/tmp/test.txt"
 
 **작성일**: 2026-05-19
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

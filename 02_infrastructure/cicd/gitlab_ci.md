@@ -122,7 +122,7 @@ deploy-prod:
 | `before_script`/`after_script` | Job      | `script` 앞뒤에 실행할 명령                                                        |
 | `image`/`services`             | Job      | Job 컨테이너 이미지와 함께 띄울 보조 컨테이너(DB 등)                               |
 | `tags`                         | Job      | 이 태그를 모두 가진 Runner만 Job을 가져갑니다(대소문자 구분)                       |
-| `timeout`                      | Job      | Job 제한 시간. Runner 최대값은 넘을 수 없습니다                                    |
+| `timeout`                      | Job      | Job 제한 시간. Runner 최댓값은 넘을 수 없습니다                                    |
 | `environment`                  | Job      | 배포 대상 환경 이름·URL. 배포 이력이 환경별로 남습니다                             |
 
 🟡 `default`의 `image`, `services`, `tags`는 Job에서 다시 지정하면 병합되지 않고 통째로 바뀝니다. `tags: []`처럼 빈 배열을 주면 상속된 태그가 지워집니다.
@@ -581,6 +581,6 @@ sudo gitlab-runner --debug run      # 서비스를 멈춘 상태에서 전경 �
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

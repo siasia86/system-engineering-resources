@@ -248,17 +248,17 @@ Object Storage는 데이터를 객체(Object) 단위로 저장하며, 각 객체
 
 ### 특성
 
-| 항목         | 내용                                              |
-|--------------|---------------------------------------------------|
-| 접근 레벨    | Object (HTTP/REST API)                            |
-| 프로토콜     | S3 API, Swift API                                 |
-| 네임스페이스 | 플랫 (Bucket + Key), 계층 구조 없음               |
-| 확장성       | 무한 수평 확장 (PB~EB급)                          |
-| 내구성       | 11 nines (99.999999999%) — 여러 AZ/노드 복제      |
-| 성능         | 처리량 높음, 지연 높음 (ms~sec, 랜덤 I/O 부적합)  |
-| 수정         | 불변(Immutable) — 덮어쓰기만 가능, 부분 수정 불가 |
-| 비용         | GB당 가장 저렴 (HDD + Erasure Coding)             |
-| 메타데이터   | 객체별 사용자 정의 메타데이터 태깅 가능           |
+| 항목         | 내용                                             |
+|--------------|--------------------------------------------------|
+| 접근 레벨    | Object (HTTP/REST API)                           |
+| 프로토콜     | S3 API, Swift API                                |
+| 네임스페이스 | 플랫 (Bucket + Key), 계층 구조 없음              |
+| 확장성       | 무한 수평 확장 (PB~EB급)                         |
+| 내구성       | 11 nines (99.999999999%) — 여러 AZ/노드 복제     |
+| 성능         | 처리량 높음, 지연 높음 (ms~sec, 랜덤 I/O 부적합) |
+| 수정         | 객체 단위 교체 — 덮어쓰기만 가능, 부분 수정 불가 |
+| 비용         | GB당 가장 저렴 (HDD + Erasure Coding)            |
+| 메타데이터   | 객체별 사용자 정의 메타데이터 태깅 가능          |
 
 ### Block vs File vs Object 비교
 
@@ -522,7 +522,7 @@ sudo iscsiadm -m discovery -t sendtargets -p 192.0.2.1
 sudo iscsiadm -m session
 
 # iSCSI 로그인
-sudo iscsiadm -m node -T iqn.2026-01.com.storage:lun0 -p 192.0.2.1 --login
+sudo iscsiadm -m node -T iqn.2026-01.com.example:lun0 -p 192.0.2.1 --login
 
 # NFS 마운트
 sudo mount -t nfs -o vers=4,noatime 192.0.2.1:/share/data /mnt/nfs
@@ -609,8 +609,8 @@ sudo iscsiadm -m session -P 3
 sudo iscsiadm -m discovery -t sendtargets -p 192.0.2.1
 
 # 세션 재연결
-sudo iscsiadm -m node -T iqn.2026-01.com.storage:lun0 -p 192.0.2.1 --logout
-sudo iscsiadm -m node -T iqn.2026-01.com.storage:lun0 -p 192.0.2.1 --login
+sudo iscsiadm -m node -T iqn.2026-01.com.example:lun0 -p 192.0.2.1 --logout
+sudo iscsiadm -m node -T iqn.2026-01.com.example:lun0 -p 192.0.2.1 --login
 ```
 
 ### NFS 마운트 문제
@@ -660,6 +660,6 @@ time dd if=/mnt/nfs/testfile of=/dev/null bs=1M count=100
 
 **작성일**: 2026-07-24
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

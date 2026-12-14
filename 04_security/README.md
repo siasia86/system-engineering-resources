@@ -17,7 +17,7 @@
 - [linux_hardening.md](./hardening/linux_hardening.md) — CIS 벤치마크 기반 강화
 - [ssh_security.md](./hardening/ssh_security.md) — SSH 키 관리, 2FA, 포트 변경
 - [ddos_defense_architecture.md](./cloud/ddos_defense_architecture.md) — 다층 DDoS 방어 아키텍처
-- [secret_management.md](./hardening/secret_management.md) — Vault, SOPS, AWS SSM 비교
+- [secret_management.md](./hardening/secret_management.md) — Ansible Vault, AWS Secrets Manager, HashiCorp Vault, GitLab CI 변수, AWS KMS 비교
 - [local_credential_protected_storage.md](./hardening/local_credential_protected_storage.md) — PC·시험 VM 보호 저장 개요: 평문·보호 저장·키 인증·Vault 비교
 - [windows_dpapi_credential_manager.md](./hardening/windows_dpapi_credential_manager.md) — DPAPI, Export-Clixml, SecretManagement, 자격 증명 관리자
 - [windows_autologon_lsa_secret.md](./hardening/windows_autologon_lsa_secret.md) — Windows 자동 로그인: 평문 레지스트리와 LSA secret, 확인·해제
@@ -51,6 +51,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

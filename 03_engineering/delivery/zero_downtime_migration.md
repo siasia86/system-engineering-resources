@@ -186,7 +186,7 @@ rollback_action:
 |-------------------------|---------------------------------|---------------------------|
 | gh-ost (GitHub)         | MySQL Online DDL                | Trigger-free, binlog 기반 |
 | pt-online-schema-change | MySQL Online DDL                | Trigger 기반, 검증됨      |
-| pg_logical replication  | PostgreSQL 이관                 | DDL 수동 복제 필요        |
+| PG logical replication  | PostgreSQL 이관                 | DDL 수동 복제 필요        |
 | AWS DMS                 | Cross-engine/cross-account 이관 | Full load + CDC           |
 | Debezium                | CDC (Kafka Connect)             | 다양한 DB 지원            |
 | Flyway / Liquibase      | 스키마 버전 관리                | CI/CD 연동                |
@@ -252,6 +252,6 @@ rollback_action:
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

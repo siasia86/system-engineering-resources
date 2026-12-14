@@ -104,7 +104,7 @@ cgroupDriver: systemd
 ```
 
 🟡 kubeadm v1.22+는 `cgroupDriver` 미설정 시 자동으로 `systemd`로 설정합니다.
-🟡 containerd 1.x는 RuntimeConfig CRI RPC를 지원하지 않습니다. 공식 문서는 향후 릴리스에서 kubelet의 대체 동작(`cgroupDriver` 설정값 사용)이 빠지면 옛 containerd가 새 kubelet과 함께 동작하지 않는다고 안내하며, 시점(판)은 밝히지 않습니다.
+🟡 containerd 1.x는 RuntimeConfig CRI RPC를 지원하지 않습니다. Kubernetes 공식 블로그는 containerd v1.y를 지원하는 마지막 판이 v1.35이고 v1.36.0부터 지원을 끊는다고 밝혔습니다. kubelet을 v1.36 이상으로 올리기 전이나 같이 containerd를 v2.0 이상으로 올리고, `kubelet_cri_losing_support` 지표로 대상 노드를 미리 찾습니다([Kubernetes 블로그](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-GA/), 확인일 2026-12-14).
 
 [⬆ 목차로 돌아가기](#목차)
 

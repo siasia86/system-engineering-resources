@@ -61,7 +61,7 @@ Podman은 Red Hat 주도로 개발되는 오픈소스 컨테이너 엔진입니�
 | 명령 호환       | -                                    | 대부분 같은 하위 명령·옵션                         |
 | API 소켓        | `/var/run/docker.sock`               | 필요할 때 `podman.socket`으로 Docker 호환 API 제공 |
 
-🟡 데몬이 없으므로 `--restart=always`만으로는 재부팅 뒤 컨테이너가 다시 뜨지 않습니다. 재부팅 후에도 실행해야 하는 컨테이너는 7절의 Quadlet으로 systemd에 등록합니다.
+🟡 데몬이 없으므로 `--restart=always`만으로는 재부팅 뒤 컨테이너가 다시 뜨지 않습니다(`podman-restart.service`를 켜 두면 다시 시작되지만 컨테이너별 관리는 Quadlet이 낫습니다). 재부팅 후에도 실행해야 하는 컨테이너는 7절의 Quadlet으로 systemd에 등록합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -351,7 +351,7 @@ docker-compose version    # 또는 Docker API를 쓰는 다른 도구
 - rootless에서는 컨테이너 IP로 호스트가 직접 접근하는 구성이 rootful Docker와 다르게 동작할 수 있습니다.
 - Compose의 일부 고급 옵션은 구현(docker-compose, podman-compose)에 따라 지원 범위가 다르므로 실행 전 `config`로 해석 결과를 확인합니다.
 
-Compose 문법 자체는 [Docker Compose 치트시트](./docker_cheatsheet.md)를 참고합니다.
+Compose 문법 자체는 [Docker Compose](./docker_compose.md)를 참고합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -405,6 +405,6 @@ podman inspect <container> --format '{{.State.Status}} {{.State.ExitCode}}'
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

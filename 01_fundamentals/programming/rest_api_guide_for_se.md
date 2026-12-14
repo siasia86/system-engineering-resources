@@ -107,7 +107,7 @@ curl --fail-with-body \
 
 | 기능            | 계약 항목                                                 |
 |-----------------|-----------------------------------------------------------|
-| pagination      | cursor 또는 page 방식, page size 최대값, 다음 페이지 표현 |
+| pagination      | cursor 또는 page 방식, page size 최댓값, 다음 페이지 표현 |
 | filtering       | 허용 field·연산자·기본 범위·입력 검증                     |
 | sorting         | 허용 sort key·방향·동일 key tie-breaker                   |
 | field selection | 반환 field 제한과 권한 처리                               |

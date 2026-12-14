@@ -357,7 +357,7 @@ server {
 }
 ```
 
-🔵 Mozilla 6.0 intermediate는 5.7에 있던 DHE 암호 3개를 빼고 키 교환 그룹에 `X25519MLKEM768`을 더했습니다. `ssl_ecdh_curve`를 두지 않으면 기본값 `auto`가 OpenSSL 내장 목록을 쓰며, OpenSSL 3.5 이상에서는 이 그룹이 기본 목록에 들어 있습니다. Mozilla 지침에는 판별 지원 기간이 없습니다. 5.7의 최소 대상 클라이언트(Firefox 27, Chrome 31, Windows 7의 IE 11, Java 8u31)까지 받아야 할 때만 `ssl_ciphers` 끝에 `DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305`를 더하고, `ssl_dhparam`에 ffdhe2048 파일(`https://ssl-config.mozilla.org/ffdhe2048.txt`)을 지정합니다. nginx는 `ssl_dhparam`이 없으면 DHE 암호를 쓰지 않습니다.
+🔵 Mozilla 6.0 intermediate는 5.7에 있던 DHE 암호 3개를 빼고 키 교환 그룹에 `X25519MLKEM768`을 더했습니다. `ssl_ecdh_curve`를 두지 않으면 기본값 `auto`가 OpenSSL 내장 목록을 쓰며, OpenSSL 3.5 이상에서는 이 그룹이 기본 목록에 들어 있습니다. Mozilla 지침에는 버전별 지원 기간이 없습니다. 5.7의 최소 대상 클라이언트(Firefox 27, Chrome 31, Windows 7의 IE 11, Java 8u31)까지 받아야 할 때만 `ssl_ciphers` 끝에 `DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305`를 더하고, `ssl_dhparam`에 ffdhe2048 파일(`https://ssl-config.mozilla.org/ffdhe2048.txt`)을 지정합니다. nginx는 `ssl_dhparam`이 없으면 DHE 암호를 쓰지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -463,6 +463,6 @@ ps aux | grep nginx
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

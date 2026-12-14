@@ -157,19 +157,19 @@ textfile collector 자체의 상태 지표입니다.
 
 카운터(`_total`, `_seconds_total`)는 누적값이므로 `rate()`나 `increase()`로 변화량을 봅니다.
 
-| 영역          | 지표                                         | PromQL 예                                                                                                                  |
-|---------------|----------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| CPU           | `node_cpu_seconds_total{mode}`               | `1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))`                                                    |
-| CPU 대기      | `node_cpu_seconds_total{mode="iowait"}`      | `avg by (instance) (rate(node_cpu_seconds_total{mode="iowait"}[5m]))`                                                      |
-| 부하          | `node_load1`, `node_load5`                   | `node_load5 / count by (instance) (node_cpu_seconds_total{mode="idle"})`                                                   |
-| 메모리        | `node_memory_MemAvailable_bytes`             | `1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes`                                                          |
-| 디스크        | `node_filesystem_avail_bytes`                | `node_filesystem_avail_bytes{fstype!~"tmpfs                                      | overlay"} / node_filesystem_size_bytes` |
-| inode         | `node_filesystem_files_free`                 | `node_filesystem_files_free / node_filesystem_files`                                                                       |
-| 디스크 I/O    | `node_disk_io_time_seconds_total`            | `rate(node_disk_io_time_seconds_total[5m])` (1에 가까우면 장치가 거의 항상 바쁨)                                           |
-| 네트워크      | `node_network_receive_bytes_total`           | `rate(node_network_receive_bytes_total{device!="lo"}[5m]) * 8` (bit/s)                                                     |
-| 네트워크 오류 | `node_network_receive_errs_total`            | `increase(node_network_receive_errs_total[10m])`                                                                           |
-| PSI           | `node_pressure_memory_waiting_seconds_total` | `rate(node_pressure_memory_waiting_seconds_total[5m])`                                                                     |
-| 시간          | `node_timex_sync_status`                     | `node_timex_sync_status == 0` (동기화 안 됨)                                                                               |
+| 영역          | 지표                                         | PromQL 예                                                                            |
+|---------------|----------------------------------------------|--------------------------------------------------------------------------------------|
+| CPU           | `node_cpu_seconds_total{mode}`               | `1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))`              |
+| CPU 대기      | `node_cpu_seconds_total{mode="iowait"}`      | `avg by (instance) (rate(node_cpu_seconds_total{mode="iowait"}[5m]))`                |
+| 부하          | `node_load1`, `node_load5`                   | `node_load5 / count by (instance) (node_cpu_seconds_total{mode="idle"})`             |
+| 메모리        | `node_memory_MemAvailable_bytes`             | `1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes`                    |
+| 디스크        | `node_filesystem_avail_bytes`                | `node_filesystem_avail_bytes{fstype!~"tmpfs\|overlay"} / node_filesystem_size_bytes` |
+| inode         | `node_filesystem_files_free`                 | `node_filesystem_files_free / node_filesystem_files`                                 |
+| 디스크 I/O    | `node_disk_io_time_seconds_total`            | `rate(node_disk_io_time_seconds_total[5m])` (1에 가까우면 장치가 거의 항상 바쁨)     |
+| 네트워크      | `node_network_receive_bytes_total`           | `rate(node_network_receive_bytes_total{device!="lo"}[5m]) * 8` (bit/s)               |
+| 네트워크 오류 | `node_network_receive_errs_total`            | `increase(node_network_receive_errs_total[10m])`                                     |
+| PSI           | `node_pressure_memory_waiting_seconds_total` | `rate(node_pressure_memory_waiting_seconds_total[5m])`                               |
+| 시간          | `node_timex_sync_status`                     | `node_timex_sync_status == 0` (동기화 안 됨)                                         |
 
 메모리 사용률은 `MemFree`가 아니라 `MemAvailable`을 기준으로 봅니다. Linux는 남는 메모리를 페이지 캐시로 쓰므로 `MemFree`만 보면 늘 부족해 보입니다.
 
@@ -368,6 +368,6 @@ sudo firewall-cmd --reload
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

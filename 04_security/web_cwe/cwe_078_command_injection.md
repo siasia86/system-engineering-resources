@@ -140,7 +140,7 @@ if (!in_array($cmd, $allowed)) {
     die("허용되지 않은 명령어");
 }
 
-// 대응 2: escapeshellarg() / escapeshellcmd()
+// 대응 2: 인자는 escapeshellarg()로 이스케이프 (escapeshellcmd()는 인자 추가 주입을 막지 못하므로 인자 처리에 쓰지 않음)
 $host = escapeshellarg($_GET['host']);
 $output = shell_exec("ping -c 3 $host");
 
@@ -194,6 +194,6 @@ SecRule ARGS "@rx [;|`$()]" "id:1001,deny,status:403,msg:'Command Injection atte
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

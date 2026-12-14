@@ -758,7 +758,7 @@ kubectl rollout restart deployment/my-app
 # 네트워크 디버깅
 kubectl run debug --image=nicolaka/netshoot -it --rm -- bash
 
-# 특정 Pod와 같은 네임스페이스에서 실행
+# 실행 중인 Pod에 임시 컨테이너를 붙여 대상 컨테이너의 프로세스 네임스페이스 공유
 kubectl debug -it my-pod --image=busybox --target=my-app
 ```
 
@@ -768,7 +768,7 @@ kubectl debug -it my-pod --image=busybox --target=my-app
 
 🟡 `kubectl delete pod --force --grace-period=0`은 StatefulSet Pod에서 데이터 손상을 유발할 수 있습니다.
 
-🟡 Secret은 기본적으로 etcd에 base64 인코딩(암호화 아님)으로 저장됩니다. etcd 암호화 또는 외부 시크릿 관리자(AWS Secrets Manager, Vault) 사용을 권장합니다.
+🟡 Secret은 기본적으로 etcd에 암호화되지 않은 상태로 저장됩니다(매니페스트의 base64는 인코딩일 뿐 암호화가 아님). etcd 암호화 또는 외부 시크릿 관리자(AWS Secrets Manager, Vault) 사용을 권장합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -809,6 +809,6 @@ kubectl debug -it my-pod --image=busybox --target=my-app
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

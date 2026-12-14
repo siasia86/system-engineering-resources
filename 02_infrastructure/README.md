@@ -12,9 +12,9 @@
 | [monitoring/](./monitoring/)         | 모니터링 — Prometheus, Grafana, Zabbix, OpenTelemetry, Jaeger, 시스템 메트릭                      | 13      |
 | [cloud_aws/](./cloud_aws/)           | AWS 클라우드 — 개요, 사업자·서버리스·PaaS 비교, VPC, S3, Network Firewall, CloudWatch, 백업       | 13      |
 | [data_pipeline/](./data_pipeline/)   | 데이터 파이프라인 — Kafka, 로그 수집(100GB~100TB)                                                 | 8       |
-| [web_server/](./web_server/)         | 웹 서버 — Nginx, Apache, HAProxy, Envoy 설치·개념·운영·이중화·ACME                                | 14      |
+| [web_server/](./web_server/)         | 웹 서버 — Nginx, Apache, HAProxy, Envoy, Caddy, Varnish, Squid, Tomcat 설치·개념·운영·이중화·ACME | 14      |
 | [storage/](./storage/)               | 스토리지 — 구조 설계, SSD 검수, 파일시스템, LVM, RAID, 백업, MinIO                                | 8       |
-| [windows_server/](./windows_server/) | Windows Server — 에디션, 핵심 개념, Hyper-V, SCVMM, 골든 이미지                                   | 6       |
+| [windows_server/](./windows_server/) | Windows Server — 에디션, 핵심 개념, Hyper-V, SCVMM, IIS, 골든 이미지                              | 6       |
 
 ## 주요 문서
 
@@ -45,6 +45,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-11-28
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

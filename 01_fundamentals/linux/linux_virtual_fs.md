@@ -289,7 +289,7 @@ cat /proc/<PID>/status | grep -E "VmRSS|VmSize|VmSwap"
 # 스왑 사용 최소화 (SSD 서버)
 echo 10 | sudo tee /proc/sys/vm/swappiness
 
-# file descriptors 최대값 확인/변경
+# file descriptors 최댓값 확인/변경
 cat /proc/sys/fs/file-max
 echo 1000000 | sudo tee /proc/sys/fs/file-max
 

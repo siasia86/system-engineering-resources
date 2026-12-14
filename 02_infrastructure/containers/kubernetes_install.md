@@ -96,7 +96,7 @@ curl -sfL https://get.k3s.io | \
 ```bash
 # swap 비활성화
 sudo swapoff -a
-sudo sed -i '/swap/d' /etc/fstab
+sudo sed -i '/\sswap\s/ s/^\([^#]\)/#\1/' /etc/fstab   # 지우지 않고 주석 처리 (되돌리기 쉬움)
 
 # 커널 모듈 로드
 sudo tee /etc/modules-load.d/k8s.conf << 'EOF'
@@ -119,7 +119,7 @@ sudo sysctl --system
 
 ```bash
 sudo apt install containerd -y
-# Kubernetes 1.38부터 containerd 1.x는 지원되지 않음(kubelet 시작 거부): containerd --version이 2.0 이상인지 확인
+# Kubernetes 1.36부터 containerd 1.x는 지원되지 않음(1.35가 마지막): containerd --version이 2.0 이상인지 확인
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml
 # SystemdCgroup = true 설정
@@ -374,7 +374,7 @@ sudo journalctl -u kubelet -f
 - kubeadm: [Options for Highly Available Topology](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/ha-topology/) — ★★★☆☆
 - k3s Requirements: [docs.k3s.io/installation/requirements](https://docs.k3s.io/installation/requirements) — ★★★☆☆
 - Kubernetes Releases (지원 버전): [kubernetes.io/releases](https://kubernetes.io/releases/) — ★★★☆☆
-- KEP-4033 (containerd 1.7 지원 종료 시점 1.38): [github.com/kubernetes/enhancements](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4033-group-driver-detection-over-cri) — ★★★☆☆
+- KEP-4033 (containerd 1.x 지원은 1.35까지, 1.36에서 제거): [github.com/kubernetes/enhancements](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4033-group-driver-detection-over-cri) — ★★★☆☆
 
 ---
 
@@ -391,6 +391,6 @@ sudo journalctl -u kubelet -f
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

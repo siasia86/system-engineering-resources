@@ -99,7 +99,7 @@ docker run --isolation hyperv mcr.microsoft.com/windows/servercore:ltsc2022
 | Software-defined Datacenter (SDDC) | ❌       | ✅         |                                       |
 
 
-### Datacenter 전용 기능 개념
+### 관련 기능 개념
 
 > S2D, Shielded VM, Network Controller(SDN), SDDC, Failover Cluster, Hotpatch, Generation 2 VM 등의 개념은
 > [windows_server_key_concepts.md](./windows_server_key_concepts.md)를 참고합니다.
@@ -161,6 +161,7 @@ VM을 많이 운영하는가?
 | 11~12개 | 6개              | $7,056          | $6,771          | **Datacenter 유리** |
 
 🟡 VM 11개 이상이면 Datacenter가 비용 효율적입니다.
+
 ### CAL (Client Access License)
 
 CAL은 Windows Server에 **접속하는 권한**에 대한 라이선스입니다. OS 라이선스와 별개로 구매해야 합니다.
@@ -297,8 +298,8 @@ slmgr /dlv
 ### 평가판 → 정식 전환
 
 ```cmd
-:: 키 입력 (재설치 불필요)
-slmgr /ipk <정품 키>
+:: 평가판은 DISM으로 에디션 전환 (재설치 불필요). 대상 이름은 DISM /online /Get-TargetEditions로 확인
+DISM /online /Set-Edition:ServerStandard /ProductKey:<정품 키> /AcceptEula
 slmgr /ato
 
 :: 전환 확인
@@ -313,13 +314,13 @@ slmgr /dli
 
 ### 전환 가능 방향
 
-| 전환 방향                 | 가능 여부 | 방법                      |
-|---------------------------|-----------|---------------------------|
-| Evaluation → Standard     | ✅        | `slmgr /ipk` 정품 키 입력 |
-| Evaluation → Datacenter   | ✅        | `slmgr /ipk` 정품 키 입력 |
-| Standard → Datacenter     | ✅        | `DISM /Set-Edition`       |
-| **Datacenter → Standard** | ❌        | **재설치 필요**           |
-| Standard Core ↔ Desktop   | ❌        | 재설치 필요 (2016부터)    |
+| 전환 방향                 | 가능 여부 | 방법                     |
+|---------------------------|-----------|--------------------------|
+| Evaluation → Standard     | ✅        | `DISM /Set-Edition` + 키 |
+| Evaluation → Datacenter   | ✅        | `DISM /Set-Edition` + 키 |
+| Standard → Datacenter     | ✅        | `DISM /Set-Edition`      |
+| **Datacenter → Standard** | ❌        | **재설치 필요**          |
+| Standard Core ↔ Desktop   | ❌        | 재설치 필요 (2016부터)   |
 
 ### Standard → Datacenter 업그레이드
 
@@ -531,6 +532,6 @@ Extended 지원 종료 임박?
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

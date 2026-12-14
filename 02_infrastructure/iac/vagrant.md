@@ -323,9 +323,9 @@ Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V
 
 ```ini
 [windows]
-win2019 ansible_host=172.28.x.11
-win2022 ansible_host=172.28.x.12
-win2025 ansible_host=172.28.x.13
+win2019 ansible_host=192.0.2.11
+win2022 ansible_host=192.0.2.12
+win2025 ansible_host=192.0.2.13
 
 [windows:vars]
 ansible_user=vagrant
@@ -377,6 +377,6 @@ ansible_winrm_scheme=http
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

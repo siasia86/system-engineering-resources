@@ -121,7 +121,7 @@ with mesh:     [app A]-[proxy] ====== mTLS ======> [proxy]-[app B]
 ## 함께 보기
 
 - [Envoy](../web_server/envoy.md) — Istio·Consul의 데이터 플레인 프록시
-- [Kubernetes 기초](./kubernetes_basic.md) — 메시가 올라가는 바탕
+- [Kubernetes 기본](./kubernetes_basic.md) — 메시가 올라가는 바탕
 - [관리형 컨테이너 플랫폼 비교](./managed_container_platforms.md) — EKS·GKE·AKS
 
 ---
@@ -147,6 +147,6 @@ with mesh:     [app A]-[proxy] ====== mTLS ======> [proxy]-[app B]
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

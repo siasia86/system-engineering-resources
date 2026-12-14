@@ -114,7 +114,7 @@ curl -s --header "PRIVATE-TOKEN: <token>" \
 | Value     | `<your-token>`                      |
 | Add to    | `Header`                            |
 
-🟡 Base URL은 회사 GitLab 도메인으로 변경합니다. `http://` → `https://` 확인 필수.
+🟡 Base URL은 사용하는 GitLab 도메인으로 변경합니다. `http://` → `https://` 확인 필수.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -333,6 +333,6 @@ Dashboard → Add → Row
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

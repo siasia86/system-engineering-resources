@@ -84,15 +84,15 @@ Flink와 Spark는 용도가 다르며 병행 운영이 일반적입니다.
 
 ## 3. Flink vs Spark
 
-| 기준        | Flink                         | Spark (Structured Streaming) |
-|-------------|-------------------------------|------------------------------|
-| 처리 방식   | 진정한 스트리밍 (이벤트 단위) | 마이크로 배치 (트리거 간격)  |
-| 지연        | 밀리초~초                     | 최소 100밀리초 (기본 모드)   |
-| 주 용도     | 실시간 알람, 세션 추적        | 배치 ETL, 복잡한 집계        |
-| 상태 관리   | RocksDB 기반 강력한 상태 관리 | 제한적                       |
-| SQL 친화도  | 낮음                          | 높음 (Spark SQL)             |
-| AWS 관리형  | Amazon Managed Flink          | EMR / AWS Glue               |
-| 운영 복잡도 | 높음                          | 낮음                         |
+| 기준        | Flink                                   | Spark (Structured Streaming) |
+|-------------|-----------------------------------------|------------------------------|
+| 처리 방식   | 진정한 스트리밍 (이벤트 단위)           | 마이크로 배치 (트리거 간격)  |
+| 지연        | 밀리초~초                               | 최소 100밀리초 (기본 모드)   |
+| 주 용도     | 실시간 알람, 세션 추적                  | 배치 ETL, 복잡한 집계        |
+| 상태 관리   | RocksDB 기반 강력한 상태 관리           | 제한적                       |
+| SQL 친화도  | 낮음                                    | 높음 (Spark SQL)             |
+| AWS 관리형  | Amazon Managed Service for Apache Flink | EMR / AWS Glue               |
+| 운영 복잡도 | 높음                                    | 낮음                         |
 
 **게임 서버 적용 예시:**
 
@@ -159,7 +159,7 @@ Kafka (MSK, per region)
 
 ### 비용 최적화
 
-```bash
+```text
 # S3 Lifecycle 정책 예시
 raw JSON:    Standard 30일 → Glacier Instant
 Parquet:     Standard 90일 → Standard-IA → Glacier Instant (5년)
@@ -182,6 +182,6 @@ Parquet:     Standard 90일 → Standard-IA → Glacier Instant (5년)
 
 **작성일**: 2026-06-18
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -348,7 +348,7 @@ Packer와 Vagrant는 핵심 도구라기보다 이미지 생성과 개발 환경
 ```text
 Lab 1~3   → Docker와 CI
 Lab 4     → Terraform / OpenTofu
-Lab 5~6   → Ansible와 Compose
+Lab 5~6   → Ansible과 Compose
 Lab 7~8   → 로그·메트릭
 Lab 9~10  → Kubernetes와 Helm
 Lab 11    → OpenBao와 External Secrets
@@ -643,6 +643,6 @@ kubectl get nodes \
 
 **작성일**: 2026-09-17
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
