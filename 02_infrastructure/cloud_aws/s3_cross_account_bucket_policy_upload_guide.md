@@ -1,6 +1,6 @@
 # 버킷 정책으로 다른 계정 S3에 업로드하는 가이드
 
-A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일을 올리는 구성을 정리합니다. A계정 Role이 B계정 버킷 정책의 허용을 받아 직접 쓰는 방식이며, B계정 Role을 맡아 올리는 방식은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md)에 있습니다. EC2 IAM Role, B계정 버킷 정책, A계정 S3 Gateway Endpoint를 조합하는 기본 방법과 보안 보완 사항을 설명하고, 작업 빈도에 따른 대안, 트러블슈팅, 비용을 함께 다룹니다.
+A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일을 올리는 구성을 정리합니다. A계정 Role이 B계정 버킷 정책의 허용을 받아 직접 쓰는 방식이며, B계정 Role을 맡아 올리는 방식은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md)에 있습니다. EC2 IAM Role, B계정 버킷 정책, A계정 S3 Gateway Endpoint를 조합하는 기본 방법과 보안 보완 사항을 설명하고, 작업 빈도에 따른 대안, 트러블슈팅, 비용을 함께 다룹니다. 삭제·변조 방지와 복제처럼 업로드 밖의 운영 내용은 맨 끝 [14. 기타 사항](#14-기타-사항)에 모았습니다.
 
 ## 목차
 
@@ -10,6 +10,7 @@ A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일
 | [4. A계정: IAM 정책](#4-a계정-iam-정책) / [5. A계정: VPC Endpoint 정책 (선택)](#5-a계정-vpc-endpoint-정책-선택) / [6. 테스트](#6-테스트)             |
 | [7. 보안 보완 사항](#7-보안-보완-사항) / [8. 작업 유형별 선택](#8-작업-유형별-선택) / [9. 트러블슈팅](#9-트러블슈팅) / [10. 비용](#10-비용)          |
 | [11. 확인 체크리스트](#11-확인-체크리스트) / [12. AWS 콘솔(웹)에서 설정하는 방법](#12-aws-콘솔웹에서-설정하는-방법) / [13. 확인 범위](#13-확인-범위) |
+| [14. 기타 사항](#14-기타-사항)                                                                                                                       |
 
 ---
 
@@ -408,17 +409,6 @@ A계정과 B계정이 같은 AWS Organization에 속하면 조직 ID로 한 번 
 }
 ```
 
-### 삭제·변조 방지 (백업 용도)
-
-B계정 버킷을 백업 보관용으로 쓴다면, A계정이 침해되어도 백업이 지워지지 않게 하는 설정이 함께 필요합니다.
-
-- 업로드 Role에는 `s3:PutObject`만 두고 `s3:DeleteObject`·`s3:DeleteObjectVersion`은 주지 않습니다. 이 문서의 정책 예시가 이미 그렇게 되어 있습니다.
-- B계정 버킷의 버전 관리를 켜고, 오래된 백업 정리는 업로더가 아니라 B계정의 Lifecycle 규칙이 맡게 합니다.
-- 보존 기간 동안 삭제를 막으려면 [S3 Object Lock](s3_object_lock.md)을 씁니다.
-- KMS 키를 쓴다면 키도 B계정이 소유하게 합니다. 키가 비활성화되거나 삭제되면 그 키로 암호화한 백업은 복구할 수 없습니다.
-
-백업 운영 전반(Lifecycle, 체크섬, 누락 감지)은 [EC2 → S3 백업 운영 팁](s3_backup_tips.md)에 있습니다.
-
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -434,7 +424,6 @@ B계정 버킷을 백업 보관용으로 쓴다면, A계정이 침해되어도 �
 | 반복, 파이프라인 1개          | 기본 구성 + [7. 보안 보완 사항](#7-보안-보완-사항) | 상시                         | 중간      |
 | 반복, KMS·권한을 B계정이 관리 | B계정 Role을 AssumeRole                            | 상시(B계정이 회수)           | 중간      |
 | 반복, 업로드 주체 여러 개     | S3 Access Point                                    | 상시(주체별 분리)            | 중간      |
-| 반복, A계정도 원본 보관       | A계정 버킷 + 복제                                  | 상시                         | 높음      |
 
 ### 간헐적·단발성 작업
 
@@ -511,7 +500,7 @@ curl --fail -T data.tar.gz "<받은 URL>"
 
 #### Gateway Endpoint는 필요한가
 
-- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다. 이 방식은 STS를 부르지 않으므로(EC2 Role 자격증명은 인스턴스 내부 IMDS에서 받음) 공인 IP 없는 서브넷에서도 S3 Gateway Endpoint만 있으면 됩니다. AssumeRole 방식은 STS Interface Endpoint가 더 필요합니다([AssumeRole 가이드 9절](s3_cross_account_assume_role_upload_guide.md#9-공인-ip-없는-서브넷)).
+- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다. 이 방식은 STS를 부르지 않으므로(EC2 Role 자격증명은 인스턴스 내부 IMDS에서 받음) 공인 IP 없는 서브넷에서도 S3 Gateway Endpoint만 있으면 됩니다. AssumeRole 방식은 STS Interface Endpoint가 더 필요합니다([AssumeRole 가이드 8절](s3_cross_account_assume_role_upload_guide.md#8-공인-ip-없는-서브넷)).
 - NAT Gateway가 있고 데이터가 작다면 생략해도 됩니다. Endpoint는 무료이므로 만들어 두어도 손해는 없습니다.
 - 데이터가 크다면 NAT Gateway의 데이터 처리 요금을 피하기 위해 만드는 편이 낫습니다.
 
@@ -582,31 +571,6 @@ aws s3 cp data.tar.gz s3://<B계정 버킷>/<업로드 경로>/ --profile b-uplo
 
 - 실제 허용 범위는 각 Access Point 정책에서 좁힙니다. 위 문장만 두고 Access Point 정책을 넓게 두면, A계정이 만든 모든 Access Point가 버킷 전체에 접근하게 됩니다.
 
-#### 방법 3: A계정 버킷에 업로드한 뒤 B계정으로 복제
-
-A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업로드가 멈추지 않게 하고 싶다면, A계정 자체 버킷에 업로드하고 S3 Replication으로 B계정 버킷에 복제합니다.
-
-**원문 인용과 풀이**
-
-> "change replica ownership to the AWS account that owns the destination bucket."
-> — [Changing the replica owner](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-change-owner.html) (일부 발췌)
-
-복제 규칙에 소유자 변경 옵션을 두면, B계정 버킷에 생기는 복제본을 B계정이 소유합니다. 이 옵션이 없으면 복제본의 소유자가 원본 계정으로 남을 수 있습니다.
-
-```json
-"Destination": {
-  "Bucket": "arn:aws:s3:::<B계정 버킷>",
-  "Account": "<B계정 ID>",
-  "AccessControlTranslation": {
-    "Owner": "Destination"
-  }
-}
-```
-
-- 양쪽 버킷 모두 버전 관리(Versioning)를 켜야 합니다.
-- B계정 버킷 정책은 A계정 복제 Role에 `s3:ReplicateObject`와 `s3:ObjectOwnerOverrideToBucketOwner`를 허용해야 합니다.
-- 저장 비용이 양쪽에서 들고 복제 요금이 더해지므로, 원본 보관이 꼭 필요할 때만 고릅니다.
-
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -676,18 +640,17 @@ A계정이 올린 데이터라도 저장 비용은 B계정(버킷 소유자)이 
 
 ## 11. 확인 체크리스트
 
-| #  | 항목                                 | 확인 방법                                                  |
-|----|--------------------------------------|------------------------------------------------------------|
-| 1  | Gateway Endpoint 생성                | describe-vpc-endpoints                                     |
-| 2  | 라우트 테이블에 pl-xxx 경로          | describe-route-tables                                      |
-| 3  | B계정 버킷 정책 (업로드 Role만 허용) | s3api get-bucket-policy                                    |
-| 4  | A계정 IAM Role (B버킷 PutObject)     | iam get-role-policy                                        |
-| 5  | B 버킷 Object Ownership              | s3api get-bucket-ownership-controls                        |
-| 6  | B 버킷 기본 암호화와 KMS 키 정책     | s3api get-bucket-encryption, kms get-key-policy            |
-| 7  | EC2 IMDSv2 강제                      | ec2 describe-instances (MetadataOptions)                   |
-| 8  | 자격증명이 EC2 Role인지              | sts get-caller-identity                                    |
-| 9  | EC2 → S3 업로드와 B계정 확인         | aws s3 cp, s3api head-object                               |
-| 10 | 백업 용도면 버전 관리·Object Lock    | s3api get-bucket-versioning, get-object-lock-configuration |
+| # | 항목                                 | 확인 방법                                       |
+|---|--------------------------------------|-------------------------------------------------|
+| 1 | Gateway Endpoint 생성                | describe-vpc-endpoints                          |
+| 2 | 라우트 테이블에 pl-xxx 경로          | describe-route-tables                           |
+| 3 | B계정 버킷 정책 (업로드 Role만 허용) | s3api get-bucket-policy                         |
+| 4 | A계정 IAM Role (B버킷 PutObject)     | iam get-role-policy                             |
+| 5 | B 버킷 Object Ownership              | s3api get-bucket-ownership-controls             |
+| 6 | B 버킷 기본 암호화와 KMS 키 정책     | s3api get-bucket-encryption, kms get-key-policy |
+| 7 | EC2 IMDSv2 강제                      | ec2 describe-instances (MetadataOptions)        |
+| 8 | 자격증명이 EC2 Role인지              | sts get-caller-identity                         |
+| 9 | EC2 → S3 업로드와 B계정 확인         | aws s3 cp, s3api head-object                    |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -757,6 +720,55 @@ A계정이 올린 데이터라도 저장 비용은 B계정(버킷 소유자)이 
 | CloudTrail 데이터 이벤트 기본 미기록, `vpcEndpointId` 필드               | 공식 문서 원문 확인(`vpcEndpointId`는 일반 필드 정의로 확인) |
 | NAT Gateway 시간당·GB당 요금, S3 전송 요금 예외, 저장 비용은 버킷 소유자 | 공식 요금표·문서 원문 확인                                   |
 | Endpoint 정책이 막는 AWS 소유 버킷의 구체적인 이름                       | 미확인(서비스·OS별 공식 문서에서 확인)                       |
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 14. 기타 사항
+
+업로드 자체에는 필요 없지만, 올린 파일을 백업으로 보관하거나 A계정에도 원본을 남길 때 더하는 운영 설정입니다.
+
+### 삭제·변조 방지 (백업 용도)
+
+B계정 버킷을 백업 보관용으로 쓴다면, A계정이 침해되어도 백업이 지워지지 않게 하는 설정이 함께 필요합니다.
+
+- 업로드 Role에는 `s3:PutObject`만 두고 `s3:DeleteObject`·`s3:DeleteObjectVersion`은 주지 않습니다. 이 문서의 정책 예시가 이미 그렇게 되어 있습니다.
+- B계정 버킷의 버전 관리를 켜고, 오래된 백업 정리는 업로더가 아니라 B계정의 Lifecycle 규칙이 맡게 합니다.
+- 보존 기간 동안 삭제를 막으려면 S3 Object Lock을 씁니다. 정한 기간 동안 객체를 지우거나 덮어쓰지 못하게 하며, 버전 관리가 켜져 있어야 합니다.
+- KMS 키를 쓴다면 키도 B계정이 소유하게 합니다. 키가 비활성화되거나 삭제되면 그 키로 암호화한 백업은 복구할 수 없습니다.
+- 버전 관리는 기본으로 꺼져 있고 단순 업로드에는 필요 없습니다. 켜면 이전 버전도 저장 요금이 붙고, 한 번 켜면 끌 수 없으며 일시 중지만 됩니다. 켰다면 Lifecycle 규칙에 이전 버전 만료(`NoncurrentVersionExpiration`)를 둡니다.
+
+### A계정 버킷에 업로드한 뒤 B계정으로 복제
+
+A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업로드가 멈추지 않게 하고 싶다면, A계정 자체 버킷에 업로드하고 S3 Replication으로 B계정 버킷에 복제합니다.
+
+**원문 인용과 풀이**
+
+> "change replica ownership to the AWS account that owns the destination bucket."
+> — [Changing the replica owner](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-change-owner.html) (일부 발췌)
+
+복제 규칙에 소유자 변경 옵션을 두면, B계정 버킷에 생기는 복제본을 B계정이 소유합니다. 이 옵션이 없으면 복제본의 소유자가 원본 계정으로 남을 수 있습니다.
+
+```json
+"Destination": {
+  "Bucket": "arn:aws:s3:::<B계정 버킷>",
+  "Account": "<B계정 ID>",
+  "AccessControlTranslation": {
+    "Owner": "Destination"
+  }
+}
+```
+
+- 양쪽 버킷 모두 버전 관리(Versioning)를 켜야 합니다.
+- B계정 버킷 정책은 A계정 복제 Role에 `s3:ReplicateObject`와 `s3:ObjectOwnerOverrideToBucketOwner`를 허용해야 합니다.
+- 저장 비용이 양쪽에서 들고 복제 요금이 더해지므로, 원본 보관이 꼭 필요할 때만 고릅니다.
+
+### 기타 사항 점검
+
+| # | 항목                              | 확인 방법                                                  |
+|---|-----------------------------------|------------------------------------------------------------|
+| 1 | 백업 용도면 버전 관리·Object Lock | s3api get-bucket-versioning, get-object-lock-configuration |
 
 [⬆ 목차로 돌아가기](#목차)
 
