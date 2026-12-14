@@ -671,6 +671,16 @@ A계정이 올린 데이터라도 저장 비용은 B계정(버킷 소유자)이 
    - 정책: `전체 액세스`(Full access) (기본값). 제한이 필요하면 [5. A계정: VPC Endpoint 정책](#5-a계정-vpc-endpoint-정책-선택)의 방식 2를 참고합니다
 3. `엔드포인트 생성`(Create endpoint) 클릭
 
+화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
+
+서비스 목록에서 `s3`로 검색 → `com.amazonaws.<리전>.s3` 중 유형이 **Gateway**인 행 선택
+
+![엔드포인트 생성 화면의 서비스 목록에서 유형이 Gateway인 s3 서비스 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_service.png)
+
+VPC 선택 뒤 EC2가 속한 서브넷의 라우트 테이블 체크
+
+![라우팅 테이블 목록 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_route_table.png)
+
 ### B계정: S3 버킷 정책
 
 1. B계정 AWS 콘솔 → S3 → 대상 버킷 선택
@@ -679,12 +689,26 @@ A계정이 올린 데이터라도 저장 비용은 B계정(버킷 소유자)이 
 4. [3. B계정: 버킷 정책](#3-b계정-버킷-정책)의 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿉니다.
 5. `변경 사항 저장`(Save changes)
 
+화면 예시: 3·4단계 버킷 정책 편집 화면에서 편집 영역에 JSON을 붙여넣습니다(버킷 ARN은 자리표시자로 가림, 캡처일 2026-12-14).
+
+![버킷 정책 편집 화면의 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_bucket_policy_edit.png)
+
 ### A계정: IAM 정책
 
 1. A계정 AWS 콘솔 → IAM → 역할(Roles) → EC2에 연결된 Role 선택
 2. `권한 추가`(Add permissions) → `인라인 정책 생성`(Create inline policy) → `JSON`
 3. [4. A계정: IAM 정책](#4-a계정-iam-정책)의 JSON을 붙여넣습니다. B 버킷이 SSE-KMS를 쓰면 [KMS 암호화](#kms-암호화)의 A계정 정책도 더합니다.
 4. 정책 이름 입력 (예: `cross-account-s3-upload`) → `정책 생성`(Create policy)
+
+화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14). 역할 이름과 ARN도 가렸습니다.
+
+2단계 `권한` 탭 → `권한 추가` → `인라인 정책 생성`
+
+![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_role_create_inline_policy.png)
+
+2·3단계 `JSON`을 누르고 편집 영역의 기본 내용을 정책으로 바꿈
+
+![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_inline_policy_json_editor.png)
 
 ### 확인
 

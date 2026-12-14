@@ -243,6 +243,26 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 🔵 2단계에서 계정 ID만 넣으면 신뢰 정책이 A계정 전체(`:root`)로 만들어집니다. 4단계에서 반드시 Role ARN으로 좁힙니다.
 
+#### 화면 예시
+
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14). 4·5단계 화면은 이미 있는 Role에서 같은 메뉴를 연 모습입니다.
+
+2단계 신뢰할 수 있는 엔터티 선택: **AWS 계정** → **다른 AWS 계정** → **계정 ID** 입력(예시 값 `111122223333`)
+
+![역할 생성 화면에서 AWS 계정 유형과 다른 AWS 계정, 계정 ID 입력칸에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_other_account.png)
+
+4단계 **신뢰 관계** 탭 → **신뢰 정책 편집**
+
+![역할 상세 화면에서 신뢰 관계 탭과 신뢰 정책 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_trust_relationships.png)
+
+5단계 **권한** 탭 → **권한 추가** → **인라인 정책 생성**
+
+![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_create_inline_policy.png)
+
+5단계 정책 편집기: **JSON**을 누르고 편집 영역의 기본 내용을 위 권한 정책으로 바꿈
+
+![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_inline_policy_json_editor.png)
+
 ### CLI
 
 ```bash
@@ -294,6 +314,16 @@ A계정 EC2에 연결한 인스턴스 Role에는 B계정 Role을 맡는 권한�
 2. **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON** → 위 정책 붙여넣기 → 정책 이름(예: `assume-b-uploader`) → **Create policy**(정책 생성)
 3. Role이 EC2에 아직 연결되지 않았다면 **EC2** → **Instances**(인스턴스) → 대상 인스턴스 → **Actions**(작업) → **Security**(보안) → **Modify IAM role**(IAM 역할 수정) → Role 선택 → **Update IAM role**(IAM 역할 업데이트)
 4. 같은 인스턴스 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2**를 **Required**(필수)로 → **Save**(저장)
+
+#### 화면 예시
+
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
+
+1단계 Role이 없을 때: **AWS 서비스** → 사용 사례 **EC2**
+
+![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_service.png)
+
+2단계 인라인 정책 추가는 [4절 화면 예시](#4-b계정-업로드-role-생성)의 **권한 추가** → **인라인 정책 생성** → **JSON** 화면과 같습니다.
 
 ### CLI
 
@@ -418,6 +448,20 @@ EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성�
 4. **Subnets**(서브넷)에서 EC2가 있는 AZ의 서브넷 선택
 5. **Security groups**(보안 그룹)에서 443 인바운드를 허용한 보안 그룹 선택 → **Create endpoint**(엔드포인트 생성)
 6. 상태가 **Available**(사용 가능)이 되면 EC2에서 [확인 명령](#확인-명령)을 실행
+
+화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
+
+2단계 서비스 목록에서 `sts`로 검색 → `com.amazonaws.<리전>.sts`(유형 Interface) 선택
+
+![엔드포인트 생성 화면의 서비스 목록에서 sts 서비스 행에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/vpc_endpoint_sts_service.png)
+
+3·4단계 VPC 선택, **프라이빗 DNS 이름 활성화** 확인, EC2가 있는 AZ의 서브넷 선택
+
+![VPC 선택칸, 프라이빗 DNS 이름 활성화 체크, 서브넷 선택 행에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/vpc_endpoint_sts_network.png)
+
+5단계 443 인바운드를 허용한 보안 그룹 선택
+
+![보안 그룹 목록 행에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/vpc_endpoint_sts_security_group.png)
 
 #### CLI
 
