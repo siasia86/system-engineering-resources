@@ -120,7 +120,7 @@ Well-Architected Framework의 6개 기둥으로 설계를 점검합니다.
 ## 8. 이 저장소의 AWS 문서
 
 - [VPC 리전 간 피어링](./vpc_peering_inter_region_guide.md)
-- [S3 Gateway Endpoint 계정 간 접근](./s3_gateway_endpoint_cross_account.md)
+- [버킷 정책 계정 간 S3 업로드](./s3_cross_account_bucket_policy_upload_guide.md)
 - [S3 버킷 생성 옵션](./s3_bucket_create_options.md) · [S3 Object Lock](./s3_object_lock.md) · [S3 백업 팁](./s3_backup_tips.md)
 - [STS AssumeRole](./sts_assume_role.md)
 - [CloudWatch Agent·알람](./cloudwatch_agent_alarms.md)

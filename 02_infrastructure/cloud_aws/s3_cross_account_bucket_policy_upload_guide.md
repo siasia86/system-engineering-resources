@@ -1,6 +1,6 @@
-# S3 Gateway Endpoint 크로스 계정 설정 가이드
+# 버킷 정책으로 다른 계정 S3에 업로드하는 가이드
 
-A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일을 올리는 구성을 정리합니다. EC2 IAM Role, B계정 버킷 정책, A계정 S3 Gateway Endpoint를 조합하는 기본 방법과 보안 보완 사항을 설명하고, 작업 빈도에 따른 대안, 트러블슈팅, 비용을 함께 다룹니다.
+A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일을 올리는 구성을 정리합니다. A계정 Role이 B계정 버킷 정책의 허용을 받아 직접 쓰는 방식이며, B계정 Role을 맡아 올리는 방식은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md)에 있습니다. EC2 IAM Role, B계정 버킷 정책, A계정 S3 Gateway Endpoint를 조합하는 기본 방법과 보안 보완 사항을 설명하고, 작업 빈도에 따른 대안, 트러블슈팅, 비용을 함께 다룹니다.
 
 ## 목차
 
@@ -525,7 +525,7 @@ B계정 IAM User의 Access Key를 A계정 EC2에 넣는 방식은 빠르지만 �
 
 #### 방법 1: B계정 Role을 AssumeRole
 
-B계정에 업로드 전용 Role을 만들고, A계정 EC2 Role이 그 Role을 맡아(AssumeRole) 업로드합니다. 업로드 요청은 B계정 주체로 처리됩니다.
+B계정에 업로드 전용 Role을 만들고, A계정 EC2 Role이 그 Role을 맡아(AssumeRole) 업로드합니다. 업로드 요청은 B계정 주체로 처리됩니다. 웹 콘솔·CLI 단계별 절차와 상시 운영은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md)에 있습니다.
 
 - 객체 소유권과 KMS 키가 모두 B계정 안에서 해결되므로, 계정 간 KMS 키 정책을 따로 열 필요가 없습니다.
 - 권한을 회수할 때는 B계정 Role의 신뢰 정책만 고치면 됩니다.

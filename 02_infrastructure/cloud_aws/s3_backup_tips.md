@@ -244,7 +244,7 @@ aws ec2 modify-vpc-endpoint \
   }'
 ```
 
-🟡 Endpoint 정책에서 버킷 하나만 허용하면, 같은 VPC의 다른 서버가 쓰는 S3 접근(다른 버킷, OS 패키지 저장소·에이전트 설치 파일처럼 AWS가 소유한 버킷)도 이 Endpoint에서 함께 막힙니다. 허용할 버킷을 먼저 정리하거나, 버킷 소유 계정 단위로 제한하는 방식([크로스 계정 가이드 5절](s3_gateway_endpoint_cross_account.md#5-a계정-vpc-endpoint-정책-선택))을 검토합니다.
+🟡 Endpoint 정책에서 버킷 하나만 허용하면, 같은 VPC의 다른 서버가 쓰는 S3 접근(다른 버킷, OS 패키지 저장소·에이전트 설치 파일처럼 AWS가 소유한 버킷)도 이 Endpoint에서 함께 막힙니다. 허용할 버킷을 먼저 정리하거나, 버킷 소유 계정 단위로 제한하는 방식([버킷 정책 가이드 5절](s3_cross_account_bucket_policy_upload_guide.md#5-a계정-vpc-endpoint-정책-선택))을 검토합니다.
 
 ### Bucket Policy (VPC 외부 접근 거부)
 
@@ -277,13 +277,13 @@ aws ec2 modify-vpc-endpoint \
 
 백업 서버가 침해되면 공격자는 그 서버의 권한으로 백업도 지우려 합니다. 업로드 주체와 삭제·정리 주체를 나눕니다.
 
-| 항목             | 설정                                                                                       |
-|------------------|--------------------------------------------------------------------------------------------|
-| 업로더 권한      | `s3:PutObject`만 줍니다. `DeleteObject`·`PutBucketPolicy`·`PutLifecycleConfiguration` 제외 |
-| 오래된 백업 정리 | 업로더가 아니라 버킷 Lifecycle 규칙이 맡습니다                                             |
-| 덮어쓰기 대비    | 버전 관리를 켜고, 파일 이름에 날짜·시각을 넣어 같은 키에 덮어쓰지 않게 합니다              |
-| 삭제 방지        | [S3 Object Lock](s3_object_lock.md)으로 보존 기간 동안 삭제를 막습니다                     |
-| 계정 분리        | 백업 버킷을 별도 계정에 둡니다([크로스 계정 설정](s3_gateway_endpoint_cross_account.md))   |
+| 항목             | 설정                                                                                               |
+|------------------|----------------------------------------------------------------------------------------------------|
+| 업로더 권한      | `s3:PutObject`만 줍니다. `DeleteObject`·`PutBucketPolicy`·`PutLifecycleConfiguration` 제외         |
+| 오래된 백업 정리 | 업로더가 아니라 버킷 Lifecycle 규칙이 맡습니다                                                     |
+| 덮어쓰기 대비    | 버전 관리를 켜고, 파일 이름에 날짜·시각을 넣어 같은 키에 덮어쓰지 않게 합니다                      |
+| 삭제 방지        | [S3 Object Lock](s3_object_lock.md)으로 보존 기간 동안 삭제를 막습니다                             |
+| 계정 분리        | 백업 버킷을 별도 계정에 둡니다([버킷 정책 가이드](s3_cross_account_bucket_policy_upload_guide.md)) |
 
 🟡 업로더에게 `PutObject`만 주면 `aws s3 sync`(목록 조회에 `s3:ListBucket` 필요)와 `head-object` 비교(`s3:GetObject` 필요)는 실패합니다. 이 명령이 필요하면 해당 권한만 더하고 `DeleteObject`는 계속 빼 둡니다.
 
@@ -580,7 +580,7 @@ aws ec2 stop-instances --instance-ids i-verify-server
 - AWS S3 Lifecycle 전환 고려 사항: [lifecycle-transition-general-considerations](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html) — ★★★☆☆
 - [s3_object_lock.md](s3_object_lock.md)
 - [STS AssumeRole 설정 가이드](sts_assume_role.md)
-- [S3 Gateway Endpoint 크로스 계정 설정 가이드](s3_gateway_endpoint_cross_account.md)
+- [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md)
 
 ---
 
