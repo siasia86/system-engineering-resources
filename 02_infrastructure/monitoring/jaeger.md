@@ -246,7 +246,7 @@ curl -s 127.0.0.1:16686/api/v3/traces/<trace_id>
 ## 함께 보기
 
 - [OpenTelemetry](./opentelemetry.md) — 앱 계측과 Collector
-- [Prometheus + Grafana](./prometheus_grafana.md) — 지표와 대시보드
+- [Prometheus + Grafana](./prometheus_grafana_concepts.md) — 지표와 대시보드
 - [모니터링 SaaS 비교](./monitoring_saas_comparison.md) — 트레이스를 SaaS에 맡길 때
 
 ---
@@ -272,6 +272,6 @@ curl -s 127.0.0.1:16686/api/v3/traces/<trace_id>
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

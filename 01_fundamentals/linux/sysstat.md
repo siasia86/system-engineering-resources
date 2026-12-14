@@ -140,7 +140,7 @@ sadf -d /var/log/sysstat/sa15 -- -u > cpu.csv  # CSV로 내보내기 (세미콜�
 - [iostat](./iostat.md) · [pidstat](./pidstat.md) — 장치·프로세스별 상세
 - [perf](./perf.md) — CPU를 어디에 쓰는지 함수 단위로
 - [nmon](./nmon.md) · [atop](./atop.md) — 다른 성능 기록 도구
-- [Prometheus·Grafana](../../02_infrastructure/monitoring/prometheus_grafana.md) — 여러 서버를 모아 보는 모니터링
+- [Prometheus·Grafana](../../02_infrastructure/monitoring/prometheus_grafana_concepts.md) — 여러 서버를 모아 보는 모니터링
 
 ---
 
@@ -164,6 +164,6 @@ sadf -d /var/log/sysstat/sa15 -- -u > cpu.csv  # CSV로 내보내기 (세미콜�
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

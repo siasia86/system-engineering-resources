@@ -183,7 +183,7 @@ exporters:
 
 ## 함께 보기
 
-- [Prometheus + Grafana](./prometheus_grafana.md) · [Prometheus 설치](./prometheus_grafana_install.md) — 자체 운영 지표 수집
+- [Prometheus + Grafana](./prometheus_grafana_concepts.md) · [Prometheus 설치](./prometheus_grafana_install.md) — 자체 운영 지표 수집
 - [Zabbix](./zabbix.md) · [Zabbix vs Prometheus](./zabbix_vs_prometheus.md) — 에이전트·SNMP 중심 자체 운영
 - [OpenTelemetry](./opentelemetry.md) · [Jaeger](./jaeger.md) — 업체 중립 계측과 자체 트레이스 저장
 - [CloudWatch Agent·알람](../cloud_aws/cloudwatch_agent_alarms.md) — AWS 관리형 모니터링
@@ -214,6 +214,6 @@ exporters:
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -255,7 +255,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 
 | 문서                                                                                     | 설명                                  |
 |------------------------------------------------------------------------------------------|---------------------------------------|
-| [Prometheus + Grafana](02_infrastructure/monitoring/prometheus_grafana.md)               | PromQL, 대시보드                      |
+| [Prometheus + Grafana](02_infrastructure/monitoring/prometheus_grafana_concepts.md)      | PromQL, 대시보드                      |
 | [Prometheus 설치](02_infrastructure/monitoring/prometheus_grafana_install.md)            | 설치, Node Exporter                   |
 | [node_exporter 운영](02_infrastructure/monitoring/node_exporter_operations.md)           | collector, textfile, 알림             |
 | [Zabbix](02_infrastructure/monitoring/zabbix.md)                                         | 8.0 LTS 설치, agent2, 알림            |
@@ -285,7 +285,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [STS AssumeRole](02_infrastructure/cloud_aws/sts_assume_role.md)                        | 크로스 계정 역할 위임                                |
 | [클라우드 백업 비용 비교](02_infrastructure/cloud_aws/cloud_backup_cost_comparison.md)  | 백업 도구 리소스·비용 비교                           |
 | [VPC Peering](02_infrastructure/cloud_aws/vpc_peering_inter_region_guide.md)            | Inter-Region Peering                                 |
-| [AWS Network Firewall](02_infrastructure/cloud_aws/aws_network_firewall.md)             | 관리형 방화벽                                        |
+| [AWS Network Firewall](02_infrastructure/cloud_aws/aws_network_firewall_concepts.md)    | 관리형 방화벽                                        |
 
 ### Windows Server
 

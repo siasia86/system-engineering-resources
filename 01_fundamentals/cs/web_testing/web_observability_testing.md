@@ -21,7 +21,7 @@
 | 핵심 질문 | 사용자가 오류를 겪은 요청 하나를 로그·지표·추적에서 찾아낼 수 있는가           |
 | 판정 근거 | SLI 정의, 경보 기준, 로그 형식 명세                                            |
 
-SLI·SLO 설계는 [SLO와 Error Budget](../../../03_engineering/reliability/slo_error_budget.md), 지표 수집 구성은 [Prometheus와 Grafana](../../../02_infrastructure/monitoring/prometheus_grafana.md)를 참조합니다. 이 문서는 그 결과가 실제 요청과 맞는지 판정하는 방법을 다룹니다.
+SLI·SLO 설계는 [SLO와 Error Budget](../../../03_engineering/reliability/slo_error_budget.md), 지표 수집 구성은 [Prometheus와 Grafana](../../../02_infrastructure/monitoring/prometheus_grafana_concepts.md)를 참조합니다. 이 문서는 그 결과가 실제 요청과 맞는지 판정하는 방법을 다룹니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -166,7 +166,7 @@ log_format web_test 'ts=$time_iso8601 rid=$request_id ip=$remote_addr host=$host
 - nginx ngx_http_log_module: [nginx.org](https://nginx.org/en/docs/http/ngx_http_log_module.html) — ★★★☆☆
 - HAProxy Configuration Manual 3.2: [docs.haproxy.org](https://docs.haproxy.org/3.2/configuration.html) — ★★★☆☆
 - [SLO와 Error Budget](../../../03_engineering/reliability/slo_error_budget.md)
-- [Prometheus와 Grafana](../../../02_infrastructure/monitoring/prometheus_grafana.md)
+- [Prometheus와 Grafana](../../../02_infrastructure/monitoring/prometheus_grafana_concepts.md)
 - [Reverse Proxy 테스트](reverse_proxy_testing.md)
 
 ---
@@ -184,6 +184,6 @@ log_format web_test 'ts=$time_iso8601 rid=$request_id ip=$remote_addr host=$host
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-10-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

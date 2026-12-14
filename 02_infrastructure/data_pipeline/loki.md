@@ -223,7 +223,7 @@ limits_config:
 
 - [Elastic Stack 로그 수집](./elastic_stack.md) · [Graylog](./graylog.md) — 본문 색인형 로그 저장소
 - [로깅 도구 비교](./logging_saas_comparison.md) — Splunk·Papertrail 등 상용 제품과 비교
-- [Prometheus + Grafana](../monitoring/prometheus_grafana.md) — 같은 라벨 방식의 지표 수집
+- [Prometheus + Grafana](../monitoring/prometheus_grafana_concepts.md) — 같은 라벨 방식의 지표 수집
 - [로그 수집 100 GB 규모](./log_aggregation_100gb.md) — 규모별 설계
 
 ---
@@ -250,6 +250,6 @@ limits_config:
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

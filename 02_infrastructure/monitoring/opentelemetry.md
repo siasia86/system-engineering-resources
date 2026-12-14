@@ -291,7 +291,7 @@ service:
 ## 함께 보기
 
 - [Jaeger](./jaeger.md) — 트레이스 저장·조회
-- [Prometheus + Grafana](./prometheus_grafana.md) — 지표 저장·대시보드
+- [Prometheus + Grafana](./prometheus_grafana_concepts.md) — 지표 저장·대시보드
 - [Grafana Loki](../data_pipeline/loki.md) — 로그 저장
 - [모니터링 SaaS 비교](./monitoring_saas_comparison.md) — OTLP를 받는 SaaS 비교
 
@@ -319,6 +319,6 @@ service:
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -262,7 +262,7 @@ groups:
 
 - 기본 설정은 인증서 검증을 하므로, 검증 실패(다른 도메인·신뢰하지 않는 CA·만료)는 `probe_success == 0`으로 나타납니다. `insecure_skip_verify: true`를 쓰면 이 신호가 사라지므로 감시 모듈에는 쓰지 않습니다.
 - `probe_ssl_earliest_cert_expiry`는 중간 CA까지 포함하므로 중간 CA 만료도 잡습니다. 도움말 문구는 "last SSL chain expiry"라고 되어 있지만 소스 기준 계산은 서버가 보낸 인증서 중 가장 이른 만료입니다.
-- 탐침 대상 설정과 relabel은 [Prometheus·Grafana 문서](../../02_infrastructure/monitoring/prometheus_grafana.md)의 Blackbox Exporter 절을 따릅니다.
+- 탐침 대상 설정과 relabel은 [Prometheus·Grafana 문서](../../02_infrastructure/monitoring/prometheus_grafana_concepts.md)의 Blackbox Exporter 절을 따릅니다.
 - `http`·`tcp` 탐침에서 `check_revoked: true`를 켜면 CRL로 폐기 여부를 `probe_ssl_crl_*` 지표로 내보냅니다(탐침 실패로 처리하지 않으므로 지표로 알림).
 
 ### Zabbix

@@ -319,7 +319,7 @@ frontend fe_stats
 
 - 통계 화면과 지표는 내부 주소에만 bind하고 접근 대역을 제한합니다. `use-service`는 처리를 끝내는 규칙이라 뒤에 둔 `deny`는 `/metrics`에 적용되지 않으므로 `deny`를 먼저 둡니다. `stats auth`의 비밀번호는 설정 파일에 평문으로 남으므로 공개 저장소에 올리지 않습니다.
 - 🟡 Prometheus exporter(PROMEX)는 기본 빌드에 포함되지 않습니다. `haproxy -vv`에 `Built with the Prometheus exporter as a service`가 있는지 먼저 확인합니다. 없으면 `use-service prometheus-exporter` 줄이 설정 오류가 됩니다.
-- 지표 수집 구성은 [Prometheus·Grafana](../monitoring/prometheus_grafana.md) 문서를 봅니다.
+- 지표 수집 구성은 [Prometheus·Grafana](../monitoring/prometheus_grafana_concepts.md) 문서를 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -417,6 +417,6 @@ api "show sess"          # 현재 세션 목록 (많으면 주의)
 
 **작성일**: 2026-11-06
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

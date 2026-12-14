@@ -2,7 +2,7 @@
 
 Prometheus, Node Exporter, Alertmanager, Grafana를 설치하고 설정 파일·알림 규칙·대시보드를 구성하는 절차를 정리합니다. 패키지·바이너리+systemd·Docker Compose·Kubernetes(Helm) 방식과 운영 팁, 트러블슈팅을 다룹니다.
 
-아키텍처, 데이터 모델, PromQL, Alertmanager 라우팅, Grafana 개념, 장기 저장소, 카디널리티, 고가용성 같은 개념 설명은 [Prometheus & Grafana](prometheus_grafana.md) 문서에 있습니다.
+아키텍처, 데이터 모델, PromQL, Alertmanager 라우팅, Grafana 개념, 장기 저장소, 카디널리티, 고가용성 같은 개념 설명은 [Prometheus & Grafana](prometheus_grafana_concepts.md) 문서에 있습니다.
 
 ## 목차
 
@@ -367,7 +367,7 @@ providers:
 rate(node_network_receive_bytes_total{device!="lo"}[5m])
 ```
 
-쿼리 문법과 `rate()` 사용 규칙은 [개념 문서의 PromQL](prometheus_grafana.md#5-promql)을 참고합니다.
+쿼리 문법과 `rate()` 사용 규칙은 [개념 문서의 PromQL](prometheus_grafana_concepts.md#5-promql)을 참고합니다.
 
 ### 대시보드 임포트
 
@@ -394,7 +394,7 @@ Dashboards → New → Import → ID 입력(예: 1860) → Load → 데이터 �
 
 ## 6. 알림 설정
 
-규칙·라우팅의 의미는 [개념 문서의 알림 (Alertmanager)](prometheus_grafana.md#6-알림-alertmanager)을 참고합니다.
+규칙·라우팅의 의미는 [개념 문서의 알림 (Alertmanager)](prometheus_grafana_concepts.md#6-알림-alertmanager)을 참고합니다.
 
 ### alerting rules (노드)
 

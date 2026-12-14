@@ -316,7 +316,7 @@ Dashboard → Add → Row
 - GitLab Commits API: [docs.gitlab.com/ee/api/commits](https://docs.gitlab.com/ee/api/commits.html) — ★★★☆☆
 - GitLab Personal access tokens: [docs.gitlab.com/user/profile/personal_access_tokens](https://docs.gitlab.com/user/profile/personal_access_tokens/) — ★★★☆☆
 - Grafana CLI: [grafana.com/docs/grafana/latest/administration/cli](https://grafana.com/docs/grafana/latest/administration/cli/) — ★★★☆☆
-- [prometheus_grafana.md](./prometheus_grafana.md)
+- [prometheus_grafana_concepts.md](./prometheus_grafana_concepts.md)
 
 ---
 

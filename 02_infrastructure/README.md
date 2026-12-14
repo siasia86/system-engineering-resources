@@ -20,7 +20,7 @@
 
 - [container_architecture.md](./containers/container_architecture.md) — namespace/cgroup 기반 컨테이너 구조
 - [ansible_basic_guide.md](./iac/ansible_basic_guide.md) — Ansible 기초부터 팀 운영까지
-- [prometheus_grafana.md](./monitoring/prometheus_grafana.md) — Prometheus + Grafana 아키텍처
+- [prometheus_grafana_concepts.md](./monitoring/prometheus_grafana_concepts.md) — Prometheus + Grafana 아키텍처
 - [kafka.md](./data_pipeline/kafka.md) — Kafka 클러스터 구성과 운영
 - [argocd.md](./cicd/argocd.md) — GitOps 기반 배포
 - [fluxcd.md](./cicd/fluxcd.md) — 컨트롤러 기반 GitOps, Argo CD 비교

@@ -248,7 +248,7 @@ curl -s -H 'Content-Type: application/json-rpc' -H "Authorization: Bearer $ZBX_T
 ## 함께 보기
 
 - [Zabbix vs Prometheus](./zabbix_vs_prometheus.md) — 수집 방식과 운영 비교
-- [Prometheus + Grafana](./prometheus_grafana.md) — 지표 기반 모니터링
+- [Prometheus + Grafana](./prometheus_grafana_concepts.md) — 지표 기반 모니터링
 - [모니터링 SaaS 비교](./monitoring_saas_comparison.md) — Datadog 등 상용 서비스
 - [Docker Compose](../containers/docker_compose.md) — compose 파일 관리
 - [ufw·firewalld](../../04_security/hardening/ufw_firewalld.md) — 10050·10051 포트 열기
@@ -277,6 +277,6 @@ curl -s -H 'Content-Type: application/json-rpc' -H "Authorization: Bearer $ZBX_T
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

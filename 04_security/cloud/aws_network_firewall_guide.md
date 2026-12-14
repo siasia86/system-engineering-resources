@@ -2,7 +2,7 @@
 
 AWS CLI로 AWS Network Firewall을 실제로 구성하는 실습 가이드입니다. Firewall Subnet과 Route Table 준비, Rule Group·Firewall Policy·Firewall 생성, CloudWatch Logs·S3 로깅, 동작 검증, 트러블슈팅, 삭제 순서, 운영 체크리스트를 단계별로 다룹니다.
 
-구성 요소, 규칙 엔진의 평가 순서, 배포 모델, 대칭 라우팅, 비용·쿼터, 다른 보안 서비스와의 비교 같은 개념은 [AWS Network Firewall 개념 문서](../../02_infrastructure/cloud_aws/aws_network_firewall.md)를 먼저 참고합니다. 이 가이드는 Classic Network Firewall 정책(Stateless·Stateful 엔진)과 Routed firewall 방식을 기준으로 합니다.
+구성 요소, 규칙 엔진의 평가 순서, 배포 모델, 대칭 라우팅, 비용·쿼터, 다른 보안 서비스와의 비교 같은 개념은 [AWS Network Firewall 개념 문서](../../02_infrastructure/cloud_aws/aws_network_firewall_concepts.md)를 먼저 참고합니다. 이 가이드는 Classic Network Firewall 정책(Stateless·Stateful 엔진)과 Routed firewall 방식을 기준으로 합니다.
 
 ## 목차
 
@@ -23,7 +23,7 @@ AWS CLI로 AWS Network Firewall을 실제로 구성하는 실습 가이드입니
 
 ## 1. 개요와 전체 순서
 
-이 가이드는 단일 AZ·Internet Gateway 구성에서 공인 IP를 가진 보호 대상 서브넷의 들어오고 나가는 트래픽을 Firewall로 검사합니다. 구성 그림은 [개념 문서의 트래픽 흐름](../../02_infrastructure/cloud_aws/aws_network_firewall.md#4-트래픽-흐름과-배포-모델)과 같습니다.
+이 가이드는 단일 AZ·Internet Gateway 구성에서 공인 IP를 가진 보호 대상 서브넷의 들어오고 나가는 트래픽을 Firewall로 검사합니다. 구성 그림은 [개념 문서의 트래픽 흐름](../../02_infrastructure/cloud_aws/aws_network_firewall_concepts.md#4-트래픽-흐름과-배포-모델)과 같습니다.
 
 예시 값은 다음과 같습니다. 실제 환경 값으로 바꿔 사용합니다.
 
@@ -131,7 +131,7 @@ aws network-firewall create-rule-group \
   --region ap-northeast-2
 ```
 
-🔴 Stateless 규칙에 "TCP 443 → `aws:pass`" 같은 규칙을 넣지 않습니다. `aws:pass`는 모든 검사를 그 자리에서 끝내므로 HTTPS 트래픽이 Stateful 엔진에 도달하지 못합니다. 그러면 3-2의 도메인 허용 목록, Suricata 규칙, 관리형 위협 시그니처가 HTTPS에 적용되지 않고 FLOW·ALERT 로그에도 남지 않습니다. 도메인 필터링이 필요한 트래픽은 반드시 `aws:forward_to_sfe`로 넘깁니다. 자세한 이유는 [개념 문서의 규칙 엔진 설명](../../02_infrastructure/cloud_aws/aws_network_firewall.md#3-규칙-엔진과-평가-순서)을 참고합니다.
+🔴 Stateless 규칙에 "TCP 443 → `aws:pass`" 같은 규칙을 넣지 않습니다. `aws:pass`는 모든 검사를 그 자리에서 끝내므로 HTTPS 트래픽이 Stateful 엔진에 도달하지 못합니다. 그러면 3-2의 도메인 허용 목록, Suricata 규칙, 관리형 위협 시그니처가 HTTPS에 적용되지 않고 FLOW·ALERT 로그에도 남지 않습니다. 도메인 필터링이 필요한 트래픽은 반드시 `aws:forward_to_sfe`로 넘깁니다. 자세한 이유는 [개념 문서의 규칙 엔진 설명](../../02_infrastructure/cloud_aws/aws_network_firewall_concepts.md#3-규칙-엔진과-평가-순서)을 참고합니다.
 
 🟡 위 Priority 100 규칙은 정책의 Stateless 기본 동작(`aws:forward_to_sfe`)과 같은 결과를 냅니다. 차단할 대역이 없다면 Stateless Rule Group을 만들지 않고 정책 기본 동작만으로 충분합니다.
 

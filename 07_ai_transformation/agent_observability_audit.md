@@ -173,7 +173,7 @@ AX 환경에서는 표준 속성에 더해 작업 ID·저장소·branch를 사�
 | 토큰 사용량 급증                    | 큰 파일 반복 읽기, 문맥 요약 실패 | 예산 상한 설정, 문맥 관리 방식 점검     |
 | 승인 없는 쓰기 행동 기록            | 허용 규칙이 넓음, 우회 경로       | 즉시 권한 축소, 감사 기록으로 범위 조사 |
 
-상한값은 평소 분포를 몇 주 모은 뒤 정합니다. 처음부터 낮게 잡으면 정상 작업이 자주 멈추고, 높게 잡으면 잡아야 할 반복을 놓칩니다. 경보 설계 일반은 [SLO와 오류 예산](../03_engineering/reliability/slo_error_budget.md)을, 지표 수집 구성은 [Prometheus·Grafana](../02_infrastructure/monitoring/prometheus_grafana.md)를 함께 봅니다.
+상한값은 평소 분포를 몇 주 모은 뒤 정합니다. 처음부터 낮게 잡으면 정상 작업이 자주 멈추고, 높게 잡으면 잡아야 할 반복을 놓칩니다. 경보 설계 일반은 [SLO와 오류 예산](../03_engineering/reliability/slo_error_budget.md)을, 지표 수집 구성은 [Prometheus·Grafana](../02_infrastructure/monitoring/prometheus_grafana_concepts.md)를 함께 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

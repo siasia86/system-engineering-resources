@@ -346,7 +346,7 @@ sudo firewall-cmd --reload
 관련 문서:
 
 - 설치와 Docker Compose 구성: [prometheus_grafana_install.md](prometheus_grafana_install.md)
-- Prometheus·Alertmanager 구조와 PromQL: [prometheus_grafana.md](prometheus_grafana.md)
+- Prometheus·Alertmanager 구조와 PromQL: [prometheus_grafana_concepts.md](prometheus_grafana_concepts.md)
 - 자원 사용률 해석: [resource_utilization_monitoring.md](resource_utilization_monitoring.md)
 - md RAID 지표: [mdadm_software_raid.md](../storage/mdadm_software_raid.md)
 
