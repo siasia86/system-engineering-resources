@@ -150,6 +150,22 @@ unset CREDS
 aws s3 ls s3://my-bucket/
 ```
 
+🟡 환경 변수로 넣은 임시 자격증명은 만료 시각(기본 1시간)이 지나면 갱신되지 않습니다. 업로드가 오래 걸리거나 cron으로 계속 돌리는 백업이라면 아래처럼 CLI profile을 써서 CLI가 AssumeRole과 갱신을 자동으로 하게 합니다.
+
+```ini
+# ~/.aws/config (A계정 EC2)
+[profile backup-b]
+role_arn = arn:aws:iam::<ACCOUNT-ID-2>:role/backup-writer
+credential_source = Ec2InstanceMetadata
+role_session_name = ec2-backup-session
+```
+
+```bash
+aws s3 cp backup.tar.zst s3://my-bucket/backup/ --profile backup-b
+```
+
+`credential_source = Ec2InstanceMetadata`는 EC2 인스턴스 Role의 자격증명으로 B계정 Role을 맡는다는 뜻이며, 서버에 장기 키를 둘 필요가 없습니다([Use an IAM role in the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-role.html)).
+
 ### 권한 범위 제한
 
 Session Policy를 사용하면 역할 권한보다 좁게 제한할 수 있습니다. 역할보다 넓게 확장은 불가합니다.
@@ -177,7 +193,7 @@ Session Policy를 사용하면 역할 권한보다 좁게 제한할 수 있습�
 
 Trust Policy는 **B계정 역할(Role)에 설정**합니다. "누가 이 역할을 위임받을 수 있는가"를 정의합니다.
 
-`arn:aws:iam::<ACCOUNT-ID-1>:root`는 A계정의 account principal을 의미하며, A계정의 root 사용자만을 뜻하지 않습니다. 필요하면 신뢰할 역할 등 더 좁은 principal을 검토합니다.
+`arn:aws:iam::<ACCOUNT-ID-1>:root`는 A계정의 account principal을 의미하며, A계정의 root 사용자만을 뜻하지 않습니다. 이 경우 A계정에서 `sts:AssumeRole` 권한을 받은 주체는 누구나 역할을 맡을 수 있습니다. 백업처럼 맡을 주체가 정해져 있다면 아래 [특정 Role만 허용](#특정-role만-허용-권장)처럼 Role ARN으로 좁힙니다.
 
 ### 구성 요소
 
@@ -204,6 +220,28 @@ Trust Policy는 **B계정 역할(Role)에 설정**합니다. "누가 이 역할�
   ]
 }
 ```
+
+### 특정 Role만 허용 (권장)
+
+A계정 EC2의 인스턴스 Role 하나만 이 역할을 맡을 수 있게 합니다.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<ACCOUNT-ID-1>:role/<EC2-BACKUP-ROLE>"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+```
+
+- A계정의 다른 Role이 `sts:AssumeRole` 권한을 받더라도 이 역할은 맡지 못합니다.
+- A와 B가 같은 Organization이면 `aws:PrincipalOrgID` 조건을 더해 조직 밖 주체를 한 번 더 막을 수 있습니다.
 
 ### ExternalId 조건 포함 (제3자 위임 시 권장)
 
@@ -269,6 +307,8 @@ A계정 EC2 인스턴스 역할에 부여합니다.
 
 ### B계정 — backup-writer Role Policy (S3 + KMS)
 
+🟡 아래 예시는 업로드 결과 확인과 `aws s3 sync`까지 할 수 있도록 `ListBucket`·`GetObject`를 포함합니다. 업로드만 한다면 `s3:PutObject`만 두는 것이 가장 안전하며, 어느 경우에도 `s3:DeleteObject`는 주지 않습니다.
+
 실제 다른 계정의 IAM principal이 SSE-KMS 객체를 공유받는 Cross-account 구성에서는 customer managed KMS key를 사용해야 합니다. 이 문서처럼 A계정의 EC2가 B계정 역할을 AssumeRole한 뒤 B계정 리소스에 접근하는 구성에서는 호출 principal이 B계정 역할이므로 AWS managed key 사용 가능 여부가 달라집니다. 여기서는 customer managed KMS key를 명시하는 구성을 기준으로 설명합니다. Role Policy에는 S3 권한과 KMS 키 사용 권한을 부여하고, KMS Key Policy는 해당 역할을 직접 허용하거나 계정의 IAM 정책 위임을 허용해야 합니다.
 
 ```json
@@ -305,24 +345,26 @@ A계정 EC2 인스턴스 역할에 부여합니다.
 
 ### B계정 — KMS Key Policy (SSE-KMS 버킷 사용 시 필수)
 
+아래는 기존 키 정책의 `Statement` 배열에 **추가하는 문장**입니다. 키 정책 전체를 이 문장 하나로 바꾸지 않습니다.
+
 ```json
 {
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Principal": {
-        "AWS": "arn:aws:iam::<ACCOUNT-ID-2>:role/backup-writer"
-      },
-      "Action": [
-        "kms:GenerateDataKey",
-        "kms:Decrypt"
-      ],
-      "Resource": "arn:aws:kms:ap-northeast-2:<ACCOUNT-ID-2>:key/<KEY-ID>"
-    }
-  ]
+  "Sid": "AllowBackupWriterUseOfKey",
+  "Effect": "Allow",
+  "Principal": {
+    "AWS": "arn:aws:iam::<ACCOUNT-ID-2>:role/backup-writer"
+  },
+  "Action": [
+    "kms:GenerateDataKey",
+    "kms:Decrypt"
+  ],
+  "Resource": "*"
 }
 ```
+
+- 키 정책에서 `Resource`는 `"*"`로 적으며 "이 KMS 키"를 뜻합니다([Key policies in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-overview.html)).
+- 키 정책을 통째로 바꿀 때 관리자 문장(기본 키 정책의 계정 root 허용 문장 등)이 빠지면 키를 더는 관리할 수 없게 됩니다. KMS는 요청한 주체가 이후 `PutKeyPolicy`를 호출할 수 없는 정책을 기본적으로 거부하지만(policy lockout safety check), `BypassPolicyLockoutSafetyCheck`를 켜면 이 검사를 건너뛰므로 켜지 않습니다.
+- `kms:Decrypt`는 SSE-KMS 버킷에 멀티파트로 올릴 때도 필요합니다. `aws s3 cp`는 큰 파일을 자동으로 멀티파트로 올립니다.
 
 🟡 SSE-KMS를 사용할 때는 S3 Role Policy, KMS Role Policy, KMS Key Policy의 허용 조건을 모두 충족해야 합니다. customer managed KMS key를 사용하고, 키와 버킷을 같은 리전에 배치해야 합니다. 어느 한쪽의 권한이나 리소스 ARN이 맞지 않으면 `AccessDenied`가 발생할 수 있습니다.
 
@@ -404,8 +446,11 @@ aws sts get-caller-identity
 - AWS Documentation: [IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html) — ★★★☆☆
 - AWS Documentation: [SSE-KMS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html) — ★★★☆☆
 - AWS official verification notes: [_reference/aws_sts_iam_s3_kms_official_notes.md](../../_reference/aws_sts_iam_s3_kms_official_notes.md)
+- AWS Documentation: [Key policies in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-overview.html) — ★★★☆☆
+- AWS Documentation: [Use an IAM role in the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-role.html) — ★★★☆☆
 - [s3_bucket_create_options.md](s3_bucket_create_options.md)
 - [s3_object_lock.md](s3_object_lock.md)
+- [S3 Gateway Endpoint 크로스 계정 설정 가이드](s3_gateway_endpoint_cross_account.md)
 
 ---
 

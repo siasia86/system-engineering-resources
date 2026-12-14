@@ -408,6 +408,17 @@ A계정과 B계정이 같은 AWS Organization에 속하면 조직 ID로 한 번 
 }
 ```
 
+### 삭제·변조 방지 (백업 용도)
+
+B계정 버킷을 백업 보관용으로 쓴다면, A계정이 침해되어도 백업이 지워지지 않게 하는 설정이 함께 필요합니다.
+
+- 업로드 Role에는 `s3:PutObject`만 두고 `s3:DeleteObject`·`s3:DeleteObjectVersion`은 주지 않습니다. 이 문서의 정책 예시가 이미 그렇게 되어 있습니다.
+- B계정 버킷의 버전 관리를 켜고, 오래된 백업 정리는 업로더가 아니라 B계정의 Lifecycle 규칙이 맡게 합니다.
+- 보존 기간 동안 삭제를 막으려면 [S3 Object Lock](s3_object_lock.md)을 씁니다.
+- KMS 키를 쓴다면 키도 B계정이 소유하게 합니다. 키가 비활성화되거나 삭제되면 그 키로 암호화한 백업은 복구할 수 없습니다.
+
+백업 운영 전반(Lifecycle, 체크섬, 누락 감지)은 [EC2 → S3 백업 운영 팁](s3_backup_tips.md)에 있습니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -665,17 +676,18 @@ A계정이 올린 데이터라도 저장 비용은 B계정(버킷 소유자)이 
 
 ## 11. 확인 체크리스트
 
-| # | 항목                                 | 확인 방법                                       |
-|---|--------------------------------------|-------------------------------------------------|
-| 1 | Gateway Endpoint 생성                | describe-vpc-endpoints                          |
-| 2 | 라우트 테이블에 pl-xxx 경로          | describe-route-tables                           |
-| 3 | B계정 버킷 정책 (업로드 Role만 허용) | s3api get-bucket-policy                         |
-| 4 | A계정 IAM Role (B버킷 PutObject)     | iam get-role-policy                             |
-| 5 | B 버킷 Object Ownership              | s3api get-bucket-ownership-controls             |
-| 6 | B 버킷 기본 암호화와 KMS 키 정책     | s3api get-bucket-encryption, kms get-key-policy |
-| 7 | EC2 IMDSv2 강제                      | ec2 describe-instances (MetadataOptions)        |
-| 8 | 자격증명이 EC2 Role인지              | sts get-caller-identity                         |
-| 9 | EC2 → S3 업로드와 B계정 확인         | aws s3 cp, s3api head-object                    |
+| #  | 항목                                 | 확인 방법                                                  |
+|----|--------------------------------------|------------------------------------------------------------|
+| 1  | Gateway Endpoint 생성                | describe-vpc-endpoints                                     |
+| 2  | 라우트 테이블에 pl-xxx 경로          | describe-route-tables                                      |
+| 3  | B계정 버킷 정책 (업로드 Role만 허용) | s3api get-bucket-policy                                    |
+| 4  | A계정 IAM Role (B버킷 PutObject)     | iam get-role-policy                                        |
+| 5  | B 버킷 Object Ownership              | s3api get-bucket-ownership-controls                        |
+| 6  | B 버킷 기본 암호화와 KMS 키 정책     | s3api get-bucket-encryption, kms get-key-policy            |
+| 7  | EC2 IMDSv2 강제                      | ec2 describe-instances (MetadataOptions)                   |
+| 8  | 자격증명이 EC2 Role인지              | sts get-caller-identity                                    |
+| 9  | EC2 → S3 업로드와 B계정 확인         | aws s3 cp, s3api head-object                               |
+| 10 | 백업 용도면 버전 관리·Object Lock    | s3api get-bucket-versioning, get-object-lock-configuration |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -769,6 +781,8 @@ A계정이 올린 데이터라도 저장 비용은 B계정(버킷 소유자)이 
 - Amazon S3 요금: [aws.amazon.com](https://aws.amazon.com/s3/pricing/) — ★★★☆☆
 - Amazon VPC 요금: [aws.amazon.com](https://aws.amazon.com/vpc/pricing/) — ★★★☆☆
 - [STS AssumeRole 설정 가이드](sts_assume_role.md)
+- [S3 Object Lock](s3_object_lock.md)
+- [EC2 → S3 백업 운영 팁](s3_backup_tips.md)
 
 ---
 

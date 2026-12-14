@@ -40,11 +40,17 @@ aws s3api put-bucket-lifecycle-configuration \
         "Transitions": [
           {"Days": 30, "StorageClass": "STANDARD_IA"},
           {"Days": 90, "StorageClass": "GLACIER"}
-        ]
+        ],
+        "NoncurrentVersionExpiration": {"NoncurrentDays": 90},
+        "AbortIncompleteMultipartUpload": {"DaysAfterInitiation": 7}
       }
     ]
   }'
 ```
+
+- `NoncurrentVersionExpiration`: 버전 관리를 켠 버킷에서 덮어쓰거나 지운 이전 버전을 정한 날짜 뒤에 지웁니다. 이 규칙이 없으면 이전 버전이 계속 쌓여 비용이 늘어납니다. Object Lock 보존 기간 안의 버전은 지워지지 않습니다.
+- `AbortIncompleteMultipartUpload`: 중간에 실패한 멀티파트 업로드의 조각을 정리합니다. 조각은 목록에 보이지 않지만 저장 비용이 붙습니다.
+- 128KB보다 작은 객체는 기본적으로 다른 Storage Class로 전환되지 않습니다. 작은 파일이 많다면 묶어서(tar) 올립니다.
 
 ### 압축 효과
 
@@ -128,6 +134,9 @@ aws s3api head-object \
   --checksum-mode ENABLED
 ```
 
+- 알고리즘을 지정하지 않고 SDK·CLI도 계산하지 않으면 S3가 `CRC64NVME` 체크섬을 기본으로 씁니다.
+- 멀티파트로 올린 객체의 SHA256은 파트별 체크섬을 합친 composite 값(`값-파트수`)이라, 로컬 `sha256sum` 결과와 직접 비교할 수 없습니다. 파일 전체 값을 비교하려면 CRC 계열(full object 체크섬 지원)을 쓰거나, 로컬 해시를 객체 메타데이터(`--metadata sha256=...`)로 함께 올려 대조합니다.
+
 ### ETag 비교
 
 ```bash
@@ -145,7 +154,7 @@ else
 fi
 ```
 
-🟡 Multipart 업로드 시 ETag는 MD5가 아닙니다 (`etag-N` 형식). 이 경우 `--checksum-algorithm` 사용을 권장합니다.
+🟡 ETag가 MD5와 같은 경우는 SSE-S3(또는 암호화 없음)로 한 번에 올린 객체뿐입니다. 멀티파트 업로드(`etag-N` 형식)와 SSE-KMS·SSE-C로 암호화한 객체의 ETag는 MD5가 아니므로 위 비교가 항상 실패합니다. 이때는 `--checksum-algorithm`을 씁니다.
 
 ### 정기 복원 테스트
 
@@ -174,8 +183,10 @@ aws ec2 modify-instance-metadata-options \
 
 ### S3 버킷 암호화
 
+2023년 1월 5일부터 S3는 새로 올리는 객체를 SSE-S3로 자동 암호화합니다(추가 비용 없음). 그전에 올린 객체는 자동으로 암호화되지 않습니다. 키 접근 기록과 키 단위 권한 분리가 필요하면 SSE-KMS를 씁니다.
+
 ```bash
-# SSE-S3 (기본, 추가 비용 없음)
+# SSE-S3 (2023-01-05 이후 기본값, 명시적으로 지정하는 예)
 aws s3api put-bucket-encryption \
   --bucket my-backup-bucket \
   --server-side-encryption-configuration '{
@@ -188,7 +199,7 @@ aws s3api put-bucket-encryption \
     ]
   }'
 
-# SSE-KMS (키 관리 + 감사 + 키 삭제로 데이터 접근 차단 가능)
+# SSE-KMS (키 정책으로 접근 분리 + CloudTrail에 키 사용 기록, Bucket Key로 KMS 요청 비용 절감)
 aws s3api put-bucket-encryption \
   --bucket my-backup-bucket \
   --server-side-encryption-configuration '{
@@ -197,11 +208,14 @@ aws s3api put-bucket-encryption \
         "ApplyServerSideEncryptionByDefault": {
           "SSEAlgorithm": "aws:kms",
           "KMSMasterKeyID": "arn:aws:kms:ap-northeast-2:123456789012:key/key-id"
-        }
+        },
+        "BucketKeyEnabled": true
       }
     ]
   }'
 ```
+
+🟡 KMS 키를 비활성화하거나 삭제하면 그 키로 암호화한 백업은 복호화할 수 없어 복구가 불가능해집니다. 백업용 키는 삭제 권한(`kms:ScheduleKeyDeletion`)을 관리자 role로만 제한하고, 계정 간 백업에서는 백업 계정(버킷 소유 계정)이 키를 소유하게 합니다.
 
 ### VPC Endpoint Policy (특정 버킷만 허용)
 
@@ -209,6 +223,7 @@ aws s3api put-bucket-encryption \
 aws ec2 modify-vpc-endpoint \
   --vpc-endpoint-id <VPCE-ID> \
   --policy-document '{
+    "Version": "2012-10-17",
     "Statement": [
       {
         "Effect": "Allow",
@@ -250,6 +265,20 @@ aws ec2 modify-vpc-endpoint \
 }
 ```
 
+### 업로더 권한과 삭제·변조 방지
+
+백업 서버가 침해되면 공격자는 그 서버의 권한으로 백업도 지우려 합니다. 업로드 주체와 삭제·정리 주체를 나눕니다.
+
+| 항목             | 설정                                                                                       |
+|------------------|--------------------------------------------------------------------------------------------|
+| 업로더 권한      | `s3:PutObject`만 줍니다. `DeleteObject`·`PutBucketPolicy`·`PutLifecycleConfiguration` 제외 |
+| 오래된 백업 정리 | 업로더가 아니라 버킷 Lifecycle 규칙이 맡습니다                                             |
+| 덮어쓰기 대비    | 버전 관리를 켜고, 파일 이름에 날짜·시각을 넣어 같은 키에 덮어쓰지 않게 합니다              |
+| 삭제 방지        | [S3 Object Lock](s3_object_lock.md)으로 보존 기간 동안 삭제를 막습니다                     |
+| 계정 분리        | 백업 버킷을 별도 계정에 둡니다([크로스 계정 설정](s3_gateway_endpoint_cross_account.md))   |
+
+🟡 업로더에게 `PutObject`만 주면 `aws s3 sync`(목록 조회에 `s3:ListBucket` 필요)와 `head-object` 비교(`s3:GetObject` 필요)는 실패합니다. 이 명령이 필요하면 해당 권한만 더하고 `DeleteObject`는 계속 빼 둡니다.
+
 ---
 
 ## 5. 모니터링
@@ -279,6 +308,8 @@ aws s3api put-bucket-notification-configuration \
     "EventBridgeConfiguration": {}
   }'
 ```
+
+🟡 이벤트 알림은 "올라온 것"만 알려 줍니다. 백업이 아예 멈추면 이벤트가 없으므로, 정해진 시간 안에 새 객체가 없을 때 알리는 장치(예: 업로드 성공 시 CloudWatch 사용자 지표를 보내고 "데이터 없음"을 경보로 처리)를 따로 둡니다.
 
 ### backup.status 모니터링
 
@@ -358,7 +389,7 @@ def upload_with_retry(local_path, s3_key, retries=2, backoff=5, timeout=3600):
         if result.returncode == 0:
             return True
         if attempt < retries:
-            wait = backoff * (2 ** attempt)  # 5, 10, 20...
+            wait = backoff * (2 ** attempt)  # 5, 10, ... (retries 횟수만큼)
             logger.warning(f"retry {attempt+1}/{retries} in {wait}s")
             time.sleep(wait)
     return False
@@ -512,16 +543,16 @@ aws ec2 stop-instances --instance-ids i-verify-server
 
 ## 8. 우선순위 추천
 
-| 순위 | 항목                | 이유                                     | 난이도 |
-|------|---------------------|------------------------------------------|--------|
-| 1    | S3 Gateway Endpoint | NAT 비용 $0 + 성능 향상 (같은 리전 필수) | 낮음   |
-| 2    | IMDSv2 강제         | SSRF 방지 (명령어 한 줄)                 | 낮음   |
-| 3    | SSE-S3 암호화       | 저장 암호화 기본 적용 (비용 $0)          | 낮음   |
-| 4    | Lifecycle 전환      | 30d IA → 90d Glacier (비용 50%+ 절감)    | 낮음   |
-| 5    | 체크섬 검증         | 무결성 보장 (--checksum-algorithm 추가)  | 낮음   |
-| 6    | Storage Lens + 알림 | 비용 폭증·실패 조기 감지                 | 중간   |
-| 7    | VPC Endpoint Policy | 허용 버킷 제한 (보안 심화)               | 중간   |
-| 8    | 정기 복원 테스트    | 백업 유효성 입증 (감사 대응)             | 중간   |
+| 순위 | 항목                    | 이유                                     | 난이도 |
+|------|-------------------------|------------------------------------------|--------|
+| 1    | S3 Gateway Endpoint     | NAT 비용 $0 + 성능 향상 (같은 리전 필수) | 낮음   |
+| 2    | IMDSv2 강제             | SSRF 방지 (명령어 한 줄)                 | 낮음   |
+| 3    | 업로더 삭제 권한 제외   | 서버 침해 시 백업 삭제 방지              | 낮음   |
+| 4    | Lifecycle 전환          | 30d IA → 90d Glacier (비용 50%+ 절감)    | 낮음   |
+| 5    | 체크섬 검증             | 무결성 보장 (--checksum-algorithm 추가)  | 낮음   |
+| 6    | 누락 감지 알림          | 멈춘 백업·비용 폭증 조기 감지            | 중간   |
+| 7    | 버전 관리 + Object Lock | 덮어쓰기·랜섬웨어 대비                   | 중간   |
+| 8    | 정기 복원 테스트        | 백업 유효성 입증 (감사 대응)             | 중간   |
 
 ---
 
@@ -533,8 +564,12 @@ aws ec2 stop-instances --instance-ids i-verify-server
 - AWS S3 객체 업로드 한도: [upload-objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/upload-objects.html) — ★★★☆☆
 - AWS S3 EventBridge 이벤트 유형: [EventBridge](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html) — ★★★☆☆
 - Amazon VPC 요금(NAT Gateway): [aws.amazon.com/vpc/pricing](https://aws.amazon.com/vpc/pricing/) — ★★★☆☆
+- AWS S3 체크섬과 무결성 확인: [checking-object-integrity](https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html) — ★★★☆☆
+- AWS S3 기본 암호화 FAQ: [default-encryption-faq](https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html) — ★★★☆☆
+- AWS S3 Lifecycle 전환 고려 사항: [lifecycle-transition-general-considerations](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html) — ★★★☆☆
 - [s3_object_lock.md](s3_object_lock.md)
 - [STS AssumeRole 설정 가이드](sts_assume_role.md)
+- [S3 Gateway Endpoint 크로스 계정 설정 가이드](s3_gateway_endpoint_cross_account.md)
 
 ---
 

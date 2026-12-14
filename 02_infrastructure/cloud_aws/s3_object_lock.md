@@ -267,13 +267,15 @@ aws s3api list-object-versions --bucket my-lock-bucket \
 # 추천: sync 사용
 aws s3 sync /opt/backup/ s3://my-lock-bucket/backup/
 
-# cp 사용 시: 업로드 전 비교 필수
+# cp 사용 시: 업로드 전 비교 (또는 파일 이름에 날짜를 넣어 같은 키에 다시 올리지 않음)
 REMOTE_SIZE=$(aws s3api head-object --bucket my-lock-bucket --key backup/A.file   --query 'ContentLength' --output text 2>/dev/null || echo "0")
 LOCAL_SIZE=$(stat -c%s /opt/backup/A.file)
 if [ "$LOCAL_SIZE" != "$REMOTE_SIZE" ]; then
   aws s3 cp /opt/backup/A.file s3://my-lock-bucket/backup/A.file
 fi
 ```
+
+🟡 `s3 sync`는 대상 목록을 읽으므로 `s3:ListBucket`이, `head-object` 비교는 `s3:GetObject`가 필요합니다. 업로더에게 `s3:PutObject`만 준 구성이라면 두 방법 모두 실패하므로, 날짜·시각이 들어간 새 키로만 올리는 방식을 씁니다.
 
 ### 5.4 보존 상태 확인
 
@@ -317,6 +319,8 @@ Defense in depth:
 ```
 
 ### B계정 Role 권한 (DeleteObject 제외)
+
+`s3 sync`와 업로드 확인을 위해 `GetObject`·`ListBucket`을 포함한 예시입니다. 새 키로만 올린다면 `s3:PutObject`만 남깁니다.
 
 ```json
 {
