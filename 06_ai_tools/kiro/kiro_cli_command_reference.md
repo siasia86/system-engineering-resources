@@ -2455,20 +2455,36 @@ kiro-cli settings open
 
 ## 19. Model (모델 선택)
 
+이 절은 모델 목록, 변경 방법, 에이전트별 고정, 선택 우선순위, 용도별 추천, 크레딧 확인을 정리합니다. 모델 목록과 배율은 리전과 시점에 따라 달라지므로 사용 전에 [Kiro 모델 문서](https://kiro.dev/docs/models/)와 `kiro-cli chat --list-models`로 확인합니다(확인일 2026-12-14).
+
 ### 사용 가능한 모델
 
-| 모델                | 크레딧 배율 | 설명                       |
-|---------------------|-------------|----------------------------|
-| `auto` (기본)       | 1.00x       | 작업별 최적 모델 자동 선택 |
-| `claude-opus-4.6`   | 2.20x       | Opus 4.6, 1M 컨텍스트      |
-| `claude-sonnet-4.6` | 1.30x       | Sonnet 4.6, 1M 컨텍스트    |
-| `claude-sonnet-4`   | 1.30x       | 2026-10-14 지원 종료(EOL)  |
-| `claude-haiku-4.5`  | 0.40x       | 경량 모델, 빠른 응답       |
-| `deepseek-3.2`      | 0.25x       | 실험적 프리뷰              |
-| `minimax-m2.5`      | 0.25x       | 오픈 웨이트, 정식(Active)  |
-| `qwen3-coder-next`  | 0.05x       | 실험적 프리뷰, 최저 비용   |
+공식 모델 문서는 표시 이름만 적고 CLI 모델 ID는 적지 않습니다. 아래 ID는 기존 CLI 표기이며 현재 ID는 `kiro-cli chat --list-models`(스크립트용은 `--format json`)로 확인합니다. 배율·컨텍스트·상태는 공식 문서 기준입니다(확인일 2026-12-14).
 
-🟡 모델 목록은 리전과 시점에 따라 달라질 수 있습니다. 위 표는 기존 모델만 정리했으며, 공식 모델 문서에는 Claude Opus 5.5(2.0x)·Sonnet 5.5(1.3x)·Haiku 5.5(0.06x, 100K 토큰 초과 0.3x)와 GPT-5.6 Sol·Terra·Luna 등 더 새로운 모델이 있습니다(확인일 2026-12-08). `claude-sonnet-4`(공식 표기 Claude Sonnet 4.0)는 2026-10-14에 지원이 종료되었습니다. 현재 목록과 배율은 [Kiro 모델 문서](https://kiro.dev/docs/models/)와 `kiro-cli chat --list-models`로 확인합니다.
+| 모델 (CLI ID)       | 크레딧 배율 | 컨텍스트 | 상태         | 특징                       |
+|---------------------|-------------|----------|--------------|----------------------------|
+| `auto` (기본)       | 1.00x       | -        | Active       | 작업별 최적 모델 자동 선택 |
+| `claude-opus-4.6`   | 2.20x       | 1M       | Active       | 복잡한 추론에 적합         |
+| `claude-sonnet-4.6` | 1.30x       | 1M       | Active       | 성능/비용 균형             |
+| `claude-haiku-4.5`  | 0.40x       | 200K     | Active       | 경량, 빠른 응답            |
+| `deepseek-3.2`      | 0.25x       | 128K     | Experimental | 미국 리전 전용             |
+| `minimax-m2.5`      | 0.25x       | 200K     | Active       | 오픈 웨이트                |
+| `qwen3-coder-next`  | 0.05x       | 256K     | Experimental | 최저 비용, 코딩 특화       |
+
+공식 문서에 있는 더 새로운 모델의 표시 이름과 배율은 아래와 같습니다. CLI 모델 ID는 미확인이므로 `--list-models`로 확인합니다(확인일 2026-12-14).
+
+| 표시 이름                           | 크레딧 배율                        | 컨텍스트 | 상태                    |
+|-------------------------------------|------------------------------------|----------|-------------------------|
+| Claude Opus 5.5                     | 2.0x                               | 1M       | Active                  |
+| Claude Sonnet 5.5                   | 1.3x                               | 1M       | Active                  |
+| Claude Haiku 5.5                    | 0.06x (100K 토큰 초과 0.3x)        | 1M       | Active                  |
+| Claude Opus 5 / 4.8 / 4.7, Sonnet 5 | 2.2x / 2.2x / 2.2x, 1.3x           | 1M       | Active                  |
+| GPT-5.6 Sol / Terra / Luna          | 4.4x / 2.2x / 0.6x (272K 초과 2배) | 1M       | Active                  |
+| Kimi K3                             | 2.4x                               | 1M       | Active (미국 리전 전용) |
+| GLM-5                               | 0.5x                               | 200K     | Active (미국 리전 전용) |
+| MiniMax M2.1                        | 0.15x                              | 200K     | Experimental            |
+
+🟡 `claude-sonnet-4`(공식 표기 Claude Sonnet 4.0)는 2026-10-14에 지원이 종료(EOL)되어 사용 가능 목록에서 뺐습니다. 공식 문서에는 이 밖에도 엔터프라이즈 프리뷰·실험 모델과 Claude Opus 4.5·Sonnet 4.5(200K) 같은 이전 모델이 있으며, 전체 목록은 [Kiro 모델 수명 주기](https://kiro.dev/docs/models/available-models/)에서 확인합니다. Claude Opus 4.6·Sonnet 4.6·Haiku 4.5는 Active이며 공시된 EOL 날짜는 없습니다(확인일 2026-12-14).
 
 ### 모델 변경 방법
 
@@ -2482,30 +2498,98 @@ kiro-cli settings open
 | 에이전트별 모델 지정        | 에이전트별 | agent JSON의 `"model"` 필드                      |
 | 사용 가능한 모델 목록 확인  | -          | `kiro-cli chat --list-models`                    |
 
+```bash
+# 채팅 중 대화형 선택
+/model
+
+# 직접 지정
+/model claude-sonnet-4.6
+
+# 현재 모델을 기본값으로 저장
+/model set-current-as-default
+
+# CLI 시작 시 지정
+kiro-cli chat --model claude-opus-4.6
+
+# 영구 기본 모델 설정
+kiro-cli settings chat.defaultModel claude-sonnet-4.6
+
+# 사용 가능한 모델 목록 (JSON 출력은 --format json)
+kiro-cli chat --list-models
+```
+
+### 에이전트별 모델 고정
+
+특정 에이전트에 모델을 고정하면 매번 바꿀 필요가 없습니다. `model` 값은 모델 서비스가 반환하는 사용 가능한 모델 ID와 일치해야 하며, 지정하지 않으면 기본 모델을 사용합니다. 고정한 모델을 쓸 수 없으면 첫 프롬프트가 자동 대체 없이 실패할 수 있고, Kiro는 고정 전 모델로 되돌리므로 `/model`로 다시 고르거나 `model` 필드를 고칩니다.
+
+`~/.kiro/agents/infra.json` 예시입니다.
+
+```json
+{
+  "name": "infra",
+  "model": "claude-opus-4.6",
+  "description": "아키텍처 설계 / 장애 분석 전용"
+}
+```
+
+`~/.kiro/agents/daily.json` 예시입니다.
+
+```json
+{
+  "name": "daily",
+  "model": "claude-sonnet-4.6",
+  "description": "일상 코딩 / 문서 작업"
+}
+```
+
 ### 모델 선택 우선순위
 
-```
+```text
 --model 옵션 > 에이전트 model 필드 > chat.defaultModel 설정 > auto (시스템 기본)
 ```
 
+🟡 공식 CLI 명령 문서는 `--model`이 에이전트 `model` 값과 `chat.defaultModel`보다 우선한다고만 적습니다. 에이전트 `model` 필드와 `chat.defaultModel` 사이의 순서는 공식 문서에서 미확인입니다(확인일 2026-12-14).
+
 ### 용도별 추천
 
-| 용도                  | 추천 모델           | 이유                       |
-|-----------------------|---------------------|----------------------------|
-| 일반 작업 (기본)      | `auto`              | 작업별 최적 모델 자동 선택 |
-| 복잡한 아키텍처 설계  | `claude-opus-4.6`   | 복잡한 추론에 적합         |
-| 일상 코딩/문서 작업   | `claude-sonnet-4.6` | 성능/비용 균형             |
-| 간단한 질문/빠른 응답 | `claude-haiku-4.5`  | 빠르고 저렴                |
-| 비용 최소화           | `qwen3-coder-next`  | 0.05x 최저 비용            |
+아래 추천은 기존 4.6 계열 CLI ID를 예로 든 일반적인 등급 구분이며 Kiro 공식 추천이 아닙니다. 같은 등급의 새 모델(Claude Opus 5.5 2.0x, Sonnet 5.5 1.3x, Haiku 5.5 0.06x)이 있으므로 `--list-models`로 ID를 확인한 뒤 바꿔 쓸 수 있습니다(확인일 2026-12-14).
+
+| 용도                         | 추천 모델           | 이유                                    |
+|------------------------------|---------------------|-----------------------------------------|
+| 일반 작업 (기본)             | `auto`              | 작업별 최적 모델 자동 선택              |
+| 복잡한 아키텍처 설계         | `claude-opus-4.6`   | 복잡한 추론에 적합, 긴 컨텍스트 필요 시 |
+| 장애 분석 / 근본 원인 추적   | `claude-opus-4.6`   | 복잡한 인과관계 추론                    |
+| 마이그레이션 계획 수립       | `claude-opus-4.6`   | 단계별 추론, 리스크 분석                |
+| 일상 코딩 / 스크립트 작성    | `claude-sonnet-4.6` | 성능/비용 균형                          |
+| 문서 작성 / README / 가이드  | `claude-sonnet-4.6` | 충분한 품질, 합리적 비용                |
+| Ansible / Terraform 작성     | `claude-sonnet-4.6` | 코드 품질과 비용 균형                   |
+| 간단한 질문 / 명령어 확인    | `claude-haiku-4.5`  | 빠른 응답, 저렴                         |
+| 반복 작업 / CI/CD 자동화     | `claude-haiku-4.5`  | 비용 절감, 속도 우선                    |
+| 대량 코드 생성 / 비용 최소화 | `qwen3-coder-next`  | 0.05x 최저 비용, 코딩 특화 (실험적)     |
+
+### 인프라 엔지니어 시나리오별 추천
+
+```text
+┌───────────────────────────┬───────────────────────────┬───────────────────────────┐
+│ High Cost / Quality       │ Medium                    │ Low Cost / Fast           │
+│ claude-opus-4.6 (2.20x)   │ claude-sonnet-4.6 (1.30x) │ claude-haiku-4.5 (0.40x)  │
+├───────────────────────────┼───────────────────────────┼───────────────────────────┤
+│ - Architecture Design     │ - Code Write/Review       │ - Command Lookup          │
+│ - Root Cause Analysis     │ - Documentation           │ - Simple Q&A              │
+│ - Migration Planning      │ - Ansible/Terraform       │ - Repetitive Automation   │
+│ - Security Audit          │ - Log Analysis            │ - CI/CD Pipeline          │
+└───────────────────────────┴───────────────────────────┴───────────────────────────┘
+```
+
+- High Cost / Quality: 아키텍처 설계, 장애 원인 분석, 마이그레이션 계획, 보안 취약점 분석
+- Medium: 코드 작성/리뷰, 문서 작성, Ansible/Terraform, 로그 분석
+- Low Cost / Fast: 명령어 확인, 간단한 질문, 반복 자동화, CI/CD 파이프라인
 
 ### 크레딧 확인
 
+```bash
+/usage              # 요금제와 크레딧 정보 확인 (3.1.0 이상은 현재 세션 사용량도 표시)
 ```
-/usage              ← 현재 크레딧 사용량 확인
-```
-
----
-
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -2616,8 +2700,10 @@ kiro-cli chat --delete-session <ID>   # 대화 삭제
 - Kiro 슬래시 명령 레퍼런스: [kiro.dev/docs/reference/slash-commands](https://kiro.dev/docs/reference/slash-commands/) — ★★★☆☆ (확인일 2026-12-08)
 - Kiro CLI 설정 레퍼런스(Classic 전용 표시, `chat.agentEngine`): [kiro.dev/docs/reference/settings](https://kiro.dev/docs/reference/settings/) — ★★★☆☆ (확인일 2026-12-08)
 - Kiro 헤드리스 모드(`KIRO_API_KEY`, 하네스 지정): [kiro.dev/docs/cli/headless](https://kiro.dev/docs/cli/headless/) — ★★★☆☆ (확인일 2026-12-08)
-- Kiro 모델 목록: [kiro.dev/docs/models](https://kiro.dev/docs/models/) — ★★★☆☆ (확인일 2026-12-08)
-- Kiro 모델 수명 주기(EOL 날짜): [kiro.dev/docs/models/available-models](https://kiro.dev/docs/models/available-models/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro 모델 목록·크레딧 배율: [kiro.dev/docs/models](https://kiro.dev/docs/models/) — ★★★☆☆ (확인일 2026-12-14)
+- Kiro 모델 수명 주기(EOL 날짜): [kiro.dev/docs/models/available-models](https://kiro.dev/docs/models/available-models/) — ★★★☆☆ (확인일 2026-12-14)
+- Kiro 에이전트 설정 레퍼런스(`model` 필드): [kiro.dev/docs/custom-agents/configuration-reference](https://kiro.dev/docs/custom-agents/configuration-reference/) — ★★★☆☆ (확인일 2026-12-14)
+- Anthropic Claude Models: [platform.claude.com](https://platform.claude.com/docs/en/models/overview) — ★★★☆☆
 - mcp-server-git 실행 옵션: [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers/tree/main/src/git) — ★★★☆☆
 - GitHub MCP Server: [github/github-mcp-server](https://github.com/github/github-mcp-server) — ★★★☆☆
 - Claude Code 출력 스타일(`/output-style`): [code.claude.com](https://code.claude.com/docs/en/output-styles) — ★★★☆☆

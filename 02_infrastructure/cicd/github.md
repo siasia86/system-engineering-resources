@@ -148,7 +148,7 @@ HTTPS나 API 자동화에는 비밀번호 대신 토큰을 씁니다.
 
 ## 함께 보기
 
-- [Git 가이드](./git_guide.md) · [Git 명령 참조](./git_command_reference.md) — Git 자체 사용법
+- [Git 실무 가이드](./git_guide.md) — Git 자체 사용법
 - [GitHub CLI 명령 참조](./gh_command_reference.md) — gh 명령 상세
 - [GitHub Actions](./github_actions.md) — 워크플로 작성
 - [GitLab](./gitlab.md) · [Git 호스팅 비교](./git_hosting_comparison.md) — 다른 호스팅 서비스
@@ -178,6 +178,6 @@ HTTPS나 API 자동화에는 비밀번호 대신 토큰을 씁니다.
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

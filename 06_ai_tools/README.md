@@ -10,7 +10,7 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 | [claude/](./claude/)                   | Claude Code 개념·설치·사용·데스크톱·설정·확장·모델·skill                         | 10      |
 | [codex/](./codex/)                     | Codex 개념·CLI·GUI·IDE·API·skill                                                 | 8       |
 | [gemini/](./gemini/)                   | Gemini 개념·모델·CLI·API                                                         | 4       |
-| [kiro/](./kiro/)                       | Kiro CLI 명령·설정·모델·lock                                                     | 4       |
+| [kiro/](./kiro/)                       | Kiro CLI 명령·설정·모델·lock                                                     | 3       |
 | [jev/](./jev/)                         | Jev 개념과 사용                                                                  | 2       |
 | [agent_workspace/](./agent_workspace/) | herdr·Orca·Zed·Paseo·T3 Code·opencode 도구별 안내                                | 6       |
 | [game_skills/](./game_skills/)         | 게임 제작 agent skill·MCP 조사                                                   | 7       |
@@ -52,9 +52,8 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 - [gemini/gemini_models_guide.md](./gemini/gemini_models_guide.md) — Gemini 4·3.x 라인업, 가격, 작업별 선택, thinking 단계, 폐기 일정
 - [gemini/gemini_cli_linux_guide.md](./gemini/gemini_cli_linux_guide.md) — Gemini CLI 설치·인증·GEMINI.md·설정·정책·샌드박스·headless
 - [gemini/gemini_api_guide.md](./gemini/gemini_api_guide.md) — Interactions API, Gen AI SDK, Gemini platform 전환, 한도·결제·보안
-- [kiro/kiro_cli_command_reference.md](./kiro/kiro_cli_command_reference.md) — Kiro CLI 전체 명령어
+- [kiro/kiro_cli_command_reference.md](./kiro/kiro_cli_command_reference.md) — Kiro CLI 전체 명령어, 모델 선택(19절)
 - [kiro/kiro_setup_guide.md](./kiro/kiro_setup_guide.md) — Kiro CLI 디렉토리 구조, Skill·Agent·Prompt·Hook 작성, 설정 검증
-- [kiro/kiro_model_guide.md](./kiro/kiro_model_guide.md) — Kiro CLI 모델 목록, 용도별 추천, 모델 변경·고정, 크레딧 확인
 - [kiro/kiro_agent_lock.md](./kiro/kiro_agent_lock.md) — 협업 디렉토리 동시 작업 방지 lock 구현과 유사 오픈소스 비교
 - [jev/jev_concepts.md](./jev/jev_concepts.md) — System One 모델, 질문 유형, 확률·신뢰도
 - [jev/jev_guide.md](./jev/jev_guide.md) — Playground, HTTP API, Python SDK와 결과 분기

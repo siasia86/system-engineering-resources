@@ -1,6 +1,6 @@
 # GitHub CLI(gh) 명령어 참조
 
-GitHub 작업을 터미널에서 수행하는 공식 CLI 도구입니다. PR, Issue, Repo, Release, Workflow 등을 브라우저 없이 관리합니다. 로컬 Git 명령은 [Git 명령어 실무 참조](git_command_reference.md)에서 다루고, 이 문서는 GitHub 서버 쪽 작업을 다룹니다.
+GitHub 작업을 터미널에서 수행하는 공식 CLI 도구입니다. PR, Issue, Repo, Release, Workflow 등을 브라우저 없이 관리합니다. 로컬 Git 명령은 [Git 실무 가이드](git_guide.md)에서 다루고, 이 문서는 GitHub 서버 쪽 작업을 다룹니다.
 
 🟡 2026-11-09 기준 GitHub 최신 릴리스는 v2.103.3(2026-10-26)입니다. 명령 옵션은 로컬 gh 2.45.0의 `--help`로 대조했으며, 이후 버전에서 추가된 옵션에는 필요한 버전을 표시합니다.
 
@@ -997,7 +997,6 @@ gh auth login
 - GitHub CLI Telemetry: [cli.github.com/telemetry](https://cli.github.com/telemetry) — ★★★☆☆
 - GitHub REST API Actions secrets: [docs.github.com/rest/actions/secrets](https://docs.github.com/en/rest/actions/secrets) — ★★★☆☆
 - GitHub 개인 액세스 토큰 관리: [docs.github.com](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) — ★★★☆☆
-- [git_command_reference.md](./git_command_reference.md)
 - [git_guide.md](./git_guide.md)
 - [github_actions.md](./github_actions.md)
 

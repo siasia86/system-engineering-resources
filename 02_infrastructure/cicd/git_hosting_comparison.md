@@ -102,7 +102,7 @@ git push --mirror
 - [GitHub](./github.md) — 계정 보안, SSH, Pull Request, 브랜치 보호
 - [GitLab](./gitlab.md) — 자체 설치와 운영
 - [GitHub Actions](./github_actions.md) · [GitLab CI/CD](./gitlab_ci.md) — CI 정의 파일
-- [Git 명령 참조](./git_command_reference.md) — mirror, remote 명령
+- [Git 실무 가이드](./git_guide.md) — mirror, remote 명령
 
 ---
 
@@ -127,6 +127,6 @@ git push --mirror
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -648,7 +648,7 @@ PY
 - Git push 옵션: [git-scm.com/docs/git-push](https://git-scm.com/docs/git-push) — ★★★☆☆
 - GitHub Support: [support.github.com/contact](https://support.github.com/contact) — ★★☆☆☆
 - [.gitignore 패턴 정리](gitignore_patterns.md)
-- [Git 명령어 레퍼런스](git_command_reference.md)
+- [Git 실무 가이드](git_guide.md)
 
 [⬆ 목차로 돌아가기](#목차)
 

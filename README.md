@@ -216,8 +216,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [ArgoCD](02_infrastructure/cicd/argocd.md)                                               | GitOps CD, Application                                |
 | [FluxCD](02_infrastructure/cicd/fluxcd.md)                                               | GitOps 컨트롤러, Argo CD 비교                         |
 | [Harness](02_infrastructure/cicd/harness_inc.md)                                         | CI/CD 플랫폼                                          |
-| [Git 가이드](02_infrastructure/cicd/git_guide.md)                                        | diff, log, rebase, stash                              |
-| [Git 명령어 참조](02_infrastructure/cicd/git_command_reference.md)                       | 설정, 브랜치, 원격, 복구                              |
+| [Git 가이드](02_infrastructure/cicd/git_guide.md)                                        | diff, log, rebase, stash, 복구, 명령 참조             |
 | [Airflow](02_infrastructure/cicd/airflow.md)                                             | DAG, Operator, 스케줄링                               |
 | [AWS Step Functions](02_infrastructure/cicd/aws_step_functions.md)                       | 상태 머신, 워크플로우                                 |
 | [SVN 가이드](02_infrastructure/cicd/svn_guide.md)                                        | Subversion 기본                                       |
@@ -574,8 +573,7 @@ AI 코딩 도구·agent 사용법과 게임 제작 agent skill. 도구와 무관
 | [Gemini 모델 가이드](06_ai_tools/gemini/gemini_models_guide.md)                                        | 라인업, 가격, thinking 단계, 폐기 일정          |
 | [Gemini CLI Linux 가이드](06_ai_tools/gemini/gemini_cli_linux_guide.md)                                | 설치, 인증, GEMINI.md, 정책, headless           |
 | [Gemini API·자동화 가이드](06_ai_tools/gemini/gemini_api_guide.md)                                     | Interactions API, SDK, 한도·결제, 보안          |
-| [Kiro CLI 레퍼런스](06_ai_tools/kiro/kiro_cli_command_reference.md)                                    | 명령어 전체 정리                                |
-| [Kiro 모델 가이드](06_ai_tools/kiro/kiro_model_guide.md)                                               | 모델 선택 기준                                  |
+| [Kiro CLI 레퍼런스](06_ai_tools/kiro/kiro_cli_command_reference.md)                                    | 명령어 전체 정리, 모델 선택                     |
 | [Kiro 설정 가이드](06_ai_tools/kiro/kiro_setup_guide.md)                                               | CLI 초기 설정                                   |
 | [Kiro Agent Lock](06_ai_tools/kiro/kiro_agent_lock.md)                                                 | 동시 실행 방지                                  |
 | [Jev 개념](06_ai_tools/jev/jev_concepts.md)                                                            | 구조화된 판단, 질문 유형, 확률·신뢰도           |

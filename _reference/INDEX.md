@@ -114,8 +114,7 @@ sources:
 | 메일 프로토콜 (RFC)                                       | `_reference/mail_protocols_official_notes.md`               | RFC 5321·6409·8314·9051, Postfix 3.11.8                                                            | 2026-11-24 |
 | 메일 인증 (SPF·DKIM·DMARC)                                | `_reference/email_authentication_official_notes.md`         | RFC 7208·6376·9989, RFC 6647                                                                       | 2026-11-24 |
 | e4fsprogs (CentOS 5)                                      | `_reference/e4fsprogs_centos5_notes.md`                     | 1.41.12-4.el5_10, fsck.ext4                                                                        | 2026-07-22 |
-| Hyper-V I/O 경합                                          | `_reference/hyperv_io_contention_notes.md`                  | Storage Stack·Storage QoS·성능 카운터                                                              | 2026-11-16 |
-| Hyper-V I/O 경합 (CentOS 5)                               | `_reference/hyperv_centos5_io_contention_notes.md`          | Storage QoS·LIS 지원 범위·CentOS 5.11                                                              | 2026-11-09 |
+| Hyper-V I/O 경합                                          | `_reference/hyperv_io_contention_notes.md`                  | Storage Stack·Storage QoS·성능 카운터·CentOS 5.x LIS                                               | 2026-11-16 |
 | Hyper-V 버전 비교                                         | `_reference/hyperv_version_comparison_notes.md`             | Windows Server 2008·2008 R2·2012, CentOS 5.x 호환                                                  | 2026-11-16 |
 | Android ADB                                               | `_reference/android_adb_official_notes.md`                  | platform-tools 37.0.1, logcat                                                                      | 2026-11-16 |
 | Windows Server 2022 Monitoring                            | `_reference/windows_server_2022_monitoring_notes.md`        | Get-Counter, 카운터, 임계치                                                                        | 2026-11-16 |
@@ -233,6 +232,6 @@ sources:
 
 **작성일**: 2026-05-22
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

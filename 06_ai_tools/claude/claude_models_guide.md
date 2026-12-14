@@ -143,7 +143,7 @@ claude --model claude-sonnet-5-5
 
 - Anthropic은 현행 모델의 종료를 최소 2027년 9월 이후로 약속하고 있습니다(Fable 5.2 2027-11-09, Opus 5.5 2027-09-22, Sonnet 5.5 2027-09-28, Haiku 5.5 2027-10-07 이후).
 - 스크립트·CI에 모델 ID를 고정했다면 폐기 일정 페이지를 주기적으로 확인합니다.
-- Kiro 등 다른 도구에서 Claude 모델을 쓸 때는 그 도구가 제공하는 모델 목록과 이름을 따릅니다. 예: [Kiro 모델 가이드](../kiro/kiro_model_guide.md).
+- Kiro 등 다른 도구에서 Claude 모델을 쓸 때는 그 도구가 제공하는 모델 목록과 이름을 따릅니다. 예: [Kiro CLI 레퍼런스 19절](../kiro/kiro_cli_command_reference.md#19-model-모델-선택).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -216,6 +216,6 @@ Claude Mythos는 Fable과 **같은 기반 모델**을 사이버 보안·생명�
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
