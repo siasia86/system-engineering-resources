@@ -1,147 +1,99 @@
 # AWS Network Firewall 가이드
 
+AWS CLI로 AWS Network Firewall을 실제로 구성하는 실습 가이드입니다. Firewall Subnet과 Route Table 준비, Rule Group·Firewall Policy·Firewall 생성, CloudWatch Logs·S3 로깅, 동작 검증, 트러블슈팅, 삭제 순서, 운영 체크리스트를 단계별로 다룹니다.
+
+구성 요소, 규칙 엔진의 평가 순서, 배포 모델, 대칭 라우팅, 비용·쿼터, 다른 보안 서비스와의 비교 같은 개념은 [AWS Network Firewall 개념 문서](../../02_infrastructure/cloud_aws/aws_network_firewall.md)를 먼저 참고합니다. 이 가이드는 Classic Network Firewall 정책(Stateless·Stateful 엔진)과 Routed firewall 방식을 기준으로 합니다.
+
 ## 목차
 
-| 섹션                                                                                                     |
-|----------------------------------------------------------------------------------------------------------|
-| [1. 개요](#1-개요) / [2. 아키텍처](#2-아키텍처) / [3. 구성 요소](#3-구성-요소)                           |
-| [4. 기본 설정](#4-기본-설정) / [5. 규칙 작성](#5-규칙-작성) / [6. 로깅 및 모니터링](#6-로깅-및-모니터링) |
-| [7. 고급 설정](#7-고급-설정) / [8. 트러블슈팅](#8-트러블슈팅)                                            |
+| 섹션                                                                 |
+|----------------------------------------------------------------------|
+| [1. 개요와 전체 순서](#1-개요와-전체-순서)                           |
+| [2. VPC와 Firewall Subnet 준비](#2-vpc와-firewall-subnet-준비)       |
+| [3. Rule Group 생성](#3-rule-group-생성)                             |
+| [4. Firewall Policy 생성](#4-firewall-policy-생성)                   |
+| [5. Firewall 생성과 Endpoint 확인](#5-firewall-생성과-endpoint-확인) |
+| [6. Route Table 전환](#6-route-table-전환)                           |
+| [7. 로깅 설정](#7-로깅-설정)                                         |
+| [8. 고급 설정](#8-고급-설정)                                         |
+| [9. 동작 검증](#9-동작-검증)                                         |
+| [10. 트러블슈팅](#10-트러블슈팅)                                     |
+| [11. 삭제 순서](#11-삭제-순서)                                       |
+| [12. 운영 체크리스트](#12-운영-체크리스트)                           |
 
-## 1. 개요
+## 1. 개요와 전체 순서
 
-AWS Network Firewall은 VPC 수준의 관리형 네트워크 방화벽 서비스입니다.
-Stateful/Stateless 패킷 필터링, IPS(침입 방지), 도메인 필터링을 지원합니다.
+이 가이드는 단일 AZ·Internet Gateway 구성에서 공인 IP를 가진 보호 대상 서브넷의 들어오고 나가는 트래픽을 Firewall로 검사합니다. 구성 그림은 [개념 문서의 트래픽 흐름](../../02_infrastructure/cloud_aws/aws_network_firewall.md#4-트래픽-흐름과-배포-모델)과 같습니다.
 
-| 항목      | 내용                                   |
-|-----------|----------------------------------------|
-| 유형      | 관리형 네트워크 방화벽 (L3~L7)         |
-| 배포 위치 | VPC 내 전용 서브넷 (Firewall Subnet)   |
-| 처리 방식 | Stateless → Stateful 순서로 평가       |
-| 기본 정책 | 기본 PASS (Deny는 Strict order 설정)   |
-| 비활성화  | ❌ 불가 — 삭제 또는 규칙 수정으로 우회 |
+예시 값은 다음과 같습니다. 실제 환경 값으로 바꿔 사용합니다.
 
-### 주요 기능
+| 항목              | 예시 값                                                                            |
+|-------------------|------------------------------------------------------------------------------------|
+| 리전 / AZ         | `ap-northeast-2` / `ap-northeast-2a`                                               |
+| 계정 ID           | `123456789012`                                                                     |
+| VPC CIDR          | `10.0.0.0/16`                                                                      |
+| Protected Subnet  | `10.0.1.0/24`                                                                      |
+| Firewall Subnet   | `10.0.3.0/28`                                                                      |
+| Firewall / Policy | `main-firewall` / `main-policy`                                                    |
+| 리소스 ID         | `vpc-xxxxxxxx`, `subnet-xxxxxxxx`, `igw-xxxxxxxx`, `rtb-xxxxxxxx`, `vpce-xxxxxxxx` |
 
-| 기능             | 설명                                    |
-|------------------|-----------------------------------------|
-| Stateless 필터링 | 5-tuple 기반 패킷 단위 필터링 (빠름)    |
-| Stateful 필터링  | 연결 상태 추적, Suricata 규칙 지원      |
-| IPS              | AWS 관리형 위협 시그니처 자동 업데이트  |
-| 도메인 필터링    | FQDN/도메인 기반 아웃바운드 제어        |
-| TLS 검사         | SSL/TLS 복호화 후 검사 (별도 설정 필요) |
+전체 순서는 다음과 같습니다.
+
+```text
+1. Firewall Subnet 생성 (AZ마다 1개, 전용)
+2. Rule Group 생성 (Stateless / Stateful)
+3. Firewall Policy 생성 (Rule Group 연결, 기본 동작 지정)
+4. Firewall 생성 -> READY 대기 -> Endpoint ID 확인
+5. 로깅 설정 (트래픽 전환 전에 켜 두면 검증이 쉬움)
+6. Route Table 전환 (Firewall Subnet RT -> IGW Edge RT + Protected Subnet RT)
+7. 동작 검증 (허용·차단 시험, 로그·지표 확인)
+```
+
+🟡 Firewall Endpoint는 만든 순간부터 시간 요금이 발생합니다. 시험이 끝나면 [11. 삭제 순서](#11-삭제-순서)대로 정리합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
-## 2. 아키텍처
+---
 
-### 트래픽 흐름
+## 2. VPC와 Firewall Subnet 준비
 
-아래는 공식 문서의 단일 AZ·Internet Gateway 구성(arch-single-zone-igw)을 기준으로 한 그림입니다. 보호 대상 서브넷(Protected Subnet)은 공인 IP를 가진 리소스가 있는 서브넷이며, 들어오는 트래픽과 나가는 트래픽 모두 Firewall Endpoint를 거칩니다.
-
-```
-          Internet
-             ^
-             |
-             v
-      Internet Gateway
-  (Edge RT: 10.0.1.0/24 -> vpce)
-             ^
-             |
-             v
-  ┌─────────────────────────────────────────┐
-  │        Firewall Subnet (10.0.3.0/28)    │
-  │   Firewall Endpoint (vpce-xxxxxxxx)     │
-  │   Stateless Rules -> Stateful Rules     │
-  │   (RT: 0.0.0.0/0 -> igw)                │
-  └─────────────────────────────────────────┘
-             ^
-             |
-             v
-  ┌─────────────────────────────────────────┐
-  │       Protected Subnet (10.0.1.0/24)    │
-  │   EC2 Instances (public IP / EIP)       │
-  │   (RT: 0.0.0.0/0 -> vpce)               │
-  └─────────────────────────────────────────┘
-```
-
-공인 IP 없이 NAT Gateway로 나가는 Private 서브넷을 보호하려면 NAT Gateway 서브넷을 따로 두는 구성(공식 문서 arch-igw-ngw)을 따릅니다. 이 문서의 예시는 위 단일 AZ IGW 구성만 다룹니다.
-
-### 서브넷 구성 요구사항
+Firewall Subnet은 Firewall Endpoint 전용입니다. Endpoint는 자신이 있는 서브넷의 트래픽을 필터링하지 못하므로 다른 리소스를 두지 않습니다.
 
 | 서브넷 유형      | 용도                                      | 권장 크기   |
 |------------------|-------------------------------------------|-------------|
-| Firewall Subnet  | Firewall Endpoint 전용                    | /28 이상    |
+| Firewall Subnet  | Firewall Endpoint 전용                    | /28         |
 | Protected Subnet | 보호 대상 리소스 (Firewall Endpoint 경유) | 기존 서브넷 |
 
-🟡 Firewall Subnet은 AZ당 1개 필요합니다. 멀티 AZ 구성 시 AZ별로 생성합니다.
-
-### Route Table 설정
-
-```
-# IGW Route Table (Edge association, Ingress Routing)
-Destination        Target
-10.0.1.0/24   ->  vpce-xxxxxxxx (Firewall Endpoint)   # Protected Subnet inbound
-
-# Firewall Subnet Route Table
-Destination        Target
-10.0.0.0/16   ->  local
-0.0.0.0/0     ->  igw-xxxxxxxx (Internet Gateway)
-
-# Protected Subnet Route Table
-Destination        Target
-10.0.0.0/16   ->  local
-0.0.0.0/0     ->  vpce-xxxxxxxx (Firewall Endpoint)
-```
-
-IGW Route Table은 보호 대상 서브넷으로 들어오는 트래픽을 Firewall Endpoint로 보내고, 보호 대상 서브넷의 기본 경로는 Firewall Endpoint를, Firewall Subnet의 기본 경로는 IGW를 가리킵니다. 그래서 들어오는 트래픽과 나가는 트래픽이 같은 Endpoint를 대칭으로 지납니다.
-
-[⬆ 목차로 돌아가기](#목차)
-
-## 3. 구성 요소
-
-```
-Network Firewall
-├── Firewall Policy          ← combines rule groups
-│   ├── Stateless Rule Group (evaluated by priority)
-│   │   ├── Rule 1: PASS  tcp 443
-│   │   └── Rule 2: Forward to Stateful
-│   └── Stateful Rule Group
-│       ├── Domain List
-│       ├── Standard Rules (5-tuple)
-│       └── Suricata Rules
-└── Firewall (attached to VPC)
-    └── Firewall Endpoint (one per AZ)
-```
-
-Firewall Policy는 Rule Group을 조합하고, Stateless Rule Group은 우선순위 순으로 평가합니다. Firewall은 VPC에 연결되며 Firewall Endpoint는 AZ마다 하나씩 생깁니다.
-
-| 구성 요소            | 설명                                               |
-|----------------------|----------------------------------------------------|
-| Firewall             | VPC에 연결되는 실제 방화벽 인스턴스                |
-| Firewall Policy      | Rule Group 을 조합한 정책                          |
-| Stateless Rule Group | 패킷 단위 필터 (PASS / DROP / Forward to Stateful) |
-| Stateful Rule Group  | 연결 추적 기반 필터 (PASS / DROP / REJECT / ALERT) |
-| Rule Group           | 재사용 가능한 규칙 묶음 (Policy에 연결)            |
-
-[⬆ 목차로 돌아가기](#목차)
-
-## 4. 기본 설정
-
-### 4-1. Firewall Subnet 생성
-
 ```bash
-# AWS CLI
 aws ec2 create-subnet \
   --vpc-id vpc-xxxxxxxx \
   --cidr-block 10.0.3.0/28 \
   --availability-zone ap-northeast-2a \
-  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=firewall-subnet-2a}]'
+  --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=firewall-subnet-2a}]' \
+  --region ap-northeast-2
 ```
 
-### 4-2. Rule Group 생성
+현재 Route Table을 기록해 둡니다. 롤백할 때 이 결과로 원래 경로를 되돌립니다.
 
-#### Stateless Rule Group
+```bash
+aws ec2 describe-route-tables \
+  --filters "Name=vpc-id,Values=vpc-xxxxxxxx" \
+  --query "RouteTables[].{Id:RouteTableId,Assoc:Associations[].[SubnetId,GatewayId],Routes:Routes[].[DestinationCidrBlock,GatewayId,NatGatewayId,VpcEndpointId]}" \
+  --output json \
+  --region ap-northeast-2 > route-tables-before.json
+```
+
+🟡 멀티 AZ면 AZ마다 Firewall Subnet을 만들고 [8-3. 멀티 AZ 구성](#8-3-멀티-az-구성)을 함께 적용합니다.
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 3. Rule Group 생성
+
+### 3-1. Stateless Rule Group
+
+Stateless 규칙은 명확히 버릴 트래픽만 `aws:drop`으로 처리하고, 나머지는 `aws:forward_to_sfe`로 Stateful 엔진에 넘깁니다.
 
 ```bash
 aws network-firewall create-rule-group \
@@ -156,26 +108,34 @@ aws network-firewall create-rule-group \
             "Priority": 10,
             "RuleDefinition": {
               "MatchAttributes": {
-                "Protocols": [6],
-                "DestinationPorts": [{"FromPort": 443, "ToPort": 443}]
+                "Sources": [{"AddressDefinition": "198.51.100.0/24"}],
+                "Destinations": [{"AddressDefinition": "0.0.0.0/0"}]
               },
-              "Actions": ["aws:pass"]
+              "Actions": ["aws:drop"]
             }
           },
           {
             "Priority": 100,
             "RuleDefinition": {
-              "MatchAttributes": {},
+              "MatchAttributes": {
+                "Sources": [{"AddressDefinition": "0.0.0.0/0"}],
+                "Destinations": [{"AddressDefinition": "0.0.0.0/0"}]
+              },
               "Actions": ["aws:forward_to_sfe"]
             }
           }
         ]
       }
     }
-  }'
+  }' \
+  --region ap-northeast-2
 ```
 
-#### Stateful Rule Group (Domain List)
+🔴 Stateless 규칙에 "TCP 443 → `aws:pass`" 같은 규칙을 넣지 않습니다. `aws:pass`는 모든 검사를 그 자리에서 끝내므로 HTTPS 트래픽이 Stateful 엔진에 도달하지 못합니다. 그러면 3-2의 도메인 허용 목록, Suricata 규칙, 관리형 위협 시그니처가 HTTPS에 적용되지 않고 FLOW·ALERT 로그에도 남지 않습니다. 도메인 필터링이 필요한 트래픽은 반드시 `aws:forward_to_sfe`로 넘깁니다. 자세한 이유는 [개념 문서의 규칙 엔진 설명](../../02_infrastructure/cloud_aws/aws_network_firewall.md#3-규칙-엔진과-평가-순서)을 참고합니다.
+
+🟡 위 Priority 100 규칙은 정책의 Stateless 기본 동작(`aws:forward_to_sfe`)과 같은 결과를 냅니다. 차단할 대역이 없다면 Stateless Rule Group을 만들지 않고 정책 기본 동작만으로 충분합니다.
+
+### 3-2. Stateful Rule Group: 도메인 허용 목록
 
 ```bash
 aws network-firewall create-rule-group \
@@ -185,69 +145,48 @@ aws network-firewall create-rule-group \
   --rule-group '{
     "RulesSource": {
       "RulesSourceList": {
-        "Targets": [".example.com", "api.github.com"],
+        "Targets": [".example.com", "api.example.org"],
         "TargetTypes": ["HTTP_HOST", "TLS_SNI"],
         "GeneratedRulesType": "ALLOWLIST"
       }
     }
-  }'
+  }' \
+  --region ap-northeast-2
 ```
 
-### 4-3. Firewall Policy 생성
+- `.example.com`처럼 점으로 시작하면 하위 도메인까지 포함합니다.
+- ALLOWLIST는 HTTP·TLS 트래픽 중 목록에 없는 도메인을 차단하고 ALERT 로그를 남깁니다.
+- 기본 평가 순서(Action order)에서는 HTTP·TLS가 아닌 트래픽(예: SSH, DNS)은 이 규칙과 무관하게 기본 허용됩니다. 그런 트래픽까지 기본 차단하려면 Strict order 정책과 Drop established 기본 동작을 씁니다.
+
+### 3-3. Stateful Rule Group: Suricata 규칙
 
 ```bash
-aws network-firewall create-firewall-policy \
-  --firewall-policy-name "main-policy" \
-  --firewall-policy '{
-    "StatelessDefaultActions": ["aws:forward_to_sfe"],
-    "StatelessFragmentDefaultActions": ["aws:drop"],
-    "StatelessRuleGroupReferences": [
-      {
-        "ResourceArn": "arn:aws:network-firewall:ap-northeast-2:123456789012:stateless-rulegroup/stateless-basic",
-        "Priority": 10
-      }
-    ],
-    "StatefulRuleGroupReferences": [
-      {
-        "ResourceArn": "arn:aws:network-firewall:ap-northeast-2:123456789012:stateful-rulegroup/allow-domains"
-      }
-    ]
-  }'
+cat > suricata-rules.txt <<'EOF'
+# PASS: VPN client range -> VPC
+pass tcp 192.168.10.0/24 any -> 10.0.0.0/16 any (sid:1001; rev:1;)
+pass icmp 192.168.10.0/24 any -> 10.0.0.0/16 any (sid:1002; rev:1;)
+
+# DROP: block SSH from outside
+drop tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:"Block SSH from outside"; sid:2001; rev:1;)
+
+# ALERT: log RDP attempts
+alert tcp any any -> any 3389 (msg:"RDP access detected"; sid:3001; rev:1;)
+EOF
+
+aws network-firewall create-rule-group \
+  --rule-group-name "suricata-basic" \
+  --type STATEFUL \
+  --capacity 100 \
+  --rules file://suricata-rules.txt \
+  --region ap-northeast-2
 ```
 
-### 4-4. Firewall 생성
+- `sid`는 Rule Group 안에서 고유해야 합니다.
+- `$HOME_NET` 기본값은 Firewall이 있는 VPC CIDR입니다. 중앙 검사 VPC처럼 보호 대상이 다른 VPC면 정책 변수로 바꿉니다.
 
-```bash
-aws network-firewall create-firewall \
-  --firewall-name "main-firewall" \
-  --firewall-policy-arn "arn:aws:network-firewall:ap-northeast-2:123456789012:firewall-policy/main-policy" \
-  --vpc-id vpc-xxxxxxxx \
-  --subnet-mappings '[{"SubnetId": "subnet-xxxxxxxx"}]'
-```
+### 3-4. Standard (5-tuple) 규칙 형식
 
-### 4-5. Firewall Endpoint ID 확인 (Route Table 설정용)
-
-```bash
-aws network-firewall describe-firewall \
-  --firewall-name "main-firewall" \
-  --query 'FirewallStatus.SyncStates'
-```
-
-[⬆ 목차로 돌아가기](#목차)
-
-## 5. 규칙 작성
-
-### Stateless 규칙 액션
-
-| 액션                 | 설명                      |
-|----------------------|---------------------------|
-| `aws:pass`           | 허용 (Stateful 검사 생략) |
-| `aws:drop`           | 차단                      |
-| `aws:forward_to_sfe` | Stateful 엔진으로 전달    |
-
-### Stateful 규칙 유형
-
-#### 1. Standard (5-tuple)
+Standard 규칙을 JSON으로 쓰면 다음과 같습니다. `RulesSource.StatefulRules` 배열에 넣습니다.
 
 ```json
 {
@@ -257,83 +196,202 @@ aws network-firewall describe-firewall \
     "Source": "192.168.10.0/24",
     "SourcePort": "ANY",
     "Direction": "FORWARD",
-    "Destination": "10.102.0.0/16",
+    "Destination": "10.0.0.0/16",
     "DestinationPort": "ANY"
   },
   "RuleOptions": [{"Keyword": "sid", "Settings": ["1"]}]
 }
 ```
 
-#### 2. Suricata 규칙
-
-```bash
-# PASS: VPN 클라이언트 대역 → 내부망 전체 허용
-pass tcp 192.168.10.0/24 any -> 10.102.0.0/16 any (sid:1001; rev:1;)
-pass icmp 192.168.10.0/24 any -> 10.102.0.0/16 any (sid:1002; rev:1;)
-
-# DROP: 특정 포트 차단
-drop tcp any any -> any 22 (msg:"Block SSH from outside"; sid:2001; rev:1;)
-
-# ALERT: 의심 트래픽 로깅
-alert tcp any any -> any 3389 (msg:"RDP access detected"; sid:3001; rev:1;)
-```
-
-#### 3. Domain List
-
-```
-# ALLOWLIST: 허용 도메인만 통과
-Targets: [".amazonaws.com", ".example.com"]
-TargetTypes: ["HTTP_HOST", "TLS_SNI"]
-GeneratedRulesType: ALLOWLIST
-
-# DENYLIST: 차단 도메인
-Targets: ["malware.example.com"]
-TargetTypes: ["HTTP_HOST", "TLS_SNI"]
-GeneratedRulesType: DENYLIST
-```
-
-### 규칙 평가 순서
-
-```
-Packet received
-    |
-    v
-Stateless Rules (lower priority number first)
-    |
-    ├── aws:pass    → allow (stop)
-    ├── aws:drop    → block (stop)
-    └── aws:forward_to_sfe
-            |
-            v
-    Stateful Rules
-            |
-            ├── PASS  → allow
-            ├── DROP  → block
-            └── ALERT → log, continue evaluation
-                    |
-                    v
-            Default Action (policy default)
-```
-
-Stateless 규칙은 Priority 숫자가 낮은 것부터 평가하며 `aws:pass`·`aws:drop`이면 그 자리에서 끝나고, `aws:forward_to_sfe`면 Stateful 규칙으로 넘깁니다. Stateful 규칙의 ALERT는 로그만 남기고 평가를 계속하며, 일치하는 규칙이 없으면 정책 기본 동작을 따릅니다.
+🟡 Rule Group의 `--capacity`는 만든 뒤 바꿀 수 없습니다. 규칙 증가를 고려해 여유 있게 잡습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
-## 6. 로깅 및 모니터링
+---
 
-### 로그 유형
-
-| 로그 유형 | 내용                           | 대상                            |
-|-----------|--------------------------------|---------------------------------|
-| ALERT     | DROP/ALERT/REJECT 규칙 매칭    | CloudWatch Logs / S3 / Firehose |
-| FLOW      | Stateful 엔진 전달 트래픽 흐름 | CloudWatch Logs / S3 / Firehose |
-| TLS       | TLS 검사 결과                  | CloudWatch Logs / S3 / Firehose |
-
-### 로깅 활성화
+## 4. Firewall Policy 생성
 
 ```bash
-# 한 번의 호출에서는 LogDestinationConfig 하나만 추가·삭제·변경할 수 있습니다.
-# 1) ALERT 로그 추가
+aws network-firewall create-firewall-policy \
+  --firewall-policy-name "main-policy" \
+  --firewall-policy '{
+    "StatelessDefaultActions": ["aws:forward_to_sfe"],
+    "StatelessFragmentDefaultActions": ["aws:forward_to_sfe"],
+    "StatelessRuleGroupReferences": [
+      {
+        "ResourceArn": "arn:aws:network-firewall:ap-northeast-2:123456789012:stateless-rulegroup/stateless-basic",
+        "Priority": 10
+      }
+    ],
+    "StatefulRuleGroupReferences": [
+      {"ResourceArn": "arn:aws:network-firewall:ap-northeast-2:123456789012:stateful-rulegroup/allow-domains"},
+      {"ResourceArn": "arn:aws:network-firewall:ap-northeast-2:123456789012:stateful-rulegroup/suricata-basic"}
+    ]
+  }' \
+  --region ap-northeast-2
+```
+
+| 설정                              | 값                   | 이유                                                        |
+|-----------------------------------|----------------------|-------------------------------------------------------------|
+| `StatelessDefaultActions`         | `aws:forward_to_sfe` | Stateless 규칙에 안 걸린 패킷도 Stateful 검사·로그 대상으로 |
+| `StatelessFragmentDefaultActions` | `aws:forward_to_sfe` | UDP 조각 패킷도 Stateful로. 차단하려면 `aws:drop`           |
+| `StatefulEngineOptions`           | 생략 (Action order)  | Strict order로 쓰려면 생성 시 지정. 나중에 바꿀 수 없음     |
+
+Strict order로 기본 차단 정책을 만들 때는 다음 항목을 추가합니다. 이때 참조하는 Stateful Rule Group도 Strict order로 만들고(`StatefulRuleOptions`), 각 참조에 `Priority`를 지정해야 합니다.
+
+```json
+{
+  "StatefulEngineOptions": {"RuleOrder": "STRICT_ORDER"},
+  "StatefulDefaultActions": ["aws:drop_established", "aws:alert_established"]
+}
+```
+
+생성 결과를 확인합니다.
+
+```bash
+aws network-firewall describe-firewall-policy \
+  --firewall-policy-name "main-policy" \
+  --region ap-northeast-2
+```
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 5. Firewall 생성과 Endpoint 확인
+
+```bash
+aws network-firewall create-firewall \
+  --firewall-name "main-firewall" \
+  --firewall-policy-arn "arn:aws:network-firewall:ap-northeast-2:123456789012:firewall-policy/main-policy" \
+  --vpc-id vpc-xxxxxxxx \
+  --subnet-mappings SubnetId=subnet-xxxxxxxx \
+  --delete-protection \
+  --region ap-northeast-2
+```
+
+상태가 `READY`가 될 때까지 기다립니다. 보통 수 분이 걸립니다.
+
+```bash
+aws network-firewall describe-firewall \
+  --firewall-name "main-firewall" \
+  --query "FirewallStatus.Status" \
+  --output text \
+  --region ap-northeast-2
+```
+
+AZ별 Endpoint ID를 확인합니다. 이 값을 Route Table의 대상으로 씁니다.
+
+```bash
+aws network-firewall describe-firewall \
+  --firewall-name "main-firewall" \
+  --query "FirewallStatus.SyncStates" \
+  --region ap-northeast-2
+
+# Endpoint ID만 출력
+aws network-firewall describe-firewall \
+  --firewall-name "main-firewall" \
+  --query 'FirewallStatus.SyncStates.*.Attachment.EndpointId' \
+  --output text \
+  --region ap-northeast-2
+```
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 6. Route Table 전환
+
+목표 Route Table은 다음과 같습니다.
+
+```text
+# IGW Route Table (Edge association, Ingress Routing)
+Destination        Target
+10.0.0.0/16   ->  local
+10.0.1.0/24   ->  vpce-xxxxxxxx (Firewall Endpoint)   # Protected Subnet inbound
+
+# Firewall Subnet Route Table
+Destination        Target
+10.0.0.0/16   ->  local
+0.0.0.0/0     ->  igw-xxxxxxxx (Internet Gateway)
+
+# Protected Subnet Route Table
+Destination        Target
+10.0.0.0/16   ->  local
+0.0.0.0/0     ->  vpce-xxxxxxxx (Firewall Endpoint)
+```
+
+🔴 들어오는 경로(IGW Edge RT)와 나가는 경로(Protected Subnet RT)를 모두 같은 Endpoint로 바꿔야 대칭이 됩니다. 한쪽만 바꾸면 Stateful 엔진이 흐름 한쪽만 보게 되어 연결이 끊길 수 있습니다. 6-2와 6-3은 변경 시간대에 연달아 적용합니다.
+
+### 6-1. Firewall Subnet Route Table
+
+```bash
+aws ec2 create-route-table --vpc-id vpc-xxxxxxxx --region ap-northeast-2
+# 출력의 RouteTableId를 rtb-fw로 사용
+
+aws ec2 create-route \
+  --route-table-id rtb-fw \
+  --destination-cidr-block 0.0.0.0/0 \
+  --gateway-id igw-xxxxxxxx \
+  --region ap-northeast-2
+
+aws ec2 associate-route-table \
+  --route-table-id rtb-fw \
+  --subnet-id subnet-xxxxxxxx \
+  --region ap-northeast-2
+```
+
+### 6-2. IGW Edge Route Table (들어오는 트래픽)
+
+```bash
+aws ec2 create-route-table --vpc-id vpc-xxxxxxxx --region ap-northeast-2
+# 출력의 RouteTableId를 rtb-edge로 사용
+
+aws ec2 create-route \
+  --route-table-id rtb-edge \
+  --destination-cidr-block 10.0.1.0/24 \
+  --vpc-endpoint-id vpce-xxxxxxxx \
+  --region ap-northeast-2
+
+# Route Table을 Internet Gateway에 연결 (Edge association)
+aws ec2 associate-route-table \
+  --route-table-id rtb-edge \
+  --gateway-id igw-xxxxxxxx \
+  --region ap-northeast-2
+```
+
+### 6-3. Protected Subnet Route Table (나가는 트래픽)
+
+```bash
+# 기존 0.0.0.0/0 -> igw 경로를 Firewall Endpoint로 교체
+aws ec2 replace-route \
+  --route-table-id rtb-protected \
+  --destination-cidr-block 0.0.0.0/0 \
+  --vpc-endpoint-id vpce-xxxxxxxx \
+  --region ap-northeast-2
+```
+
+롤백할 때는 6-3을 원래 IGW 경로로 `replace-route`하고, 6-2의 Edge association을 해제(`disassociate-route-table`)합니다.
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 7. 로깅 설정
+
+로그는 Stateful 엔진으로 넘어간 트래픽만 기록합니다. `UpdateLoggingConfiguration`은 호출 한 번에 로그 대상(`LogDestinationConfig`) 하나만 추가·삭제·변경할 수 있으므로, 기존 설정을 유지한 채 하나씩 추가합니다. 여러 개를 한 번에 넣으면 `InvalidRequestException`이 발생합니다.
+
+| 로그 유형 | 내용                           | 권장 대상                        |
+|-----------|--------------------------------|----------------------------------|
+| ALERT     | DROP·ALERT·REJECT 규칙 매칭    | CloudWatch Logs (빠른 조회·경보) |
+| FLOW      | Stateful 엔진 전달 트래픽 흐름 | S3 (양이 많고 장기 보관)         |
+| TLS       | TLS 검사 이벤트                | TLS 검사를 쓸 때만               |
+
+### 7-1. ALERT 로그를 CloudWatch Logs로
+
+```bash
+aws logs create-log-group --log-group-name "/aws/network-firewall/alert" --region ap-northeast-2
+
 aws network-firewall update-logging-configuration \
   --firewall-name "main-firewall" \
   --logging-configuration '{
@@ -344,9 +402,13 @@ aws network-firewall update-logging-configuration \
         "LogDestination": {"logGroup": "/aws/network-firewall/alert"}
       }
     ]
-  }'
+  }' \
+  --region ap-northeast-2
+```
 
-# 2) 기존 ALERT 설정을 유지한 채 FLOW 로그 추가
+### 7-2. FLOW 로그를 S3로 (ALERT 유지)
+
+```bash
 aws network-firewall update-logging-configuration \
   --firewall-name "main-firewall" \
   --logging-configuration '{
@@ -358,50 +420,32 @@ aws network-firewall update-logging-configuration \
       },
       {
         "LogType": "FLOW",
-        "LogDestinationType": "CloudWatchLogs",
-        "LogDestination": {"logGroup": "/aws/network-firewall/flow"}
+        "LogDestinationType": "S3",
+        "LogDestination": {"bucketName": "example-nfw-logs", "prefix": "flow"}
       }
     ]
-  }'
+  }' \
+  --region ap-northeast-2
 ```
 
-### CloudWatch에서 DROP 트래픽 확인
+현재 설정을 확인합니다.
 
 ```bash
-# AWS CLI로 로그 조회
-aws logs filter-log-events \
-  --log-group-name "/aws/network-firewall/alert" \
-  --filter-pattern "blocked"
+aws network-firewall describe-logging-configuration \
+  --firewall-name "main-firewall" \
+  --region ap-northeast-2
 ```
 
-```json
-// ALERT 로그 예시
-{
-  "firewall_name": "main-firewall",
-  "availability_zone": "ap-northeast-2a",
-  "event": {
-    "timestamp": "2026-05-12T10:00:00Z",
-    "flow_id": 123456789,
-    "event_type": "alert",
-    "src_ip": "203.0.113.50",
-    "src_port": 54321,
-    "dest_ip": "10.102.100.245",
-    "dest_port": 22,
-    "proto": "TCP",
-    "alert": {
-      "action": "blocked",
-      "signature": "Block SSH from outside",
-      "signature_id": 2001
-    }
-  }
-}
-```
+- 로그 대상에 쓰기 권한이 필요합니다. 필요한 IAM·버킷 정책은 공식 문서의 로깅 권한 항목을 확인합니다.
+- `LogType`이나 `LogDestinationType`은 직접 바꿀 수 없습니다. 기존 항목을 삭제하는 호출과 새 항목을 추가하는 호출로 나눠서 바꿉니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
-## 7. 고급 설정
+---
 
-### 7-1. AWS 관리형 규칙 그룹 (Managed Rule Groups)
+## 8. 고급 설정
+
+### 8-1. AWS 관리형 규칙 그룹
 
 별도 규칙 작성 없이 AWS가 관리하는 위협 시그니처를 사용합니다.
 
@@ -411,11 +455,13 @@ aws logs filter-log-events \
 | `ThreatSignaturesBotnetActionOrder`  | 봇넷·C2 통신 탐지 |
 | `MalwareDomainsActionOrder`          | 악성 도메인 차단  |
 
-🟡 이름 끝의 `ActionOrder`·`StrictOrder`는 정책의 규칙 평가 순서에 맞춰 고릅니다. 4-3의 정책은 기본(action order)이므로 `ActionOrder`를 씁니다.
+🟡 이름 끝의 `ActionOrder`·`StrictOrder`는 정책의 평가 순서에 맞춰 고릅니다. 4장의 정책은 기본(Action order)이므로 `ActionOrder`를 씁니다.
 
 ```bash
 # update-firewall-policy는 정책 전체를 교체하므로 현재 정책과 UpdateToken을 먼저 조회
-aws network-firewall describe-firewall-policy --firewall-policy-name "main-policy"
+aws network-firewall describe-firewall-policy \
+  --firewall-policy-name "main-policy" \
+  --region ap-northeast-2
 
 # 기존 설정을 유지한 채 관리형 규칙 그룹 추가
 aws network-firewall update-firewall-policy \
@@ -423,7 +469,7 @@ aws network-firewall update-firewall-policy \
   --update-token "<describe 결과의 UpdateToken>" \
   --firewall-policy '{
     "StatelessDefaultActions": ["aws:forward_to_sfe"],
-    "StatelessFragmentDefaultActions": ["aws:drop"],
+    "StatelessFragmentDefaultActions": ["aws:forward_to_sfe"],
     "StatelessRuleGroupReferences": [
       {
         "ResourceArn": "arn:aws:network-firewall:ap-northeast-2:123456789012:stateless-rulegroup/stateless-basic",
@@ -431,23 +477,19 @@ aws network-firewall update-firewall-policy \
       }
     ],
     "StatefulRuleGroupReferences": [
-      {
-        "ResourceArn": "arn:aws:network-firewall:ap-northeast-2:123456789012:stateful-rulegroup/allow-domains"
-      },
-      {
-        "ResourceArn": "arn:aws:network-firewall:ap-northeast-2:aws-managed:stateful-rulegroup/ThreatSignaturesMalwareActionOrder"
-      }
+      {"ResourceArn": "arn:aws:network-firewall:ap-northeast-2:123456789012:stateful-rulegroup/allow-domains"},
+      {"ResourceArn": "arn:aws:network-firewall:ap-northeast-2:123456789012:stateful-rulegroup/suricata-basic"},
+      {"ResourceArn": "arn:aws:network-firewall:ap-northeast-2:aws-managed:stateful-rulegroup/ThreatSignaturesMalwareActionOrder"}
     ]
-  }'
+  }' \
+  --region ap-northeast-2
 ```
 
-### 7-2. TLS 검사 (TLS Inspection)
+### 8-2. TLS 검사
 
-암호화된 트래픽을 복호화하여 검사합니다.
+TLS Inspection Configuration은 **새 Firewall Policy**에 추가한 뒤 그 정책을 Firewall에 연결하는 방식으로 적용합니다. 아웃바운드 검사는 ACM에 가져온 CA 인증서가 필요하고, 클라이언트가 그 CA를 신뢰해야 합니다.
 
 ```bash
-# TLS Inspection Configuration 생성 (아웃바운드 검사: ACM에 가져온 CA 인증서 필요)
-# 정책에는 생성할 때만 연결할 수 있습니다 (나중에 추가·제거 불가, 교체만 가능).
 aws network-firewall create-tls-inspection-configuration \
   --tls-inspection-configuration-name "tls-inspect" \
   --tls-inspection-configuration '{
@@ -456,7 +498,7 @@ aws network-firewall create-tls-inspection-configuration \
         "CertificateAuthorityArn": "arn:aws:acm:ap-northeast-2:123456789012:certificate/xxxxxxxx",
         "Scopes": [
           {
-            "Sources": [{"AddressDefinition": "0.0.0.0/0"}],
+            "Sources": [{"AddressDefinition": "10.0.1.0/24"}],
             "Destinations": [{"AddressDefinition": "0.0.0.0/0"}],
             "SourcePorts": [{"FromPort": 0, "ToPort": 65535}],
             "DestinationPorts": [{"FromPort": 443, "ToPort": 443}],
@@ -465,30 +507,41 @@ aws network-firewall create-tls-inspection-configuration \
         ]
       }
     ]
-  }'
+  }' \
+  --region ap-northeast-2
 ```
 
-### 7-3. 멀티 AZ 고가용성 구성
+이후 `create-firewall-policy`의 정책 JSON에 `"TLSInspectionConfigurationArn"`을 넣어 새 정책을 만들고, `associate-firewall-policy`로 Firewall의 정책을 교체합니다. TLS 로그(`LogType: TLS`)는 이 설정이 있을 때만 기록됩니다.
+
+### 8-3. 멀티 AZ 구성
 
 ```bash
 # AZ별 Firewall Subnet 생성 후 Firewall에 추가
 aws network-firewall associate-subnets \
   --firewall-name "main-firewall" \
-  --subnet-mappings '[
-    {"SubnetId": "subnet-aaa"},
-    {"SubnetId": "subnet-bbb"}
-  ]'
+  --subnet-mappings SubnetId=subnet-aaaaaaaa SubnetId=subnet-bbbbbbbb \
+  --region ap-northeast-2
 ```
 
-🟡 AZ별로 Firewall Endpoint가 생성되며, 각 AZ의 Route Table에 해당 AZ의 Endpoint를 지정해야 합니다.
+🟡 AZ마다 Endpoint가 생깁니다. 각 AZ의 Protected Subnet RT와 IGW Edge RT 경로는 **같은 AZ의 Endpoint**를 가리키게 합니다. IGW Edge RT에는 AZ별 보호 서브넷 CIDR마다 그 AZ의 Endpoint로 가는 경로를 하나씩 둡니다.
 
-### 7-4. Terraform으로 관리
+Transit Gateway로 중앙 검사 VPC를 구성하면 Firewall Endpoint가 있는 VPC의 Transit Gateway attachment에 Appliance mode를 켭니다.
+
+```bash
+aws ec2 modify-transit-gateway-vpc-attachment \
+  --transit-gateway-attachment-id tgw-attach-xxxxxxxx \
+  --options ApplianceModeSupport=enable \
+  --region ap-northeast-2
+```
+
+### 8-4. Terraform으로 관리
 
 ```hcl
 resource "aws_networkfirewall_firewall" "main" {
   name                = "main-firewall"
   firewall_policy_arn = aws_networkfirewall_firewall_policy.main.arn
   vpc_id              = aws_vpc.main.id
+  delete_protection   = true
 
   subnet_mapping {
     subnet_id = aws_subnet.firewall.id
@@ -500,7 +553,7 @@ resource "aws_networkfirewall_firewall_policy" "main" {
 
   firewall_policy {
     stateless_default_actions          = ["aws:forward_to_sfe"]
-    stateless_fragment_default_actions = ["aws:drop"]
+    stateless_fragment_default_actions = ["aws:forward_to_sfe"]
 
     stateful_rule_group_reference {
       resource_arn = aws_networkfirewall_rule_group.stateful.arn
@@ -516,7 +569,7 @@ resource "aws_networkfirewall_rule_group" "stateful" {
   rule_group {
     rules_source {
       rules_string = <<-EOT
-        pass tcp 192.168.10.0/24 any -> 10.102.0.0/16 any (sid:1001; rev:1;)
+        pass tcp 192.168.10.0/24 any -> 10.0.0.0/16 any (sid:1001; rev:1;)
       EOT
     }
   }
@@ -525,67 +578,352 @@ resource "aws_networkfirewall_rule_group" "stateful" {
 
 [⬆ 목차로 돌아가기](#목차)
 
-## 8. 트러블슈팅
+---
 
-### No route to host / 연결 안 됨
+## 9. 동작 검증
 
-```bash
-# 1. FLOW 로그에서 트래픽 확인
-aws logs filter-log-events \
-  --log-group-name "/aws/network-firewall/flow" \
-  --filter-pattern "{ $.event.src_ip = \"192.168.10.12\" }"
-
-# 2. ALERT 로그에서 DROP 확인
-aws logs filter-log-events \
-  --log-group-name "/aws/network-firewall/alert" \
-  --filter-pattern "blocked"
-```
-
-### Route Table 설정 오류
-
-- **증상**: 트래픽이 Firewall을 경유하지 않음
-- **원인**: Route Table이 Firewall Endpoint가 아닌 IGW/NAT를 직접 가리킴
-- **해결**: 보호 대상 서브넷 Route Table의 0.0.0.0/0과 IGW Route Table의 보호 대상 CIDR을 Firewall Endpoint(vpce-xxx)로 수정 (Firewall Subnet의 0.0.0.0/0은 IGW 유지)
-
-### Firewall Endpoint ID 확인
+### 9-1. Firewall 상태
 
 ```bash
+# READY 이고 설정 동기화가 IN_SYNC 인지 확인
 aws network-firewall describe-firewall \
   --firewall-name "main-firewall" \
-  --query 'FirewallStatus.SyncStates.*.Attachment.EndpointId' \
-  --output text
+  --query "FirewallStatus.[Status,ConfigurationSyncStateSummary]" \
+  --output text \
+  --region ap-northeast-2
 ```
 
-### 규칙 즉시 적용 안 됨
-
-- **증상**: 규칙 추가 후에도 트래픽 차단/허용 안 됨
-- **원인**: Rule Group 업데이트 후 Policy 반영까지 수십 초 소요
-- **해결**: 1~2분 대기 후 재테스트
-
-### 특정 트래픽만 허용 (Default Deny 환경)
+### 9-2. 경로 확인
 
 ```bash
-# Stateful Rule Group에 PASS 규칙 추가
-pass tcp 192.168.10.0/24 any -> 10.102.0.0/16 80 (sid:1001; rev:1;)
-pass tcp 192.168.10.0/24 any -> 10.102.0.0/16 443 (sid:1002; rev:1;)
-pass icmp 192.168.10.0/24 any -> 10.102.0.0/16 any (sid:1003; rev:1;)
+# 각 Route Table에서 Firewall Endpoint로 가는 경로 확인
+aws ec2 describe-route-tables \
+  --filters "Name=vpc-id,Values=vpc-xxxxxxxx" \
+  --query "RouteTables[].[RouteTableId, Routes[?VpcEndpointId!=null].[DestinationCidrBlock,VpcEndpointId]]" \
+  --region ap-northeast-2
+```
+
+### 9-3. 허용·차단 시험
+
+보호 대상 서브넷의 인스턴스에서 시험합니다.
+
+```bash
+# 허용 목록 도메인: 응답 헤더가 와야 정상
+curl -sS -o /dev/null -w "%{http_code}\n" --max-time 10 https://www.example.com
+
+# 목록에 없는 도메인: 시간 초과 또는 연결 실패가 정상 (drop 이므로 응답 없음)
+curl -sS -o /dev/null -w "%{http_code}\n" --max-time 10 https://www.example.net
+```
+
+### 9-4. 로그와 지표
+
+```bash
+# 차단 이벤트 (ALERT 로그)
+aws logs filter-log-events \
+  --log-group-name "/aws/network-firewall/alert" \
+  --filter-pattern '{ $.event.alert.action = "blocked" }' \
+  --region ap-northeast-2
+
+# Stateful 엔진 차단 패킷 수 (최근 1시간)
+aws cloudwatch get-metric-statistics \
+  --namespace AWS/NetworkFirewall \
+  --metric-name DroppedPackets \
+  --dimensions Name=FirewallName,Value=main-firewall Name=AvailabilityZone,Value=ap-northeast-2a Name=Engine,Value=Stateful \
+  --start-time "$(date -u -d '-1 hour' +%Y-%m-%dT%H:%M:%SZ)" \
+  --end-time "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --period 300 \
+  --statistics Sum \
+  --region ap-northeast-2
+```
+
+ALERT 로그 예시는 다음과 같습니다.
+
+```json
+{
+  "firewall_name": "main-firewall",
+  "availability_zone": "ap-northeast-2a",
+  "event": {
+    "timestamp": "2026-05-12T10:00:00Z",
+    "flow_id": 123456789,
+    "event_type": "alert",
+    "src_ip": "203.0.113.50",
+    "src_port": 54321,
+    "dest_ip": "10.0.1.25",
+    "dest_port": 22,
+    "proto": "TCP",
+    "alert": {
+      "action": "blocked",
+      "signature": "Block SSH from outside",
+      "signature_id": 2001
+    }
+  }
+}
 ```
 
 [⬆ 목차로 돌아가기](#목차)
 
+---
+
+## 10. 트러블슈팅
+
+### 도메인 허용 목록이 HTTPS에 적용되지 않음
+
+- **증상**: 목록에 없는 도메인으로 HTTPS 접속이 되고 ALERT·FLOW 로그에도 남지 않음
+- **원인**: Stateless 규칙이나 Stateless 기본 동작이 TCP 443을 `aws:pass`로 처리해 Stateful 엔진을 건너뜀
+- **해결**: 해당 Stateless 규칙을 `aws:forward_to_sfe`로 바꾸거나 삭제하고, 정책 기본 동작을 `aws:forward_to_sfe`로 설정 ([3-1](#3-1-stateless-rule-group) 참고)
+
+### 트래픽이 Firewall을 지나지 않음
+
+- **증상**: 규칙과 무관하게 통신되고 로그가 비어 있음
+- **원인**: Route Table이 Firewall Endpoint가 아닌 IGW·NAT를 직접 가리킴
+- **해결**: Protected Subnet RT의 `0.0.0.0/0`과 IGW Edge RT의 보호 대상 CIDR을 Firewall Endpoint로 수정 (Firewall Subnet RT의 `0.0.0.0/0`은 IGW 유지)
+
+### 연결이 간헐적으로 끊김
+
+- **증상**: 일부 연결만 끊기거나 응답이 오지 않음
+- **원인**: 비대칭 라우팅. 한 방향만 Endpoint를 지나거나 방향마다 다른 AZ Endpoint를 지남, 또는 Transit Gateway attachment에 Appliance mode가 꺼져 있음
+- **해결**: 양방향 경로가 같은 AZ의 같은 Endpoint를 지나도록 RT를 맞추고, 중앙형이면 Appliance mode를 켬
+
+### 연결 문제 추적
+
+```bash
+# 1. FLOW 로그에서 특정 출발지 트래픽 확인 (FLOW를 CloudWatch Logs로 보낸 경우)
+aws logs filter-log-events \
+  --log-group-name "/aws/network-firewall/flow" \
+  --filter-pattern '{ $.event.src_ip = "10.0.1.25" }' \
+  --region ap-northeast-2
+
+# 2. ALERT 로그에서 차단 확인
+aws logs filter-log-events \
+  --log-group-name "/aws/network-firewall/alert" \
+  --filter-pattern '{ $.event.alert.action = "blocked" }' \
+  --region ap-northeast-2
+```
+
+### 규칙이 바로 적용되지 않음
+
+- **증상**: 규칙 추가 후에도 차단·허용이 바뀌지 않음
+- **원인**: Rule Group·정책 변경이 Endpoint에 동기화되는 데 시간이 걸림
+- **해결**: `ConfigurationSyncStateSummary`가 `IN_SYNC`가 될 때까지 기다린 뒤 다시 시험
+
+### 기본 차단 환경에서 특정 트래픽만 허용
+
+```text
+pass tcp 192.168.10.0/24 any -> 10.0.0.0/16 80 (sid:1001; rev:1;)
+pass tcp 192.168.10.0/24 any -> 10.0.0.0/16 443 (sid:1002; rev:1;)
+pass icmp 192.168.10.0/24 any -> 10.0.0.0/16 any (sid:1003; rev:1;)
+```
+
+Strict order와 Drop established 기본 동작을 쓰면 UDP·ICMP는 모두 차단되므로 필요한 경우 위처럼 명시적으로 허용합니다.
+
+### 로깅 설정을 한 번에 바꿀 때 오류
+
+- **증상**: `InvalidRequestException: Given logging configuration attempts to create/modify multiple log destination configs`
+- **원인**: 한 호출에서 로그 대상을 두 개 이상 추가·삭제함
+- **해결**: 로그 유형 수만큼 나눠서 하나씩 추가·삭제 ([11-2](#11-2-로깅-설정-제거) 참고)
+
+### Route Table 삭제 시 DependencyViolation
+
+- **증상**: `DependencyViolation: The routeTable 'rtb-xxxxxxxx' has dependencies and cannot be deleted.`
+- **원인**: Route Table에 연결(association)이 남아 있음. IGW Edge association처럼 서브넷 삭제와 무관한 연결도 포함
+- **해결**: 남은 association을 확인해 명시적으로 해제한 뒤 삭제
+
+```bash
+aws ec2 describe-route-tables \
+  --route-table-ids rtb-xxxxxxxx \
+  --query "RouteTables[0].Associations[].[RouteTableAssociationId,SubnetId,GatewayId]" \
+  --output text \
+  --region ap-northeast-2
+
+aws ec2 disassociate-route-table --association-id rtbassoc-xxxxxxxx --region ap-northeast-2
+aws ec2 delete-route-table --route-table-id rtb-xxxxxxxx --region ap-northeast-2
+```
+
+### VPC 삭제 시 DependencyViolation
+
+- **증상**: `DependencyViolation: The vpc 'vpc-xxxxxxxx' has dependencies and cannot be deleted.`
+- **원인**: Firewall과 NAT Gateway는 비동기로 삭제됨. 내부 리소스(Endpoint 등)가 정리되기 전에 VPC 삭제를 시도함
+- **해결**: Firewall은 목록에서 사라질 때까지, NAT Gateway는 상태가 `deleted`가 될 때까지 기다린 뒤 진행
+
+```bash
+# 결과가 비어 있으면 Firewall 삭제 완료
+aws network-firewall list-firewalls \
+  --query "Firewalls[?FirewallName=='main-firewall']" \
+  --output text \
+  --region ap-northeast-2
+
+# deleted 이면 NAT Gateway 삭제 완료
+aws ec2 describe-nat-gateways \
+  --nat-gateway-ids nat-xxxxxxxx \
+  --query "NatGateways[0].State" \
+  --output text \
+  --region ap-northeast-2
+```
+
+### 오류 요약
+
+| 오류                                                        | 원인                          | 해결                                      |
+|-------------------------------------------------------------|-------------------------------|-------------------------------------------|
+| `Cannot delete firewall with a logging configuration`       | 로깅 설정이 남아 있음         | [11-2](#11-2-로깅-설정-제거) 후 재시도    |
+| `InvalidRequestException: multiple log destination configs` | 로그 대상 동시 추가·제거 시도 | 한 번에 하나씩 순차 호출                  |
+| `InvalidTokenException`                                     | 오래된 UpdateToken 사용       | describe로 최신 UpdateToken을 받아 재시도 |
+| `InvalidRoute.NotFound`                                     | 경로가 이미 없음              | 무시하고 다음 단계 진행                   |
+| `ResourceNotFoundException`                                 | 이미 삭제됨                   | 무시하고 다음 단계 진행                   |
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 11. 삭제 순서
+
+삭제는 생성의 역순입니다. 트래픽을 먼저 원래 경로로 되돌린 뒤 Firewall을 지웁니다.
+
+```text
+1. Route Table을 원래 경로로 복원 (Protected Subnet RT, IGW Edge association 해제)
+2. 로깅 설정 제거 (로그 대상을 하나씩 줄임)
+3. Delete protection 해제 -> Firewall 삭제 -> 목록에서 사라질 때까지 대기
+4. Firewall Policy 삭제 (선택)
+5. Rule Group 삭제 (선택)
+6. (시험용 VPC 전체 정리 시) NAT GW 삭제 -> deleted 대기 -> EIP 해제
+7. 서브넷 삭제 -> Route Table association 해제 -> Route Table 삭제
+8. IGW detach -> 삭제 -> VPC 삭제
+```
+
+### 11-1. Route Table 복원
+
+```bash
+# Protected Subnet RT를 원래 IGW 경로로
+aws ec2 replace-route \
+  --route-table-id rtb-protected \
+  --destination-cidr-block 0.0.0.0/0 \
+  --gateway-id igw-xxxxxxxx \
+  --region ap-northeast-2
+
+# IGW Edge association 해제 후 Edge RT 삭제
+aws ec2 disassociate-route-table --association-id rtbassoc-edge --region ap-northeast-2
+aws ec2 delete-route-table --route-table-id rtb-edge --region ap-northeast-2
+```
+
+### 11-2. 로깅 설정 제거
+
+🟡 빈 배열로 여러 로그 대상을 한 번에 지울 수 없습니다. 남은 대상이 하나일 때만 빈 배열로 마지막 대상을 지웁니다.
+
+```bash
+# ALERT + FLOW 에서 FLOW 제거
+aws network-firewall update-logging-configuration \
+  --firewall-name "main-firewall" \
+  --logging-configuration '{
+    "LogDestinationConfigs": [
+      {
+        "LogType": "ALERT",
+        "LogDestinationType": "CloudWatchLogs",
+        "LogDestination": {"logGroup": "/aws/network-firewall/alert"}
+      }
+    ]
+  }' \
+  --region ap-northeast-2
+
+# 마지막 남은 ALERT 제거
+aws network-firewall update-logging-configuration \
+  --firewall-name "main-firewall" \
+  --logging-configuration '{"LogDestinationConfigs": []}' \
+  --region ap-northeast-2
+```
+
+### 11-3. Firewall 삭제
+
+```bash
+# Delete protection 확인 (true 이면 삭제 불가)
+aws network-firewall describe-firewall \
+  --firewall-name "main-firewall" \
+  --query "Firewall.DeleteProtection" \
+  --region ap-northeast-2
+
+aws network-firewall update-firewall-delete-protection \
+  --firewall-name "main-firewall" \
+  --no-delete-protection \
+  --region ap-northeast-2
+
+aws network-firewall delete-firewall \
+  --firewall-name "main-firewall" \
+  --region ap-northeast-2
+```
+
+상태는 `DELETING`을 거쳐 사라집니다. 목록에서 사라졌는지는 [10장의 VPC DependencyViolation](#vpc-삭제-시-dependencyviolation) 명령으로 확인합니다.
+
+### 11-4. Policy와 Rule Group 삭제 (선택)
+
+```bash
+aws network-firewall delete-firewall-policy \
+  --firewall-policy-name "main-policy" \
+  --region ap-northeast-2
+
+aws network-firewall delete-rule-group \
+  --rule-group-name "stateless-basic" \
+  --type STATELESS \
+  --region ap-northeast-2
+
+aws network-firewall delete-rule-group \
+  --rule-group-name "allow-domains" \
+  --type STATEFUL \
+  --region ap-northeast-2
+```
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 12. 운영 체크리스트
+
+### 구성 전
+
+- [ ] AZ마다 전용 Firewall Subnet이 있고 다른 리소스가 없음
+- [ ] 변경 전 Route Table을 저장함 (롤백용)
+- [ ] 정책 평가 순서(Action·Strict)와 Rule Group 용량을 정함 (생성 후 변경 불가)
+- [ ] 도메인 필터링·IPS 대상 트래픽이 Stateless 단계에서 `aws:forward_to_sfe`로 넘어감
+- [ ] 관리형 규칙 그룹의 `ActionOrder`·`StrictOrder`가 정책 평가 순서와 맞음
+
+### 전환 시
+
+- [ ] Firewall `READY`, 설정 `IN_SYNC` 확인 후 경로 전환
+- [ ] IGW Edge RT와 Protected Subnet RT를 같은 AZ Endpoint로 함께 바꿈 (대칭)
+- [ ] 중앙형이면 Transit Gateway attachment의 Appliance mode 켬
+- [ ] 허용·차단 시험과 ALERT 로그 확인
+
+### 운영 중
+
+- [ ] ALERT 로그와 `DroppedPackets` 지표에 경보 설정
+- [ ] 규칙 변경은 describe → UpdateToken → update 순서로, 변경 후 `IN_SYNC` 확인
+- [ ] 로그 보관 기간과 S3 수명 주기 정책 설정
+- [ ] Delete protection 켜 둠
+- [ ] AZ당 100 Gbps 한도와 쿼터 사용량 주기적 확인
+- [ ] 사용하지 않는 시험용 Firewall은 삭제 (Endpoint 시간 요금)
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
 ## 참고 자료
 
-- AWS Network Firewall: [docs.aws.amazon.com](https://docs.aws.amazon.com/network-firewall/latest/developerguide/) — ★★★☆☆
+- AWS Network Firewall 개발자 가이드: [docs.aws.amazon.com/network-firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/) — ★★★☆☆ (확인일 2026-12-14)
+- 규칙 액션(Pass·Drop·Forward to stateful): [docs.aws.amazon.com/.../rule-action](https://docs.aws.amazon.com/network-firewall/latest/developerguide/rule-action.html) — ★★★☆☆ (확인일 2026-12-14)
+- Network Firewall 규칙 엔진: [docs.aws.amazon.com/.../firewall-rules-engines](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-rules-engines.html) — ★★★☆☆ (확인일 2026-12-14)
+- Suricata 규칙 평가 순서: [docs.aws.amazon.com/.../suricata-rule-evaluation-order](https://docs.aws.amazon.com/network-firewall/latest/developerguide/suricata-rule-evaluation-order.html) — ★★★☆☆ (확인일 2026-12-14)
+- Firewall Policy 설정: [docs.aws.amazon.com/.../firewall-policy-settings](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-settings.html) — ★★★☆☆ (확인일 2026-12-14)
+- VPC Route Table 구성: [docs.aws.amazon.com/.../vpc-config-route-tables](https://docs.aws.amazon.com/network-firewall/latest/developerguide/vpc-config-route-tables.html) — ★★★☆☆ (확인일 2026-12-14)
+- 단일 AZ IGW 구성의 Route Table: [docs.aws.amazon.com/.../arch-single-zone-igw](https://docs.aws.amazon.com/network-firewall/latest/developerguide/arch-single-zone-igw.html) — ★★★☆☆ (확인일 2026-11-16)
+- Transit Gateway attachment와 Appliance mode: [docs.aws.amazon.com/.../vpc-config-tgw-multi-az](https://docs.aws.amazon.com/network-firewall/latest/developerguide/vpc-config-tgw-multi-az.html) — ★★★☆☆ (확인일 2026-12-14)
+- 로깅: [docs.aws.amazon.com/.../firewall-logging](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-logging.html) — ★★★☆☆ (확인일 2026-12-14)
+- UpdateLoggingConfiguration(한 번에 하나씩 변경): [docs.aws.amazon.com/.../API_UpdateLoggingConfiguration](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_UpdateLoggingConfiguration.html) — ★★★☆☆ (확인일 2026-12-14)
+- LogDestinationConfig(대상별 키): [docs.aws.amazon.com/.../API_LogDestinationConfig](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_LogDestinationConfig.html) — ★★★☆☆ (확인일 2026-12-14)
+- FirewallStatus: [docs.aws.amazon.com/.../API_FirewallStatus](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_FirewallStatus.html) — ★★★☆☆
+- UpdateFirewallPolicy(UpdateToken 필수): [docs.aws.amazon.com/.../API_UpdateFirewallPolicy](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_UpdateFirewallPolicy.html) — ★★★☆☆
+- CloudWatch 지표: [docs.aws.amazon.com/.../monitoring-cloudwatch](https://docs.aws.amazon.com/network-firewall/latest/developerguide/monitoring-cloudwatch.html) — ★★★☆☆ (확인일 2026-12-14)
+- 위협 시그니처 관리형 규칙 그룹: [docs.aws.amazon.com/.../aws-managed-rule-groups-threat-signature](https://docs.aws.amazon.com/network-firewall/latest/developerguide/aws-managed-rule-groups-threat-signature.html) — ★★★☆☆
+- TLS Inspection Configuration: [docs.aws.amazon.com/.../tls-inspection-configurations](https://docs.aws.amazon.com/network-firewall/latest/developerguide/tls-inspection-configurations.html) — ★★★☆☆ (확인일 2026-12-14)
+- AWS CLI network-firewall 명령: [awscli.amazonaws.com](https://awscli.amazonaws.com/v2/documentation/api/latest/reference/network-firewall/index.html) — ★★★☆☆
 - Suricata Rule Language: [suricata.readthedocs.io](https://suricata.readthedocs.io/en/latest/rules/) — ★★★☆☆
 - AWS Network Firewall Workshop: [catalog.workshops.aws](https://catalog.workshops.aws/networkfirewall) — ★★☆☆☆
-- Network Firewall 규칙 엔진 기본 동작: [docs.aws.amazon.com/.../firewall-rules-engines](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-rules-engines.html) — ★★★☆☆
-- Stateful 규칙 액션(PASS/DROP/REJECT/ALERT): [docs.aws.amazon.com/.../rule-action](https://docs.aws.amazon.com/network-firewall/latest/developerguide/rule-action.html) — ★★★☆☆
-- 로그 유형(Alert·Flow·TLS): [docs.aws.amazon.com/.../firewall-logging](https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-logging.html) — ★★★☆☆
-- UpdateLoggingConfiguration(한 번에 하나씩 변경): [docs.aws.amazon.com/.../API_UpdateLoggingConfiguration](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_UpdateLoggingConfiguration.html) — ★★★☆☆
-- UpdateFirewallPolicy(UpdateToken 필수): [docs.aws.amazon.com/.../API_UpdateFirewallPolicy](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_UpdateFirewallPolicy.html) — ★★★☆☆
-- 위협 시그니처 관리형 규칙 그룹: [docs.aws.amazon.com/.../aws-managed-rule-groups-threat-signature](https://docs.aws.amazon.com/network-firewall/latest/developerguide/aws-managed-rule-groups-threat-signature.html) — ★★★☆☆
-- 단일 AZ IGW 구성의 Route Table: [docs.aws.amazon.com/.../arch-single-zone-igw](https://docs.aws.amazon.com/network-firewall/latest/developerguide/arch-single-zone-igw.html) — ★★★☆☆ (확인일 2026-11-16)
-- IGW·NAT Gateway 구성: [docs.aws.amazon.com/.../arch-igw-ngw](https://docs.aws.amazon.com/network-firewall/latest/developerguide/arch-igw-ngw.html) — ★★★☆☆ (확인일 2026-11-16)
 
 ---
 
@@ -602,6 +940,6 @@ pass icmp 192.168.10.0/24 any -> 10.102.0.0/16 any (sid:1003; rev:1;)
 
 **작성일**: 2026-05-12
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
