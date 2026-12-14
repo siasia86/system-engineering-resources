@@ -319,11 +319,11 @@ description = "Slack Webhook URL"
 regex = '''hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[a-zA-Z0-9]+'''
 tags = ["webhook", "slack"]
 
-# 외부 IP 대역
+# 외부 IP 대역 (예시: RFC 5737 문서용 대역. 실제 조직 대역으로 바꿔 씀)
 [[rules]]
-id = "company-external-ip"
-description = "Company external IP range (112.x.x.x)"
-regex = '''112\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'''
+id = "org-external-ip"
+description = "Organization external IP range (example 203.0.113.0/24)"
+regex = '''203\.0\.113\.[0-9]{1,3}'''
 tags = ["network", "external"]
 ```
 
@@ -333,7 +333,7 @@ tags = ["network", "external"]
 - `[[rules.allowlists]]`: 해당 `[[rules]]`에만 적용되는 규칙별 예외입니다.
 - `minVersion`: 설정 기능을 지원하는 최소 Gitleaks 버전입니다. 정확한 버전 고정은 설치 스크립트와 CI에서 별도로 관리합니다.
 
-🟡 `company-external-ip`는 `112.x.x.x` 전체를 탐지하므로 오탐 가능성이 높습니다. 실제 회사 IP 대역을 확인한 뒤 범위를 좁히거나 별도 네트워크 검사로 분리합니다.
+🟡 `org-external-ip`의 `203.0.113.0/24`는 문서용 예시 대역입니다. 실제 조직이 쓰는 공인 대역으로 바꾸되, `112.x.x.x`처럼 첫 옥텟만 고정하면 다른 조직의 주소까지 탐지해 오탐이 많아집니다. 할당받은 범위만큼 좁히거나 별도 네트워크 검사로 분리합니다.
 
 ### 설정 항목
 
@@ -751,6 +751,6 @@ for r in rules: print(r)
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

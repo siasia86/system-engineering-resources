@@ -16,6 +16,8 @@ sources:
 
 # CentOS 5.11 e4fsprogs 참조 노트
 
+> 🟡 CentOS 5는 2017-03-31에 지원이 끝난 배포판입니다. 이 노트는 남아 있는 레거시 서버를 점검할 때의 참고용이며, 경로(`/data01`)와 장치(`/dev/sdb`·`/dev/sdc`)는 예시입니다. 명령을 실행하기 전에 `lsblk`·`blkid`로 대상 장치를 다시 확인합니다.
+
 ## 1. 패키지 정보
 
 CentOS 5.x에서는 EXT4 도구가 e2fsprogs와 **별도 패키지**로 분리되어 있습니다.
@@ -141,6 +143,8 @@ mount /data01/server/log
 
 # 3. superblock 손상 시
 # 백업 superblock 위치 확인
+# 🟡 -n은 "실제로 만들지 않음" 옵션입니다. -n을 빠뜨리면 파일 시스템을 새로 만들어 데이터가 지워집니다.
+# 포맷 당시와 다른 옵션(블록 크기 등)을 쓰면 위치가 다르게 나올 수 있습니다.
 mkfs.ext4 -n /dev/sdb | grep -i superblock
 # 백업 superblock으로 검사
 fsck.ext4 -b 32768 -fy /dev/sdb
