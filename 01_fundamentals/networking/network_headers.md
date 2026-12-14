@@ -449,10 +449,10 @@ X-Real-IP: 192.168.1.100
 ### X-Forwarded-For 예시
 
 ```
-Client     (1.2.3.4) → Proxy1 (10.0.0.1) → Proxy2 (10.0.0.2) → Server
+Client     (203.0.113.7) → Proxy1 (10.0.0.1) → Proxy2 (10.0.0.2) → Server
 
 Server가 받는 헤더:
-X-Forwarded-For: 1.2.3.4, 10.0.0.1
+X-Forwarded-For: 203.0.113.7, 10.0.0.1
 ```
 
 ### HTTP/2 vs HTTP/1.1
@@ -462,7 +462,7 @@ X-Forwarded-For: 1.2.3.4, 10.0.0.1
 | **형식**       | 텍스트    | 바이너리             |
 | **멀티플렉싱** | 불가능    | 가능                 |
 | **헤더 압축**  | 없음      | HPACK                |
-| **서버 푸시**  | 불가능    | 가능                 |
+| **서버 푸시**  | 불가능    | 가능(브라우저 제거)  |
 | **연결**       | 순차 처리 | 1개 연결로 다중 요청 |
 
 ### 보안 헤더
@@ -507,7 +507,7 @@ Client                                              Server
     └── Encrypted Communication Start ─────────────────┘
 ```
 
-서버 인증서는 ServerHello 안이 아니라 별도 Certificate 메시지로 보냅니다. ServerKeyExchange는 ECDHE 같은 임시 키 교환에서만 보냅니다(RFC 5246 §7.3). TLS 1.3은 ClientKeyExchange 없이 ClientHello·ServerHello의 key_share 확장으로 키를 교환하고, ServerHello 뒤 메시지(인증서 포함)를 암호화합니다(RFC 8446 §2).
+서버 인증서는 ServerHello 안이 아니라 별도 Certificate 메시지로 보냅니다. ServerKeyExchange는 ECDHE 같은 임시 키 교환에서만 보냅니다(RFC 5246 §7.3). TLS 1.3은 ClientKeyExchange 없이 ClientHello·ServerHello의 key_share 확장으로 키를 교환하고, ServerHello 뒤 메시지(인증서 포함)를 암호화합니다(RFC 9846 §2).
 
 ### TLS Record 헤더 (5 bytes)
 
@@ -871,6 +871,6 @@ quic
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-11-22
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

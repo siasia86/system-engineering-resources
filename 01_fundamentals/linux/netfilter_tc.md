@@ -61,7 +61,7 @@ iptables -L | grep policy
 # 규칙 추가
 iptables -A INPUT -p tcp --dport 22 -j ACCEPT
 iptables -A INPUT -p tcp --dport 80 -j ACCEPT
-iptables -A INPUT -j DROP   # 나머지 차단
+iptables -A INPUT -j DROP   # 나머지 차단 (주의: 앞에 lo·ESTABLISHED,RELATED 허용 규칙이 없으면 응답 패킷까지 막혀 원격 접속이 끊길 수 있음)
 
 # 규칙 삽입 (맨 앞)
 iptables -I INPUT 1 -s 10.0.0.0/8 -j ACCEPT
@@ -96,7 +96,7 @@ conntrack -L
 conntrack -L | grep ESTABLISHED | wc -l
 
 # 특정 연결 삭제
-conntrack -D -s 1.2.3.4
+conntrack -D -s 203.0.113.4
 
 # conntrack 테이블 크기
 cat /proc/sys/net/netfilter/nf_conntrack_max

@@ -153,7 +153,7 @@ Neovim을 tmux 안에서 실행하면 바깥쪽 tmux pane과 안쪽 Neovim windo
 
 ## 4. window 관리
 
-window은 하나의 session 안에서 전환하는 탭과 같은 단위입니다.
+window는 하나의 session 안에서 전환하는 탭과 같은 단위입니다.
 
 ```text
 C-b c                  새 window 생성
@@ -165,7 +165,7 @@ C-b ,                  현재 window 이름 변경
 C-b &                  현재 window 종료
 ```
 
-command line에서 window을 생성하거나 이름을 지정할 수도 있습니다.
+command line에서 window를 생성하거나 이름을 지정할 수도 있습니다.
 
 ```bash
 tmux new-window -t ops -n logs
@@ -173,14 +173,14 @@ tmux rename-window -t 'ops:^' editor    # ^: 번호가 가장 작은 window (bas
 tmux list-windows -t ops
 ```
 
-현재 window과 pane 목록을 확인합니다.
+현재 window와 pane 목록을 확인합니다.
 
 ```bash
 tmux list-windows -a
 tmux list-panes -a
 ```
 
-운영 작업에서는 다음처럼 역할별 window을 나누면 관리하기 쉽습니다.
+운영 작업에서는 다음처럼 역할별 window를 나누면 관리하기 쉽습니다.
 
 ```text
 ops session
@@ -286,7 +286,7 @@ cp ~/.tmux.conf ~/.tmux.conf.bak
 SSH 연결이 끊겨도 session을 유지하려면 원격 호스트에 접속한 뒤 tmux를 먼저 시작합니다.
 
 ```bash
-ssh Secureuser123@example.com
+ssh user@example.com
 tmux new-session -A -s ops
 ```
 
@@ -299,7 +299,7 @@ C-b d
 다시 접속한 뒤 session에 연결합니다.
 
 ```bash
-ssh Secureuser123@example.com
+ssh user@example.com
 tmux attach-session -t ops
 ```
 
@@ -381,6 +381,6 @@ tmux source-file ~/.tmux.conf
 
 **작성일**: 2026-08-28
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

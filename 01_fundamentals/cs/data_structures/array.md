@@ -105,7 +105,7 @@ Capacity 4 → Full    → New Array(Capacity 8) Alloc → Copy → Old Free
 ```
 
 - 확장 시 복사 비용: O(n)
-- 하지만 n번 삽입 중 확장은 log n번 → amortized O(1)
+- 하지만 n번 삽입 동안 복사량 합계가 n + n/2 + n/4 + … < 2n이므로 → amortized O(1)
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -179,6 +179,9 @@ def rotate(nums, k):
 - 동적 프로그래밍 테이블
 - 스택, 큐의 내부 구현
 - 이미지 처리 (픽셀 배열)
+
+[⬆ 목차로 돌아가기](#목차)
+
 ---
 
 ## 참고 자료
@@ -201,6 +204,6 @@ def rotate(nums, k):
 
 **작성일**: 2026-04-04
 
-**마지막 업데이트**: 2026-04-22
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

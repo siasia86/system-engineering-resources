@@ -170,7 +170,6 @@ MySQL의 [COMMIT 설명](https://dev.mysql.com/doc/refman/8.4/en/commit.html)에
 - MySQL 8.4 [COMMIT](https://dev.mysql.com/doc/refman/8.4/en/commit.html)·[일관 읽기](https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html)·[격리 수준](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html) — ★★★☆☆
 - .NET 10 [Process.StandardOutput](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.standardoutput?view=net-10.0)·[Process.Kill](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.kill?view=net-10.0) — ★★★☆☆
 - Windows [Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects) — ★★★☆☆
-
 - Unity Test Framework (Unity 6.3 LTS): [docs.unity.com](https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/test-framework-introduction) — ★★★☆☆
   - 편집기에 포함된 core 패키지라 Package Manager에서 판을 따로 고를 수 없습니다.
 - [게임 테스트 케이스 설계](game_test_case_design.md)
@@ -192,6 +191,6 @@ MySQL의 [COMMIT 설명](https://dev.mysql.com/doc/refman/8.4/en/commit.html)에
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-12-04
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

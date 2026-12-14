@@ -271,7 +271,7 @@ cat /sys/module/nf_conntrack/parameters/hashsize
 
 ```bash
 # 특정 포트를 사용하는 프로세스 찾기
-grep -r ":1F90" /proc/net/tcp  # 0x1F90 = 8080
+grep -r ":1F90" /proc/net/tcp  # 0x1F90 = 8080 (소켓 inode만 나옴, 프로세스는 /proc/*/fd 대조 또는 ss -tlnp)
 
 # 프로세스가 열고 있는 파일 확인
 ls -la /proc/<PID>/fd | grep -v "^total"

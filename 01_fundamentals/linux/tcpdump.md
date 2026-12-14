@@ -309,7 +309,7 @@ sudo tcpdump -i eth0 -A -s 0 'tcp port 80 and (tcp[((tcp[12:1] & 0xf0) >> 2):4] 
 sudo tcpdump -i eth0 -n port 53
 
 # 특정 도메인
-sudo tcpdump -i eth0 -n port 53 | grep google.com
+sudo tcpdump -i eth0 -n port 53 | grep example.com
 ```
 
 ### 예제 3: 특정 IP 간 통신
@@ -493,7 +493,7 @@ tcpdump -r $PCAP_FILE -nn | awk '{print $5}' | cut -d. -f5 | cut -d: -f1 | sort 
 sudo tcpdump
 
 # 또는 권한 부여
-sudo setcap cap_net_raw,cap_net_admin=eip /usr/sbin/tcpdump
+sudo setcap cap_net_raw,cap_net_admin=eip /usr/sbin/tcpdump   # 주의: 실행 권한이 있는 모든 사용자가 패킷을 캡처할 수 있게 됨. 전용 그룹으로 실행 권한 제한
 ```
 
 ### 문제 2: "No suitable device found"
@@ -613,6 +613,6 @@ editcap -F pcapng capture.pcap capture.pcapng
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -159,7 +159,7 @@ reboot -f
 
 - GRUB에 패스워드가 설정된 경우 → rescue/live CD 부팅 후 chroot로 복구
 - 디스크 암호화(LUKS) 환경 → 암호화 패스프레이즈 없으면 복구 불가
-- 클라우드 VM(AWS, GCP 등) → 콘솔 접근 불가하므로 rescue mode 또는 디스크 분리 후 다른 VM에 마운트하여 복구
+- 클라우드 VM(AWS, GCP 등) → 직렬 콘솔(EC2 Serial Console, GCP 직렬 콘솔 등)이 켜져 있으면 그것을 쓰고, 없으면 rescue mode 또는 디스크 분리 후 다른 VM에 마운트하여 복구
 
 
 ---
@@ -185,6 +185,6 @@ reboot -f
 
 **작성일**: 2026-04-28
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

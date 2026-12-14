@@ -275,10 +275,10 @@ VPN Client> AccountRetrySet myconn /NUM:999 /INTERVAL:15
 ### DHCP로 IP 할당
 
 ```bash
-# Ubuntu
-dhclient vpn_vpn0
+# Ubuntu 24.04 (dhcpcd-base 기본, dhclient 없음). 원격 서버는 기본 경로 주의
+dhcpcd vpn_vpn0
 
-# Rocky Linux
+# Rocky Linux 8·9 (Rocky 10은 dhclient 제거, 고정 IP 사용)
 dhclient vpn_vpn0
 ```
 
@@ -747,6 +747,6 @@ ip addr show tun0
 
 **작성일**: 2026-05-11
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

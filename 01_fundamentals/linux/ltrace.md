@@ -233,7 +233,7 @@ struct dirent {
 ### 9. 파일명 처리
 
 ```c
-strlen("check_windows_logs.sh")  = 21
+strlen("example_backup_job.sh")  = 21
 __memcpy_chk(0x647c31e54cf0, 0x647c31e4ce2b, 22, 22)  = 0x647c31e54cf0
 ```
 - **동작**:
@@ -247,13 +247,13 @@ __memcpy_chk(0x647c31e54d10, 0x647c31e4cec3, 18, 18)  = 0x647c31e54d10
 - 각 파일에 대해 동일한 과정 반복
 
 ```c
-strlen("03_AWS")  = 6
+strlen("images")  = 6
 __memcpy_chk(0x647c31e54d30, 0x647c31e4cf0b, 7, 7)  = 0x647c31e54d30
 ```
 - 디렉토리도 동일하게 처리
 
 ```c
-strlen("proxy_protocol_v2_test.ps1")  = 26
+strlen("example_network_test01.ps1")  = 26
 __memcpy_chk(0x647c31e54d70, 0x647c31e4cf53, 27, 27)  = 0x647c31e54d70
 ```
 
@@ -590,7 +590,7 @@ ltrace -e 'socket+connect+send+recv' myapp
 # 터미널 1: ltrace
 ltrace -o ltrace.log myapp
 
-# 터미널 2: strace
+# 터미널 2: strace (주의: 한 프로세스에는 ptrace 추적자가 하나만 붙으므로 ltrace 실행 중에는 실패함. 따로 실행하거나 ltrace -S 사용)
 strace -o strace.log -p $(pgrep myapp)
 
 # 또는 한 번에
@@ -899,8 +899,6 @@ ltrace -c -p <PID>
 
 ---
 
----
-
 ## 참고 자료
 
 - ltrace man page: [man7.org](https://man7.org/linux/man-pages/man1/ltrace.1.html) — ★★★☆☆
@@ -920,6 +918,6 @@ ltrace -c -p <PID>
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

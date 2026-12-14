@@ -92,7 +92,7 @@ class Stack:
 
 ## 6. 응용 구현
 
-### 최소값 스택 (Min Stack)
+### 최솟값 스택 (Min Stack)
 
 push/pop/getMin 모두 O(1).
 
@@ -215,6 +215,9 @@ def eval_postfix(tokens):
 - Undo/Redo 기능
 - 브라우저 뒤로가기/앞으로가기
 - 컴파일러 구문 분석
+
+[⬆ 목차로 돌아가기](#목차)
+
 ---
 
 ## 참고 자료
@@ -237,6 +240,6 @@ def eval_postfix(tokens):
 
 **작성일**: 2026-04-04
 
-**마지막 업데이트**: 2026-04-22
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

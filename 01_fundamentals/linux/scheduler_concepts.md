@@ -133,7 +133,7 @@ cat /proc/cpuinfo | grep "processor\|physical id\|core id" | head -20
 
 ```bash
 # nice 값 확인 (-20 ~ +19, 낮을수록 높은 우선순위)
-ps -o pid,ni,pri,comm -p <pid>
+ps -o pid,ni,priority,comm -p <pid>
 
 # nice 값으로 실행
 nice -n 10 ./backup.sh      # 낮은 우선순위로 실행

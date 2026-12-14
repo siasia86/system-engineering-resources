@@ -709,7 +709,7 @@ Content-Type: application/json
 
 {
   "email": "user@example.com",
-  "password": "hashed_password"
+  "password": "<PASSWORD>"
 }
 ```
 
@@ -736,7 +736,7 @@ Authorization: Bearer <ACCESS_TOKEN>
 ```javascript
 // 서버 설정 예시 (Node.js/Express)
 app.use(cors({
-  origin: 'https://trusted-domain.com',  // 특정 도메인만 허용
+  origin: 'https://app.example.com',     // 특정 도메인만 허용
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true
@@ -924,6 +924,6 @@ Response: 500 Internal Server Error
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

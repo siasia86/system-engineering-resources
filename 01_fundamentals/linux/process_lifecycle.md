@@ -152,7 +152,7 @@ int main() {
         execlp("ls", "ls", "-la", NULL);
         perror("exec failed");  // exec 성공 시 이 줄은 실행 안 됨
     } else {
-        wait(NULL);  // 자식 wait for exit
+        wait(NULL);  // 자식 종료 대기
     }
     return 0;
 }

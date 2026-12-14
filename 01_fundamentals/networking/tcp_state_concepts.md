@@ -217,7 +217,7 @@ Client                                            Server
 - 연결 타임아웃
 - 애플리케이션 강제 종료 (kill -9)
 - 방화벽에서 차단
-- SO_LINGER 옵션 사용
+- SO_LINGER를 l_linger=0으로 설정한 뒤 close()
 
 ### 특징
 - 4-Way Handshake 없이 즉시 종료
@@ -355,6 +355,6 @@ sysctl -w net.ipv4.ip_local_port_range="10000 65535"
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

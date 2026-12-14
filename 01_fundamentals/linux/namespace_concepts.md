@@ -362,7 +362,7 @@ nsenter -t <container_pid> --net ip addr
 # → SSH 또는 콘솔로만 접근 가능
 ```
 
-🟡 Docker가 namespace로 격리하더라도 커널을 공유하므로, 커널 취약점(예: Dirty COW, runc 탈출)은 모든 컨테이너에 영향을 줍니다. VM은 하이퍼바이저 취약점이 아닌 이상 격리가 유지됩니다.
+🟡 Docker가 namespace로 격리하더라도 커널을 공유하므로, 커널 취약점(예: Dirty COW)과 런타임 취약점(예: runc 탈출, CVE-2019-5736)은 모든 컨테이너에 영향을 줄 수 있습니다. VM은 하이퍼바이저 취약점이 아닌 이상 격리가 유지됩니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -391,17 +391,17 @@ ip addr    # lo만 존재 (격리된 네트워크)
 exit
 ```
 
-| 옵션             | namespace                      |
-|------------------|--------------------------------|
-| `--mount`, `-m`  | mnt                            |
-| `--pid`, `-p`    | pid                            |
-| `--net`, `-n`    | net                            |
-| `--uts`, `-u`    | uts                            |
-| `--ipc`, `-i`    | ipc                            |
-| `--user`, `-U`   | user                           |
-| `--cgroup`, `-C` | cgroup                         |
-| `--fork`, `-f`   | fork 후 실행 (pid ns에 필수)   |
-| `--mount-proc`   | /proc 재마운트 (pid ns에 필수) |
+| 옵션             | namespace                                           |
+|------------------|-----------------------------------------------------|
+| `--mount`, `-m`  | mnt                                                 |
+| `--pid`, `-p`    | pid                                                 |
+| `--net`, `-n`    | net                                                 |
+| `--uts`, `-u`    | uts                                                 |
+| `--ipc`, `-i`    | ipc                                                 |
+| `--user`, `-U`   | user                                                |
+| `--cgroup`, `-C` | cgroup                                              |
+| `--fork`, `-f`   | fork 후 실행 (pid ns에 필수)                        |
+| `--mount-proc`   | /proc 재마운트 (pid ns에서 ps 결과를 맞추려면 필요) |
 
 [⬆ 목차로 돌아가기](#목차)
 

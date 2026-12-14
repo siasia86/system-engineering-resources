@@ -151,7 +151,7 @@ lsof -i -s TCP:ESTABLISHED
 lsof -i @192.168.1.100
 
 # 특정 호스트
-lsof -i @google.com
+lsof -i @example.com
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -294,7 +294,7 @@ lsof -d cwd  # 현재 디렉토리
 lsof -i :8080
 
 # 프로세스 종료
-kill $(lsof -t -i :8080)
+kill $(lsof -t -i TCP:8080 -s TCP:LISTEN)   # LISTEN만: 8080에 접속 중인 클라이언트까지 죽이지 않도록
 ```
 
 ### 2. 디스크 공간 누수 의심
@@ -557,6 +557,6 @@ done
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

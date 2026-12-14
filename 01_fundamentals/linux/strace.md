@@ -365,7 +365,7 @@ close(3) = 0
 
 ```c
 fstat(1, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
-write(1, "03_AWS\n04_zabbix_haproxy_setup.s"..., 952) = 952
+write(1, "images\nexample_service_setup01.s"..., 952) = 952
 ```
 - **크기**: 952바이트 출력
 - **의미**: 파일 목록 출력
@@ -440,7 +440,7 @@ strace -e openat,read,write ls
 strace -e trace=file ls
 
 # 네트워크 관련만
-strace -e trace=network curl google.com
+strace -e trace=network curl example.com
 ```
 
 ### 출력 제어
@@ -522,7 +522,7 @@ strace -e trace=file ls
 
 ### 2. 네트워크 디버깅
 ```bash
-strace -e trace=network curl google.com
+strace -e trace=network curl example.com
 ```
 
 ### 3. 성능 분석
@@ -939,7 +939,7 @@ time strace ls -R /usr > /dev/null 2>&1
 
 **에러:**
 ```
-Could not attach to process. ptrace: Operation not permitted
+strace: attach: ptrace(PTRACE_SEIZE, 1234): Operation not permitted
 ```
 
 **원인:**
@@ -1195,13 +1195,11 @@ strace -e trace=file -p <PID>
 # 3. 시간 제한
 timeout 300 strace -o /tmp/trace.log -p <PID>
 
-# 4. 로그 크기 제한
+# 4. 출력 문자열 길이 제한 (로그 크기도 줄어듦)
 strace -o /tmp/trace.log -s 128 -p <PID>
 ```
 
 [⬆ 목차로 돌아가기](#목차)
-
----
 
 ---
 
@@ -1227,6 +1225,6 @@ strace -o /tmp/trace.log -s 128 -p <PID>
 
 **작성일**: 2026-01-29
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

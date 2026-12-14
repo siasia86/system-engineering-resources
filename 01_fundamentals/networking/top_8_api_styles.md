@@ -279,7 +279,7 @@ Host: receiver.example.com
 Content-Type: application/json
 X-Event-Type: order.created
 X-Event-Id: evt_20260821_0001
-X-Signature: SecureToken123
+X-Signature: sha256=<HMAC_HEX>
 
 {
   "id": "evt_20260821_0001",
@@ -471,6 +471,6 @@ Developer tooling: JSON-RPC over stdio or HTTP
 
 **작성일**: 2026-08-21
 
-**마지막 업데이트**: 2026-08-21
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

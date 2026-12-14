@@ -339,7 +339,7 @@ cat /proc/sys/kernel/perf_event_paranoid
 # 임시 변경
 echo -1 | sudo tee /proc/sys/kernel/perf_event_paranoid
 
-# 영구 변경
+# 영구 변경 (주의: -1은 모든 사용자에게 커널 프로파일링·추적을 허용하므로 개발·시험 호스트에서만)
 echo "kernel.perf_event_paranoid = -1" | sudo tee -a /etc/sysctl.conf
 ```
 
@@ -492,6 +492,6 @@ diff before.txt after.txt
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

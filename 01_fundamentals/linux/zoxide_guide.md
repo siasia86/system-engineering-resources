@@ -254,7 +254,7 @@ grep -n "zoxide init" ~/.zshrc ~/.bashrc 2>/dev/null
 
 - `z: command not found`: `zoxide init` 설정을 shell 설정 파일에 추가하지 않은 상태입니다.
 - 후보가 없음: 해당 경로를 방문하지 않았거나 `zoxide add`가 필요합니다.
-- 잘못된 경로 선택: `zoxide query -l`로 학습 목록을 정리합니다.
+- 잘못된 경로 선택: `zoxide query -l`로 학습 목록을 확인하고 `zoxide remove`로 정리합니다.
 - `zi` 실행 실패: `fzf` 설치와 interactive terminal 여부를 확인합니다.
 - 새 terminal에서 동작하지 않음: `.zshrc` 또는 `.bashrc`를 다시 읽거나 새 login shell을 시작합니다.
 
@@ -375,6 +375,6 @@ source ~/.zshrc
 
 **작성일**: 2026-08-28
 
-**마지막 업데이트**: 2026-08-28
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

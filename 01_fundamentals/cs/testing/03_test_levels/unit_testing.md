@@ -143,10 +143,10 @@ def test_withdraw():
 
 ```python
 @pytest.mark.parametrize("amount,expected", [
-    (0, 1000),       # 최소값
-    (1, 999),        # 최소값 + 1
-    (999, 1),        # 최대값 - 1
-    (1000, 0),       # 최대값 (잔액 전부)
+    (0, 1000),       # 최솟값
+    (1, 999),        # 최솟값 + 1
+    (999, 1),        # 최댓값 - 1
+    (1000, 0),       # 최댓값 (잔액 전부)
 ])
 def test_withdraw_valid(amount, expected):
     account = Account(balance=1000)
@@ -190,6 +190,6 @@ def test_withdraw_valid(amount, expected):
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

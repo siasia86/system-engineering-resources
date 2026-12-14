@@ -130,7 +130,7 @@ Linux 운영체제의 기본 개념과 시스템 운영 도구를 단계적으�
 
 - [Vim](./vim.md) — Linux 운영 환경의 편집기 사용.
 - [Vim airline](./vim_airline.md) — Vim 상태 표시줄 설정.
-- [nano](./nano.md) — 단축키가 화면에 보이는 간단한 편집기, 판별 단축키, nanorc.
+- [nano](./nano.md) — 단축키가 화면에 보이는 간단한 편집기, 판마다 다른 단축키, nanorc.
 - [Neovim](./neovim_guide.md) — Lua 설정, API, LSP, headless 실행.
 - [tmux](./tmux_guide.md) — session·window·pane 관리.
 - [systemd 유닛 관리](./systemd_unit_management.md) — 유닛 파일, systemctl, drop-in, 재시작 정책, timer.
@@ -178,6 +178,6 @@ Linux 운영체제의 기본 개념과 시스템 운영 도구를 단계적으�
 
 **작성일**: 2026-08-18
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

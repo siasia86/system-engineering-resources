@@ -68,7 +68,7 @@
 | 411  | Length Required             | Content-Length 헤더 필요              |
 | 412  | Precondition Failed         | 조건부 요청 실패                      |
 | 413  | Content Too Large           | 요청 본문이 너무 큼                   |
-| 414  | URI Too Long                | URI가 너무 길음                       |
+| 414  | URI Too Long                | URI가 너무 김                         |
 | 415  | Unsupported Media Type      | 지원하지 않는 Content-Type            |
 | 416  | Range Not Satisfiable       | 요청 범위 처리 불가                   |
 | 417  | Expectation Failed          | Expect 헤더 조건 불충족               |
@@ -290,7 +290,7 @@
 | 524  | Cloudflare | A Timeout Occurred                                   |
 | 525  | Cloudflare | SSL Handshake Failed                                 |
 | 526  | Cloudflare | Invalid SSL Certificate                              |
-| 530  | Cloudflare | Site Is Frozen / 1xxx error                          |
+| 530  | Cloudflare | Origin DNS Error (1xxx 오류 동반)                    |
 
 ### curl 종료 코드 (Exit Code)
 
@@ -330,6 +330,6 @@
 
 **작성일**: 2026-05-26
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
