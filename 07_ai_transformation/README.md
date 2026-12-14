@@ -37,7 +37,7 @@ AX(AI 전환) 환경 구축 참고 자료를 모읍니다. 특정 AI 도구에 �
 
 ## 관련 섹션
 
-- 커리어·AI 도구: [09_career/](../09_career/)
+- 커리어: [09_career/](../09_career/)
 - 공식 참고 문서: [_reference/INDEX.md](../_reference/INDEX.md)
 
 [⬆ 루트 README로 돌아가기](../README.md)
@@ -46,6 +46,6 @@ AX(AI 전환) 환경 구축 참고 자료를 모읍니다. 특정 AI 도구에 �
 
 **작성일**: 2026-11-12
 
-**마지막 업데이트**: 2026-12-02
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

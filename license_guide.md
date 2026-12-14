@@ -62,7 +62,6 @@ worldwide, patent license to make, use, sell the Work.
 
 > 상업적 사용 ✅ / 수정 ✅ / 배포 ✅ / 특허 ✅ / 출처 표시 의무 ✅ → [비교표](#3-라이선스-비교)
 
-
 ---
 
 ### GNU GPL v3
@@ -272,7 +271,7 @@ See the [LICENSE](LICENSE) file for details.
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
 ```

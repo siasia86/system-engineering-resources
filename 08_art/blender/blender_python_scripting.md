@@ -66,7 +66,7 @@ print(argv)   # ['--name', 'test']
 | `blender -b -P err.py`                      | 오류 출력 뒤 계속         | 0         |
 | `blender -b --python-exit-code 3 -P err.py` | 오류 출력 뒤 종료         | 3         |
 
-- `--python-exit-code`는 `-P`보다 앞에 둡니다. 인수는 적은 순서대로 처리됩니다.
+- `--python-exit-code`는 `-P`보다 앞에 둡니다. 인수는 적힌 순서대로 처리됩니다.
 - `--factory-startup`을 주면 사용자 시작 파일과 설정을 읽지 않아, PC마다 결과가 달라지는 것을 막습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -294,6 +294,6 @@ import tomli_w
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

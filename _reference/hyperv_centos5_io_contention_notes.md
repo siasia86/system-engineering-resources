@@ -99,10 +99,10 @@ Physical Storage (LUN / SSD / HDD)
 New-StorageQoSPolicy -Name "Policy01" -MaximumIops 100 -MinimumIops 10
 
 # Dedicated 정책 생성
-New-StorageQoSPolicy -Name "GameServer-Floor" -MinimumIops 500 -MaximumIops 5000 -PolicyType Dedicated
+New-StorageQoSPolicy -Name "CriticalVM-Floor" -MinimumIops 500 -MaximumIops 5000 -PolicyType Dedicated
 
 # VM에 적용
-$policy = Get-StorageQoSPolicy -Name "GameServer-Floor"
+$policy = Get-StorageQoSPolicy -Name "CriticalVM-Floor"
 Get-VM "VM-Name" | Get-VMHardDiskDrive | Set-VMHardDiskDrive -QoSPolicyID $policy.PolicyId
 
 # Flow 상태 확인

@@ -41,7 +41,7 @@ task: ansible playbook 수정
 ```
 .kiro/skills/kiro-lock/SKILL.md    # lock 규칙 정의
 .kiro/skills/work-rules/SKILL.md   # "lock 필수" 참조 추가
-agents/*.json                       # resources에 skill://kiro-lock 추가
+.kiro/agents/*.json                 # resources에 skill://kiro-lock 추가
 ```
 
 ### 적용 대상 판별
@@ -189,6 +189,6 @@ python mutex.py --agent Agent_01 --release --changes "Added validate_input()"
 
 **작성일**: 2026-06-09
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

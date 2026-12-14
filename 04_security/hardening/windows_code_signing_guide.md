@@ -239,7 +239,7 @@ signtool sign /sha1 0123456789ABCDEF0123456789ABCDEF01234567 `
 
 ### Azure Artifact Signing으로 서명
 
-준비물: SignTool 10.0.2261.755 이상, .NET 8 Runtime, VC++ 재배포 패키지, Artifact Signing dlib. 한 번에 설치하려면:
+준비물: SignTool 10.0.22621.755 이상, .NET 8 Runtime, VC++ 재배포 패키지, Artifact Signing dlib. 한 번에 설치하려면:
 
 ```powershell
 winget install -e --id Microsoft.Azure.ArtifactSigningClientTools
@@ -473,6 +473,6 @@ jobs:
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

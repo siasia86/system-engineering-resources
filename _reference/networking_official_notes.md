@@ -1,6 +1,6 @@
 ---
 name: networking-official-notes
-description: BGP/DDoS/CDN/VPC 관련 RFC, AWS, Cloudflare 공식 문서 참조 노트. 04_system_engineer/02_operations/ 네트워크 문서 생성/검토 시 참조.
+description: BGP/DDoS/CDN/VPC 관련 RFC, AWS, Cloudflare 공식 문서 참조 노트. 네트워크 문서 생성/검토 시 참조.
 tags:
   - networking
   - bgp

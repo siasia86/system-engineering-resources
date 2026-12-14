@@ -83,7 +83,7 @@ sources:
 
 ## 8. VMware 연동 제한
 
-- `Add-SCVMHost -VirtualizationManager` 로 vCenter를 등록할 수 있습니다.
+- `Add-SCVirtualizationManager`로 vCenter를 등록하고, `Add-SCVMHost -VirtualizationManager`로 그 vCenter의 ESXi 호스트를 추가합니다.
 - VMware VM 생성/삭제는 불가합니다.
 - VM 시작/중지, 모니터링, V2V 변환(VMware → Hyper-V)은 가능합니다.
 - 라이브 마이그레이션은 제한적으로 지원합니다.

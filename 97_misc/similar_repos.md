@@ -13,7 +13,7 @@
 
 ## 1. 개요
 
-이 문서는 SE/SRE/DevOps 분야의 지식 베이스·리소스 모음 리포지토리를 정리합니다. 유사 repo의 구조와 특징을 파악하여 우리 repo의 콘텐츠 방향과 품질 기준을 보완합니다.
+이 문서는 SE/SRE/DevOps 분야의 지식 베이스·리소스 모음 리포지토리를 정리합니다. 유사 repo의 구조와 특징을 파악하여 이 repo의 콘텐츠 방향과 품질 기준을 보완합니다.
 
 ### 분류 기준
 
@@ -75,17 +75,17 @@
 
 ### 커버리지 비교
 
-이 repo 열의 문서 수는 2026-11-16 기준이며, 해당 폴더(Linux `01_fundamentals/linux`, DB `05_database`, IaC `02_infrastructure/iac`, AWS `02_infrastructure/cloud_aws`, 파이프라인 `02_infrastructure/data_pipeline`, AI `06_ai_tools`) 아래 README를 뺀 `.md` 수입니다.
+이 repo 열의 문서 수는 2026-12-14 기준이며, 해당 폴더(Linux `01_fundamentals/linux`, DB `05_database`, IaC `02_infrastructure/iac`, AWS `02_infrastructure/cloud_aws`, 파이프라인 `02_infrastructure/data_pipeline`, AI `06_ai_tools`) 아래 README를 뺀 `.md` 수입니다.
 
-| 분야             | awesome-sysadmin      | devops-exercises      | 이 repo                    |
-|------------------|-----------------------|-----------------------|----------------------------|
-| Linux 기초/고급  | 🟡 (도구 목록)        | ✅ (Q&A·실습)         | ✅ (가이드 55개)           |
-| DB 튜닝/운영     | 🟡 (RDBMS·NoSQL 도구) | ✅ (Databases 주제)   | ✅ (가이드 31개)           |
-| 보안 (CVE/CWE)   | 🟡 (보안 도구)        | ✅ (Security 주제)    | ✅ (CVE 7건 + CWE 4건)     |
-| IaC (Ansible/TF) | ✅                    | ✅                    | ✅ (가이드 12개)           |
-| 클라우드 (AWS)   | 🟡 (클라우드 도구)    | ✅ (Cloud·AWS 주제)   | ✅ (AWS 가이드 9개)        |
-| 파이프라인       | 🟡 (CI/CD·로그 도구)  | ✅ (CI/CD·Kafka 주제) | ✅ (데이터 파이프라인 4개) |
-| AI/에이전트      | ❌                    | ❌                    | ✅ (AI 도구 가이드 31개)   |
+| 분야             | awesome-sysadmin      | devops-exercises      | 이 repo                     |
+|------------------|-----------------------|-----------------------|-----------------------------|
+| Linux 기초/고급  | 🟡 (도구 목록)        | ✅ (Q&A·실습)         | ✅ (가이드 65개)            |
+| DB 튜닝/운영     | 🟡 (RDBMS·NoSQL 도구) | ✅ (Databases 주제)   | ✅ (가이드 33개)            |
+| 보안 (CVE/CWE)   | 🟡 (보안 도구)        | ✅ (Security 주제)    | ✅ (CVE 문서 9개 + CWE 4건) |
+| IaC (Ansible/TF) | ✅                    | ✅                    | ✅ (가이드 20개)            |
+| 클라우드 (AWS)   | 🟡 (클라우드 도구)    | ✅ (Cloud·AWS 주제)   | ✅ (AWS 가이드 13개)        |
+| 파이프라인       | 🟡 (CI/CD·로그 도구)  | ✅ (CI/CD·Kafka 주제) | ✅ (데이터 파이프라인 8개)  |
+| AI/에이전트      | ❌                    | ❌                    | ✅ (AI 도구 가이드 54개)    |
 
 ### 품질 관리 비교
 
@@ -133,14 +133,14 @@
 
 ## 5. 차별화 전략
 
-| 전략               | 설명                                           |
-|--------------------|------------------------------------------------|
-| 한국어 실무 가이드 | 영문 링크 모음이 아닌 **한국어로 직접 작성**   |
-| 검증 기반          | `_reference` 팩트 노트 + `fact-check` 프로세스 |
-| 설치→운영→튜닝     | 단편 지식이 아닌 **end-to-end 흐름**           |
-| 보안 실습          | CVE 분석 + CWE 실습 환경 (VM + playbook)       |
-| 품질 자동화        | `sia-md-style-check`, `sia-md-link-check`      |
-| 시니어 콘텐츠      | 장애 관리, SLO, 용량 계획 등 (TODO 진행 중)    |
+| 전략               | 설명                                            |
+|--------------------|-------------------------------------------------|
+| 한국어 실무 가이드 | 영문 링크 모음이 아닌 **한국어로 직접 작성**    |
+| 검증 기반          | `_reference` 팩트 노트 + `fact-check` 프로세스  |
+| 설치→운영→튜닝     | 단편 지식이 아닌 **end-to-end 흐름**            |
+| 보안 실습          | CVE 분석 + CWE 실습 환경 (VM + playbook)        |
+| 품질 자동화        | `sia-md-style-check`, `sia-md-link-check`       |
+| 시니어 콘텐츠      | 장애 관리, SLO, 용량 계획 등 (`03_engineering`) |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -169,6 +169,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-04
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

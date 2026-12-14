@@ -31,7 +31,7 @@ sources:
 | Windows Server 2022 | 2021-08-18 | 2026-10-13      | 2031-10-14    | Mainstream 종료 임박 |
 | Windows Server 2025 | 2024-11-01 | 2029-11-13      | 2034-11-14    | Mainstream 지원 중   |
 
-🟡 Windows Server 2022는 2026-10-13에 Mainstream 지원이 종료됩니다.
+🟡 Windows Server 2022는 2026-10-13에 Mainstream 지원이 종료되었습니다.
 
 - 2026-11-09 확인: Windows Server 2022는 2026-10-13에 Mainstream 지원이 끝나 Extended 지원 중이며, Windows Server 2012/R2 ESU Year 3도 2026-10-13에 끝났습니다.
 
@@ -148,9 +148,8 @@ sources:
 ### 평가판 → 정식 전환
 
 ```cmd
-:: 평가판 → 정식 키로 전환 (재설치 불필요)
-slmgr /ipk <정품 키>
-slmgr /ato
+:: 평가판 → 정식 판으로 전환 (재설치 불필요, 대상 판은 DISM /online /Get-TargetEditions로 확인)
+DISM /online /Set-Edition:ServerStandard /ProductKey:<정품 키> /AcceptEula
 
 :: 현재 라이선스 상태 확인
 slmgr /dli    :: 기본 정보
@@ -170,13 +169,13 @@ slmgr /rearm
 
 ### 키를 이용한 업그레이드 (재설치 불필요)
 
-| 전환 방향                        | 가능 여부 | 방법                 |
-|----------------------------------|-----------|----------------------|
-| Evaluation → Standard            | ✅        | `slmgr /ipk` 키 입력 |
-| Evaluation → Datacenter          | ✅        | `slmgr /ipk` 키 입력 |
-| Standard → Datacenter            | ✅        | `DISM /Set-Edition`  |
-| Datacenter → Standard            | ❌        | 재설치 필요          |
-| Standard Core ↔ Standard Desktop | ❌        | 재설치 필요          |
+| 전환 방향                        | 가능 여부 | 방법                |
+|----------------------------------|-----------|---------------------|
+| Evaluation → Standard            | ✅        | `DISM /Set-Edition` |
+| Evaluation → Datacenter          | ✅        | `DISM /Set-Edition` |
+| Standard → Datacenter            | ✅        | `DISM /Set-Edition` |
+| Datacenter → Standard            | ❌        | 재설치 필요         |
+| Standard Core ↔ Standard Desktop | ❌        | 재설치 필요         |
 
 ```cmd
 :: Standard → Datacenter (재부팅 필요)

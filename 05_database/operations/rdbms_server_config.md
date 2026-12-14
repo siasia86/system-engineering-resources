@@ -133,16 +133,16 @@ SHOW GLOBAL STATUS LIKE 'Threads_connected';
 
 ## 5. 로깅
 
-| 파라미터                        | 권장    | 설명                                    |
-|---------------------------------|---------|-----------------------------------------|
-| `slow_query_log`                | ON      | 슬로우 쿼리 로그 활성화                 |
-| `long_query_time`               | 1       | 기록 임계값 (초)                        |
-| `log_queries_not_using_indexes` | ON      | 인덱스 미사용 쿼리 기록                 |
-| `general_log`                   | OFF     | 모든 쿼리 기록 (디버깅 시에만 ON)       |
-| `binlog_format`                 | ROW     | 바이너리 로그 형식 (8.0.34+ deprecated) |
-| `binlog_row_image`              | FULL    | 행 이미지 (dbtrail 등 CDC 도구 필요 시) |
-| `expire_logs_days`              | -       | 일 단위 보존 (8.0 deprecated, 8.4 제거) |
-| `binlog_expire_logs_seconds`    | 2592000 | 8.0+: 초 단위 binlog 보존               |
+| 파라미터                        | 권장    | 설명                                     |
+|---------------------------------|---------|------------------------------------------|
+| `slow_query_log`                | ON      | 슬로우 쿼리 로그 활성화                  |
+| `long_query_time`               | 1       | 기록 임계값 (초)                         |
+| `log_queries_not_using_indexes` | ON      | 인덱스 미사용 쿼리 기록                  |
+| `general_log`                   | OFF     | 모든 쿼리 기록 (디버깅 시에만 ON)        |
+| `binlog_format`                 | ROW     | 바이너리 로그 형식 (8.0.34+ deprecated)  |
+| `binlog_row_image`              | FULL    | 행 이미지 (Debezium 등 CDC 도구 필요 시) |
+| `expire_logs_days`              | -       | 일 단위 보존 (8.0 deprecated, 8.4 제거)  |
+| `binlog_expire_logs_seconds`    | 2592000 | 8.0+: 초 단위 binlog 보존                |
 
 > 상세: [rdbms_slow_query.md](./rdbms_slow_query.md)
 
@@ -320,6 +320,6 @@ ORDER BY VARIABLE_NAME;
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

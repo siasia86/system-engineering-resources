@@ -161,7 +161,7 @@ lynx -dump -nolist "https://git.kernel.org/stable/c/{commit_hash}" | grep "Fixes
 
 ## 5. DirtyFrag 계열 공통 참조
 
-현재 `04_security/cve/` 에 등록된 동일 버그 클래스:
+현재 `04_security/cve/`에 등록된 동일 버그 클래스:
 
 | CVE            | 별칭       | 컴포넌트                          | 완화 모듈               |
 |----------------|------------|-----------------------------------|-------------------------|

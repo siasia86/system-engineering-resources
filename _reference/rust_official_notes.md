@@ -244,7 +244,7 @@ cargo build --release --target x86_64-unknown-linux-musl
 
 ### LazyLock (Rust 1.80+)
 
-- `std::cell::LazyCell`의 thread-safe 버전 (OnceLock과 무관).
+- `std::cell::LazyCell`의 thread-safe 버전.
 - `lazy_static` 크레이트 대체 가능.
 - `static` 변수에 사용하는 표준 방식.
 

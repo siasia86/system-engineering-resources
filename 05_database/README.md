@@ -6,7 +6,7 @@ RDBMS와 NoSQL 운영. 쿼리 최적화, 복제, 백업, 장애 복구를 다룹
 
 | 디렉토리                     | 설명                                                                                 | 문서 수 |
 |------------------------------|--------------------------------------------------------------------------------------|---------|
-| [rdbms/](./rdbms/)           | RDBMS 이론 — Index, Join, Lock, 정규화, Storage Engine                               | 9       |
+| [rdbms/](./rdbms/)           | RDBMS 이론 — Index, Join, Lock, 정규화, Storage Engine                               | 10      |
 | [operations/](./operations/) | DB 운영 — 설치, 복제, 파티션, 백업(pg·mysqldump·Xtrabackup), VACUUM, 풀링, 접속 자격 | 14      |
 | [nosql/](./nosql/)           | NoSQL — Redis, MongoDB, Elasticsearch 설치 및 운영                                   | 6       |
 | [forensics/](./forensics/)   | DB 포렌식 — 아키텍처 분석, 장애 복구 가이드                                          | 3       |
@@ -44,6 +44,6 @@ SQL 기본 문법. [01_fundamentals/linux/](../01_fundamentals/linux/) 파일시
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

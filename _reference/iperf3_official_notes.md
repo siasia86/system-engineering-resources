@@ -79,7 +79,7 @@ iperf3 --version
 - UDP 결과에는 bitrate, jitter, datagram loss 관련 통계가 포함됩니다.
 - `-J` JSON 출력은 자동 분석에 사용할 수 있습니다.
 - 공식 manual은 source tree와 설치된 executable의 manual page를 authoritative reference로 설명합니다.
-- 실제 운영망 테스트에서는 측정 대상, duration, bitrate, source IP, 방화벽 허용 범위를 사전에 제한합니다. 이 항목은 32 저장소 운영 정책입니다.
+- 실제 운영망 테스트에서는 측정 대상, duration, bitrate, source IP, 방화벽 허용 범위를 사전에 제한합니다. 이 항목은 공식 문서가 아닌 이 저장소의 운영 권고입니다.
 
 ## 참고 자료
 

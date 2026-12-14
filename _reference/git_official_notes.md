@@ -130,7 +130,7 @@ commit
 
 - `.git/logs/` 에 저장. 브랜치/HEAD의 모든 이동 이력 기록.
 - 기본 보존 기간: 90일 (현재 tip에서 도달 불가한 reflog 항목은 30일).
-- `git reset --hard` 후에도 reflog로 복구 가능.
+- `git reset --hard` 후에도 이전 커밋은 reflog로 복구 가능(커밋하지 않은 변경은 복구 불가).
 
 ```bash
 git reflog           # HEAD 이동 이력
@@ -164,7 +164,7 @@ git reflog show main # main 브랜치 이동 이력
 ## 10. 주의사항
 
 - `git push --force` 는 원격 이력 덮어씀 — `--force-with-lease` 권장.
-- `git reset --hard` 는 Working Directory까지 삭제 — reflog로 복구 가능.
+- `git reset --hard` 는 커밋하지 않은 Working Directory·Index 변경까지 삭제 — 커밋은 reflog로 복구 가능하지만 커밋하지 않은 변경은 복구 불가.
 - `git clean -fd` 는 Untracked 파일 삭제 — 복구 불가.
 - `git stash drop` / `git stash clear` 는 복구 어려움.
 - shallow clone (`--depth N`) 에서 `git log` 는 제한된 이력만 표시.

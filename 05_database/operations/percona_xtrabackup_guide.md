@@ -1059,7 +1059,7 @@ xtrabackup --backup \
 # ❌ 나쁜 예: 평문 패스워드
 xtrabackup --user=backup --password='<PASSWORD>' --backup
 
-# ✅ 좋은 예: 파일로 관리
+# 🟡 보통: 파일로 관리 (값이 명령줄 인자로 넘어가 ps에 보임)
 echo "<PASSWORD>" > /etc/xtrabackup/.password
 chmod 600 /etc/xtrabackup/.password
 
@@ -1372,7 +1372,7 @@ EOF
 
 #### 복원 절차 문서
 
-```markdown
+````markdown
 # 복원 절차 (긴급 상황)
 
 ## 1. 상황 평가
@@ -1400,7 +1400,7 @@ EOF
 - [ ] 복원 보고서 작성
 - [ ] 원인 분석
 - [ ] 재발 방지 대책
-```
+````
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -2323,6 +2323,6 @@ cat ${RESULTS_FILE}
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -49,7 +49,7 @@ content encryption → license server → authentication → decryption key issu
 
 ### 하드웨어 바인딩
 
-특정 기기의 고유 식별자(UUID, MAC, TPM)와 라이선스를 묶는 방식.
+특정 기기의 고유 식별자(UUID, MAC, TPM)와 라이선스를 묶는 방식입니다.
 
 ```bash
 # 기기 공개키로 콘텐츠 키를 암호화하는 예시 (일반 RSA 공개키 방식, TPM 미사용)
@@ -59,12 +59,12 @@ openssl pkeyutl -encrypt -pubin -inkey device_pubkey.pem -in content_key.bin -ou
 
 ### Trusted Execution Environment (TEE)
 
-ARM TrustZone, Intel SGX 등 하드웨어 보안 영역에서 DRM 처리.
-일반 OS에서 접근 불가한 영역에서 복호화 수행.
+ARM TrustZone, Intel SGX 등 하드웨어 보안 영역에서 DRM을 처리합니다.
+일반 OS가 접근할 수 없는 영역에서 복호화를 수행합니다.
 
 ### Watermarking (워터마킹)
 
-콘텐츠에 식별 정보를 삽입하여 유출 시 출처 추적.
+콘텐츠에 식별 정보를 삽입하여 유출 시 출처를 추적합니다.
 
 | 방식              | 설명                                       |
 |-------------------|--------------------------------------------|
@@ -79,8 +79,8 @@ ARM TrustZone, Intel SGX 등 하드웨어 보안 영역에서 DRM 처리.
 
 ### Tivoization — GPL v2의 허점
 
-TiVo는 GPL v2 Linux 커널을 사용하면서 하드웨어 서명으로 수정된 소프트웨어 실행을 차단했다.
-소스코드는 공개했지만 실제로 수정해서 실행할 수 없는 구조 — GPL의 자유 소프트웨어 취지를 우회한 사례.
+TiVo는 GPL v2 Linux 커널을 사용하면서 하드웨어 서명으로 수정된 소프트웨어 실행을 차단했습니다.
+소스코드는 공개했지만 실제로 수정해서 실행할 수 없는 구조 — GPL의 자유 소프트웨어 취지를 우회한 사례입니다.
 
 ```
 GPL v2 준수 (소스 공개) + 하드웨어 서명 (수정 실행 차단)
@@ -107,7 +107,7 @@ GPL v3 Section 6은 특정 User Product에 object code를 전달하는 경우 **
 | 자유 소프트웨어        | GPL v3           | Tivoization 방지                                |
 | DRM 무관 라이브러리    | MIT / Apache 2.0 | 제약 없음                                       |
 
-🟡 Linux 커널은 "GPL v2 only"를 명시하여 GPL v3 적용을 의도적으로 배제하고 있다.
+🟡 Linux 커널은 "GPL v2 only"를 명시하여 GPL v3 적용을 의도적으로 배제하고 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -174,6 +174,8 @@ def verify_license(license_key: str) -> bool:
     return license_key == expected
 ```
 
+🟡 위 코드는 개념 예시입니다. 비밀 값이 코드에 들어 있어 역분석으로 쉽게 우회되고, `uuid.getnode()`는 MAC 주소를 얻지 못하면 임의 값을 돌려줄 수 있습니다. 실제 라이선스 검증에는 공개키 서명 검증 방식을 씁니다.
+
 ### DRM 없는 대안
 
 | 방식          | 설명                       | 예시           |
@@ -210,6 +212,6 @@ def verify_license(license_key: str) -> bool:
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

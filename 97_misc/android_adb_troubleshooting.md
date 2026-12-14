@@ -89,7 +89,7 @@ adb shell pm list packages | grep supercell
 
 ```bash
 # Error 레벨 이상 + 키워드 필터
-adb logcat *:E | grep -i "clash\|supercell\|FATAL\|ANR"
+adb logcat '*:E' | grep -i "clash\|supercell\|FATAL\|ANR"
 
 # Fatal exception만
 adb logcat -s AndroidRuntime:E
@@ -209,6 +209,6 @@ adb bugreport bugreport_$(date +%Y%m%d).zip
 
 **작성일**: 2026-07-16
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

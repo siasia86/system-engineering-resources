@@ -49,7 +49,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [Cgroup](01_fundamentals/linux/cgroup_concepts.md)                              | v1/v2, 리소스 제한                  |
 | [Scheduler](01_fundamentals/linux/scheduler_concepts.md)                        | CFS, RT, Deadline                   |
 | [Virtual Memory](01_fundamentals/linux/virtual_memory_concepts.md)              | 페이지 테이블, TLB, OOM             |
-| [VFS](01_fundamentals/linux/linux_virtual_fs.md)                                | inode, dentry, superblock           |
+| [/proc·/sys](01_fundamentals/linux/linux_virtual_fs.md)                         | /proc·/sys 구조, 주요 파일          |
 | [sysctl 커널 매개변수](01_fundamentals/linux/sysctl_kernel_parameters.md)       | /proc/sys, sysctl.d                 |
 | [POSIX ACL·setfacl](01_fundamentals/linux/acl_setfacl_guide.md)                 | ACL·Default ACL·mask·상속           |
 | [IPC](01_fundamentals/linux/ipc_concepts.md)                                    | Pipe, Socket, SHM, MQ               |
@@ -80,7 +80,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [패킷 분석](01_fundamentals/networking/packet_analysis.md)                                   | IP/TCP/UDP 헤더, PROXY Proto       |
 | [네트워크 헤더](01_fundamentals/networking/network_headers.md)                               | Ethernet, ARP, DNS, TLS            |
 | [HTTP 메서드](01_fundamentals/networking/http_methods.md)                                    | GET/POST/PUT/DELETE/PATCH          |
-| [Switch VLAN Mode](01_fundamentals/networking/switch_vlan_mode.md)                           | Access/Trunk/Hybrid                |
+| [Switch VLAN Mode](01_fundamentals/networking/switch_vlan_mode.md)                           | Access/Trunk/Dynamic               |
 | [VPN Protocol](01_fundamentals/networking/vpn_protocol_concepts.md)                          | PPTP~WireGuard 비교                |
 | [에러 코드](01_fundamentals/networking/error_codes.md)                                       | HTTP/SMTP/FTP 상태 코드            |
 | [ASN/DDoS 대응](01_fundamentals/networking/asn_and_cloudflare_ddos.md)                       | ASN 운영, Cloudflare               |
@@ -509,11 +509,11 @@ RDBMS, NoSQL, 운영, 포렌식.
 
 ### Forensics
 
-| 문서                                                   | 설명        |
-|--------------------------------------------------------|-------------|
-| [DB 아키텍처](05_database/forensics/architecture.md)   | 내부 구조   |
-| [포렌식](05_database/forensics/forensics.md)           | 데이터 분석 |
-| [복구 가이드](05_database/forensics/recovery_guide.md) | 장애 복구   |
+| 문서                                                   | 설명              |
+|--------------------------------------------------------|-------------------|
+| [DB 아키텍처](05_database/forensics/architecture.md)   | dbtrail 내부 구조 |
+| [포렌식](05_database/forensics/forensics.md)           | dbtrail 변경 추적 |
+| [복구 가이드](05_database/forensics/recovery_guide.md) | dbtrail 복구      |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -546,7 +546,7 @@ AI 코딩 도구·agent 사용법과 게임 제작 agent skill. 도구와 무관
 | [Godot 게임 제작 agent skill](06_ai_tools/game_skills/godot_agent_skills.md)                           | Godot skill·pipeline·MCP 서버                   |
 | [Unity·Unreal·Roblox·Defold skill](06_ai_tools/game_skills/unity_unreal_roblox_defold_agent_skills.md) | 엔진 공식 plugin·MCP와 커뮤니티 도구            |
 | [게임 에셋 제작 agent skill](06_ai_tools/game_skills/game_asset_agent_skills.md)                       | 스프라이트·VFX·Blender skill                    |
-| [Blender MCP와 게임 아트 skill](06_ai_tools/game_skills/blender_mcp_and_art_skills.md)                 | Blender MCP·아트 skill·3D 생성 연동·Sculta 17개 |
+| [Blender MCP와 게임 아트 skill](06_ai_tools/game_skills/blender_mcp_and_art_skills.md)                 | Blender MCP·아트 skill·3D 생성 연동 (도구 17개) |
 | [웹 게임·기획 agent skill](06_ai_tools/game_skills/web_and_design_game_skills.md)                      | 브라우저 3D·소설 각색·기획 지식                 |
 | [AI 시대 다섯 업무 원형](06_ai_tools/ai_work_archetypes.md)                                            | Boris Cherny의 역할 구분과 팀 구성              |
 | [Aside AI 브라우저](06_ai_tools/aside_browser_guide.md)                                                | 기능·플랫폼·요금·권한·CLI·MCP                   |
@@ -734,7 +734,6 @@ sia-readme-inventory-check README.md
 ![GitHub last commit](https://img.shields.io/github/last-commit/siasia86/system-engineering-resources)
 ![License](https://img.shields.io/github/license/siasia86/system-engineering-resources)
 ![Actions](https://img.shields.io/github/actions/workflow/status/siasia86/system-engineering-resources/update-date.yml)
-
 
 <!-- P31-GOVERNANCE-ENTRY BEGIN -->
 저장소 관리 문서와 실제 상태 위치는 [.governance 진입](.governance/README.md)에서 확인합니다. 기존 업무 자료·기록은 원래 위치를 유지합니다.

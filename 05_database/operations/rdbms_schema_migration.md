@@ -102,7 +102,7 @@ pt-online-schema-change \
     --alter "ADD COLUMN note TEXT" \
     --host=localhost \
     --user=root \
-    --password=SecurePassword123 \
+    --ask-pass \
     D=mydb,t=orders \
     --execute
 
@@ -157,7 +157,7 @@ GitHub이 개발한 트리거 없는 무중단 스키마 변경 도구.
 ```bash
 gh-ost \
     --user=root \
-    --password=SecurePassword123 \
+    --ask-pass \
     --host=localhost \
     --database=mydb \
     --table=orders \
@@ -344,6 +344,6 @@ WHERE table_name = 'orders';
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

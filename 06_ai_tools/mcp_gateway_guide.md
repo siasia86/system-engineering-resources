@@ -1,6 +1,6 @@
 # MCP gateway 서버 구성과 운영 점검
 
-MCP gateway는 여러 MCP 클라이언트와 여러 MCP 서버 사이에 놓여 접속점·인증·권한·기록을 한곳으로 모으는 중계 서버입니다. 이 문서는 gateway가 맡는 일, 사양이 중간 장비에 요구하는 규칙, 공개 제품과 관리형 서비스의 차이, 도입 전 점검 항목을 정리합니다. 프로토콜 구조와 인증 흐름 자체는 [MCP 프로토콜 가이드](mcp_protocol_guide.md), 개별 서버 도입 점검은 [MCP 서버 도입 체크리스트](../07_ai_transformation/mcp_server_adoption_checklist.md)를 봅니다.
+MCP gateway는 여러 MCP 클라이언트와 여러 MCP 서버 사이에 놓여 접속점·인증·권한·기록을 한곳으로 모으는 중계 서버입니다. 이 문서는 gateway가 맡는 일, 사양이 중간 장비에 요구하는 규칙, 공개 제품과 관리형 서비스의 차이, 도입 전 점검 항목을 정리합니다. 프로토콜 구조와 인증 흐름 자체는 [MCP 프로토콜 가이드](mcp_protocol_guide.md), 개별 서버 도입 점검은 [MCP 서버 도입·운영 점검](../07_ai_transformation/mcp_server_adoption_checklist.md)를 봅니다.
 
 ## 목차
 
@@ -82,7 +82,7 @@ gateway를 두면 클라이언트는 gateway 하나만 신뢰하면 되지만, g
 
 이름 접두사 형식은 표준이 없어 제품마다 다릅니다. 예를 들어 AWS AgentCore Gateway는 `대상이름___도구이름`(밑줄 3개), Cloudflare MCP Server Portals는 `서버ID_원래이름`(첫 밑줄 기준 분리)을 씁니다. 클라이언트 쪽 프롬프트나 허용 규칙이 도구 이름에 의존하면 gateway를 바꿀 때 함께 고쳐야 합니다.
 
-🟡 주의: 클라이언트·서버가 아직 `2025-11-25` 이전 판이면 세션 헤더가 남아 있어 부하 분산에 sticky session이 필요할 수 있습니다. gateway가 두 판을 함께 받는지, 판을 변환하는지는 제품 문서로 확인합니다.
+🟡 주의: 클라이언트·서버가 아직 `2025-11-25` 또는 그 이전 판이면 세션 헤더가 남아 있어 부하 분산에 sticky session이 필요할 수 있습니다. gateway가 두 판을 함께 받는지, 판을 변환하는지는 제품 문서로 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -290,7 +290,7 @@ Gemini CLI는 `settings.json`의 `mcpServers`에 `httpUrl`로 등록합니다.
 - Cloudflare: [MCP server portals](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/) — ★★★☆☆ (확인일 2026-12-14)
 - Google Cloud: [MCP in Apigee overview](https://docs.cloud.google.com/apigee/docs/api-platform/apigee-mcp/apigee-mcp-overview) — ★★★☆☆ (확인일 2026-12-14)
 - GitHub Docs: [Configure MCP server access](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-mcp-server-access) — ★★★☆☆ (확인일 2026-12-14)
-- 관련 문서: [MCP 프로토콜 가이드](mcp_protocol_guide.md), [MCP 서버 도입 체크리스트](../07_ai_transformation/mcp_server_adoption_checklist.md), [도구 간 skill 공유](agent_skills_cross_tool_portability.md), [Reverse Proxy](../02_infrastructure/web_server/reverse_proxy.md)
+- 관련 문서: [MCP 프로토콜 가이드](mcp_protocol_guide.md), [MCP 서버 도입·운영 점검](../07_ai_transformation/mcp_server_adoption_checklist.md), [도구 간 skill 공유](agent_skills_cross_tool_portability.md), [Reverse Proxy](../02_infrastructure/web_server/reverse_proxy.md)
 
 ---
 

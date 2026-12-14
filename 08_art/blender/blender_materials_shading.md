@@ -165,7 +165,7 @@
 | Workbench | 모델링 확인용 단색 표시                     | -                                                                            |
 
 - 같은 재질 노드를 EEVEE와 Cycles가 함께 씁니다. 다만 일부 노드·설정은 한 엔진에서만 동작합니다.
-- 렌더 엔진은 Properties > Render 탭에서 바꿉니다. 조명·렌더 설정은 별도 문서에서 다룰 예정입니다.
+- 렌더 엔진은 Properties > Render 탭에서 바꿉니다. 조명·렌더 설정은 [Blender 조명과 렌더](./blender_lighting_rendering.md)에서 다룹니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

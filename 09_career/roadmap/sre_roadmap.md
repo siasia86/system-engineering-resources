@@ -233,7 +233,7 @@ COPY . .
 
 # 헬스 체크
 HEALTHCHECK --interval=30s --timeout=3s \
-  CMD curl -f http://localhost:8000/health || exit 1
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)" || exit 1
 
 # 실행
 CMD ["python", "app.py"]
@@ -773,7 +773,7 @@ if __name__ == '__main__':
 sum(rate(http_errors_total[5m])) / sum(rate(http_requests_total[5m])) * 100
 
 # P95 레이턴시
-histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))
+histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
 
 # 가용성
 (sum(up) / count(up)) * 100
@@ -2104,6 +2104,6 @@ Staff/Principal (8년+):
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

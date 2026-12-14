@@ -490,6 +490,8 @@ vagrant halt client-01
 
 [⬆ 목차로 돌아가기](#목차)
 
+---
+
 ## 참고 자료
 
 - DeviceFarmer: [github.com/DeviceFarmer/stf](https://github.com/DeviceFarmer/stf) — ★★★☆☆
@@ -517,6 +519,6 @@ vagrant halt client-01
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

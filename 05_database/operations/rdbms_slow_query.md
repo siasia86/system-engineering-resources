@@ -251,7 +251,7 @@ cat > /etc/logrotate.d/mysql-slow << 'CONF'
     missingok
     notifempty
     postrotate
-        mysqladmin flush-logs
+        mysqladmin flush-logs slow
     endscript
 }
 CONF
@@ -311,6 +311,6 @@ CONF
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

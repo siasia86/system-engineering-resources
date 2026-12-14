@@ -206,7 +206,7 @@ obj.modifiers.new("GN", "NODES").node_group = ng
 | 매우 느려짐                           | 인스턴스를 너무 일찍 Realize       | 인스턴스로 유지, 마지막에만 Realize                  |
 | 스크립트에서 `mod["Socket_x"]` 오류   | 5.3에서 입력 접근 방식이 바뀜      | `mod.properties.inputs.Socket_x.value`               |
 | 시뮬레이션이 프레임을 건너뛰면 틀어짐 | 베이크 안 됨                       | 모디파이어 패널 Bake                                 |
-| 내보낸 파일에 결과가 없음             | 내보내기에서 모디파이어 적용 꺼짐  | [파일 형식](./blender_file_formats.md) 2절 옵션 확인 |
+| 내보낸 파일에 결과가 없음             | 내보내기에서 모디파이어 적용 꺼짐  | [파일 형식](./blender_file_formats.md) 4절 옵션 확인 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -239,6 +239,6 @@ obj.modifiers.new("GN", "NODES").node_group = ng
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

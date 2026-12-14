@@ -555,9 +555,9 @@ CREATE SERVER remote_db
     FOREIGN DATA WRAPPER mysql
     OPTIONS (
         HOST '192.0.2.1',
-        DATABASE 'production',
+        DATABASE 'appdb',
         USER 'Secureuser123',
-        PASSWORD 'SecurePassword123',
+        PASSWORD '<PASSWORD>',
         PORT 3306
     );
 
@@ -842,6 +842,6 @@ SET GLOBAL innodb_io_capacity_max = 20000;
 
 **작성일**: 2026-07-10
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

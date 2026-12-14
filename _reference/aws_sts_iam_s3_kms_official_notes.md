@@ -21,6 +21,8 @@ sources:
   - https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying.html
 ---
 
+# AWS STS·IAM·S3·KMS 공식 문서 참조 노트
+
 ## 1. STS AssumeRole
 
 - `AssumeRole`은 액세스 키 ID, 시크릿 액세스 키, 보안 토큰으로 구성된 임시 자격증명을 반환합니다.

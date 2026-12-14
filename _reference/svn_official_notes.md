@@ -142,7 +142,7 @@ sources:
 | 모델           | 중앙집중형                 | 분산형                                      |
 | 리비전         | 전역 순번 (r1, r2, ...)    | SHA-1/SHA-256 해시                          |
 | 브랜치         | 디렉토리 복사 (cheap copy) | 포인터 (O(1))                               |
-| 오프라인 작업  | 제한적 (log, diff 일부)    | 완전 지원                                   |
+| 오프라인 작업  | 제한적 (status, diff 일부) | 완전 지원                                   |
 | 커밋 단위      | 저장소 전체 트리           | 변경셋(changeset)                           |
 | 부분 체크아웃  | 지원 (sparse checkout)     | 지원 (`git sparse-checkout`, partial clone) |
 | 이진 파일 잠금 | 지원 (svn:needs-lock)      | LFS + 별도 잠금 플러그인                    |

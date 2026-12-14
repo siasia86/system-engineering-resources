@@ -74,7 +74,7 @@ systemctl start/stop/restart service
 ```
 
 **실습 과제:**
-1. Linux 서버 설치 (Ubuntu 22.04 LTS)
+1. Linux 서버 설치 (Ubuntu 24.04 LTS 이상)
 2. SSH 접속 설정
 3. 사용자 계정 생성 및 sudo 권한 부여
 4. 기본 명령어 100번씩 연습
@@ -492,6 +492,11 @@ backend http_back
 
 **방화벽 (iptables)**
 ```bash
+# 주의: 원격 접속 중이면 허용 규칙을 먼저 넣고 마지막에 기본 정책을 DROP으로 바꿉니다
+# 루프백·기존 연결 응답 허용 (없으면 서버가 시작한 연결의 응답도 막힘)
+iptables -A INPUT -i lo -j ACCEPT
+iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
 # 기본 정책
 iptables -P INPUT DROP
 iptables -P FORWARD DROP
@@ -511,7 +516,7 @@ iptables-save > /etc/iptables/rules.v4
 **SSH 보안**
 ```bash
 # /etc/ssh/sshd_config
-Port 2222                    # 기본 포트 변경
+Port 2222                    # 기본 포트 변경 (위 방화벽 22번 규칙·SELinux 포트도 함께 변경)
 PermitRootLogin no           # root 로그인 금지
 PasswordAuthentication no    # 패스워드 인증 금지
 PubkeyAuthentication yes     # 키 인증만 허용
@@ -1324,6 +1329,6 @@ SE → IT Manager
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

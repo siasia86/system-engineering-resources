@@ -38,7 +38,7 @@ sources:
 ## 3. 검증 기록
 
 - 1차: docs.github.com 문서와 cli/cli release에서 확인했습니다.
-- 2차: 같은 사실을 SSH 연결 시험 문서의 예상 출력, rulesets 문서의 "branch protection과 함께" 문구로 다시 대조했습니다. GitHub는 계정이 필요한 서비스라 이 세션 계정으로 실행 시험은 하지 않았습니다.
+- 2차: 같은 사실을 SSH 연결 시험 문서의 예상 출력, rulesets 문서의 "branch protection과 함께" 문구로 다시 대조했습니다. GitHub는 계정이 필요한 서비스라 실행 시험은 하지 않았습니다.
 
 ---
 

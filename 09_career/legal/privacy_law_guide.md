@@ -700,8 +700,6 @@ Incident occurs
 | 국경 간 CBPR 개정 이유서              | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12376) | ✅ 공공기관 행정문서                             |
 | 국경 간 CBPR 개정안 전문              | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12376) | ✅ 공공기관 행정문서                             |
 
-
-
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -719,6 +717,6 @@ Incident occurs
 
 **작성일**: 2026-08-25
 
-**마지막 업데이트**: 2026-12-04
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -53,7 +53,7 @@
 
 ### Python
 - Ansible
-- Terraform (일부)
+- Pulumi·AWS CDK (Python SDK)
 - AWS CLI
 - 자동화 스크립트
 
@@ -948,6 +948,6 @@ Security (선택, 고가치)
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

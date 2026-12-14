@@ -91,7 +91,7 @@ max_binlog_size = 100M
 
 ```sql
 -- 복제 전용 계정 생성
-CREATE USER 'repl'@'10.0.1.%' IDENTIFIED BY 'SecurePassword123';
+CREATE USER 'repl'@'10.0.1.%' IDENTIFIED BY '<PASSWORD>';
 GRANT REPLICATION SLAVE ON *.* TO 'repl'@'10.0.1.%';
 FLUSH PRIVILEGES;
 
@@ -137,7 +137,7 @@ CHANGE REPLICATION SOURCE TO
     SOURCE_HOST     = '10.0.1.10',
     SOURCE_PORT     = 3306,
     SOURCE_USER     = 'repl',
-    SOURCE_PASSWORD = 'SecurePassword123',
+    SOURCE_PASSWORD = '<PASSWORD>',
     SOURCE_LOG_FILE = 'mysql-bin.000003',
     SOURCE_LOG_POS  = 157,
     GET_SOURCE_PUBLIC_KEY = 1;   -- caching_sha2_password(기본) + 비암호화 연결 시 필요
@@ -179,7 +179,7 @@ log_replica_updates     = ON
 CHANGE REPLICATION SOURCE TO
     SOURCE_HOST         = '10.0.1.10',
     SOURCE_USER         = 'repl',
-    SOURCE_PASSWORD     = 'SecurePassword123',
+    SOURCE_PASSWORD     = '<PASSWORD>',
     SOURCE_AUTO_POSITION = 1,   -- GTID 자동 위치
     GET_SOURCE_PUBLIC_KEY = 1;  -- TLS 미사용 시 (Tip 4 참고)
 
@@ -453,7 +453,7 @@ host  replication  repl  10.0.1.0/24  scram-sha-256
 
 ```sql
 -- 복제 전용 계정
-CREATE USER repl WITH REPLICATION ENCRYPTED PASSWORD 'SecurePassword123';
+CREATE USER repl WITH REPLICATION ENCRYPTED PASSWORD '<PASSWORD>';
 ```
 
 ### Standby 초기화 및 설정
@@ -470,7 +470,7 @@ pg_basebackup \
 
 ```ini
 # postgresql.auto.conf (pg_basebackup -R 생성)
-primary_conninfo = 'host=10.0.1.10 user=repl password=SecurePassword123'
+primary_conninfo = 'host=10.0.1.10 user=repl password=<PASSWORD>'
 ```
 
 ```bash
@@ -611,7 +611,7 @@ START REPLICA;
 CHANGE REPLICATION SOURCE TO
     SOURCE_HOST     = '10.0.1.10',
     SOURCE_USER     = 'repl',
-    SOURCE_PASSWORD = 'SecurePassword123',
+    SOURCE_PASSWORD = '<PASSWORD>',
     SOURCE_SSL      = 1,
     SOURCE_SSL_CA   = '/etc/mysql/ssl/ca.pem',
     SOURCE_SSL_CERT = '/etc/mysql/ssl/client-cert.pem',
@@ -652,6 +652,6 @@ CHANGE REPLICATION SOURCE TO
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -176,13 +176,13 @@ Get-StorageQosFlow | Sort-Object -Property StorageNodeIOPS -Descending |
 
 ### 호스트 스토리지 병목 진단
 
-| 카운터                                          | 임계 기준 | 의미           |
-|-------------------------------------------------|-----------|----------------|
-| `Physical Disk(*)\Avg. Disk sec/Read`           | > 50ms    | 읽기 지연 높음 |
-| `Physical Disk(*)\Avg. Disk sec/Write`          | > 50ms    | 쓰기 지연 높음 |
-| `Physical Disk(*)\Avg. Disk Read Queue Length`  | 기준 없음 | 읽기 큐 적체   |
-| `Physical Disk(*)\Avg. Disk Write Queue Length` | 기준 없음 | 쓰기 큐 적체   |
-| `Physical Disk(*)\Disk Transfers/sec`           | 사양 대비 | 총 IOPS        |
+| 카운터                                         | 임계 기준 | 의미           |
+|------------------------------------------------|-----------|----------------|
+| `PhysicalDisk(*)\Avg. Disk sec/Read`           | > 50ms    | 읽기 지연 높음 |
+| `PhysicalDisk(*)\Avg. Disk sec/Write`          | > 50ms    | 쓰기 지연 높음 |
+| `PhysicalDisk(*)\Avg. Disk Read Queue Length`  | 기준 없음 | 읽기 큐 적체   |
+| `PhysicalDisk(*)\Avg. Disk Write Queue Length` | 기준 없음 | 쓰기 큐 적체   |
+| `PhysicalDisk(*)\Disk Transfers/sec`           | 사양 대비 | 총 IOPS        |
 
 출처 문서는 지연이 지속적으로 50ms를 넘으면 조치하라고 안내하며 큐 길이 카운터의 임계값은 제시하지 않습니다. `Disk Transfers/sec`는 출처 문서 목록에 없는 보조 카운터입니다(2026-11-16 확인).
 
@@ -200,7 +200,7 @@ Get-StorageQosFlow | Sort-Object -Property StorageNodeIOPS -Descending |
 
 ```powershell
 # 실시간 물리 디스크 큐 확인 (1초 간격, 5회)
-Get-Counter "\Physical Disk(*)\Avg. Disk Queue Length" -SampleInterval 1 -MaxSamples 5
+Get-Counter "\PhysicalDisk(*)\Avg. Disk Queue Length" -SampleInterval 1 -MaxSamples 5
 
 # VM별 스토리지 I/O 확인
 Get-Counter "\Hyper-V Virtual Storage Device(*)\Read Operations/sec",

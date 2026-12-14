@@ -176,7 +176,7 @@ sources:
 
 ## 9. 제품별 과금·데이터 정책
 
-- Gemini 앱: 무료·AI Plus·AI Pro·AI Ultra 구독. 활동 기록이 켜져 있으면 대화가 생성형 AI 학습에 쓰이고 일부는 사람이 검토합니다. USD 가격은 한국에서 조회해 확인하지 못했습니다.
+- Gemini 앱: 무료·AI Plus·AI Pro·AI Ultra 구독. 활동 기록이 켜져 있으면 대화가 생성형 AI 학습에 쓰이고 일부는 사람이 검토합니다. USD 가격은 조회 지역의 현지 통화로 표시되어 확인하지 못했습니다.
 - Gemini in Google Workspace: "Workspace does not use customer data for training models without customer's prior permission or instruction"(2026-11-10 갱신).
 - Gemini API 약관(시행 2026-03-23): 무료는 제품 개선에 쓰이고 사람이 검토할 수 있으며 "Do not submit sensitive, confidential, or personal information". 유료는 제품 개선에 쓰지 않습니다. EEA·스위스·영국 대상 서비스는 유료만 허용됩니다.
 - Gemini platform: 고객 허가 없이 학습에 쓰지 않습니다. 무보관(ZDR) 조건은 검색 결과 요약으로만 확인했습니다.

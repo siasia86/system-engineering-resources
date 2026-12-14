@@ -33,7 +33,7 @@
 | PostgreSQL 17 | 2029-11 | 17.12       | ✅ 신규 구축 권장             |
 | PostgreSQL 18 | 2030-11 | 18.7        | ✅ 최신, 신규 구축 가능       |
 
-🟡 2026-11-16 기준입니다. PostgreSQL 14는 2026-11-12 14.25를 마지막으로 지원이 끝났습니다. PostgreSQL 19는 RC 2까지 나왔으며 정식 출시 전입니다.
+🟡 2026-11-16 기준입니다. PostgreSQL 14는 2026-11-12 14.25를 마지막으로 지원이 끝났습니다. PostgreSQL 19는 이후 2026-11-19에 정식 출시되었으며 위 표에는 아직 반영하지 않았습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -259,7 +259,7 @@ sudo -u postgres psql
 ### 4-2. postgres 슈퍼유저 패스워드 설정
 
 ```sql
-ALTER USER postgres WITH ENCRYPTED PASSWORD 'SecurePassword123';
+ALTER USER postgres WITH ENCRYPTED PASSWORD '<PASSWORD>';
 \q
 ```
 
@@ -274,7 +274,7 @@ CREATE DATABASE mydb
     TEMPLATE template0;
 
 -- 전용 계정 생성 (따옴표 없이 생성 시 소문자로 저장됨)
-CREATE USER secureuser123 WITH ENCRYPTED PASSWORD 'SecurePassword123';
+CREATE USER secureuser123 WITH ENCRYPTED PASSWORD '<PASSWORD>';
 
 -- 권한 부여
 GRANT CONNECT ON DATABASE mydb TO secureuser123;
@@ -390,7 +390,7 @@ sudo -u postgres psql -c "SELECT pg_reload_conf();"
 ### 복제 전용 계정 생성
 
 ```sql
-CREATE USER repl WITH REPLICATION ENCRYPTED PASSWORD 'SecurePassword123';
+CREATE USER repl WITH REPLICATION ENCRYPTED PASSWORD '<PASSWORD>';
 ```
 
 ### postgresql.conf (Primary)
@@ -570,7 +570,7 @@ DELETE FROM users WHERE id = 1;
 \dp users
 
 -- 패스워드 변경
-ALTER USER secureuser123 WITH ENCRYPTED PASSWORD 'NewPassword123';
+ALTER USER secureuser123 WITH ENCRYPTED PASSWORD '<NEW_PASSWORD>';
 
 -- 계정 삭제
 DROP USER secureuser123;
@@ -641,6 +641,6 @@ sudo -u postgres psql -c "SELECT pid, usename, datname, state, query FROM pg_sta
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

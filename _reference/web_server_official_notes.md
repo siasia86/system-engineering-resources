@@ -170,7 +170,7 @@ location ~ \.(conf|sql|env)$ { deny all; } # 설정파일 접근 차단
 
 ### 확인 범위 (확인일: 2026-11-06)
 
-2026-11-06에 haproxy.org 첫 화면, haproxy-3.4 git 저장소의 `doc/intro.txt`·`doc/configuration.txt`(version 3.4, 2026/10/14)·`doc/management.txt`, `admin/systemd/haproxy.service.in`, `addons/promex/README`, Launchpad API, 작업 서버의 `apt-cache policy haproxy`를 읽었습니다. HAProxy를 설치·실행하지 않았습니다.
+2026-11-06에 haproxy.org 첫 화면, haproxy-3.4 git 저장소의 `doc/intro.txt`·`doc/configuration.txt`(version 3.4, 2026/10/14)·`doc/management.txt`, `admin/systemd/haproxy.service.in`, `addons/promex/README`, Launchpad API, Ubuntu 24.04의 `apt-cache policy haproxy`를 읽었습니다. HAProxy를 설치·실행하지 않았습니다.
 
 ### Version status
 
@@ -192,7 +192,7 @@ location ~ \.(conf|sql|env)$ { deny all; } # 설정파일 접근 차단
 - 3.4.0 배포 2026-06-03: CLI로 backend 생성·게시·삭제, HTTP/2 flood 제한, ACME DNS-01·dns-persist-01, systemd unit의 `conf.d` 디렉터리, OpenTelemetry filter(OpenTracing은 폐기 예정).
 - 3.3.0 배포 2025-11-26: 기본 분산 알고리즘이 `random(2)`로 바뀜, reload 후에도 통계 유지, KTLS.
 - 2026-02-12 공지: QUIC 파싱 취약점 CVE-2026-26081(3.0 이상)·CVE-2026-26080(3.2 이상), 조작된 패킷으로 프로세스 중단 위험. 수정판 3.0.16, 3.1.14, 3.2.12, 3.3.3 (HAProxy 공지 표 기준, 2026-11-16 확인).
-- 작업 서버(Ubuntu 24.04) 기본 저장소 후보 `2.8.30-0ubuntu0.24.04.2`.
+- Ubuntu 24.04 기본 저장소 후보 `2.8.30-0ubuntu0.24.04.2`.
 - Launchpad `~vbernat/haproxy-3.4` PPA의 게시 원본은 `3.4.7-1ppa1~resolute`(Ubuntu 26.04) 1건만 확인했습니다. 다른 Ubuntu 버전용 게시 여부는 확인하지 않았습니다.
 
 ### 동작 구조 (intro.txt 3.1·3.2)
@@ -241,7 +241,7 @@ location ~ \.(conf|sql|env)$ { deny all; } # 설정파일 접근 차단
 ### 이중화: peers와 Keepalived (확인일: 2026-11-06)
 
 - HAProxy peers(configuration.txt 11.2): stick-table 항목을 TCP로 multi-master 전파, 값은 합산 없이 덮어씀. `conn_cur`는 기본으로 받지 않음(`recv-only` 표 예외). reload 때 이전 worker가 새 worker에 전체 항목을 먼저 보냄. 서버는 ID로 식별하므로 노드 간 설정을 같게 유지. 로컬 peer 이름은 hostname, `localpeer`나 `-L`로 지정하고 모든 노드에 같은 peers 선언을 권장. `peers` 안의 `table`은 `<section>/<table>`로 참조. CLI `show peers`.
-- Keepalived 태그: v2.4.3(2026-07-20), v2.4.0(2026-06-22), v2.3.4(2025-06-10). GitHub 릴리스 항목은 없음. 작업 서버(Ubuntu 24.04) 후보 `1:2.2.8-1build2`.
+- Keepalived 태그: v2.4.3(2026-07-20), v2.4.0(2026-06-22), v2.3.4(2025-06-10). GitHub 릴리스 항목은 없음. Ubuntu 24.04 저장소 후보 `1:2.2.8-1build2`.
 - `keepalived.conf(5)` v2.4.3: `vrrp_script`의 `interval` 기본 1초, `weight` 기본 0(실패 시 FAULT), `-253..253`. `priority` 1~255(255는 주소 소유자), MASTER는 50 높게 권장. 넘어가기 시간 `3 × advert_int + skew_time`(advert 1·priority 128이면 약 3.5초). `nopreempt`는 초기 state가 MASTER가 아니어야 동작. `authentication`은 RFC 3768에서 제거, unicast 외 사용 비권장. `script_user` 기본 `keepalived_script`(없으면 실행 사용자), `enable_script_security`는 쓰기 가능한 경로의 root 실행 거부.
 - v2.2.8 man 문서: `unicast_peer`, `unicast_fault_no_peer`, `check_unicast_src`, `enable_script_security`, `nopreempt` 있음. `auth_hmac` 없음.
 - `keepalived(8)`: `-t, --config-test[=FILE]`, 오류 시 0이 아닌 종료 코드.

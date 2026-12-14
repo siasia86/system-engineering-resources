@@ -374,6 +374,7 @@ AI가 도구를 실행하기 전/후에 자동으로 실행되는 스크립트�
   }
 }
 ```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ## 3. 단축키 및 특수 입력
@@ -430,6 +431,7 @@ AI가 도구 실행 허가를 요청할 때 사용하는 키입니다.
 | `n`       | 도구 실행 거부 |
 | `Esc`     | 선택 해제      |
 | `Ctrl+C`  | 전체 중단      |
+
 ### 에이전트별 커스텀 단축키
 
 에이전트 설정 파일(`.kiro/agents/xxx.json`)에서 전용 단축키를 지정할 수 있습니다:
@@ -639,6 +641,8 @@ $ kiro-cli translate "nginx 로그에서 500 에러만 추출"
 $ kiro-cli translate "3일 이상 된 로그 파일 삭제"
 → find /var/log -name "*.log" -mtime +3 -delete
 ```
+
+🟡 변환된 명령은 그대로 실행하지 말고 먼저 확인합니다. `-delete`·`rm`처럼 지우는 명령은 대상 목록부터 출력해 범위를 확인합니다.
 
 ### `kiro-cli inline` — 쉘 인라인 자동완성
 
@@ -1443,7 +1447,7 @@ Total         2.5k
 
 ## 11. Hooks (사용자 정의 동작)
 
-Kiro CLI에는 사용자 정의 슬래시 명령어 기능은 없지만,
+Kiro CLI 2.x에는 사용자 정의 슬래시 명령어 기능이 없지만(V3는 저장된 프롬프트를 `/<이름>`으로 실행),
 Hooks 시스템으로 특정 시점에 자동 실행되는 커스텀 동작을 만들 수 있습니다.
 
 ### Hook 트리거 종류
@@ -1913,6 +1917,7 @@ kiro-cli settings chat.enableSubagent true
 
 
 > Subagent/Delegate 실전 활용은 [섹션 14. 병렬 처리](#14-병렬-처리-parallel-execution) 참고
+
 🟡 실험적 기능은 향후 변경되거나 제거될 수 있습니다.
 
 ---
@@ -1954,8 +1959,8 @@ Invoking 3 subagents in parallel
 
 조작키:
 ```
-j/v  — 아래로 이동
-k/^  — 위로 이동
+j/↓  — 아래로 이동
+k/↑  — 위로 이동
 y    — 도구 실행 승인
 n    — 도구 실행 거부
 Ctrl+C — 전체 중단
@@ -2330,6 +2335,7 @@ kiro-cli settings chat.enableCheckpoint
 2. 그래도 부족하면 /context 에서 불필요한 파일 제거
 3. 최후 수단: /clear 후 필요한 컨텍스트만 다시 로드
 ```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ## 18. 설정 옵션 전체 목록
@@ -2631,6 +2637,6 @@ kiro-cli chat --delete-session <ID>   # 대화 삭제
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
