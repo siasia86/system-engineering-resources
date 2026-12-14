@@ -52,7 +52,7 @@ Untracked --> Staged --> Committed --> Modified
 
 ## 2. 설치와 기본 설정
 
-### 설치와 판 확인
+### 설치와 버전 확인
 
 ```bash
 git --version                       # git version 2.x
@@ -60,7 +60,7 @@ sudo apt-get install -y git         # Ubuntu / Debian
 sudo dnf install -y git             # RHEL 계열
 ```
 
-배포판 패키지는 공식 최신 판(2026-12-14 확인 기준 2.56.1, 2026-10-26 출시)보다 낮을 수 있습니다. 새 기능이 꼭 필요할 때만 배포판의 백포트 저장소나 공식 소스를 검토합니다.
+배포판 패키지는 공식 최신 버전(2026-12-14 확인 기준 2.56.1, 2026-10-26 출시)보다 낮을 수 있습니다. 새 기능이 꼭 필요할 때만 배포판의 백포트 저장소나 공식 소스를 검토합니다.
 
 ### 설정 확인과 적용 범위
 
@@ -563,7 +563,7 @@ main:   A---B---E---M
 | 설정                   | 동작                                         |
 |------------------------|----------------------------------------------|
 | `merge.ff true` (기본) | ff 가능하면 ff, 불가능하면 merge commit 생성 |
-| `merge.ff only`        | ff 가능한 경우만 허용, 불가능하면 에러       |
+| `merge.ff only`        | ff 가능한 경우만 허용, 불가능하면 오류       |
 | `merge.ff false`       | 항상 merge commit 생성 (ff 강제 비활성)      |
 
 ```bash
@@ -580,7 +580,7 @@ git config --global --list | grep -E "merge|pull"
 > `pull.rebase true` 설정 시 `git pull`은 내부적으로 `git fetch` + `git rebase`로 동작합니다.
 > 로컬 커밋이 원격 커밋 위에 재배치되므로 히스토리가 선형으로 유지됩니다.
 
-🟡 `merge.ff only` 설정 후 분기된 브랜치를 merge하면 에러가 발생합니다. 이 경우 `git pull --no-ff` 또는 `git merge --no-ff`로 명시적으로 merge commit을 생성해야 합니다.
+🟡 `merge.ff only` 설정 후 분기된 브랜치를 merge하면 오류가 발생합니다. 이 경우 `git pull --no-ff` 또는 `git merge --no-ff`로 명시적으로 merge commit을 생성해야 합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -939,7 +939,7 @@ sudo chown -R $(whoami):$(whoami) /path/to/repo
 
 | 작업                       | 명령                                                                          | 절                           |
 |----------------------------|-------------------------------------------------------------------------------|------------------------------|
-| 판 확인                    | `git --version`                                                               | [2](#2-설치와-기본-설정)     |
+| 버전 확인                  | `git --version`                                                               | [2](#2-설치와-기본-설정)     |
 | 설정 확인 (범위·파일 포함) | `git config --list --show-origin --show-scope`                                | [2](#2-설치와-기본-설정)     |
 | 사용자 정보 설정           | `git config --global user.name "user_name"`                                   | [2](#2-설치와-기본-설정)     |
 | 저장소 생성·복제           | `git init` / `git clone <url>`                                                | [3](#3-저장소-생성과-복제)   |
@@ -982,7 +982,7 @@ sudo chown -R $(whoami):$(whoami) /path/to/repo
 - git-switch: [git-scm.com/docs/git-switch](https://git-scm.com/docs/git-switch) — ★★★☆☆ (확인일 2026-12-14)
 - git-reflog: [git-scm.com/docs/git-reflog](https://git-scm.com/docs/git-reflog) — ★★★☆☆ (확인일 2026-12-14)
 - Git safe.directory: [git-scm.com/docs](https://git-scm.com/docs/git-config#Documentation/git-config.txt-safedirectory) — ★★★☆☆
-- Git 최신 판: [git-scm.com](https://git-scm.com/) — ★★★☆☆ (확인일 2026-12-14)
+- Git 최신 버전: [git-scm.com](https://git-scm.com/) — ★★★☆☆ (확인일 2026-12-14)
 - [Git 개념](../../01_fundamentals/cs/git_concepts.md) — 객체 모델, 참조, 브랜치 전략
 - [gh_command_reference.md](./gh_command_reference.md) — GitHub 서버 작업(PR·Actions·Release)
 

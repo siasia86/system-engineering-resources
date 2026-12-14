@@ -169,8 +169,8 @@ lastlog | grep -v 'Never'  # 계정별 마지막 로그인
 |-------------------------------------------|---------------------------------------------------|
 | 실행 파일이 삭제된 채 실행 중             | `ls -l /proc/*/exe 2>/dev/null \| grep deleted`   |
 | `/tmp`, `/dev/shm`, `/var/tmp`에서 실행   | `ls -l /proc/<PID>/exe`                           |
-| 이름은 커널 스레드 같지만 부모가 1이나 셸 | `ps -o pid,ppid,user,cmd -p <PID>`                |
-| 웹 서버·DB 계정이 셸을 띄움               | `ps auxwwf`에서 트리 확인                         |
+| 이름은 커널 스레드 같지만 부모가 1이나 쉘 | `ps -o pid,ppid,user,cmd -p <PID>`                |
+| 웹 서버·DB 계정이 쉘을 띄움               | `ps auxwwf`에서 트리 확인                         |
 | 알 수 없는 프로세스가 외부로 연결         | `ss -tunap`                                       |
 | CPU를 계속 높게 쓰는 모르는 프로세스      | `top -c`, `ps -eo pid,user,pcpu,cmd --sort=-pcpu` |
 
@@ -223,7 +223,7 @@ sudo lsof -nP -i                   # 소켓을 연 프로세스 (교차 확인)
 | systemd unit·timer   | `systemctl list-unit-files --state=enabled`, `systemctl list-timers --all` |
 | 직접 추가된 unit     | `ls -la --time-style=full-iso /etc/systemd/system/`                        |
 | 사용자 systemd unit  | `ls -la /home/*/.config/systemd/user/ 2>/dev/null`                         |
-| 셸 시작 파일         | `/etc/profile.d/`, `~/.bashrc`, `~/.profile`                               |
+| 쉘 시작 파일         | `/etc/profile.d/`, `~/.bashrc`, `~/.profile`                               |
 | 라이브러리 강제 적재 | `cat /etc/ld.so.preload` (보통 없음)                                       |
 | 커널 모듈            | `lsmod`, `/etc/modules-load.d/`                                            |
 | `at` 예약 작업       | `atq`                                                                      |
@@ -267,7 +267,7 @@ sudo dpkg --verify 2>/dev/null | head -100
 
 설정 파일(`c`)의 변경은 흔하지만, `/usr/bin`·`/usr/sbin`·`/usr/lib` 아래 실행 파일·라이브러리의 해시(`5`) 변경은 우선 확인 대상입니다. Debian `dpkg --verify`는 현재 md5 해시 비교만 하고, 확인하지 않은 속성은 `?`로 표시합니다. dpkg 문서도 이것을 무결성 확인일 뿐 보안 검증으로 보지 말라고 밝힙니다.
 
-🟡 패키지 DB 자체도 root 권한으로 바꿀 수 있습니다. 결과가 깨끗해도 외부 기준(AIDE 외부 DB, 같은 판 정상 서버 해시)과 교차 확인합니다.
+🟡 패키지 DB 자체도 root 권한으로 바꿀 수 있습니다. 결과가 깨끗해도 외부 기준(AIDE 외부 DB, 같은 버전 정상 서버 해시)과 교차 확인합니다.
 
 ### AIDE 결과
 

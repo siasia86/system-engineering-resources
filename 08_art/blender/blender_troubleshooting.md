@@ -3,8 +3,8 @@
 
 Blender가 켜지지 않거나, 렌더 결과가 이상하거나, 작업이 날아갔을 때 원인을 좁히는 순서를 정리합니다. 각 분야 문서의 트러블슈팅 표는 그 문서에 두고, 이 문서는 여러 분야에 걸친 공통 문제와 진단 방법을 다룹니다.
 
-- 기준 판: Blender 5.3.0 (2026-11-26 확인)
-- 예제 시험: 2026-11-26, Blender 5.3.0 Linux판을 컨테이너에서 실행해 라이브러리 없는 환경의 오류, 충돌 로그 생성, 자동 저장 기본값, 텍스처 누락 렌더, `.blend` 안 스크립트 자동 실행 옵션, 로그·디버그 옵션을 확인. GPU 드라이버 문제, 화면(Windows·macOS) 관련 증상, 실제 작업 중 충돌 복구는 확인하지 않았음
+- 기준 버전: Blender 5.3.0 (2026-11-26 확인)
+- 예제 시험: 2026-11-26, Blender 5.3.0 Linux버전을 컨테이너에서 실행해 라이브러리 없는 환경의 오류, 충돌 로그 생성, 자동 저장 기본값, 텍스처 누락 렌더, `.blend` 안 스크립트 자동 실행 옵션, 로그·디버그 옵션을 확인. GPU 드라이버 문제, 화면(Windows·macOS) 관련 증상, 실제 작업 중 충돌 복구는 확인하지 않았음
 
 ## 목차
 
@@ -20,7 +20,7 @@ Blender가 켜지지 않거나, 렌더 결과가 이상하거나, 작업이 날�
 
 | 순서 | 확인                        | 방법                                                      |
 |------|-----------------------------|-----------------------------------------------------------|
-| 1    | 판                          | `blender --version`, 화면 `Help > About`                  |
+| 1    | 버전                        | `blender --version`, 화면 `Help > About`                  |
 | 2    | 사용자 설정·애드온 때문인지 | `blender --factory-startup`으로 실행해 같은 증상인지 확인 |
 | 3    | 파일 때문인지               | 새 파일에서 같은 조작을 해 봄                             |
 | 4    | GPU·드라이버 때문인지       | Cycles를 CPU로, 또는 `--gpu-backend`를 바꿔 실행          |
@@ -63,7 +63,7 @@ blender() [0x14ba56d]
 ```
 
 - 시험에서 강제로 충돌시키자 종료 코드 139(Segmentation fault)와 함께 위 파일이 생겼습니다. 위치는 Linux 임시 폴더의 `/tmp/blender.crash.txt`입니다(저장하지 않은 새 장면에서 시험).
-- 버그를 보고할 때는 판·해시가 있는 이 파일과 재현 순서, `Help > Report a Bug`에서 모이는 시스템 정보를 함께 냅니다.
+- 버그를 보고할 때는 버전·해시가 있는 이 파일과 재현 순서, `Help > Report a Bug`에서 모이는 시스템 정보를 함께 냅니다.
 
 로그 옵션(5.3 도움말):
 
@@ -86,12 +86,12 @@ blender() [0x14ba56d]
 
 ## 4. 작업 복구
 
-| 기능                   | 기본값 (5.3 시험)        | 복구 방법                             |
-|------------------------|--------------------------|---------------------------------------|
-| 자동 저장              | 켜짐, 2분마다            | `File > Recover > Auto Save...`       |
-| 종료 시 세션 저장      | 임시 폴더에 `quit.blend` | `File > Recover > Last Session`       |
-| 저장할 때 이전 판 보관 | 1개(`.blend1`)           | `.blend1`을 `.blend`로 이름 바꿔 열기 |
-| Undo 단계              | 32                       | `Ctrl+Z`                              |
+| 기능                     | 기본값 (5.3 시험)        | 복구 방법                             |
+|--------------------------|--------------------------|---------------------------------------|
+| 자동 저장                | 켜짐, 2분마다            | `File > Recover > Auto Save...`       |
+| 종료 시 세션 저장        | 임시 폴더에 `quit.blend` | `File > Recover > Last Session`       |
+| 저장할 때 이전 버전 보관 | 1개(`.blend1`)           | `.blend1`을 `.blend`로 이름 바꿔 열기 |
+| Undo 단계                | 32                       | `Ctrl+Z`                              |
 
 - 임시 폴더 설정(`temporary_directory`)이 비어 있으면 OS 임시 폴더를 씁니다(시험 값 `/tmp/blender_xxxxxx/` 형태의 세션 폴더).
 - 임시 폴더는 재부팅 때 지워질 수 있습니다. 오래 작업한다면 Preferences > File Paths에서 임시 폴더를 지워지지 않는 위치로 바꿉니다.
@@ -172,18 +172,18 @@ Warning: Path '/w/out/tex_missing.png' not found, from local data-block 'IMtex_m
 
 ## 8. 증상별 표
 
-| 증상                                     | 원인                              | 조치                                                 |
-|------------------------------------------|-----------------------------------|------------------------------------------------------|
-| 켜지지 않음, 라이브러리 오류             | 시스템 라이브러리 없음            | 2절                                                  |
-| 사용 중 갑자기 꺼짐                      | 충돌                              | `/tmp/blender.crash.txt` 확인, `File > Recover`      |
-| 설정을 바꾼 뒤 이상해짐                  | 사용자 설정·애드온                | `--factory-startup`, 애드온 하나씩 끄기              |
-| 남이 준 파일에서 리그가 움직이지 않음    | 스크립트 자동 실행 꺼짐           | 믿는 파일만 `--enable-autoexec`                      |
-| 분홍색 재질                              | 텍스처 경로 깨짐                  | `Find Missing Files`, `Pack Resources`               |
-| 스크립트 실패를 CI가 못 잡음             | `--python-exit-code` 없음         | [Python 스크립트](./blender_python_scripting.md) 2절 |
-| `poll() failed, context is incorrect`    | 화면 없는 실행에 편집기 문맥 없음 | [Python 스크립트](./blender_python_scripting.md) 4절 |
-| `EGL Error (0x3009): EGL_BAD_MATCH`      | GPU 없는 환경의 Workbench·EEVEE   | 결과 파일이 있으면 무시 가능                         |
-| 애드온이 렌더 서버에서 꺼져 있음         | `--factory-startup`               | [Blender 애드온](./blender_addons.md) 6절            |
-| 새 판에서 저장한 파일이 옛 판에서 이상함 | 옛 판은 새 기능을 모름            | 같은 판으로 맞추거나, 내보내기 형식으로 전달         |
+| 증상                                         | 원인                              | 조치                                                 |
+|----------------------------------------------|-----------------------------------|------------------------------------------------------|
+| 켜지지 않음, 라이브러리 오류                 | 시스템 라이브러리 없음            | 2절                                                  |
+| 사용 중 갑자기 꺼짐                          | 충돌                              | `/tmp/blender.crash.txt` 확인, `File > Recover`      |
+| 설정을 바꾼 뒤 이상해짐                      | 사용자 설정·애드온                | `--factory-startup`, 애드온 하나씩 끄기              |
+| 남이 준 파일에서 리그가 움직이지 않음        | 스크립트 자동 실행 꺼짐           | 믿는 파일만 `--enable-autoexec`                      |
+| 분홍색 재질                                  | 텍스처 경로 깨짐                  | `Find Missing Files`, `Pack Resources`               |
+| 스크립트 실패를 CI가 못 잡음                 | `--python-exit-code` 없음         | [Python 스크립트](./blender_python_scripting.md) 2절 |
+| `poll() failed, context is incorrect`        | 화면 없는 실행에 편집기 문맥 없음 | [Python 스크립트](./blender_python_scripting.md) 4절 |
+| `EGL Error (0x3009): EGL_BAD_MATCH`          | GPU 없는 환경의 Workbench·EEVEE   | 결과 파일이 있으면 무시 가능                         |
+| 애드온이 렌더 서버에서 꺼져 있음             | `--factory-startup`               | [Blender 애드온](./blender_addons.md) 6절            |
+| 새 버전에서 저장한 파일이 옛 버전에서 이상함 | 옛 버전은 새 기능을 모름          | 같은 버전으로 맞추거나, 내보내기 형식으로 전달       |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -191,10 +191,10 @@ Warning: Path '/w/out/tex_missing.png' not found, from local data-block 'IMtex_m
 
 ## 함께 보기
 
-- [Blender 설치](./blender_install.md) — 판, 지원 GPU, 설정 폴더
+- [Blender 설치](./blender_install.md) — 버전, 지원 GPU, 설정 폴더
 - [Blender 명령줄과 일괄 렌더](./blender_cli_batch_render.md) — 서버 렌더 문제
 - [Blender 애드온](./blender_addons.md) — 애드온 켜기 범위
-- [Blender 파일 형식](./blender_file_formats.md) — 다른 판·프로그램으로 넘기기
+- [Blender 파일 형식](./blender_file_formats.md) — 다른 버전·프로그램으로 넘기기
 
 ---
 
@@ -219,6 +219,6 @@ Warning: Path '/w/out/tex_missing.png' not found, from local data-block 'IMtex_m
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

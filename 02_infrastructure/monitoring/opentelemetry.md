@@ -3,7 +3,7 @@
 
 트레이스·지표·로그를 특정 업체에 묶이지 않는 형식(OTLP)으로 만들고 보내는 표준입니다. 앱에는 OpenTelemetry SDK를 넣고, 중간에 Collector를 두어 받은 데이터를 가공한 뒤 Jaeger·Prometheus 같은 자체 도구나 SaaS로 보냅니다. 이 문서만으로 구성 이해 → Collector 컨테이너 실행 → Python 앱 계측 → 샘플링 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: Collector v0.166.0(contrib 배포판, 2026-11-24), Python SDK 1.45.2, 시맨틱 규약 1.45.0 (2026-11-26 확인)
+- 기준 버전: Collector v0.166.0(contrib 배포판, 2026-11-24), Python SDK 1.45.2, 시맨틱 규약 1.45.0 (2026-11-26 확인)
 - 예제 시험: 2026-11-26 3~6절 설정과 코드를 컨테이너로 실행해 설정 검증, OTLP/HTTP 수신, 속성 추가, Jaeger 전달, tail sampling, 예전 구성 요소 이름의 경고를 확인. 지표·로그 파이프라인은 debug 출력까지만 확인했고 Kubernetes 배포, 자동 계측(zero-code), TLS 수신은 미실행
 
 ## 목차
@@ -267,7 +267,7 @@ service:
 - `service.name`은 반드시 정합니다. 없으면 백엔드에서 서비스별로 나뉘지 않습니다.
 - 속성 값에 개인정보·토큰이 들어가지 않게 합니다. Collector의 `attributes`·`redaction` processor로 지울 수 있습니다.
 - SaaS로 보낼 때 API 키는 Collector 설정 파일에 직접 쓰지 않고 `${env:변수}`로 환경 변수에서 읽습니다.
-- Collector 판은 대략 2~3주마다 나옵니다(0.165.0 11-07, 0.166.0 11-24). 올리기 전에 릴리스 노트의 breaking change와 deprecated 경고를 확인합니다.
+- Collector 버전은 대략 2~3주마다 나옵니다(0.165.0 11-07, 0.166.0 11-24). 올리기 전에 릴리스 노트의 breaking change와 deprecated 경고를 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

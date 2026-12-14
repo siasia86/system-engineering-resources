@@ -39,9 +39,9 @@ AIDE는 "지금 파일이 기준 시점과 다른가"만 판단합니다. 침입
 
 AIDE로 "무엇이 바뀌었는지"를 찾고, [auditd 규칙](./auditd_rules_and_search_guide.md)으로 "누가 바꿨는지"를 찾는 식으로 함께 씁니다. Lynis 감사는 [Lynis 서버 감사 가이드](./lynis_audit_guide.md)에서 다룹니다.
 
-### 판 정보
+### 버전 정보
 
-2026-11-16 확인 시 AIDE 공식 GitHub Releases의 최신 판은 v0.19.5입니다. v0.19에서 설정 이름 일부가 바뀌었으므로(3절) 배포판 패키지 판을 먼저 확인합니다.
+2026-11-16 확인 시 AIDE 공식 GitHub Releases의 최신 버전은 v0.19.5입니다. v0.19에서 설정 이름 일부가 바뀌었으므로(3절) 배포판 패키지 버전을 먼저 확인합니다.
 
 ```bash
 aide --version        # 판, 기본 설정 파일, 기본 database_in/out 경로 표시
@@ -249,7 +249,7 @@ echo $?          # 종료 코드 확인
 | 오류 코드 | 의미                    | 오류 코드 | 의미           |
 |-----------|-------------------------|-----------|----------------|
 | 14        | 쓰기 오류               | 17        | 설정 오류      |
-| 18        | 입출력 오류             | 19        | 판 불일치      |
+| 18        | 입출력 오류             | 19        | 버전 불일치    |
 | 21        | 파일 잠금 오류          | 24        | DB 오류(v0.19) |
 | 25        | 신호를 받아 중단(v0.19) |           |                |
 
@@ -282,7 +282,7 @@ dpkg --verify openssh-client  # Debian 계열
 
 ### Debian·Ubuntu
 
-Debian 계열 `aide-common` 패키지는 매일 점검하는 `dailyaidecheck.timer`를 제공합니다. 설치 판에 따라 동작이 다를 수 있으므로 실제 unit을 확인합니다.
+Debian 계열 `aide-common` 패키지는 매일 점검하는 `dailyaidecheck.timer`를 제공합니다. 설치 버전에 따라 동작이 다를 수 있으므로 실제 unit을 확인합니다.
 
 ```bash
 systemctl cat dailyaidecheck.timer
@@ -406,7 +406,7 @@ aide 실행 파일과 설정 파일(`/etc/aide.conf` 또는 `/etc/aide/`)도 감
 | 정기 점검이 실제로 돌고 있음           | `systemctl list-timers`, 마지막 실행 로그   |
 | 종료 코드 14 이상을 실패로 알림        | 알림 규칙 확인                              |
 | DB 해시·사본이 서버 밖에 있음          | 중앙 저장소 확인                            |
-| 판 갱신 후 제거된 설정 이름 미사용     | `aide --version`, `--config-check`          |
+| 버전 갱신 후 제거된 설정 이름 미사용   | `aide --version`, `--config-check`          |
 
 [⬆ 목차로 돌아가기](#목차)
 

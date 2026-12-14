@@ -3,7 +3,7 @@
 
 서버·네트워크 장비·애플리케이션을 에이전트, SNMP, HTTP 등으로 수집하고 웹 화면에서 알림까지 관리하는 오픈소스 모니터링 도구입니다. 이 문서만으로 구성 요소 이해 → Docker Compose로 서버 설치 → 호스트에 에이전트 설치 → 호스트 등록과 알림 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: Zabbix 8.0 LTS (`zabbix/*:ubuntu-8.0.0` 이미지, 2026-11-23 확인)
+- 기준 버전: Zabbix 8.0 LTS (`zabbix/*:ubuntu-8.0.0` 이미지, 2026-11-23 확인)
 - 예제 시험: 2026-11-23 컨테이너에서 실행. 3절 compose(PostgreSQL 17)로 서버·웹·agent2를 띄워 API 로그인, 에이전트 연결(available), `zabbix_get`을 확인했고, 4절 패키지 설치는 `ubuntu:24.04`와 `rockylinux/rockylinux:10` 컨테이너에서 agent2 8.0.0 설치까지 확인. 메일 알림 발송(5절)과 프록시는 미실행
 
 ## 목차
@@ -24,7 +24,7 @@
 | 수집 방식 | 에이전트(passive·active), SNMP, IPMI, HTTP, JMX, 스크립트                    |
 | 저장      | 관계형 DB(PostgreSQL·MySQL 계열)에 이력·추세 저장                            |
 | 설정      | 웹 화면과 API로 호스트·템플릿·트리거·알림을 관리                             |
-| 판 정책   | LTS는 5년 지원(일반 3년 + 연장 2년), Standard는 짧은 주기. 운영은 LTS를 고름 |
+| 버전 정책 | LTS는 5년 지원(일반 3년 + 연장 2년), Standard는 짧은 주기. 운영은 LTS를 고름 |
 | 맞는 경우 | 장비 종류가 다양하고 SNMP 장비가 많은 환경, 웹 화면 중심의 운영 조직         |
 
 Prometheus와의 차이는 [Zabbix vs Prometheus](./zabbix_vs_prometheus.md)에 있습니다.
@@ -129,7 +129,7 @@ docker compose logs zabbix-server | grep -E 'schema|Starting Zabbix Server'
 ```
 
 - 첫 기동 때 서버 컨테이너가 DB 스키마를 만듭니다. DB가 준비되기 전에는 `connection refused`를 몇 번 남기고 다시 시도합니다.
-- 이미지 태그는 `latest`나 `8.0-latest` 대신 판을 고정합니다. 이미지는 `ubuntu`·`alpine`·`ol`(Oracle Linux) 기반이 있습니다.
+- 이미지 태그는 `latest`나 `8.0-latest` 대신 버전을 고정합니다. 이미지는 `ubuntu`·`alpine`·`ol`(Oracle Linux) 기반이 있습니다.
 - `.env`는 저장소에 올리지 않습니다.
 
 첫 로그인과 기본 호스트 정리입니다.
@@ -144,7 +144,7 @@ docker compose logs zabbix-server | grep -E 'schema|Starting Zabbix Server'
 
 ## 4. 에이전트 설치
 
-감시할 서버에는 공식 저장소에서 agent2를 설치합니다. 서버와 같은 메이저 판을 쓰는 것이 기본입니다.
+감시할 서버에는 공식 저장소에서 agent2를 설치합니다. 서버와 같은 메이저 버전을 쓰는 것이 기본입니다.
 
 ```bash
 # Ubuntu 24.04 (Debian은 경로의 ubuntu → debian, 파일 이름의 ubuntu24.04 → debian13 등)
@@ -172,7 +172,7 @@ sudo systemctl enable --now zabbix-agent2
 sudo systemctl status zabbix-agent2 --no-pager
 ```
 
-- Amazon Linux 2는 agent2 패키지가 없어 `zabbix-agent`(C 판)를 씁니다.
+- Amazon Linux 2는 agent2 패키지가 없어 `zabbix-agent`(C 버전)를 씁니다.
 - 호스트 방화벽은 passive를 쓰면 서버 주소에서 오는 10050/tcp만 엽니다([ufw·firewalld](../../04_security/hardening/ufw_firewalld.md)).
 
 [⬆ 목차로 돌아가기](#목차)
@@ -238,7 +238,7 @@ curl -s -H 'Content-Type: application/json-rpc' -H "Authorization: Bearer $ZBX_T
 | `Cannot establish TCP connection to [[127.0.0.1]:10050]`                | 기본 호스트 인터페이스가 127.0.0.1      | 인터페이스를 에이전트 컨테이너 DNS 이름으로 변경 (3절)          |
 | 에이전트 로그에 `connection from "<주소>" rejected, allowed hosts: ...` | 에이전트 `Server=`에 서버 주소가 없음   | `Server=`에 서버 주소(프록시를 쓰면 프록시 주소) 추가 후 재시작 |
 | active 항목만 수집되지 않음                                             | `Hostname`이 웹 화면 호스트 이름과 다름 | 두 이름을 같게 맞춤 (대소문자 포함)                             |
-| RHEL에서 Zabbix 패키지 판이 섞임                                        | EPEL의 Zabbix 패키지                    | EPEL에 `excludepkgs=zabbix*` (4절)                              |
+| RHEL에서 Zabbix 패키지 버전이 섞임                                      | EPEL의 Zabbix 패키지                    | EPEL에 `excludepkgs=zabbix*` (4절)                              |
 | DB가 빠르게 커짐                                                        | 이력 보존 기간이 긺, 수집 주기가 짧음   | Housekeeping 기간 단축, 항목 주기 조정                          |
 
 [⬆ 목차로 돌아가기](#목차)

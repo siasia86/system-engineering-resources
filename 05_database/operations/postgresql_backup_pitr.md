@@ -1,7 +1,7 @@
 # PostgreSQL 백업과 PITR
 <!-- reference: _reference/postgresql_official_notes.md -->
 
-PostgreSQL의 논리 백업(pg_dump), 물리 백업(pg_basebackup), WAL 아카이빙을 이용한 시점 복구(PITR)를 다룹니다. 설치 문서의 `pg_dump` 기본 사용법을 넘어, 백업 방식 선택 기준과 복구 절차·점검표를 정리합니다. 기준 판은 PostgreSQL 18 문서(18.7, 2026-11-16 확인)입니다.
+PostgreSQL의 논리 백업(pg_dump), 물리 백업(pg_basebackup), WAL 아카이빙을 이용한 시점 복구(PITR)를 다룹니다. 설치 문서의 `pg_dump` 기본 사용법을 넘어, 백업 방식 선택 기준과 복구 절차·점검표를 정리합니다. 기준 버전은 PostgreSQL 18 문서(18.7, 2026-11-16 확인)입니다.
 
 ## 목차
 
@@ -19,7 +19,7 @@ PostgreSQL의 논리 백업(pg_dump), 물리 백업(pg_basebackup), WAL 아카�
 PostgreSQL 백업은 크게 세 가지입니다.
 
 - **논리 백업(logical backup)**: SQL 문이나 아카이브 파일로 객체 정의와 데이터를 꺼냅니다. `pg_dump`, `pg_dumpall`이 해당합니다.
-- **물리 백업(physical backup)**: 데이터 디렉토리 파일 자체를 복사합니다. `pg_basebackup`이나 저수준 API(`pg_backup_start`/`pg_backup_stop`)를 씁니다.
+- **물리 백업(physical backup)**: 데이터 디렉터리 파일 자체를 복사합니다. `pg_basebackup`이나 저수준 API(`pg_backup_start`/`pg_backup_stop`)를 씁니다.
 - **연속 아카이빙(continuous archiving)**: 물리 백업에 WAL(Write-Ahead Log, 변경 기록 로그) 파일을 계속 보관해 두고, 원하는 시점까지 재생합니다. 이것이 PITR(Point-In-Time Recovery, 시점 복구)입니다.
 
 | 항목             | pg_dump                     | pg_basebackup 단독   | pg_basebackup + WAL 아카이브 |
@@ -29,7 +29,7 @@ PostgreSQL 백업은 크게 세 가지입니다.
 | 다른 메이저 버전 | 복원 가능 (업그레이드 용도) | 불가 (같은 메이저만) | 불가 (같은 메이저만)         |
 | 일부 테이블 복원 | 가능                        | 불가                 | 불가                         |
 | 대용량 복원 속도 | 느림 (인덱스 재생성)        | 빠름 (파일 복사)     | 빠름 + WAL 재생 시간         |
-| 설정 파일 포함   | 아니오                      | 데이터 디렉토리 안만 | 데이터 디렉토리 안만         |
+| 설정 파일 포함   | 아니오                      | 데이터 디렉터리 안만 | 데이터 디렉터리 안만         |
 
 ### 선택 기준
 
@@ -119,7 +119,7 @@ pg_restore -f - appdb.dump | less
 - `pg_dump`는 롤(role)과 테이블스페이스를 덤프하지 않습니다. 3절의 `pg_dumpall --globals-only`를 함께 받습니다.
 - 병렬 덤프는 `max_connections`에 `-j` 값 + 1만큼 여유가 있어야 합니다.
 - 덤프 도중 다른 세션이 배타 잠금(예: `ALTER TABLE`)을 요청하면 병렬 덤프가 실패할 수 있습니다.
-- 새 판의 `pg_dump`로 옛 판 서버를 덤프할 수 있지만, 옛 판 `pg_dump`로 새 메이저 판 서버는 덤프할 수 없습니다. 업그레이드 이관에는 대상 판의 `pg_dump`를 씁니다.
+- 새 버전의 `pg_dump`로 옛 버전 서버를 덤프할 수 있지만, 옛 버전 `pg_dump`로 새 메이저 버전 서버는 덤프할 수 없습니다. 업그레이드 이관에는 대상 버전의 `pg_dump`를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -173,7 +173,7 @@ archive_timeout = 300        # 초. 트래픽이 적어도 5분마다 세그먼�
 
 | 자리 표시자 | 의미                                        |
 |-------------|---------------------------------------------|
-| `%p`        | 보관할 WAL 파일 경로 (데이터 디렉토리 기준) |
+| `%p`        | 보관할 WAL 파일 경로 (데이터 디렉터리 기준) |
 | `%f`        | WAL 파일 이름만                             |
 | `%%`        | 문자 `%`                                    |
 
@@ -221,7 +221,7 @@ CREATE ROLE backup_user WITH LOGIN REPLICATION PASSWORD '<PASSWORD>';
 
 | 옵션                       | 의미                                                |
 |----------------------------|-----------------------------------------------------|
-| `-D dir`                   | 대상 디렉토리 (비어 있어야 함)                      |
+| `-D dir`                   | 대상 디렉터리 (비어 있어야 함)                      |
 | `-F p` / `-F t`            | plain(기본) / tar                                   |
 | `-X stream`                | 백업 중 WAL을 함께 스트리밍 (기본값)                |
 | `-z`, `-Z method[:level]`  | 압축 (tar 형식에서 주로 사용)                       |
@@ -273,8 +273,8 @@ pg_combinebackup -o /restore/data /backup/full /backup/incr1
 ### 단계
 
 1. 서버를 멈춥니다. `systemctl stop postgresql`
-2. 공간이 있으면 현재 데이터 디렉토리와 `pg_wal/`을 다른 곳에 보존합니다(아직 아카이브되지 않은 WAL이 있을 수 있음).
-3. 데이터 디렉토리를 비우고 기준 백업을 풉니다. 소유자는 `postgres`(root 아님), 권한은 0700입니다.
+2. 공간이 있으면 현재 데이터 디렉터리와 `pg_wal/`을 다른 곳에 보존합니다(아직 아카이브되지 않은 WAL이 있을 수 있음).
+3. 데이터 디렉터리를 비우고 기준 백업을 풉니다. 소유자는 `postgres`(root 아님), 권한은 0700입니다.
 4. 백업에 들어 있던 `pg_wal/` 안 파일을 지우고, 2단계에서 보존한 미아카이브 WAL이 있으면 복사합니다.
 5. 복구 설정을 넣고 빈 `recovery.signal` 파일을 만듭니다.
 6. 서버를 시작합니다. WAL 재생이 끝나면 지정한 동작을 합니다.
@@ -288,7 +288,7 @@ sudo -u postgres rm -rf /var/lib/postgresql/18/main/pg_wal/*
 sudo -u postgres touch /var/lib/postgresql/18/main/recovery.signal
 ```
 
-🟡 주의: 3단계에서 데이터 디렉토리를 비우는 명령은 되돌릴 수 없습니다. 경로를 두 번 확인하고 2단계 보존을 먼저 끝냅니다.
+🟡 주의: 3단계에서 데이터 디렉터리를 비우는 명령은 되돌릴 수 없습니다. 경로를 두 번 확인하고 2단계 보존을 먼저 끝냅니다.
 
 ### 복구 설정 (postgresql.conf 또는 postgresql.auto.conf)
 
@@ -417,6 +417,6 @@ PITR이나 승격으로 복구가 끝날 때마다 새 **타임라인(timeline)*
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

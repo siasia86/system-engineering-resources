@@ -1,7 +1,7 @@
 # 웹 서버 테스트 (Web Server Testing)
 <!-- reference: _reference/web_testing_official_notes.md -->
 
-웹 서버 테스트는 HTTP 요청이 클라이언트에서 TLS 종료·Reverse Proxy·Load Balancer·애플리케이션까지 전달되는 과정에서 프로토콜 동작·보안 설정·연결 관리·성능이 기대대로인지 확인하는 도메인 테스트 영역입니다. 이 디렉토리는 특정 서비스의 운영 절차가 아닌 재사용 가능한 테스트 관점과 판정 기준을 다룹니다.
+웹 서버 테스트는 HTTP 요청이 클라이언트에서 TLS 종료·Reverse Proxy·Load Balancer·애플리케이션까지 전달되는 과정에서 프로토콜 동작·보안 설정·연결 관리·성능이 기대대로인지 확인하는 도메인 테스트 영역입니다. 이 디렉터리는 특정 서비스의 운영 절차가 아닌 재사용 가능한 테스트 관점과 판정 기준을 다룹니다.
 
 ## 목차
 
@@ -86,11 +86,11 @@ Client
 
 ## 4. 다른 문서와의 경계
 
-| 기존 문서                                                                     | 기존 문서가 다루는 내용                 | 이 디렉토리가 다루는 내용         |
+| 기존 문서                                                                     | 기존 문서가 다루는 내용                 | 이 디렉터리가 다루는 내용         |
 |-------------------------------------------------------------------------------|-----------------------------------------|-----------------------------------|
 | [성능 테스트](../testing/03_test_levels/performance_testing.md)               | 부하 유형과 일반 지표                   | HTTP 연결·timeout·대기열 판정     |
 | [HTTP 메서드](../../networking/http_methods.md)                               | 메서드 정의와 API 설계                  | 멱등성·메서드 처리의 검증 방법    |
-| [에러 코드](../../networking/error_codes.md)                                  | 상태 코드 정의                          | 역할별 상태 코드 합격·불합격 판정 |
+| [오류 코드](../../networking/error_codes.md)                                  | 상태 코드 정의                          | 역할별 상태 코드 합격·불합격 판정 |
 | [TCP 상태](../../networking/tcp_state_concepts.md)                            | TCP 상태와 TIME_WAIT                    | 연결 고갈의 증상과 측정           |
 | [장애 주입 테스트](../testing/04_test_design/fault_injection_testing.md)      | 장애 주입 일반 기법                     | upstream 장애·지연 주입 시나리오  |
 | [Nginx](../../../02_infrastructure/web_server/nginx_install.md)               | 설치와 설정                             | 설정 검증 절차와 판정             |
@@ -133,6 +133,6 @@ Client
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

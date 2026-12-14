@@ -3,8 +3,8 @@
 
 애드온은 Blender에 메뉴·도구·가져오기 형식을 더하는 Python 패키지입니다. 4.2부터는 `blender_manifest.toml`을 가진 확장(extension) 형식이 기본이고, 예전 `bl_info` 방식 애드온도 계속 쓸 수 있습니다. 이 문서는 두 형식 비교 → 설치·켜기 → 확장 만들기 → 명령줄 관리 → 예전 애드온 → 안전하게 쓰기 순서로 정리합니다.
 
-- 기준 판: Blender 5.3.0 (2026-11-26 확인)
-- 예제 시험: 2026-11-26, Blender 5.3.0 Linux판을 컨테이너에서 실행해 이 문서의 확장을 `--command extension validate`·`build`·`install-file`·`remove`로 처리하고, 켜기 상태 유지, `--addons`, 예전 `bl_info` 애드온 켜기, 잘못된 manifest 오류를 확인. 화면의 Preferences 조작과 온라인 저장소(extensions.blender.org) 내려받기는 확인하지 않았음
+- 기준 버전: Blender 5.3.0 (2026-11-26 확인)
+- 예제 시험: 2026-11-26, Blender 5.3.0 Linux버전을 컨테이너에서 실행해 이 문서의 확장을 `--command extension validate`·`build`·`install-file`·`remove`로 처리하고, 켜기 상태 유지, `--addons`, 예전 `bl_info` 애드온 켜기, 잘못된 manifest 오류를 확인. 화면의 Preferences 조작과 온라인 저장소(extensions.blender.org) 내려받기는 확인하지 않았음
 
 ## 목차
 
@@ -24,7 +24,7 @@
 | 배포      | zip, 온라인 저장소(extensions.blender.org 등)                  | `.py` 하나 또는 폴더 zip          |
 | 설치 위치 | `<설정>/5.3/extensions/<저장소>/<id>`                          | `<설정>/5.3/scripts/addons/`      |
 | 모듈 이름 | `bl_ext.<저장소>.<id>` (예 `bl_ext.user_default.simple_tools`) | 파일·폴더 이름 (예 `legacy_tool`) |
-| 업데이트  | 저장소에서 판 비교·업데이트                                    | 직접 교체                         |
+| 업데이트  | 저장소에서 버전 비교·업데이트                                  | 직접 교체                         |
 | 종류      | `add-on`, `theme`, `asset-library`                             | 애드온만                          |
 
 - Linux 설정 폴더는 `~/.config/blender/5.3/`입니다. 다른 OS 위치는 [Blender 설치](./blender_install.md)를 봅니다.
@@ -41,7 +41,7 @@
 | 단계      | 확인할 것                                              |
 |-----------|--------------------------------------------------------|
 | 출처      | 공식 저장소인지, 개발자·저장소가 믿을 만한지           |
-| 판 범위   | manifest의 `blender_version_min`이 지금 판 이하인지    |
+| 버전 범위 | manifest의 `blender_version_min`이 지금 버전 이하인지  |
 | 권한      | manifest `permissions`(파일, 네트워크 등) 요청 내용    |
 | 켜기 뒤   | 메뉴·사이드바에 도구가 생겼는지, 콘솔에 오류가 없는지  |
 | 설정 저장 | Preferences 자동 저장이 꺼져 있으면 `Save Preferences` |
@@ -103,9 +103,9 @@ blender --command extension build --output-dir ..    # created: "../simple_tools
 | manifest 키           | 내용                                       |
 |-----------------------|--------------------------------------------|
 | `id`                  | 모듈 이름이 됨. 영문 소문자·숫자·밑줄      |
-| `version`             | 판(의미 있는 버전 형식)                    |
+| `version`             | 버전(의미 있는 버전 형식)                  |
 | `type`                | `add-on`, `theme`, `asset-library` 중 하나 |
-| `blender_version_min` | 지원하는 가장 낮은 판                      |
+| `blender_version_min` | 지원하는 가장 낮은 버전                    |
 | `license`             | `SPDX:` 접두사를 붙인 라이선스 식별자      |
 | `permissions` (선택)  | 파일·네트워크·클립보드 등 쓰는 권한과 이유 |
 | `wheels` (선택)       | 함께 묶을 Python 패키지 wheel 파일         |
@@ -208,7 +208,7 @@ blender -b --addons bl_ext.user_default.simple_tools scene.blend -f 1
 
 - 애드온은 Python 코드라 파일 읽기·쓰기·네트워크 접근을 모두 할 수 있습니다. 출처를 모르는 zip은 설치하지 않습니다.
 - 설치 전 압축을 풀어 `__init__.py`와 manifest의 `permissions`를 읽어 봅니다.
-- 작업용 PC와 렌더 서버의 애드온·판을 맞춥니다. 애드온이 만든 데이터가 있는 파일을 애드온 없는 서버에서 렌더하면 결과가 달라질 수 있습니다.
+- 작업용 PC와 렌더 서버의 애드온·버전을 맞춥니다. 애드온이 만든 데이터가 있는 파일을 애드온 없는 서버에서 렌더하면 결과가 달라질 수 있습니다.
 - `.blend` 파일 안의 스크립트 자동 실행은 애드온과 별개로 기본 꺼짐입니다([Blender 트러블슈팅](./blender_troubleshooting.md) 5절).
 
 [⬆ 목차로 돌아가기](#목차)
@@ -259,6 +259,6 @@ blender -b --addons bl_ext.user_default.simple_tools scene.blend -f 1
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

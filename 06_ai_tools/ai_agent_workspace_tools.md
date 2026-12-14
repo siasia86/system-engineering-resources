@@ -45,7 +45,7 @@ herdr는 coding agent를 위한 터미널 작업 공간 관리자입니다. agen
 
 설치·기능·Claude Code 연동·SSH 원격은 [herdr 가이드](agent_workspace/herdr_guide.md)에 있습니다. 현재 상태(2026-12-08 확인)는 다음과 같습니다.
 
-- 최신 정식 릴리스는 v0.9.5(2026-10-14)이며 별도 preview 판이 나옵니다.
+- 최신 정식 릴리스는 v0.9.5(2026-10-14)이며 별도 preview 버전이 나옵니다.
 - Windows는 정식 지원입니다(공식 Windows 문서 "Native Windows support is generally available."). README에 Windows PowerShell 설치 줄이 있습니다.
 - Claude Code 연동(`herdr integration install claude`)은 `SessionStart` hook만 더하고, 상태는 화면 감지로 읽습니다.
 
@@ -99,7 +99,7 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 
 설치·기능·채팅 방식과 CLI 방식·원격·원격 수집은 [Orca 가이드](agent_workspace/orca_guide.md)에 있습니다. 현재 상태(2026-12-08 확인)는 다음과 같습니다.
 
-- 공식 사이트는 `orca.dev`(옛 `onorca.dev`)이고 판은 v1.4.298(2026-12-08)입니다.
+- 공식 사이트는 `orca.dev`(옛 `onorca.dev`)이고 버전은 v1.4.298(2026-12-08)입니다.
 - agent를 채팅 화면(Chat UI)과 실제 CLI 터미널 중 골라 돌립니다.
 - 원격 실행이 SSH 호스트, 직접 관리하는 `orca serve`, worktree별 클라우드 VM(실험)으로 늘었습니다.
 - 사용 기록을 보내는 원격 수집이 있으며 설정이나 `DO_NOT_TRACK=1`로 끌 수 있습니다.

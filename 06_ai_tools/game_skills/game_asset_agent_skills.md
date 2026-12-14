@@ -40,7 +40,7 @@
 | 항목      | 내용                                                          |
 |-----------|---------------------------------------------------------------|
 | 저장소    | [`aldegad/sprite-gen`](https://github.com/aldegad/sprite-gen) |
-| 판        | v4.4.0(2026-11-26)                                            |
+| 버전      | v4.4.0(2026-11-26)                                            |
 | 라이선스  | Apache-2.0                                                    |
 | 지원 도구 | README 기준 Codex·Claude skill                                |
 | 요구 사항 | CPython 3.11 이상, 영상 경로는 `ffmpeg`·`img2webp`            |
@@ -277,7 +277,7 @@ agent가 Effekseer 실시간 게임 VFX를 Python 레시피 코드로 짜고, �
 | 항목      | 내용                                                                  |
 |-----------|-----------------------------------------------------------------------|
 | 저장소    | [`EL4CTEO/blender-skills`](https://github.com/EL4CTEO/blender-skills) |
-| 판        | v1.4.3(2026-12-07). `blender-core` SKILL.md의 판 표기는 1.2.0         |
+| 버전      | v1.4.3(2026-12-07). `blender-core` SKILL.md의 버전 표기는 1.2.0       |
 | 라이선스  | MIT                                                                   |
 | 지원 도구 | Claude Code, Codex, OpenCode, Gemini CLI, Copilot, Cursor             |
 | 요구 사항 | Blender 5.2 LTS 이상(5.3에서 검증). Blender MCP 서버는 선택           |
@@ -351,7 +351,7 @@ npx @el4cteo/blender-skills
 |-----------|----------------------------------------------------------------------|
 | 🟡 미검증 | 모든 skill의 설치·실행·생성을 직접 해 보지 않았습니다                |
 | 🟡 미검증 | 생성 비용 실측(README 추정치만 확인)                                 |
-| 🟡 미검증 | README에 적힌 생성 모델 이름과 기본값(판이 바뀌면 달라질 수 있음)    |
+| 🟡 미검증 | README에 적힌 생성 모델 이름과 기본값(버전이 바뀌면 달라질 수 있음)  |
 | 🟡 미검증 | sprite-gen·codixel·sprite-stacking의 생성물 권리 문구(README에 없음) |
 | 🟡 미검증 | blender-skills의 외부 에셋 내려받기 여부와 "tested" 주장             |
 
@@ -382,6 +382,6 @@ npx @el4cteo/blender-skills
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

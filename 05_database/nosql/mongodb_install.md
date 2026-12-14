@@ -341,7 +341,7 @@ mongosh --eval "db.currentOp()" -u Secureuser123 -p SecurePassword123 --authenti
 
 🔵 MongoDB 8.0은 2029-10-31에 지원이 끝납니다([MongoDB Software Lifecycle Schedules](https://www.mongodb.com/legal/support-policy/lifecycles)). 8.0을 설치할 때는 2·3절에서 다음만 바꿉니다.
 
-- GPG 키: `https://pgp.mongodb.com/server-8.0.asc`, 키링 `mongodb-server-8.0.gpg` (9.0부터 키 이름은 `server-9.asc`처럼 주 판 숫자만 씁니다)
+- GPG 키: `https://pgp.mongodb.com/server-8.0.asc`, 키링 `mongodb-server-8.0.gpg` (9.0부터 키 이름은 `server-9.asc`처럼 주 버전 숫자만 씁니다)
 - 저장소: `mongodb-org/8.0`, 파일 `mongodb-org-8.0.list`·`mongodb-org-8.0.repo`, 저장소 이름 `[mongodb-org-8.0]`
 - 지원 OS: 8.0은 Ubuntu 20.04·22.04·24.04, RHEL 8·9·10 / 9.0은 Ubuntu 22.04·24.04·26.04, RHEL 8·9·10
 - 8.1~9.0 호환성 변경에 이 문서의 설정 파일·명령에 해당하는 항목은 없습니다
@@ -380,6 +380,6 @@ mongosh --eval "db.currentOp()" -u Secureuser123 -p SecurePassword123 --authenti
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

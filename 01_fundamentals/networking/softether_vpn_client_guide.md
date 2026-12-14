@@ -100,7 +100,7 @@ make
 
 > `make` 실행 중 라이선스 동의 프롬프트 3회 → 각각 `1` 입력
 
-### 설치 디렉토리 이동
+### 설치 디렉터리 이동
 
 ```bash
 mv ~/vpnclient /opt/vpnclient
@@ -127,7 +127,7 @@ make
 
 > `make` 실행 중 라이선스 동의 프롬프트 3회 → 각각 `1` 입력
 
-### 설치 디렉토리 이동
+### 설치 디렉터리 이동
 
 ```bash
 mv ~/vpnclient /opt/vpnclient

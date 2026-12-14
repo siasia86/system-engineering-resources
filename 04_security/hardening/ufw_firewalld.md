@@ -3,7 +3,7 @@
 
 Linux 커널 방화벽(nftables·iptables)을 쉬운 명령으로 다루는 관리 도구입니다. Ubuntu는 ufw, RHEL 계열은 firewalld를 기본으로 씁니다. 이 문서만으로 기본 정책 → 포트·출발지 허용 → 영구 적용 → 검증까지 따라 할 수 있게 썼습니다. 규칙의 바탕인 nftables·iptables는 함께 보기 문서에 있습니다.
 
-- 기준 판: ufw 0.36.2(Ubuntu 24.04), firewalld 2.5.2(최신)·2.4.3(Rocky 10)
+- 기준 버전: ufw 0.36.2(Ubuntu 24.04), firewalld 2.5.2(최신)·2.4.3(Rocky 10)
 - 예제 시험: 2026-11-23, `ubuntu:24.04` 컨테이너(NET_ADMIN 권한)에서 ufw 규칙·활성화, `rockylinux/rockylinux:10` 컨테이너에서 `firewall-offline-cmd`로 firewalld 설정을 확인. 실제 서버의 원격 접속 상태에서는 시험하지 않았음
 
 ## 목차
@@ -168,6 +168,6 @@ sudo firewall-cmd --zone=public --list-all
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

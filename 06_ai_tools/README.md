@@ -25,7 +25,7 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 - [ai_work_archetypes.md](./ai_work_archetypes.md) — Boris Cherny의 다섯 업무 원형·제품 단계별 조합·인프라 적용 예시
 - [aside_browser_guide.md](./aside_browser_guide.md) — Aside AI 브라우저의 기능·요금·권한·데이터 처리·CLI·MCP
 - [ai_development_request_template.md](./ai_development_request_template.md) — AI 개발 요청 양식(배경·환경·AS-IS/TO-BE·요구사항·테스트·배포)
-- [ai_markdown_design_patterns.md](./ai_markdown_design_patterns.md) — 에이전트용 Markdown 패턴(4-파일, 3단계 로딩, 스킬 디렉토리, 토큰 효율)
+- [ai_markdown_design_patterns.md](./ai_markdown_design_patterns.md) — 에이전트용 Markdown 패턴(4-파일, 3단계 로딩, 스킬 디렉터리, 토큰 효율)
 - [agent_skills_cross_tool_portability.md](./agent_skills_cross_tool_portability.md) — 같은 skill을 Claude Code·Codex·Gemini CLI에서 함께 쓰기(경로, frontmatter 호환, 공통 배치, MCP 배포)
 - [mcp_protocol_guide.md](./mcp_protocol_guide.md) — MCP 구조·전송·인증·보안 점검
 - [mcp_gateway_guide.md](./mcp_gateway_guide.md) — MCP gateway 구성 방식·사양 요구·오픈소스와 관리형 비교·운영 점검
@@ -39,7 +39,7 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 - [claude/claude_code_extensions_guide.md](./claude/claude_code_extensions_guide.md) — CLAUDE.md·설정·Skills·Hooks·Subagents·MCP·Plugins
 - [claude/claude_code_settings_guide.md](./claude/claude_code_settings_guide.md) — 설정 파일 층·우선순위, 공유와 개인 구분, 권한 규칙 문법, hook 실패 시 동작·배포 방식, Codex 대응
 - [claude/claude_models_guide.md](./claude/claude_models_guide.md) — Claude 모델 라인업·가격·작업별 선택·폐기 일정·제한 제공 Mythos
-- [claude/claude_skills_selection_guide.md](./claude/claude_skills_selection_guide.md) — 쓸 만한 스킬 고르기: 기본 제공·판에 따라 다름·설치해야 씀 구분, 상황별 선택, 주의할 설정 변경 스킬
+- [claude/claude_skills_selection_guide.md](./claude/claude_skills_selection_guide.md) — 쓸 만한 스킬 고르기: 기본 제공·버전에 따라 다름·설치해야 씀 구분, 상황별 선택, 주의할 설정 변경 스킬
 - [codex/codex_concepts.md](./codex/codex_concepts.md) — Codex 동작 원리, 수정 예시, 설정과 권한, 학습 순서
 - [codex/codex_cli_linux_guide.md](./codex/codex_cli_linux_guide.md) — Codex CLI Linux 설치·인증·샌드박스·자동화
 - [codex/codex_skills_setup_guide.md](./codex/codex_skills_setup_guide.md) — Codex skill 작성·설치·호출·비활성화와 참고 URL
@@ -53,8 +53,8 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 - [gemini/gemini_cli_linux_guide.md](./gemini/gemini_cli_linux_guide.md) — Gemini CLI 설치·인증·GEMINI.md·설정·정책·샌드박스·headless
 - [gemini/gemini_api_guide.md](./gemini/gemini_api_guide.md) — Interactions API, Gen AI SDK, Gemini platform 전환, 한도·결제·보안
 - [kiro/kiro_cli_command_reference.md](./kiro/kiro_cli_command_reference.md) — Kiro CLI 전체 명령어, 모델 선택(19절)
-- [kiro/kiro_setup_guide.md](./kiro/kiro_setup_guide.md) — Kiro CLI 디렉토리 구조, Skill·Agent·Prompt·Hook 작성, 설정 검증
-- [kiro/kiro_agent_lock.md](./kiro/kiro_agent_lock.md) — 협업 디렉토리 동시 작업 방지 lock 구현과 유사 오픈소스 비교
+- [kiro/kiro_setup_guide.md](./kiro/kiro_setup_guide.md) — Kiro CLI 디렉터리 구조, Skill·Agent·Prompt·Hook 작성, 설정 검증
+- [kiro/kiro_agent_lock.md](./kiro/kiro_agent_lock.md) — 협업 디렉터리 동시 작업 방지 lock 구현과 유사 오픈소스 비교
 - [jev/jev_concepts.md](./jev/jev_concepts.md) — System One 모델, 질문 유형, 확률·신뢰도
 - [jev/jev_guide.md](./jev/jev_guide.md) — Playground, HTTP API, Python SDK와 결과 분기
 

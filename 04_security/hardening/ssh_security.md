@@ -196,7 +196,7 @@ sshd_config는 `#`로 시작하는 줄만 주석으로 처리하므로(sshd_conf
 - fail2ban 공식 저장소·wiki: [github.com/fail2ban/fail2ban](https://github.com/fail2ban/fail2ban/wiki) — ★★★☆☆
 - fail2ban jail.conf 주석 규칙(줄 끝 주석은 `;`): [github.com/fail2ban/fail2ban](https://github.com/fail2ban/fail2ban/blob/master/config/jail.conf) — ★★★☆☆
 - Mozilla SSH Guidelines: [infosec.mozilla.org](https://infosec.mozilla.org/guidelines/openssh) — ★★★☆☆
-- OpenSSH 8.7 릴리즈 노트 (ChallengeResponseAuthentication deprecated): [openssh.org/txt/release-8.7](https://www.openssh.org/txt/release-8.7) — ★★★☆☆
+- OpenSSH 8.7 릴리스 노트 (ChallengeResponseAuthentication deprecated): [openssh.org/txt/release-8.7](https://www.openssh.org/txt/release-8.7) — ★★★☆☆
 - libpam-google-authenticator: [github.com/google/google-authenticator-libpam](https://github.com/google/google-authenticator-libpam) — ★★★☆☆
 - OpenSSH 양자 내성 키 교환(9.0 sntrup761x25519, 9.9 mlkem768x25519, 10.0 기본, 10.1 경고): [openssh.org/pq.html](https://www.openssh.org/pq.html) — ★★★☆☆
 - Ubuntu Server OpenSSH(`ssh.service` 유닛): [ubuntu.com/server/docs](https://ubuntu.com/server/docs/how-to/security/openssh-server/) — ★★★☆☆
@@ -217,6 +217,6 @@ sshd_config는 `#`로 시작하는 줄만 주석으로 처리하므로(sshd_conf
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -3,7 +3,7 @@
 
 빌드 결과물(jar·whl·컨테이너 이미지 등)을 보관하고, 외부 패키지 저장소(Maven Central·PyPI·Docker Hub)를 대신 받아 캐시하는 저장소 관리자입니다. 이 문서만으로 Docker 설치 → 초기 설정 → 저장소 만들기 → 클라이언트 연결 → 백업·정리 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: Sonatype Nexus Repository 3.98.3 Community Edition (2026-11-24 확인)
+- 기준 버전: Sonatype Nexus Repository 3.98.3 Community Edition (2026-11-24 확인)
 - 예제 시험: 2026-11-24, `sonatype/nexus3:latest`(3.98.3-01) 컨테이너로 확인. H2 단독 기동과 PostgreSQL 17 연결(2.2절 환경 변수, Compose 파일 자체는 미실행), 3절 초기 설정, 4.1~4.3절 저장소 생성, 5.1절 raw, pip 받기, Docker 올리기(crane), 6.1~6.2절 작업과 복원을 실행. Maven·twine·`docker login`, 클라우드 blob, LDAP, HTTPS 앞단은 시험하지 않았음
 
 ## 목차
@@ -67,11 +67,11 @@ until curl -fs -o /dev/null http://localhost:8081/service/rest/v1/status/writabl
 
 - 데이터는 모두 `/nexus-data`에 있고, 컨테이너는 UID 200(`nexus`)으로 실행됩니다. 호스트 디렉터리를 붙이면 `chown -R 200:200`이 필요합니다.
 - `INSTALL4J_ADD_VM_PARAMS`를 바꿀 때 `-Djava.util.prefs.userRoot=...`도 함께 적습니다(기본값을 덮어쓰기 때문). `-Xms`와 `-Xmx`는 같게 둡니다.
-- 태그는 `latest` 대신 판 번호로 고정해야 업그레이드 시점을 직접 정할 수 있습니다.
+- 태그는 `latest` 대신 버전 번호로 고정해야 업그레이드 시점을 직접 정할 수 있습니다.
 
 ### 2.2 운영용 (PostgreSQL, Compose)
 
-PostgreSQL은 커뮤니티 지원 중인 판을 쓰고 `pg_trgm` 확장을 미리 만듭니다.
+PostgreSQL은 커뮤니티 지원 중인 버전을 쓰고 `pg_trgm` 확장을 미리 만듭니다.
 
 ```yaml
 # compose.yaml
@@ -373,9 +373,9 @@ docker exec nexus ls -l /nexus-data/backup                   # nexus-<날짜-시
 
 ### 6.4 업그레이드
 
-1. 릴리스 노트에서 건너뛰는 판 사이의 필수 단계(DB 이전, Java 판)를 확인합니다.
+1. 릴리스 노트에서 건너뛰는 버전 사이의 필수 단계(DB 이전, Java 버전)를 확인합니다.
 2. DB와 blob을 백업합니다.
-3. 이미지 태그를 새 판으로 바꿔 다시 만듭니다(`docker compose pull && docker compose up -d`). 볼륨은 그대로 둡니다.
+3. 이미지 태그를 새 버전으로 바꿔 다시 만듭니다(`docker compose pull && docker compose up -d`). 볼륨은 그대로 둡니다.
 4. 로그의 업그레이드 단계(`migrated to v...`)와 7절 검증을 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -408,7 +408,7 @@ docker exec nexus ls -l /nexus-data/backup                   # nexus-<날짜-시
 | 관리자로도 올리기·받기 403, "accept the End User License Agreement" | CE EULA 미수락                                           | 3.2절대로 수락                                           |
 | 경로 기반 `docker login` 401, `WWW-Authenticate: Bearer`            | `DockerToken` 영역 꺼짐                                  | 3.3절대로 영역 활성                                      |
 | 429 "Too many authentication attempts"                              | 잘못된 인증을 짧은 시간에 반복 (도구의 자동 재시도 포함) | 원인(영역·비밀번호)을 고친 뒤 잠시 기다렸다가 다시 시도  |
-| `allow_once` 저장소에 다시 올리기 409                               | 같은 경로 재배포 금지                                    | 판 번호를 올림. 덮어써야 하면 `allow` 저장소 사용        |
+| `allow_once` 저장소에 다시 올리기 409                               | 같은 경로 재배포 금지                                    | 버전 번호를 올림. 덮어써야 하면 `allow` 저장소 사용      |
 | 받기 500, 설정은 정상                                               | DB만 복원되고 blob이 없음                                | 같은 시점 blob 복원, 복구 작업 실행                      |
 | 기동 실패, 데이터 디렉터리 권한 오류                                | 호스트 디렉터리 소유자가 UID 200이 아님                  | `chown -R 200:200 <디렉터리>`                            |
 | DB가 읽기 전용, `status/writable` 503                               | 빈 디스크 4GB 미만                                       | 공간 확보, 정리 정책·압축 작업 점검                      |
@@ -426,7 +426,7 @@ docker exec nexus ls -l /nexus-data/backup                   # nexus-<날짜-시
 - [Docker Compose](../containers/docker_compose.md) — 2.2절 Compose 구성의 기본
 - [리버스 프록시](../web_server/reverse_proxy.md) — HTTPS 앞단 구성
 - [GitHub Actions](./github_actions.md) · [Jenkins Pipeline](./jenkins_pipeline.md) — CI에서 결과물 올리기
-- [이미지 판 관리와 단계별 승격](./image_versioning_and_promotion.md) — raw·Docker 저장소로 이미지 판 보관과 승격
+- [이미지 버전 관리와 단계별 승격](./image_versioning_and_promotion.md) — raw·Docker 저장소로 이미지 버전 보관과 승격
 
 ---
 
@@ -454,6 +454,6 @@ docker exec nexus ls -l /nexus-data/backup                   # nexus-<날짜-시
 
 **작성일**: 2026-11-24
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

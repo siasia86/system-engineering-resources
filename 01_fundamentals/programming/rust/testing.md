@@ -187,7 +187,7 @@ fn load_missing_file_returns_error() {
 
 ## 4. 테스트 헬퍼
 
-### tempfile (임시 파일/디렉토리)
+### tempfile (임시 파일/디렉터리)
 
 ```rust
 use tempfile::{tempdir, NamedTempFile};
@@ -408,7 +408,7 @@ async fn test_timeout() {
 | AAA 패턴                  | Arrange → Act → Assert   |
 | 하나의 테스트 하나의 검증 | assert 하나에 집중       |
 | 경계값 테스트             | 최소/최대/경계 근처      |
-| 에러 경로 테스트          | 실패 시나리오 필수 커버  |
+| 오류 경로 테스트          | 실패 시나리오 필수 커버  |
 | 독립성                    | 테스트 간 상태 공유 금지 |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -439,6 +439,6 @@ async fn test_timeout() {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

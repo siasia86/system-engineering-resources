@@ -70,8 +70,8 @@ strip = true
 | `serde`     | 직렬화/역직렬화        | JSON, TOML, YAML   |
 | `reqwest`   | HTTP 클라이언트        | async, TLS 내장    |
 | `clap`      | CLI 인수 파싱          | derive 방식        |
-| `anyhow`    | 에러 처리 (앱)         | 간편한 에러 전파   |
-| `thiserror` | 에러 처리 (라이브러리) | 커스텀 에러 derive |
+| `anyhow`    | 오류 처리 (앱)         | 간편한 오류 전파   |
+| `thiserror` | 오류 처리 (라이브러리) | 커스텀 오류 derive |
 | `regex`     | 정규 표현식            | 로그 파싱          |
 | `chrono`    | 날짜/시간              | 타임존, 포맷       |
 | `tracing`   | 구조적 로깅            | async 대응         |
@@ -83,7 +83,7 @@ strip = true
 |---------------------|-----------------------|-----------------------|
 | `nix`               | POSIX 시스템 콜       | 안전한 libc 래퍼      |
 | `signal-hook`       | 시그널 처리           | SIGTERM, SIGINT       |
-| `walkdir`           | 디렉토리 재귀 순회    | 빠르고 간결           |
+| `walkdir`           | 디렉터리 재귀 순회    | 빠르고 간결           |
 | `notify`            | 파일시스템 변경 감시  | inotify 래퍼          |
 | `sysinfo`           | 시스템 정보 수집      | CPU, 메모리, 프로세스 |
 | `bollard`           | Docker API 클라이언트 | 컨테이너 관리         |
@@ -322,7 +322,7 @@ cargo audit --deny warnings
 | 직렬화    | `serde` + `serde_json`/`toml`         | 타입 안전 파싱          |
 | HTTP      | `reqwest` (클라이언트), `axum` (서버) | 비동기 HTTP             |
 | CLI       | `clap`                                | derive 기반 인수 파싱   |
-| 에러      | `anyhow` + `thiserror`                | 앱/라이브러리 에러 처리 |
+| 오류      | `anyhow` + `thiserror`                | 앱/라이브러리 오류 처리 |
 | 로깅      | `tracing` / `env_logger`              | 구조적/간단 로깅        |
 | 정규식    | `regex`                               | 로그 파싱               |
 | 시간      | `chrono`                              | 포맷, 파싱, 계산        |

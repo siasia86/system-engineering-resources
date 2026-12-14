@@ -66,7 +66,7 @@ Docker 대비 독립적인 OS 환경을 제공하므로 systemd, 커널 모듈, 
 | Vagrantfile   | VM 정의 파일 (Ruby DSL)                       |
 | Provider      | VM을 실제로 실행하는 하이퍼바이저             |
 | Provisioner   | VM 생성 후 자동 설정 도구 (shell, Ansible 등) |
-| Synced Folder | 호스트-게스트 간 공유 디렉토리                |
+| Synced Folder | 호스트-게스트 간 공유 디렉터리                |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -350,7 +350,7 @@ ansible_winrm_scheme=http
 ## 함께 보기
 
 - [Hyper-V](../windows_server/hyper_v.md) — Hyper-V 설치, 가상 스위치, VM 운영
-- [VM 이미지 판 관리](./vm_image_versioning.md) — box 판 고정·갱신, catalog 직접 호스팅(HCP Vagrant는 2026-12-31 운영 종료)
+- [VM 이미지 버전 관리](./vm_image_versioning.md) — box 버전 고정·갱신, catalog 직접 호스팅(HCP Vagrant는 2026-12-31 운영 종료)
 
 ---
 

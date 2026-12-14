@@ -23,7 +23,7 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 | 모델     | 입력을 이해하고 답을 생성                    | Gemini 4 Hydrogen, Gemini 4 Neon, Gemini 3.5 Flash-Lite |
 | API      | 프로그램이 모델을 호출하는 통로              | Gemini API(Interactions API, generateContent)           |
 | 플랫폼   | 인증·결제·한도·감사를 묶어 관리              | Google AI Studio, Gemini platform(구 Vertex AI)         |
-| 에이전트 | 모델에 도구(파일·셸·검색)를 붙여 작업을 진행 | Antigravity CLI, Gemini CLI, Jules                      |
+| 에이전트 | 모델에 도구(파일·쉘·검색)를 붙여 작업을 진행 | Antigravity CLI, Gemini CLI, Jules                      |
 | 앱       | 사람이 대화창에서 직접 사용                  | Gemini 앱(gemini.google.com), Workspace의 Gemini        |
 
 - 모델 이름은 세대 숫자와 이름(Carbon·Neon·Hydrogen·Argon)이나 등급(Pro·Flash·Flash-Lite)을 붙입니다. 같은 모델을 여러 제품이 함께 씁니다.
@@ -181,6 +181,6 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

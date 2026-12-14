@@ -22,7 +22,7 @@
 
 ## 1. Monorepo 구조
 
-### 전체 디렉토리 구조
+### 전체 디렉터리 구조
 
 ```
 infra-monorepo/                                                    
@@ -90,7 +90,7 @@ infra-monorepo/
 
 ## 2. Boilerplate (템플릿 자동 생성)
 
-### 템플릿 디렉토리 구조
+### 템플릿 디렉터리 구조
 
 ```
 templates/new-service/          
@@ -148,8 +148,8 @@ echo "✅ Created: ${DEST}"
 |----------------|-------------------|---------------------------------|
 | `new-service/` | 새 서비스 추가    | playbook, terraform, monitoring |
 | `new-server/`  | 새 서버 추가      | inventory, 초기 설정 playbook   |
-| `new-project/` | 새 프로젝트 시작  | 전체 디렉토리 구조 + ADR 템플릿 |
-| `new-role/`    | Ansible 역할 추가 | role 디렉토리 구조 + defaults   |
+| `new-project/` | 새 프로젝트 시작  | 전체 디렉터리 구조 + ADR 템플릿 |
+| `new-role/`    | Ansible 역할 추가 | role 디렉터리 구조 + defaults   |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -159,7 +159,7 @@ echo "✅ Created: ${DEST}"
 
 장애 대응, 정기 작업 등 반복되는 운영 절차를 문서화합니다.
 
-### 디렉토리 구조
+### 디렉터리 구조
 
 ```
 docs/runbooks/                                  
@@ -506,6 +506,6 @@ ADR은 개별 결정의 "왜", Golden Path는 결정들의 "요약본"입니다.
 
 **작성일**: 2026-06-10
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

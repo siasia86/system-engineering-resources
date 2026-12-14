@@ -46,7 +46,7 @@ Codex 설치·인증은 [CLI Linux 가이드](codex_cli_linux_guide.md), 기능�
 | 관리자   | `/etc/codex/skills/`                         | 관리자가 제공하는 공통 skill      |
 | 시스템   | Codex에 포함                                 | 기본 제공 skill                   |
 
-프로젝트에서는 현재 작업 디렉토리부터 Git 저장소 루트까지의 `.agents/skills/`를 탐색합니다. 같은 `name`이 여러 위치에 있으면 자동 병합하지 않으므로, 목록에서 출처를 확인합니다. symlink로 배치한 경우에는 링크 대상과 접근 가능 여부도 확인합니다.
+프로젝트에서는 현재 작업 디렉터리부터 Git 저장소 루트까지의 `.agents/skills/`를 탐색합니다. 같은 `name`이 여러 위치에 있으면 자동 병합하지 않으므로, 목록에서 출처를 확인합니다. symlink로 배치한 경우에는 링크 대상과 접근 가능 여부도 확인합니다.
 
 [Vercel skills CLI의 agent 경로 표](https://github.com/vercel-labs/skills/blob/main/docs/agents.md)는 Codex 전역 경로를 공식 사용자 경로와 같은 `~/.agents/skills/`로 안내합니다(확인일 2026-12-08). 다른 설치 도구는 사용자 skill을 공식 경로와 다른 곳(예: `~/.codex/skills/`)에 배치할 수 있으므로, 프로젝트 범위로 시작하거나 설치 결과의 경로를 확인한 뒤 Codex의 `/skills`에서 발견 여부를 검증합니다.
 
@@ -72,7 +72,7 @@ SE Markdown 문서의 내부 링크와 검증 누락을 검토하는 se-doc-revi
 
 ### 수동 작성 예제
 
-대상 프로젝트 루트에서 디렉토리를 준비합니다. 기존 파일이 있으면 내용을 읽고 필요한 부분을 병합합니다.
+대상 프로젝트 루트에서 디렉터리를 준비합니다. 기존 파일이 있으면 내용을 읽고 필요한 부분을 병합합니다.
 
 ```bash
 mkdir -p .agents/skills/se-doc-review
@@ -112,7 +112,7 @@ description: SE Markdown 문서의 내부 링크, 목차, 검사 누락을 검�
 
 ### Codex 기본 설치 도구
 
-Codex 입력창에서 `skill-installer`에 GitHub의 skill 디렉토리를 지정할 수 있습니다. 다음은 외부 skill 설치 요청 예제입니다.
+Codex 입력창에서 `skill-installer`에 GitHub의 skill 디렉터리를 지정할 수 있습니다. 다음은 외부 skill 설치 요청 예제입니다.
 
 ```text
 $skill-installer install https://github.com/addyosmani/agent-skills/tree/main/skills/code-review-and-quality
@@ -259,6 +259,6 @@ Karpathy skills의 `CLAUDE.md` 기반 지침, gstack의 Codex host 설치, 다�
 
 **작성일**: 2026-10-03
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

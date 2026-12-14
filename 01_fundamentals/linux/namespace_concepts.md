@@ -50,7 +50,7 @@ Docker, LXC, Podman 등 컨테이너 런타임은 namespace + cgroup 조합으�
 | uts       | `CLONE_NEWUTS`    | 호스트명, 도메인명                   | 2.6.19    |
 | ipc       | `CLONE_NEWIPC`    | IPC (세마포어, 메시지큐, 공유메모리) | 2.6.19    |
 | user      | `CLONE_NEWUSER`   | UID/GID 매핑                         | 3.8       |
-| cgroup    | `CLONE_NEWCGROUP` | cgroup 루트 디렉토리                 | 4.6       |
+| cgroup    | `CLONE_NEWCGROUP` | cgroup 루트 디렉터리                 | 4.6       |
 | time      | `CLONE_NEWTIME`   | 부팅 시각, 모노토닉 클럭             | 5.6       |
 
 ### mnt (Mount)
@@ -199,7 +199,7 @@ dockerd-rootless-setuptool.sh install
 
 ### cgroup
 
-cgroup 루트 디렉토리를 격리합니다. 컨테이너가 자신의 cgroup 트리만 볼 수 있습니다.
+cgroup 루트 디렉터리를 격리합니다. 컨테이너가 자신의 cgroup 트리만 볼 수 있습니다.
 
 ```bash
 # 컨테이너 안에서 보이는 cgroup 루트

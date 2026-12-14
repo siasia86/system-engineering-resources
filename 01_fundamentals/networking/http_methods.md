@@ -464,7 +464,7 @@ DELETE /api/products/123
 → 409 Conflict (삭제 불가능한 상태)
 ```
 
-### 일반적인 에러 코드
+### 일반적인 오류 코드
 ```http
 → 500 Internal Server Error (서버 오류)
 → 503 Service Unavailable (서비스 일시 중단)
@@ -837,7 +837,7 @@ Accept: application/vnd.api.v1+json
 - 하위 호환성 유지
 - 점진적 마이그레이션 가능
 
-### 10. 에러 메시지 처리
+### 10. 오류 메시지 처리
 ```http
 # 나쁜 예: 내부 정보 노출
 Response: 500 Internal Server Error
@@ -857,8 +857,8 @@ Response: 500 Internal Server Error
 
 **원칙:**
 - 클라이언트에게 최소한의 정보만 제공
-- 상세 에러는 서버 로그에만 기록
-- 에러 코드로 문제 추적 가능하게 설계
+- 상세 오류는 서버 로그에만 기록
+- 오류 코드로 문제 추적 가능하게 설계
 
 [⬆ 목차로 돌아가기](#목차)
 

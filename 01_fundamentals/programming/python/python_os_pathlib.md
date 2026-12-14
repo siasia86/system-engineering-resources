@@ -1,4 +1,4 @@
-# Python 파일/디렉토리 조작 (os, pathlib, shutil)
+# Python 파일/디렉터리 조작 (os, pathlib, shutil)
 
 파일 시스템 조작을 위한 os, pathlib, shutil 모듈 가이드입니다.
 
@@ -44,7 +44,7 @@ home = Path.home()        # /home/username
 cwd = Path.cwd()          # 현재 작업 디렉토리
 ```
 
-### 파일/디렉토리 확인
+### 파일/디렉터리 확인
 
 ```python
 p = Path('/etc/hosts')
@@ -72,7 +72,7 @@ p.write_bytes(b'\x00\x01\x02')
 data = p.read_bytes()
 ```
 
-### 디렉토리 생성/삭제
+### 디렉터리 생성/삭제
 
 ```python
 # 디렉토리 생성
@@ -85,7 +85,7 @@ Path('temp.txt').unlink(missing_ok=True)
 Path('empty_dir').rmdir()
 ```
 
-### 디렉토리 탐색
+### 디렉터리 탐색
 
 ```python
 p = Path('/var/log')
@@ -126,7 +126,7 @@ os.path.isdir('/etc')                    # True
 os.path.getsize('/etc/hosts')            # 파일 크기
 ```
 
-### 디렉토리 작업
+### 디렉터리 작업
 
 ```python
 os.getcwd()                    # 현재 디렉토리
@@ -236,7 +236,7 @@ print(st.st_uid)         # 소유자 UID
 print(st.st_gid)         # 그룹 GID
 ```
 
-### 임시 파일/디렉토리
+### 임시 파일/디렉터리
 
 ```python
 import tempfile
@@ -289,7 +289,7 @@ def rotate_logs(log_dir, max_days=7):
             shutil.move(str(log_file), str(archive))
 ```
 
-### 디렉토리 크기 계산
+### 디렉터리 크기 계산
 
 ```python
 def get_dir_size(path):
@@ -324,7 +324,7 @@ def backup_config(config_path):
 |-----------|---------------------------|-------------------|
 | `pathlib` | 경로 조작, 파일 읽기/쓰기 | ✅ 권장           |
 | `os.path` | 경로 문자열 처리          | 레거시            |
-| `os`      | 환경변수, 권한, 디렉토리  | 필요 시           |
+| `os`      | 환경변수, 권한, 디렉터리  | 필요 시           |
 | `shutil`  | 복사, 이동, 삭제, 압축    | ✅ 권장           |
 | `glob`    | 패턴 매칭 파일 검색       | pathlib.glob 권장 |
 
@@ -356,6 +356,6 @@ def backup_config(config_path):
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

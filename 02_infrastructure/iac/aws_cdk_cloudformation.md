@@ -3,7 +3,7 @@
 
 CloudFormation은 AWS 리소스를 JSON·YAML 템플릿으로 선언하고 스택 단위로 만들고 바꾸는 AWS의 IaC 서비스입니다. AWS CDK는 TypeScript·Python 같은 일반 언어로 인프라를 쓰면 CloudFormation 템플릿을 만들어(synth) 배포하는 도구입니다. 이 문서는 템플릿 구조, cfn-lint 검사, CDK 프로젝트 만들기와 synth를 로컬에서 따라 하고, 배포 흐름을 정리합니다.
 
-- 기준 판: AWS CDK CLI(`aws-cdk`) 2.1149.0, CDK 라이브러리(`aws-cdk-lib`) 2.278.0 (2026-11-20), cfn-lint 1.61.0 (2026-11-19) (2026-11-27 확인)
+- 기준 버전: AWS CDK CLI(`aws-cdk`) 2.1149.0, CDK 라이브러리(`aws-cdk-lib`) 2.278.0 (2026-11-20), cfn-lint 1.61.0 (2026-11-19) (2026-11-27 확인)
 - 예제 시험: 2026-11-27 2~5절을 컨테이너(Node.js 24, Python 3)에서 실행해 cfn-lint 오류 탐지, `cdk init`·`cdk synth`·`cdk ls`, 자격 증명 없는 `cdk diff` 실패를 확인. AWS 계정이 필요한 `cdk bootstrap`·`cdk deploy`·`aws cloudformation deploy`, 변경 세트, drift 감지는 미실행
 
 ## 목차
@@ -118,7 +118,7 @@ cdk init app --language typescript   # bin/, lib/, cdk.json, package.json 생성
 npm install
 ```
 
-- CLI(`aws-cdk`)와 라이브러리(`aws-cdk-lib`)는 판 번호가 따로입니다. GitHub `aws/aws-cdk`의 v2.278.0은 라이브러리 판이고, `npm install -g aws-cdk@2.278.0`은 `No matching version found`로 실패했습니다. CLI 최신은 2.1149.0이었습니다.
+- CLI(`aws-cdk`)와 라이브러리(`aws-cdk-lib`)는 버전 번호가 따로입니다. GitHub `aws/aws-cdk`의 v2.278.0은 라이브러리 버전이고, `npm install -g aws-cdk@2.278.0`은 `No matching version found`로 실패했습니다. CLI 최신은 2.1149.0이었습니다.
 - 시험에서 `cdk init`이 만든 `package.json`의 라이브러리 범위는 `"aws-cdk-lib": "^2.277.0"`였습니다.
 
 `lib/app-stack.ts` 예시(S3 버킷과 SQS 큐):
@@ -201,13 +201,13 @@ cdk deploy           # 변경 적용 (미실행)
 
 ## 8. 트러블슈팅
 
-| 증상                                                                      | 원인                          | 조치                                                     |
-|---------------------------------------------------------------------------|-------------------------------|----------------------------------------------------------|
-| `No matching version found for aws-cdk@2.278.0`                           | 라이브러리 판을 CLI 판으로 씀 | CLI는 `aws-cdk@2.1xxx`, 라이브러리는 `aws-cdk-lib@2.2xx` |
-| `--app is required either in command-line, in cdk.json or in ~/.cdk.json` | CDK 프로젝트 폴더 밖에서 실행 | `cdk.json`이 있는 폴더에서 실행                          |
-| `Need to perform AWS calls ... no credentials have been configured`       | diff·deploy에 자격 증명 없음  | `aws configure sso` 등으로 자격 증명 설정                |
-| `E3002 Additional properties are not allowed`                             | 속성 이름 오탈자              | 제안된 이름으로 수정                                     |
-| 스택 삭제 뒤 데이터도 사라짐                                              | `DeletionPolicy` 미지정       | 데이터 리소스에 `Retain`, CDK는 `RemovalPolicy.RETAIN`   |
+| 증상                                                                      | 원인                              | 조치                                                     |
+|---------------------------------------------------------------------------|-----------------------------------|----------------------------------------------------------|
+| `No matching version found for aws-cdk@2.278.0`                           | 라이브러리 버전을 CLI 버전으로 씀 | CLI는 `aws-cdk@2.1xxx`, 라이브러리는 `aws-cdk-lib@2.2xx` |
+| `--app is required either in command-line, in cdk.json or in ~/.cdk.json` | CDK 프로젝트 폴더 밖에서 실행     | `cdk.json`이 있는 폴더에서 실행                          |
+| `Need to perform AWS calls ... no credentials have been configured`       | diff·deploy에 자격 증명 없음      | `aws configure sso` 등으로 자격 증명 설정                |
+| `E3002 Additional properties are not allowed`                             | 속성 이름 오탈자                  | 제안된 이름으로 수정                                     |
+| 스택 삭제 뒤 데이터도 사라짐                                              | `DeletionPolicy` 미지정           | 데이터 리소스에 `Retain`, CDK는 `RemovalPolicy.RETAIN`   |
 
 [⬆ 목차로 돌아가기](#목차)
 

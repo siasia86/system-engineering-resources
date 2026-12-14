@@ -2,7 +2,7 @@
 
 Claude Code 등 코딩 에이전트에 설치하는 slash command skill 묶음입니다. 제품 검토·설계 검토·코드 리뷰·브라우저 QA·보안 감사·배포를 역할별 skill로 나누어 한 흐름으로 실행합니다. Garry Tan(Y Combinator)이 공개한 MIT 라이선스 오픈소스입니다.
 
-> 확인 기준: 공식 저장소 [garrytan/gstack](https://github.com/garrytan/gstack) README, `VERSION` `1.99.5.0`, commit `5b4fa9e`, 2026-11-17 확인. 설치·실행은 하지 않았으며 아래 내용은 README가 안내하는 범위입니다. 판이 자주 바뀌므로 적용 전에 README를 다시 확인합니다.
+> 확인 기준: 공식 저장소 [garrytan/gstack](https://github.com/garrytan/gstack) README, `VERSION` `1.99.5.0`, commit `5b4fa9e`, 2026-11-17 확인. 설치·실행은 하지 않았으며 아래 내용은 README가 안내하는 범위입니다. 버전이 자주 바뀌므로 적용 전에 README를 다시 확인합니다.
 
 ## 목차
 
@@ -15,14 +15,14 @@ Claude Code 등 코딩 에이전트에 설치하는 slash command skill 묶음�
 
 ## 1. 개요
 
-| 항목         | 내용                                                                 |
-|--------------|----------------------------------------------------------------------|
-| 유형         | 코딩 에이전트용 skill 묶음(slash command, Markdown)                  |
-| 기본 대상    | Claude Code(다른 에이전트는 `--host`로 설치)                         |
-| 설치 위치    | `~/.claude/skills/gstack` (Claude Code 기본)                         |
-| 필수 도구    | Claude Code, Git, Bun v1.4.2 이상(시험 판), Windows는 Node.js도 필요 |
-| 라이선스     | MIT                                                                  |
-| 세션 간 학습 | `/learn`(프로젝트별 패턴·주의점 관리), 별도 지식 저장소 GBrain 연동  |
+| 항목         | 내용                                                                   |
+|--------------|------------------------------------------------------------------------|
+| 유형         | 코딩 에이전트용 skill 묶음(slash command, Markdown)                    |
+| 기본 대상    | Claude Code(다른 에이전트는 `--host`로 설치)                           |
+| 설치 위치    | `~/.claude/skills/gstack` (Claude Code 기본)                           |
+| 필수 도구    | Claude Code, Git, Bun v1.4.2 이상(시험 버전), Windows는 Node.js도 필요 |
+| 라이선스     | MIT                                                                    |
+| 세션 간 학습 | `/learn`(프로젝트별 패턴·주의점 관리), 별도 지식 저장소 GBrain 연동    |
 
 gstack은 독립 실행 에이전트가 아니라, 이미 쓰는 코딩 에이전트에 역할별 skill을 더하는 방식입니다. README는 "도구 모음이 아니라 절차"라고 설명하며, 앞 단계 skill이 만든 설계 문서·시험 계획을 다음 skill이 읽습니다.
 
@@ -39,7 +39,7 @@ cd ~/.claude/skills/gstack && ./setup
 
 README의 설치 문구는 이어서 `CLAUDE.md`에 gstack 절을 추가하도록 요청합니다. 이 절은 웹 탐색에 gstack의 `/browse`를 쓰고 다른 브라우저 도구를 쓰지 않도록 지시하므로, 기존 `CLAUDE.md` 규칙과 충돌하지 않는지 먼저 확인합니다.
 
-Bun은 1.3.3보다 낮으면 setup이 거부합니다. README는 낮은 판에서 컴파일된 도구가 프로젝트의 `.env`를 읽을 수 있다는 이유를 듭니다.
+Bun은 1.3.3보다 낮으면 setup이 거부합니다. README는 낮은 버전에서 컴파일된 도구가 프로젝트의 `.env`를 읽을 수 있다는 이유를 듭니다.
 
 ### 팀 모드
 
@@ -68,7 +68,7 @@ Bun은 1.3.3보다 낮으면 setup이 거부합니다. README는 낮은 판에�
 
 ## 3. 지원 에이전트
 
-`./setup`만 실행하면 Claude Code에만 설치합니다. 다른 에이전트는 `--host <이름>`으로, 감지된 에이전트 전부는 `--host auto`로 설치합니다. `./setup --status`는 설치마다 host·등급·판·경로를 한 줄씩 보여 줍니다.
+`./setup`만 실행하면 Claude Code에만 설치합니다. 다른 에이전트는 `--host <이름>`으로, 감지된 에이전트 전부는 `--host auto`로 설치합니다. `./setup --status`는 설치마다 host·등급·버전·경로를 한 줄씩 보여 줍니다.
 
 | 에이전트           | 등급(README 기준) | 설치 옵션             | 안전 skill        |
 |--------------------|-------------------|-----------------------|-------------------|
@@ -115,7 +115,7 @@ README는 처음에는 `/office-hours`, `/review`, `/qa` 세 개만 써 보고 �
 | skill       | 동작                                                          |
 |-------------|---------------------------------------------------------------|
 | `/careful`  | `rm -rf`, `DROP TABLE`, force push 같은 파괴적 명령 전에 경고 |
-| `/freeze`   | 파일 수정을 한 디렉토리로 제한                                |
+| `/freeze`   | 파일 수정을 한 디렉터리로 제한                                |
 | `/guard`    | `/careful`과 `/freeze`를 함께 적용                            |
 | `/unfreeze` | `/freeze` 경계 해제                                           |
 

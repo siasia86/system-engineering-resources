@@ -34,7 +34,7 @@ Gemini 모델을 코드·CI·내부 도구에서 호출할 때 Gemini API와 Gem
 
 ## 2. SDK 설치와 키
 
-공식 SDK는 Google Gen AI SDK입니다. 최신 판은 Python `google-genai`와 JavaScript `@google/genai` 모두 3.8.0(2026-12-08)입니다.
+공식 SDK는 Google Gen AI SDK입니다. 최신 버전은 Python `google-genai`와 JavaScript `@google/genai` 모두 3.8.0(2026-12-08)입니다.
 
 ```bash
 pip install google-genai              # Python
@@ -255,10 +255,10 @@ gcloud auth application-default login     # 로컬 개발. 서버는 서비스 �
 ## 8. 보안
 
 - 공식 원문: "Never check API keys into source control", "Never expose keys client-side in production". 브라우저·모바일 앱에는 키를 넣지 않고 백엔드 프록시나 Firebase AI Logic(App Check)을 씁니다.
-- 키는 secret manager나 CI secret으로 실행 시점에만 주입합니다. 저장소, 빌드 산출물, 셸 기록, 오류 로그에 키가 남지 않는지 비밀 검사 도구로 확인합니다.
+- 키는 secret manager나 CI secret으로 실행 시점에만 주입합니다. 저장소, 빌드 산출물, 쉘 기록, 오류 로그에 키가 남지 않는지 비밀 검사 도구로 확인합니다.
 - Google Cloud 운영은 장기 키 대신 서비스 계정과 Workload Identity를 우선합니다.
 - 무료 등급의 입력·출력은 제품 개선에 쓰이고 사람이 검토할 수 있습니다. 업무 자료, 개인정보, 비밀값은 무료 등급에 넣지 않습니다.
-- 모델 출력(특히 함수 호출 인자, 생성된 셸 명령)을 검증 없이 실행하지 않습니다. 허용 목록과 사람 검토 단계를 둡니다. 공통 원칙은 [AI가 만든 인프라 코드 검토](../ai_generated_infra_code_review.md)를 참고합니다.
+- 모델 출력(특히 함수 호출 인자, 생성된 쉘 명령)을 검증 없이 실행하지 않습니다. 허용 목록과 사람 검토 단계를 둡니다. 공통 원칙은 [AI가 만든 인프라 코드 검토](../ai_generated_infra_code_review.md)를 참고합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -305,6 +305,6 @@ gcloud auth application-default login     # 로컬 개발. 서버는 서비스 �
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

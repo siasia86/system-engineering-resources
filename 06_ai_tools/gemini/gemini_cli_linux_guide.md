@@ -97,7 +97,7 @@ gcloud auth application-default login
 
 - 환경 변수로 인증을 고르는 순서(v0.72.1 소스 기준): `GOOGLE_GENAI_USE_GCA=true` → `GOOGLE_GENAI_USE_VERTEXAI=true` → `GOOGLE_GEMINI_BASE_URL` → `GEMINI_API_KEY` → Cloud Shell·Compute ADC.
 - 비대화형 실행은 저장된 로그인 정보가 없으면 API 키나 platform 환경 변수가 필요합니다.
-- `.env` 파일: 현재 디렉토리에서 위로 `.gemini/.env`·`.env`를 찾고, 없으면 `~/.gemini/.env`·`~/.env`를 씁니다. **처음 찾은 파일 하나만** 읽고 합치지 않습니다.
+- `.env` 파일: 현재 디렉터리에서 위로 `.gemini/.env`·`.env`를 찾고, 없으면 `~/.gemini/.env`·`~/.env`를 씁니다. **처음 찾은 파일 하나만** 읽고 합치지 않습니다.
 - 🟡 API 키를 저장소의 `.env`에 두면 실수로 commit될 수 있습니다. `~/.gemini/.env`(권한 600)나 secret manager에 두고, 저장소 `.gitignore`에 `.env`를 넣습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -111,8 +111,8 @@ Gemini CLI는 찾은 지침 파일을 모두 이어 붙여 매 프롬프트와 �
 | 순서 | 위치                                        | 용도                    |
 |------|---------------------------------------------|-------------------------|
 | 1    | `~/.gemini/GEMINI.md`                       | 개인 공통 규칙          |
-| 2    | 작업 디렉토리와 그 상위의 `GEMINI.md`       | 저장소 규칙             |
-| 3    | 도구가 건드린 디렉토리와 상위의 `GEMINI.md` | 하위 디렉토리 규칙(JIT) |
+| 2    | 작업 디렉터리와 그 상위의 `GEMINI.md`       | 저장소 규칙             |
+| 3    | 도구가 건드린 디렉터리와 상위의 `GEMINI.md` | 하위 디렉터리 규칙(JIT) |
 
 ```markdown
 # 저장소 규칙
@@ -185,8 +185,8 @@ Gemini CLI는 찾은 지침 파일을 모두 이어 붙여 매 프롬프트와 �
 
 | 모드        | 동작                             | 지정                                  |
 |-------------|----------------------------------|---------------------------------------|
-| `default`   | 파일 수정·셸 명령마다 확인       | 기본값                                |
-| `auto_edit` | 파일 수정은 자동, 셸 명령은 확인 | `--approval-mode auto_edit`           |
+| `default`   | 파일 수정·쉘 명령마다 확인       | 기본값                                |
+| `auto_edit` | 파일 수정은 자동, 쉘 명령은 확인 | `--approval-mode auto_edit`           |
 | `plan`      | 읽기 전용 조사·계획              | `--approval-mode plan`, `/plan`       |
 | `yolo`      | 모든 도구 자동 승인              | `--approval-mode yolo`(명령줄만 가능) |
 
@@ -241,7 +241,7 @@ export GEMINI_SANDBOX=docker     # podman, runsc(gVisor), lxc도 가능
 ```
 
 - 지정 우선순위: `-s`/`--sandbox` → `GEMINI_SANDBOX` → 설정 `tools.sandbox`.
-- Docker·Podman은 현재 디렉토리를 같은 절대 경로로 마운트합니다. 네트워크는 기본 차단(`tools.sandboxNetworkAccess: false`)입니다.
+- Docker·Podman은 현재 디렉터리를 같은 절대 경로로 마운트합니다. 네트워크는 기본 차단(`tools.sandboxNetworkAccess: false`)입니다.
 - 사용자 지정 이미지는 `.gemini/sandbox.Dockerfile`, 추가 컨테이너 옵션은 `SANDBOX_FLAGS`로 줍니다. rootless Podman은 `--userns=keep-id`가 붙습니다.
 - 샌드박스가 없는 YOLO 모드는 운영 자격 증명이 있는 호스트에서 쓰지 않습니다. 격리 원칙은 [AI 에이전트 샌드박스 개념](../../04_security/hardening/ai_agent_sandbox_concepts.md)을 참고합니다.
 
@@ -301,7 +301,7 @@ prompt = """
 ```
 
 - MCP 도구 이름은 `mcp_<서버>_<도구>` 형식이므로 서버 별칭에 밑줄을 피합니다. `includeTools`·`excludeTools`로 노출 도구를 줄입니다.
-- 확장과 MCP 서버는 셸 권한으로 실행됩니다. 출처를 확인하고 버전(`--ref`)을 고정합니다. 공통 점검은 [MCP 프로토콜 가이드](../mcp_protocol_guide.md)를 참고합니다.
+- 확장과 MCP 서버는 쉘 권한으로 실행됩니다. 출처를 확인하고 버전(`--ref`)을 고정합니다. 공통 점검은 [MCP 프로토콜 가이드](../mcp_protocol_guide.md)를 참고합니다.
 - 프로젝트 hook은 지문으로 관리되어 내용이 바뀌면 다시 신뢰를 받아야 합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -313,7 +313,7 @@ prompt = """
 | 입력                  | 동작                                 |
 |-----------------------|--------------------------------------|
 | `@path/to/file`       | 파일 내용을 프롬프트에 넣음          |
-| `!git status`         | 셸 명령 실행, `!`만 입력하면 셸 모드 |
+| `!git status`         | 쉘 명령 실행, `!`만 입력하면 쉘 모드 |
 | `/help`               | 명령 목록                            |
 | `/model`              | 모델 선택                            |
 | `/memory show`        | 읽힌 지침 파일 확인                  |
@@ -370,6 +370,6 @@ prompt = """
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -48,7 +48,7 @@ install -m 600 /dev/null ~/.config/myapp/token
 stat -c '%a %U %n' ~/.config/myapp/token     # 600 <사용자> ...
 ```
 
-- 디렉토리도 700으로 두면 파일 이름까지 숨길 수 있습니다.
+- 디렉터리도 700으로 두면 파일 이름까지 숨길 수 있습니다.
 - 저장소 안에 두지 않습니다. 부득이하면 `.gitignore`에 넣고 [gitleaks](gitleaks_guide.md) pre-commit 검사로 막습니다.
 - 백업·동기화(클라우드 드라이브) 대상 폴더에서 제외합니다. 백업에 들어간 평문은 원본을 지워도 남습니다.
 - 🟡 umask와 tmpfs의 세부 동작은 이번에 공식 문서를 다시 확인하지 않았습니다.
@@ -95,7 +95,7 @@ secret-tool lookup service testdb user app_test
 secret-tool clear  service testdb user app_test
 ```
 
-- "A password to store can also be piped in via stdin". 값을 `echo`로 넘기면 셸 기록에 남으므로 프롬프트 입력을 씁니다.
+- "A password to store can also be piped in via stdin". 값을 `echo`로 넘기면 쉘 기록에 남으므로 프롬프트 입력을 씁니다.
 - 헤드리스 서버·SSH 세션의 제약: D-Bus 세션 버스와 Secret Service 제공자가 있어야 하고, 잠금 해제에 그래픽 화면이 필요할 수 있습니다. Git Credential Manager 문서는 "GCM cannot provision a D-Bus session or replace the provider's unlock prompts"라고 적습니다. 헤드리스에는 `pass`(5절)나 systemd credential(6절)이 더 맞습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -142,7 +142,7 @@ ExecStart=/usr/local/bin/myapp --password-file=%d/db-password
 - 출력 값은 예시이며 실제로는 `systemd-creds encrypt`가 만든 Base64 문자열을 그대로 붙입니다. `SetCredentialEncrypted=`는 누구나 읽을 수 있는 unit 파일에 둬도 안전하다고 공식 문서가 설명합니다.
 - 암호화 키(`--with-key`)는 기본 `auto`로, TPM2가 있으면 TPM2를, 아니면 root만 읽는 `/var/lib/systemd/credential.secret` host key를 씁니다.
 - 환경 변수와 달리 "the credential data is not propagated down the process tree". 자식 프로세스로 퍼지지 않고 스왑되지 않는 메모리에 둡니다.
-- 🟡 systemd v262부터 TPM2로 암호화한 credential을 TPM2 SRK에도 묶습니다. 이전 판에서 만든 값과 호환이 달라질 수 있으므로 판을 올릴 때 다시 암호화해 확인합니다.
+- 🟡 systemd v262부터 TPM2로 암호화한 credential을 TPM2 SRK에도 묶습니다. 이전 버전에서 만든 값과 호환이 달라질 수 있으므로 버전을 올릴 때 다시 암호화해 확인합니다.
 - 프로그램이 파일 경로로 값을 받지 못하면 래퍼 스크립트에서 파일을 읽어 표준 입력으로 넘깁니다. 환경 변수로 바꾸면 이 방식의 장점이 사라집니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -193,9 +193,9 @@ keyctl unlink "$id" @u
 
 ## 9. 점검표
 
-- [ ] 홈 디렉토리에서 평문 비밀 파일을 찾아 권한 600 이하인지 확인했다(`find ~ -maxdepth 3 -name '.*cnf' -o -name '*.env'` 등).
+- [ ] 홈 디렉터리에서 평문 비밀 파일을 찾아 권한 600 이하인지 확인했다(`find ~ -maxdepth 3 -name '.*cnf' -o -name '*.env'` 등).
 - [ ] `~/.git-credentials`, `~/.docker/config.json`의 `auths` 평문 항목이 없다.
-- [ ] 셸 시작 파일(`~/.bashrc`, `~/.profile`)에 `export ..._PASSWORD=` 같은 값이 없다.
+- [ ] 쉘 시작 파일(`~/.bashrc`, `~/.profile`)에 `export ..._PASSWORD=` 같은 값이 없다.
 - [ ] 서비스는 환경 변수 대신 systemd credential이나 권한 제한 파일로 값을 받는다.
 - [ ] ssh-agent에 올린 키에 수명(`-t`)을 두었고 `ForwardAgent`를 기본으로 켜지 않았다.
 - [ ] 비밀 저장소·GPG 키의 백업과 분실 시 교체 절차를 정했다.
@@ -232,6 +232,6 @@ keyctl unlink "$id" @u
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

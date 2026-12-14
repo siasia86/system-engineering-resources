@@ -18,7 +18,7 @@
 | 유형        | 올인원 모니터링 플랫폼           | 메트릭 수집 + 알림 툴킷         |
 | 라이선스    | AGPLv3 (7.0+, 6.4까지 GPLv2)     | Apache 2.0                      |
 | 개발        | Zabbix SIA (라트비아)            | CNCF Graduated Project          |
-| 초기 릴리즈 | 2001                             | 2012 (SoundCloud)               |
+| 초기 릴리스 | 2001                             | 2012 (SoundCloud)               |
 | 최신 버전   | 8.0 LTS (2026-11-05)             | v3.16.0 (LTS: 3.13)             |
 | 주 언어     | C, PHP, Go (Agent 2)             | Go                              |
 | 데이터 모델 | 호스트 → 아이템 → 트리거         | 시계열 (metric + labels)        |
@@ -76,7 +76,7 @@
 
 - 각 컴포넌트가 독립적 (Prometheus, AlertManager, Grafana 별도)
 - 로컬 TSDB 사용 (외부 DB 불필요)
-- Service Discovery로 동적 타겟 관리
+- Service Discovery로 동적 대상 관리
 
 ## 3. 데이터 수집
 
@@ -98,7 +98,7 @@
 |-----------|----------------------------------|--------------------------------|
 | 방화벽    | Agent → Server (outbound만 필요) | Server → Target (inbound 필요) |
 | NAT 환경  | ✅ 유리 (Agent가 나가면 됨)      | 🟡 불리 (Server가 접근해야 함) |
-| 타겟 장애 | 데이터 도착 중단 = 장애 감지     | Scrape 실패 = up==0 (명시적)   |
+| 대상 장애 | 데이터 도착 중단 = 장애 감지     | Scrape 실패 = up==0 (명시적)   |
 | 동적 환경 | Auto-registration 필요           | Service Discovery 내장         |
 
 ## 4. 스토리지
@@ -168,7 +168,7 @@
 | GUI 운영            | ✅ 클릭으로 설정          | ❌ YAML 수동                    |
 | 로그 모니터링       | ✅ 내장                   | ❌ Loki 별도                    |
 | 클라우드/K8s        | ❌ 전통 인프라 중심       | ✅ CNCF 표준, Service Discovery |
-| 동적 환경           | ❌ 정적 호스트 등록       | ✅ 자동 타겟 발견               |
+| 동적 환경           | ❌ 정적 호스트 등록       | ✅ 자동 대상 발견               |
 | 고카디널리티        | ❌ 아이템 수 제한         | ✅ 레이블 기반 다차원 쿼리      |
 | IaC/GitOps          | ❌ DB 의존 설정           | ✅ YAML Git 관리                |
 | 커뮤니티/에코시스템 | 🟡 상용 지원 강점         | ✅ CNCF, Exporter 수백 개       |
@@ -181,7 +181,7 @@
 |--------------------------------|------------|--------------------------------------------|
 | 전통 IDC (물리 서버, 네트워크) | Zabbix     | SNMP, IPMI, 네트워크 맵, 에스컬레이션      |
 | Kubernetes / 컨테이너          | Prometheus | kube-prometheus-stack, Service Discovery   |
-| 클라우드 네이티브 (AWS/GCP)    | Prometheus | 동적 타겟, IaC 친화, 관리형 서비스 연동    |
+| 클라우드 네이티브 (AWS/GCP)    | Prometheus | 동적 대상, IaC 친화, 관리형 서비스 연동    |
 | 소규모팀 (5명 이하)            | Zabbix     | 올인원, GUI 운영, 학습 비용 낮음           |
 | MSA / 다수 마이크로서비스      | Prometheus | 레이블 기반 고카디널리티 쿼리              |
 | 혼합 환경 (IDC + K8s)          | 둘 다 운영 | Zabbix(인프라) + Prometheus(K8s) 역할 분리 |

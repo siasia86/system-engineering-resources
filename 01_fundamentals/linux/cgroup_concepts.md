@@ -56,7 +56,7 @@ cgroup(Control Groups)은 Linux 커널이 프로세스 그룹별로 리소스를
 └─────────────────────────────────────────────────────────────┘
 ```
 
-각 디렉토리 안에 컨트롤 파일이 있습니다:
+각 디렉터리 안에 컨트롤 파일이 있습니다:
 
 ```
 /sys/fs/cgroup/system.slice/cron.service/
@@ -441,7 +441,7 @@ cat /sys/fs/cgroup/mygroup/pids.current
 
 ### cgroup 수동 생성 (v2)
 
-cgroup = 디렉토리입니다. 디렉토리를 만들면 cgroup이 생성되고, 파일에 값을 쓰면 제한이 설정됩니다.
+cgroup = 디렉터리입니다. 디렉터리를 만들면 cgroup이 생성되고, 파일에 값을 쓰면 제한이 설정됩니다.
 
 ```
 mkdir (create cgroup)
@@ -462,7 +462,7 @@ echo PID > parent/cgroup.procs (move process)
 rmdir (delete cgroup)
 ```
 
-#### 1단계: cgroup 생성 (디렉토리 생성)
+#### 1단계: cgroup 생성 (디렉터리 생성)
 
 ```bash
 sudo mkdir /sys/fs/cgroup/mytest

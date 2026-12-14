@@ -3,7 +3,7 @@
 
 Blender 화면은 작업 공간(Workspace) 탭 아래에 여러 편집기(Editor)를 나눠 배치한 구조입니다. 이 문서는 화면 요소 → 작업 공간 → 편집기 종류 → 모드 → 3D 뷰포트 조작 → 화면 나누기 → 처음 바꿀 설정 순서로 정리합니다.
 
-- 기준 판: Blender 5.3.0 (2026-11-26 확인)
+- 기준 버전: Blender 5.3.0 (2026-11-26 확인)
 - 예제 시험: 2026-11-26, `bpy` 5.3.0 컨테이너에서 기본 작업 공간 11개의 모드·편집기 배치, 편집기 종류, 기본 장면을 읽어 확인. 화면을 띄워 조작하지는 않았음
 
 ## 목차
@@ -191,7 +191,7 @@ Blender 화면은 작업 공간(Workspace) 탭 아래에 여러 편집기(Editor
 
 ## 함께 보기
 
-- [Blender 설치](./blender_install.md) — 판 고르기, 설정 폴더
+- [Blender 설치](./blender_install.md) — 버전 고르기, 설정 폴더
 - [Blender 단축키](./blender_shortcuts.md) — 초기 설정 기준 단축키
 - [Blender 재질과 셰이딩](./blender_materials_shading.md) — Shading 작업 공간에서 재질 만들기
 
@@ -218,6 +218,6 @@ Blender 화면은 작업 공간(Workspace) 탭 아래에 여러 편집기(Editor
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

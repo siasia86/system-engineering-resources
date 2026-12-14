@@ -36,7 +36,7 @@ Trivy는 컨테이너 이미지, 파일시스템, IaC 설정, Kubernetes 클러�
 | 대상 명령      | 대상                             | 기본 스캐너               |
 |----------------|----------------------------------|---------------------------|
 | `trivy image`  | 컨테이너 이미지(레지스트리·로컬) | `vuln`, `secret`          |
-| `trivy fs`     | 소스 디렉토리(lock 파일 기준)    | `vuln`, `secret`          |
+| `trivy fs`     | 소스 디렉터리(lock 파일 기준)    | `vuln`, `secret`          |
 | `trivy config` | IaC·설정 파일                    | `misconfig`(항상 사용)    |
 | `trivy rootfs` | 호스트나 풀린 루트 파일시스템    | `vuln`, `secret`          |
 | `trivy k8s`    | Kubernetes 클러스터              | 리소스 설정·이미지 취약점 |
@@ -184,7 +184,7 @@ trivy sbom ./app.cdx.json
 | `--format`, `-f`              | 출력 형식 (`table`, `json`, `sarif`, `cyclonedx`, `spdx-json`, `template` 등)                         |
 | `--output`, `-o`              | 결과 파일 경로                                                                                        |
 | `--ignorefile`                | 예외 파일 경로 (기본 `.trivyignore`)                                                                  |
-| `--skip-dirs`, `--skip-files` | 검사에서 뺄 디렉토리·파일                                                                             |
+| `--skip-dirs`, `--skip-files` | 검사에서 뺄 디렉터리·파일                                                                             |
 | `--show-suppressed`           | 예외로 숨긴 결과도 함께 표시                                                                          |
 | `--offline-scan`              | 외부 저장소(Maven Central 등) 조회 없이 검사                                                          |
 | `--timeout`                   | 제한 시간 (기본 5분)                                                                                  |
@@ -224,7 +224,7 @@ trivy fs -f spdx-json -o app.spdx.json ./app
 
 ### trivy.yaml
 
-명령행 옵션은 `trivy.yaml`에 같은 이름으로 적을 수 있습니다. 현재 디렉토리의 `trivy.yaml`을 읽으며 `--config`로 다른 경로를 지정합니다. 팀 공통 기준은 이 파일로 저장소에 두고 검토를 거쳐 바꿉니다.
+명령행 옵션은 `trivy.yaml`에 같은 이름으로 적을 수 있습니다. 현재 디렉터리의 `trivy.yaml`을 읽으며 `--config`로 다른 경로를 지정합니다. 팀 공통 기준은 이 파일로 저장소에 두고 검토를 거쳐 바꿉니다.
 
 ```yaml
 # trivy.yaml
@@ -340,7 +340,7 @@ sudo trivy rootfs --pkg-types os --scanners vuln \
   -f json -o "/var/lib/trivy/$(hostname)-$(date +%Y%m%d).json" /
 ```
 
-- 호스트 전체 순회는 디스크 부하가 크므로 `--pkg-types os`로 범위를 줄이거나 `--skip-dirs`로 데이터 디렉토리를 뺍니다.
+- 호스트 전체 순회는 디스크 부하가 크므로 `--pkg-types os`로 범위를 줄이거나 `--skip-dirs`로 데이터 디렉터리를 뺍니다.
 - 결과에는 호스트 이름·패키지 목록이 들어가므로 접근이 제한된 저장소에 보관합니다.
 
 ### Kubernetes
@@ -443,7 +443,7 @@ Trivy 바이너리에는 검사 엔진만 들어 있고 검사 자료는 실행 
 | Checks Bundle | `trivy-checks`  | 설정 오류 검사 규칙 |
 
 - 기본 내려받기 순서는 `mirror.gcr.io/aquasec`, `ghcr.io/aquasecurity`입니다.
-- CI에서는 캐시 디렉토리(`--cache-dir`, 기본 `~/.cache/trivy`)를 재사용해 매번 DB를 받지 않게 합니다.
+- CI에서는 캐시 디렉터리(`--cache-dir`, 기본 `~/.cache/trivy`)를 재사용해 매번 DB를 받지 않게 합니다.
 - 로컬 파일 캐시(BoltDB)는 한 번에 한 프로세스만 쓸 수 있습니다. 같은 캐시로 병렬 실행하면 잠금 대기가 생기므로 작업별 캐시를 나누거나 `--cache-backend memory`를 씁니다.
 - 캐시 정리는 `trivy clean --scan-cache`처럼 `trivy clean` 하위 명령으로 합니다.
 
@@ -526,6 +526,6 @@ Trivy 바이너리에는 검사 엔진만 들어 있고 검사 자료는 실행 
 
 **작성일**: 2026-11-05
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

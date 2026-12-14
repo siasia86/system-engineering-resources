@@ -121,7 +121,7 @@ Rust 열의 크레이트는 `cargo add`로 추가하는 외부 라이브러리�
 | 환경 변수        | `$VAR`                   | `os.environ`         | `std::env::var`                  |
 | 외부 명령 실행   | 직접 실행, `$(...)`      | `subprocess.run`     | `std::process::Command`          |
 | 파일 읽기        | `while read`             | `open()`             | `std::fs`, `BufReader`           |
-| 디렉토리 순회    | `find`                   | `os.walk`, `pathlib` | `walkdir`                        |
+| 디렉터리 순회    | `find`                   | `os.walk`, `pathlib` | `walkdir`                        |
 | 경로 조작        | `dirname`, `basename`    | `pathlib.Path`       | `std::path::Path`, `PathBuf`     |
 | 정규식           | `grep -E`, `sed`         | `re`                 | `regex`                          |
 | JSON             | `jq`                     | `json`               | `serde` + `serde_json`           |
@@ -229,7 +229,7 @@ fn main() -> ExitCode {
 }
 ```
 
-`Command`는 셸을 거치지 않고 인수를 배열로 넘기므로, bash에서 흔한 따옴표·공백 문제와 셸 주입이 생기지 않습니다. 파이프·리다이렉션이 꼭 필요하면 `Command::new("sh").args(["-c", "..."])`를 쓰되, 외부 입력을 문자열에 붙이지 않습니다.
+`Command`는 쉘을 거치지 않고 인수를 배열로 넘기므로, bash에서 흔한 따옴표·공백 문제와 쉘 주입이 생기지 않습니다. 파이프·리다이렉션이 꼭 필요하면 `Command::new("sh").args(["-c", "..."])`를 쓰되, 외부 입력을 문자열에 붙이지 않습니다.
 
 ### JSON 설정 읽기
 
@@ -299,7 +299,7 @@ python은 `timeout_secs`가 빠져 있으면 해당 줄을 실행할 때 `KeyErr
 | `.unwrap()`에서 panic                 | 오류를 처리하지 않고 꺼냄               | 도구 코드에서는 `?`와 `context`로 바꿈             |
 | 컴파일이 느림                         | 의존성 첫 빌드                          | 개발 중에는 `cargo check`, 의존성은 한 번만 빌드됨 |
 
-처음부터 `clone()`과 소유 타입을 피하려고 애쓸 필요는 없습니다. 동작하는 코드를 먼저 만들고, 프로파일링으로 병목이 보일 때 참조로 바꿉니다. 소유권 규칙 자체는 [소유권과 빌림](./ownership_borrowing.md), 오류 처리는 [에러 처리](./error_handling.md)에서 다룹니다.
+처음부터 `clone()`과 소유 타입을 피하려고 애쓸 필요는 없습니다. 동작하는 코드를 먼저 만들고, 프로파일링으로 병목이 보일 때 참조로 바꿉니다. 소유권 규칙 자체는 [소유권과 빌림](./ownership_borrowing.md), 오류 처리는 [오류 처리](./error_handling.md)에서 다룹니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -310,7 +310,7 @@ python은 `timeout_secs`가 빠져 있으면 해당 줄을 실행할 때 `KeyErr
 | 주차 | 읽을 것                                                                                                            | 만들 것                                          |
 |------|--------------------------------------------------------------------------------------------------------------------|--------------------------------------------------|
 | 1주  | [Rust 기초 문법](./rust_basics.md), The Rust Programming Language 1~6장, [소유권과 빌림](./ownership_borrowing.md) | 6절 ERROR 세기 도구                              |
-| 2주  | Book 8~9장, [에러 처리](./error_handling.md)                                                                       | 6절 JSON 설정 읽기 + 필드 검사                   |
+| 2주  | Book 8~9장, [오류 처리](./error_handling.md)                                                                       | 6절 JSON 설정 읽기 + 필드 검사                   |
 | 3주  | [CLI 도구 개발](./cli_tools.md)                                                                                    | 평소 쓰는 bash 스크립트 하나를 `clap`으로 옮기기 |
 | 4주  | Book 11장, [테스트](./testing.md)                                                                                  | 3주 도구에 테스트와 `cargo clippy` 경고 0건      |
 
@@ -346,6 +346,6 @@ python은 `timeout_secs`가 빠져 있으면 해당 줄을 실행할 때 `KeyErr
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

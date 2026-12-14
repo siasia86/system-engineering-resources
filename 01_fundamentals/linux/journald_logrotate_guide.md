@@ -115,7 +115,7 @@ journalctl -u myapp -o json --since today | jq -r '.MESSAGE'
 
 ## 4. 저널 저장과 용량
 
-설정은 `/etc/systemd/journald.conf`와 drop-in 디렉토리 `/etc/systemd/journald.conf.d/*.conf`에 둡니다. 원본 파일을 고치기보다 drop-in을 쓰면 패키지 갱신 때 충돌이 줄어듭니다.
+설정은 `/etc/systemd/journald.conf`와 drop-in 디렉터리 `/etc/systemd/journald.conf.d/*.conf`에 둡니다. 원본 파일을 고치기보다 drop-in을 쓰면 패키지 갱신 때 충돌이 줄어듭니다.
 
 | 옵션                                       | 뜻                                                                |
 |--------------------------------------------|-------------------------------------------------------------------|
@@ -127,7 +127,7 @@ journalctl -u myapp -o json --since today | jq -r '.MESSAGE'
 | `RateLimitIntervalSec=`, `RateLimitBurst=` | 서비스별 로그 폭주 제한                                           |
 | `ForwardToSyslog=`                         | rsyslog 등 syslog 데몬으로 전달                                   |
 
-`Storage=`의 기본값은 판에 따라 다릅니다. systemd 255 man page(Ubuntu 24.04)는 기본 이름공간에서 `auto`로, 최신 man page(2026-11-16 확인)는 `persistent`(컴파일 시 결정)로 설명합니다. `auto`는 `/var/log/journal` 디렉토리가 있으면 디스크에, 없으면 메모리에 저장합니다. 메모리 저장이면 재부팅 때 로그가 사라지므로 `journalctl -b -1`이 비어 있습니다.
+`Storage=`의 기본값은 버전에 따라 다릅니다. systemd 255 man page(Ubuntu 24.04)는 기본 이름공간에서 `auto`로, 최신 man page(2026-11-16 확인)는 `persistent`(컴파일 시 결정)로 설명합니다. `auto`는 `/var/log/journal` 디렉터리가 있으면 디스크에, 없으면 메모리에 저장합니다. 메모리 저장이면 재부팅 때 로그가 사라지므로 `journalctl -b -1`이 비어 있습니다.
 
 ```bash
 # 현재 사용량
@@ -179,7 +179,7 @@ journalctl -t backup -n 5
 
 ## 6. logrotate 구조
 
-logrotate는 텍스트 로그 파일을 일정 주기나 크기마다 이름을 바꿔(순환) 보관하고 오래된 것을 지우는 도구입니다. 2026-11-16 확인 시 공식 저장소의 최신 판은 3.22.0입니다.
+logrotate는 텍스트 로그 파일을 일정 주기나 크기마다 이름을 바꿔(순환) 보관하고 오래된 것을 지우는 도구입니다. 2026-11-16 확인 시 공식 저장소의 최신 버전은 3.22.0입니다.
 
 | 경로·구성                      | 역할                                                                  |
 |--------------------------------|-----------------------------------------------------------------------|
@@ -232,7 +232,7 @@ logrotate는 실행될 때마다 상태 파일의 시각과 설정 주기를 비
 | `delaycompress`                | 바로 직전 파일은 다음 순환 때 압축(앱이 아직 쓰고 있을 때 대비)  |
 | `dateext`                      | 번호 대신 날짜 접미사                                            |
 | `create 0640 u g`              | 순환 후 새 빈 파일을 권한·소유자 지정해 생성                     |
-| `su u g`                       | 해당 사용자·그룹 권한으로 순환(쓰기 가능한 디렉토리일 때 필요)   |
+| `su u g`                       | 해당 사용자·그룹 권한으로 순환(쓰기 가능한 디렉터리일 때 필요)   |
 | `sharedscripts`                | 와일드카드로 여러 파일이 잡혀도 스크립트를 한 번만 실행          |
 | `postrotate`                   | 순환 후 실행할 명령. 보통 앱에 로그 파일을 다시 열라는 신호 전송 |
 | `copytruncate`                 | 원본을 복사한 뒤 원본을 비움. 파일을 다시 열 수 없는 앱용        |
@@ -263,7 +263,7 @@ journalctl -u logrotate.service -n 30 --no-pager
 
 | 증상                                                             | 흔한 원인                                                      |
 |------------------------------------------------------------------|----------------------------------------------------------------|
-| `skipping ... because parent directory has insecure permissions` | 로그 디렉토리가 다른 사용자 쓰기 가능. `su` 지시어 필요        |
+| `skipping ... because parent directory has insecure permissions` | 로그 디렉터리가 다른 사용자 쓰기 가능. `su` 지시어 필요        |
 | 순환이 안 됨                                                     | 주기 미도달, `notifempty`로 건너뜀, 다른 설정 파일과 경로 중복 |
 | 순환 후 새 로그가 비어 있음                                      | 앱이 옛 파일에 계속 기록. `postrotate` 신호 누락               |
 | 같은 파일이 두 설정에서 잡힘                                     | 오류로 처리됨. 한쪽 설정에서 경로 제거                         |
@@ -338,6 +338,6 @@ sudo lsof +L1 | grep -i log
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

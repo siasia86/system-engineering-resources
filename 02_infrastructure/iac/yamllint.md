@@ -2,7 +2,7 @@
 
 YAML 파일의 문법 오류와 형식(들여쓰기, 줄 끝 공백, 중복 키, truthy 값 등)을 검사하는 도구입니다. Ansible playbook, Docker Compose, Kubernetes manifest, CI 설정처럼 YAML로 쓰는 모든 파일에 쓸 수 있습니다. 이 문서만으로 설치 → 검사 → 설정 → CI 연결까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: yamllint 1.38.0(PyPI 기준, Python 3.10 이상)
+- 기준 버전: yamllint 1.38.0(PyPI 기준, Python 3.10 이상)
 - 예제 시험: 2026-11-23, yamllint 1.38.0에서 3·5·6·7절 예제를 실행해 출력과 종료 코드를 확인
 
 ## 목차
@@ -298,7 +298,7 @@ repos:
 
 | 순서 | 확인 내용      | 명령                                | 기대 결과                               |
 |------|----------------|-------------------------------------|-----------------------------------------|
-| 1    | 설치           | `yamllint --version`                | 판 번호                                 |
+| 1    | 설치           | `yamllint --version`                | 버전 번호                               |
 | 2    | 검사 대상      | `yamllint --list-files .`           | 의도한 파일만 (가상환경·외부 파일 제외) |
 | 3    | 위반 검출      | 3-1 파일에 `yamllint bad.yml`       | 위반 목록, 종료 코드 1                  |
 | 4    | 수정 후 통과   | 3-3 파일에 `yamllint good.yml`      | 출력 없음, 종료 코드 0                  |
@@ -318,7 +318,7 @@ repos:
 | `.venv`·내려받은 collection까지 검사함                      | 제외 설정 없음                             | `ignore:`에 경로 추가, `--list-files`로 확인    |
 | ansible-lint가 `incompatible custom yamllint configuration` | `.yamllint` 값이 8절 표와 다름             | 8절 값으로 맞춤                                 |
 | Helm chart 템플릿에서 `syntax error`                        | `{{ }}`가 들어간 템플릿은 순수 YAML이 아님 | `ignore:`에 `templates/` 추가, `helm lint` 사용 |
-| 로컬은 통과, CI는 실패                                      | yamllint 판이나 설정 파일 위치가 다름      | 판 고정, 저장소 루트에서 실행                   |
+| 로컬은 통과, CI는 실패                                      | yamllint 버전이나 설정 파일 위치가 다름    | 버전 고정, 저장소 루트에서 실행                 |
 | warning이 있는데 CI가 통과                                  | 기본은 warning이 종료 코드 0               | `-s`(strict) 사용                               |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -359,6 +359,6 @@ repos:
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

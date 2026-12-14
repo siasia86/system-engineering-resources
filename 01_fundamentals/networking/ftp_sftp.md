@@ -3,7 +3,7 @@
 
 파일 전송에 쓰는 FTP(와 TLS를 더한 FTPS), 그리고 SSH 위에서 동작하는 SFTP를 비교하고 설정하는 문서입니다. 이 문서만으로 방식 고르기 → FTP의 연결 구조 이해 → vsftpd로 FTPS 서버 → OpenSSH로 SFTP 전용 계정 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: vsftpd 3.0.5, OpenSSH 10.6p2 (2026-11-23 확인)
+- 기준 버전: vsftpd 3.0.5, OpenSSH 10.6p2 (2026-11-23 확인)
 - 예제 시험: 2026-11-23 컨테이너에서 실행. 4절은 Rocky Linux 10 패키지(vsftpd-3.0.5-13.el10), 5절은 Alpine 3.22 sshd로 확인. Ubuntu·Debian 패키지는 미실행
 
 ## 목차
@@ -112,7 +112,7 @@ sudo firewall-cmd --permanent --add-service=ftp --add-port=30000-30009/tcp && su
 
 ## 5. SFTP 전용 계정
 
-셸 로그인은 막고 SFTP만, 그리고 지정한 디렉터리 밖으로는 못 나가게 합니다.
+쉘 로그인은 막고 SFTP만, 그리고 지정한 디렉터리 밖으로는 못 나가게 합니다.
 
 ```bash
 sudo groupadd sftponly
@@ -153,9 +153,9 @@ sudo sshd -t && sudo systemctl reload sshd     # Ubuntu는 ssh
 | 4    | passive 포트  | 같은 명령에 `-v`                                                                        | `234 Proceed with negotiation.`, `229 ... (\|\|\|30004\|)` 범위 안 포트 |
 | 5    | SFTP 업로드   | `printf 'put a.txt upload/a.txt\nls -l upload\n' \| sftp -b - partner@sftp.example.com` | 파일 보임                                                               |
 | 6    | chroot        | `printf 'cd /etc\n' \| sftp -b - partner@sftp.example.com`                              | `No such file or directory`                                             |
-| 7    | 셸 차단       | `ssh partner@sftp.example.com id`                                                       | `This service allows sftp connections only.`                            |
+| 7    | 쉘 차단       | `ssh partner@sftp.example.com id`                                                       | `This service allows sftp connections only.`                            |
 
-curl의 비밀번호 인자는 셸 이력에 남으므로 실제 계정은 `~/.netrc`(권한 600)나 `-u partner`(입력 요청)로 넘깁니다.
+curl의 비밀번호 인자는 쉘 이력에 남으므로 실제 계정은 `~/.netrc`(권한 600)나 `-u partner`(입력 요청)로 넘깁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -165,7 +165,7 @@ curl의 비밀번호 인자는 셸 이력에 남으므로 실제 계정은 `~/.n
 
 | 증상                                                                         | 원인                                                   | 해결 방법                                                |
 |------------------------------------------------------------------------------|--------------------------------------------------------|----------------------------------------------------------|
-| `530 Login incorrect`                                                        | 비밀번호, 셸이 `/etc/shells`에 없음, 홈 디렉터리 없음  | 4절 `/etc/shells`, `getent passwd`로 홈 확인             |
+| `530 Login incorrect`                                                        | 비밀번호, 쉘이 `/etc/shells`에 없음, 홈 디렉터리 없음  | 4절 `/etc/shells`, `getent passwd`로 홈 확인             |
 | 로그인은 되는데 목록·전송에서 멈춤                                           | passive 포트가 방화벽에 막힘, NAT 뒤 주소              | 포트 범위 열기, `pasv_address` 설정                      |
 | `500 OOPS: vsftpd: refusing to run with writable root inside chroot()`       | chroot 최상위에 쓰기 권한                              | `allow_writeable_chroot=YES` 또는 쓰기는 하위 디렉터리로 |
 | SFTP 접속 직후 끊김, 서버 로그 `bad ownership or modes for chroot directory` | chroot 경로가 root 소유가 아니거나 그룹·기타 쓰기 가능 | 경로의 모든 상위 디렉터리를 root 소유, 755로             |
@@ -205,6 +205,6 @@ curl의 비밀번호 인자는 셸 이력에 남으므로 실제 계정은 `~/.n
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

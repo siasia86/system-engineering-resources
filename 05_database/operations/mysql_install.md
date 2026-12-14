@@ -400,7 +400,7 @@ SHOW VARIABLES LIKE 'log_bin';
 | `Too many connections`              | `max_connections` 초과         | `SET GLOBAL max_connections = 300;`                 |
 | Rocky: `mysqld.log` 에 임시 PW 없음 | 이미 초기화된 상태             | `--init-file`로 root PW 재설정 (표 아래 참고)       |
 
-🟡 `mysqld --initialize`는 비어 있는 데이터 디렉토리에서만 실행합니다. 데이터 디렉토리에 파일이 있으면 `--initialize specified but the data directory exists. Aborting.` 오류로 끝나고, 디렉토리를 지우거나 비우면 기존 데이터가 사라집니다. 이미 초기화되어 데이터가 있는데 root 패스워드를 모르면 다시 초기화하지 않고 `--init-file`로 재설정합니다. `ALTER USER 'root'@'localhost' IDENTIFIED BY '새 패스워드';` 한 줄을 담은 파일을 `mysql` 사용자만 읽을 수 있게 두고, 서버를 `--init-file=<파일>`로 한 번 시작(root 계정으로 시작하면 `--user=mysql`도 지정)한 뒤 파일을 지우고 정상 재시작합니다. `--skip-grant-tables` 절차도 있지만 그동안 누구나 패스워드 없이 모든 권한으로 접속할 수 있습니다([How to Reset the Root Password](https://dev.mysql.com/doc/refman/8.4/en/resetting-permissions.html)).
+🟡 `mysqld --initialize`는 비어 있는 데이터 디렉터리에서만 실행합니다. 데이터 디렉터리에 파일이 있으면 `--initialize specified but the data directory exists. Aborting.` 오류로 끝나고, 디렉터리를 지우거나 비우면 기존 데이터가 사라집니다. 이미 초기화되어 데이터가 있는데 root 패스워드를 모르면 다시 초기화하지 않고 `--init-file`로 재설정합니다. `ALTER USER 'root'@'localhost' IDENTIFIED BY '새 패스워드';` 한 줄을 담은 파일을 `mysql` 사용자만 읽을 수 있게 두고, 서버를 `--init-file=<파일>`로 한 번 시작(root 계정으로 시작하면 `--user=mysql`도 지정)한 뒤 파일을 지우고 정상 재시작합니다. `--skip-grant-tables` 절차도 있지만 그동안 누구나 패스워드 없이 모든 권한으로 접속할 수 있습니다([How to Reset the Root Password](https://dev.mysql.com/doc/refman/8.4/en/resetting-permissions.html)).
 
 ### 디버깅 명령
 
@@ -507,11 +507,11 @@ sudo mysqladmin -u root -p processlist   # 실행 중인 쿼리
 
 - MySQL Documentation: [Installing MySQL](https://dev.mysql.com/doc/refman/8.4/en/installing.html) — ★★★☆☆
 - MySQL Documentation: [Postinstallation Setup](https://dev.mysql.com/doc/refman/8.4/en/postinstallation.html) — ★★★☆☆
-- MySQL Documentation: [Initializing the Data Directory](https://dev.mysql.com/doc/refman/8.4/en/data-directory-initialization.html) (비어 있지 않은 데이터 디렉토리에서 `--initialize` 중단) — ★★★☆☆
+- MySQL Documentation: [Initializing the Data Directory](https://dev.mysql.com/doc/refman/8.4/en/data-directory-initialization.html) (비어 있지 않은 데이터 디렉터리에서 `--initialize` 중단) — ★★★☆☆
 - MySQL Documentation: [How to Reset the Root Password](https://dev.mysql.com/doc/refman/8.4/en/resetting-permissions.html) (`--init-file`, `--skip-grant-tables`) — ★★★☆☆
 - MySQL Documentation: [MySQL Releases: Innovation and LTS](https://dev.mysql.com/doc/refman/8.4/en/mysql-releases.html) — ★★★☆☆
 - MySQL Documentation: [Installing MySQL on Linux Using the MySQL Yum Repository](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-yum-repo.html) (EL8 모듈 비활성화, validate_password 기본 정책) — ★★★☆☆
-- MySQL Downloads: [MySQL APT Repository](https://dev.mysql.com/downloads/repo/apt/) / [MySQL Yum Repository](https://dev.mysql.com/downloads/repo/yum/) (저장소 패키지 현재 판) — ★★★☆☆
+- MySQL Downloads: [MySQL APT Repository](https://dev.mysql.com/downloads/repo/apt/) / [MySQL Yum Repository](https://dev.mysql.com/downloads/repo/yum/) (저장소 패키지 현재 버전) — ★★★☆☆
 - MySQL Documentation: [InnoDB Startup Options and System Variables](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html) (`innodb_redo_log_capacity`) — ★★★☆☆
 - MySQL Documentation: [Binary Logging Options and Variables](https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html) (`binlog_format` 폐기 예정) — ★★★☆☆
 - Rocky Linux: [Rocky 9 AppStream](https://dl.rockylinux.org/pub/rocky/9/AppStream/x86_64/os/) / [Rocky 10 AppStream](https://dl.rockylinux.org/pub/rocky/10/AppStream/x86_64/os/) (배포판 MySQL 패키지·모듈) — ★★★☆☆
@@ -532,6 +532,6 @@ sudo mysqladmin -u root -p processlist   # 실행 중인 쿼리
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

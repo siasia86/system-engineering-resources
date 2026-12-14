@@ -201,7 +201,7 @@ SET PERSIST binlog_rows_query_log_events = ON;
 ## 참고 자료
 
 - [recovery_guide.md](./recovery_guide.md)
-- dbtrail Forensics (제거 전 마지막 판): [docs/forensics.md @ 9a68d72](https://github.com/dbtrail/dbtrail/blob/9a68d72eca0203d8af1a43e59f6601acb57287f0/docs/forensics.md) — ★★★☆☆
+- dbtrail Forensics (제거 전 마지막 버전): [docs/forensics.md @ 9a68d72](https://github.com/dbtrail/dbtrail/blob/9a68d72eca0203d8af1a43e59f6601acb57287f0/docs/forensics.md) — ★★★☆☆
 - dbtrail who-changed 제거: [PR #1030 core: retire the who-changed attribution surface](https://github.com/dbtrail/dbtrail/pull/1030) — ★★★☆☆
 - Aurora MySQL Advanced Auditing: [AuroraMySQL.Auditing](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Auditing.html) — ★★★☆☆
 - RDS for MySQL MariaDB Audit Plugin: [Appendix.MySQL.Options.AuditPlugin](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.MySQL.Options.AuditPlugin.html) — ★★★☆☆

@@ -132,7 +132,7 @@ Developer A   Developer B            Developer A   Developer B
 
 ### 저장소 (Repository)
 
-저장소는 모든 파일과 디렉토리의 **전체 이력**을 저장합니다. FSFS 형식에서는 리비전 단위로 파일에 저장됩니다.
+저장소는 모든 파일과 디렉터리의 **전체 이력**을 저장합니다. FSFS 형식에서는 리비전 단위로 파일에 저장됩니다.
 
 ```
 Revision history (repository view)
@@ -362,7 +362,7 @@ Developer A                    Developer B
 | 모델           | 중앙집중형 (CVCS)          | 분산형 (DVCS)                |
 | 저장소         | 서버에만 존재              | 모든 클라이언트에 전체 이력  |
 | 리비전 식별    | 전역 순번 (r205)           | SHA-1/SHA-256 해시           |
-| 브랜치 생성    | 디렉토리 복사 (cheap copy) | 포인터 이동 (O(1), 즉시)     |
+| 브랜치 생성    | 디렉터리 복사 (cheap copy) | 포인터 이동 (O(1), 즉시)     |
 | 오프라인 커밋  | 불가                       | 가능 (push는 나중에)         |
 | 부분 체크아웃  | 지원 (depth 옵션)          | sparse checkout (별도 설정)  |
 | 경로별 권한    | 기본 지원 (authz)          | 기본 미지원 (별도 도구 필요) |
@@ -374,7 +374,7 @@ Developer A                    Developer B
 ### SVN이 여전히 유리한 환경
 
 - 레거시 엔터프라이즈 시스템 (이전 비용 > 이득)
-- 이진 파일(CAD, 그래픽, Office) 중심 워크플로우
+- 이진 파일(CAD, 그래픽, Office) 중심 워크플로
 - 경로 기반 세밀한 접근 권한 제어 필수 환경
 - Windows 환경에서 TortoiseSVN 활용
 - 단순한 선형 이력이 충분한 소규모 팀
@@ -503,6 +503,6 @@ echo "$YOUNGEST" > "$STATE"
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -85,7 +85,7 @@ sudo apt update && sudo apt install terraform-ls
 # https://github.com/hashicorp/terraform-ls/releases
 ```
 
-**VSCode 사용**
+**VS Code 사용**
 
 ```
 확장 설치: HashiCorp Terraform (hashicorp.terraform)
@@ -186,7 +186,7 @@ jobs:
     runs-on: ubuntu-latest   # ← 유효한 값 목록 자동완성
 ```
 
-**VSCode 설정 (settings.json)**
+**VS Code 설정 (settings.json)**
 
 ```json
 {
@@ -281,7 +281,7 @@ response = ec2.describe_instances(
 
 ## 3. 에디터별 LSP 설정
 
-### VSCode
+### VS Code
 
 확장 설치만으로 대부분 자동 설정됨.
 
@@ -324,7 +324,7 @@ vim.lsp.enable({ 'terraformls', 'bashls', 'yamlls', 'pyright', 'ansiblels' })
 ### ✅ Terraform
 
 - `terraform init` 먼저 실행해야 provider 스키마 기반 자동완성 동작
-- `.terraform` 디렉토리가 있어야 모듈 내부 변수 추적 가능
+- `.terraform` 디렉터리가 있어야 모듈 내부 변수 추적 가능
 
 ### ✅ YAML
 
@@ -334,7 +334,7 @@ vim.lsp.enable({ 'terraformls', 'bashls', 'yamlls', 'pyright', 'ansiblels' })
 ### ✅ Bash
 
 - `shellcheck` 함께 설치하면 보안 취약점, 이식성 문제까지 감지
-- 배경 분석은 기본 `globPattern`(`**/*@(.sh|.inc|.bash|.command)`)에 맞는 확장자 파일만 대상이므로, 확장자 없는 스크립트는 열었을 때만 분석됩니다. 이런 파일은 `#!/bin/bash` shebang을 두어 편집기가 셸 파일로 인식하게 합니다
+- 배경 분석은 기본 `globPattern`(`**/*@(.sh|.inc|.bash|.command)`)에 맞는 확장자 파일만 대상이므로, 확장자 없는 스크립트는 열었을 때만 분석됩니다. 이런 파일은 `#!/bin/bash` shebang을 두어 편집기가 쉘 파일로 인식하게 합니다
 
 ### ✅ Python
 

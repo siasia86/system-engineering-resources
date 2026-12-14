@@ -398,7 +398,7 @@ curl -s --cacert $ES_CERT -u $ES_AUTH "$ES_URL/_cluster/health?pretty"
 - Elastic 지원 기간 (8.x 유지보수 2027-01-15까지): [Elastic Product End of Life Dates](https://www.elastic.co/support/eol) — ★★★☆☆
 - 9.x 설치 (저장소 `9.x`, 최신 9.5.6): [Install Elasticsearch with a Debian package](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-with-debian-package) — ★★★☆☆
 - 9.x RPM 저장소: [Install Elasticsearch with RPM](https://www.elastic.co/docs/deploy-manage/deploy/self-managed/install-elasticsearch-with-rpm) — ★★★☆☆
-- JDK 지원 판 (Product and JVM): [Elastic Support Matrix](https://www.elastic.co/support/matrix) — ★★★☆☆
+- JDK 지원 버전 (Product and JVM): [Elastic Support Matrix](https://www.elastic.co/support/matrix) — ★★★☆☆
 - 9.x 호환성 변경·업그레이드 경로: [Elasticsearch breaking changes](https://www.elastic.co/docs/release-notes/elasticsearch/breaking-changes) — ★★★☆☆
 - 보안 자동 구성 생략 조건: [Automatic security setup](https://www.elastic.co/docs/deploy-manage/security/self-auto-setup) — ★★★☆☆
 - JVM 힙 크기: [JVM settings](https://www.elastic.co/docs/reference/elasticsearch/jvm-settings) — ★★★☆☆
@@ -422,6 +422,6 @@ curl -s --cacert $ES_CERT -u $ES_AUTH "$ES_URL/_cluster/health?pretty"
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -3,7 +3,7 @@
 
 지오메트리 노드(Geometry Nodes)는 노드를 연결해 모양을 절차적으로 만들거나 바꾸는 기능입니다. 결과는 모디파이어로 붙으므로 원본을 바꾸지 않고, 입력값만 바꿔 여러 변형을 만들 수 있습니다. 이 문서는 구조 → 첫 노드 트리 → 필드 → 인스턴스 → 모디파이어 입력 → 존(Zone) → 스크립트 순서로 정리합니다.
 
-- 기준 판: Blender 5.3.0 (2026-11-26 확인)
+- 기준 버전: Blender 5.3.0 (2026-11-26 확인)
 - 예제 시험: 2026-11-26, `bpy` 5.3.0 컨테이너에서 평면 위에 작은 구를 흩뿌리는 노드 트리와 위치를 사인파로 바꾸는 노드 트리를 Python으로 만들어 평가 결과(정점 수, 높이 범위)를 확인하고, 모디파이어 입력값 변경과 존 노드 생성을 확인. Node Editor 화면 조작은 실행하지 않았음
 
 ## 목차
@@ -114,7 +114,7 @@ ident = "Socket_2"                      # 입력 소켓 식별자 (node_group.in
 getattr(mod.properties.inputs, ident).value = 20.0
 ```
 
-- 시험: 이전 판에서 쓰던 `mod["Socket_2"] = 20.0` 방식은 5.3.0에서 "id properties not supported for this type" 오류가 났습니다. `mod.properties.inputs.<식별자>.value`로 넣어야 했습니다.
+- 시험: 이전 버전에서 쓰던 `mod["Socket_2"] = 20.0` 방식은 5.3.0에서 "id properties not supported for this type" 오류가 났습니다. `mod.properties.inputs.<식별자>.value`로 넣어야 했습니다.
 - 식별자(`Socket_0`, `Socket_2` 등)는 소켓 이름이 아니라 생성 순서로 정해집니다. `node_group.interface.items_tree`에서 이름과 `identifier`를 대조합니다.
 
 [⬆ 목차로 돌아가기](#목차)

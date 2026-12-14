@@ -480,7 +480,7 @@ gdb -x gdb_script.py ./myapp
 
 ### 원격 디버깅
 
-**서버 (타겟 시스템):**
+**서버 (대상 시스템):**
 ```bash
 gdbserver :1234 ./myapp
 ```

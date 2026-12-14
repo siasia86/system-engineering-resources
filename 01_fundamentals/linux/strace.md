@@ -11,7 +11,7 @@
 | [9. strace 내부 동작](#9-strace-내부-동작) / [10. 제한사항](#10-제한사항) / [11. 관련 도구](#11-관련-도구)                                                                   |
 | [12. 실무 활용](#12-실무-활용) / [13. 요약](#13-요약) / [14. ltrace vs strace 실전 선택 가이드](#14-ltrace-vs-strace-실전-선택-가이드)                                       |
 | [15. 실전 디버깅 시나리오](#15-실전-디버깅-시나리오) / [16. 성능 오버헤드 비교](#16-성능-오버헤드-비교) / [17. 자주 발생하는 문제와 해결책](#17-자주-발생하는-문제와-해결책) |
-| [18. 에러 코드 해석 가이드](#18-에러-코드-해석-가이드) / [19. 전체 출력 예시](#19-전체-출력-예시) / [20. 고급 활용 팁](#20-고급-활용-팁)                                     |
+| [18. 오류 코드 해석 가이드](#18-오류-코드-해석-가이드) / [19. 전체 출력 예시](#19-전체-출력-예시) / [20. 고급 활용 팁](#20-고급-활용-팁)                                     |
 | [21. 추가 학습 자료](#21-추가-학습-자료) / [22. 프로덕션 환경 사용 시 주의사항](#22-프로덕션-환경-사용-시-주의사항)                                                          |
 
 
@@ -131,7 +131,7 @@ openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
 ```
 - **시스템 콜**: `openat()` - 파일 열기
 - **인자**:
-  - `AT_FDCWD`: 현재 작업 디렉토리 기준
+  - `AT_FDCWD`: 현재 작업 디렉터리 기준
   - `"/etc/ld.so.cache"`: 라이브러리 캐시 파일
   - `O_RDONLY`: 읽기 전용
   - `O_CLOEXEC`: exec 시 자동 닫기
@@ -343,23 +343,23 @@ ioctl(1, TCGETS, 0x7ffcf0b4a5e0) = -1 ENOTTY (Inappropriate ioctl for device)
 ```
 - **의미**: 출력이 파이프나 리다이렉션됨 (컬러 출력 비활성화)
 
-### 17. 디렉토리 열기
+### 17. 디렉터리 열기
 
 ```c
 openat(AT_FDCWD, ".", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 3
 fstat(3, {st_mode=S_IFDIR|0750, st_size=4096, ...}) = 0
 ```
-- **의미**: 현재 디렉토리 열기
+- **의미**: 현재 디렉터리 열기
 
-### 18. 디렉토리 항목 읽기
+### 18. 디렉터리 항목 읽기
 
 ```c
 getdents64(3, 0x56b0ff63ece0 /* 66 entries */, 32768) = 2624
 getdents64(3, 0x56b0ff63ece0 /* 0 entries */, 32768) = 0
 close(3) = 0
 ```
-- **정보**: 66개 파일/디렉토리 읽음
-- **의미**: 디렉토리 읽기 완료
+- **정보**: 66개 파일/디렉터리 읽음
+- **의미**: 디렉터리 읽기 완료
 
 ### 19. 출력
 
@@ -530,7 +530,7 @@ strace -e trace=network curl example.com
 strace -c -S time ls
 ```
 
-### 4. 에러 찾기
+### 4. 오류 찾기
 ```bash
 strace -e trace=open,openat ls 2>&1 | grep ENOENT
 ```
@@ -564,7 +564,7 @@ strace -e trace=ipc myapp
 | **네트워크** | socket, connect, send, recv, bind      |
 | **IPC**      | pipe, msgget, semget, shmget           |
 | **시그널**   | signal, sigaction, kill, sigprocmask   |
-| **디렉토리** | openat, getdents, mkdir, rmdir         |
+| **디렉터리** | openat, getdents, mkdir, rmdir         |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -694,7 +694,7 @@ strace -e trace=memory myapp
 2. **라이브러리 로딩**: openat(), mmap()
 3. **프로세스 설정**: arch_prctl(), set_tid_address()
 4. **보안 설정**: mprotect(), getrandom()
-5. **디렉토리 읽기**: openat(), getdents64()
+5. **디렉터리 읽기**: openat(), getdents64()
 6. **출력**: write()
 7. **종료**: exit_group()
 
@@ -706,7 +706,7 @@ strace -e trace=memory myapp
 **언제 사용?**
 - 파일 접근 문제 디버깅
 - 성능 병목 찾기
-- 시스템 콜 에러 확인
+- 시스템 콜 오류 확인
 - 프로그램 동작 이해
 
 [⬆ 목차로 돌아가기](#목차)
@@ -719,11 +719,11 @@ strace -e trace=memory myapp
 
 | 상황                     | 도구   | 이유                           |
 |--------------------------|--------|--------------------------------|
-| **파일을 못 찾음**       | strace | 시스템 콜 에러 (ENOENT) 확인   |
+| **파일을 못 찾음**       | strace | 시스템 콜 오류 (ENOENT) 확인   |
 | **라이브러리 버전 문제** | ltrace | 함수 호출 및 심볼 확인         |
 | **성능 병목**            | 둘 다  | 전체 흐름 파악 후 분석         |
 | **메모리 누수 의심**     | ltrace | malloc/free 추적               |
-| **권한 문제**            | strace | 시스템 콜 에러 (EACCES, EPERM) |
+| **권한 문제**            | strace | 시스템 콜 오류 (EACCES, EPERM) |
 | **네트워크 연결 실패**   | strace | socket, connect 시스템 콜      |
 | **설정 파일 로딩**       | 둘 다  | ltrace(fopen), strace(openat)  |
 | **프로세스 생성 문제**   | strace | fork, execve 시스템 콜         |
@@ -746,7 +746,7 @@ ltrace -t myapp > ltrace.log 2>&1 &
 strace -t -p $(pgrep myapp) > strace.log 2>&1
 ```
 
-### 실전 디버깅 워크플로우
+### 실전 디버깅 워크플로
 
 **1단계: 빠른 진단**
 ```bash
@@ -937,7 +937,7 @@ time strace ls -R /usr > /dev/null 2>&1
 
 ### 문제 1: "Cannot attach to process"
 
-**에러:**
+**오류:**
 ```
 strace: attach: ptrace(PTRACE_SEIZE, 1234): Operation not permitted
 ```
@@ -970,7 +970,7 @@ sudo sysctl --system
 
 ### 문제 2: "Too many open files"
 
-**에러:**
+**오류:**
 ```
 strace: open: Too many open files
 ```
@@ -1024,37 +1024,37 @@ unbuffer strace myapp | tee output.log
 
 ---
 
-## 18. 에러 코드 해석 가이드
+## 18. 오류 코드 해석 가이드
 
-### 파일 관련 에러
+### 파일 관련 오류
 
-| 에러 코드   | 의미                      | 일반적인 원인        | 해결 방법            |
+| 오류 코드   | 의미                      | 일반적인 원인        | 해결 방법            |
 |-------------|---------------------------|----------------------|----------------------|
-| **ENOENT**  | No such file or directory | 파일/디렉토리 없음   | 경로 확인, 파일 생성 |
+| **ENOENT**  | No such file or directory | 파일/디렉터리 없음   | 경로 확인, 파일 생성 |
 | **EACCES**  | Permission denied         | 권한 부족            | chmod, chown, sudo   |
-| **EISDIR**  | Is a directory            | 파일 대신 디렉토리   | 경로 확인            |
-| **ENOTDIR** | Not a directory           | 디렉토리 대신 파일   | 경로 확인            |
+| **EISDIR**  | Is a directory            | 파일 대신 디렉터리   | 경로 확인            |
+| **ENOTDIR** | Not a directory           | 디렉터리 대신 파일   | 경로 확인            |
 | **EEXIST**  | File exists               | 파일이 이미 존재     | 다른 이름 사용       |
 | **EROFS**   | Read-only file system     | 읽기 전용 파일시스템 | 마운트 옵션 확인     |
 
-### 메모리 관련 에러
+### 메모리 관련 오류
 
-| 에러 코드  | 의미          | 해결 방법              |
+| 오류 코드  | 의미          | 해결 방법              |
 |------------|---------------|------------------------|
 | **ENOMEM** | Out of memory | 메모리 확보, swap 증가 |
 | **EFAULT** | Bad address   | 포인터 확인            |
 
-### 프로세스 관련 에러
+### 프로세스 관련 오류
 
-| 에러 코드  | 의미                    | 해결 방법        |
+| 오류 코드  | 의미                    | 해결 방법        |
 |------------|-------------------------|------------------|
 | **EPERM**  | Operation not permitted | root 권한 필요   |
 | **ESRCH**  | No such process         | PID 확인         |
 | **ECHILD** | No child processes      | wait() 호출 확인 |
 
-### 네트워크 관련 에러
+### 네트워크 관련 오류
 
-| 에러 코드        | 의미                   | 해결 방법            |
+| 오류 코드        | 의미                   | 해결 방법            |
 |------------------|------------------------|----------------------|
 | **ECONNREFUSED** | Connection refused     | 서버 실행 확인       |
 | **ETIMEDOUT**    | Connection timed out   | 네트워크/방화벽 확인 |
@@ -1076,7 +1076,7 @@ execve    openat       arch_prctl         openat      getdents64    write     ex
           close        mprotect
 ```
 
-단계는 프로그램 실행 → 라이브러리 로딩 → 프로세스 설정 → 디렉토리 열기 → 디렉토리 항목 읽기 → 출력 → 종료 순서이며, 각 단계 아래는 주로 보이는 시스템 콜입니다.
+단계는 프로그램 실행 → 라이브러리 로딩 → 프로세스 설정 → 디렉터리 열기 → 디렉터리 항목 읽기 → 출력 → 종료 순서이며, 각 단계 아래는 주로 보이는 시스템 콜입니다.
 
 **실제 출력 (축약):**
 ```

@@ -16,7 +16,7 @@ Python에서 모듈을 구조화하고 재사용 가능한 패키지를 만드�
 
 ## 1. 패키지란?
 
-모듈들을 디렉토리로 구조화한 것입니다.
+모듈들을 디렉터리로 구조화한 것입니다.
 
 ### 왜 사용하나?
 
@@ -899,7 +899,7 @@ from .module import func1, func2
 
 | 개념          | 설명            | 예제                                |
 |---------------|-----------------|-------------------------------------|
-| 패키지        | 모듈의 디렉토리 | `mypackage/`                        |
+| 패키지        | 모듈의 디렉터리 | `mypackage/`                        |
 | `__init__.py` | 패키지 정의     | 초기화 코드                         |
 | 절대 import   | 전체 경로       | `from mypackage.module import func` |
 | 상대 import   | 상대 경로       | `from .module import func`          |
@@ -915,7 +915,7 @@ from .module import func1, func2
 **관련 문서:**
 - [함수](./python_functions.md) - 모듈화의 기본
 - [클래스](./python_class.md) - 패키지 내 클래스 구조
-- [예외 처리](./python_exceptions.md) - import 에러 처리
+- [예외 처리](./python_exceptions.md) - import 오류 처리
 
 ---
 
@@ -940,6 +940,6 @@ from .module import func1, func2
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

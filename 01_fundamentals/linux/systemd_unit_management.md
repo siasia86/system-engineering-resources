@@ -25,7 +25,7 @@ systemctl --version
 ps -p 1 -o comm=
 ```
 
-2026-11-16 확인 시 systemd 공식 저장소의 최신 정식 판은 `v262`(2026-09-22)이고, 안정 갱신 판은 `v262.2`(2026-11-05)입니다. 배포판마다 쓰는 판이 다르므로(예: Ubuntu 24.04는 255) 옵션이 동작하지 않으면 그 시스템의 `man systemd.service`를 기준으로 봅니다.
+2026-11-16 확인 시 systemd 공식 저장소의 최신 정식 버전은 `v262`(2026-09-22)이고, 안정 갱신 버전은 `v262.2`(2026-11-05)입니다. 배포판마다 쓰는 버전이 다르므로(예: Ubuntu 24.04는 255) 옵션이 동작하지 않으면 그 시스템의 `man systemd.service`를 기준으로 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -38,7 +38,7 @@ ps -p 1 -o comm=
 | `.timer`   | 시간 조건으로 다른 유닛 실행(cron 대체)               |
 | `.target`  | 여러 유닛을 묶는 동기화 지점(예: `multi-user.target`) |
 | `.mount`   | 마운트 지점. `/etc/fstab`에서도 자동 생성             |
-| `.path`    | 파일·디렉토리 변화를 감지해 유닛 실행                 |
+| `.path`    | 파일·디렉터리 변화를 감지해 유닛 실행                 |
 | `.slice`   | cgroup 계층에서 자원 묶음                             |
 
 시스템 유닛 파일은 다음 위치에서 찾으며, 위쪽이 우선합니다.
@@ -134,7 +134,7 @@ systemctl status myapp
 | `dbus`          | 지정한 D-Bus 이름을 얻은 뒤                                           |
 | `idle`          | `simple`과 같되 다른 작업이 끝날 때까지 실행을 늦춤                   |
 
-`ExecStart=`는 셸을 거치지 않습니다. 파이프나 `&&`가 필요하면 `/bin/sh -c '...'`로 감싸거나 별도 스크립트로 만듭니다. `EnvironmentFile=` 앞의 `-`는 파일이 없어도 오류로 보지 않는다는 뜻입니다.
+`ExecStart=`는 쉘을 거치지 않습니다. 파이프나 `&&`가 필요하면 `/bin/sh -c '...'`로 감싸거나 별도 스크립트로 만듭니다. `EnvironmentFile=` 앞의 `-`는 파일이 없어도 오류로 보지 않는다는 뜻입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -297,7 +297,7 @@ sudo -u myapp /opt/myapp/venv/bin/python -m myapp --port 8080
 | `status=200/CHDIR`                   | `WorkingDirectory=`가 없거나 권한 없음            |
 | `start request repeated too quickly` | 시작 제한 초과. 원인 수정 후 `reset-failed`       |
 | 파일을 고쳤는데 반영 안 됨           | `daemon-reload` 누락, drop-in이 덮어씀            |
-| 수동 실행은 되는데 서비스로는 실패   | 환경 변수·PATH·작업 디렉토리·보호 설정 차이       |
+| 수동 실행은 되는데 서비스로는 실패   | 환경 변수·PATH·작업 디렉터리·보호 설정 차이       |
 | `Type=forking`인데 바로 멈춤         | 프로그램이 포그라운드 실행. `Type=exec`로 변경    |
 
 로그 조회 방법은 [journalctl·logrotate 로그 관리](./journald_logrotate_guide.md)에서 다룹니다.
@@ -347,6 +347,6 @@ sudo -u myapp /opt/myapp/venv/bin/python -m myapp --port 8080
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

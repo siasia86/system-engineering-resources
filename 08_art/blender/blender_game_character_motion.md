@@ -3,7 +3,7 @@
 
 게임 캐릭터의 스킬 시전·공격 동작을 Blender로 만들어 엔진에 넘기는 방법을 정리합니다. 동작의 구조(예비 동작 → 타격 → 회복) → 게임용 리그 준비 → 동작 세트 관리 → 루트 모션 → 내보내기 → 엔진 가져오기 → 모션 데이터와 리타겟팅 순서입니다. 키프레임·뼈대·스키닝 같은 기초는 [애니메이션과 리깅](./blender_animation_rigging.md)에 있습니다.
 
-- 기준 판: Blender 5.3 (2026-12-05 확인), LTS는 5.2·4.5
+- 기준 버전: Blender 5.3 (2026-12-05 확인), LTS는 5.2·4.5
 - 조사 문서입니다. 공식 문서·엔진 문서·공개 강연 자료를 대조했고, 이 문서의 절차를 실행해 보지는 않았습니다.
 - Blender 공식 매뉴얼 일부(NLA, Bone Constraints, Rigify 본문, FBX의 일부 옵션 설명)는 이번 조사에서 본문을 직접 읽지 못했습니다. 해당 내용은 "미확인"으로 표시합니다.
 
@@ -64,7 +64,7 @@ Rigify는 Blender에 들어 있는 자동 리깅 도구입니다. 사람형 기�
 | 제약(constraint)이 넘어가지 않음 | IK·Copy Transforms 같은 제약은 FBX에 실리지 않음                                     | 내보낼 때 애니메이션을 굽기(bake)                   |
 | 루트 뼈 문제                     | Unreal 루트 모션은 계층 맨 위 뼈만 씀                                                | 맨 위에 `root` 뼈 하나를 두고 나머지를 그 아래에 둠 |
 
-- 이 문제를 줄이는 도구로 rigify-game-exporter, GameRig, Game Rig Tools(유료), Auto-Rig Pro(유료, 엔진별 내보내기 설정 포함)가 있습니다. 판·라이선스·유지 상태는 [자료 목록](./blender_game_art_resources.md) 4절에 있습니다.
+- 이 문제를 줄이는 도구로 rigify-game-exporter, GameRig, Game Rig Tools(유료), Auto-Rig Pro(유료, 엔진별 내보내기 설정 포함)가 있습니다. 버전·라이선스·유지 상태는 [자료 목록](./blender_game_art_resources.md) 4절에 있습니다.
 - Rigify를 쓰지 않고 뼈를 직접 만들면 계층 문제는 없지만, IK·FK 전환 같은 조작 편의를 직접 꾸며야 합니다.
 
 [⬆ 목차로 돌아가기](#목차)

@@ -295,7 +295,7 @@ def search_log(log_file, pattern, lines=10):
 
 **관련 문서:**
 - [파일 입출력](./python_file_io.md) - 파일 처리
-- [예외 처리](./python_exceptions.md) - 에러 핸들링
+- [예외 처리](./python_exceptions.md) - 오류 핸들링
 - [로깅](./python_logging.md) - 로그 기록
 
 ---

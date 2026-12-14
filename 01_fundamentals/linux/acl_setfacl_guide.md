@@ -1,7 +1,7 @@
 # POSIX ACL·setfacl 가이드
 <!-- reference: _reference/acl_setfacl_official_notes.md -->
 
-Linux 파일과 디렉토리에 사용자·그룹별 세분화된 접근 권한을 설정하고, 신규 파일·디렉토리에 권한을 상속시키는 방법을 정리합니다. 모든 예시는 실제 사용자명·그룹명·운영 경로가 아닌 placeholder를 사용합니다.
+Linux 파일과 디렉터리에 사용자·그룹별 세분화된 접근 권한을 설정하고, 신규 파일·디렉터리에 권한을 상속시키는 방법을 정리합니다. 모든 예시는 실제 사용자명·그룹명·운영 경로가 아닌 placeholder를 사용합니다.
 
 ## 목차
 
@@ -33,16 +33,16 @@ ACL은 그룹 구성원 관리와 별개입니다. 그룹에 사용자를 추가
 
 | 목표                                  | 필요한 설정                                |
 |---------------------------------------|--------------------------------------------|
-| 기존 파일·디렉토리에 권한 적용        | Access ACL                                 |
-| 앞으로 생성되는 파일·디렉토리에 상속  | 부모 디렉토리의 Default ACL                |
-| 기존 하위 디렉토리까지 신규 파일 상속 | 모든 기존 디렉토리에 Default ACL 설정      |
-| 그룹 구성원 추가·삭제                 | 로컬 또는 중앙 디렉토리 서비스의 그룹 관리 |
+| 기존 파일·디렉터리에 권한 적용        | Access ACL                                 |
+| 앞으로 생성되는 파일·디렉터리에 상속  | 부모 디렉터리의 Default ACL                |
+| 기존 하위 디렉터리까지 신규 파일 상속 | 모든 기존 디렉터리에 Default ACL 설정      |
+| 그룹 구성원 추가·삭제                 | 로컬 또는 중앙 디렉터리 서비스의 그룹 관리 |
 
 ## 2. ACL 구조
 
 ### 2.1 Access ACL과 Default ACL
 
-**Access ACL**은 현재 파일 또는 디렉토리에 적용되는 권한입니다. **Default ACL**은 디렉토리에만 설정할 수 있으며, 해당 디렉토리에서 새로 생성되는 객체의 초기 Access ACL 기준이 됩니다.
+**Access ACL**은 현재 파일 또는 디렉터리에 적용되는 권한입니다. **Default ACL**은 디렉터리에만 설정할 수 있으며, 해당 디렉터리에서 새로 생성되는 객체의 초기 Access ACL 기준이 됩니다.
 
 ```text
 /srv/example_data/              ← Access ACL + Default ACL
@@ -82,7 +82,7 @@ setfacl -d -m g:example_read_only_group:r-x,m:r-x /srv/example_data
 setfacl -m d:g:example_read_only_group:r-x,d:m:r-x /srv/example_data
 ```
 
-> Default ACL: 디렉토리에 저장되어 새 파일·디렉토리의 초기 Access ACL로 사용되는 ACL입니다. 파일 자체에는 Default ACL을 저장할 수 없습니다.
+> Default ACL: 디렉터리에 저장되어 새 파일·디렉터리의 초기 Access ACL로 사용되는 ACL입니다. 파일 자체에는 Default ACL을 저장할 수 없습니다.
 
 ## 3. ACL 확인
 
@@ -92,7 +92,7 @@ setfacl -m d:g:example_read_only_group:r-x,d:m:r-x /srv/example_data
 getfacl -p /srv/example_data
 ```
 
-`-p`는 절대 경로를 출력에 유지합니다. 디렉토리에 Default ACL이 있으면 출력에 `default:` 항목이 추가됩니다.
+`-p`는 절대 경로를 출력에 유지합니다. 디렉터리에 Default ACL이 있으면 출력에 `default:` 항목이 추가됩니다.
 
 ```text
 # file: /srv/example_data
@@ -126,11 +126,11 @@ getfacl -R -p /srv/example_data
 getfacl -R -s -p /srv/example_data
 ```
 
-많은 파일을 한 번에 출력하면 검토가 어려우므로, 운영 변경 전에는 대표 디렉토리·하위 디렉토리·파일을 분리해서 확인합니다.
+많은 파일을 한 번에 출력하면 검토가 어려우므로, 운영 변경 전에는 대표 디렉터리·하위 디렉터리·파일을 분리해서 확인합니다.
 
 ### 3.3 상위 경로 탐색 권한 확인
 
-대상 디렉토리에 ACL이 있어도 상위 디렉토리를 통과할 `x` 권한이 없으면 접근할 수 없습니다.
+대상 디렉터리에 ACL이 있어도 상위 디렉터리를 통과할 `x` 권한이 없으면 접근할 수 없습니다.
 
 ```bash
 namei -l /srv/example_data/example_file
@@ -155,19 +155,19 @@ BASE=/srv/example_data
 setfacl -R -m g:example_read_only_group:r-X "$BASE"
 ```
 
-`-R`은 기존 파일·디렉토리 전체에 Access ACL을 재귀 적용합니다. `r-X`의 대문자 `X`는 대상이 디렉토리이거나 기존에 실행 권한이 있는 파일일 때만 `x`를 적용합니다.
+`-R`은 기존 파일·디렉터리 전체에 Access ACL을 재귀 적용합니다. `r-X`의 대문자 `X`는 대상이 디렉터리이거나 기존에 실행 권한이 있는 파일일 때만 `x`를 적용합니다.
 
 | 기존 대상                  | `r-X`의 일반적인 결과 |
 |----------------------------|-----------------------|
-| 디렉토리                   | `r-x`                 |
+| 디렉터리                   | `r-x`                 |
 | 실행 권한이 없는 일반 파일 | `r--`                 |
 | 기존 실행 파일             | `r-x` 가능            |
 
 소문자 `x`를 사용하면 일반 파일에도 실행 권한을 적용할 수 있으므로, 읽기 전용 파일 트리에는 `X`의 조건부 동작을 검토합니다.
 
-### 4.2 파일·디렉토리 정책을 분리
+### 4.2 파일·디렉터리 정책을 분리
 
-디렉토리와 파일에 서로 다른 Access ACL을 적용하려면 `find`로 대상을 분리합니다.
+디렉터리와 파일에 서로 다른 Access ACL을 적용하려면 `find`로 대상을 분리합니다.
 
 ```bash
 BASE=/srv/example_data
@@ -183,7 +183,7 @@ find "$BASE" -type f \
 
 | `find` 조건 | 대상             |
 |-------------|------------------|
-| `-type d`   | 디렉토리         |
+| `-type d`   | 디렉터리         |
 | `-type f`   | 일반 파일        |
 | `{}`        | 검색된 경로      |
 | `+`         | 경로를 묶어 실행 |
@@ -192,7 +192,7 @@ find "$BASE" -type f \
 
 ## 5. 신규 항목 상속
 
-### 5.1 최상위 디렉토리 하나에 설정
+### 5.1 최상위 디렉터리 하나에 설정
 
 ```bash
 setfacl -m \
@@ -200,11 +200,11 @@ setfacl -m \
   /srv/example_data
 ```
 
-이 설정은 `/srv/example_data`에서 직접 생성되는 새 항목의 상속 기준이 됩니다. 이미 존재하는 하위 디렉토리에 Default ACL이 없다면 그 하위 디렉토리 안에서 생성되는 파일은 별도 상속 기준을 갖지 않을 수 있습니다.
+이 설정은 `/srv/example_data`에서 직접 생성되는 새 항목의 상속 기준이 됩니다. 이미 존재하는 하위 디렉터리에 Default ACL이 없다면 그 하위 디렉터리 안에서 생성되는 파일은 별도 상속 기준을 갖지 않을 수 있습니다.
 
-### 5.2 기존 모든 디렉토리에 설정
+### 5.2 기존 모든 디렉터리에 설정
 
-기존 하위 디렉토리까지 신규 파일 상속을 보장하려면 모든 디렉토리에 Default ACL을 설정합니다.
+기존 하위 디렉터리까지 신규 파일 상속을 보장하려면 모든 디렉터리에 Default ACL을 설정합니다.
 
 ```bash
 BASE=/srv/example_data
@@ -228,7 +228,7 @@ find "$BASE" -type d \
 
 ### 5.3 생성 mode와 최종 권한
 
-새 객체의 Access ACL은 부모 디렉토리의 Default ACL과 생성 호출의 mode parameter로 결정됩니다. Default ACL에 `x`가 있어도 생성 mode에 execute 권한이 없으면 새 객체의 해당 권한이 제거될 수 있습니다.
+새 객체의 Access ACL은 부모 디렉터리의 Default ACL과 생성 호출의 mode parameter로 결정됩니다. Default ACL에 `x`가 있어도 생성 mode에 execute 권한이 없으면 새 객체의 해당 권한이 제거될 수 있습니다.
 
 ```text
 Default ACL: group:example_read_only_group:r-x
@@ -311,7 +311,7 @@ echo "ACL backup: $BACKUP"
 setfacl --restore=/var/tmp/example_data_acl_YYYYMMDD_HHMMSS.acl
 ```
 
-`--restore`는 전체 디렉토리 트리의 권한을 복구하며, 백업의 소유자·소유 그룹·setuid·setgid·sticky bit 주석이 포함된 경우 이를 복구하려고 시도합니다. 복구 전에 백업 파일과 대상 경로를 다시 확인합니다.
+`--restore`는 전체 디렉터리 트리의 권한을 복구하며, 백업의 소유자·소유 그룹·setuid·setgid·sticky bit 주석이 포함된 경우 이를 복구하려고 시도합니다. 복구 전에 백업 파일과 대상 경로를 다시 확인합니다.
 
 ### 7.3 테스트 모드
 
@@ -347,7 +347,7 @@ gpasswd -d example_user example_read_only_group
 group:example_read_only_group:r-x
 ```
 
-NIS·LDAP 그룹은 `gpasswd`로 변경하지 않습니다. 중앙 디렉토리 서비스를 사용하는 환경에서는 해당 서비스에서 그룹 구성원을 관리합니다.
+NIS·LDAP 그룹은 `gpasswd`로 변경하지 않습니다. 중앙 디렉터리 서비스를 사용하는 환경에서는 해당 서비스에서 그룹 구성원을 관리합니다.
 
 구성원 변경 후에는 다음으로 실제 그룹 membership을 확인합니다.
 
@@ -363,10 +363,10 @@ getent group example_read_only_group
 1. 대상 경로를 절대 경로로 확정합니다.
 2. 대상 파일시스템이 ACL을 지원하는지 확인합니다.
 3. 기존 ACL을 백업합니다.
-4. 대표 디렉토리·하위 디렉토리·파일의 현재 ACL을 확인합니다.
+4. 대표 디렉터리·하위 디렉터리·파일의 현재 ACL을 확인합니다.
 5. 기존 Access ACL을 적용합니다.
-6. 기존 모든 디렉토리에 Default ACL을 적용합니다.
-7. 테스트 디렉토리에서 신규 파일·디렉토리를 생성합니다.
+6. 기존 모든 디렉터리에 Default ACL을 적용합니다.
+7. 테스트 디렉터리에서 신규 파일·디렉터리를 생성합니다.
 8. `getfacl`로 신규 항목의 상속 결과를 확인합니다.
 9. 그룹 구성원과 상위 경로의 탐색 권한을 확인합니다.
 10. 결과와 백업 경로를 운영 기록에 남깁니다.
@@ -396,8 +396,8 @@ namei -l "$BASE"
 | 대상 경로                 | `readlink -f "$BASE"`                 |
 | ACL 지원 여부             | `getfacl -p "$BASE"`                  |
 | 기존 ACL 백업             | `getfacl -R -p "$BASE" > backup.acl`  |
-| 기존 디렉토리 Access ACL  | `getfacl -p directory`                |
-| 기존 디렉토리 Default ACL | `getfacl -p directory`                |
+| 기존 디렉터리 Access ACL  | `getfacl -p directory`                |
+| 기존 디렉터리 Default ACL | `getfacl -p directory`                |
 | 기존 파일 Access ACL      | `getfacl -p file`                     |
 | 신규 파일 상속 결과       | 테스트 후 `getfacl -p file`           |
 | ACL mask effective 권한   | `getfacl`의 `#effective:` 확인        |
@@ -412,14 +412,14 @@ ACL 명령을 실행하기 전에 대상·주체·동작·수명주기를 표로
 
 | 항목   | 확인 질문                                   |
 |--------|---------------------------------------------|
-| 대상   | 어떤 파일·디렉토리와 하위 트리인가?         |
+| 대상   | 어떤 파일·디렉터리와 하위 트리인가?         |
 | 주체   | 개별 사용자인가, 역할 그룹인가?             |
 | 동작   | 읽기·수정·생성·삭제·실행 중 무엇인가?       |
 | 범위   | 기존 객체인가, 신규 객체 상속까지 필요한가? |
 | 만료   | 임시 권한인가, 지속 권한인가?               |
 | 책임자 | 승인·적용·검증·rollback 담당자는 누구인가?  |
 
-읽기 전용 정책에는 디렉토리 탐색에 필요한 `r-x`와 파일 읽기 권한을 구분합니다. 디렉토리에 `w`가 포함되면 파일 생성·삭제·이름 변경이 가능해질 수 있으므로 역할의 실제 업무와 일치하는지 확인합니다.
+읽기 전용 정책에는 디렉터리 탐색에 필요한 `r-x`와 파일 읽기 권한을 구분합니다. 디렉터리에 `w`가 포함되면 파일 생성·삭제·이름 변경이 가능해질 수 있으므로 역할의 실제 업무와 일치하는지 확인합니다.
 
 ### 10.2 개인 ACL보다 그룹 ACL 우선
 
@@ -437,9 +437,9 @@ ACL 명령을 실행하기 전에 대상·주체·동작·수명주기를 표로
 
 1. 절대 경로와 대상 파일시스템을 확인합니다.
 2. `getfacl -R -p`로 ACL을 백업합니다.
-3. 테스트 디렉토리에서 `setfacl --test` 결과를 확인합니다.
-4. 대표 하위 디렉토리 하나에 먼저 적용합니다.
-5. 기존 파일·신규 파일·신규 디렉토리의 결과를 확인합니다.
+3. 테스트 디렉터리에서 `setfacl --test` 결과를 확인합니다.
+4. 대표 하위 디렉터리 하나에 먼저 적용합니다.
+5. 기존 파일·신규 파일·신규 디렉터리의 결과를 확인합니다.
 6. 전체 트리에 적용합니다.
 7. 결과 ACL과 rollback 백업 경로를 기록합니다.
 
@@ -463,14 +463,14 @@ setfacl --test -m g:example_read_only_group:r-X "$BASE"
 신규 객체 상속     → 부모 디렉토리의 Default ACL
 ```
 
-기존 하위 디렉토리의 신규 파일까지 관리하려면 최상위 디렉토리 하나가 아니라 기존 모든 디렉토리에 Default ACL을 설정합니다.
+기존 하위 디렉터리의 신규 파일까지 관리하려면 최상위 디렉터리 하나가 아니라 기존 모든 디렉터리에 Default ACL을 설정합니다.
 
 ```bash
 find "$BASE" -type d \
   -exec setfacl -m d:g:example_read_only_group:r-x,d:m:r-x {} +
 ```
 
-적용 후에는 디렉토리에서 `default:` 항목을, 파일에서 Access ACL을 각각 확인합니다.
+적용 후에는 디렉터리에서 `default:` 항목을, 파일에서 Access ACL을 각각 확인합니다.
 
 ### 10.5 mask를 유효 권한의 기준으로 확인
 
@@ -507,7 +507,7 @@ setfacl -P -R -m g:example_group:r-X "$BASE"
 
 ### 10.7 ACL drift를 관리
 
-> ACL drift: 승인된 권한 정책과 실제 파일·디렉토리에 남아 있는 ACL이 시간 경과나 수동 변경으로 달라지는 현상입니다.
+> ACL drift: 승인된 권한 정책과 실제 파일·디렉터리에 남아 있는 ACL이 시간 경과나 수동 변경으로 달라지는 현상입니다.
 
 운영 환경에서는 ACL을 한 번 적용하고 끝내지 않고 다음 정보를 기록합니다.
 
@@ -516,7 +516,7 @@ setfacl -P -R -m g:example_group:r-X "$BASE"
 - 적용한 Access ACL·Default ACL
 - 적용 시각과 실행자
 - 백업 파일 경로
-- 검증한 대표 디렉토리·파일
+- 검증한 대표 디렉터리·파일
 - 만료 또는 재검토 일자
 
 정기 점검이 필요하면 `getfacl -R -p` 결과를 보호된 운영 기록과 비교합니다. ACL 백업에는 경로·소유자·그룹 정보가 포함될 수 있으므로 백업 파일 권한을 제한합니다.
@@ -528,8 +528,8 @@ setfacl -P -R -m g:example_group:r-X "$BASE"
 - ACL backup 파일이 생성되지 않음
 - 대상 경로가 예상한 절대 경로와 다름
 - `getfacl`에서 예상한 mask·Default ACL이 확인되지 않음
-- 신규 파일·디렉토리 상속 결과가 정책과 다름
-- 상위 디렉토리의 `x` 권한 부족으로 접근 검증 실패
+- 신규 파일·디렉터리 상속 결과가 정책과 다름
+- 상위 디렉터리의 `x` 권한 부족으로 접근 검증 실패
 - 심볼릭 링크 대상이 의도하지 않은 범위에 포함됨
 
 복구가 필요하면 사전에 저장한 백업을 사용합니다.
@@ -555,7 +555,7 @@ namei -l "$BASE"
 | 설계   | Access ACL과 Default ACL을 구분                  |
 | 적용   | 테스트·대표 경로·전체 트리 순서로 단계적 적용    |
 | 검증   | `mask::`, `#effective:`, 상위 경로 `x` 권한 확인 |
-| 상속   | 신규 파일·디렉토리 생성 후 실제 ACL 확인         |
+| 상속   | 신규 파일·디렉터리 생성 후 실제 ACL 확인         |
 | 링크   | 심볼릭 링크 순회 정책 확인                       |
 | 운영   | 변경자·승인자·백업·rollback 결과 기록            |
 | 재검토 | 그룹 membership과 ACL drift를 정기 검토          |
@@ -585,6 +585,6 @@ namei -l "$BASE"
 
 **작성일**: 2026-09-16
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

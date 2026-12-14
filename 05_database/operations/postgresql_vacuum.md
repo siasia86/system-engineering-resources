@@ -1,7 +1,7 @@
 # PostgreSQL VACUUM과 autovacuum 운영
 <!-- reference: _reference/postgresql_official_notes.md -->
 
-PostgreSQL의 MVCC 구조에서 생기는 죽은 튜플(dead tuple)과 테이블 비대(bloat), 트랜잭션 ID 랩어라운드(wraparound)를 관리하는 VACUUM과 autovacuum을 다룹니다. 기준 판은 PostgreSQL 18 문서(18.7, 2026-11-16 확인)입니다.
+PostgreSQL의 MVCC 구조에서 생기는 죽은 튜플(dead tuple)과 테이블 비대(bloat), 트랜잭션 ID 랩어라운드(wraparound)를 관리하는 VACUUM과 autovacuum을 다룹니다. 기준 버전은 PostgreSQL 18 문서(18.7, 2026-11-16 확인)입니다.
 
 ## 목차
 
@@ -358,6 +358,6 @@ idle_in_transaction_session_timeout = '10min'
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -853,7 +853,7 @@ handler = logging.FileHandler("app.log", encoding="utf-8")
 | 파일 + 화면     | `handlers=[FileHandler, StreamHandler]`               |
 | 로그 로테이션   | `RotatingFileHandler` 또는 `TimedRotatingFileHandler` |
 | 모듈별 관리     | `logger = logging.getLogger(__name__)`                |
-| 에러 추적       | `logging.exception()` 또는 `exc_info=True`            |
+| 오류 추적       | `logging.exception()` 또는 `exc_info=True`            |
 | 프로덕션        | 로그 로테이션 + 레벨 분리 + 설정 파일                 |
 
 ### 추천 설정 (실무)

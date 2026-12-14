@@ -3,7 +3,7 @@
 
 node_exporter는 Linux·Unix 호스트의 CPU·메모리·디스크·네트워크 같은 하드웨어·커널 지표를 Prometheus 형식으로 노출하는 exporter입니다. 설치는 [Prometheus·Grafana 설치](prometheus_grafana_install.md)에서 다루므로, 이 문서는 collector 선택, textfile collector, 핵심 지표와 PromQL, 알림 규칙, 보안·부하 관리를 운영 관점에서 정리합니다.
 
-> 기준 판: node_exporter 1.13.1 (2026-11-19 릴리스, GitHub releases 기준, 확인일 2026-11-23). 2026-11-23 `prom/node-exporter:v1.13.1` 컨테이너에서 `--help`와 `/metrics`를 확인했습니다.
+> 기준 버전: node_exporter 1.13.1 (2026-11-19 릴리스, GitHub releases 기준, 확인일 2026-11-23). 2026-11-23 `prom/node-exporter:v1.13.1` 컨테이너에서 `--help`와 `/metrics`를 확인했습니다.
 
 ## 목차
 
@@ -88,16 +88,16 @@ systemd collector를 켜되 필요한 유닛만 남기는 예입니다.
   --collector.filesystem.mount-points-exclude='^/(dev|proc|run|sys|var/lib/docker/.+)($|/)'
 ```
 
-플래그 이름과 기본값은 판마다 바뀔 수 있으므로 설치한 바이너리에서 `node_exporter --help`로 확인합니다.
+플래그 이름과 기본값은 버전마다 바뀔 수 있으므로 설치한 바이너리에서 `node_exporter --help`로 확인합니다.
 
 1.13에서 달라진 점입니다.
 
-| 항목                       | 내용                                                                                                                             |
-|----------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| `node_cpu_frequency_hertz` | cpu·cpufreq collector가 같은 이름을 쓰던 동작이 1.12 이전 방식으로 되돌아감. 대시보드·알림이 이 지표를 쓰면 판 올린 뒤 값을 확인 |
-| 새 플래그                  | `--collector.cpufreq.enable-cpufreq-prefix`: cpufreq 지표를 `node_cpufreq_` 이름으로 분리 (v2에서 기본값이 될 예정)              |
-| 새 collector               | `tainted`(커널 tainted 상태), `resctrl`. 둘 다 기본 꺼짐                                                                         |
-| 폐지 예정 지표             | `nvme_namespace_capacity_bytes`                                                                                                  |
+| 항목                       | 내용                                                                                                                               |
+|----------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+| `node_cpu_frequency_hertz` | cpu·cpufreq collector가 같은 이름을 쓰던 동작이 1.12 이전 방식으로 되돌아감. 대시보드·알림이 이 지표를 쓰면 버전 올린 뒤 값을 확인 |
+| 새 플래그                  | `--collector.cpufreq.enable-cpufreq-prefix`: cpufreq 지표를 `node_cpufreq_` 이름으로 분리 (v2에서 기본값이 될 예정)                |
+| 새 collector               | `tainted`(커널 tainted 상태), `resctrl`. 둘 다 기본 꺼짐                                                                           |
+| 폐지 예정 지표             | `nvme_namespace_capacity_bytes`                                                                                                    |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -288,7 +288,7 @@ scrape_configs:
 
 ## 7. 보안
 
-node_exporter의 `/metrics`에는 호스트 이름, 커널 판, 마운트 경로, 네트워크 인터페이스 같은 구성 정보가 들어 있습니다. 인터넷에 그대로 노출하지 않습니다.
+node_exporter의 `/metrics`에는 호스트 이름, 커널 버전, 마운트 경로, 네트워크 인터페이스 같은 구성 정보가 들어 있습니다. 인터넷에 그대로 노출하지 않습니다.
 
 | 방법             | 설명                                                                  |
 |------------------|-----------------------------------------------------------------------|
@@ -334,14 +334,14 @@ sudo firewall-cmd --reload
 
 ## 9. 운영 점검표
 
-| 항목                                                   | 주기         |
-|--------------------------------------------------------|--------------|
-| 모든 대상의 `up` 지표와 `NodeExporterDown` 알림 동작   | 상시 감시    |
-| node_exporter 판 확인과 릴리스 노트의 변경·제거 플래그 | 분기         |
-| 켜 둔 비활성 collector와 지표 수(cardinality) 점검     | 분기         |
-| textfile 스크립트의 `mtime` 갱신과 `scrape_error`      | 상시 감시    |
-| 9100 포트 접근 제한(방화벽·바인드 주소)                | 구성 변경 때 |
-| 알림 규칙 `promtool check rules` 통과                  | 변경 때      |
+| 항목                                                     | 주기         |
+|----------------------------------------------------------|--------------|
+| 모든 대상의 `up` 지표와 `NodeExporterDown` 알림 동작     | 상시 감시    |
+| node_exporter 버전 확인과 릴리스 노트의 변경·제거 플래그 | 분기         |
+| 켜 둔 비활성 collector와 지표 수(cardinality) 점검       | 분기         |
+| textfile 스크립트의 `mtime` 갱신과 `scrape_error`        | 상시 감시    |
+| 9100 포트 접근 제한(방화벽·바인드 주소)                  | 구성 변경 때 |
+| 알림 규칙 `promtool check rules` 통과                    | 변경 때      |
 
 관련 문서:
 

@@ -3,7 +3,7 @@
 
 로그 본문은 색인하지 않고 라벨(job, host 같은 이름표)만 색인해 저장 비용을 줄이는 로그 저장소입니다. Prometheus처럼 라벨로 고르고 Grafana에서 봅니다. 이 문서만으로 구성 이해 → Docker Compose로 Loki와 수집기(Alloy) 띄우기 → LogQL 조회 → 보존 기간 설정 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: Loki 3.7.10, Grafana Alloy v1.22.0 (2026-11-23 확인)
+- 기준 버전: Loki 3.7.10, Grafana Alloy v1.22.0 (2026-11-23 확인)
 - 예제 시험: 2026-11-23 3절 compose와 5절 설정 파일을 컨테이너로 실행해 수집, 라벨, LogQL 조회, 보존 설정 반영을 확인. 객체 저장소(S3 등)와 분산 배포, 보존 기간 경과 뒤 삭제는 미실행
 
 ## 목차
@@ -126,7 +126,7 @@ Grafana에서는 Connections > Data sources에 Loki를 추가하고 URL에 `http
 | 문자열 제외        | `{job="app"} != "healthcheck"`                               |
 | JSON 필드로 거르기 | `{job="app"} \| json \| service="api"`                       |
 | 수준별 건수 (지표) | `sum by (level) (count_over_time({job="app"} \| json [5m]))` |
-| 초당 에러 줄 수    | `sum(rate({job="app", level="error"}[5m]))`                  |
+| 초당 오류 줄 수    | `sum(rate({job="app", level="error"}[5m]))`                  |
 
 명령줄에서는 HTTP API로 같은 질의를 보낼 수 있습니다.
 
@@ -194,7 +194,7 @@ limits_config:
 | 순서 | 확인 내용 | 명령                                                                    | 기대 결과                        |
 |------|-----------|-------------------------------------------------------------------------|----------------------------------|
 | 1    | 기동      | `curl -s http://127.0.0.1:3100/ready`                                   | `ready`                          |
-| 2    | 판        | `curl -s http://127.0.0.1:3100/loki/api/v1/status/buildinfo`            | `"version":"3.7.10"`             |
+| 2    | 버전      | `curl -s http://127.0.0.1:3100/loki/api/v1/status/buildinfo`            | `"version":"3.7.10"`             |
 | 3    | 수집기    | `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:12345/-/ready` | `200`                            |
 | 4    | 라벨      | `curl -s http://127.0.0.1:3100/loki/api/v1/labels`                      | `job`, `level`, `filename` 등    |
 | 5    | 조회      | 4절 curl 예                                                             | 넣은 error 줄                    |

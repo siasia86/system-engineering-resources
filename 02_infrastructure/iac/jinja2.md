@@ -2,7 +2,7 @@
 
 변수·조건·반복을 넣은 틀(템플릿)에 값을 채워 텍스트를 만드는 Python 템플릿 엔진입니다. Ansible의 `{{ 변수 }}`와 `template` 모듈이 Jinja2로 동작합니다. 이 문서만으로 설치 → 문법 → 렌더링 → 검증까지 따라 할 수 있게 썼고, 예제는 Ansible에서 설정 파일을 만드는 경우를 중심으로 합니다.
 
-- 기준 판: Jinja2 3.1.6(PyPI 기준, Python 3.7 이상)
+- 기준 버전: Jinja2 3.1.6(PyPI 기준, Python 3.7 이상)
 - 예제 시험: 2026-11-23, Jinja2 3.1.6과 ansible-core 2.20.5에서 4·6·9절 예제를 렌더링하고 출력을 확인
 
 ## 목차
@@ -38,7 +38,7 @@ python3 -m venv ~/.venvs/jinja
 # 3.1.6
 ```
 
-ansible-core를 설치하면 Jinja2가 함께 설치되므로 Ansible 사용자는 따로 설치할 필요가 없습니다. 이때 Ansible이 쓰는 판은 `ansible --version`의 `jinja version` 줄에서 확인합니다.
+ansible-core를 설치하면 Jinja2가 함께 설치되므로 Ansible 사용자는 따로 설치할 필요가 없습니다. 이때 Ansible이 쓰는 버전은 `ansible --version`의 `jinja version` 줄에서 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -300,7 +300,7 @@ when: "{{ app_env == 'production' }}"   # 경고 대상 (ansible-lint no-jinja-w
 
 | 순서 | 확인 내용          | 명령                                                                              | 기대 결과                            |
 |------|--------------------|-----------------------------------------------------------------------------------|--------------------------------------|
-| 1    | 설치               | `python -c 'import jinja2; print(jinja2.__version__)'`                            | 판 번호                              |
+| 1    | 설치               | `python -c 'import jinja2; print(jinja2.__version__)'`                            | 버전 번호                            |
 | 2    | 식 하나 확인       | `ansible localhost -m ansible.builtin.debug -a 'msg="{{ \"Web-01\" \| lower }}"'` | `"msg": "web-01"`                    |
 | 3    | 정의되지 않은 변수 | 아래 Python 예처럼 `StrictUndefined`로 렌더링                                     | 빠진 변수 이름과 함께 실패           |
 | 4    | 파일 렌더링 결과   | 아래 Python 예, 또는 8-1 task에 `--check --diff`                                  | 의도한 결과 텍스트, diff로 차이 표시 |
@@ -373,6 +373,6 @@ Ansible로 확인할 때는 대상에 쓰기 전에 `ansible-playbook site.yml -
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

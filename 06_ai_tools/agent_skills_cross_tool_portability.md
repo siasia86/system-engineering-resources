@@ -121,10 +121,10 @@ frontmatter가 맞아도 본문이 한 도구에 묶여 있으면 다른 도구�
 |--------------------|-------------------------------------------------------|-------------------------------------------------------------|
 | 명령 미리 실행     | Claude Code의 동적 문맥 주입(`` !`명령` `` 줄)        | "먼저 `git diff HEAD`를 실행해 결과를 확인한다" 같은 지시문 |
 | 인자 치환          | Claude Code의 `$ARGUMENTS`, `$이름` 치환              | "사용자가 준 파일 경로를 대상으로 한다" 같은 서술           |
-| 도구 이름          | `Bash`, `Read`, `Edit`처럼 특정 도구의 내부 도구 이름 | "셸 명령으로", "파일을 읽어" 같은 동작 서술                 |
+| 도구 이름          | `Bash`, `Read`, `Edit`처럼 특정 도구의 내부 도구 이름 | "쉘 명령으로", "파일을 읽어" 같은 동작 서술                 |
 | 동봉 스크립트 경로 | 절대 경로, 특정 홈 디렉터리                           | skill 폴더 기준 상대 경로(`scripts/check.py`)               |
 | 다른 skill 호출    | `/skill-name`, `$skill-name` 같은 도구별 호출 문법    | "`review-checklist` skill이 있으면 그 절차를 따른다"        |
-| 실행 환경          | 특정 OS 셸만 가정                                     | `compatibility`에 필요 환경을 적고 본문에서 OS별로 나눔     |
+| 실행 환경          | 특정 OS 쉘만 가정                                     | `compatibility`에 필요 환경을 적고 본문에서 OS별로 나눔     |
 
 - 규격은 `SKILL.md`를 500줄 이하로 두고 긴 내용은 `references/`로 나누라고 권합니다. 세 도구 모두 처음에는 이름과 설명만 읽으므로 이 권장이 그대로 통합니다.
 - 도구마다 꼭 다르게 해야 하는 부분은 본문에서 짧게 나눕니다(예: "Codex에서는 …, Claude Code에서는 …"). 다만 나누는 부분이 커지면 도구별 skill로 분리하는 편이 관리하기 쉽습니다.
@@ -212,7 +212,7 @@ MCP 서버를 들이기 전 일반 점검은 [MCP 서버 도입 체크리스트]
 - Agent Skills: [Specification](https://agentskills.io/specification) — ★★★☆☆ (확인일 2026-12-08)
 - Claude Code: [Extend Claude with skills](https://code.claude.com/docs/en/skills) — ★★★☆☆ (확인일 2026-12-14)
 - OpenAI: [Build skills (Codex)](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆ (확인일 2026-12-14)
-- Gemini CLI: [Agent Skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md), [Creating skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/creating-skills.md) — ★★★☆☆ (확인일 2026-12-14, 최신 판 v0.73.0)
+- Gemini CLI: [Agent Skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md), [Creating skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/creating-skills.md) — ★★★☆☆ (확인일 2026-12-14, 최신 버전 v0.73.0)
 - MCP: [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview), [Client support matrix](https://modelcontextprotocol.io/extensions/client-matrix), [ext-skills 저장소](https://github.com/modelcontextprotocol/ext-skills) — ★★★☆☆ (확인일 2026-12-09)
 - skillsovermcp: [skillsovermcp.com](https://skillsovermcp.com/) — ★★☆☆☆ (확인일 2026-12-09, 제3자 서비스)
 - [Agent Skills 규격 노트](../_reference/agent_skills_spec_official_notes.md), [Claude Code 공식 노트](../_reference/claude_code_official_notes.md), [Codex CLI 공식 노트](../_reference/codex_cli_official_notes.md)

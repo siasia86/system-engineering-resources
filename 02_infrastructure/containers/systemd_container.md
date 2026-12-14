@@ -3,7 +3,7 @@
 컨테이너 안에서 systemd를 PID 1로 실행해, 실제 서버처럼 `systemctl`로 서비스를 등록·시작할 수 있게 하는 방법입니다. Ansible playbook이나 서비스 설치 스크립트를 가상 머신 대신 가벼운 컨테이너에서 시험할 때 씁니다. 이 문서만으로 이미지 만들기 → 실행 → 서비스 확인 → 검증까지 따라 할 수 있게 썼습니다.
 
 - 기준 환경: Docker Engine 29.x, cgroup v2 호스트, Ubuntu 24.04 이미지(systemd 255)
-- 예제 시험: 2026-11-23, Docker Engine 29.8.1(cgroup v2)에서 3절 이미지 빌드, 4절 구성 비교, 6절 서비스 실행을 확인. 4-3절 공개 이미지 동작과 10절 inotify 사용량은 같은 판의 다른 cgroup v2 환경에서 systemd 237~259 공개 이미지로 확인한 결과. 5절 Compose 기동과 7절 Ansible 접속은 2026-12-05 다른 cgroup v2 환경(Docker Engine 29.8.1, Compose v5.5.1, ansible-core 2.20.5 + community.docker)에서 확인. 그 시험은 폴더 이름을 프로젝트 이름으로 썼고 인벤토리에 실제 컨테이너 이름을 넣어 성공했으며, 아래 `name: lab` 지정은 같은 결과를 내도록 고정한 것
+- 예제 시험: 2026-11-23, Docker Engine 29.8.1(cgroup v2)에서 3절 이미지 빌드, 4절 구성 비교, 6절 서비스 실행을 확인. 4-3절 공개 이미지 동작과 10절 inotify 사용량은 같은 버전의 다른 cgroup v2 환경에서 systemd 237~259 공개 이미지로 확인한 결과. 5절 Compose 기동과 7절 Ansible 접속은 2026-12-05 다른 cgroup v2 환경(Docker Engine 29.8.1, Compose v5.5.1, ansible-core 2.20.5 + community.docker)에서 확인. 그 시험은 폴더 이름을 프로젝트 이름으로 썼고 인벤토리에 실제 컨테이너 이름을 넣어 성공했으며, 아래 `name: lab` 지정은 같은 결과를 내도록 고정한 것
 
 ## 목차
 
@@ -36,7 +36,7 @@
 
 | 확인 항목          | 명령                                                          | 기대 값                        |
 |--------------------|---------------------------------------------------------------|--------------------------------|
-| cgroup 판          | `stat -fc %T /sys/fs/cgroup`                                  | `cgroup2fs` (v2)               |
+| cgroup 버전        | `stat -fc %T /sys/fs/cgroup`                                  | `cgroup2fs` (v2)               |
 | Docker cgroup 정보 | `docker info --format '{{.CgroupVersion}} {{.CgroupDriver}}'` | `2 systemd`                    |
 | inotify 한도       | `sysctl fs.inotify.max_user_instances`                        | 컨테이너 수에 맞게 여유 (10절) |
 
@@ -94,7 +94,7 @@ systemd는 자기 cgroup 아래에 서비스별 하위 cgroup을 만들어야 �
 | D    | C + `--cap-add SYS_ADMIN`, AppArmor·seccomp 해제                   | 즉시 종료                           | -                                            |
 
 - 권장은 A입니다. B는 공개 이미지 README에 자주 나오는 구성인데, 컨테이너가 호스트의 cgroup 트리 전체를 보므로 격리가 약합니다.
-- B에서는 컨테이너의 systemd가 호스트 cgroup 트리에 직접 씁니다. systemd 237처럼 오래된 판은 호스트 cgroup2 루트에 v1 이름의 빈 디렉터리(`blkio`, `memory`, `systemd` 등)를 남길 수 있습니다. 남았다면 호스트에서 빈 디렉터리만 `rmdir`로 지웁니다.
+- B에서는 컨테이너의 systemd가 호스트 cgroup 트리에 직접 씁니다. systemd 237처럼 오래된 버전은 호스트 cgroup2 루트에 v1 이름의 빈 디렉터리(`blkio`, `memory`, `systemd` 등)를 남길 수 있습니다. 남았다면 호스트에서 빈 디렉터리만 `rmdir`로 지웁니다.
 - A·B 모두 컨테이너마다 `system.slice/docker-<ID>.scope` 아래에 따로 자리를 잡으므로 여러 대를 동시에 띄워도 서로 충돌하지 않습니다.
 
 ### 4-2. 실행
@@ -115,7 +115,7 @@ docker stop node1                                 # STOPSIGNAL 덕분에 즉시 
 
 ### 4-3. 공개 이미지를 쓸 때
 
-널리 쓰는 Ansible 시험용 공개 이미지는 Dockerfile에 `VOLUME ["/sys/fs/cgroup", ...]`을 선언한 경우가 많습니다(예: `geerlingguy/docker-ubuntu2404-ansible`, `geerlingguy/docker-rockylinux9-ansible`). 이런 이미지는 구성 B를 전제로 만들어져 있어서, 구성 A처럼 호스트 cgroup을 연결하지 않으면 그 자리에 빈 익명 볼륨이 붙습니다. systemd 249 이후 판은 이때 `Failed to mount cgroup at /sys/fs/cgroup/systemd`로 종료 코드 255를 내며 멈춥니다. 3절처럼 직접 만든 이미지(`VOLUME` 없음)에서는 생기지 않습니다.
+널리 쓰는 Ansible 시험용 공개 이미지는 Dockerfile에 `VOLUME ["/sys/fs/cgroup", ...]`을 선언한 경우가 많습니다(예: `geerlingguy/docker-ubuntu2404-ansible`, `geerlingguy/docker-rockylinux9-ansible`). 이런 이미지는 구성 B를 전제로 만들어져 있어서, 구성 A처럼 호스트 cgroup을 연결하지 않으면 그 자리에 빈 익명 볼륨이 붙습니다. systemd 249 이후 버전은 이때 `Failed to mount cgroup at /sys/fs/cgroup/systemd`로 종료 코드 255를 내며 멈춥니다. 3절처럼 직접 만든 이미지(`VOLUME` 없음)에서는 생기지 않습니다.
 
 구성 A로 쓰려면 시작할 때 익명 볼륨을 떼고 cgroup2를 다시 붙인 뒤 systemd를 실행하는 진입 스크립트를 덧씌웁니다. 이 방식으로 systemd 237~259 이미지를 여러 대 동시에 띄울 수 있습니다.
 
@@ -283,7 +283,7 @@ echo 'fs.inotify.max_user_instances = 512' | sudo tee /etc/sysctl.d/99-inotify.c
 
 ## 함께 보기
 
-- [Docker 가이드](./docker.md) — cgroup 판과 cgroup namespace 모드 개념
+- [Docker 가이드](./docker.md) — cgroup 버전과 cgroup namespace 모드 개념
 - [Docker Compose](./docker_compose.md) — compose.yaml 작성
 - [Podman](./podman.md) — `--systemd` 옵션과 Quadlet
 - [Linux namespace 개념](../../01_fundamentals/linux/namespace_concepts.md) — cgroup namespace

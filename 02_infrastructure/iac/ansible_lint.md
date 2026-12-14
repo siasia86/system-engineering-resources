@@ -2,7 +2,7 @@
 
 Ansible playbook·role·collection의 문법 오류, 권장 방식 위반, 멱등성을 해치는 작성법을 실행 전에 찾아 주는 검사 도구입니다. 이 문서만으로 설치 → 첫 검사 → 고치기 → CI 연결까지 따라 할 수 있게 썼습니다. Ansible 자체의 사용법은 [함께 보기](#함께-보기)의 문서에서 다룹니다.
 
-- 기준 판: ansible-lint v26.11.0(2026-11-05 release), Python 3.10 이상(PyPI 기준)
+- 기준 버전: ansible-lint v26.11.0(2026-11-05 release), Python 3.10 이상(PyPI 기준)
 - 예제 시험: 2026-11-23, ansible-lint 26.11.0과 ansible-core 2.22.0을 가상환경에 설치해 3·7·8절 예제를 실행하고 출력을 확인. 그 밖의 설정은 공식 문서 원본(ansible/ansible-lint `docs/`)과 대조
 
 ## 목차
@@ -41,7 +41,7 @@ python3 -m venv ~/.venvs/ansible
 export PATH="$HOME/.venvs/ansible/bin:$PATH"
 ```
 
-Ansible을 이미 가상환경에 설치했다면 같은 가상환경에 넣습니다. 다른 환경에 설치하면 ansible-lint가 다른 판의 ansible-core로 문법 검사를 해서 결과가 달라질 수 있습니다.
+Ansible을 이미 가상환경에 설치했다면 같은 가상환경에 넣습니다. 다른 환경에 설치하면 ansible-lint가 다른 버전의 ansible-core로 문법 검사를 해서 결과가 달라질 수 있습니다.
 
 ### 2-2. pipx (명령만 따로 격리)
 
@@ -62,7 +62,7 @@ ansible-lint --version
 # ansible-lint 26.11.0 using ansible-core:2.22.0 ...
 ```
 
-출력에 함께 쓰는 ansible-core 판이 나옵니다. 운영에서 쓰는 판과 같은지 확인합니다.
+출력에 함께 쓰는 ansible-core 버전이 나옵니다. 운영에서 쓰는 버전과 같은지 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -98,10 +98,10 @@ ansible-lint                   # 현재 디렉터리 전체 (Git 저장소면 �
 | play 첫 줄      | `name[play]`                | play에 이름이 없음                                                   |
 | `install nginx` | `name[casing]`              | 이름이 대문자로 시작하지 않음                                        |
 | `apt`           | `fqcn[action-core]`         | `ansible.builtin.apt`처럼 전체 이름을 쓰지 않음                      |
-| `state: latest` | `package-latest`            | 실행할 때마다 판이 바뀔 수 있음                                      |
+| `state: latest` | `package-latest`            | 실행할 때마다 버전이 바뀔 수 있음                                    |
 | `shell` task    | `name[missing]`             | task에 이름이 없음                                                   |
 | `shell` task    | `command-instead-of-module` | `systemctl` 대신 `ansible.builtin.systemd`(또는 `service`) 모듈 사용 |
-| `shell` task    | `command-instead-of-shell`  | 셸 기능이 필요 없으면 `command` 모듈 사용                            |
+| `shell` task    | `command-instead-of-shell`  | 쉘 기능이 필요 없으면 `command` 모듈 사용                            |
 | `shell` task    | `no-changed-when`           | 항상 changed로 보고됨                                                |
 
 이 playbook을 검사하면 위반 9건(`fqcn[action-core]` 2건 포함)과 `Failed: 9 failure(s), 0 warning(s) ... Last profile that met the validation criteria was 'min'.`이 나오고 종료 코드는 2입니다.
@@ -164,7 +164,7 @@ profile을 지정하지 않고 실행하면 끝에 통과한 가장 높은 profi
 | `name[casing]`              | 이름이 소문자로 시작                   | `Install nginx`처럼 대문자로 시작         |
 | `no-changed-when`           | `command`·`shell`·`raw`가 항상 changed | `changed_when` 지정 (아래 예)             |
 | `command-instead-of-module` | 모듈이 있는 일을 명령으로 실행         | `service`, `file`, `get_url` 등 전용 모듈 |
-| `package-latest`            | 패키지 `state: latest`                 | `state: present`, 판 고정                 |
+| `package-latest`            | 패키지 `state: latest`                 | `state: present`, 버전 고정               |
 | `risky-file-permissions`    | `copy`·`template`에 `mode` 없음        | `mode: "0644"`처럼 따옴표로 지정          |
 | `ignore-errors`             | `ignore_errors: true`                  | `failed_when`으로 실패 조건을 명시        |
 | `yaml[line-length]`         | 한 줄 160자 초과                       | 변수로 나누거나 여러 줄 문자열            |
@@ -304,15 +304,15 @@ repos:
 
 ## 10. 검증
 
-| 순서 | 확인 내용      | 명령                                        | 기대 결과                                                       |
-|------|----------------|---------------------------------------------|-----------------------------------------------------------------|
-| 1    | 설치와 core 판 | `ansible-lint --version`                    | ansible-lint 판과 함께 쓰는 ansible-core 판                     |
-| 2    | 프로젝트 루트  | `ansible-lint -v`                           | `Identified ... as project root` 줄의 경로가 의도한 저장소 루트 |
-| 3    | 위반 검출      | 3-1 playbook에 `ansible-lint site.yml`      | 위반 목록과 `Failed: N failure(s)`, 종료 코드 2                 |
-| 4    | 수정 후 통과   | 3-3 playbook에 `ansible-lint site.yml`      | `Passed`, 종료 코드 0                                           |
-| 5    | 목표 profile   | `ansible-lint --profile=production`         | 종료 코드 0                                                     |
-| 6    | 예외 최소      | `.ansible-lint`·`.ansible-lint-ignore` 검토 | 예외마다 사유 주석이 있음                                       |
-| 7    | CI             | PR을 올려 workflow 확인                     | 위반이 있으면 실패, 없으면 성공                                 |
+| 순서 | 확인 내용        | 명령                                        | 기대 결과                                                       |
+|------|------------------|---------------------------------------------|-----------------------------------------------------------------|
+| 1    | 설치와 core 버전 | `ansible-lint --version`                    | ansible-lint 버전과 함께 쓰는 ansible-core 버전                 |
+| 2    | 프로젝트 루트    | `ansible-lint -v`                           | `Identified ... as project root` 줄의 경로가 의도한 저장소 루트 |
+| 3    | 위반 검출        | 3-1 playbook에 `ansible-lint site.yml`      | 위반 목록과 `Failed: N failure(s)`, 종료 코드 2                 |
+| 4    | 수정 후 통과     | 3-3 playbook에 `ansible-lint site.yml`      | `Passed`, 종료 코드 0                                           |
+| 5    | 목표 profile     | `ansible-lint --profile=production`         | 종료 코드 0                                                     |
+| 6    | 예외 최소        | `.ansible-lint`·`.ansible-lint-ignore` 검토 | 예외마다 사유 주석이 있음                                       |
+| 7    | CI               | PR을 올려 workflow 확인                     | 위반이 있으면 실패, 없으면 성공                                 |
 
 3번에서 실패하지 않으면 검사 대상이 빠졌거나(`exclude_paths`), 규칙이 꺼진 것(`skip_list`)입니다.
 
@@ -322,14 +322,14 @@ repos:
 
 ## 11. 트러블슈팅
 
-| 증상                             | 원인                                | 해결 방법                                               |
-|----------------------------------|-------------------------------------|---------------------------------------------------------|
-| `couldn't resolve module/action` | 필요한 collection이 설치되지 않음   | `ansible-galaxy collection install -r requirements.yml` |
-| 로컬은 통과, CI는 실패           | ansible-lint·ansible-core 판이 다름 | 두 곳의 `--version` 비교, CI의 판 고정                  |
-| 의도하지 않은 파일까지 검사      | 프로젝트 루트 판단이 다름           | `exclude_paths` 지정, 저장소 루트에서 실행              |
-| `--fix` 뒤 diff가 너무 큼        | YAML 재서식이 함께 실행됨           | 서식 변경만 따로 commit, 또는 `--fix` 미사용            |
-| vault 파일에서 `load-failure`    | 복호화할 비밀번호를 모름            | 비밀번호 파일 설정 또는 해당 파일 `exclude_paths`       |
-| Windows에서 설치 실패            | 직접 설치 미지원                    | WSL, 컨테이너, CI에서 실행                              |
+| 증상                             | 원인                                  | 해결 방법                                               |
+|----------------------------------|---------------------------------------|---------------------------------------------------------|
+| `couldn't resolve module/action` | 필요한 collection이 설치되지 않음     | `ansible-galaxy collection install -r requirements.yml` |
+| 로컬은 통과, CI는 실패           | ansible-lint·ansible-core 버전이 다름 | 두 곳의 `--version` 비교, CI의 버전 고정                |
+| 의도하지 않은 파일까지 검사      | 프로젝트 루트 판단이 다름             | `exclude_paths` 지정, 저장소 루트에서 실행              |
+| `--fix` 뒤 diff가 너무 큼        | YAML 재서식이 함께 실행됨             | 서식 변경만 따로 commit, 또는 `--fix` 미사용            |
+| vault 파일에서 `load-failure`    | 복호화할 비밀번호를 모름              | 비밀번호 파일 설정 또는 해당 파일 `exclude_paths`       |
+| Windows에서 설치 실패            | 직접 설치 미지원                      | WSL, 컨테이너, CI에서 실행                              |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -369,6 +369,6 @@ repos:
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

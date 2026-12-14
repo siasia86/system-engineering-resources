@@ -369,9 +369,9 @@ cross build --release --target aarch64-unknown-linux-musl
 cross build --release --target x86_64-unknown-linux-musl
 ```
 
-### 주요 타겟
+### 주요 대상
 
-| 타겟                         | 용도                   |
+| 대상                         | 용도                   |
 |------------------------------|------------------------|
 | `x86_64-unknown-linux-musl`  | Linux x86_64 (static)  |
 | `aarch64-unknown-linux-musl` | Linux ARM64 (Graviton) |

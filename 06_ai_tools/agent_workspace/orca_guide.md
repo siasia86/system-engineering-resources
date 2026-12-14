@@ -21,7 +21,7 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고,
 |---------------|--------------------------------------------------------------------------------------------------|
 | 공식 저장소   | [`stablyai/orca`](https://github.com/stablyai/orca), 사이트 [orca.dev](https://orca.dev)         |
 | 라이선스      | MIT                                                                                              |
-| 확인한 판     | v1.4.298(2026-12-08). 거의 매일 릴리스                                                           |
+| 확인한 버전   | v1.4.298(2026-12-08). 거의 매일 릴리스                                                           |
 | 지원 운영체제 | macOS(arm64·x64), Windows, Linux(AppImage, AUR)                                                  |
 | 휴대폰        | iOS·Android 앱(beta, 문서 "The mobile companion is in beta.")                                    |
 | 지원 agent    | "any CLI agent". README 로고 기준 Claude Code·Codex·Cursor·Copilot·Grok·OpenCode·Kiro 등 30여 개 |
@@ -128,6 +128,6 @@ yay -S stably-orca-bin
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

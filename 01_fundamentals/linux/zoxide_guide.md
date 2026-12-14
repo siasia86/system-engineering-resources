@@ -1,6 +1,6 @@
 # zoxide 설치 및 사용 가이드
 
-`zoxide`는 자주 방문하는 디렉토리를 학습하고, 경로 일부만 입력해 빠르게 이동할 수 있게 해주는 command-line 도구입니다. `zoxide` 자체는 실행 파일이고, shell 초기화 후 사용하는 명령은 보통 `z`입니다.
+`zoxide`는 자주 방문하는 디렉터리를 학습하고, 경로 일부만 입력해 빠르게 이동할 수 있게 해주는 command-line 도구입니다. `zoxide` 자체는 실행 파일이고, shell 초기화 후 사용하는 명령은 보통 `z`입니다.
 
 ```text
 zoxide       설치되는 실행 파일
@@ -8,7 +8,7 @@ z            학습된 경로로 이동하는 shell function
 zi           대화형 경로 선택 명령
 ```
 
-`zoxide`는 `zsh`가 아닙니다. `zsh`는 shell이고, zoxide는 zsh·Bash·Fish에서 사용할 수 있는 디렉토리 이동 도구입니다.
+`zoxide`는 `zsh`가 아닙니다. `zsh`는 shell이고, zoxide는 zsh·Bash·Fish에서 사용할 수 있는 디렉터리 이동 도구입니다.
 
 ## 목차
 
@@ -63,7 +63,7 @@ zoxide --version
 
 ## 2. Shell 초기화
 
-zoxide는 shell hook을 등록해야 디렉토리 이동 기록을 학습합니다.
+zoxide는 shell hook을 등록해야 디렉터리 이동 기록을 학습합니다.
 
 ### zsh
 
@@ -116,7 +116,7 @@ type zi
 
 ## 3. 기본 사용법
 
-먼저 평소처럼 여러 디렉토리를 방문합니다.
+먼저 평소처럼 여러 디렉터리를 방문합니다.
 
 ```bash
 cd ~/projects
@@ -124,7 +124,7 @@ cd ~/work/company/project
 cd ~/documents
 ```
 
-zoxide는 shell hook을 통해 디렉토리 이동을 기록합니다. 이후 경로의 일부만 입력합니다.
+zoxide는 shell hook을 통해 디렉터리 이동을 기록합니다. 이후 경로의 일부만 입력합니다.
 
 ```bash
 z project

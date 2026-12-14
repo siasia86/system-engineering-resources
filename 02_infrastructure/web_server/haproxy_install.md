@@ -55,7 +55,7 @@ sudo systemctl enable --now haproxy
 
 Ubuntu 24.04 기본 저장소는 2.8 분기를 제공합니다. 3.x LTS가 필요하면 [haproxy.debian.net](https://haproxy.debian.net/) 마법사에서 OS와 분기(3.4 LTS 권장)를 골라 나오는 저장소 줄을 씁니다. 분기·OS 조합마다 저장소가 다르므로 고정 명령을 적지 않습니다.
 
-🟡 이전 판의 `ppa:vbernat/haproxy-2.9`는 2.9 분기 지원 종료(2025-Q1)로 쓰지 않습니다. 분기 선택은 [HAProxy 핵심 개념 10절](./haproxy_concepts.md#10-버전-정책)을 봅니다.
+🟡 이전 버전의 `ppa:vbernat/haproxy-2.9`는 2.9 분기 지원 종료(2025-Q1)로 쓰지 않습니다. 분기 선택은 [HAProxy 핵심 개념 10절](./haproxy_concepts.md#10-버전-정책)을 봅니다.
 
 ### 2-4. 설치 확인
 

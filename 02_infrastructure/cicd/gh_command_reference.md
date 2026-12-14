@@ -659,7 +659,7 @@ gh secret set DB_PASSWORD --env production
 gh variable set AWS_REGION --body "ap-northeast-2"
 ```
 
-🟡 `--body "값"`은 셸 history와 프로세스 목록에 secret 원문이 남을 수 있습니다. 표준 입력이나 파일 입력을 우선합니다.
+🟡 `--body "값"`은 쉘 history와 프로세스 목록에 secret 원문이 남을 수 있습니다. 표준 입력이나 파일 입력을 우선합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -949,7 +949,7 @@ done
 
 ## 13. 트러블슈팅
 
-| 에러                                | 원인                       | 해결                                                            |
+| 오류                                | 원인                       | 해결                                                            |
 |-------------------------------------|----------------------------|-----------------------------------------------------------------|
 | `HTTP 401: Bad credentials`         | 토큰 만료 또는 무효        | `gh auth login` 재인증                                          |
 | `HTTP 403: Resource not accessible` | scope/permission 부족      | `gh auth refresh --scopes` 또는 Fine-grained PAT 권한 추가      |
@@ -957,7 +957,7 @@ done
 | `HTTP 422: Validation Failed`       | PR 제목/body 규칙 위반     | branch protection 규칙 확인                                     |
 | `could not determine base repo`     | git remote 미설정          | `gh repo set-default owner/repo`                                |
 | `GraphQL: Resource not accessible`  | Fine-grained PAT 권한 부족 | 필요 permission 추가 발급                                       |
-| 2FA 강제 에러                       | org이 2FA 필수 설정        | `gh auth login` (브라우저 인증 사용)                            |
+| 2FA 강제 오류                       | org이 2FA 필수 설정        | `gh auth login` (브라우저 인증 사용)                            |
 | proxy 환경 접속 불가                | HTTPS_PROXY 미설정         | `export HTTPS_PROXY=http://proxy:8080`                          |
 | SSL certificate error               | 사내 인증서 문제           | 사내 CA를 운영체제 신뢰 저장소에 등록 또는 `SSL_CERT_FILE` 지정 |
 | `gh: command not found`             | PATH 미등록                | `which gh` 확인, shell rc 파일에 PATH 추가                      |

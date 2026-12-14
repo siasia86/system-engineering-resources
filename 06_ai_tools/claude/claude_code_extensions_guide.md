@@ -141,7 +141,7 @@ Claude Code Skills는 [Agent Skills](https://agentskills.io) 공개 표준을 �
 
 ## 5. Hooks
 
-Hooks는 특정 이벤트에서 셸 명령 등을 실행합니다. 설정 파일의 `hooks` 키에 이벤트별로 정의합니다.
+Hooks는 특정 이벤트에서 쉘 명령 등을 실행합니다. 설정 파일의 `hooks` 키에 이벤트별로 정의합니다.
 
 | 이벤트             | 시점                     | 활용 예                       |
 |--------------------|--------------------------|-------------------------------|
@@ -175,7 +175,7 @@ Hooks는 특정 이벤트에서 셸 명령 등을 실행합니다. 설정 파일
 
 - hook은 이벤트 정보를 표준 입력 JSON으로 받습니다.
 - 종료 코드 `2`는 작업을 차단하며, 표준 오류에 쓴 이유가 Claude나 사용자에게 전달됩니다.
-- 유형: `command`(셸), `http`(URL로 POST), `mcp_tool`, `prompt`(LLM 단일 평가), `agent`(실험적).
+- 유형: `command`(쉘), `http`(URL로 POST), `mcp_tool`, `prompt`(LLM 단일 평가), `agent`(실험적).
 - PreToolUse hook이 허용을 반환해도 deny·ask 권한 규칙은 그대로 적용됩니다.
 - hook은 내 계정 권한으로 실행됩니다. 다른 사람이 커밋한 hook은 실행 전에 내용을 확인합니다. 설정 확인은 `/hooks`.
 
@@ -307,6 +307,6 @@ claude plugin install commit-commands@claude-plugins-official
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

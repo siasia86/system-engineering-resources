@@ -1,6 +1,6 @@
 # CWE-78: OS Command Injection
 
-사용자 입력을 검증 없이 시스템 셸 명령에 전달하여 공격자가 임의 OS 명령을 실행할 수 있는 취약점입니다.
+사용자 입력을 검증 없이 시스템 쉘 명령에 전달하여 공격자가 임의 OS 명령을 실행할 수 있는 취약점입니다.
 
 ## 목차
 
@@ -19,7 +19,7 @@
 | OWASP     | A05:2025 Injection                                                |
 | 영향      | RCE (Remote Code Execution)                                       |
 | 빈도      | 높음 — PHP, Python, Node.js 웹 앱에서 자주 발견                   |
-| 전제 조건 | 사용자 입력이 셸 명령에 도달 + 위험 함수 활성화                   |
+| 전제 조건 | 사용자 입력이 쉘 명령에 도달 + 위험 함수 활성화                   |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -56,7 +56,7 @@ echo "<pre>$output</pre>";
                             공격자가 주입한 명령
 ```
 
-셸 메타문자: `;`, `|`, `&&`, `||`, `` ` ``, `$()` 로 명령 체이닝이 가능합니다.
+쉘 메타문자: `;`, `|`, `&&`, `||`, `` ` ``, `$()` 로 명령 체이닝이 가능합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -101,7 +101,7 @@ curl -X POST -d "cmd=cat /etc/passwd" http://192.0.2.182/cmd_exec.php
 | 영향        | 설명                                        |
 |-------------|---------------------------------------------|
 | 정보 유출   | /etc/passwd, /etc/shadow, DB 설정 파일 읽기 |
-| 서버 장악   | 리버스 셸, 백도어 설치, cron 등록           |
+| 서버 장악   | 리버스 쉘, 백도어 설치, cron 등록           |
 | 내부 침투   | 내부 네트워크 스캔, 다른 서버 공격          |
 | 데이터 파괴 | rm -rf, DB drop, 랜섬웨어 설치              |
 | 권한 상승   | SUID 바이너리 악용 → root 획득              |
@@ -165,7 +165,7 @@ SecRule ARGS "@rx [;|`$()]" "id:1001,deny,status:403,msg:'Command Injection atte
 | chroot            | httpd를 /var/www 내로 격리             |
 | AppArmor/SELinux  | httpd 프로세스 실행 가능 바이너리 제한 |
 
-> `httpd_execmem`은 httpd 스크립트·모듈의 실행 가능 메모리(execmem·execstack) 허용 여부로 기본값이 off이며, 셸 명령 실행 자체를 막지는 않습니다. Enforcing 상태에서 `httpd_can_network_connect`(기본 off) 같은 boolean을 필요할 때만 켜 침해 후 외부 연결 범위를 줄이고, 현재 값은 `getsebool -a | grep httpd`로 확인합니다.
+> `httpd_execmem`은 httpd 스크립트·모듈의 실행 가능 메모리(execmem·execstack) 허용 여부로 기본값이 off이며, 쉘 명령 실행 자체를 막지는 않습니다. Enforcing 상태에서 `httpd_can_network_connect`(기본 off) 같은 boolean을 필요할 때만 켜 침해 후 외부 연결 범위를 줄이고, 현재 값은 `getsebool -a | grep httpd`로 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

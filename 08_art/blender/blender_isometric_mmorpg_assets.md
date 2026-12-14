@@ -118,7 +118,7 @@
 
 ## 5. 렌더 도구
 
-| 도구                                     | 라이선스              | 판·지원               | 특징                              | 근거                   |
+| 도구                                     | 라이선스              | 버전·지원             | 특징                              | 근거                   |
 |------------------------------------------|-----------------------|-----------------------|-----------------------------------|------------------------|
 | [Sprite Sheet Generator][ssg]            | GPL-3.0-or-later      | 2.2.3, Blender 4.2+   | 애니메이션 → 시트, 아마추어 회전  | Blender Extensions API |
 | Sprite Sheet Maker                       | GPL-3.0-or-later      | 5.3.1, Blender 5.1+   | 3D → 2D 시트, 픽셀화 옵션         | 같음                   |
@@ -129,7 +129,7 @@
 | [8 Directions Render Plugin][8dir]       | 미확인                | 3.6+, 2026-02 v2      | 8각 쿼터뷰 카메라 구성            | itch.io(검색 발췌)     |
 
 - Blender Extensions 항목은 Blender 안의 확장 설치로 받을 수 있습니다. 설치와 켜기 범위는 [Blender 애드온](./blender_addons.md)을 따릅니다.
-- 검색 발췌로만 확인한 도구는 판매·배포 페이지에서 라이선스와 지원 판을 다시 확인합니다.
+- 검색 발췌로만 확인한 도구는 판매·배포 페이지에서 라이선스와 지원 버전을 다시 확인합니다.
 - 애드온 없이도 Python으로 "모델 회전 → 프레임 렌더 → 저장"을 반복하는 스크립트를 쓸 수 있습니다. 명령줄 실행은 [Blender 명령줄과 일괄 렌더](./blender_cli_batch_render.md), API는 [Blender Python 스크립트](./blender_python_scripting.md)에 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -176,7 +176,7 @@
 
 | 작업                | 도구 조합                                              | 주의                                        |
 |---------------------|--------------------------------------------------------|---------------------------------------------|
-| 소품 대량 생성      | Sculta(하드 서피스) → glb → Blender에서 쿼터뷰 렌더    | Sculta는 동작·리깅 없음, 판 변경이 잦음     |
+| 소품 대량 생성      | Sculta(하드 서피스) → glb → Blender에서 쿼터뷰 렌더    | Sculta는 동작·리깅 없음, 버전 변경이 잦음   |
 | 캐릭터 8방향 시트   | Blender MCP 또는 blender-skills + 렌더 스크립트·애드온 | 리그·Action 이름 규칙을 먼저 고정           |
 | 장비 바꿔 다시 렌더 | 렌더 스크립트에 장비 목록을 입력으로 주고 일괄 실행    | 출력 파일 이름에 장비·방향·동작·프레임 포함 |
 | 픽셀 정리·팔레트    | Aseprite MCP 또는 Aseprite 명령줄                      | 팔레트 파일을 저장소에 함께 둠              |
@@ -204,10 +204,10 @@
 
 ## 10. 미확인
 
-- 검색 발췌로만 본 렌더 도구(Omnidirectional Isometric Render, 2DFactory, 8 Directions Render Plugin)의 라이선스·가격·지원 판
+- 검색 발췌로만 본 렌더 도구(Omnidirectional Isometric Render, 2DFactory, 8 Directions Render Plugin)의 라이선스·가격·지원 버전
 - FLUX.2 klein 9B, Z-Image Turbo 기본 모델의 상업 사용 조건
 - Godot TileMap, Unity Isometric Tilemap 공식 문서 대조
-- 위 Blender Extensions 항목의 Blender 5.3 동작(최소 판만 확인)
+- 위 Blender Extensions 항목의 Blender 5.3 동작(최소 버전만 확인)
 - 유료 생성 서비스(PixelLab, Ludo.ai)의 기능과 약관
 
 [⬆ 목차로 돌아가기](#목차)

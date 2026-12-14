@@ -181,11 +181,11 @@ except ZeroDivisionError:
 
 | 모드 | 설명          | 파일 없으면 | 기존 내용 |
 |------|---------------|-------------|-----------|
-| `r`  | 읽기          | 에러        | 유지      |
+| `r`  | 읽기          | 오류        | 유지      |
 | `w`  | 쓰기          | 생성        | 삭제      |
 | `a`  | 이어쓰기      | 생성        | 유지      |
-| `x`  | 배타적 생성   | 생성        | 에러      |
-| `r+` | 읽기+쓰기     | 에러        | 유지      |
+| `x`  | 배타적 생성   | 생성        | 오류      |
+| `r+` | 읽기+쓰기     | 오류        | 유지      |
 | `w+` | 읽기+쓰기     | 생성        | 삭제      |
 | `a+` | 읽기+이어쓰기 | 생성        | 유지      |
 
@@ -267,7 +267,7 @@ print(path.parent)      # /home/user/documents
 print(path.absolute())  # 절대 경로
 ```
 
-### 디렉토리 생성
+### 디렉터리 생성
 
 ```python
 from pathlib import Path
@@ -695,7 +695,7 @@ content = data_file.read_text()
 - 파일 존재 확인
 
 **관련 문서:**
-- [예외 처리](./python_exceptions.md) - 파일 에러 처리
+- [예외 처리](./python_exceptions.md) - 파일 오류 처리
 - [JSON/YAML 처리](./python_json_yaml.md) - JSON 파일 다루기
 
 ---

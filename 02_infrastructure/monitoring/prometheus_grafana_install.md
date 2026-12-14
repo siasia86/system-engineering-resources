@@ -695,7 +695,7 @@ curl -s http://localhost:9090/api/v1/status/tsdb | jq '.data.headStats'
 curl -s http://localhost:9090/api/v1/status/tsdb | jq '.data.seriesCountByMetricName'
 ```
 
-### Tip 2: 스크랩 타겟 동적 관리 (file_sd)
+### Tip 2: 스크랩 대상 동적 관리 (file_sd)
 
 ```yaml
 # prometheus.yml
@@ -783,7 +783,7 @@ probe_success == 0
 
 | 증상                    | 원인                                | 해결 방법                                                                  |
 |-------------------------|-------------------------------------|----------------------------------------------------------------------------|
-| 타겟 `DOWN` 상태        | Exporter 미실행 또는 방화벽         | `curl http://TARGET:9100/metrics` 확인                                     |
+| 대상 `DOWN` 상태        | Exporter 미실행 또는 방화벽         | `curl http://TARGET:9100/metrics` 확인                                     |
 | Grafana 데이터 없음     | 데이터 소스 연결 실패               | Data Source → Test 확인                                                    |
 | 알림 미발송             | Alertmanager 설정 오류              | `amtool check-config alertmanager.yml`                                     |
 | 디스크 사용량 급증      | 보존 기간 과다                      | `retention.time` 또는 `retention.size` 조정                                |

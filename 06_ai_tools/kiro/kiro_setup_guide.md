@@ -4,7 +4,7 @@
 
 | 섹션                                                                                             |
 |--------------------------------------------------------------------------------------------------|
-| [1. 개요](#1-개요) / [2. 디렉토리 구조](#2-디렉토리-구조) / [3. Skill 작성](#3-skill-작성)       |
+| [1. 개요](#1-개요) / [2. 디렉터리 구조](#2-디렉터리-구조) / [3. Skill 작성](#3-skill-작성)       |
 | [4. Agent 작성](#4-agent-작성) / [5. Prompt 작성](#5-prompt-작성) / [6. Hook 설정](#6-hook-설정) |
 | [7. 설정 검증](#7-설정-검증) / [8. 실전 조합 패턴](#8-실전-조합-패턴) / [참고 자료](#참고-자료)  |
 
@@ -12,10 +12,10 @@
 
 ## 1. 개요
 
-Kiro CLI의 커스터마이징은 `~/.kiro/` (글로벌) 또는 `.kiro/` (프로젝트 로컬) 디렉토리 아래
+Kiro CLI의 커스터마이징은 `~/.kiro/` (글로벌) 또는 `.kiro/` (프로젝트 로컬) 디렉터리 아래
 4가지 구성 요소로 이루어집니다.
 
-> 🟡 이 문서의 agent JSON·hooks·`toolsSettings` 형식은 Kiro CLI 2.x(V2 하네스) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌어 hooks는 PascalCase 배열 또는 `.kiro/hooks/*.json`, 도구 권한은 `permissions`(permissions.yaml)로 관리하며 `/upgrade-agent`로 변환합니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택합니다(최신 판 3.8.2, 확인일 2026-12-08).
+> 🟡 이 문서의 agent JSON·hooks·`toolsSettings` 형식은 Kiro CLI 2.x(V2 하네스) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌어 hooks는 PascalCase 배열 또는 `.kiro/hooks/*.json`, 도구 권한은 `permissions`(permissions.yaml)로 관리하며 `/upgrade-agent`로 변환합니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택합니다(최신 버전 3.8.2, 확인일 2026-12-08).
 
 | 구성 요소 | 위치                | 역할                           |
 |-----------|---------------------|--------------------------------|
@@ -37,7 +37,7 @@ Hook   = 자동화 트리거            — "파일 저장 시 git diff 출력"
 
 ---
 
-## 2. 디렉토리 구조
+## 2. 디렉터리 구조
 
 ```
 ~/.kiro/                           ← global (shared by all projects)      
@@ -88,7 +88,7 @@ Skill은 AI에게 특정 상황에서 어떻게 행동할지 알려주는 Markdo
     └── SKILL.md         ← always uppercase SKILL.md                       
 ```
 
-디렉토리 이름이 skill 이름이 되며(소문자·하이픈), 파일 이름은 항상 대문자 `SKILL.md`입니다.
+디렉터리 이름이 skill 이름이 되며(소문자·하이픈), 파일 이름은 항상 대문자 `SKILL.md`입니다.
 
 ### 3.2 SKILL.md 구조
 

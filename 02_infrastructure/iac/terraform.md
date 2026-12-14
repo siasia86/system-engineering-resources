@@ -257,7 +257,7 @@ resource "aws_instance" "worker" {
 
 ## 5. 주요 명령어
 
-### 기본 워크플로우
+### 기본 워크플로
 
 ```bash
 # 초기화 (Provider 다운로드, Backend 설정)
@@ -391,7 +391,7 @@ terraform force-unlock <LOCK_ID>
 
 | 전략            | 설명                                     | 적합한 경우               |
 |-----------------|------------------------------------------|---------------------------|
-| 환경별 디렉토리 | `envs/dev/`, `envs/prod/` 분리           | 소규모 팀, 단순 구조      |
+| 환경별 디렉터리 | `envs/dev/`, `envs/prod/` 분리           | 소규모 팀, 단순 구조      |
 | 워크스페이스    | `terraform workspace new prod`           | 동일 코드, 환경만 다를 때 |
 | 컴포넌트별 분리 | `network/`, `compute/`, `database/` 분리 | 대규모, 변경 영향 최소화  |
 
@@ -670,7 +670,7 @@ resource "aws_iam_policy" "terraform_deploy" {
 
 ## 11. Tips
 
-### 디렉토리 구조 (환경별 분리)
+### 디렉터리 구조 (환경별 분리)
 
 ```
 infra/

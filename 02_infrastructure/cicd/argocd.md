@@ -1,7 +1,7 @@
 # ArgoCD
 <!-- reference: _reference/argocd_official_notes.md -->
 
-- 기준 판: Argo CD v3.6.3 (2026-11-24), Helm 차트 `argo/argo-cd` 10.20.0 (2026-11-27 확인)
+- 기준 버전: Argo CD v3.6.3 (2026-11-24), Helm 차트 `argo/argo-cd` 10.20.0 (2026-11-27 확인)
 - 예제 시험: 2026-11-27 4절 매니페스트 설치(server-side)와 5·6절 자동 동기화·selfHeal, `argocd --core` 조회를 kind v0.33.0(Kubernetes v1.37.0)에서 확인. Helm 차트 설치, HA 구성, SSO·RBAC·알림, App of Apps, Image Updater는 미실행
 
 ## 목차
@@ -11,7 +11,7 @@
 | [1. 개요](#1-개요) / [2. 아키텍처](#2-아키텍처) / [3. 핵심 개념](#3-핵심-개념)                    |
 | [4. 설치](#4-설치) / [5. Application 관리](#5-application-관리) / [6. Sync 전략](#6-sync-전략)    |
 | [7. App of Apps 패턴](#7-app-of-apps-패턴) / [8. RBAC & 보안](#8-rbac--보안) / [9. 알림](#9-알림) |
-| [10. Tips](#10-tips) / [11. 판과 업그레이드](#11-판과-업그레이드) / [함께 보기](#함께-보기)       |
+| [10. Tips](#10-tips) / [11. 버전과 업그레이드](#11-버전과-업그레이드) / [함께 보기](#함께-보기)   |
 
 ---
 
@@ -529,16 +529,16 @@ argocd app get podinfo --core
 
 ---
 
-## 11. 판과 업그레이드
+## 11. 버전과 업그레이드
 
-| Argo CD | 시험된 Kubernetes 판       |
+| Argo CD | 시험된 Kubernetes 버전     |
 |---------|----------------------------|
 | 3.6     | v1.37, v1.36, v1.35, v1.34 |
 | 3.5     | v1.36, v1.35, v1.34, v1.33 |
 | 3.4     | v1.35, v1.34, v1.33, v1.32 |
 
-- 최근 minor 판 세 개만 patch를 받고, 그보다 오래된 판은 EOL입니다. 2026-11-24에 v3.6.3·v3.5.9·v3.4.15가 함께 나왔습니다.
-- minor 판을 건너뛰어 올릴 때는 사이의 업그레이드 문서를 모두 읽습니다. 3.4 → 3.6에서 볼 점:
+- 최근 minor 버전 세 개만 patch를 받고, 그보다 오래된 버전은 EOL입니다. 2026-11-24에 v3.6.3·v3.5.9·v3.4.15가 함께 나왔습니다.
+- minor 버전을 건너뛰어 올릴 때는 사이의 업그레이드 문서를 모두 읽습니다. 3.4 → 3.6에서 볼 점:
 
 | 구간      | 주요 변경                                                                                                                                                                               |
 |-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -570,7 +570,7 @@ kubectl apply -n argocd --server-side --force-conflicts \
 - Argo CD Image Updater: [argocd-image-updater.readthedocs.io](https://argocd-image-updater.readthedocs.io/) — ★★★☆☆
 - Argo CD Helm (OCI 차트 repoURL 형식): [argo-cd.readthedocs.io/user-guide/helm](https://argo-cd.readthedocs.io/en/stable/user-guide/helm/) — ★★★☆☆
 - Argo Helm argo-cd-10.20.0 릴리스 (appVersion v3.6.3): [github.com/argoproj/argo-helm](https://github.com/argoproj/argo-helm/releases/tag/argo-cd-10.20.0) — ★★★☆☆
-- 업그레이드 문서 (GitHub 원본): [3.4-3.5](https://github.com/argoproj/argo-cd/blob/v3.6.3/docs/operator-manual/upgrading/3.4-3.5.md) · [3.5-3.6](https://github.com/argoproj/argo-cd/blob/v3.6.3/docs/operator-manual/upgrading/3.5-3.6.md) · [시험된 Kubernetes 판](https://github.com/argoproj/argo-cd/blob/v3.6.3/docs/operator-manual/tested-kubernetes-versions.md) — ★★★☆☆
+- 업그레이드 문서 (GitHub 원본): [3.4-3.5](https://github.com/argoproj/argo-cd/blob/v3.6.3/docs/operator-manual/upgrading/3.4-3.5.md) · [3.5-3.6](https://github.com/argoproj/argo-cd/blob/v3.6.3/docs/operator-manual/upgrading/3.5-3.6.md) · [시험된 Kubernetes 버전](https://github.com/argoproj/argo-cd/blob/v3.6.3/docs/operator-manual/tested-kubernetes-versions.md) — ★★★☆☆
 - Bitnami Charts README (OCI 설치 안내): [github.com/bitnami/charts](https://github.com/bitnami/charts) — ★★★☆☆
 - Argo CD Notifications 트리거 카탈로그 (notifications_catalog/install.yaml): [github.com/argoproj/argo-cd](https://github.com/argoproj/argo-cd/blob/stable/notifications_catalog/install.yaml) — ★★★☆☆ (확인일 2026-11-16)
 

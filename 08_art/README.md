@@ -1,6 +1,6 @@
 # Art
 
-3D·2D 그래픽 제작 도구의 설치, 기본 조작, 제작 흐름을 정리합니다. 도구별 폴더로 나누고, 판과 출처는 [_reference/](../_reference/)의 공식 자료 노트에 둡니다.
+3D·2D 그래픽 제작 도구의 설치, 기본 조작, 제작 흐름을 정리합니다. 도구별 폴더로 나누고, 버전과 출처는 [_reference/](../_reference/)의 공식 자료 노트에 둡니다.
 
 ## 나누는 기준
 
@@ -8,13 +8,13 @@
 |-------------------------------|---------------------------------------------------------------|
 | [blender/](./blender/)        | Blender 설치·화면·모델링·재질·렌더·애니메이션·스크립트        |
 | [ai_image/](./ai_image/)      | AI 이미지 생성 도구로 만드는 2D 게임 에셋, 화풍 정의와 수치화 |
-| [_reference/](../_reference/) | 공식 원문 정리(판, 지원 기간, 시험 결과)                      |
+| [_reference/](../_reference/) | 공식 원문 정리(버전, 지원 기간, 시험 결과)                    |
 
 ## Blender 문서 목록
 
 | 문서                                                              | 내용                                        | 확인일     |
 |-------------------------------------------------------------------|---------------------------------------------|------------|
-| [Blender 설치](blender/blender_install.md)                        | 판 고르기(LTS·최신), OS별 설치, 설정 폴더   | 2026-11-26 |
+| [Blender 설치](blender/blender_install.md)                        | 버전 고르기(LTS·최신), OS별 설치, 설정 폴더 | 2026-11-26 |
 | [Blender 화면 구성](blender/blender_interface.md)                 | 작업 공간, 편집기, 모드, 기본 설정          | 2026-11-26 |
 | [Blender 단축키](blender/blender_shortcuts.md)                    | 초기 설정 기준 자주 쓰는 단축키             | 2026-11-26 |
 | [Blender 모델링 기초](blender/blender_modeling.md)                | 메시 구조, Edit 모드 도구, 토폴로지         | 2026-11-26 |
@@ -50,9 +50,9 @@ AI 2D 생성 문서(조사 문서, 실행 시험 없음):
 
 공식 원문 정리:
 
-- [Blender 참조 노트](../_reference/blender_official_notes.md) — 5.3 판, LTS, 명령줄 인수, 컨테이너 확인 결과(확인일 2026-11-26)
+- [Blender 참조 노트](../_reference/blender_official_notes.md) — 5.3 버전, LTS, 명령줄 인수, 컨테이너 확인 결과(확인일 2026-11-26)
 - [Blender 게임 아트 참조 노트](../_reference/blender_game_art_official_notes.md) — 게임 아트 문서의 출처, 라이선스, 미확인 목록(확인일 2026-12-05)
-- [AI 2D 에셋 생성 참조 노트](../_reference/ai_2d_asset_generation_official_notes.md) — 2D 생성 도구·모델의 판, 라이선스, 미확인 목록(확인일 2026-12-07)
+- [AI 2D 에셋 생성 참조 노트](../_reference/ai_2d_asset_generation_official_notes.md) — 2D 생성 도구·모델의 버전, 라이선스, 미확인 목록(확인일 2026-12-07)
 
 ## 관련 섹션
 

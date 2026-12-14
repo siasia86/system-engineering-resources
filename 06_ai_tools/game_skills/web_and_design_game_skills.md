@@ -104,7 +104,7 @@ git clone https://github.com/op7418/guizang-game-skill ~/.claude/skills/guizang-
 | 항목      | 내용                                                                        |
 |-----------|-----------------------------------------------------------------------------|
 | 저장소    | [`zenstory-ai/novel-to-game`](https://github.com/zenstory-ai/novel-to-game) |
-| 판        | v0.9.0(2026-11-15), 마지막 push 2026-11-27                                  |
+| 버전      | v0.9.0(2026-11-15), 마지막 push 2026-11-27                                  |
 | 라이선스  | MIT                                                                         |
 | 지원 도구 | Claude Code(`/novel-to-game`), Codex(`$novel-to-game`), Kimi Code           |
 | 문서 언어 | 기본 README는 중국어, 영문 README(`README_EN.md`) 있음                      |
@@ -251,6 +251,6 @@ cp -r sakurai-skill/skills/sakurai ~/.claude/skills/
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

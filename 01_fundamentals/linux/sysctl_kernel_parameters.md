@@ -70,7 +70,7 @@ echo 10 | sudo tee /proc/sys/vm/swappiness
 
 ### 3.1 파일 위치와 우선순위
 
-`sysctl --system`과 부팅 때 실행되는 `systemd-sysctl.service`는 다음 디렉토리의 `*.conf`를 읽습니다(procps sysctl(8) 기준, 위쪽 우선).
+`sysctl --system`과 부팅 때 실행되는 `systemd-sysctl.service`는 다음 디렉터리의 `*.conf`를 읽습니다(procps sysctl(8) 기준, 위쪽 우선).
 
 | 순서 | 위치                             | 용도                        |
 |------|----------------------------------|-----------------------------|
@@ -83,8 +83,8 @@ echo 10 | sudo tee /proc/sys/vm/swappiness
 
 규칙은 두 가지입니다.
 
-- 같은 파일 이름이 여러 디렉토리에 있으면 위쪽 디렉토리의 파일만 읽습니다. 패키지 기본 파일을 끄려면 `/etc/sysctl.d/`에 같은 이름으로 `/dev/null` 링크를 둡니다.
-- 서로 다른 파일은 모든 디렉토리를 합쳐 파일 이름 사전순으로 적용하고, 같은 키가 여러 번 나오면 나중 값이 남습니다. 그래서 관리자 설정은 `99-` 같은 큰 번호로 시작합니다.
+- 같은 파일 이름이 여러 디렉터리에 있으면 위쪽 디렉터리의 파일만 읽습니다. 패키지 기본 파일을 끄려면 `/etc/sysctl.d/`에 같은 이름으로 `/dev/null` 링크를 둡니다.
+- 서로 다른 파일은 모든 디렉터리를 합쳐 파일 이름 사전순으로 적용하고, 같은 키가 여러 번 나오면 나중 값이 남습니다. 그래서 관리자 설정은 `99-` 같은 큰 번호로 시작합니다.
 
 ### 3.2 적용 예
 
@@ -192,7 +192,7 @@ TCP 상태 전이는 [TCP 상태 전이](../networking/tcp_state_concepts.md)를
 | `kernel.kptr_restrict`               | 1 이상     | `/proc` 등에서 커널 주소 노출 제한            |
 | `kernel.dmesg_restrict`              | 1          | 일반 사용자의 커널 로그 읽기 제한             |
 | `kernel.yama.ptrace_scope`           | 1 이상     | 다른 프로세스 `ptrace` 제한(Yama LSM 사용 시) |
-| `fs.protected_symlinks`              | 1          | 공용 쓰기 디렉토리의 심볼릭 링크 악용 방지    |
+| `fs.protected_symlinks`              | 1          | 공용 쓰기 디렉터리의 심볼릭 링크 악용 방지    |
 | `fs.protected_hardlinks`             | 1          | 권한 없는 파일로의 하드 링크 생성 제한        |
 | `net.ipv4.conf.all.accept_redirects` | 0          | ICMP redirect 무시(라우터가 아닌 서버)        |
 | `net.ipv4.conf.all.send_redirects`   | 0          | ICMP redirect 보내지 않음(라우터가 아닌 서버) |

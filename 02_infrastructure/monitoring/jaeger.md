@@ -3,7 +3,7 @@
 
 분산 트레이스를 저장하고 화면에서 요청 경로를 따라가 보는 오픈소스 도구입니다. v2부터 OpenTelemetry Collector를 바탕으로 만들어져 OTLP를 바로 받고, 설정도 Collector와 같은 YAML 형식입니다. 이 문서만으로 단일 컨테이너 실행 → OpenTelemetry Collector와 연결 → Badger 저장소로 보존 → API 조회 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: Jaeger v2.23.0 (2026-11-05), 함께 쓴 Collector v0.166.0 (2026-11-26 확인)
+- 기준 버전: Jaeger v2.23.0 (2026-11-05), 함께 쓴 Collector v0.166.0 (2026-11-26 확인)
 - 예제 시험: 2026-11-26 2~5절을 컨테이너로 실행해 OTLP 수신, Collector 경유 전달, Badger 저장소 재시작 뒤 보존, v3 API 조회, 볼륨 권한 오류를 확인. Elasticsearch·OpenSearch·Cassandra·ClickHouse 저장소, Kafka 구성, 보존 기간(TTL) 경과 뒤 삭제는 미실행. 웹 화면은 브라우저로 열어 보지 않았고 API로만 확인
 
 ## 목차
@@ -30,7 +30,7 @@
 | 수신     | OTLP gRPC 4317, HTTP 4318                                                                  |
 | 화면·API | 16686 (UI, `/api/v3/...`)                                                                  |
 | 설정     | OpenTelemetry Collector 형식 YAML. 저장소·조회는 `jaeger_storage`·`jaeger_query` extension |
-| v1       | 마지막 판 v1.76.0(2025-12-03). 새 구성은 v2로 함                                           |
+| v1       | 마지막 버전 v1.76.0(2025-12-03). 새 구성은 v2로 함                                         |
 
 - Jaeger는 트레이스만 다룹니다. 지표·로그는 Prometheus·Loki 같은 도구를 따로 씁니다.
 - 앱 계측은 Jaeger 전용 클라이언트가 아니라 OpenTelemetry SDK로 합니다([OpenTelemetry](./opentelemetry.md) 4절).

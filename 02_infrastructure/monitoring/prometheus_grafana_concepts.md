@@ -40,7 +40,7 @@ Prometheus는 오픈소스 시스템 모니터링·알림 도구이며, 메트�
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Pull 방식**: Prometheus가 주기적으로 타겟의 `/metrics` 엔드포인트를 스크래핑합니다.
+- **Pull 방식**: Prometheus가 주기적으로 대상의 `/metrics` 엔드포인트를 스크래핑합니다.
 - **시계열 DB**: 메트릭 이름과 레이블로 식별되는 시계열을 로컬 TSDB에 저장합니다.
 - **PromQL**: 시계열을 선택·집계·연산하는 쿼리 언어입니다. 대시보드, recording rule, alerting rule이 모두 PromQL을 씁니다.
 - **역할 분리**: 수집·저장·규칙 평가는 Prometheus, 알림 묶기·라우팅·억제는 Alertmanager, 시각화는 Grafana가 맡습니다.
@@ -72,19 +72,19 @@ Prometheus는 오픈소스 시스템 모니터링·알림 도구이며, 메트�
 
 | 구성 요소             | 역할                                                                 |
 |-----------------------|----------------------------------------------------------------------|
-| Prometheus server     | 타겟 발견, 스크래핑, TSDB 저장, PromQL 처리, 규칙 평가               |
+| Prometheus server     | 대상 발견, 스크래핑, TSDB 저장, PromQL 처리, 규칙 평가               |
 | Exporter              | Prometheus 형식을 직접 내지 못하는 시스템의 상태를 `/metrics`로 노출 |
 | 클라이언트 라이브러리 | 애플리케이션 코드 안에서 메트릭을 정의하고 노출(계측)                |
 | Pushgateway           | 짧게 끝나는 배치 작업이 결과를 push해 두는 중간 저장소               |
-| Service Discovery     | 정적 목록, 파일, Kubernetes, 클라우드 API 등에서 타겟 목록을 얻음    |
+| Service Discovery     | 정적 목록, 파일, Kubernetes, 클라우드 API 등에서 대상 목록을 얻음    |
 | Alertmanager          | Prometheus가 보낸 알림을 묶고(grouping) 억제·침묵 후 수신자로 전달   |
 | Grafana               | PromQL로 데이터를 조회해 대시보드로 시각화, 자체 알림 기능 제공      |
 
 ### Pull 모델
 
-- Prometheus가 정해진 주기(`scrape_interval`)로 타겟에 HTTP 요청을 보내 메트릭을 가져옵니다.
-- 스크래핑이 실패하면 자동 메트릭 `up`이 `0`이 됩니다. 따라서 "타겟이 응답하지 않음"을 별도 heartbeat 없이 감지할 수 있습니다.
-- 타겟 목록은 Prometheus 쪽 설정과 서비스 디스커버리가 관리하므로, 모니터링 대상이 수집 서버 주소를 알 필요가 없습니다.
+- Prometheus가 정해진 주기(`scrape_interval`)로 대상에 HTTP 요청을 보내 메트릭을 가져옵니다.
+- 스크래핑이 실패하면 자동 메트릭 `up`이 `0`이 됩니다. 따라서 "대상이 응답하지 않음"을 별도 heartbeat 없이 감지할 수 있습니다.
+- 대상 목록은 Prometheus 쪽 설정과 서비스 디스커버리가 관리하므로, 모니터링 대상이 수집 서버 주소를 알 필요가 없습니다.
 - Push가 필요한 경우(짧은 배치 작업)는 Pushgateway를 씁니다. Pushgateway는 서비스 단위가 아닌 작업 단위 결과에 한정해 쓰는 것이 권장되며, 일반 서비스 메트릭을 Pushgateway로 모으면 `up` 기반 장애 감지가 사라지고 Pushgateway가 단일 장애 지점이 됩니다.
 
 ### Agent 모드와 Remote Write
@@ -112,15 +112,15 @@ http_requests_total{method="GET", status="200", path="/api/users"} 1234
 |----------|----------------------------------------------------------------------|
 | Sample   | 한 시점의 값(float64 또는 native histogram)과 밀리초 단위 타임스탬프 |
 | Target   | 스크래핑 대상 엔드포인트 하나 (예: `192.0.2.10:9100`)                |
-| Job      | 같은 목적의 타겟 묶음. 자동 레이블 `job`이 붙음                      |
-| Instance | 타겟 하나. 자동 레이블 `instance`(기본값은 `<host>:<port>`)가 붙음   |
+| Job      | 같은 목적의 대상 묶음. 자동 레이블 `job`이 붙음                      |
+| Instance | 대상 하나. 자동 레이블 `instance`(기본값은 `<host>:<port>`)가 붙음   |
 | `up`     | 스크래핑 성공 시 `1`, 실패 시 `0`인 자동 생성 시계열                 |
 
 ### 메트릭 유형
 
 | 유형      | 설명                                                                 | 예시                    |
 |-----------|----------------------------------------------------------------------|-------------------------|
-| Counter   | 단조 증가 값 (재시작 시 0으로 리셋). 감소할 수 있는 값에는 쓰지 않음 | HTTP 요청 수, 에러 수   |
+| Counter   | 단조 증가 값 (재시작 시 0으로 리셋). 감소할 수 있는 값에는 쓰지 않음 | HTTP 요청 수, 오류 수   |
 | Gauge     | 임의로 증감하는 현재 값                                              | CPU 온도, 메모리 사용량 |
 | Histogram | 관측값을 버킷별로 세고 합계·개수를 함께 기록. 서버에서 분위수 계산   | 응답 시간, 요청 크기    |
 | Summary   | 관측값의 합계·개수와 함께 클라이언트가 슬라이딩 윈도우 분위수를 계산 | 응답 시간 p50/p95/p99   |
@@ -155,9 +155,9 @@ http_requests_total{method="GET", status="200", path="/api/users"} 1234
 | `scrape_interval`        | 스크래핑 주기 (기본 1m, 실무에서는 15s~30s를 흔히 사용)                          |
 | `evaluation_interval`    | recording·alerting rule 평가 주기                                                |
 | `scrape_timeout`         | 스크래핑 요청 제한 시간 (`scrape_interval`보다 길 수 없음)                       |
-| `job_name`               | 타겟 묶음 이름. `job` 레이블 값이 됨                                             |
-| `*_sd_configs`           | 타겟 발견 방법 (`static_configs`, `file_sd_configs`, `kubernetes_sd_configs` 등) |
-| `relabel_configs`        | 스크래핑 **전** 타겟 레이블을 바꾸거나 타겟을 걸러냄                             |
+| `job_name`               | 대상 묶음 이름. `job` 레이블 값이 됨                                             |
+| `*_sd_configs`           | 대상 발견 방법 (`static_configs`, `file_sd_configs`, `kubernetes_sd_configs` 등) |
+| `relabel_configs`        | 스크래핑 **전** 대상 레이블을 바꾸거나 대상을 걸러냄                             |
 | `metric_relabel_configs` | 스크래핑 **후** 수집된 시계열의 레이블을 바꾸거나 버림                           |
 
 ```yaml
@@ -186,7 +186,7 @@ relabel_configs:
 | 방식                       | 적합한 환경         | 특징                                                         | 설치 가이드 위치                                                             |
 |----------------------------|---------------------|--------------------------------------------------------------|------------------------------------------------------------------------------|
 | 배포판 패키지 (APT 등)     | 빠른 시험           | 설치가 간단하지만 배포판 저장소 버전이 최신보다 늦을 수 있음 | [2-1](prometheus_grafana_install.md#2-1-ubuntu-apt)                          |
-| 공식 바이너리 + systemd    | VM·물리 서버        | 버전을 직접 고정·갱신, 서비스 계정과 디렉토리를 직접 관리    | [2-2](prometheus_grafana_install.md#2-2-바이너리-설치-최신-버전)             |
+| 공식 바이너리 + systemd    | VM·물리 서버        | 버전을 직접 고정·갱신, 서비스 계정과 디렉터리를 직접 관리    | [2-2](prometheus_grafana_install.md#2-2-바이너리-설치-최신-버전)             |
 | Docker Compose             | 로컬·소규모         | 구성 파일 하나로 전체 스택 실행, 볼륨으로 데이터 보존        | [7](prometheus_grafana_install.md#7-docker-compose로-구성)                   |
 | Kubernetes (Operator/Helm) | Kubernetes 클러스터 | `ServiceMonitor` 등 CRD로 수집 대상을 선언적으로 관리        | [8](prometheus_grafana_install.md#8-kubernetes로-구성-kube-prometheus-stack) |
 
@@ -265,7 +265,7 @@ up == 0
 핵심 규칙은 다음과 같습니다.
 
 - `rate()`·`irate()`·`increase()`는 Counter에만 씁니다. Gauge에는 `delta()`, `deriv()`, `*_over_time()`을 씁니다.
-- **집계보다 rate를 먼저** 적용합니다(`sum(rate(x[5m]))`). 반대로 하면 타겟 재시작으로 인한 Counter 리셋을 감지하지 못합니다.
+- **집계보다 rate를 먼저** 적용합니다(`sum(rate(x[5m]))`). 반대로 하면 대상 재시작으로 인한 Counter 리셋을 감지하지 못합니다.
 - `rate()`와 `increase()`는 Counter 리셋을 자동 보정하고 구간 끝으로 외삽(extrapolation)하므로, `increase()` 결과가 정수가 아닐 수 있습니다.
 - range 구간은 스크래핑 주기의 최소 4배 정도로 잡아야 샘플 누락 시에도 값이 끊기지 않습니다. Grafana에서는 `$__rate_interval`을 쓰면 이 조건이 자동으로 맞춰집니다.
 - 이항 연산(`/`, `*` 등)은 양쪽의 레이블 집합이 일치하는 시계열끼리 짝을 짓습니다. 레이블이 다르면 `on()`/`ignoring()`, 다대일 매칭에는 `group_left`/`group_right`를 씁니다.
@@ -510,7 +510,7 @@ with REQUEST_LATENCY.labels(method='GET', endpoint='/api/users').time():
 
 Blackbox Exporter는 **multi-target exporter** 패턴을 씁니다. Prometheus가 `/probe?module=http_2xx&target=<URL>` 형태로 요청하면 Exporter가 그때 대상에 접속해 결과(`probe_success`, 응답 시간, TLS 인증서 만료 시각 등)를 돌려줍니다.
 
-- Prometheus 설정에서는 relabel로 원래 타겟 주소를 `__param_target`과 `instance`로 옮기고, 실제 스크래핑 주소(`__address__`)는 Exporter 주소로 바꿉니다.
+- Prometheus 설정에서는 relabel로 원래 대상 주소를 `__param_target`과 `instance`로 옮기고, 실제 스크래핑 주소(`__address__`)는 Exporter 주소로 바꿉니다.
 - `blackbox.yml`과 스크래핑 설정 예시는 [설치 가이드의 실무 팁](prometheus_grafana_install.md#9-실무-팁)에 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -632,11 +632,11 @@ http_requests_total
 | `path` (템플릿 `/users/{id}`)         | ✅   | 경로 개수가 제한됨                       |
 | `path` (실제 URL)                     | ❌   | ID·쿼리 문자열마다 새 시계열 생성        |
 | `user_id`, `request_id`, `session_id` | ❌   | 값이 사실상 무한함. 로그·트레이스로 보냄 |
-| 타임스탬프·에러 메시지 원문           | ❌   | 값이 계속 바뀜                           |
+| 타임스탬프·오류 메시지 원문           | ❌   | 값이 계속 바뀜                           |
 
 - 고유 식별자는 메트릭 대신 로그(Loki 등)나 트레이스(Tempo, Jaeger 등)에 기록합니다.
 - 이미 수집 중인 고카디널리티 시계열은 `metric_relabel_configs`로 레이블을 지우거나 시계열을 버립니다.
-- `scrape_configs`의 `sample_limit`, `label_limit` 등으로 타겟 하나가 너무 많은 시계열을 내보낼 때 스크래핑을 실패시켜 서버를 보호할 수 있습니다.
+- `scrape_configs`의 `sample_limit`, `label_limit` 등으로 대상 하나가 너무 많은 시계열을 내보낼 때 스크래핑을 실패시켜 서버를 보호할 수 있습니다.
 - 시계열이 많은 메트릭은 TSDB 상태 API나 Prometheus 웹 UI의 TSDB Status 화면에서 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -647,7 +647,7 @@ http_requests_total
 
 ### Prometheus
 
-- Prometheus 자체에는 클러스터링 기능이 없습니다. 일반적인 HA는 **같은 설정의 Prometheus 두 대가 같은 타겟을 각각 스크래핑**하는 구성입니다.
+- Prometheus 자체에는 클러스터링 기능이 없습니다. 일반적인 HA는 **같은 설정의 Prometheus 두 대가 같은 대상을 각각 스크래핑**하는 구성입니다.
 - 두 서버의 데이터는 스크래핑 시점이 달라 완전히 같지 않습니다. 조회 계층(Thanos Querier, Mimir 등)에서 `external_labels`의 replica 레이블로 중복을 제거합니다.
 - 두 서버 모두 알림을 보내므로, 같은 알림의 중복 통지는 Alertmanager가 제거합니다.
 

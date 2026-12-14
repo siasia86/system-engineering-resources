@@ -39,7 +39,7 @@ Claude Code를 "게임 스튜디오"처럼 쓰게 하는 template 저장소입�
 | 항목      | 내용                                                                                          |
 |-----------|-----------------------------------------------------------------------------------------------|
 | 저장소    | [`Donchitos/Claude-Code-Game-Studios`](https://github.com/Donchitos/Claude-Code-Game-Studios) |
-| 판        | v1.3.0(2026-11-09), 생성 2026-02-12                                                           |
+| 버전      | v1.3.0(2026-11-09), 생성 2026-02-12                                                           |
 | 라이선스  | MIT                                                                                           |
 | 지원 도구 | Claude Code 전용(hook·`settings.json`·agent 형식이 Claude Code 기준)                          |
 | 선행 조건 | Git, Claude Code, Python 3, Bash, Chrome·Edge·Chromium. 권장 Node.js·jq                       |
@@ -113,7 +113,7 @@ git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game
 | 항목      | 내용                                                                                                            |
 |-----------|-----------------------------------------------------------------------------------------------------------------|
 | 저장소    | [`gamedev-skills/awesome-gamedev-agent-skills`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) |
-| 판        | v2.0.0(2026-11-11), 마지막 push 2026-12-07                                                                      |
+| 버전      | v2.0.0(2026-11-11), 마지막 push 2026-12-07                                                                      |
 | 라이선스  | Apache-2.0                                                                                                      |
 | 지원 도구 | README 기준 Claude Code·Codex·Gemini CLI·Cursor·GitHub Copilot·Kiro·Antigravity 등                              |
 
@@ -278,7 +278,7 @@ npx skills add https://github.com/nexu-io/opengame/tree/skills --skill opengame
 
 - 🟠 이미지·음악·음성·영상 생성은 사용자 API 키(BYOK)나 제공사 유료 구독으로 과금됩니다. 키가 없으면 절차적 그래픽·Web Audio로 대체합니다.
 - 🟠 README 머리 문구 "The First Super Game Agent — Ship Your First $100K Game"과 "AAA-grade" 같은 표현은 근거가 제시되지 않은 홍보 문구입니다.
-- 🔵 2026-11-25에 생성된 새 저장소입니다. 판과 구조가 빠르게 바뀔 수 있습니다.
+- 🔵 2026-11-25에 생성된 새 저장소입니다. 버전과 구조가 빠르게 바뀔 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -375,6 +375,6 @@ GAT workflow의 현황판 명령입니다. 기획 단계(브레인스토밍 → 
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

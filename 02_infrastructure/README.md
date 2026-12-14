@@ -4,7 +4,7 @@
 
 ## 구조
 
-| 디렉토리                             | 설명                                                                                              | 문서 수 |
+| 디렉터리                             | 설명                                                                                              | 문서 수 |
 |--------------------------------------|---------------------------------------------------------------------------------------------------|---------|
 | [containers/](./containers/)         | 컨테이너 — Docker, Compose, Swarm, Dockerfile, Podman, 런타임, Kubernetes, Helm, 관리형·메시 비교 | 21      |
 | [cicd/](./cicd/)                     | CI/CD — ArgoCD, FluxCD, Ansible, Jenkins, GitHub Actions, GitLab CI, Airflow                      | 25      |

@@ -3,7 +3,7 @@
 
 서버 안의 패키지·파일·서비스를 원하는 상태로 맞추는 설정 관리 도구 네 가지를 비교합니다. 같은 작업(디렉터리와 설정 파일 하나 만들기)을 각 도구로 쓴 예시와, 2024~2026년에 바뀐 배포·라이선스 조건을 함께 정리했습니다. 설치·운영 가이드가 아니라 도구를 고를 때 보는 문서입니다.
 
-- 기준 판: ansible-core 2.22.0, Chef Infra Client 19.5.19, OpenVox 8.34.0·9.5.0(Puppet 호환), Salt 3008.5 LTS (2026-11-27 확인)
+- 기준 버전: ansible-core 2.22.0, Chef Infra Client 19.5.19, OpenVox 8.34.0·9.5.0(Puppet 호환), Salt 3008.5 LTS (2026-11-27 확인)
 - 예제 시험: 2026-11-27 3절의 Puppet 예시는 Ubuntu 24.04 컨테이너의 OpenVox 8.34.0 `puppet apply`로, Salt 예시는 Debian 13 컨테이너의 Salt 3008.5 onedir `salt-call --local`로 실행해 적용·재적용·미리 보기·문법 오류를 확인. Ansible 예시는 이 저장소의 Ansible 문서 문법을 따랐고 이번에 실행하지 않음. Chef 예시는 내려받기에 라이선스 키가 필요해 미실행. 서버(master) 구성, 여러 노드 관리는 미실행
 
 ## 목차
@@ -45,7 +45,7 @@ push (agentless)                         pull (agent)
 | 서버          | 없음(AWX·AAP는 선택)                      | Chef Infra Server                  | Puppet Server / openvox-server                    | Salt master                             |
 | 단독 실행     | `ansible-playbook -i localhost, -c local` | `chef-client --local-mode`         | `puppet apply`                                    | `salt-call --local`                     |
 | 미리 보기     | `--check --diff`                          | `--why-run`                        | `--noop`                                          | `test=True`                             |
-| 최신 판       | ansible-core 2.22.0(2026-11-02)           | 19.5.19(2026-11-24 태그)           | OpenVox 9.5.0·8.34.0(2026-11-19)                  | 3008.5(2026-10-26), 3007.17, 3006.30    |
+| 최신 버전     | ansible-core 2.22.0(2026-11-02)           | 19.5.19(2026-11-24 태그)           | OpenVox 9.5.0·8.34.0(2026-11-19)                  | 3008.5(2026-10-26), 3007.17, 3006.30    |
 | 소스 라이선스 | GPL-3.0                                   | Apache-2.0                         | Apache-2.0(Puppet, OpenVox 저장소)                | Apache-2.0                              |
 | 배포 조건     | 제한 없음                                 | 공식 배포판 내려받기에 라이선스 키 | Puppet은 비공개 배포(무료 25노드), OpenVox는 공개 | 공개, 저장소가 Broadcom Artifactory     |
 
@@ -163,7 +163,7 @@ salt-call --local state.apply
 
 - Salt는 2026-05-27에 3008.0을 LTS로 냈습니다. 공식 지원 표 기준:
 
-| 판       | 출시       | 일반 지원 끝 | CVE·중대 수정 끝 |
+| 버전     | 출시       | 일반 지원 끝 | CVE·중대 수정 끝 |
 |----------|------------|--------------|------------------|
 | 3008 LTS | 2026-05-27 | 2027-06      | 2028-06          |
 | 3007 STS | 2024-03-06 | 2026-06      | 표에 없음        |
@@ -174,7 +174,7 @@ salt-call --local state.apply
 
 ### 4.4 Ansible
 
-- 소스 라이선스가 GPL-3.0이고 배포 조건 변화는 없습니다. 판과 설치는 [Ansible 팀 운영](./ansible_install_and_team_operation.md) 문서를 봅니다.
+- 소스 라이선스가 GPL-3.0이고 배포 조건 변화는 없습니다. 버전과 설치는 [Ansible 팀 운영](./ansible_install_and_team_operation.md) 문서를 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -201,7 +201,7 @@ salt-call --local state.apply
 
 | 순서 | 확인 내용 | Puppet / OpenVox                   | Salt                                   |
 |------|-----------|------------------------------------|----------------------------------------|
-| 1    | 판        | `puppet --version` → 8.34.0        | `salt-call --version` → 3008.5 (Argon) |
+| 1    | 버전      | `puppet --version` → 8.34.0        | `salt-call --version` → 3008.5 (Argon) |
 | 2    | 문법      | `puppet parser validate`           | `state.apply test=True`                |
 | 3    | 미리 보기 | `--noop`에 `(noop)` 표시           | `Result: None`                         |
 | 4    | 적용      | `--detailed-exitcodes` 종료 코드 2 | `Succeeded: 2 (changed=2)`             |
@@ -243,6 +243,6 @@ salt-call --local state.apply
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

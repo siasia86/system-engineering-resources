@@ -5,7 +5,7 @@
 GitLab CI/CD는 저장소 루트의 `.gitlab-ci.yml` 파일에 정의한 Pipeline을 GitLab Runner가 실행하는 구조입니다.
 이 문서는 시스템 엔지니어가 Pipeline을 읽고, 고치고, Runner를 운영할 때 필요한 문법·실행 규칙·점검 기준을 정리합니다.
 
-- 기준 판: GitLab 19.6.2, GitLab Runner 19.6.1 (2026-11-26 확인)
+- 기준 버전: GitLab 19.6.2, GitLab Runner 19.6.1 (2026-11-26 확인)
 - 예제 시험: 2026-11-26, `gitlab/gitlab-runner:latest`(19.6.1) 컨테이너에서 명령 목록, `register` 옵션, `exec` 명령 유무, `config.toml` 검사(`lint`)를 확인. GitLab 서버에 Runner를 등록해 Pipeline을 실행하지는 않았음
 
 ## 목차
@@ -28,7 +28,7 @@ GitLab CI/CD는 GitLab에 내장된 CI/CD(지속적 통합·지속적 배포) �
 | 정의 파일 | `.gitlab-ci.yml` (저장소 루트)       | `.github/workflows/*.yml`          | `Jenkinsfile` (Groovy)  |
 | 실행 단위 | Pipeline → Stage → Job               | Workflow → Job → Step              | Pipeline → Stage → Step |
 | 실행기    | GitLab Runner                        | GitHub-hosted / self-hosted runner | Agent(Node)             |
-| 재사용    | `include`, `extends`, CI/CD 컴포넌트 | 재사용 워크플로우, Action          | Shared Library          |
+| 재사용    | `include`, `extends`, CI/CD 컴포넌트 | 재사용 워크플로, Action            | Shared Library          |
 
 같은 저장소의 [GitHub Actions](./github_actions.md), [Jenkins Pipeline](./jenkins_pipeline.md) 문서와 개념을 대응해 보면 이해가 빠릅니다.
 
@@ -60,7 +60,7 @@ GitLab CI/CD는 GitLab에 내장된 CI/CD(지속적 통합·지속적 배포) �
 | Stage    | Job을 묶는 단계. 같은 Stage의 Job은 병렬로 실행되고 Stage는 나열한 순서대로 진행합니다 |
 | Job      | 실제 명령(`script`)을 실행하는 최소 단위입니다                                         |
 | Runner   | GitLab에서 Job을 받아 실행하는 에이전트 프로그램입니다                                 |
-| Executor | Runner가 Job을 실행하는 방식(Docker 컨테이너, Kubernetes Pod, 호스트 셸 등)입니다      |
+| Executor | Runner가 Job을 실행하는 방식(Docker 컨테이너, Kubernetes Pod, 호스트 쉘 등)입니다      |
 | Artifact | Job 결과 파일. GitLab에 저장되어 다음 Stage와 다운로드에 쓰입니다                      |
 | Cache    | 의존성 같은 재사용 파일. Runner 쪽에 저장되며 항상 있다고 보장되지 않습니다            |
 
@@ -350,7 +350,7 @@ include:
       python_version: "3.13"
 ```
 
-- 컴포넌트 주소는 `<도메인>/<프로젝트 경로>/<컴포넌트 이름>@<판>` 형식이고, 판은 tag로 고정합니다.
+- 컴포넌트 주소는 `<도메인>/<프로젝트 경로>/<컴포넌트 이름>@<판>` 형식이고, 버전은 tag로 고정합니다.
 - `include:inputs`는 GitLab 17.0에서 정식 기능이 되었고, 한 Pipeline의 include는 기본 150개까지입니다(공식 문서 확인 2026-11-26).
 - 위 두 YAML은 공식 문법 예시를 옮긴 것이며 GitLab 서버에서 실행하지 않았습니다.
 
@@ -478,7 +478,7 @@ build-image:
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
 ```
 
-Runner 쪽에는 `[runners.docker]`에 `privileged = true`와 `volumes = ["/certs/client", "/cache"]`가 필요합니다. 위 이미지 판(24.0.5)은 공식 예시 값이며 실제 사용 시 현재 지원 판으로 바꿉니다.
+Runner 쪽에는 `[runners.docker]`에 `privileged = true`와 `volumes = ["/certs/client", "/cache"]`가 필요합니다. 위 이미지 버전(24.0.5)은 공식 예시 값이며 실제 사용 시 현재 지원 버전으로 바꿉니다.
 
 | 방식                        | 장점                    | 주의                                             |
 |-----------------------------|-------------------------|--------------------------------------------------|

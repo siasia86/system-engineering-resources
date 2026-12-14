@@ -24,7 +24,7 @@ Redirection은 이 FD의 방향을 변경하여 파일, 파이프, 또는 다른
 |----|--------|-----------------|-------------------|-----------|
 | 0  | stdin  | Standard Input  | 키보드 → 프로세스 | 입력      |
 | 1  | stdout | Standard Output | 프로세스 → 터미널 | 일반 출력 |
-| 2  | stderr | Standard Error  | 프로세스 → 터미널 | 에러 출력 |
+| 2  | stderr | Standard Error  | 프로세스 → 터미널 | 오류 출력 |
 
 ```
                 ┌──────────────┐             
@@ -600,7 +600,7 @@ echo "deploy start"       # 파일로
 ls /nonexist 2>&1         # 에러도 파일로
 ```
 
-### 에러만 별도 파일로 분리
+### 오류만 별도 파일로 분리
 
 ```bash
 command > stdout.log 2> stderr.log
@@ -660,6 +660,6 @@ echo "$(date) script end"
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

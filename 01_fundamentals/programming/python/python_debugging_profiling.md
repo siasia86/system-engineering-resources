@@ -1,6 +1,6 @@
 # Python 디버깅과 프로파일링 (pdb, faulthandler, cProfile, tracemalloc)
 
-운영 중인 Python 스크립트·서비스가 오류를 내거나, 멈추거나, 느려지거나, 메모리를 계속 늘릴 때 표준 라이브러리로 원인을 좁히는 방법을 정리합니다. 판 번호와 기능 추가 판은 Python 3.15.2 문서 기준입니다(2026-11-16 확인).
+운영 중인 Python 스크립트·서비스가 오류를 내거나, 멈추거나, 느려지거나, 메모리를 계속 늘릴 때 표준 라이브러리로 원인을 좁히는 방법을 정리합니다. 버전 번호와 기능 추가 버전은 Python 3.15.2 문서 기준입니다(2026-11-16 확인).
 
 ## 목차
 
@@ -88,7 +88,7 @@ python3 -m pdb -c continue script.py
 PYTHONBREAKPOINT=0 python3 script.py
 ```
 
-`python -m pdb`로 실행한 프로그램이 예외로 끝나면 사후 분석(post-mortem) 모드로 들어가 실패 시점의 변수를 볼 수 있습니다. 대화형 셸에서는 예외 직후 `import pdb; pdb.pm()`으로 같은 일을 합니다.
+`python -m pdb`로 실행한 프로그램이 예외로 끝나면 사후 분석(post-mortem) 모드로 들어가 실패 시점의 변수를 볼 수 있습니다. 대화형 쉘에서는 예외 직후 `import pdb; pdb.pm()`으로 같은 일을 합니다.
 
 ### 주요 명령
 
@@ -106,7 +106,7 @@ PYTHONBREAKPOINT=0 python3 script.py
 | `w` (where)            | 호출 스택 출력                               |
 | `u` / `d`              | 스택 위·아래 프레임으로 이동                 |
 | `display 식`           | 값이 바뀔 때마다 표시                        |
-| `interact`             | 현재 범위에서 Python 대화형 셸 시작          |
+| `interact`             | 현재 범위에서 Python 대화형 쉘 시작          |
 | `q` (quit)             | 디버거 종료와 함께 프로그램 중단             |
 
 빈 줄을 입력하면 직전 명령을 반복합니다. 명령 이름과 겹치는 변수(예: `n`)를 보려면 `p n` 또는 `!n`을 씁니다.
@@ -157,7 +157,7 @@ python3 -X faulthandler app.py
 PYTHONFAULTHANDLER=1 python3 app.py
 ```
 
-SIGSEGV·SIGFPE·SIGABRT·SIGBUS·SIGILL을 받으면 모든 스레드의 Python traceback을 표준 에러에 씁니다. 3.14부터는 C 스택도 함께 출력합니다(`backtrace(3)` 지원 시스템).
+SIGSEGV·SIGFPE·SIGABRT·SIGBUS·SIGILL을 받으면 모든 스레드의 Python traceback을 표준 오류에 씁니다. 3.14부터는 C 스택도 함께 출력합니다(`backtrace(3)` 지원 시스템).
 
 ### 멈춘 서비스의 현재 위치 보기
 
@@ -197,14 +197,14 @@ finally:
 
 프로파일러는 어떤 함수가 시간을 얼마나 쓰는지 측정합니다. 3.15에서 내장 프로파일러가 `profiling` 패키지로 묶였습니다.
 
-| 도구                    | 방식                                | 부하      | 판                             |
+| 도구                    | 방식                                | 부하      | 버전                           |
 |-------------------------|-------------------------------------|-----------|--------------------------------|
 | `profiling.sampling`    | 일정 간격으로 호출 스택을 표본 수집 | 낮음      | 3.15+                          |
 | `profiling.tracing`     | 모든 호출·반환을 기록 (결정적)      | 높음      | 3.15+                          |
 | `cProfile`              | `profiling.tracing`의 별칭          | 높음      | 기존 코드 그대로 동작          |
 | `profile` (순수 Python) | 결정적, 매우 느림                   | 매우 높음 | 3.15 사용 중단, 3.17 제거 예정 |
 
-### cProfile (모든 지원 판)
+### cProfile (모든 지원 버전)
 
 ```bash
 # 누적 시간 기준 상위 함수 출력
@@ -241,7 +241,7 @@ python3 -m profiling.sampling run --flamegraph script.py   # 대화형 flame gra
 sudo python3 -m profiling.sampling attach 12345            # 실행 중 프로세스
 ```
 
-표본 수집 방식은 부하가 낮아 운영 중인 프로세스에 붙여 보기 좋습니다. `attach`는 4절과 같은 `ptrace` 권한 조건을 따릅니다. 이 밖의 옵션(`--mode`, `-a` 등)은 공식 문서에서 사용하는 판의 설명을 확인합니다.
+표본 수집 방식은 부하가 낮아 운영 중인 프로세스에 붙여 보기 좋습니다. `attach`는 4절과 같은 `ptrace` 권한 조건을 따릅니다. 이 밖의 옵션(`--mode`, `-a` 등)은 공식 문서에서 사용하는 버전의 설명을 확인합니다.
 
 ### 짧은 코드 비교
 

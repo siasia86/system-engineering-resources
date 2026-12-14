@@ -5,7 +5,7 @@
 | 섹션                                                                                                                                               |
 |----------------------------------------------------------------------------------------------------------------------------------------------------|
 | [1. 개요](#1-개요) / [2. Ubuntu 설치](#2-ubuntu-설치) / [3. Rocky Linux 10 설치](#3-rocky-linux-10-설치)                                           |
-| [4. 공통 초기 설정](#4-공통-초기-설정) / [5. 설치 검증](#5-설치-검증) / [6. 디렉토리 구조 (권장)](#6-디렉토리-구조-권장)                           |
+| [4. 공통 초기 설정](#4-공통-초기-설정) / [5. 설치 검증](#5-설치-검증) / [6. 디렉터리 구조 (권장)](#6-디렉터리-구조-권장)                           |
 | [7. 트러블슈팅](#7-트러블슈팅) / [8. 보안 권장 사항](#8-보안-권장-사항) / [9. 설치 방법 비교](#9-설치-방법-비교)                                   |
 | [10. 팀 공동 사용 구성](#10-팀-공동-사용-구성) / [11. 실행 권한 제어](#11-실행-권한-제어) / [12. 감사 로그 및 Git 운영](#12-감사-로그-및-git-운영) |
 | [13. 확장: AWX (Ansible Tower 오픈소스)](#13-확장-awx-ansible-tower-오픈소스)                                                                      |
@@ -251,7 +251,7 @@ ssh_args = -o ControlMaster=auto -o ControlPersist=600s
 | `ControlMaster=auto`  | -      | SSH 연결 다중화. 동일 호스트 재접속 시 기존 연결 재사용합니다.                                      |
 | `ControlPersist=600s` | -      | 마지막 접속 후 10분간 연결 유지. 연속 playbook 실행 시 SSH 재연결 없이 속도가 향상됩니다.           |
 
-🟡 `ansible.cfg` 우선순위: `ANSIBLE_CONFIG` 환경변수 → 현재 디렉토리 → 홈 디렉토리 → `/etc/ansible/ansible.cfg` 순으로 적용됩니다. 프로젝트별 설정이 필요하면 프로젝트 디렉토리에 별도 `ansible.cfg`를 생성합니다.
+🟡 `ansible.cfg` 우선순위: `ANSIBLE_CONFIG` 환경변수 → 현재 디렉터리 → 홈 디렉터리 → `/etc/ansible/ansible.cfg` 순으로 적용됩니다. 프로젝트별 설정이 필요하면 프로젝트 디렉터리에 별도 `ansible.cfg`를 생성합니다.
 
 ### 4-4. Inventory 파일 설정
 
@@ -361,7 +361,7 @@ prd-app-web-01 | SUCCESS => {
 
 ---
 
-## 6. 디렉토리 구조 (권장)
+## 6. 디렉터리 구조 (권장)
 
 ```
 /etc/ansible/
@@ -394,9 +394,9 @@ prd-app-web-01 | SUCCESS => {
     └── maintenance.yml
 ```
 
-### 디렉토리 역할 설명
+### 디렉터리 역할 설명
 
-| 디렉토리/파일                 | 역할                       |
+| 디렉터리/파일                 | 역할                       |
 |-------------------------------|----------------------------|
 | `inventory/dev\|qa\|stg\|prd` | 환경별 inventory 파일 분리 |
 | `group_vars/all.yml`          | 전체 호스트 공통 변수      |
@@ -405,7 +405,7 @@ prd-app-web-01 | SUCCESS => {
 | `roles/`                      | 재사용 가능한 task 묶음    |
 | `playbooks/site.yml`          | 전체 인프라 적용 진입점    |
 
-🟡 `group_vars/`, `host_vars/`는 inventory 파일 또는 playbook 파일과 **같은 디렉토리**에 있어야 자동으로 로드됩니다. 위 구조를 `-i inventory/dev playbooks/site.yml`로 실행하면 루트의 `group_vars/`는 로드되지 않으므로 `inventory/` 아래로 옮겨야 합니다.
+🟡 `group_vars/`, `host_vars/`는 inventory 파일 또는 playbook 파일과 **같은 디렉터리**에 있어야 자동으로 로드됩니다. 위 구조를 `-i inventory/dev playbooks/site.yml`로 실행하면 루트의 `group_vars/`는 로드되지 않으므로 `inventory/` 아래로 옮겨야 합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -557,7 +557,7 @@ sudo useradd -m -s /bin/bash -G ansible-team user-lee
 sudo useradd -m -s /bin/bash -G ansible-team ansible-admin
 ```
 
-### 10-2. 공용 프로젝트 디렉토리
+### 10-2. 공용 프로젝트 디렉터리
 
 ```bash
 sudo mkdir -p /opt/ansible
@@ -712,7 +712,7 @@ git remote add origin <repository-url>
 git push -u origin main
 ```
 
-### Git 워크플로우
+### Git 워크플로
 
 ```
 팀원 작업 → git pull → 수정 → git commit → git push → (prd 는 PR 리뷰 후 merge)
@@ -736,7 +736,7 @@ git push -u origin main
 | 실행 방식     | 터미널에서 명령 실행      | 웹 브라우저에서 버튼 클릭      |
 | 권한 관리     | 래퍼 스크립트 / 파일 권한 | RBAC (역할 기반 접근 제어)     |
 | 실행 이력     | 로그 파일                 | 웹 UI 에서 조회                |
-| 승인 프로세스 | 수동                      | 워크플로우 내장                |
+| 승인 프로세스 | 수동                      | 워크플로 내장                  |
 | 스케줄링      | cron                      | 내장 스케줄러                  |
 | 도입 시점     | 즉시                      | 팀 10명 이상 또는 ISMS 요구 시 |
 

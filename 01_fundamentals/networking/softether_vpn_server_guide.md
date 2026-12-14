@@ -82,7 +82,7 @@ make
 
 > `make` 실행 중 라이선스 동의 프롬프트 3회 → 각각 `1` 입력
 
-### 설치 디렉토리 이동
+### 설치 디렉터리 이동
 
 ```bash
 mv ~/vpnserver /opt/vpnserver
@@ -114,7 +114,7 @@ make
 
 > `make` 실행 중 라이선스 동의 프롬프트 3회 → 각각 `1` 입력
 
-### 설치 디렉토리 이동
+### 설치 디렉터리 이동
 
 ```bash
 mv ~/vpnserver /opt/vpnserver
@@ -549,6 +549,6 @@ VPN Server> Flush
 
 **작성일**: 2026-08-05
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

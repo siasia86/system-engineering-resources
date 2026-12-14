@@ -17,7 +17,7 @@ Linux 운영체제의 기본 개념과 시스템 운영 도구를 단계적으�
 
 | 주제                     | 범위                                              |
 |--------------------------|---------------------------------------------------|
-| Shell·CLI                | Bash, 셸 모드, 리다이렉션, 신호 처리, 텍스트 처리 |
+| Shell·CLI                | Bash, 쉘 모드, 리다이렉션, 신호 처리, 텍스트 처리 |
 | 프로세스·메모리·스케줄러 | 프로세스 수명, IPC, 가상 메모리, OOM              |
 | 파일시스템·저장장치      | VFS, 파일시스템, 디스크·I/O 도구                  |
 | 디버깅·프로파일링        | strace, perf, GDB, eBPF, 메모리 분석              |
@@ -64,11 +64,11 @@ Linux 운영체제의 기본 개념과 시스템 운영 도구를 단계적으�
 
 - [Bash 스크립트](./bash_scripting.md) — 변수·따옴표, 조건·반복·함수, 엄격 모드, getopts, 시작 설정 파일, ShellCheck.
 - [Bash 파일 리다이렉션](./bash_file_redirection.md) — 표준 입출력과 리다이렉션.
-- [Bash 수학](./bash_math.md) — 셸 산술 연산과 계산.
+- [Bash 수학](./bash_math.md) — 쉘 산술 연산과 계산.
 - [Bash trap 가이드](./bash_trap_complete_guide.md) — 신호 처리와 정리 작업.
-- [Shell 인터랙티브 모드](./shell_interactive_mode.md) — 인터랙티브·비인터랙티브 셸.
+- [Shell 인터랙티브 모드](./shell_interactive_mode.md) — 인터랙티브·비인터랙티브 쉘.
 - [Character Set·Encoding](./character_set_encoding_guide.md) — 문자 집합, 인코딩, BOM, 인코딩 문제 디버깅.
-- [zoxide](./zoxide_guide.md) — 자주 쓰는 디렉토리로 빠르게 이동.
+- [zoxide](./zoxide_guide.md) — 자주 쓰는 디렉터리로 빠르게 이동.
 
 ### 3.2 프로세스·메모리·스케줄러
 
@@ -91,7 +91,7 @@ Linux 운영체제의 기본 개념과 시스템 운영 도구를 단계적으�
 - [findmnt](./findmnt.md) — 마운트 정보 조회.
 - [blkid](./blkid.md) — 블록 장치 식별 정보 조회.
 - [df](./df.md) — 파일시스템 공간 확인.
-- [du](./du.md) — 파일·디렉토리 공간 사용량 확인.
+- [du](./du.md) — 파일·디렉터리 공간 사용량 확인.
 - [ncdu](./ncdu.md) — 대화형 디스크 사용량 분석.
 - [pidstat](./pidstat.md) — 프로세스별 I/O 통계.
 - [iostat](./iostat.md) — 디바이스 I/O 통계.
@@ -130,7 +130,7 @@ Linux 운영체제의 기본 개념과 시스템 운영 도구를 단계적으�
 
 - [Vim](./vim.md) — Linux 운영 환경의 편집기 사용.
 - [Vim airline](./vim_airline.md) — Vim 상태 표시줄 설정.
-- [nano](./nano.md) — 단축키가 화면에 보이는 간단한 편집기, 판마다 다른 단축키, nanorc.
+- [nano](./nano.md) — 단축키가 화면에 보이는 간단한 편집기, 버전마다 다른 단축키, nanorc.
 - [Neovim](./neovim_guide.md) — Lua 설정, API, LSP, headless 실행.
 - [tmux](./tmux_guide.md) — session·window·pane 관리.
 - [systemd 유닛 관리](./systemd_unit_management.md) — 유닛 파일, systemctl, drop-in, 재시작 정책, timer.
@@ -150,7 +150,7 @@ Linux 운영체제의 기본 개념과 시스템 운영 도구를 단계적으�
 
 ### 3.7 배포판·패키지 관리
 
-- [Ubuntu·Debian](./ubuntu_debian.md) — 판·지원 기간, apt, deb822 저장소, 자동 보안 업데이트, 판 업그레이드.
+- [Ubuntu·Debian](./ubuntu_debian.md) — 버전·지원 기간, apt, deb822 저장소, 자동 보안 업데이트, 버전 업그레이드.
 - [RHEL 계열](./rhel_family.md) — RHEL·Rocky·Alma, dnf, CRB·EPEL, dnf-automatic, Leapp.
 - [SUSE Linux](./suse_linux.md) — SLES·openSUSE, zypper, Agama·Cockpit.
 - [BSD 계열](./bsd_family.md) — FreeBSD·OpenBSD·NetBSD의 차이, Linux와 다른 점, 기본 명령 대응표.

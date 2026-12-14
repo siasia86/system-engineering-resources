@@ -139,7 +139,7 @@ volumes:
 
 ### n8n 1.x MySQL·MariaDB에서 옮기기
 
-1.x에서 MySQL·MariaDB를 쓰던 경우 2.0으로 올리기 전에 데이터 이전 도구(`export:entities`·`import:entities`)로 PostgreSQL이나 SQLite로 옮깁니다. 내보낸 파일은 인스턴스 암호화 키로 암호화되고, 가져오기는 대상 데이터베이스의 migration 상태가 내보낸 쪽과 같은지 검사합니다. 따라서 같은 1.x 판과 같은 `/home/node/.n8n` 볼륨(또는 같은 `N8N_ENCRYPTION_KEY`)을 유지한 채 DB 설정만 PostgreSQL로 바꿔 가져오고, 결과를 확인한 뒤 2.x로 올립니다. 공식 문서는 이 도구의 지원 데이터베이스를 SQLite·PostgreSQL로 적고 있으며 암호화·migration 상태 검사와 MySQL·MariaDB 내보내기 지원은 1.123.92 소스에서 확인한 내용이므로, 운영 데이터에 쓰기 전에 복사본에서 먼저 시험합니다.
+1.x에서 MySQL·MariaDB를 쓰던 경우 2.0으로 올리기 전에 데이터 이전 도구(`export:entities`·`import:entities`)로 PostgreSQL이나 SQLite로 옮깁니다. 내보낸 파일은 인스턴스 암호화 키로 암호화되고, 가져오기는 대상 데이터베이스의 migration 상태가 내보낸 쪽과 같은지 검사합니다. 따라서 같은 1.x 버전과 같은 `/home/node/.n8n` 볼륨(또는 같은 `N8N_ENCRYPTION_KEY`)을 유지한 채 DB 설정만 PostgreSQL로 바꿔 가져오고, 결과를 확인한 뒤 2.x로 올립니다. 공식 문서는 이 도구의 지원 데이터베이스를 SQLite·PostgreSQL로 적고 있으며 암호화·migration 상태 검사와 MySQL·MariaDB 내보내기 지원은 1.123.92 소스에서 확인한 내용이므로, 운영 데이터에 쓰기 전에 복사본에서 먼저 시험합니다.
 
 ```bash
 # 1) 1.x + MySQL 상태에서 내보내기 (실행 이력은 기본 제외, 포함하려면 --includeExecutionHistoryDataTables=true)
@@ -217,6 +217,6 @@ docker compose up -d
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

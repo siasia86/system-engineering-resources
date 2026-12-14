@@ -35,9 +35,9 @@ auditd는 Linux 커널 감사(audit) 기능이 만든 기록을 디스크에 남
 | `ausearch`     | 조건으로 이벤트 검색                              |
 | `aureport`     | 이벤트 종류별 요약 보고                           |
 
-### 판 정보
+### 버전 정보
 
-2026-11-16 확인 시 upstream(linux-audit/audit-userspace) 최신 판은 audit-4.2.1이고, Ubuntu 24.04 패키지는 3.1.2입니다. 이 문서의 명령은 3.x와 4.x에 공통인 것만 씁니다. 세부 옵션은 설치된 man page(`man auditctl`)로 확인합니다.
+2026-11-16 확인 시 upstream(linux-audit/audit-userspace) 최신 버전은 audit-4.2.1이고, Ubuntu 24.04 패키지는 3.1.2입니다. 이 문서의 명령은 3.x와 4.x에 공통인 것만 씁니다. 세부 옵션은 설치된 man page(`man auditctl`)로 확인합니다.
 
 ### auditd로 답할 수 있는 질문
 

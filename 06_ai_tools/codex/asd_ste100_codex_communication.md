@@ -136,7 +136,7 @@ OpenAI 공식 문서는 AGENTS.md를 지속적인 작업 지침, skill을 선택
 | 기술 문서 작성·재작성 | 별도 범위가 명확한 SKILL.md    | 발견 목록·명시적 선택·문서 전후 비교 |
 | 영어 STE 검사         | 정식 표준·사전과 검토 절차     | 검사 범위와 사람의 검토 결과         |
 
-공식 문서가 안내하는 로컬 skill 경로는 사용자 범위의 `~/.agents/skills`와 저장소 범위의 `.agents/skills`입니다. Codex는 현재 작업 디렉토리부터 Git 루트 사이의 저장소 경로를 조사합니다. 문서 저장소에 자료만 보관한 상태를 skill 설치로 취급하지 않습니다. [로컬 skill 발견 위치](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
+공식 문서가 안내하는 로컬 skill 경로는 사용자 범위의 `~/.agents/skills`와 저장소 범위의 `.agents/skills`입니다. Codex는 현재 작업 디렉터리부터 Git 루트 사이의 저장소 경로를 조사합니다. 문서 저장소에 자료만 보관한 상태를 skill 설치로 취급하지 않습니다. [로컬 skill 발견 위치](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
 
 조사 자료 보관, skill 구현·설치, 공통 지침 개정은 서로 다른 단계로 나누어 진행합니다. 이 문서는 조사 기록이며 설치나 정책 변경의 근거로 바로 쓰지 않습니다.
 

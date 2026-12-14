@@ -21,7 +21,7 @@ SE 실무(CLI 도구, 시스템 에이전트, 네트워크 도구) 관점의 Rus
 ### 핵심 개념
 - **[Rust 핵심 개념](rust_key_concepts.md)** — 소유권 모델, 타입·메모리 모델, 컴파일러 보증, 에디션, Cargo, unsafe
 - **[소유권과 빌림](ownership_borrowing.md)** — Ownership, Borrowing, Lifetime
-- **[에러 처리](error_handling.md)** — Result, Option, `?` 연산자, thiserror·anyhow
+- **[오류 처리](error_handling.md)** — Result, Option, `?` 연산자, thiserror·anyhow
 - **[트레이트와 제네릭](traits_generics.md)** — Trait, Generic, impl Trait, dyn Trait
 
 ### 시스템·동시성
@@ -44,7 +44,7 @@ SE 실무(CLI 도구, 시스템 에이전트, 네트워크 도구) 관점의 Rus
 | 단계 | 문서                                                | 로드맵 단계 |
 |------|-----------------------------------------------------|-------------|
 | 1    | 전환 가이드 → 기초 문법 → 소유권과 빌림 → 핵심 개념 | Phase 1     |
-| 2    | 에러 처리 → 트레이트와 제네릭                       | Phase 1     |
+| 2    | 오류 처리 → 트레이트와 제네릭                       | Phase 1     |
 | 3    | 시스템 프로그래밍 → 동시성 → 테스트                 | Phase 2     |
 | 4    | 네트워크 프로그래밍 → 크레이트 생태계               | Phase 3     |
 | 5    | CLI 도구 개발 → SE 실전 예제                        | Phase 4     |
@@ -82,6 +82,6 @@ SE 실무(CLI 도구, 시스템 에이전트, 네트워크 도구) 관점의 Rus
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

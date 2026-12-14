@@ -43,16 +43,16 @@
 
 ## 2. 비교 표
 
-| 항목      | Jenkins                  | GitLab CI/CD                 | TeamCity                                   | CircleCI                                         | Buildkite                       | Octopus Deploy        |
-|-----------|--------------------------|------------------------------|--------------------------------------------|--------------------------------------------------|---------------------------------|-----------------------|
-| 형태      | 자체 설치, 오픈소스      | GitLab 내장(SaaS·자체)       | 자체 설치(+ Cloud)                         | SaaS(+ Server)                                   | SaaS 제어 + 자체 에이전트       | CD 전용, Cloud·Server |
-| 확인한 판 | 2.580.3 LTS              | GitLab 19.6.2, Runner 19.6.1 | 2026.2                                     | -                                                | 에이전트 v4.12.0                | Server 2026.3         |
-| 설정 파일 | `Jenkinsfile`(Groovy)    | `.gitlab-ci.yml`             | `.teamcity/settings.kts`(Kotlin) 또는 화면 | `.circleci/config.yml`                           | `.buildkite/pipeline.yml`       | OCL(Git) 또는 화면    |
-| 실행기    | 에이전트(노드)           | GitLab Runner                | 빌드 에이전트                              | Docker·machine·macOS·Windows, self-hosted runner | 에이전트(폴링, 인바운드 불필요) | Tentacle·SSH 대상     |
-| 재사용    | Shared Library, 플러그인 | include, 컴포넌트(inputs)    | 템플릿, Kotlin 코드                        | orbs, commands                                   | 플러그인, 동적 Pipeline         | 단계 템플릿, 런북     |
-| 무료 범위 | 전부(서버 비용만)        | Free: 월 400 compute 분      | Professional: 구성 100·에이전트 3          | 월 30,000 크레딧·사용자 5                        | 사용자 5·동시 10                | 프로젝트·머신 각 10   |
-| 강점      | 플러그인 생태계, 자유도  | 저장소·MR·레지스트리 통합    | 빌드 체인·JetBrains 도구 연동              | 설정 쉬움, macOS 빌드                            | 대규모 병렬, 자체 인프라 활용   | 환경·테넌트·승인·롤백 |
-| 부담      | 서버·플러그인 운영       | GitLab에 묶임                | 상용 라이선스(구성 많을 때)                | 크레딧 소비 예측                                 | 에이전트 운영                   | CI 도구가 따로 필요   |
+| 항목        | Jenkins                  | GitLab CI/CD                 | TeamCity                                   | CircleCI                                         | Buildkite                       | Octopus Deploy        |
+|-------------|--------------------------|------------------------------|--------------------------------------------|--------------------------------------------------|---------------------------------|-----------------------|
+| 형태        | 자체 설치, 오픈소스      | GitLab 내장(SaaS·자체)       | 자체 설치(+ Cloud)                         | SaaS(+ Server)                                   | SaaS 제어 + 자체 에이전트       | CD 전용, Cloud·Server |
+| 확인한 버전 | 2.580.3 LTS              | GitLab 19.6.2, Runner 19.6.1 | 2026.2                                     | -                                                | 에이전트 v4.12.0                | Server 2026.3         |
+| 설정 파일   | `Jenkinsfile`(Groovy)    | `.gitlab-ci.yml`             | `.teamcity/settings.kts`(Kotlin) 또는 화면 | `.circleci/config.yml`                           | `.buildkite/pipeline.yml`       | OCL(Git) 또는 화면    |
+| 실행기      | 에이전트(노드)           | GitLab Runner                | 빌드 에이전트                              | Docker·machine·macOS·Windows, self-hosted runner | 에이전트(폴링, 인바운드 불필요) | Tentacle·SSH 대상     |
+| 재사용      | Shared Library, 플러그인 | include, 컴포넌트(inputs)    | 템플릿, Kotlin 코드                        | orbs, commands                                   | 플러그인, 동적 Pipeline         | 단계 템플릿, 런북     |
+| 무료 범위   | 전부(서버 비용만)        | Free: 월 400 compute 분      | Professional: 구성 100·에이전트 3          | 월 30,000 크레딧·사용자 5                        | 사용자 5·동시 10                | 프로젝트·머신 각 10   |
+| 강점        | 플러그인 생태계, 자유도  | 저장소·MR·레지스트리 통합    | 빌드 체인·JetBrains 도구 연동              | 설정 쉬움, macOS 빌드                            | 대규모 병렬, 자체 인프라 활용   | 환경·테넌트·승인·롤백 |
+| 부담        | 서버·플러그인 운영       | GitLab에 묶임                | 상용 라이선스(구성 많을 때)                | 크레딧 소비 예측                                 | 에이전트 운영                   | CI 도구가 따로 필요   |
 
 - GitHub Actions는 [GitHub Actions](./github_actions.md) 문서를 봅니다. 이 비교의 확인 범위에 넣지 않았습니다.
 
@@ -198,6 +198,6 @@ steps:
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -62,7 +62,7 @@ ls /srv/svn/myrepo/
 # conf/  db/  format  hooks/  locks/  README.txt
 ```
 
-### 표준 디렉토리 구조 생성
+### 표준 디렉터리 구조 생성
 
 ```bash
 # trunk / branches / tags 초기 구조 임포트
@@ -156,7 +156,7 @@ svn st          # 축약
 | `!`  | 누락 (Missing) — 파일 삭제됨      |
 | `C`  | 충돌 (Conflict)                   |
 | `I`  | 무시됨 (Ignored)                  |
-| `~`  | 타입 변경 (파일→디렉토리 등)      |
+| `~`  | 타입 변경 (파일→디렉터리 등)      |
 
 ```bash
 # 서버 변경사항도 함께 확인
@@ -318,7 +318,7 @@ svn copy https://svn.example.com/repos/myrepo/trunk \
          -m "태그: v1.0.0 릴리스"
 ```
 
-🟡 태그 디렉토리는 관례상 수정하지 않습니다. SVN에는 태그 전용 보호 기능이 없으므로 authz 권한(12절 예시)이나 pre-commit hook으로 쓰기를 제한합니다.
+🟡 태그 디렉터리는 관례상 수정하지 않습니다. SVN에는 태그 전용 보호 기능이 없으므로 authz 권한(12절 예시)이나 pre-commit hook으로 쓰기를 제한합니다.
 
 ### 브랜치 전환 (switch)
 
@@ -771,6 +771,6 @@ echo "Build revision: ${REVISION}"
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

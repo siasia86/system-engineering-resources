@@ -21,7 +21,7 @@ Zed의 Agent Panel은 agent에 지시하고, 문맥을 넣고, 변경을 검토�
 |---------------|-------------------------------------------------------------------------------------------------------------------------|
 | 공식 저장소   | [`zed-industries/zed`](https://github.com/zed-industries/zed), 문서 [zed.dev/docs/ai](https://zed.dev/docs/ai/overview) |
 | 라이선스      | 저장소 최상위에 Apache-2.0과 GPL 라이선스 파일이 함께 있음(GitHub 표시는 NOASSERTION)                                   |
-| 확인한 판     | v1.31.0(2026-12-02). 미리보기 판 v1.32.0-pre가 따로 있음                                                                |
+| 확인한 버전   | v1.31.0(2026-12-02). 미리보기 버전 v1.32.0-pre가 따로 있음                                                              |
 | 지원 운영체제 | macOS 12 이상, Windows 10 1903+·11 22H2+(64비트), Linux x86_64·aarch64(Vulkan 1.3)                                      |
 | 외부 agent    | 외부 agent 문서 기준 Claude·Codex·OpenCode·Copilot·Cursor·Pi Coding Agent 등("This list is curated, not exhaustive.")   |
 | 휴대폰        | 공식 휴대폰 접속 기능을 찾지 못함                                                                                       |
@@ -91,7 +91,7 @@ Zed에서 Claude Code를 쓰는 길은 두 가지입니다.
 
 - ACP 방식은 편집·검토 화면과 더 깊게 붙습니다. Zed 블로그: "Agents connected through ACP still offer tighter integration with Zed's editing and review workflows."
 - Codex·OpenCode 등도 같은 두 방식(ACP 또는 터미널)으로 씁니다. Zed는 외부 agent에 요금을 받지 않습니다("Zed does not charge for External Agents").
-- 🟠 블로그와 현재 정책의 차이: 2026-05-20 Zed 블로그는 6월 15일부터 구독 플랜의 Agent SDK 사용이 별도 한도로 바뀐다는 Anthropic 공지를 근거로 "Terminal Threads are now the only way to keep using Claude Code in Zed with your existing Claude subscription"이라고 적었습니다. 그러나 Anthropic 지원 문서는 "Update June 15, 2026: We've paused the previously-announced changes"라고 적었고, 2026-10-30 판에서도 플랜 로그인 상태의 Agent SDK 사용은 구독 한도에서 차감된다고 설명합니다. 자세한 내용은 [비교 문서의 구독과 실행 방식 절](../ai_agent_workspace_tools_comparison.md#4-claude-구독과-실행-방식)에 있습니다.
+- 🟠 블로그와 현재 정책의 차이: 2026-05-20 Zed 블로그는 6월 15일부터 구독 플랜의 Agent SDK 사용이 별도 한도로 바뀐다는 Anthropic 공지를 근거로 "Terminal Threads are now the only way to keep using Claude Code in Zed with your existing Claude subscription"이라고 적었습니다. 그러나 Anthropic 지원 문서는 "Update June 15, 2026: We've paused the previously-announced changes"라고 적었고, 2026-10-30 버전에서도 플랜 로그인 상태의 Agent SDK 사용은 구독 한도에서 차감된다고 설명합니다. 자세한 내용은 [비교 문서의 구독과 실행 방식 절](../ai_agent_workspace_tools_comparison.md#4-claude-구독과-실행-방식)에 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -111,7 +111,7 @@ Zed에서 Claude Code를 쓰는 길은 두 가지입니다.
 |-----------|-------------------------------------------------------------------------------------------------------------------------|
 | 🟡 미검증 | 설치·실행·외부 agent 연결을 직접 해 보지 않았습니다                                                                     |
 | 🟡 미검증 | `tool_permissions`가 외부 agent에 적용되는지(문서는 "may apply"로만 적음)                                               |
-| 🟡 미검증 | Parallel Agents의 첫 출시 판(블로그 날짜 2026-04-22는 검색 결과로만 확인)                                               |
+| 🟡 미검증 | Parallel Agents의 첫 출시 버전(블로그 날짜 2026-04-22는 검색 결과로만 확인)                                             |
 | 🔵 참고   | Terminal Threads 블로그(2026-05-20)에는 Anthropic 보류를 알리는 수정 표시가 없습니다(확인일 2026-12-08)                 |
 | 🔵 참고   | 대화 가져오기는 Cursor·Gemini CLI를 지원하지 않습니다                                                                   |
 | 🔵 참고   | Zed 자체 모델 요금: Personal 무료(자기 키·외부 agent), Pro 월 10달러(호스팅 토큰 5달러 포함), Business 좌석당 월 30달러 |
@@ -147,6 +147,6 @@ Zed에서 Claude Code를 쓰는 길은 두 가지입니다.
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

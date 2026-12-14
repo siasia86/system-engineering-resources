@@ -237,8 +237,8 @@ Format-Table -AutoSize
 |-------------------------------------------------|-----------|----------------|---------------|
 | `\Network Interface(*)\Bytes Total/sec`         | 총 대역폭 | < 70% NIC 속도 | > 80%         |
 | `\Network Interface(*)\Output Queue Length`     | 송신 큐   | 0~2            | > 2 (지속)    |
-| `\Network Interface(*)\Packets Outbound Errors` | 송신 에러 | 0              | > 0 증가 추세 |
-| `\Network Interface(*)\Packets Received Errors` | 수신 에러 | 0              | > 0 증가 추세 |
+| `\Network Interface(*)\Packets Outbound Errors` | 송신 오류 | 0              | > 0 증가 추세 |
+| `\Network Interface(*)\Packets Received Errors` | 수신 오류 | 0              | > 0 증가 추세 |
 
 ### Hyper-V 네트워크
 
@@ -349,9 +349,9 @@ Select Name, Count | Sort-Object Count -Descending | Format-Table -AutoSize
 
 | 채널                         | 확인 목적             | 핵심 Event ID      |
 |------------------------------|-----------------------|--------------------|
-| System                       | 디스크 에러, NIC 장애 | 7, 11, 15, 51, 153 |
+| System                       | 디스크 오류, NIC 장애 | 7, 11, 15, 51, 153 |
 | Hyper-V-StorageVSP-Admin     | VM I/O latency 경고   | 9                  |
-| Storage-Storport/Operational | 물리 디스크 에러      | 505, 524, 534, 549 |
+| Storage-Storport/Operational | 물리 디스크 오류      | 505, 524, 534, 549 |
 | Hyper-V-Worker-Admin         | VM 상태 이상          | 3086, 18500        |
 | Hyper-V-VMMS-Operational     | VM 관리 작업          | —                  |
 
@@ -390,12 +390,12 @@ Format-Table -AutoSize
 | Event ID | Provider   | 의미                                  |
 |----------|------------|---------------------------------------|
 | 7        | disk       | 불량 블록 감지                        |
-| 11       | disk       | 디바이스 에러 (컨트롤러 리셋)         |
+| 11       | disk       | 디바이스 오류 (컨트롤러 리셋)         |
 | 15       | disk       | 디바이스 준비 안 됨                   |
-| 51       | disk       | 페이징 에러                           |
+| 51       | disk       | 페이징 오류                           |
 | 153      | disk       | 디스크가 요청에 늦게 응답             |
 | 9        | StorageVSP | VM VHD I/O latency 초과 (밀리초 표시) |
-| 549      | Storport   | SCSI 에러 (sense code 포함)           |
+| 549      | Storport   | SCSI 오류 (sense code 포함)           |
 | 505      | Storport   | 디바이스 열거                         |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -480,7 +480,7 @@ logman delete "ServerPerf"
 
 장애 발생 후 원인 분석을 위해 `C:\temp\`에 각종 로그를 수집하는 절차입니다. 시간이 지나면 이벤트 로그가 순환(overwrite)되므로 **장애 인지 즉시** 수집합니다.
 
-### 수집 디렉토리 생성
+### 수집 디렉터리 생성
 
 ```powershell
 $dir = "C:\temp\incident_$(Get-Date -Format 'yyyyMMdd_HHmmss')"
@@ -593,12 +593,12 @@ Export-Csv -Path "$dir\csv_volume.csv" -NoTypeInformation -Encoding UTF8
 
 | 파일                    | 내용                     | 분석 목적               |
 |-------------------------|--------------------------|-------------------------|
-| event_system.csv        | System 이벤트 (7일)      | disk/ntfs 에러          |
-| event_application.csv   | Application 이벤트 (7일) | VSS/앱 에러             |
+| event_system.csv        | System 이벤트 (7일)      | disk/ntfs 오류          |
+| event_application.csv   | Application 이벤트 (7일) | VSS/앱 오류             |
 | event_StorageVSP.csv    | VM I/O latency 경고      | noisy neighbor/I/O 포화 |
 | event_HyperV_Worker.csv | VM 상태 변경             | VM 장애 시점            |
 | event_HyperV_VMMS.csv   | VM 관리 작업             | 스냅샷/백업 트리거      |
-| event_Storport.csv      | 물리 디스크 에러         | 디스크 고장             |
+| event_Storport.csv      | 물리 디스크 오류         | 디스크 고장             |
 | perfmon_snapshot.csv    | 성능 카운터 (5분)        | 현재 부하 상태          |
 | vm_status.csv           | VM 목록/상태             | 영향 범위 파악          |
 | vm_vhd_path.csv         | VHD 경로                 | 볼륨 집중도 확인        |
@@ -606,7 +606,7 @@ Export-Csv -Path "$dir\csv_volume.csv" -NoTypeInformation -Encoding UTF8
 | physical_disk.csv       | 물리 디스크 상태         | 디스크 건강 상태        |
 | systeminfo.txt          | OS/하드웨어 요약         | 환경 파악               |
 
-🟡 수집 후 `C:\temp\incident_*` 디렉토리를 분석 서버로 복사하여 외부 분석을 진행합니다.
+🟡 수집 후 `C:\temp\incident_*` 디렉터리를 분석 서버로 복사하여 외부 분석을 진행합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

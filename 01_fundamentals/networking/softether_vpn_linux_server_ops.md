@@ -59,15 +59,15 @@ Ubuntu·Rocky Linux 서버가 SoftEther VPN Client(`vpnclient`)로 VPN에 붙어
 
 ## 2. Ubuntu와 Rocky Linux 차이
 
-| 항목                 | Ubuntu Server                                                                    | Rocky Linux                                                              |
-|----------------------|----------------------------------------------------------------------------------|--------------------------------------------------------------------------|
-| 패키지 관리          | `apt`                                                                            | `dnf`                                                                    |
-| 기본 네트워크 관리   | netplan + systemd-networkd                                                       | NetworkManager                                                           |
-| 수동 DHCP 클라이언트 | 24.04 Server: `dhcpcd`(dhcpcd-base) 기본 설치, `dhclient` 없음. 다른 판은 미확인 | 8·9: `dhclient`(`dhcp-client` 패키지). 10: `dhclient` 제거(RHEL 10 기준) |
-| DNS 설정             | systemd-resolved(`resolvectl`)                                                   | NetworkManager가 `/etc/resolv.conf` 관리                                 |
-| 방화벽               | ufw (서버 설치 기본 비활성)                                                      | firewalld (기본 활성)                                                    |
-| 강제 접근 제어       | AppArmor                                                                         | SELinux (기본 enforcing)                                                 |
-| 빌드 의존성          | 클라이언트 가이드 2절                                                            | 클라이언트 가이드 3절                                                    |
+| 항목                 | Ubuntu Server                                                                      | Rocky Linux                                                              |
+|----------------------|------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| 패키지 관리          | `apt`                                                                              | `dnf`                                                                    |
+| 기본 네트워크 관리   | netplan + systemd-networkd                                                         | NetworkManager                                                           |
+| 수동 DHCP 클라이언트 | 24.04 Server: `dhcpcd`(dhcpcd-base) 기본 설치, `dhclient` 없음. 다른 버전은 미확인 | 8·9: `dhclient`(`dhcp-client` 패키지). 10: `dhclient` 제거(RHEL 10 기준) |
+| DNS 설정             | systemd-resolved(`resolvectl`)                                                     | NetworkManager가 `/etc/resolv.conf` 관리                                 |
+| 방화벽               | ufw (서버 설치 기본 비활성)                                                        | firewalld (기본 활성)                                                    |
+| 강제 접근 제어       | AppArmor                                                                           | SELinux (기본 enforcing)                                                 |
+| 빌드 의존성          | 클라이언트 가이드 2절                                                              | 클라이언트 가이드 3절                                                    |
 
 - `vpn_vpn0`은 vpnclient가 만드는 TAP 인터페이스라 netplan·NetworkManager 설정 파일에 없습니다. 주소·경로는 `ip` 명령으로 직접 다룹니다.
 - Rocky에서 NetworkManager가 `vpn_vpn0`을 관리 대상으로 잡아 주소를 지우거나 바꾸면 관리 대상에서 뺍니다.
@@ -171,8 +171,8 @@ VPN Client> AccountStatusGet work_vpn
 
 - OTP 6자리는 유효 시간(30초)이 짧으므로, 새 코드가 뜬 직후 패스워드 설정과 연결을 이어서 실행합니다.
 - 같은 계정을 Windows 등 다른 PC에서 쓰고 있으면 그쪽 연결을 먼저 끊습니다. 서버가 같은 사용자의 세션 수를 제한하면 두 번째 연결은 인증 뒤 거부됩니다.
-- 패스워드를 셸 명령 인수(`vpncmd ... /CMD AccountPasswordSet ... /PASSWORD:...`)로 넘기면 셸 기록과 프로세스 목록에 남습니다. vpncmd 대화 모드에서 입력하거나 [10절](#10-작업-스크립트)처럼 메모리 파일을 거칩니다.
-- vpnclient는 계정 설정을 설치 디렉토리의 `vpn_client.config`에 저장합니다. 파일 권한이 root 전용(`600`)인지 확인합니다.
+- 패스워드를 쉘 명령 인수(`vpncmd ... /CMD AccountPasswordSet ... /PASSWORD:...`)로 넘기면 쉘 기록과 프로세스 목록에 남습니다. vpncmd 대화 모드에서 입력하거나 [10절](#10-작업-스크립트)처럼 메모리 파일을 거칩니다.
+- vpnclient는 계정 설정을 설치 디렉터리의 `vpn_client.config`에 저장합니다. 파일 권한이 root 전용(`600`)인지 확인합니다.
 
 ### 상태 확인 (대화 없이)
 
@@ -327,7 +327,7 @@ firewall-cmd --get-active-zones
 
 ### SELinux (Rocky)
 
-`/opt/vpnclient`의 바이너리를 systemd나 root 셸에서 실행하면 보통 차단되지 않습니다. 연결이나 NIC 생성이 원인 없이 실패하면 거부 기록을 먼저 확인합니다.
+`/opt/vpnclient`의 바이너리를 systemd나 root 쉘에서 실행하면 보통 차단되지 않습니다. 연결이나 NIC 생성이 원인 없이 실패하면 거부 기록을 먼저 확인합니다.
 
 ```bash
 getenforce
@@ -336,7 +336,7 @@ ausearch -m avc -ts recent | grep -i vpn
 
 ### rp_filter
 
-엄격 모드(`1`)에서는 들어온 인터페이스와 그 원본으로 가는 경로가 다르면 패킷을 버립니다. Split Tunnel에서 VPN 쪽 원본 대역에 경로가 없으면 요청이 조용히 사라집니다. 기본값은 배포판과 판마다 다르므로 실제 값을 확인합니다.
+엄격 모드(`1`)에서는 들어온 인터페이스와 그 원본으로 가는 경로가 다르면 패킷을 버립니다. Split Tunnel에서 VPN 쪽 원본 대역에 경로가 없으면 요청이 조용히 사라집니다. 기본값은 배포판과 버전마다 다르므로 실제 값을 확인합니다.
 
 ```bash
 sysctl net.ipv4.conf.all.rp_filter net.ipv4.conf.vpn_vpn0.rp_filter
@@ -422,7 +422,7 @@ ip link set vpn_vpn0 mtu 1400
 
 ## 10. 작업 스크립트
 
-연결 올리기·내리기·확인을 한 스크립트로 묶은 예입니다. OTP는 실행할 때 입력받고, 패스워드는 셸 기록·프로세스 인수에 남지 않도록 메모리 파일(`/dev/shm`)을 거쳐 vpncmd `/IN`으로 넘긴 뒤 바로 지웁니다.
+연결 올리기·내리기·확인을 한 스크립트로 묶은 예입니다. OTP는 실행할 때 입력받고, 패스워드는 쉘 기록·프로세스 인수에 남지 않도록 메모리 파일(`/dev/shm`)을 거쳐 vpncmd `/IN`으로 넘긴 뒤 바로 지웁니다.
 
 ```bash
 #!/usr/bin/env bash
@@ -514,7 +514,7 @@ install -m 700 vpn-work.sh /usr/local/sbin/vpn-work.sh
 vpn-work.sh up
 ```
 
-- `Session Established`는 `AccountStatusGet` 출력의 세션 상태 문자열입니다. 4.44 Build 9807에서는 `Connection Completed (Session Established)`로 나옵니다. 판에 따라 문구가 다르면 실제 출력에 맞춰 고칩니다.
+- `Session Established`는 `AccountStatusGet` 출력의 세션 상태 문자열입니다. 4.44 Build 9807에서는 `Connection Completed (Session Established)`로 나옵니다. 버전에 따라 문구가 다르면 실제 출력에 맞춰 고칩니다.
 - `VPN_ADDR=dhcp`이면 `dhcpcd`가 주소를 받고 `down`에서 반납합니다. 처음에는 `ROUTES`를 VPN 대역(예: `192.168.30.0/24`)만 두고, 서버가 내려 준 경로를 [5절](#서버가-내려-주는-경로)대로 확인한 뒤 필요한 대역을 더합니다.
 - 고정 IP·대역 값을 정하기 전에는 실행되지 않게, 설치할 때 두 값을 `CHANGE_ME`로 두고 `case` 앞에서 그 값이면 종료하는 검사를 넣어 두면 안전합니다.
 - `/dev/shm` 파일도 실행 중에는 root가 읽을 수 있습니다. 공용 서버라면 vpncmd 대화 모드에서 직접 입력하는 편이 낫습니다.
@@ -542,7 +542,7 @@ pgrep -a dhcpcd                             # DHCP를 썼다면 vpn_vpn0용 dhcp
 | `/etc/hosts`  | 작업 중 추가한 줄 삭제                                         |
 | 패키지 프록시 | `95vpn-proxy` 삭제, `dnf.conf`의 `proxy=` 삭제                 |
 | 방화벽        | 상시 VPN 접속이 필요 없으면 ufw 규칙·firewalld `vpn` zone 정리 |
-| 셸 기록       | 패스워드가 남지 않았는지 `history` 확인                        |
+| 쉘 기록       | 패스워드가 남지 않았는지 `history` 확인                        |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -593,6 +593,6 @@ pgrep -a dhcpcd                             # DHCP를 썼다면 vpn_vpn0용 dhcp
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

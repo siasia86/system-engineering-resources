@@ -50,7 +50,7 @@ Git의 모든 데이터는 4가지 객체 타입으로 구성됩니다. 각 객�
 | 객체 타입 | 설명                                | 비고                 |
 |-----------|-------------------------------------|----------------------|
 | blob      | 파일 내용 (파일명 없음)             | 내용 동일 = 동일 SHA |
-| tree      | 디렉토리 구조 (blob + subtree 참조) | 계층 구조 표현       |
+| tree      | 디렉터리 구조 (blob + subtree 참조) | 계층 구조 표현       |
 | commit    | tree + parent + author + message    | DAG의 노드           |
 | tag       | annotated tag — commit + 태거 정보  | 서명/메시지 포함     |
 
@@ -150,7 +150,7 @@ git checkout HEAD@{3}  # 3번째 이전 HEAD 위치로 이동
 |-------------------|-------------------------------------------|
 | Working Directory | 실제 파일이 존재하는 작업 공간            |
 | Staging Area      | 다음 커밋에 포함할 변경 선택 공간 (Index) |
-| Local Repo        | 커밋 이력 저장소 (`.git/` 디렉토리)       |
+| Local Repo        | 커밋 이력 저장소 (`.git/` 디렉터리)       |
 
 ### 파일 상태 전이
 
@@ -164,7 +164,7 @@ Untracked ──git add──> Staged ──git commit──> Committed
     └─ git rm --cached ─┘
 ```
 
-수정한 파일(Modified)은 `git add`로 다시 Staged가 되고, `git rm --cached`는 파일을 Index에서 빼 Untracked로 되돌립니다(작업 디렉토리의 파일은 남음).
+수정한 파일(Modified)은 `git add`로 다시 Staged가 되고, `git rm --cached`는 파일을 Index에서 빼 Untracked로 되돌립니다(작업 디렉터리의 파일은 남음).
 
 | 상태      | 설명                              |
 |-----------|-----------------------------------|
@@ -328,7 +328,7 @@ Local Repo
 
 ## 8. 훅과 자동화
 
-Git 훅은 특정 이벤트 발생 시 실행되는 스크립트입니다. `.git/hooks/` 에 위치하며, 팀 공유가 필요하면 `core.hooksPath`로 별도 디렉토리를 지정합니다.
+Git 훅은 특정 이벤트 발생 시 실행되는 스크립트입니다. `.git/hooks/` 에 위치하며, 팀 공유가 필요하면 `core.hooksPath`로 별도 디렉터리를 지정합니다.
 
 ### 클라이언트 훅
 
@@ -485,6 +485,6 @@ git gc --prune=now --aggressive
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

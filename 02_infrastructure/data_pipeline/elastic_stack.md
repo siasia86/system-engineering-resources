@@ -3,7 +3,7 @@
 
 Elasticsearch에 로그를 모으고 Kibana로 찾아보는 구성을 수집 경로 중심으로 정리한 문서입니다. 이 문서만으로 구성 요소 고르기 → Docker Compose로 Elasticsearch·Kibana·Filebeat 띄우기 → 로그 형식과 보존 정책 → 검증까지 따라 할 수 있게 썼습니다. Elasticsearch 자체의 패키지 설치·보안 설정·검색 문법은 함께 보기 문서에 있습니다.
 
-- 기준 판: Elasticsearch·Kibana·Filebeat 9.5.6 (2026-11-23 확인)
+- 기준 버전: Elasticsearch·Kibana·Filebeat 9.5.6 (2026-11-23 확인)
 - 예제 시험: 2026-11-23 3절 compose를 컨테이너로 실행해 Filebeat 출력 연결, data stream 생성, 색인·검색, Kibana 상태를 확인. Logstash·Elastic Agent(Fleet)는 미실행
 
 ## 목차
@@ -33,7 +33,7 @@ Elasticsearch에 로그를 모으고 Kibana로 찾아보는 구성을 수집 경
 | Logstash      | 여러 소스를 받아 가공·변환 후 전송                  | 5044 등   |
 | Elastic Agent | 로그·지표 수집을 한 에이전트로, Fleet에서 중앙 관리 | -         |
 
-구성 요소는 같은 판 번호로 맞춰 함께 올립니다.
+구성 요소는 같은 버전 번호로 맞춰 함께 올립니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -255,6 +255,6 @@ curl -s -u "elastic:$ELASTIC_PASSWORD" -X PUT http://127.0.0.1:9200/_ilm/policy/
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

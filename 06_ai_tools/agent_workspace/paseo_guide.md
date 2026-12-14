@@ -31,7 +31,7 @@ Paseo의 구조는 README의 한 문장으로 요약됩니다. "Paseo runs a loc
 |----------------|-------------------------------------------------------------------------------------------------------------------|
 | 공식 저장소    | [`getpaseo/paseo`](https://github.com/getpaseo/paseo), 사이트 [paseo.sh](https://paseo.sh)                        |
 | 라이선스       | Apache-2.0(제3자 구성 요소 제외). GitHub에는 NOASSERTION으로 표시됨                                               |
-| 확인한 판      | v0.20.2(2026-12-08)                                                                                               |
+| 확인한 버전    | v0.20.2(2026-12-08)                                                                                               |
 | 배포 파일      | Windows(x64·arm64) 설치 파일, macOS dmg·zip, Linux deb·rpm·AppImage·tar.gz, Android apk, iOS 앱                   |
 | 지원 agent     | README 기준 Claude Code·Codex·Copilot·OpenCode·Pi·Antigravity·Muse Code·fx·Hoplite. Cursor·Gemini CLI도 실행 가능 |
 | 계정·원격 수집 | "Paseo collects no telemetry, requires no account"                                                                |
@@ -90,7 +90,7 @@ npx skills add getpaseo/paseo
 | 공급자 간 넘기기 | Claude로 계획하고 Codex로 넘기는 흐름을 skill로 제공합니다                                                                    |
 
 - 🟠 구독 처리: Agent SDK로 감싸는 방식이 구독 한도에 어떻게 잡히는지는 Anthropic 쪽 정책을 따릅니다. 위 문장은 Paseo 문서의 설명입니다. Anthropic 공식 문서와의 관계는 [비교 문서의 구독과 실행 방식 절](../ai_agent_workspace_tools_comparison.md#4-claude-구독과-실행-방식)에서 함께 봅니다.
-- 🔵 권한 처리 내용은 문서가 아니라 저장소의 Claude 공급자 코드(`bypass-approval.ts`)에서 확인한 것입니다. 판이 바뀌면 달라질 수 있습니다.
+- 🔵 권한 처리 내용은 문서가 아니라 저장소의 Claude 공급자 코드(`bypass-approval.ts`)에서 확인한 것입니다. 버전이 바뀌면 달라질 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -110,13 +110,13 @@ npx skills add getpaseo/paseo
 
 ## 6. 제한과 미검증 항목
 
-| 구분      | 내용                                                                           |
-|-----------|--------------------------------------------------------------------------------|
-| 🟡 미검증 | 설치·실행·휴대폰 연결을 직접 해 보지 않았습니다                                |
-| 🟡 미검증 | Windows에서 데몬이 정식 지원되는지(설치 파일은 있음)                           |
-| 🟡 미검증 | Claude API 키 사용 가능 여부(Claude Code 공급자 문서에 언급 없음)              |
-| 🟡 미검증 | 문서의 "CLI and the Claude Agent SDK"에서 두 경로가 각각 어떤 일을 맡는지      |
-| 🔵 참고   | 판 번호가 0.x이고 릴리스가 잦습니다. 명령·설정은 공식 문서에서 다시 확인합니다 |
+| 구분      | 내용                                                                             |
+|-----------|----------------------------------------------------------------------------------|
+| 🟡 미검증 | 설치·실행·휴대폰 연결을 직접 해 보지 않았습니다                                  |
+| 🟡 미검증 | Windows에서 데몬이 정식 지원되는지(설치 파일은 있음)                             |
+| 🟡 미검증 | Claude API 키 사용 가능 여부(Claude Code 공급자 문서에 언급 없음)                |
+| 🟡 미검증 | 문서의 "CLI and the Claude Agent SDK"에서 두 경로가 각각 어떤 일을 맡는지        |
+| 🔵 참고   | 버전 번호가 0.x이고 릴리스가 잦습니다. 명령·설정은 공식 문서에서 다시 확인합니다 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -144,6 +144,6 @@ npx skills add getpaseo/paseo
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

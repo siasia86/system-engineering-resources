@@ -388,7 +388,7 @@ with Transaction(db_connection) as conn:
 # 성공 시 커밋, 실패 시 롤백
 ```
 
-### 예제 2: 임시 디렉토리
+### 예제 2: 임시 디렉터리
 
 ```python
 import os
@@ -438,7 +438,7 @@ with temp_env(DEBUG="true", LOG_LEVEL="info"):
 # 원래 값으로 복원
 ```
 
-### 예제 4: 작업 디렉토리 변경
+### 예제 4: 작업 디렉터리 변경
 
 ```python
 import os

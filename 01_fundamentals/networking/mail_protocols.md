@@ -3,7 +3,7 @@
 
 메일이 보내는 사람에게서 받는 사람의 메일함까지 가는 경로와, 그 구간마다 쓰는 프로토콜(SMTP, IMAP, POP3)과 포트를 정리한 문서입니다. 이 문서만으로 흐름 이해 → 포트 고르기 → Postfix(발송·수신)와 Dovecot(메일함 조회) 기본 서버 → swaks·curl·openssl로 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준: RFC 5321(SMTP), 6409(제출), 8314(TLS 권고), 9051(IMAP4rev2), 1939(POP3). 판은 Postfix 3.11.8, Dovecot 2.4.5 (2026-11-24 확인)
+- 기준: RFC 5321(SMTP), 6409(제출), 8314(TLS 권고), 9051(IMAP4rev2), 1939(POP3). 버전은 Postfix 3.11.8, Dovecot 2.4.5 (2026-11-24 확인)
 - 예제 시험: 2026-11-24 Debian 13 컨테이너(postfix 3.10.13, dovecot 2.4.1)에서 5·6절 실행. Dovecot 2.3 설정(Ubuntu 24.04 등)과 RHEL 계열 패키지는 미실행
 
 ## 목차
@@ -87,7 +87,7 @@ C: QUIT
 ```
 
 - 봉투(`MAIL FROM`, `RCPT TO`)와 헤더(`From:`, `To:`)는 서로 다를 수 있습니다. 메일링 리스트·숨은 참조(BCC)가 이 차이로 동작하고, 위조도 같은 차이를 이용합니다. 그래서 SPF·DKIM·DMARC로 발신 도메인을 확인합니다([메일 인증](../../04_security/hardening/email_authentication.md)).
-- 응답 코드 첫 자리: `2`는 성공, `4`는 임시 실패(나중에 재시도), `5`는 영구 실패. 자세한 코드는 [에러 코드](./error_codes.md)에 있습니다.
+- 응답 코드 첫 자리: `2`는 성공, `4`는 임시 실패(나중에 재시도), `5`는 영구 실패. 자세한 코드는 [오류 코드](./error_codes.md)에 있습니다.
 - 서버가 `EHLO` 응답에 광고한 기능(`STARTTLS`, `AUTH`, `SIZE` 등)만 쓸 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -104,7 +104,7 @@ C: QUIT
 | 서버 저장 공간   | 많이 씀                                  | 적게 씀                                   |
 | 쓰는 곳          | 대부분의 현재 메일 환경                  | 한 기기에서만 받는 단순 수신, 보관 전용   |
 
-- 현재 IMAP 표준은 IMAP4rev2(RFC 9051)이며 IMAP4rev1(RFC 3501)을 대체합니다. 서버가 실제로 어느 판을 지원하는지는 `CAPABILITY` 응답으로 확인합니다. 시험한 Dovecot 2.4.1은 `IMAP4rev1`만 광고했습니다.
+- 현재 IMAP 표준은 IMAP4rev2(RFC 9051)이며 IMAP4rev1(RFC 3501)을 대체합니다. 서버가 실제로 어느 버전을 지원하는지는 `CAPABILITY` 응답으로 확인합니다. 시험한 Dovecot 2.4.1은 `IMAP4rev1`만 광고했습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -304,7 +304,7 @@ sudo doveadm mailbox status -u bob "messages unseen" INBOX
 ## 함께 보기
 
 - [메일 인증 (SPF · DKIM · DMARC)](../../04_security/hardening/email_authentication.md) — 발신 도메인 인증, 그레이 리스트
-- [에러 코드](./error_codes.md) — SMTP 응답 코드
+- [오류 코드](./error_codes.md) — SMTP 응답 코드
 - [DNS 이름 해석과 장애 진단](./dns_resolution_troubleshooting.md) — MX·PTR 조회
 - [TLS/SSL 가이드](../../04_security/hardening/tls_ssl_guide.md) — 인증서 발급·확인
 - [ufw와 firewalld](../../04_security/hardening/ufw_firewalld.md) — 메일 포트 열기
@@ -336,6 +336,6 @@ sudo doveadm mailbox status -u bob "messages unseen" INBOX
 
 **작성일**: 2026-11-24
 
-**마지막 업데이트**: 2026-11-24
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

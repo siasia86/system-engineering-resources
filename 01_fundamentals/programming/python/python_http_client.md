@@ -25,7 +25,7 @@
 | JSON           | `json.loads(resp.read())`            | `resp.json()`                             |
 | 적합한 곳      | 패키지 설치가 어려운 서버, 단발 호출 | 반복 호출, 인증·세션·재시도가 필요한 도구 |
 
-- `requests` 판: 2.34.2, Python 3.10 이상 필요 (PyPI, 2026-11-16 확인).
+- `requests` 버전: 2.34.2, Python 3.10 이상 필요 (PyPI, 2026-11-16 확인).
 - Python 공식 문서도 고수준 HTTP 클라이언트로 `requests`를 권합니다.
 - 두 도구 모두 동기(blocking) 방식입니다. 많은 연결을 동시에 다루려면 [동시성](python_concurrency.md)의 스레드 풀이나 [비동기 프로그래밍](python_async.md)을 씁니다.
 

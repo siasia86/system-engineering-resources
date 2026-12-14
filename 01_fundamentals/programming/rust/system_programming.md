@@ -66,7 +66,7 @@ fn atomic_write(path: &str, content: &str) -> io::Result<()> {
 }
 ```
 
-### 디렉토리 순회
+### 디렉터리 순회
 
 ```rust
 use std::fs;

@@ -57,7 +57,7 @@ API 종량제 가격(1M 토큰당)입니다. 구독(Pro·Max 등)으로 Claude C
 | 작업                                          | 권장 모델  | effort   |
 |-----------------------------------------------|------------|----------|
 | 일반 기능 구현, 버그 수정                     | Opus 5.5   | `medium` |
-| 대규모 리팩토링, 장애 근본 원인 분석          | Opus 5.5   | `high`   |
+| 대규모 리팩터링, 장애 근본 원인 분석          | Opus 5.5   | `high`   |
 | 수 시간 걸리는 자율 작업, 깊은 조사·분석 문서 | Fable 5.2  | `high`   |
 | 스크립트 작성, 문서 작성, 일상 코딩           | Sonnet 5.5 | `medium` |
 | 이름 변경 같은 작은 수정, 빠른 질문           | Sonnet 5.5 | `low`    |
@@ -161,9 +161,9 @@ Claude Mythos는 Fable과 **같은 기반 모델**을 사이버 보안·생명�
 | Claude Mythos 5.1 | `claude-mythos-5-1` | 2026-09-01 | $10 / $50   | 2026년 6월  | 2027-09-01 이후 |
 | Claude Mythos 5   | `claude-mythos-5`   | 2026-06-09 | $10 / $50   | 2026년 1월  | 2027-06-09 이후 |
 
-- 사양과 가격은 같은 판의 Fable과 같습니다: 컨텍스트 1M, 최대 출력 128K, adaptive thinking 상시 사용, Claude API 기본 effort `high`. Mythos 5.2만 Claude API에서 fast mode($16 / $80)를 지원합니다.
+- 사양과 가격은 같은 버전의 Fable과 같습니다: 컨텍스트 1M, 최대 출력 128K, adaptive thinking 상시 사용, Claude API 기본 effort `high`. Mythos 5.2만 Claude API에서 fast mode($16 / $80)를 지원합니다.
 - 제공자별 ID: Bedrock은 5.2가 `global.anthropic.claude-mythos-5-2`, 5.1·5는 `anthropic.` 접두사를 붙입니다. Google Cloud·Microsoft Foundry는 API ID를 그대로 씁니다.
-- 앞선 판: Claude Mythos Preview(`claude-mythos-preview`, 2026-04 Project Glasswing 참여 조직 한정)는 2026-06-09 deprecated, 종료일은 미발표입니다.
+- 앞선 버전: Claude Mythos Preview(`claude-mythos-preview`, 2026-04 Project Glasswing 참여 조직 한정)는 2026-06-09 deprecated, 종료일은 미발표입니다.
 
 ### 사용 조건
 

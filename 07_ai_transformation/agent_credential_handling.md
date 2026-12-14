@@ -50,7 +50,7 @@ OWASP LLM Top 10(2026판)의 LLM02 Sensitive Information Disclosure와 LLM03 Exc
 | 짧은 수명 토큰           | 작업마다 발급하고 끝나면 만료. 노출되어도 피해 시간이 짧음                               | [시크릿 관리](../04_security/hardening/secret_management.md)                                                                           |
 | 격리 실행                | 자격증명이 없는 VM·컨테이너·샌드박스에서 실행                                            | [AI 에이전트 샌드박스 개념](../04_security/hardening/ai_agent_sandbox_concepts.md)                                                     |
 
-- 에이전트를 실행하는 셸의 환경 변수에 비밀을 넣어 두지 않습니다. 넣어 두면 에이전트가 실행하는 모든 명령이 그 값을 받습니다.
+- 에이전트를 실행하는 쉘의 환경 변수에 비밀을 넣어 두지 않습니다. 넣어 두면 에이전트가 실행하는 모든 명령이 그 값을 받습니다.
 - 대리 경로를 MCP 서버로 만들 때는 받은 토큰을 그대로 다른 API로 넘기지 않습니다. MCP 보안 모범 사례(draft) 원문: "MCP servers MUST NOT accept any tokens that were not explicitly issued for the MCP server."
 - 시험 환경용 계정은 운영과 나누고 권한을 최소로 둡니다. 노출을 전제로 설계하면 교체 비용이 줄어듭니다.
 
@@ -73,7 +73,7 @@ OWASP LLM Top 10(2026판)의 LLM02 Sensitive Information Disclosure와 LLM03 Exc
 
 ## 5. 도구별 설정 예
 
-공식 문서에서 확인한 설정이며, 도구 판에 따라 바뀔 수 있습니다.
+공식 문서에서 확인한 설정이며, 도구 버전에 따라 바뀔 수 있습니다.
 
 ### Claude Code
 
@@ -124,7 +124,7 @@ ignore_default_excludes = false  # KEY·SECRET·TOKEN이 든 이름을 자동 �
 
 ## 7. 점검표
 
-- [ ] 에이전트를 실행하는 셸·서비스의 환경 변수에 비밀이 없다.
+- [ ] 에이전트를 실행하는 쉘·서비스의 환경 변수에 비밀이 없다.
 - [ ] 비밀 파일은 작업 폴더 밖에 있고, 도구의 읽기 거부 규칙에도 등록했다.
 - [ ] 값을 쓰는 명령은 보호 저장소·접속 프로필·표준 입력으로 받으며, 출력에 값이 나오지 않는다.
 - [ ] 승인 규칙이 비밀 파일 출력 명령과 고위험 명령을 따로 다룬다.
@@ -136,7 +136,7 @@ ignore_default_excludes = false  # KEY·SECRET·TOKEN이 든 이름을 자동 �
 ## 8. 미확인
 
 - 각 도구가 대화 기록·세션을 어디에 얼마나 보관하는지는 도구·플랜마다 달라 이 문서에서 다루지 않았습니다.
-- MCP 보안 모범 사례 인용은 draft 판 기준이며, 확정 판과 문구가 같은지 대조하지 않았습니다.
+- MCP 보안 모범 사례 인용은 draft 버전 기준이며, 확정 버전과 문구가 같은지 대조하지 않았습니다.
 - Codex `inherit`의 기본값은 공식 문서에 적혀 있지 않습니다.
 - 위 설정 예는 이 저장소 환경에서 실행 시험하지 않았습니다.
 

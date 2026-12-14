@@ -266,8 +266,8 @@ config = load_config('prd')
 
 **관련 문서:**
 - [파일 입출력](./python_file_io.md) - 파일 처리
-- [파일/디렉토리 조작](./python_os_pathlib.md) - 경로 처리
-- [예외 처리](./python_exceptions.md) - 에러 핸들링
+- [파일/디렉터리 조작](./python_os_pathlib.md) - 경로 처리
+- [예외 처리](./python_exceptions.md) - 오류 핸들링
 
 ---
 
@@ -292,6 +292,6 @@ config = load_config('prd')
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

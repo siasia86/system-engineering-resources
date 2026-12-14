@@ -135,7 +135,7 @@ Server Core                      Desktop Experience
 | GUI         | ❌                                     | ✅                    |
 | 메모리 절약 | 수백 MB~수 GB (역할에 따라)            | 기준                  |
 | 공격 표면   | 작음 (설치 구성 요소 적음)             | 큼                    |
-| 로컬 관리   | SConfig, PowerShell (2022부터 기본 셸) | 로컬 GUI + PowerShell |
+| 로컬 관리   | SConfig, PowerShell (2022부터 기본 쉘) | 로컬 GUI + PowerShell |
 | 원격 관리   | PowerShell 원격, WAC, SSH, RSAT        | 동일                  |
 | MS 권장     | **권장** (보안·경량화)                 | 필요한 경우에만       |
 | 전환        | 설치 후 전환 불가 (2016+, 재설치 필요) | 동일                  |

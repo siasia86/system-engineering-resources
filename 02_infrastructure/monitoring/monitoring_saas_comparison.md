@@ -129,7 +129,7 @@ docker run -d --cgroupns host --pid host --name dd-agent \
   registry.datadoghq.com/agent:7
 ```
 
-- API 키는 셸 이력·저장소에 남기지 않고, 비밀값 관리 도구나 권한을 좁힌 환경 파일로 넘깁니다.
+- API 키는 쉘 이력·저장소에 남기지 않고, 비밀값 관리 도구나 권한을 좁힌 환경 파일로 넘깁니다.
 - 설정 파일은 `/etc/datadog-agent/datadog.yaml`입니다.
 - 에이전트는 사이트로 나가는 HTTPS(443)가 필요합니다. 프록시를 거치면 `datadog.yaml`의 proxy 설정을 씁니다.
 

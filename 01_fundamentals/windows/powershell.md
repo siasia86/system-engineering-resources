@@ -1,9 +1,9 @@
 # PowerShell
 <!-- reference: _reference/powershell_official_notes.md -->
 
-명령 결과를 글자가 아니라 객체로 주고받는 셸이자 스크립트 언어입니다. Windows 서버 관리의 기본 도구이고, PowerShell 7(`pwsh`)은 Linux·macOS에서도 동작합니다. 이 문서만으로 설치 → 기본 문법과 파이프라인 → 스크립트 작성 → 원격 실행 → 검증까지 따라 할 수 있게 썼습니다.
+명령 결과를 글자가 아니라 객체로 주고받는 쉘이자 스크립트 언어입니다. Windows 서버 관리의 기본 도구이고, PowerShell 7(`pwsh`)은 Linux·macOS에서도 동작합니다. 이 문서만으로 설치 → 기본 문법과 파이프라인 → 스크립트 작성 → 원격 실행 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: PowerShell 7.7.0(2026-11-10), LTS 계열 7.6
+- 기준 버전: PowerShell 7.7.0(2026-11-10), LTS 계열 7.6
 - 예제 시험: 2026-11-23, `ubuntu:24.04` 컨테이너에 7.7.0을 설치해 3~6절의 공통 명령과 스크립트를 실행해 확인. Windows 전용 명령(서비스, 이벤트 로그, WinRM 원격)은 Windows에서 실행하지 않았음
 
 ## 목차
@@ -19,21 +19,21 @@
 
 ## 1. 개요
 
-| 항목      | Windows PowerShell 5.1               | PowerShell 7                |
-|-----------|--------------------------------------|-----------------------------|
-| 실행 파일 | `powershell.exe`                     | `pwsh` (`pwsh.exe`)         |
-| 판 표시   | `PSEdition` = `Desktop`              | `PSEdition` = `Core`        |
-| 운영체제  | Windows (기본 설치)                  | Windows, Linux, macOS       |
-| 갱신      | 기능 추가 없음 (Windows와 함께 유지) | LTS·Stable 판으로 계속 출시 |
+| 항목      | Windows PowerShell 5.1               | PowerShell 7                  |
+|-----------|--------------------------------------|-------------------------------|
+| 실행 파일 | `powershell.exe`                     | `pwsh` (`pwsh.exe`)           |
+| 버전 표시 | `PSEdition` = `Desktop`              | `PSEdition` = `Core`          |
+| 운영체제  | Windows (기본 설치)                  | Windows, Linux, macOS         |
+| 갱신      | 기능 추가 없음 (Windows와 함께 유지) | LTS·Stable 버전으로 계속 출시 |
 
-두 판은 한 Windows에 함께 설치됩니다. 새 스크립트는 PowerShell 7 기준으로 쓰고, 오래된 모듈이 5.1에서만 동작할 때만 5.1을 씁니다.
+두 버전은 한 Windows에 함께 설치됩니다. 새 스크립트는 PowerShell 7 기준으로 쓰고, 오래된 모듈이 5.1에서만 동작할 때만 5.1을 씁니다.
 
-| 지원 구분 | 내용                                                   |
-|-----------|--------------------------------------------------------|
-| LTS       | .NET LTS에 맞춘 판(7.4, 7.6). 보안·서비스 수정만 받음  |
-| Stable    | LTS 사이의 판(7.5, 7.7). 다음 LTS 뒤 약 6개월까지 지원 |
+| 지원 구분 | 내용                                                     |
+|-----------|----------------------------------------------------------|
+| LTS       | .NET LTS에 맞춘 버전(7.4, 7.6). 보안·서비스 수정만 받음  |
+| Stable    | LTS 사이의 버전(7.5, 7.7). 다음 LTS 뒤 약 6개월까지 지원 |
 
-운영 서버에는 LTS 판을 권장합니다.
+운영 서버에는 LTS 버전을 권장합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -210,14 +210,14 @@ SSH 원격은 대상의 `sshd_config`에 PowerShell 서브시스템(Linux `Subsy
 
 ## 8. 검증
 
-| 순서 | 확인 내용           | 명령                                                                               | 기대 결과                     |
-|------|---------------------|------------------------------------------------------------------------------------|-------------------------------|
-| 1    | 설치와 판           | `pwsh -Version`, `$PSVersionTable.PSVersion`                                       | 의도한 판, `PSEdition` `Core` |
-| 2    | 객체 파이프라인     | `Get-Process \| Select-Object -First 1 Name, Id`                                   | 이름과 ID                     |
-| 3    | JSON 변환           | `[pscustomobject]@{a=1} \| ConvertTo-Json -Compress`                               | `{"a":1}`                     |
-| 4    | 스크립트 종료 코드  | `pwsh -NoProfile -File ./check.ps1 -Path /etc; $LASTEXITCODE`                      | `0`                           |
-| 5    | 오류 종료 코드      | `pwsh -NoProfile -Command "Get-Content /nope -ErrorAction Stop"`, 셸에서 `echo $?` | `1`                           |
-| 6    | 실행 정책 (Windows) | `Get-ExecutionPolicy -List`                                                        | 조직 정책과 일치              |
+| 순서 | 확인 내용           | 명령                                                                               | 기대 결과                       |
+|------|---------------------|------------------------------------------------------------------------------------|---------------------------------|
+| 1    | 설치와 버전         | `pwsh -Version`, `$PSVersionTable.PSVersion`                                       | 의도한 버전, `PSEdition` `Core` |
+| 2    | 객체 파이프라인     | `Get-Process \| Select-Object -First 1 Name, Id`                                   | 이름과 ID                       |
+| 3    | JSON 변환           | `[pscustomobject]@{a=1} \| ConvertTo-Json -Compress`                               | `{"a":1}`                       |
+| 4    | 스크립트 종료 코드  | `pwsh -NoProfile -File ./check.ps1 -Path /etc; $LASTEXITCODE`                      | `0`                             |
+| 5    | 오류 종료 코드      | `pwsh -NoProfile -Command "Get-Content /nope -ErrorAction Stop"`, 쉘에서 `echo $?` | `1`                             |
+| 6    | 실행 정책 (Windows) | `Get-ExecutionPolicy -List`                                                        | 조직 정책과 일치                |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -244,7 +244,7 @@ SSH 원격은 대상의 `sshd_config`에 PowerShell 서브시스템(Linux `Subsy
 - [Windows 네트워크 진단](./windows_network_diagnostics.md) — `Test-NetConnection`, `Get-NetTCPConnection`, `pktmon`
 - [Windows Server 리소스 분석](./windows_server_resource_analysis.md) — 성능 카운터와 이벤트 로그
 - [Windows OpenSSH 설치](../../04_security/hardening/windows_openssh_install.md) — SSH 원격의 전제
-- [Bash 스크립트](../linux/bash_scripting.md) — Linux 셸 스크립트
+- [Bash 스크립트](../linux/bash_scripting.md) — Linux 쉘 스크립트
 
 ---
 

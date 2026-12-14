@@ -219,7 +219,7 @@ echo "Hello" >> bom.txt
 echo "Hello" > nobom.txt
 ```
 
-🟡 BOM이 있으면 셸 스크립트, CSV 파싱 등에서 문제가 발생할 수 있음.
+🟡 BOM이 있으면 쉘 스크립트, CSV 파싱 등에서 문제가 발생할 수 있음.
 
 ```bash
 # BOM 제거
@@ -484,6 +484,6 @@ done
 
 **작성일**: 2026-04-03
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

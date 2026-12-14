@@ -27,7 +27,7 @@ Python 기초부터 고급 기능까지 다루는 학습 자료입니다.
 
 ### 중급
 - **[파일 입출력](python_file_io.md)** - 파일 읽기/쓰기, with문, 경로 처리
-- **[파일/디렉토리 조작](python_os_pathlib.md)** - os, pathlib, shutil
+- **[파일/디렉터리 조작](python_os_pathlib.md)** - os, pathlib, shutil
 - **[예외 처리](python_exceptions.md)** - try/except/finally, raise, 사용자 정의 예외
 - **[컴프리헨션](python_comprehensions.md)** - 리스트/딕셔너리/집합 컴프리헨션
 - **[정규표현식](python_regex.md)** - re 모듈, 패턴 매칭, 로그 파싱
@@ -75,8 +75,8 @@ Python 기초부터 고급 기능까지 다루는 학습 자료입니다.
 ### 중급자
 1. [클래스 구성 요소](python_class_components.md) - 클래스 심화
 2. [파일 입출력](python_file_io.md) - 파일 처리
-3. [파일/디렉토리 조작](python_os_pathlib.md) - os, pathlib, shutil
-4. [예외 처리](python_exceptions.md) - 에러 핸들링
+3. [파일/디렉터리 조작](python_os_pathlib.md) - os, pathlib, shutil
+4. [예외 처리](python_exceptions.md) - 오류 핸들링
 5. [컴프리헨션](python_comprehensions.md) - 간결한 코드 작성
 6. [정규표현식](python_regex.md) - 패턴 매칭
 7. [Python 로깅](python_logging.md) - 실무 로깅

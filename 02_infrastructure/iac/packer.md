@@ -172,7 +172,7 @@ packer build file.hcl  # 빌드 실행
 | `enable_secure_boot`   | Gen2 전용, UEFI Secure Boot                                 |
 | `secure_boot_template` | `MicrosoftWindows` 또는 `MicrosoftUEFICertificateAuthority` |
 | `secondary_iso_images` | 추가 CD-ROM 마운트 (kickstart ISO 등)                       |
-| `http_directory`       | Packer HTTP 서버 디렉토리 (cloud-init 등)                   |
+| `http_directory`       | Packer HTTP 서버 디렉터리 (cloud-init 등)                   |
 | `ssh_host`             | SSH 접속 대상 IP (static IP 사용 시 필수)                   |
 | `output_directory`     | VHDX 출력 경로 (기본: `output-<빌드 이름>`)                 |
 | `boot_wait`            | VM 시작 후 boot_command 전송까지 대기 시간                  |
@@ -353,7 +353,7 @@ Packer 자체 로그는 `PACKER_LOG`(빈 값·0 제외)와 `PACKER_LOG_PATH`를 
 
 ### ISO 캐시 관리
 
-다운로드된 ISO는 `packer_cache/` 디렉토리에 저장됩니다.
+다운로드된 ISO는 `packer_cache/` 디렉터리에 저장됩니다.
 동일 ISO를 재빌드할 때 다시 다운로드하지 않습니다.
 
 ```powershell
@@ -378,8 +378,8 @@ Remove-Item -Recurse packer_cache
 ## 함께 보기
 
 - [Hyper-V](../windows_server/hyper_v.md) — Hyper-V 설치, 가상 스위치, Linux VM 설정
-- [VM 이미지 판 관리](./vm_image_versioning.md) — manifest·checksum 후처리기로 판·체크섬 기록, box catalog
-- [이미지 판 관리와 단계별 승격](../cicd/image_versioning_and_promotion.md) — 한 번 빌드하고 단계별로 올리는 원칙
+- [VM 이미지 버전 관리](./vm_image_versioning.md) — manifest·checksum 후처리기로 버전·체크섬 기록, box catalog
+- [이미지 버전 관리와 단계별 승격](../cicd/image_versioning_and_promotion.md) — 한 번 빌드하고 단계별로 올리는 원칙
 - [Windows 골든 이미지](../windows_server/windows_golden_image_sysprep.md) — Windows 11 무인 설치, 응답 파일 두 개, sysprep 일반화
 
 ---

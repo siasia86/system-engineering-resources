@@ -1,7 +1,7 @@
 # MySQL 논리 백업과 binlog 시점 복구
 <!-- reference: _reference/mysql_official_notes.md -->
 
-MySQL의 논리 백업 도구(mysqldump, MySQL Shell dump 유틸리티)와 바이너리 로그(binlog)를 이용한 시점 복구(PITR)를 다룹니다. 물리 백업은 [Percona XtraBackup 가이드](./percona_xtrabackup_guide.md)를 봅니다. 기준 판은 MySQL 8.4 LTS(2026-11-09 기준 8.4.13, 저장소 reference 노트 기록)와 MySQL Shell 문서(2026-11-16 확인)입니다.
+MySQL의 논리 백업 도구(mysqldump, MySQL Shell dump 유틸리티)와 바이너리 로그(binlog)를 이용한 시점 복구(PITR)를 다룹니다. 물리 백업은 [Percona XtraBackup 가이드](./percona_xtrabackup_guide.md)를 봅니다. 기준 버전은 MySQL 8.4 LTS(2026-11-09 기준 8.4.13, 저장소 reference 노트 기록)와 MySQL Shell 문서(2026-11-16 확인)입니다.
 
 ## 목차
 
@@ -24,7 +24,7 @@ MySQL의 논리 백업 도구(mysqldump, MySQL Shell dump 유틸리티)와 바�
 | Percona XtraBackup        | 데이터 파일 복사 (물리)     | 있음          | redo 로그 적용          | 대용량·빠른 복원        |
 
 - **mysqlpump**는 MySQL 8.1.0에서 deprecated되고 **8.4.0에서 제거**되었습니다. 8.4 릴리스 노트는 대신 mysqldump나 MySQL Shell dump 유틸리티를 쓰라고 안내합니다. 옛 스크립트에 `mysqlpump`가 남아 있으면 바꿔야 합니다.
-- 논리 백업은 메이저 판 이관, 일부 스키마·테이블만 꺼내기, 다른 엔진·클라우드로 옮기기에 적합합니다. 수백 GB 이상에서 복구 시간이 중요하면 물리 백업을 함께 둡니다.
+- 논리 백업은 메이저 버전 이관, 일부 스키마·테이블만 꺼내기, 다른 엔진·클라우드로 옮기기에 적합합니다. 수백 GB 이상에서 복구 시간이 중요하면 물리 백업을 함께 둡니다.
 
 | 상황                           | 권장                              |
 |--------------------------------|-----------------------------------|
@@ -53,7 +53,7 @@ GRANT SELECT, SHOW VIEW, TRIGGER, EVENT, PROCESS, RELOAD,
 
 ### 비밀번호를 명령줄에 쓰지 않기
 
-`-p<비밀번호>`는 프로세스 목록과 셸 기록에 남습니다. 옵션 파일이나 `mysql_config_editor`를 씁니다.
+`-p<비밀번호>`는 프로세스 목록과 쉘 기록에 남습니다. 옵션 파일이나 `mysql_config_editor`를 씁니다.
 
 ```ini
 # /root/.my.backup.cnf  (chmod 600)
@@ -193,7 +193,7 @@ util.loadDump("/backup/appdb_20261116", {threads: 8})
 util.loadDump("/backup/inst_20261116", {loadUsers: true})
 ```
 
-- 적재 진행 상태는 덤프 디렉토리의 `load-progress-<server-uuid>.json`에 기록되어, 중단 후 다시 실행하면 이어서 진행합니다.
+- 적재 진행 상태는 덤프 디렉터리의 `load-progress-<server-uuid>.json`에 기록되어, 중단 후 다시 실행하면 이어서 진행합니다.
 - 처음부터 다시 하려면 `resetProgress: true`를 주되, 이미 적재된 객체를 먼저 지워야 합니다.
 - 적재가 끝나면 `local_infile`을 원래 값으로 되돌립니다.
 
@@ -365,6 +365,6 @@ mysqlbinlog --read-from-remote-server --host=192.0.2.10 --user=binlog_backup -p 
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

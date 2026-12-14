@@ -76,7 +76,7 @@
 
 ### 정의
 
-CNCF WP에서의 정의: "a bundle often described as a golden path" — 빌드, 스캔, 테스트, 배포, 관측을 포함하는 재사용 가능한 워크플로우 + 초기 프로젝트 템플릿 + 문서입니다.
+CNCF WP에서의 정의: "a bundle often described as a golden path" — 빌드, 스캔, 테스트, 배포, 관측을 포함하는 재사용 가능한 워크플로 + 초기 프로젝트 템플릿 + 문서입니다.
 
 ### 구성 요소
 

@@ -21,7 +21,7 @@ Bash·PowerShell 스크립트가 비밀번호·토큰을 다룰 때 명령줄 �
 | 명령줄 인자    | Linux 기본 설정에서 다른 사용자도 `ps`·`/proc/<pid>/cmdline`으로 | proc(5) `hidepid=0`: "Everybody may access all /proc/pid directories." |
 | Windows 명령줄 | 프로세스 조회(`Win32_Process.CommandLine`), 감사 이벤트 4688     | 정책 "Include command line in process creation events"를 켜면 기록     |
 | 환경 변수      | 같은 사용자·root(`/proc/<pid>/environ`), 자식 프로세스 전체      | OWASP: "may be included in logs or system dumps"                       |
-| 셸 기록        | `~/.bash_history`, PSReadLine 기록 파일                          | 입력한 명령 그대로 저장                                                |
+| 쉘 기록        | `~/.bash_history`, PSReadLine 기록 파일                          | 입력한 명령 그대로 저장                                                |
 | 디버그 출력    | `set -x` 출력, `Start-Transcript`, Script Block Logging(4104)    | 확장된 값이 그대로 기록                                                |
 | 임시 파일      | 권한이 넓게 만들어진 파일                                        | umask에 따름                                                           |
 
@@ -37,7 +37,7 @@ Bash·PowerShell 스크립트가 비밀번호·토큰을 다룰 때 명령줄 �
 | 피할 방식                                    | 바꿀 방식                                                   |
 |----------------------------------------------|-------------------------------------------------------------|
 | `tool --password "$PW"`                      | 표준 입력(`--password-stdin`), 파일 경로(`--password-file`) |
-| 셸 시작 파일(`.bashrc`)에 비밀 값을 `export` | 필요한 명령에서만 보호 저장소에서 읽어 표준 입력으로 전달   |
+| 쉘 시작 파일(`.bashrc`)에 비밀 값을 `export` | 필요한 명령에서만 보호 저장소에서 읽어 표준 입력으로 전달   |
 | `echo "$TOKEN" \| tool`을 대화형으로 입력    | `read -rs`로 입력받거나 보호 저장소에서 바로 파이프         |
 | 스크립트 안에 상수로 적기                    | 보호 저장소 이름만 적고 실행 시 조회                        |
 | `set -x`를 켠 채 비밀 처리                   | 비밀 처리 구간만 `set +x`                                   |
@@ -77,7 +77,7 @@ trap 'rm -f "$tmp"' EXIT
 
 - `printf`는 Bash 내장 명령이라 별도 프로세스가 생기지 않아 `ps`에 나타나지 않습니다. 외부 `echo`(`/bin/echo`)를 쓰지 않습니다.
 - `set -x`는 "the expanded value ... and its expanded arguments"를 출력하므로 비밀 처리 구간 앞뒤로 `set +x`·`set -x`를 둡니다.
-- 대화형 셸에서 어쩔 수 없이 값을 입력하면 `HISTCONTROL=ignorespace`(또는 `ignoreboth`)를 켜고 명령 앞에 공백을 둡니다. 원문: "lines which begin with a space character are not saved in the history list."
+- 대화형 쉘에서 어쩔 수 없이 값을 입력하면 `HISTCONTROL=ignorespace`(또는 `ignoreboth`)를 켜고 명령 앞에 공백을 둡니다. 원문: "lines which begin with a space character are not saved in the history list."
 - 값을 보관하는 쪽은 [Linux 자격증명 보호 저장](linux_credential_storage.md)을 함께 봅니다.
 - 🟡 `trap`과 here-string의 동작은 이번에 공식 매뉴얼 원문을 다시 확인하지 못했습니다.
 
@@ -170,7 +170,7 @@ repos:
 - [ ] 비밀은 표준 입력·파일 경로·자격 증명 객체로 넘긴다.
 - [ ] 비밀 처리 구간에 `set -x`, `Start-Transcript`가 켜져 있지 않다.
 - [ ] 임시 파일은 `umask 077`로 만들고 `trap`으로 지운다.
-- [ ] 셸 시작 파일과 CI 로그에 값이 출력되지 않는다.
+- [ ] 쉘 시작 파일과 CI 로그에 값이 출력되지 않는다.
 - [ ] pre-commit에 gitleaks가 있고, 예외에는 사유가 있다.
 - [ ] 노출 시 교체 절차와 담당자가 정해져 있다.
 
@@ -205,6 +205,6 @@ repos:
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-01
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

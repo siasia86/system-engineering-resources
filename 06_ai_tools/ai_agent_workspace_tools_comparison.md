@@ -36,7 +36,7 @@ Claude Code·Codex 같은 coding agent를 여러 개 돌리고, 원격이나 휴
 |-------------------|---------------------------|--------------------------|--------------------------|--------------------------------|------------------------------|------------------------------|
 | 형태              | 터미널 다중화기(Rust)     | 데스크톱 앱              | 코드 편집기              | 데몬 + 여러 화면               | 데스크톱 앱 + 서버           | 터미널 agent + 서버          |
 | 라이선스          | Apache-2.0                | MIT                      | Apache-2.0·GPL 혼합      | Apache-2.0(제3자 부분 제외)    | MIT(상표 제외)               | MIT                          |
-| 확인한 판         | v0.9.5                    | v1.4.298                 | v1.31.0                  | v0.20.2                        | v0.1.15                      | v2.4.6                       |
+| 확인한 버전       | v0.9.5                    | v1.4.298                 | v1.31.0                  | v0.20.2                        | v0.1.15                      | v2.4.6                       |
 | Windows           | 정식 지원(일부 기능 제외) | 지원                     | 지원                     | 설치 파일 있음(지원 명시 없음) | 지원(winget·scoop)           | 내려받기 빌드                |
 | Claude 실행       | CLI 그대로                | CLI 그대로 또는 SDK 채팅 | SDK(ACP) 또는 CLI 터미널 | CLI + Agent SDK                | Agent SDK로 Claude Code 구동 | Claude Code 구동 또는 API 키 |
 | 휴대폰            | 전용 앱 없음(SSH)         | iOS·Android 앱(beta)     | 없음                     | iOS·Android 앱                 | iOS·Android 앱               | 미확인                       |
@@ -46,7 +46,7 @@ Claude Code·Codex 같은 coding agent를 여러 개 돌리고, 원격이나 휴
 | 원격 수집         | 문서 언급 없음            | 있음(끌 수 있음)         | 이 조사 범위 밖          | 없음("no telemetry")           | 기본 켜짐(끌 수 있음)        | 미확인                       |
 
 - herdr Windows: 정식 지원입니다(공식 Windows 문서 "Native Windows support is generally available.", 확인일 2026-12-08). `herdr terminal attach`·live handoff·서명된 바이너리는 미지원이고 plugin은 preview입니다.
-- 판 번호는 모두 2026-12-08 확인값입니다. 여섯 도구 모두 릴리스가 잦습니다.
+- 버전 번호는 모두 2026-12-08 확인값입니다. 여섯 도구 모두 릴리스가 잦습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -76,7 +76,7 @@ Claude Code·Codex 같은 coding agent를 여러 개 돌리고, 원격이나 휴
 
 - 정책 문서: "Developers building products or services that interact with Claude's capabilities, including those using the Agent SDK, should use API key authentication through Claude Console or a supported cloud provider."
 - 같은 문서: 제3자 개발자가 자기 앱에 Claude.ai 로그인을 제공하거나 사용자 대신 구독 자격 증명으로 요청을 보내는 것을 허용하지 않습니다. 다만 최종 사용자가 "unmodified Claude Code binary with their own Claude subscription"으로 로그인하는 것은 막지 않습니다.
-- 지원 문서(2026-10-30 판): "Update June 15, 2026: We've paused the previously-announced changes to Claude Agent SDK usage." 그리고 "Claude Agent SDK, `claude -p`, and third-party app usage still draw from your subscription limits."
+- 지원 문서(2026-10-30 버전): "Update June 15, 2026: We've paused the previously-announced changes to Claude Agent SDK usage." 그리고 "Claude Agent SDK, `claude -p`, and third-party app usage still draw from your subscription limits."
 - 같은 지원 문서: Max·Ultra·Team 플랜의 월 API 크레딧은 연결된 Claude Console 조직의 API 키로 쓰는 Claude API·Agent SDK·`claude -p`에 적용됩니다. 플랜으로 로그인한 상태의 SDK·`claude -p` 사용은 구독 한도에서 차감됩니다.
 
 ### 정리
@@ -168,6 +168,6 @@ Claude Code·Codex 같은 coding agent를 여러 개 돌리고, 원격이나 휴
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

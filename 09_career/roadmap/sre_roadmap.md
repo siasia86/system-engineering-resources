@@ -44,7 +44,7 @@ Staff/Principal SRE (8년+)
    - Service Level Objective (목표)
    - Service Level Agreement (약속)
 
-2. **Error Budget (에러 예산)**
+2. **Error Budget (오류 예산)**
    - 100% - SLO = Error Budget
    - 예산 소진 시 배포 중단
 

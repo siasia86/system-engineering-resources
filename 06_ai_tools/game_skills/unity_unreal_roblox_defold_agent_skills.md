@@ -33,7 +33,7 @@ Unity·Unreal Engine·Roblox·Defold에서 Claude Code·Codex 같은 coding agen
 |--------|-------------------------------------------------------|-------------------------|--------------------------|
 | Unity  | Unity plugin(`Unity-Technologies/unity-agent-plugin`) | skill + Unity CLI       | v0.1.10-beta(2026-11-16) |
 | Unreal | Unreal MCP + Epic Claude Code plugin                  | 편집기 내장 MCP + skill | 실험 기능(Experimental)  |
-| Roblox | Roblox Studio MCP 서버                                | Studio 내장 MCP         | Studio 최신 판에 포함    |
+| Roblox | Roblox Studio MCP 서버                                | Studio 내장 MCP         | Studio 최신 버전에 포함  |
 | Defold | 없음(커뮤니티 설정 template만 확인)                   | -                       | -                        |
 | Godot  | 없음(커뮤니티 도구만 확인)                            | -                       | -                        |
 
@@ -49,10 +49,10 @@ Unity가 직접 내는 agent용 plugin입니다. 설치하면 Unity 기능별 sk
 |------------|-----------------------------------------------------------------------------------------------------------------|
 | 저장소     | [`Unity-Technologies/unity-agent-plugin`](https://github.com/Unity-Technologies/unity-agent-plugin)             |
 | 문서       | [About Unity's plugin](https://docs.unity.com/en-us/ai/unity-plugin/about-unity-plugin)(문서 갱신일 2026-11-17) |
-| 판         | v0.1.10-beta(2026-11-16). 발표 블로그 날짜는 2026-09-09                                                         |
+| 버전       | v0.1.10-beta(2026-11-16). 발표 블로그 날짜는 2026-09-09                                                         |
 | 라이선스   | Unity Companion License(Unity 의존 프로젝트용). GitHub 표시는 NOASSERTION                                       |
 | 지원 agent | 문서: Claude Code·Codex·Grok·Google Antigravity. README는 GitHub Copilot CLI도 적음                             |
-| 엔진 판    | Unity 6.0 이상                                                                                                  |
+| 엔진 버전  | Unity 6.0 이상                                                                                                  |
 | 구성       | 라우터 skill `using-unity` 1개와 `references/` 아래 하위 skill 35개(2026-12-08 저장소 트리 기준)                |
 
 **원문 인용과 풀이**
@@ -115,13 +115,13 @@ claude plugin install unity@unity-agent-plugin --scope local
 
 Unity 편집기와 빌드된 게임 안의 기능을 MCP 도구로 여는 커뮤니티 도구입니다. 제품 이름은 "AI Game Developer"이고 저장소 이름이 Unity-MCP입니다.
 
-| 항목     | 내용                                                                                       |
-|----------|--------------------------------------------------------------------------------------------|
-| 저장소   | [`IvanMurzak/Unity-MCP`](https://github.com/IvanMurzak/Unity-MCP)                          |
-| 판       | 2.0.1(2026-12-02), 생성 2025-04-02                                                         |
-| 라이선스 | Apache-2.0. 단, 의존 라이브러리 RQL·Code-Exec는 PolyForm Shield 1.0.0                      |
-| 엔진 판  | Unity 2022.3 이상. CI 시험 대상 2022.3·6000.0·6000.3·6000.6                                |
-| 형태     | MCP 서버 + Unity 플러그인 + CLI(`unity-mcp-cli`). MCP 대신 skill을 생성해 쓰는 방식도 있음 |
+| 항목      | 내용                                                                                       |
+|-----------|--------------------------------------------------------------------------------------------|
+| 저장소    | [`IvanMurzak/Unity-MCP`](https://github.com/IvanMurzak/Unity-MCP)                          |
+| 버전      | 2.0.1(2026-12-02), 생성 2025-04-02                                                         |
+| 라이선스  | Apache-2.0. 단, 의존 라이브러리 RQL·Code-Exec는 PolyForm Shield 1.0.0                      |
+| 엔진 버전 | Unity 2022.3 이상. CI 시험 대상 2022.3·6000.0·6000.3·6000.6                                |
+| 형태      | MCP 서버 + Unity 플러그인 + CLI(`unity-mcp-cli`). MCP 대신 skill을 생성해 쓰는 방식도 있음 |
 
 **원문 인용과 풀이**
 
@@ -170,13 +170,13 @@ unity-mcp-cli setup-mcp claude-code ./MyUnityProject --transport stdio
 
 Unity 편집기 안에 WebSocket 서버를 띄우고, Node.js MCP 서버가 그 WebSocket에 붙어 agent 요청을 전달하는 커뮤니티 MCP 구현입니다.
 
-| 항목     | 내용                                                                    |
-|----------|-------------------------------------------------------------------------|
-| 저장소   | [`CoderGamester/mcp-unity`](https://github.com/CoderGamester/mcp-unity) |
-| 판       | 1.5.0(2026-09-03), 마지막 push 2026-10-11                               |
-| 라이선스 | MIT                                                                     |
-| 엔진 판  | Unity 6 이상, Node.js 18 이상                                           |
-| 구성     | README 기준 MCP 도구 33개, 리소스 8개, 프롬프트 2개                     |
+| 항목      | 내용                                                                    |
+|-----------|-------------------------------------------------------------------------|
+| 저장소    | [`CoderGamester/mcp-unity`](https://github.com/CoderGamester/mcp-unity) |
+| 버전      | 1.5.0(2026-09-03), 마지막 push 2026-10-11                               |
+| 라이선스  | MIT                                                                     |
+| 엔진 버전 | Unity 6 이상, Node.js 18 이상                                           |
+| 구성      | README 기준 MCP 도구 33개, 리소스 8개, 프롬프트 2개                     |
 
 > "Runs a WebSocket server inside Unity and a Node.js server (acting as a WebSocket client to Unity) that implements the MCP."
 > — [mcp-unity README](https://github.com/CoderGamester/mcp-unity) (FAQ)
@@ -201,12 +201,12 @@ Unity 편집기 안에 WebSocket 서버를 띄우고, Node.js MCP 서버가 그 
 
 Zed가 제안한 Agent Client Protocol(ACP)로 agent를 Unity 편집기 창 안에서 돌리는 확장입니다.
 
-| 항목     | 내용                                                                      |
-|----------|---------------------------------------------------------------------------|
-| 저장소   | [`nuskey8/UnityAgentClient`](https://github.com/nuskey8/UnityAgentClient) |
-| 판       | v0.1.0(2025-11-05). 커밋 2개가 모두 같은 날이며 그 뒤 갱신 없음           |
-| 라이선스 | MIT                                                                       |
-| 엔진 판  | Unity 2021.3 이상                                                         |
+| 항목      | 내용                                                                      |
+|-----------|---------------------------------------------------------------------------|
+| 저장소    | [`nuskey8/UnityAgentClient`](https://github.com/nuskey8/UnityAgentClient) |
+| 버전      | v0.1.0(2025-11-05). 커밋 2개가 모두 같은 날이며 그 뒤 갱신 없음           |
+| 라이선스  | MIT                                                                       |
+| 엔진 버전 | Unity 2021.3 이상                                                         |
 
 > "Unity Agent Client is an editor extension that uses the Agent Client Protocol (ACP) proposed by Zed to enable any AI agent to run on the Unity editor."
 > — [UnityAgentClient README](https://github.com/nuskey8/UnityAgentClient)
@@ -218,7 +218,7 @@ MCP 서버와 반대 방향입니다. MCP 서버는 밖의 agent가 편집기를
 
 저장소 스스로 한계를 밝힙니다. C#을 고치면 도메인 다시 불러오기로 세션이 끊기므로, 용도는 코드 작성보다 프로젝트 이해와 문제 찾기입니다.
 
-- 🟡 유지 상태: 2025-11-05 이후 갱신이 없어 초기 판으로 멈춘 것으로 봅니다. ACP 규약과 어댑터가 그 뒤 바뀌었을 수 있습니다.
+- 🟡 유지 상태: 2025-11-05 이후 갱신이 없어 초기 버전으로 멈춘 것으로 봅니다. ACP 규약과 어댑터가 그 뒤 바뀌었을 수 있습니다.
 - 🔵 소스 관찰(실행하지 않음): 내장 MCP 서버를 등록하는 코드에 개발자 PC의 절대 경로가 들어 있어 다른 컴퓨터에서는 내장 서버가 동작하지 않을 가능성이 있습니다. 편집기가 여는 로컬 HTTP 포트(57123)는 인증이 없습니다.
 - 🟠 README 경고: agent 명령과 환경 변수(API 키 포함 가능)가 프로젝트의 `UserSettings` 폴더에 저장되므로, 저장소에 올라가지 않게 확인합니다.
 
@@ -243,7 +243,7 @@ Unreal Editor 프로세스 안에 MCP 서버를 넣은 Epic의 공식 plugin입�
 > "Unreal MCP is Experimental. Many features are still under development and APIs and data formats may change at any time."
 > — [Unreal MCP in Unreal Editor](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor)
 
-공식 기능이지만 실험 단계입니다. 도구 이름과 데이터 형식이 판마다 바뀔 수 있으므로, 출시할 프로젝트에 쓸 때는 조심하라는 뜻입니다.
+공식 기능이지만 실험 단계입니다. 도구 이름과 데이터 형식이 버전마다 바뀔 수 있으므로, 출시할 프로젝트에 쓸 때는 조심하라는 뜻입니다.
 
 > "The plugin exposes engine functionality as tools that an AI agent can call, such as spawning and editing actors, building Blueprints and Widget Blueprints, authoring materials, MetaSounds, PCG, Niagara, and Sequencer content"
 > — [Unreal MCP in Unreal Editor](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor)
@@ -352,7 +352,7 @@ agent가 Roblox 개발에서 자주 틀리는 사실(최근 바뀐 API, 한도, 
 | 항목     | 내용                                                                        |
 |----------|-----------------------------------------------------------------------------|
 | 저장소   | [`TabooHarmony/roblox-brain`](https://github.com/TabooHarmony/roblox-brain) |
-| 판       | v3.0.1(2026-12-02), 생성 2026-05-27                                         |
+| 버전     | v3.0.1(2026-12-02), 생성 2026-05-27                                         |
 | 라이선스 | MIT. "Not affiliated with Roblox Corporation."                              |
 | 구성     | skill 23개(core 6·gameplay 9·design 3·tools 5). v2의 33개를 v3에서 통합     |
 
@@ -412,12 +412,12 @@ skill 본문에 둔 상시 규칙입니다. Roblox에서 클라이언트가 보�
 
 Defold 프로젝트에 복사해 쓰는 `AGENTS.md`와 skill 13개 묶음입니다. 저장소 스스로 연구 프로젝트라고 밝힙니다.
 
-| 항목     | 내용                                                                                    |
-|----------|-----------------------------------------------------------------------------------------|
-| 저장소   | [`indiesoftby/defold-agent-config`](https://github.com/indiesoftby/defold-agent-config) |
-| 갱신     | 생성 2026-02-17, 마지막 push 2026-04-23, 릴리스 없음                                    |
-| 라이선스 | README·`LICENSE.md`는 CC0 1.0 Universal. GitHub 표시는 NOASSERTION                      |
-| 엔진 판  | Defold 1.12.2 이상, skill 스크립트용 Python 3.11 이상                                   |
+| 항목      | 내용                                                                                    |
+|-----------|-----------------------------------------------------------------------------------------|
+| 저장소    | [`indiesoftby/defold-agent-config`](https://github.com/indiesoftby/defold-agent-config) |
+| 갱신      | 생성 2026-02-17, 마지막 push 2026-04-23, 릴리스 없음                                    |
+| 라이선스  | README·`LICENSE.md`는 CC0 1.0 Universal. GitHub 표시는 NOASSERTION                      |
+| 엔진 버전 | Defold 1.12.2 이상, skill 스크립트용 Python 3.11 이상                                   |
 
 > "An example configuration of `AGENTS.md` and a set of skills (`.agents/`) for AI-assisted game development with the [Defold](https://defold.com) engine."
 > — [defold-agent-config README](https://github.com/indiesoftby/defold-agent-config)
@@ -465,7 +465,7 @@ Defold 프로젝트에 복사해 쓰는 `AGENTS.md`와 skill 13개 묶음입니�
 | roblox-game-skill       | Roblox | 아니오 | skill 1개              | 없음                      | 아니오             | 2026-03-04  |
 | defold-agent-config     | Defold | 아니오 | AGENTS.md + skill 13개 | CC0                       | 빌드만(HTTP)       | 2026-04-23  |
 
-- **공식 도구가 있으면 먼저 씁니다.** Unity·Unreal·Roblox는 엔진 회사가 직접 지침과 도구를 냅니다. 엔진 판이 바뀔 때 함께 따라올 가능성이 큽니다.
+- **공식 도구가 있으면 먼저 씁니다.** Unity·Unreal·Roblox는 엔진 회사가 직접 지침과 도구를 냅니다. 엔진 버전이 바뀔 때 함께 따라올 가능성이 큽니다.
 - **커뮤니티 도구는 공식이 못 채우는 부분에 더합니다.** 예를 들어 Roblox는 공식 MCP(조작)에 roblox-brain(틀리기 쉬운 사실)을 더하는 구성을 README가 직접 권합니다.
 - **편집기를 직접 조작하는 도구는 권한부터 정합니다.** 임의 코드 실행 도구(Unity `csharp-exec`, Unreal `execute_tool_script`, Roblox `execute_luau`)가 있으므로, agent의 권한 확인을 끄지 않고 작업 전에 commit합니다.
 - **유지 상태를 봅니다.** 갱신이 1년 가까이 멈춘 저장소는 엔진·규약 변화를 따라가지 못했을 수 있습니다.
@@ -525,6 +525,6 @@ Defold 프로젝트에 복사해 쓰는 `AGENTS.md`와 skill 13개 묶음입니�
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

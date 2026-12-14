@@ -4,7 +4,7 @@
 
 ## 구조
 
-| 디렉토리                   | 설명                                                                                             | 문서 수 |
+| 디렉터리                   | 설명                                                                                             | 문서 수 |
 |----------------------------|--------------------------------------------------------------------------------------------------|---------|
 | [hardening/](./hardening/) | 서버 강화 — iptables/nftables, SSH, 시크릿 관리, 로컬 보호 저장, gitleaks, AIDE, auditd, SELinux | 27      |
 | [cloud/](./cloud/)         | 클라우드 보안 — AWS Security, DDoS 방어, Network Firewall, Kubernetes 비밀값                     | 5       |

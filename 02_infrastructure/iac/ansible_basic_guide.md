@@ -2,7 +2,7 @@
 
 에이전트 없이 SSH로 서버를 설정하는 Ansible을 설치부터 첫 playbook 실행과 검증까지 이 문서만으로 따라 할 수 있게 정리했습니다. 팀 공용 운영, Vault 상세, playbook 예제 모음은 [함께 보기](#함께-보기)의 문서에서 다룹니다.
 
-- 기준 판: ansible-core 2.22.0(2026-11-02 release), ansible 묶음 패키지 15.0.0
+- 기준 버전: ansible-core 2.22.0(2026-11-02 release), ansible 묶음 패키지 15.0.0
 - 예제 시험: 2026-11-23, ansible-core 2.20.5와 Python 3.14에서 20절의 검증 순서를 로컬 대상(`ansible_connection=local`)으로 실행
 
 ## 목차
@@ -13,7 +13,7 @@
 | [4. Ad-hoc 명령 (1회성 실행)](#4-ad-hoc-명령-1회성-실행) / [5. Playbook 기초](#5-playbook-기초) / [6. 변수 우선순위](#6-변수-우선순위)              |
 | [7. Handler (변경 시에만 실행)](#7-handler-변경-시에만-실행) / [8. 조건문 / 반복문](#8-조건문--반복문) / [9. Template (Jinja2)](#9-template-jinja2) |
 | [10. Role 구조](#10-role-구조) / [11. 자주 쓰는 실행 옵션](#11-자주-쓰는-실행-옵션) / [12. 실습 순서 권장](#12-실습-순서-권장)                      |
-| [13. 모듈 상세 사용법](#13-모듈-상세-사용법) / [14. raw 모듈과 delegate_to](#14-raw-모듈과-delegate_to) / [15. 에러 처리](#15-에러-처리)            |
+| [13. 모듈 상세 사용법](#13-모듈-상세-사용법) / [14. raw 모듈과 delegate_to](#14-raw-모듈과-delegate_to) / [15. 오류 처리](#15-오류-처리)            |
 | [16. 태그](#16-태그) / [17. Dynamic Inventory](#17-dynamic-inventory) / [18. Vault — 시크릿 관리](#18-vault--시크릿-관리)                           |
 | [19. ansible-lint — 코드 품질 검사](#19-ansible-lint--코드-품질-검사) / [20. 검증](#20-검증) / [함께 보기](#함께-보기)                              |
 
@@ -41,7 +41,7 @@ Ansible은 제어 노드(명령을 실행하는 PC)에만 설치합니다. 대�
 | `ansible-core` | 명령, 엔진, `ansible.builtin` 모듈    | 2.22: 3.13 이상, 2.20·2.21: 3.12 이상, 2.18·2.19: 3.11 이상 |
 | `ansible`      | `ansible-core` + 커뮤니티 컬렉션 묶음 | 15.x는 core 2.22, 14.x는 2.21, 13.x는 2.20                  |
 
-pip는 설치된 Python이 지원하는 가장 새 판을 고릅니다. 예를 들어 Python 3.12에서는 core 2.22 대신 2.21이 설치됩니다.
+pip는 설치된 Python이 지원하는 가장 새 버전을 고릅니다. 예를 들어 Python 3.12에서는 core 2.22 대신 2.21이 설치됩니다.
 
 ```bash
 # 방법 A: Python 가상환경 + pip (배포판과 무관, 판 고정 쉬움)
@@ -77,8 +77,8 @@ ansible --version
 | 우선순위 | 위치                       | 설명          |
 |----------|----------------------------|---------------|
 | 1 (최고) | `ANSIBLE_CONFIG` 환경변수  | 명시적 지정   |
-| 2        | `./ansible.cfg`            | 현재 디렉토리 |
-| 3        | `~/.ansible.cfg`           | 홈 디렉토리   |
+| 2        | `./ansible.cfg`            | 현재 디렉터리 |
+| 3        | `~/.ansible.cfg`           | 홈 디렉터리   |
 | 4 (최저) | `/etc/ansible/ansible.cfg` | 시스템 전역   |
 
 ```bash
@@ -180,7 +180,7 @@ ansible-inventory --list -v
 | `--graph`           | 트리 구조 출력                  |
 | `--host <hostname>` | 특정 호스트 변수만 출력         |
 | `--vars`            | `--graph`에 변수 포함           |
-| `-i`                | inventory 파일/디렉토리 지정    |
+| `-i`                | inventory 파일/디렉터리 지정    |
 
 ### Docker 컨테이너 연결 (SSH 없이)
 
@@ -242,7 +242,7 @@ ansible webservers -i inventory/dev -m service -a "name=nginx state=restarted" -
 | dnf        | 패키지 관리 (RHEL)   | `-m dnf -a "name=htop state=present"`              |
 | apt        | 패키지 관리 (Ubuntu) | `-m apt -a "name=htop state=present"`              |
 | service    | 서비스 관리          | `-m service -a "name=nginx state=started"`         |
-| file       | 파일/디렉토리 관리   | `-m file -a "path=/tmp/dir state=directory"`       |
+| file       | 파일/디렉터리 관리   | `-m file -a "path=/tmp/dir state=directory"`       |
 | user       | 사용자 관리          | `-m user -a "name=deploy state=present"`           |
 | template   | 템플릿 배포          | Playbook 에서 사용                                 |
 | lineinfile | 파일 내 특정 줄 수정 | `-m lineinfile -a "path=... line=..."`             |
@@ -905,7 +905,7 @@ delegate_to: localhost
 
 ---
 
-## 15. 에러 처리
+## 15. 오류 처리
 
 ### block / rescue / always
 
@@ -1159,7 +1159,7 @@ playbook을 새로 쓰거나 고친 뒤 아래 순서로 확인합니다. 앞 �
 
 | 순서 | 확인 내용      | 명령                                                                      | 기대 결과                                |
 |------|----------------|---------------------------------------------------------------------------|------------------------------------------|
-| 1    | 설치           | `ansible --version`                                                       | core 판과 Python 판 출력                 |
+| 1    | 설치           | `ansible --version`                                                       | core 버전과 Python 버전 출력             |
 | 2    | 설정 파일      | `ansible-config dump --only-changed`                                      | 의도한 `ansible.cfg` 값만 표시           |
 | 3    | 인벤토리       | `ansible-inventory -i inventory --graph`                                  | 그룹과 호스트가 의도대로 묶임            |
 | 4    | 접속           | `ansible -i inventory all -m ansible.builtin.ping`                        | 모든 호스트 `SUCCESS`, `"ping": "pong"`  |
@@ -1200,7 +1200,7 @@ playbook을 새로 쓰거나 고친 뒤 아래 순서로 확인합니다. 앞 �
 - ansible-lint Profiles: [docs.ansible.com/projects/lint/profiles](https://docs.ansible.com/projects/lint/profiles/) — ★★★☆☆
 - Ansible Documentation: [Installing Ansible](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html) — ★★★☆☆
 - Ansible Documentation: [Releases and maintenance](https://docs.ansible.com/ansible/latest/reference_appendices/release_and_maintenance.html) — ★★★☆☆
-- PyPI: [ansible-core](https://pypi.org/project/ansible-core/) · [ansible](https://pypi.org/project/ansible/) — 판과 Python 요구 판 확인 2026-11-23 — ★★★☆☆
+- PyPI: [ansible-core](https://pypi.org/project/ansible-core/) · [ansible](https://pypi.org/project/ansible/) — 버전과 Python 요구 버전 확인 2026-11-23 — ★★★☆☆
 
 ---
 

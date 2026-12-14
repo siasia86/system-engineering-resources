@@ -3,7 +3,7 @@
 
 Syslog, GELF, Beats 같은 여러 입력으로 로그를 받아 저장·검색하고 알림을 거는 로그 관리 도구입니다. 저장은 OpenSearch 기반 Data Node가, 설정은 MongoDB가 맡습니다. 이 문서만으로 구성 이해 → 공식 Docker Compose로 설치와 초기 구성(preflight) → 입력 만들기와 로그 보내기 → 보존 설정 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: Graylog Open 7.2.2 (2026-11-23 확인)
+- 기준 버전: Graylog Open 7.2.2 (2026-11-23 확인)
 - 예제 시험: 2026-11-23 공식 compose(태그만 7.2.2로 고정)를 컨테이너로 실행해 preflight 완료, GELF UDP 입력 생성, 메시지 전송·검색, 기본 인덱스 세트를 API로 확인. 웹 화면 조작과 Forwarder·여러 노드 구성은 미실행
 
 ## 목차
@@ -44,7 +44,7 @@ Syslog, GELF, Beats 같은 여러 입력으로 로그를 받아 저장·검색�
 
 ## 2. 설치
 
-공식 compose 저장소(Graylog2/docker-compose)의 `open-core`를 씁니다. 이미지 태그는 판을 고정합니다.
+공식 compose 저장소(Graylog2/docker-compose)의 `open-core`를 씁니다. 이미지 태그는 버전을 고정합니다.
 
 ```bash
 git clone https://github.com/Graylog2/docker-compose.git
@@ -79,7 +79,7 @@ docker compose logs graylog | grep -A2 'initial configuration is accessible'
 
 1. 브라우저로 `http://127.0.0.1:9000`에 접속해 `admin`과 로그의 임시 비밀번호로 들어갑니다.
 2. 화면 순서대로 CA를 만들고, 인증서 갱신 정책을 정한 뒤, Data Node 인증서를 발급합니다.
-3. Data Node가 연결되면 구성 완료를 눌러 일반 기동으로 넘어갑니다. 화면 문구는 판마다 다를 수 있어 아래 API 순서와 같은 단계로 보면 됩니다.
+3. Data Node가 연결되면 구성 완료를 눌러 일반 기동으로 넘어갑니다. 화면 문구는 버전마다 다를 수 있어 아래 API 순서와 같은 단계로 보면 됩니다.
 4. Graylog가 다시 뜨면 `admin`과 `.env`를 만들 때 넣은 비밀번호로 로그인합니다.
 
 같은 절차를 API로 할 수도 있습니다(시험에서 확인한 순서, 헤더 `X-Requested-By` 필요).
@@ -150,7 +150,7 @@ printf '{"version":"1.1","host":"web01","short_message":"payment timeout","level
 | 순서 | 확인 내용 | 명령·방법                                                         | 기대 결과                        |
 |------|-----------|-------------------------------------------------------------------|----------------------------------|
 | 1    | 컨테이너  | `docker compose ps`                                               | 3개 모두 실행 중                 |
-| 2    | 판·상태   | `curl -s -u admin:… http://127.0.0.1:9000/api/system`             | `7.2.2`, `"lifecycle":"running"` |
+| 2    | 버전·상태 | `curl -s -u admin:… http://127.0.0.1:9000/api/system`             | `7.2.2`, `"lifecycle":"running"` |
 | 3    | Data Node | `curl -s -u admin:… http://127.0.0.1:9000/api/data_nodes`         | `CONNECTED`                      |
 | 4    | 입력      | `curl -s -u admin:… http://127.0.0.1:9000/api/system/inputstates` | `gelf-udp` `RUNNING`             |
 | 5    | 수신·검색 | 4절 메시지 전송 후 Search에서 `service:api`                       | 보낸 메시지가 보임               |
@@ -204,6 +204,6 @@ printf '{"version":"1.1","host":"web01","short_message":"payment timeout","level
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -101,7 +101,7 @@
 ## 참고 자료
 
 - Unity Test Framework (Unity 6.3 LTS): [docs.unity.com](https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/test-framework-introduction) — ★★★☆☆
-  - 편집기에 포함된 core 패키지라 Package Manager에서 판을 따로 고를 수 없습니다.
+  - 편집기에 포함된 core 패키지라 Package Manager에서 버전을 따로 고를 수 없습니다.
 - [게임 테스트 케이스 설계](game_test_case_design.md)
 - [게임 상태 테스트](game_state_testing.md)
 - [동시성 테스트](../testing/04_test_design/concurrency_testing.md)
@@ -122,6 +122,6 @@
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

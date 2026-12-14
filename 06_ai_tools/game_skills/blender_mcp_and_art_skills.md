@@ -44,7 +44,7 @@ AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D �
 | [seehiong/blender-mcp-bridge][bridge]     | 도구 93개(모델링·스컬프팅·건축·재질), 여러 LLM 녹화·재생 편집기     | MIT        | v0.1.4 (2026-09-13)                    | 153    | 미확인                            |
 
 - `ahujasid/blender-mcp`는 공식 서버와 헷갈리지 않도록 `ahujasid/mcp-for-blender`로 이름이 바뀌었습니다(옛 주소는 넘어감). Blender Foundation과는 무관한 커뮤니티 도구입니다.
-- 공식 Lab MCP는 blender.org의 Lab 페이지에서 안내하며, 저장소는 GitHub가 아니라 projects.blender.org에 있습니다. 지원하는 최소 Blender 판은 출처마다 달라 미확인입니다.
+- 공식 Lab MCP는 blender.org의 Lab 페이지에서 안내하며, 저장소는 GitHub가 아니라 projects.blender.org에 있습니다. 지원하는 최소 Blender 버전은 출처마다 달라 미확인입니다.
 - mcp-for-blender는 Poly Haven, Sketchfab, Poly Pizza 에셋 가져오기와 Meshy·Tripo·Hyper3D Rodin·Hunyuan3D·World Labs 생성 경로를 함께 제공합니다. 일부 생성 경로는 유료입니다. 원격 측정(telemetry)이 있으며 `disable_telemetry`로 끕니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -94,7 +94,7 @@ AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D �
 | 항목       | 내용                                                                                                  |
 |------------|-------------------------------------------------------------------------------------------------------|
 | 라이선스   | GPL-3.0-or-later                                                                                      |
-| 판·상태    | v0.4.6 (2026-12-07). 저장소 생성 2026-12-02, 판이 1~3일 간격으로 바뀜. 별 13,271                      |
+| 버전·상태  | v0.4.6 (2026-12-07). 저장소 생성 2026-12-02, 버전이 1~3일 간격으로 바뀜. 별 13,271                    |
 | 크기       | 네이티브 약 1.7~1.8 MB, WASM 약 0.8 MB. GPU 없이 동작                                                 |
 | 작성 방식  | 선언형 파이프 언어 `Sculta-Pipe`(`box \| bevel \| cut`), `top_rim`·`vertical` 같은 이름 기반 선택자   |
 | agent 연결 | MCP 서버(도구 4개: `eval`, `inspect`, `tx`, `export`), CLI, `SKILL.md`, GBNF 문법                     |
@@ -133,15 +133,15 @@ flange = box(4, 2, 0.4)
 
 ## 7. 고르는 기준
 
-| 상황                                    | 권장                                                                     |
-|-----------------------------------------|--------------------------------------------------------------------------|
-| 비용 없이 시작                          | blender-skills(skill만, 백그라운드 Blender 실행) 또는 공식 Lab MCP       |
-| 열린 Blender를 대화로 조작              | 공식 Lab MCP 또는 mcp-for-blender. 코드 실행을 줄이려면 rust-blender-mcp |
-| 무료 에셋을 장면에 바로 가져오기        | mcp-for-blender의 Poly Haven 가져오기                                    |
-| 이펙트                                  | effekseer-vfx-skill(엔진 재생까지)                                       |
-| 캐릭터 생성부터 동작까지 자동화(Unity)  | character-factory-skills(Tripo 비용 감안)                                |
-| 생성 모델을 자체 GPU로                  | Hunyuan3D-2 애드온(라이선스 확인), trellis_blender(라이선스 없음 주의)   |
-| 하드 서피스 소품을 agent로 여러 개 생성 | Sculta(Blender 불필요. 동작·리깅 없음, 판 변경이 잦아 고정 판으로 씀)    |
+| 상황                                    | 권장                                                                      |
+|-----------------------------------------|---------------------------------------------------------------------------|
+| 비용 없이 시작                          | blender-skills(skill만, 백그라운드 Blender 실행) 또는 공식 Lab MCP        |
+| 열린 Blender를 대화로 조작              | 공식 Lab MCP 또는 mcp-for-blender. 코드 실행을 줄이려면 rust-blender-mcp  |
+| 무료 에셋을 장면에 바로 가져오기        | mcp-for-blender의 Poly Haven 가져오기                                     |
+| 이펙트                                  | effekseer-vfx-skill(엔진 재생까지)                                        |
+| 캐릭터 생성부터 동작까지 자동화(Unity)  | character-factory-skills(Tripo 비용 감안)                                 |
+| 생성 모델을 자체 GPU로                  | Hunyuan3D-2 애드온(라이선스 확인), trellis_blender(라이선스 없음 주의)    |
+| 하드 서피스 소품을 agent로 여러 개 생성 | Sculta(Blender 불필요. 동작·리깅 없음, 버전 변경이 잦아 고정 버전으로 씀) |
 
 1. **skill부터 붙입니다.** 문서형 skill은 실행 권한이 없어 위험이 작습니다.
 2. **MCP는 하나만 고릅니다.** 여러 서버를 함께 켜면 같은 Blender에 명령이 겹칩니다.
@@ -158,7 +158,7 @@ flange = box(4, 2, 0.4)
 |-----------|-------------------------------------------------------------------------------------|
 | 🟡 미검증 | 모든 도구의 설치·실행·생성을 직접 해 보지 않았습니다                                |
 | 🟡 미검증 | blender-mcp-bridge의 임의 Python 실행 여부(README에 설명 없음)                      |
-| 🟡 미검증 | 공식 Lab MCP의 최소 지원 Blender 판, Claude의 Blender connector와의 관계            |
+| 🟡 미검증 | 공식 Lab MCP의 최소 지원 Blender 버전, Claude의 Blender connector와의 관계          |
 | 🟡 미검증 | 생성 서비스의 비용과 생성물 권리(약관 원문 미대조)                                  |
 | 🟡 미검증 | Sculta README의 화면 없는 Blender 대비 벤치마크(자체 측정), 게임 엔진 가져오기 결과 |
 

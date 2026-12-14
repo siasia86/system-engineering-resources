@@ -2,7 +2,7 @@
 
 kind(Kubernetes IN Docker)는 Docker 컨테이너를 Kubernetes 노드로 써서 PC 한 대에 클러스터를 만드는 도구입니다. 몇 분 안에 만들고 지울 수 있어 Kubernetes 학습, manifest·Helm chart 시험, CI에 맞습니다. 이 문서만으로 설치 → 클러스터 만들기 → 앱 배포 → 검증 → 삭제까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: kind v0.33.0(2026-08-26 release), 기본 노드 이미지 `kindest/node:v1.37.0`
+- 기준 버전: kind v0.33.0(2026-08-26 release), 기본 노드 이미지 `kindest/node:v1.37.0`
 - 예제 시험: 2026-11-27 설치(체크섬 일치)와 단일 노드 클러스터 생성·삭제를 실행(`kind create cluster --wait 180s` 약 36초, 노드 `v1.37.0`, 노드 OS Debian 13). 여러 노드 구성, 포트 매핑, 이미지 로드 등 나머지 명령은 미실행이며 kind 공식 문서 원본(kubernetes-sigs/kind `site/content/docs/user/`, 2026-11-23 확인)과 대조했습니다
 - 추가 시험: 2026-12-05, 다른 Linux 환경(kind v0.33.0, kubectl v1.37.3)에서 4절 3노드 클러스터(생성 약 21초), 5절 배포·접속, 6절 로컬 이미지, 7절 여러 클러스터, 8절 검증 1~9번을 실행해 기대 결과와 일치
 
@@ -65,7 +65,7 @@ kind version
 
 ### 2-3. kubectl 설치
 
-kubectl이 없으면 Kubernetes 공식 안내대로 설치합니다. 판은 클러스터 Kubernetes 판과 앞뒤 한 단계 안에서 맞춥니다.
+kubectl이 없으면 Kubernetes 공식 안내대로 설치합니다. 버전은 클러스터 Kubernetes 버전과 앞뒤 한 단계 안에서 맞춥니다.
 
 ```bash
 KVER=$(curl -Ls https://dl.k8s.io/release/stable.txt)
@@ -89,7 +89,7 @@ docker ps --filter name=kind                 # 노드 컨테이너
 ```
 
 - `kind create cluster`는 kubeconfig(`~/.kube/config`)에 `kind-<클러스터 이름>` context를 추가하고 그 context로 바꿉니다.
-- Kubernetes 판을 고르려면 `--image kindest/node:v1.36.4@sha256:...`처럼 release 안내에 적힌 다이제스트까지 붙인 이미지를 지정합니다. 각 kind 판은 함께 빌드된 노드 이미지만 보장합니다.
+- Kubernetes 버전을 고르려면 `--image kindest/node:v1.36.4@sha256:...`처럼 release 안내에 적힌 다이제스트까지 붙인 이미지를 지정합니다. 각 kind 버전은 함께 빌드된 노드 이미지만 보장합니다.
 
 삭제:
 
@@ -128,7 +128,7 @@ kubectl get nodes                            # lab-control-plane, lab-worker, la
 | 설정                      | 용도                                                     |
 |---------------------------|----------------------------------------------------------|
 | `nodes[].role`            | `control-plane` 또는 `worker`                            |
-| `nodes[].image`           | 노드별 이미지 (판 고정)                                  |
+| `nodes[].image`           | 노드별 이미지 (버전 고정)                                |
 | `extraPortMappings`       | 호스트 포트 → 노드 컨테이너 포트 (NodePort·Ingress 접속) |
 | `extraMounts`             | 호스트 디렉터리를 노드 컨테이너에 연결                   |
 | `networking.podSubnet` 등 | Pod·Service 대역 (사내 대역과 겹칠 때)                   |
@@ -220,7 +220,7 @@ kind delete cluster --name test
 
 | 순서 | 확인 내용     | 명령                                             | 기대 결과                          |
 |------|---------------|--------------------------------------------------|------------------------------------|
-| 1    | 설치          | `kind version`, `kubectl version --client`       | 판 번호                            |
+| 1    | 설치          | `kind version`, `kubectl version --client`       | 버전 번호                          |
 | 2    | 클러스터 존재 | `kind get clusters`                              | 만든 클러스터 이름                 |
 | 3    | context       | `kubectl config current-context`                 | `kind-<이름>`                      |
 | 4    | 노드          | `kubectl get nodes -o wide`                      | 모든 노드 `Ready`                  |
@@ -294,6 +294,6 @@ sudo sysctl fs.inotify.max_user_instances=512
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-05
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

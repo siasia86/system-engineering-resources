@@ -26,7 +26,7 @@ gitleaks는 git 저장소에서 API 키, 패스워드, 토큰 등 민감 정보�
 ### 주요 기능
 
 - git 커밋 히스토리 전체 스캔
-- 디렉토리·파일 스캔(`dir`)과 표준 입력 스캔(`stdin`)
+- 디렉터리·파일 스캔(`dir`)과 표준 입력 스캔(`stdin`)
 - 정규식 기반 커스텀 규칙과 기본 규칙 상속
 - 인코딩된 값 디코딩(percent·hex·base64)과 압축 파일 내부 스캔
 - `pre-commit` hook 통합
@@ -87,10 +87,10 @@ gitleaks version
 
 | 모드    | 명령어                       | 설명                              |
 |---------|------------------------------|-----------------------------------|
-| `git`   | `gitleaks git`               | 현재 디렉토리 git 히스토리 스캔   |
+| `git`   | `gitleaks git`               | 현재 디렉터리 git 히스토리 스캔   |
 | `git`   | `gitleaks git --pre-commit`  | 추적 중인 unstaged 변경사항 스캔  |
 | `git`   | `gitleaks git --staged`      | staged 변경사항 스캔 (pre-commit) |
-| `dir`   | `gitleaks dir .`             | git 없는 디렉토리 스캔            |
+| `dir`   | `gitleaks dir .`             | git 없는 디렉터리 스캔            |
 | `stdin` | `cat file \| gitleaks stdin` | 표준 입력으로 받은 내용 스캔      |
 
 `git` 모드는 내부적으로 `git log -p`의 patch를 검사하므로 이력에 추가된 내용만 봅니다. 현재 파일 내용 전체를 보려면 `dir` 모드를 함께 사용합니다. `dir`은 `file`, `directory` 별칭도 받으며 기본적으로 symlink를 따라가지 않습니다(`--follow-symlinks`로 변경).

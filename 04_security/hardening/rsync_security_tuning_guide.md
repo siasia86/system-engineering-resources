@@ -5,7 +5,7 @@ rsync를 서버 간 백업·배포에 사용할 때 필요한 전송 방식 선�
 
 이 문서는 rsync 자체가 백업 일관성·스냅샷·암호화를 모두 제공한다고 가정하지 않습니다. 데이터베이스는 별도 백업 도구 또는 스냅샷으로 일관된 시점을 확보한 뒤 rsync로 전송합니다.
 
-대상 판: 4·5절의 `auth digest`·`insecure links`·`rsync-ssl` stunnel 인증서 검증 강화는 rsync 3.5.0(2026-08-13) 이상을 전제로 합니다. 3.5.0은 경로 처리·daemon 프로토콜 보안 문제 33건을 수정했으며, 이전 판에서는 해당 설정이 무시되거나 동작이 다릅니다.
+대상 버전: 4·5절의 `auth digest`·`insecure links`·`rsync-ssl` stunnel 인증서 검증 강화는 rsync 3.5.0(2026-08-13) 이상을 전제로 합니다. 3.5.0은 경로 처리·daemon 프로토콜 보안 문제 33건을 수정했으며, 이전 버전에서는 해당 설정이 무시되거나 동작이 다릅니다.
 
 ## 목차
 
@@ -179,7 +179,7 @@ address = 192.0.2.1
 - plain chroot module은 chroot 자체가 탈출을 막으므로 `munge symlinks` 기본값이 `no`입니다. 예시는 수신 symlink를 저장소에서 사용할 수 없는 형태로 유지하도록 `yes`를 명시하며, module 안에 `/rsyncd-munged/` 경로가 없어야 합니다.
 - `insecure links = no`를 유지하여 daemon의 symlink race 방어를 사용합니다. `yes`는 symlink escape·TOCTOU 방어를 비활성화하므로 사용하지 않습니다.
 - `refuse options = delete`는 write-only 보관 module에서 client 삭제 옵션을 제한하는 방어층입니다.
-- `auth digest`와 `insecure links`는 rsync 3.5.0(2026-08-13)에서 추가된 매개변수입니다. 이전 판 daemon은 `IGNORING unknown parameter`를 로그에 남기고 무시하므로 daemon 쪽 `rsync --version`을 먼저 확인합니다.
+- `auth digest`와 `insecure links`는 rsync 3.5.0(2026-08-13)에서 추가된 매개변수입니다. 이전 버전 daemon은 `IGNORING unknown parameter`를 로그에 남기고 무시하므로 daemon 쪽 `rsync --version`을 먼저 확인합니다.
 
 ### secrets file 보호
 
@@ -476,6 +476,6 @@ SSH 키 교체는 기존 키를 먼저 삭제하지 않습니다. 새 제한 키
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

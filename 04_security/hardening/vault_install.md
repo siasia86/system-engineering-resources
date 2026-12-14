@@ -155,7 +155,7 @@ Initial Root Token: <initial-root-token>
 
 ### 4-3. Unseal
 
-Unseal Key를 명령행 인자로 전달하면 셸 히스토리나 프로세스 정보에 노출될 수 있습니다. 인자를 생략하고 대화형 입력을 사용하며, 설정된 threshold 수만큼 반복합니다.
+Unseal Key를 명령행 인자로 전달하면 쉘 히스토리나 프로세스 정보에 노출될 수 있습니다. 인자를 생략하고 대화형 입력을 사용하며, 설정된 threshold 수만큼 반복합니다.
 
 ```bash
 vault operator unseal
@@ -198,7 +198,7 @@ vault write auth/userpass/users/Secureuser123 \
 vault login -method=userpass username=Secureuser123
 ```
 
-🟡 예시 패스워드는 플레이스홀더입니다. 실제 패스워드를 명령행에 직접 입력하면 셸 히스토리나 프로세스 목록에 노출될 수 있으므로 승인된 시크릿 주입 절차를 사용합니다.
+🟡 예시 패스워드는 플레이스홀더입니다. 실제 패스워드를 명령행에 직접 입력하면 쉘 히스토리나 프로세스 목록에 노출될 수 있으므로 승인된 시크릿 주입 절차를 사용합니다.
 
 ### 시크릿 읽기/쓰기
 
@@ -354,11 +354,11 @@ DB_PASSWORD=$(vault kv get -field=password secret/myapp/db)
 export DB_PASSWORD
 ```
 
-애플리케이션에서는 가능한 경우 Vault Agent의 파일 템플릿이나 런타임 시크릿 주입 방식을 사용하여 시크릿의 셸 노출을 줄입니다.
+애플리케이션에서는 가능한 경우 Vault Agent의 파일 템플릿이나 런타임 시크릿 주입 방식을 사용하여 시크릿의 쉘 노출을 줄입니다.
 
 ### Tip 3: 감사 로그 활성화
 
-Vault 프로세스가 로그 파일을 생성할 수 있도록 디렉토리 권한을 먼저 설정합니다.
+Vault 프로세스가 로그 파일을 생성할 수 있도록 디렉터리 권한을 먼저 설정합니다.
 
 ```bash
 sudo install -d -o vault -g vault -m 0750 /var/log/vault
@@ -429,6 +429,6 @@ Unseal Key를 명령행 인자로 전달하지 말고 `vault operator unseal`을
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

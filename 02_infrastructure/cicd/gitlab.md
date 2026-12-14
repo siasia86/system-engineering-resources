@@ -3,7 +3,7 @@
 
 Git 저장소, Merge Request, CI/CD, 이슈 관리를 한 제품으로 제공하는 플랫폼입니다. GitLab.com(SaaS)과 자체 설치(Self-Managed)로 쓸 수 있고, 이 문서는 자체 설치를 중심으로 합니다. 이 문서만으로 요구 사항 확인 → Docker로 설치 → 첫 로그인과 저장소 → 검증까지 따라 할 수 있게 썼습니다. CI 파이프라인 작성은 함께 보기의 GitLab CI 문서에 있습니다.
 
-- 기준 판: GitLab CE 19.5 (`gitlab/gitlab-ce:19.5.8-ce.0`, 2026-11-23 확인)
+- 기준 버전: GitLab CE 19.5 (`gitlab/gitlab-ce:19.5.8-ce.0`, 2026-11-23 확인)
 - 예제 시험: 미실행. 작성 환경의 메모리가 공식 권장(단일 노드 16 GB)에 못 미쳐 컨테이너를 띄우지 않았고, 명령은 docs.gitlab.com 설치 문서와 대조했습니다
 
 ## 목차
@@ -21,7 +21,7 @@ Git 저장소, Merge Request, CI/CD, 이슈 관리를 한 제품으로 제공하
 | 항목      | GitLab.com (SaaS)        | Self-Managed (자체 설치)                |
 |-----------|--------------------------|-----------------------------------------|
 | 운영 주체 | GitLab                   | 직접 설치·백업·업그레이드               |
-| 판        | 요금제별 기능            | CE(`gitlab-ce` 이미지), EE(`gitlab-ee`) |
+| 버전      | 요금제별 기능            | CE(`gitlab-ce` 이미지), EE(`gitlab-ee`) |
 | 맞는 경우 | 운영 부담 없이 바로 사용 | 사내망·데이터 위치 요구, 외부 연결 제한 |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -65,7 +65,7 @@ docker ps --filter name=gitlab # STATUS가 (healthy)가 될 때까지 기다림
 
 - `external_url`은 사용자가 접속할 주소입니다. clone 주소와 메일 링크에 쓰이므로 처음부터 정확히 정합니다.
 - 호스트의 22번은 서버 관리용 sshd가 쓰므로 GitLab SSH는 2222로 공개했습니다. 이때 `gitlab_rails['gitlab_shell_ssh_port'] = 2222`를 `GITLAB_OMNIBUS_CONFIG`에 더하면 화면의 clone 주소에도 반영됩니다.
-- 이미지 태그는 `latest` 대신 판을 고정합니다.
+- 이미지 태그는 `latest` 대신 버전을 고정합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -96,7 +96,7 @@ git clone ssh://git@gitlab.example.com:2222/<그룹>/<프로젝트>.git
 | 상태 확인  | `docker exec gitlab gitlab-ctl status`                                                                     |
 | 설정 반영  | `/srv/gitlab/config/gitlab.rb` 수정 후 `docker exec gitlab gitlab-ctl reconfigure`                         |
 | 백업       | `docker exec -t gitlab gitlab-backup create` + `/etc/gitlab`의 `gitlab.rb`·`gitlab-secrets.json` 별도 보관 |
-| 업그레이드 | 공식 업그레이드 경로를 따라 판을 단계적으로 올림 (중간 판 건너뛰기 주의)                                   |
+| 업그레이드 | 공식 업그레이드 경로를 따라 버전을 단계적으로 올림 (중간 버전 건너뛰기 주의)                               |
 | 상태 점검  | `docker exec gitlab gitlab-rake gitlab:check SANITIZE=true`                                                |
 
 `gitlab-secrets.json`이 없으면 백업을 복원해도 암호화된 값(CI 변수 등)을 읽지 못하므로 백업과 함께 보관합니다.
@@ -164,6 +164,6 @@ git clone ssh://git@gitlab.example.com:2222/<그룹>/<프로젝트>.git
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

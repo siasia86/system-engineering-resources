@@ -242,7 +242,7 @@ sudo semanage boolean -l -C
 | `httpd_enable_homedirs`        | 사용자 홈 디렉터리 제공      |
 | `httpd_use_nfs`                | NFS 위 콘텐츠 사용           |
 
-더 좁은 불리언이 있으면 그것을 고릅니다. 예를 들어 웹 서버가 DB에만 붙으면 `httpd_can_network_connect`보다 `httpd_can_network_connect_db`가 범위가 좁습니다. 불리언 목록은 정책 판에 따라 다르므로 `semanage boolean -l`로 실제 존재를 확인합니다.
+더 좁은 불리언이 있으면 그것을 고릅니다. 예를 들어 웹 서버가 DB에만 붙으면 `httpd_can_network_connect`보다 `httpd_can_network_connect_db`가 범위가 좁습니다. 불리언 목록은 정책 버전에 따라 다르므로 `semanage boolean -l`로 실제 존재를 확인합니다.
 
 ### 포트
 

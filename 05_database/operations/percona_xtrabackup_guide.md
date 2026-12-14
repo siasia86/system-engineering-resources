@@ -927,9 +927,9 @@ mkdir -p /var/log/xtrabackup
 
 ## 8. 트러블슈팅
 
-### 8.1 일반적인 에러
+### 8.1 일반적인 오류
 
-#### 에러: "Failed to connect to MySQL server"
+#### 오류: "Failed to connect to MySQL server"
 
 ```bash
 # 원인: 접속 정보 오류
@@ -940,7 +940,7 @@ mysql -u backup -p  # 수동 접속 테스트
 SHOW GRANTS FOR 'backup'@'localhost';
 ```
 
-#### 에러: "Cannot create file"
+#### 오류: "Cannot create file"
 
 ```bash
 # 원인: 디스크 공간 부족 또는 권한 문제
@@ -949,7 +949,7 @@ df -h  # 디스크 공간 확인
 ls -ld /backup  # 권한 확인
 ```
 
-#### 에러: "LSN mismatch"
+#### 오류: "LSN mismatch"
 
 ```bash
 # 원인: Full Backup과 Incremental Backup의 LSN 불일치
@@ -961,7 +961,7 @@ cat /backup/inc/20240101-01/xtrabackup_checkpoints | grep from_lsn
 # 두 값이 일치해야 함
 ```
 
-#### 에러: "InnoDB: Operating system error number 2"
+#### 오류: "InnoDB: Operating system error number 2"
 
 ```bash
 # 원인: 파일 또는 디렉토리 없음
@@ -992,9 +992,9 @@ mv /var/lib/mysql_backup_20240101 /var/lib/mysql
 systemctl start mysqld
 ```
 
-### 8.3 binlog 관련 에러
+### 8.3 binlog 관련 오류
 
-#### 에러: "unknown variable 'default-character-set=utf8mb4'"
+#### 오류: "unknown variable 'default-character-set=utf8mb4'"
 
 ```bash
 # 원인: mysqlbinlog가 [client] 섹션의 설정을 읽음
@@ -1531,7 +1531,7 @@ xtrabackup --backup \
 
 - [ ] XtraBackup 버전이 MySQL 버전과 일치
 - [ ] 백업 전용 사용자 생성 및 권한 부여
-- [ ] 백업 디렉토리 생성 및 권한 설정
+- [ ] 백업 디렉터리 생성 및 권한 설정
 - [ ] 디스크 공간 충분 (DB 크기의 2배 이상)
 - [ ] 백업 스크립트 테스트 완료
 - [ ] Cron 작업 등록

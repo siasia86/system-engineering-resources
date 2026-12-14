@@ -108,7 +108,7 @@ MSBuild XML 기반입니다. 수동 편집 가능합니다.
 | `OutputType`            | `Exe` / `Library`         | 출력 타입                        |
 | `TreatWarningsAsErrors` | `true`                    | 경고를 오류로 처리               |
 
-### 멀티 타겟 프레임워크
+### 멀티 대상 프레임워크
 
 ```xml
 <!-- 여러 프레임워크 동시 타겟 -->

@@ -125,7 +125,7 @@ print(counter_delta(4_294_967_000, 200))   # 496
 
 ## 5. IEEE 754 부동소수점
 
-부동소수점(floating point)은 실수를 `부호 × 1.가수 × 2^지수` 꼴로 저장합니다. 현재 판은 IEEE 754-2019(Standard for Floating-Point Arithmetic, 2019-07-22 발행, 2026-11-16 확인 시 Active)입니다.
+부동소수점(floating point)은 실수를 `부호 × 1.가수 × 2^지수` 꼴로 저장합니다. 현재 버전은 IEEE 754-2019(Standard for Floating-Point Arithmetic, 2019-07-22 발행, 2026-11-16 확인 시 Active)입니다.
 
 | 형식               | 전체 비트 | 부호 | 지수(bias) | 가수(fraction) | 유효 자릿수(10진) |
 |--------------------|-----------|------|------------|----------------|-------------------|

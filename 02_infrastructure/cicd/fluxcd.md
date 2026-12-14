@@ -3,7 +3,7 @@
 
 Kubernetes 클러스터 안에서 Git·OCI·Helm 저장소를 주기적으로 읽어 클러스터 상태를 맞추는 GitOps 도구입니다. 여러 컨트롤러와 CRD(GitRepository, Kustomization, HelmRelease 등)로 이루어져 있고, 화면 없이 `kubectl`·`flux` 명령으로 다룹니다. 이 문서만으로 CLI 설치 → 클러스터에 설치 → Git 소스와 Kustomization 배포 → HelmRelease → 드리프트 복구 확인 → 검증까지 따라 할 수 있게 썼고, 마지막에 Argo CD와 비교합니다.
 
-- 기준 판: Flux v2.10.1 (2026-11-20, source-controller v1.10.2, kustomize-controller v1.10.2, helm-controller v1.7.2, notification-controller v1.10.1) (2026-11-27 확인)
+- 기준 버전: Flux v2.10.1 (2026-11-20, source-controller v1.10.2, kustomize-controller v1.10.2, helm-controller v1.7.2, notification-controller v1.10.1) (2026-11-27 확인)
 - 예제 시험: 2026-11-27 2~7절을 kind v0.33.0(Kubernetes v1.37.0) 단일 노드 클러스터에서 실행해 사전 점검, `flux install`, 공개 저장소(podinfo)의 Git 소스·Kustomization·HelmRelease 배포, 삭제·수정한 리소스 복구, suspend·resume, 잘못된 경로 오류, `flux uninstall` 뒤 워크로드 유지를 확인. `flux bootstrap`(Git 호스팅 토큰 필요), 이미지 자동 갱신, 알림(Provider·Alert), SOPS 복호화, 여러 클러스터 구성은 미실행
 
 ## 목차
@@ -35,7 +35,7 @@ Kubernetes 클러스터 안에서 Git·OCI·Helm 저장소를 주기적으로 �
 | image-reflector-controller  | ImageRepository, ImagePolicy                                       | 아니오    |
 | image-automation-controller | ImageUpdateAutomation                                              | 아니오    |
 
-- API 판: `source.toolkit.fluxcd.io/v1`, `kustomize.toolkit.fluxcd.io/v1`, `helm.toolkit.fluxcd.io/v2`, `notification.toolkit.fluxcd.io/v1`(시험한 v2.10.1의 `flux check` 출력 기준).
+- API 버전: `source.toolkit.fluxcd.io/v1`, `kustomize.toolkit.fluxcd.io/v1`, `helm.toolkit.fluxcd.io/v2`, `notification.toolkit.fluxcd.io/v1`(시험한 v2.10.1의 `flux check` 출력 기준).
 - Flux의 Kustomization(`kustomize.toolkit.fluxcd.io`)은 kustomize 도구의 `kustomization.yaml`과 다른 객체입니다. Flux Kustomization이 저장소의 경로를 가리키고, 그 경로 안에 `kustomization.yaml`이 있으면 kustomize로 빌드합니다.
 - Flux 프로젝트는 자체 웹 화면을 제공하지 않습니다. 화면이 필요하면 Flux Operator, Headlamp 플러그인, Capacitor 같은 생태계 도구를 씁니다.
 
@@ -69,7 +69,7 @@ flux install            # 기본 컨트롤러 4개
 flux check
 ```
 
-- v2.10.1의 사전 점검은 `Kubernetes 1.37.0 >=1.35.0-0`처럼 최소 판을 보여 줍니다. Flux는 최근 Kubernetes minor 판 세 개만 지원합니다.
+- v2.10.1의 사전 점검은 `Kubernetes 1.37.0 >=1.35.0-0`처럼 최소 버전을 보여 줍니다. Flux는 최근 Kubernetes minor 버전 세 개만 지원합니다.
 - 이미지 자동 갱신까지 쓰려면 `flux install --components-extra=image-reflector-controller,image-automation-controller`로 설치합니다(시험에서 컨트롤러 6개가 뜸).
 - `flux install`은 시험·개발용입니다. 운영은 설치 매니페스트를 Git에 두고 Flux가 자신을 관리하게 하는 `flux bootstrap`을 씁니다(8절).
 
@@ -309,6 +309,6 @@ flux bootstrap github \
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

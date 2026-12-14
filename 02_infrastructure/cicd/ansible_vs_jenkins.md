@@ -96,7 +96,7 @@ Jenkins: CI/CD 파이프라인 및 빌드 자동화 도구
 - 배포 승인 프로세스
 - 스케줄 기반 작업
 
-**자동화 워크플로우:**
+**자동화 워크플로:**
 - 다단계 배포 (Dev → Staging → Prod)
 - 알림 (Slack, Email)
 - 빌드 히스토리 관리
@@ -138,7 +138,7 @@ pipeline {
 - 서버 수: 10대 이하
 - 간단한 배포 프로세스
 
-**워크플로우:**
+**워크플로:**
 ```bash
 # 1. 코드 수정
 vim backup.py
@@ -170,7 +170,7 @@ ansible-playbook -i inventory.ini deploy.yml
 - 복잡한 테스트 파이프라인
 - 간단한 배포 (단일 서버)
 
-**워크플로우:**
+**워크플로:**
 ```groovy
 // Jenkinsfile
 pipeline {
@@ -379,7 +379,7 @@ pipeline {
         daemon_reload: yes
 ```
 
-**워크플로우:**
+**워크플로:**
 ```bash
 # 1. 개발자가 코드 수정
 vim backup.py

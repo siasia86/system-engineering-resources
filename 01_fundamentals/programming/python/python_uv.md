@@ -18,7 +18,7 @@ uv는 Astral이 Rust로 만든 Python 패키지·버전 관리 도구입니다. 
 |-------------|-------------------------------------------------------------------------------------------|
 | 만든 곳     | Astral (Ruff를 만든 회사)                                                                 |
 | 형태        | Rust로 만든 단일 실행 파일 `uv`, 보조 실행 파일 `uvx`                                     |
-| 최신 판     | 0.13.9 (2026-11-17)                                                                       |
+| 최신 버전   | 0.13.9 (2026-11-17)                                                                       |
 | 하는 일     | Python 버전 설치, 가상환경, 패키지 설치·잠금, 프로젝트 관리, CLI 도구 설치                |
 | Python 출처 | Astral의 `python-build-standalone` 빌드. CPython은 Linux용 공식 배포 바이너리가 없기 때문 |
 | 설치 단위   | 사용자 홈 아래(`~/.local/bin`, `~/.local/share/uv`). root 권한이 필요하지 않음            |
@@ -26,7 +26,7 @@ uv는 Astral이 Rust로 만든 Python 패키지·버전 관리 도구입니다. 
 SE 관점의 장점은 세 가지입니다.
 
 - **도구 하나로 통일**: pyenv·venv·pip·pipx·pip-tools를 각각 설치하고 맞출 필요가 없습니다.
-- **배포판과 무관한 Python**: Ubuntu·Rocky Linux 어디서든 같은 방법으로 원하는 Python 판을 설치합니다.
+- **배포판과 무관한 Python**: Ubuntu·Rocky Linux 어디서든 같은 방법으로 원하는 Python 버전을 설치합니다.
 - **시스템 Python과 분리**: 사용자 홈에 설치하므로 `/usr/bin/python3`를 쓰는 시스템 도구에 영향을 주지 않습니다(3절).
 
 [⬆ 목차로 돌아가기](#목차)
@@ -62,7 +62,7 @@ Linux 배포판의 `apt`·`dnf`·`cloud-init`·`netplan` 같은 시스템 도구
 | `update-alternatives` 미사용    | `python3`가 가리키는 대상을 바꾸면 시스템 도구가 다른 Python으로 실행됨                            |
 | `--no-bin`으로 설치             | 기본값은 `~/.local/bin`에 `python3.X`를 만듦. `--no-bin`이면 PATH에 Python 실행 파일을 만들지 않음 |
 | `--default` 미사용              | 실험 기능으로 `python`·`python3` 이름까지 만들어 PATH의 `python3`를 가릴 수 있음                   |
-| 설치 전후 비교                  | `/usr/bin/python3`의 링크 대상·판과 `command -v python3` 결과가 같은지 확인                        |
+| 설치 전후 비교                  | `/usr/bin/python3`의 링크 대상·버전과 `command -v python3` 결과가 같은지 확인                      |
 
 설치 전후 비교는 다음처럼 합니다.
 
@@ -79,13 +79,13 @@ PEP 668에 따라 Ubuntu 23.04 이후·Debian 12 이후처럼 `EXTERNALLY-MANAGE
 
 ### deadsnakes PPA를 쓰지 않는 이유
 
-| 항목             | deadsnakes PPA                                         | uv                                     |
-|------------------|--------------------------------------------------------|----------------------------------------|
-| 설치 위치        | `apt`·`sudo`로 `/usr/bin/python3.X` 설치               | 사용자 홈, root 불필요                 |
-| 대상 배포판      | Ubuntu만 (22.04·24.04·26.04, 각 배포판 기본 판은 제외) | Ubuntu·Rocky Linux 등 glibc Linux 공통 |
-| 보안 갱신        | PPA 설명에 "적시 갱신을 보장하지 않음"이라고 명시      | uv로 새 patch 판을 설치해 교체         |
-| 배포판 모듈 호환 | Ubuntu 저장소의 컴파일 모듈과 대개 맞지 않음           | 가상환경 안에서 PyPI 패키지 사용       |
-| 시스템 영향      | `/usr` 아래 파일이 늘고 패키지 관리자 의존성에 엮임    | `/usr`를 건드리지 않음                 |
+| 항목             | deadsnakes PPA                                           | uv                                     |
+|------------------|----------------------------------------------------------|----------------------------------------|
+| 설치 위치        | `apt`·`sudo`로 `/usr/bin/python3.X` 설치                 | 사용자 홈, root 불필요                 |
+| 대상 배포판      | Ubuntu만 (22.04·24.04·26.04, 각 배포판 기본 버전은 제외) | Ubuntu·Rocky Linux 등 glibc Linux 공통 |
+| 보안 갱신        | PPA 설명에 "적시 갱신을 보장하지 않음"이라고 명시        | uv로 새 patch 버전을 설치해 교체       |
+| 배포판 모듈 호환 | Ubuntu 저장소의 컴파일 모듈과 대개 맞지 않음             | 가상환경 안에서 PyPI 패키지 사용       |
+| 시스템 영향      | `/usr` 아래 파일이 늘고 패키지 관리자 의존성에 엮임      | `/usr`를 건드리지 않음                 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -93,7 +93,7 @@ PEP 668에 따라 Ubuntu 23.04 이후·Debian 12 이후처럼 `EXTERNALLY-MANAGE
 
 ## 4. 설치
 
-공식 독립 설치 스크립트(`https://astral.sh/uv/install.sh`)는 간단하지만 셸 profile을 바꿀 수 있습니다. 서버나 공용 계정에서는 GitHub Releases 배포물을 받아 sha256을 대조한 뒤 `~/.local/bin`에 직접 넣는 방법을 권합니다.
+공식 독립 설치 스크립트(`https://astral.sh/uv/install.sh`)는 간단하지만 쉘 profile을 바꿀 수 있습니다. 서버나 공용 계정에서는 GitHub Releases 배포물을 받아 sha256을 대조한 뒤 `~/.local/bin`에 직접 넣는 방법을 권합니다.
 
 ```bash
 # Linux x86_64 기준 (aarch64는 이름의 x86_64를 aarch64로 바꿈)
@@ -120,8 +120,8 @@ Python 설치:
 ~/.local/bin/uv python list --only-installed
 ```
 
-- 갱신: 직접 설치한 경우 새 판을 같은 방법으로 받아 교체합니다. `uv self update`는 공식 독립 설치기로 설치했을 때만 동작하며 셸 profile을 바꿀 수 있습니다(`UV_NO_MODIFY_PATH=1`로 막음).
-- 제거: `uv cache clean` 뒤 `uv python dir`·`uv tool dir`이 가리키는 디렉토리와 `~/.local/bin/uv`·`~/.local/bin/uvx`를 지웁니다.
+- 갱신: 직접 설치한 경우 새 버전을 같은 방법으로 받아 교체합니다. `uv self update`는 공식 독립 설치기로 설치했을 때만 동작하며 쉘 profile을 바꿀 수 있습니다(`UV_NO_MODIFY_PATH=1`로 막음).
+- 제거: `uv cache clean` 뒤 `uv python dir`·`uv tool dir`이 가리키는 디렉터리와 `~/.local/bin/uv`·`~/.local/bin/uvx`를 지웁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -163,9 +163,9 @@ uv pip sync --python .venv requirements.txt
 |-----------------------------------|----------------------------------------|
 | `uv python list --only-installed` | 설치된 Python 목록                     |
 | `uv python find 3.13`             | 3.13 실행 파일 경로                    |
-| `uv python pin 3.13`              | 현재 디렉토리에 `.python-version` 작성 |
+| `uv python pin 3.13`              | 현재 디렉터리에 `.python-version` 작성 |
 | `uv python uninstall 3.12`        | 관리 Python 제거                       |
-| `uv python dir`                   | 관리 Python 설치 디렉토리              |
+| `uv python dir`                   | 관리 Python 설치 디렉터리              |
 
 ### cron·systemd에서 쓰기
 
@@ -193,7 +193,7 @@ uv sync                          # .venv를 uv.lock과 맞춤 (다른 서버·CI
 uv run python -c "import requests; print('ok')"   # ok
 ```
 
-- `uv.lock`은 commit해서 다른 서버·CI가 같은 판을 쓰게 합니다.
+- `uv.lock`은 commit해서 다른 서버·CI가 같은 버전을 쓰게 합니다.
 - `uv run`은 실행 전에 환경을 잠금 파일과 맞춘 뒤 프로젝트 가상환경에서 명령을 실행합니다.
 
 ### CLI 도구 설치 (pipx 대체)

@@ -20,7 +20,7 @@ skill은 agent가 필요할 때 읽는 지침 묶음입니다. 폴더 하나에 
 
 게임 제작 skill이 따로 필요한 이유는 다음과 같습니다.
 
-- **엔진 지식의 빈틈**: 모델은 일반 코드는 잘 쓰지만, 엔진 판마다 바뀐 API, 조용히 실패하는 설정, 플랫폼 한도 같은 사실을 자주 틀립니다. 예를 들어 [roblox-brain](./unity_unreal_roblox_defold_agent_skills.md#42-tabooharmonyroblox-brain)은 모델이 틀리기 쉬운 사실만 골라 담았다고 밝힙니다.
+- **엔진 지식의 빈틈**: 모델은 일반 코드는 잘 쓰지만, 엔진 버전마다 바뀐 API, 조용히 실패하는 설정, 플랫폼 한도 같은 사실을 자주 틀립니다. 예를 들어 [roblox-brain](./unity_unreal_roblox_defold_agent_skills.md#42-tabooharmonyroblox-brain)은 모델이 틀리기 쉬운 사실만 골라 담았다고 밝힙니다.
 - **결과 확인의 어려움**: 게임은 화면과 조작감으로 평가해야 하는데 agent는 화면을 직접 보지 못합니다. 그래서 많은 skill이 headless 캡처, 텍스트 판독, 독립 검토 agent 같은 확인 방법을 함께 줍니다.
 - **에셋 일관성**: 이미지 모델에 스프라이트를 통째로 맡기면 프레임마다 모양이 달라집니다. 에셋 skill은 기준 이미지나 3D 가이드로 일관성을 잡습니다.
 - **작업 순서**: 기획 → 회색 상자 → 구현 → 검증 → 다듬기처럼 사람 개발팀이 쓰는 순서를 agent에 줍니다.
@@ -41,7 +41,7 @@ skill은 agent가 필요할 때 읽는 지침 묶음입니다. 폴더 하나에 
 | 형태        | agent에 주는 것                       | 장점                              | 대가                                        | 예                                                |
 |-------------|---------------------------------------|-----------------------------------|---------------------------------------------|---------------------------------------------------|
 | 지식 skill  | 사실·모범 사례·작업 절차              | 포트·권한 문제가 없고 붙이기 쉬움 | 설명이 매 세션 문맥을 씀, 실제 확인은 못 함 | GodotPrompter, roblox-brain, sakurai-skill        |
-| skill + CLI | 지식과 headless 실행 스크립트         | 결과를 스스로 실행·캡처해 확인    | 셸 권한 필요, 스크립트 검토 필요            | godogen, haxqer/godot-skill, Unity 공식 plugin    |
+| skill + CLI | 지식과 headless 실행 스크립트         | 결과를 스스로 실행·캡처해 확인    | 쉘 권한 필요, 스크립트 검토 필요            | godogen, haxqer/godot-skill, Unity 공식 plugin    |
 | MCP 서버    | 실행 중인 편집기·게임을 조작하는 도구 | 실시간 조작, 화면·상태 직접 확인  | 로컬 포트, 인증, 임의 코드 실행 위험        | Unreal MCP, Roblox Studio MCP, godot-mcp-pro      |
 | pipeline    | 여러 역할 agent를 오래 돌리는 실행기  | 기획부터 시험까지 자동 반복       | 실행 시간·토큰이 큼, 무인 실행              | GodotMaker, Claude-Code-Game-Studios(Studio mode) |
 
@@ -75,7 +75,7 @@ MCP 일반 구조와 보안 점검은 [MCP 프로토콜 가이드](../mcp_protoc
 | 스프라이트·이펙트·3D 에셋을 만들고 싶다  | [에셋](./game_asset_agent_skills.md)                                       |
 | Blender를 agent로 조작하고 싶다          | [Blender MCP·아트 skill](./blender_mcp_and_art_skills.md)                  |
 | 웹 게임, 원작 각색, 기획 검토가 필요하다 | [웹 게임·기획](./web_and_design_game_skills.md)                            |
-| 출처·판·라이선스 원자료를 보고 싶다      | [참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)      |
+| 출처·버전·라이선스 원자료를 보고 싶다    | [참조 노트](../../_reference/game_dev_agent_skills_official_notes.md)      |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -103,7 +103,7 @@ MCP 일반 구조와 보안 점검은 [MCP 프로토콜 가이드](../mcp_protoc
 
 ### 고르는 기준
 
-1. **공식 도구가 있으면 먼저 씁니다.** Unity·Unreal·Roblox는 엔진 회사가 skill이나 MCP를 직접 냅니다. 엔진 판이 바뀔 때 함께 따라올 가능성이 큽니다.
+1. **공식 도구가 있으면 먼저 씁니다.** Unity·Unreal·Roblox는 엔진 회사가 skill이나 MCP를 직접 냅니다. 엔진 버전이 바뀔 때 함께 따라올 가능성이 큽니다.
 2. **지식 skill부터 붙입니다.** 포트·권한 문제가 없고 기존 작업 방식에 바로 더할 수 있습니다.
 3. **확인 수단이 있는지 봅니다.** 스크린샷, 텍스트 판독, 독립 검토, 블라인드 플레이 같은 확인 방법이 없는 skill은 "실행됨"과 "잘 동작함"을 구분하지 못합니다.
 4. **문맥 비용을 따집니다.** skill이 많을수록 매 세션 설명이 문맥에 올라갑니다. router 하나와 쓰는 엔진 묶음만 설치하라는 권고가 여러 저장소에 있습니다.

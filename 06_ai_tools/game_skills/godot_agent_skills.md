@@ -43,13 +43,13 @@ skill은 agent가 필요할 때 읽는 "구조화된 분야 지식"입니다. �
 
 Claude Code·Codex·Antigravity용 skill 2개로 Godot(그리고 Bevy·Babylon.js·three.js·HTML) 게임과 영상을 만들게 하는 묶음입니다.
 
-| 항목     | 내용                                                    |
-|----------|---------------------------------------------------------|
-| 저장소   | [`htdt/godogen`](https://github.com/htdt/godogen)       |
-| 라이선스 | MIT                                                     |
-| 갱신     | 생성 2026-02-06, 마지막 push 2026-11-21, 릴리스 없음    |
-| 구성     | `engine-guide`(엔진 안내), `asset-gen`(에셋 생성) 2개   |
-| Godot 판 | "Godot 4"(세부 최소 판은 미확인). C#과 GDScript 중 선택 |
+| 항목       | 내용                                                      |
+|------------|-----------------------------------------------------------|
+| 저장소     | [`htdt/godogen`](https://github.com/htdt/godogen)         |
+| 라이선스   | MIT                                                       |
+| 갱신       | 생성 2026-02-06, 마지막 push 2026-11-21, 릴리스 없음      |
+| 구성       | `engine-guide`(엔진 안내), `asset-gen`(에셋 생성) 2개     |
+| Godot 버전 | "Godot 4"(세부 최소 버전은 미확인). C#과 GDScript 중 선택 |
 
 **원문 인용과 풀이**
 
@@ -61,7 +61,7 @@ Claude Code·Codex·Antigravity용 skill 2개로 Godot(그리고 Bevy·Babylon.j
 > "The agent is already a capable developer. Godogen doesn't plan for it, check its work or decide when it's done."
 > — [godogen README](https://github.com/htdt/godogen)
 
-설계 철학을 밝히는 문장입니다. skill이 계획·검수·완료 판정을 강제하지 않고, agent가 스스로 못 하는 부분(엔진 함정, 화면 캡처 방법, 에셋 생성 도구)만 줍니다. README는 초기 판에 있던 계획 분해, 하위 agent별 단계, 채점 같은 장치를 "As models got better, each of those became something the agent does better on its own."이라며 걷어냈다고 설명합니다. 모델이 좋아질수록 skill은 얇아진다는 사례입니다.
+설계 철학을 밝히는 문장입니다. skill이 계획·검수·완료 판정을 강제하지 않고, agent가 스스로 못 하는 부분(엔진 함정, 화면 캡처 방법, 에셋 생성 도구)만 줍니다. README는 초기 버전에 있던 계획 분해, 하위 agent별 단계, 채점 같은 장치를 "As models got better, each of those became something the agent does better on its own."이라며 걷어냈다고 설명합니다. 모델이 좋아질수록 skill은 얇아진다는 사례입니다.
 
 > "Say what assets may cost ("free", "local only", a budget) and generation follows it. Otherwise the agent asks before its first paid call."
 > — [godogen README](https://github.com/htdt/godogen)
@@ -89,13 +89,13 @@ npx skills add htdt/godogen
 
 Godot 4.3 이상의 GDScript·C# 개발 지식을 skill 59개와 전문 agent 9개로 주는 plugin입니다.
 
-| 항목     | 내용                                                                |
-|----------|---------------------------------------------------------------------|
-| 저장소   | [`jame581/GodotPrompter`](https://github.com/jame581/GodotPrompter) |
-| 판       | v1.18.0(2026-11-29)                                                 |
-| 라이선스 | MIT                                                                 |
-| 구성     | 배포 skill 59개, 전문 agent 9개, SessionStart hook                  |
-| Godot 판 | 4.3 이상 기준. 4.5~4.8 기능은 따로 표시                             |
+| 항목       | 내용                                                                |
+|------------|---------------------------------------------------------------------|
+| 저장소     | [`jame581/GodotPrompter`](https://github.com/jame581/GodotPrompter) |
+| 버전       | v1.18.0(2026-11-29)                                                 |
+| 라이선스   | MIT                                                                 |
+| 구성       | 배포 skill 59개, 전문 agent 9개, SessionStart hook                  |
+| Godot 버전 | 4.3 이상 기준. 4.5~4.8 기능은 따로 표시                             |
 
 **원문 인용과 풀이**
 
@@ -185,12 +185,12 @@ npx skills add thedivergentai/Game-Dev-Agentic-Skills/skills/godot-characterbody
 
 Codex 형식 skill loader용 단일 skill(`godot`)입니다. 모든 검증 결과를 텍스트로 돌려받게 설계했습니다.
 
-| 항목     | 내용                                                          |
-|----------|---------------------------------------------------------------|
-| 저장소   | [`haxqer/godot-skill`](https://github.com/haxqer/godot-skill) |
-| 판       | v0.5.0(2026-09-23)                                            |
-| 라이선스 | MIT                                                           |
-| Godot 판 | 4.7에서 검증, 4.x 호환 주장                                   |
+| 항목       | 내용                                                          |
+|------------|---------------------------------------------------------------|
+| 저장소     | [`haxqer/godot-skill`](https://github.com/haxqer/godot-skill) |
+| 버전       | v0.5.0(2026-09-23)                                            |
+| 라이선스   | MIT                                                           |
+| Godot 버전 | 4.7에서 검증, 4.x 호환 주장                                   |
 
 **원문 인용과 풀이**
 
@@ -207,7 +207,7 @@ Codex 형식 skill loader용 단일 skill(`godot`)입니다. 모든 검증 결�
 > "The bundled dispatcher fallback and runtime runner require a local `godot` CLI with shell access."
 > — [godot-skill README](https://github.com/haxqer/godot-skill)
 
-로컬 `godot` 실행 파일과 셸 권한이 전제입니다. agent가 셸에서 Python 스크립트와 Godot을 실행합니다.
+로컬 `godot` 실행 파일과 쉘 권한이 전제입니다. agent가 쉘에서 Python 스크립트와 Godot을 실행합니다.
 
 - 동봉 도구: 프로젝트 생성(`scaffold_project.py --preset pixel2d|hd2d|3d|ui`), API 조회(`api_lookup.py`), 정적 lint, 장면 입력 fuzzing(`smoke_scenes.py`), 효과음·음악 생성, 내보내기(`export_project.py`).
 - 설치: README는 `skill/godot/` 폴더를 skills 폴더에 복사하거나 `dist/godot.zip`을 풀라고 안내합니다.
@@ -219,14 +219,14 @@ Codex 형식 skill loader용 단일 skill(`godot`)입니다. 모든 검증 결�
 
 게임 아이디어를 기획서(GDD)로 만들고, 여러 역할 agent를 CLI가 오래 돌려 2D Godot 시제품을 만드는 workflow입니다.
 
-| 항목       | 내용                                                                                        |
-|------------|---------------------------------------------------------------------------------------------|
-| 저장소     | [`RandallLiuXin/GodotMaker`](https://github.com/RandallLiuXin/GodotMaker)                   |
-| 판         | v1.1.0(2026-09-11), 마지막 push 2026-10-23                                                  |
-| 라이선스   | Business Source License 1.1(GitHub 표시 NOASSERTION). 각 판 배포 4년 뒤 Apache-2.0으로 전환 |
-| 구성       | skill 41개(역할·도구 23, 에셋 10, 검토 8) + `godotmaker-cli`                                |
-| 요구 사항  | Godot 4.5 이상, Node.js 22 이상, Python 3.10 이상, Git 2.30 이상                            |
-| 지원 agent | Claude Code, Codex, OpenCode, Pi                                                            |
+| 항목       | 내용                                                                                          |
+|------------|-----------------------------------------------------------------------------------------------|
+| 저장소     | [`RandallLiuXin/GodotMaker`](https://github.com/RandallLiuXin/GodotMaker)                     |
+| 버전       | v1.1.0(2026-09-11), 마지막 push 2026-10-23                                                    |
+| 라이선스   | Business Source License 1.1(GitHub 표시 NOASSERTION). 각 버전 배포 4년 뒤 Apache-2.0으로 전환 |
+| 구성       | skill 41개(역할·도구 23, 에셋 10, 검토 8) + `godotmaker-cli`                                  |
+| 요구 사항  | Godot 4.5 이상, Node.js 22 이상, Python 3.10 이상, Git 2.30 이상                              |
+| 지원 agent | Claude Code, Codex, OpenCode, Pi                                                              |
 
 **원문 인용과 풀이**
 
@@ -276,13 +276,13 @@ godotmaker-cli --agent claude-code
 
 Godot 편집기 plugin과 Node.js MCP 서버를 WebSocket으로 이어 도구 194개로 편집기와 실행 중인 게임을 조작하는 유료 MCP 서버입니다.
 
-| 항목      | 내용                                                                        |
-|-----------|-----------------------------------------------------------------------------|
-| 저장소    | [`youichi-uda/godot-mcp-pro`](https://github.com/youichi-uda/godot-mcp-pro) |
-| 판        | v1.20.1(2026-12-08)                                                         |
-| 라이선스  | 편집기 addon은 MIT, MCP 서버는 독점(유료). GitHub 표시는 NOASSERTION        |
-| Godot 판  | 4.4 이상(4.4~4.7 시험, 4.8 beta 확인). 일부 도구는 4.6·4.7·4.8 이상         |
-| 도구 모드 | Full 194(기본), 3D 100, Lite 89, Minimal 35                                 |
+| 항목       | 내용                                                                        |
+|------------|-----------------------------------------------------------------------------|
+| 저장소     | [`youichi-uda/godot-mcp-pro`](https://github.com/youichi-uda/godot-mcp-pro) |
+| 버전       | v1.20.1(2026-12-08)                                                         |
+| 라이선스   | 편집기 addon은 MIT, MCP 서버는 독점(유료). GitHub 표시는 NOASSERTION        |
+| Godot 버전 | 4.4 이상(4.4~4.7 시험, 4.8 beta 확인). 일부 도구는 4.6·4.7·4.8 이상         |
+| 도구 모드  | Full 194(기본), 3D 100, Lite 89, Minimal 35                                 |
 
 **원문 인용과 풀이**
 
@@ -302,20 +302,20 @@ Godot 편집기 plugin과 Node.js MCP 서버를 WebSocket으로 이어 도구 19
 저장소가 직접 밝힌 보안 한계입니다. 다른 로컬 프로세스가 포트를 먼저 차지하면 편집기 명령(임의 GDScript 실행 포함)을 보낼 수 있습니다. 선택형 연결 token도 같은 사용자로 도는 공격자는 막지 못한다고 적었습니다. 또 `execute_editor_script`의 차단 기능에 대해 "**This is an accident guard, not a security control.**"이라고 밝힙니다.
 
 - 도구 분류 예: 프로젝트·장면·노드·스크립트·편집기, 입력 흉내(`simulate_key`·`simulate_sequence`), 실행 중 게임(`get_game_scene_tree`·`record_frames`), 애니메이션, 타일맵, 셰이더, 내보내기, 시험(`run_test_scenario`·`assert_node_state`), Android 배포(`deploy_to_android`).
-- 🟠 저장소에 Claude Code 권한 예시 파일(`settings.local.permissive.json`)이 있고, `"Bash(*)"`를 허용합니다. 그대로 쓰면 셸 권한이 넓어지므로 복사하지 않습니다.
+- 🟠 저장소에 Claude Code 권한 예시 파일(`settings.local.permissive.json`)이 있고, `"Bash(*)"`를 허용합니다. 그대로 쓰면 쉘 권한이 넓어지므로 복사하지 않습니다.
 - 🔵 SKILL.md 대신 `addons/godot_mcp/skills.md`를 `.claude/skills.md`로 복사해 도구 사용법 문맥으로 쓰라고 안내합니다. Claude Code의 skill 폴더 형식과는 다릅니다.
 
 ### 4.2 IvanMurzak/Godot-MCP
 
 C# 편집기 addon과 `godot-cli`로 Godot 편집기를 MCP에 잇고, 질의 언어(RQL) 도구로 적은 호출 수로 장면을 다루게 하는 MCP입니다. [Unity-MCP](./unity_unreal_roblox_defold_agent_skills.md#22-ivanmurzakunity-mcp)와 같은 개발자가 만들었습니다.
 
-| 항목     | 내용                                                                                          |
-|----------|-----------------------------------------------------------------------------------------------|
-| 저장소   | [`IvanMurzak/Godot-MCP`](https://github.com/IvanMurzak/Godot-MCP)                             |
-| 판       | v0.45.1(2026-12-02)                                                                           |
-| 라이선스 | Apache-2.0. 의존 라이브러리 RQL·Code-Exec는 PolyForm Shield 1.0.0                             |
-| Godot 판 | .NET 판 Godot 4.3~4.7. GDScript 프로젝트도 C# solution이 한 번 필요                           |
-| 도구     | agent에 보이는 21개(RQL 3, 스크립트 8, 스크린샷 3, 게임 실행·콘솔·reflection 등) + 시스템 4개 |
+| 항목       | 내용                                                                                          |
+|------------|-----------------------------------------------------------------------------------------------|
+| 저장소     | [`IvanMurzak/Godot-MCP`](https://github.com/IvanMurzak/Godot-MCP)                             |
+| 버전       | v0.45.1(2026-12-02)                                                                           |
+| 라이선스   | Apache-2.0. 의존 라이브러리 RQL·Code-Exec는 PolyForm Shield 1.0.0                             |
+| Godot 버전 | .NET 버전 Godot 4.3~4.7. GDScript 프로젝트도 C# solution이 한 번 필요                         |
+| 도구       | agent에 보이는 21개(RQL 3, 스크립트 8, 스크린샷 3, 게임 실행·콘솔·reflection 등) + 시스템 4개 |
 
 > "The addon connects out to an MCP server, and your agent connects to the same server and calls the addon's tools."
 > — [Godot-MCP README](https://github.com/IvanMurzak/Godot-MCP)
@@ -364,7 +364,7 @@ Godot 편집기 안의 WebSocket 서버 plugin과 Node.js MCP 서버로 Claude D
 
 ## 5. 비교와 선택 기준
 
-| 도구                    | 방식          | skill 수 / 도구 수 | 라이선스                  | Godot 판     | 유료 요소                 | 마지막 갱신 |
+| 도구                    | 방식          | skill 수 / 도구 수 | 라이선스                  | Godot 버전   | 유료 요소                 | 마지막 갱신 |
 |-------------------------|---------------|--------------------|---------------------------|--------------|---------------------------|-------------|
 | godogen                 | skill + CLI   | 2                  | MIT                       | 4            | 이미지 생성 기본 유료 API | 2026-11-21  |
 | GodotPrompter           | skill만       | 59(+agent 9)       | MIT                       | 4.3+         | 없음                      | 2026-12-01  |
@@ -376,7 +376,7 @@ Godot 편집기 안의 WebSocket 서버 plugin과 Node.js MCP 서버로 Claude D
 | ee0pdt/Godot-MCP        | MCP           | 명령 19            | MIT                       | 4.x          | 없음                      | 2025-03-19  |
 
 - **처음 시작하면 skill부터 씁니다.** GodotPrompter처럼 지식만 주는 skill은 포트·인증 문제가 없고, 기존 작업 방식에 바로 더할 수 있습니다.
-- **결과를 눈으로 확인하고 싶으면 skill + CLI 방식을 봅니다.** godogen·haxqer/godot-skill은 headless 캡처나 텍스트 검증으로 agent가 결과를 스스로 확인합니다. 셸 권한이 필요합니다.
+- **결과를 눈으로 확인하고 싶으면 skill + CLI 방식을 봅니다.** godogen·haxqer/godot-skill은 headless 캡처나 텍스트 검증으로 agent가 결과를 스스로 확인합니다. 쉘 권한이 필요합니다.
 - **편집기를 실시간으로 조작해야 하면 MCP를 씁니다.** 이때는 로컬 전용, token 인증, 버전 관리, 임의 코드 실행 도구의 승인 유지를 먼저 정합니다.
 - **문맥 비용을 따집니다.** skill이 많을수록 매 세션 설명이 문맥에 올라갑니다. 필요한 skill만 설치합니다.
 - **라이선스를 봅니다.** LGPL·BUSL·독점 서버는 사내 배포나 수정본 공유 조건이 다릅니다.

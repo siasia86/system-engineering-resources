@@ -2,7 +2,7 @@
 
 LVM(Logical Volume Manager)은 여러 디스크를 하나의 저장 공간 묶음으로 모은 뒤 필요한 크기만큼 논리 볼륨으로 잘라 쓰게 하는 Linux 볼륨 관리 계층입니다. 이 문서는 LVM2 구조, 생성·확장·축소, 스냅샷, Thin Provisioning, 디스크 교체와 장애 대응을 운영 관점에서 정리합니다.
 
-> 기준 판: LVM2 2.03.42 (man7.org man page 기준, 확인일 2026-11-16). 배포판 패키지 판은 `lvm version`으로 확인합니다.
+> 기준 버전: LVM2 2.03.42 (man7.org man page 기준, 확인일 2026-11-16). 배포판 패키지 버전은 `lvm version`으로 확인합니다.
 
 ## 목차
 

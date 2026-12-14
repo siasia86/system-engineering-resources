@@ -3,7 +3,7 @@
 
 운영 작업을 자동화하는 Bash 스크립트의 기본 문법, 안전하게 쓰는 방법(따옴표, 엄격 모드, 정리 작업), 인자 처리, 시작 설정 파일, 정적 검사(ShellCheck)를 다룹니다. 이 문서만으로 첫 스크립트 작성 → 문법 → 실전 예제 → 검사·검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: GNU Bash 5.3, ShellCheck 0.11.0 (2026-11-23 확인)
+- 기준 버전: GNU Bash 5.3, ShellCheck 0.11.0 (2026-11-23 확인)
 - 예제 시험: 2026-11-23, Bash 5.2.21과 ShellCheck 0.9.0에서 3~7절 예제를 실행하고 ShellCheck 경고 0건을 확인
 
 ## 목차
@@ -162,7 +162,7 @@ shift $((OPTIND - 1))         # 옵션을 뺀 나머지 인자는 "$@"
 | `$#`   | 인자 개수                    |
 | `"$@"` | 모든 인자 (각각 따옴표 유지) |
 | `$?`   | 직전 명령의 종료 코드        |
-| `$$`   | 현재 셸 PID                  |
+| `$$`   | 현재 쉘 PID                  |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -223,10 +223,10 @@ find "$dest" -name "$(basename "$src")_*.tar.gz" -mtime +"$keep" -print -delete
 
 ## 8. 시작 설정 파일
 
-| 셸 종류                           | 읽는 파일                                                                                |
+| 쉘 종류                           | 읽는 파일                                                                                |
 |-----------------------------------|------------------------------------------------------------------------------------------|
-| 로그인 셸 (SSH 접속, `bash -l`)   | `/etc/profile` 다음 `~/.bash_profile`·`~/.bash_login`·`~/.profile` 가운데 처음 찾은 하나 |
-| 비로그인 대화형 셸 (터미널 새 창) | `~/.bashrc` (Debian 계열은 `/etc/bash.bashrc`도)                                         |
+| 로그인 쉘 (SSH 접속, `bash -l`)   | `/etc/profile` 다음 `~/.bash_profile`·`~/.bash_login`·`~/.profile` 가운데 처음 찾은 하나 |
+| 비로그인 대화형 쉘 (터미널 새 창) | `~/.bashrc` (Debian 계열은 `/etc/bash.bashrc`도)                                         |
 | 스크립트 (비대화형)               | `BASH_ENV`가 가리키는 파일만                                                             |
 
 보통 `~/.bash_profile`(또는 `~/.profile`)에서 `~/.bashrc`를 불러 두 경우를 맞춥니다. 스크립트는 사용자 설정 파일에 기대지 않고 필요한 `PATH`·변수를 스크립트 안에서 정합니다. 특히 cron에서는 `PATH`가 짧아 명령을 찾지 못하는 일이 많습니다.
@@ -281,7 +281,7 @@ shellcheck -f gcc bad.sh               # 파일:행:열: 등급: 설명 [SC번�
 - [Bash 파일 리다이렉션](./bash_file_redirection.md) — 입출력 연결
 - [Bash trap](./bash_trap_complete_guide.md) — 신호 처리와 정리 패턴
 - [Bash 수학 연산](./bash_math.md) — 산술과 bc
-- [셸 대화형 모드](./shell_interactive_mode.md) — 대화형·비대화형 차이와 profile.d
+- [쉘 대화형 모드](./shell_interactive_mode.md) — 대화형·비대화형 차이와 profile.d
 - [텍스트 처리](./text_processing.md) — grep·sed·awk와 함께 쓰기
 - [PowerShell](../windows/powershell.md) — Windows 쪽 스크립트
 
@@ -308,6 +308,6 @@ shellcheck -f gcc bad.sh               # 파일:행:열: 등급: 설명 [SC번�
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

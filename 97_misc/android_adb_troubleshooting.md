@@ -85,7 +85,7 @@ adb logcat --pid=$(adb shell pidof com.supercell.clashofclans)
 adb shell pm list packages | grep supercell
 ```
 
-### 크래시/에러 로그만 필터링
+### 크래시/오류 로그만 필터링
 
 ```bash
 # Error 레벨 이상 + 키워드 필터
@@ -167,7 +167,7 @@ adb shell cat /proc/meminfo | head -5
 Samsung Members → 도움받기 → 오류 관리
 ```
 
-에러 로그 확인 및 Samsung에 리포트 전송이 가능합니다.
+오류 로그 확인 및 Samsung에 리포트 전송이 가능합니다.
 
 ### Game Booster 로그
 

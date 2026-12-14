@@ -205,7 +205,7 @@ Grafana 12 Heatmap은 table frame 입력 시 호환 문제가 있습니다. **Ba
 5. sortBy          → created_at 오름차순
 ```
 
-🟡 Infinity 플러그인 내장 Filter는 `(intermediate value).map is not a function` 에러를 유발합니다. 반드시 **Grafana Transform 탭의 `filterByValue`** 를 사용합니다.
+🟡 Infinity 플러그인 내장 Filter는 `(intermediate value).map is not a function` 오류를 유발합니다. 반드시 **Grafana Transform 탭의 `filterByValue`** 를 사용합니다.
 
 ### filterByValue 설정
 
@@ -298,7 +298,7 @@ Dashboard → Add → Row
 
 🟡 Datasource 레벨에 Auth 설정했더라도 패널 URL을 절대경로로 입력하면 Header가 누락될 수 있습니다. 패널 Headers 탭에 `PRIVATE-TOKEN`을 직접 추가합니다.
 
-🟡 Infinity Datasource `Allowed hosts`에 GitLab 도메인을 반드시 등록합니다 (`https://` 포함). 미등록 시 `requested URL not allowed` 에러가 발생합니다.
+🟡 Infinity Datasource `Allowed hosts`에 GitLab 도메인을 반드시 등록합니다 (`https://` 포함). 미등록 시 `requested URL not allowed` 오류가 발생합니다.
 
 🟡 `author_name`은 git config 기준이므로 GitLab username과 다를 수 있습니다. API로 실제 값을 확인 후 `filterByValue`에 입력합니다.
 

@@ -316,7 +316,7 @@ aws ec2 create-route \
   --region us-east-1
 ```
 
-🟡 동일 destination이 이미 존재하면 `RouteAlreadyExists` 에러가 발생합니다. 이 경우 `replace-route`를 사용합니다.
+🟡 동일 destination이 이미 존재하면 `RouteAlreadyExists` 오류가 발생합니다. 이 경우 `replace-route`를 사용합니다.
 
 ### 기존 경로 변경 (replace-route)
 

@@ -2,7 +2,7 @@
 
 여러 컨테이너로 이루어진 서비스를 `compose.yaml` 파일 하나에 정의하고, 명령 하나로 만들고 지우는 도구입니다. 이 문서만으로 설치 → 첫 프로젝트 실행 → 검증까지 따라 할 수 있게 썼습니다. Docker Engine 설치, 이미지, Docker 네트워크의 상세는 [함께 보기](#함께-보기)의 문서에서 다룹니다.
 
-- 기준 판: Docker Compose v5.8.0(2026-11-17 release)
+- 기준 버전: Docker Compose v5.8.0(2026-11-17 release)
 - 예제 시험: 2026-11-23, Docker Engine 29.8.1과 Compose v5.5.1에서 3절 예제를 실행하고 9절 검증 명령의 결과를 확인
 
 ## 목차
@@ -22,7 +22,7 @@ Compose는 컨테이너 여러 개와 그 사이의 네트워크·볼륨을 하�
 
 | 항목          | 내용                                                                                          |
 |---------------|-----------------------------------------------------------------------------------------------|
-| 명령 형태     | Docker CLI 플러그인 `docker compose`(띄어 씀). 옛 Python판 `docker-compose`(v1)는 지원 끝남   |
+| 명령 형태     | Docker CLI 플러그인 `docker compose`(띄어 씀). 옛 Python버전 `docker-compose`(v1)는 지원 끝남 |
 | 설정 파일     | `compose.yaml`(권장), `compose.yml`, `docker-compose.yaml`, `docker-compose.yml` 순서로 찾음  |
 | 프로젝트 이름 | 기본은 디렉터리 이름. 파일의 `name:` 또는 `-p` 옵션으로 지정                                  |
 | 기본 네트워크 | 프로젝트마다 `<프로젝트>_default` bridge 네트워크를 만들고, 서비스 이름으로 서로 찾을 수 있음 |
@@ -61,7 +61,7 @@ sudo dnf install -y docker-compose-plugin
 
 ### 2-3. 직접 내려받아 설치 (저장소를 쓸 수 없을 때)
 
-release 파일을 사용자 플러그인 디렉터리에 둡니다. 판 번호와 CPU 종류(`x86_64`, `aarch64`)는 환경에 맞게 바꿉니다.
+release 파일을 사용자 플러그인 디렉터리에 둡니다. 버전 번호와 CPU 종류(`x86_64`, `aarch64`)는 환경에 맞게 바꿉니다.
 
 ```bash
 VER=v5.8.0
@@ -76,7 +76,7 @@ mv "docker-compose-linux-${ARCH}" docker-compose
 chmod +x docker-compose
 ```
 
-모든 사용자가 쓰게 하려면 `/usr/local/lib/docker/cli-plugins/`에 둡니다. 이 방식은 자동 갱신이 없으므로 새 판이 나오면 같은 절차를 반복합니다.
+모든 사용자가 쓰게 하려면 `/usr/local/lib/docker/cli-plugins/`에 둡니다. 이 방식은 자동 갱신이 없으므로 새 버전이 나오면 같은 절차를 반복합니다.
 
 ### 2-4. 설치 확인
 
@@ -233,7 +233,7 @@ docker compose down -v    # 볼륨까지 삭제 (DB 데이터가 지워짐)
 |             | `docker compose top`                             | 서비스별 프로세스                                     |
 |             | `docker compose images`                          | 서비스별 이미지                                       |
 | 로그        | `docker compose logs -f [서비스]`                | 실시간 로그                                           |
-| 접속        | `docker compose exec <서비스> sh`                | 실행 중인 컨테이너에 셸 접속                          |
+| 접속        | `docker compose exec <서비스> sh`                | 실행 중인 컨테이너에 쉘 접속                          |
 |             | `docker compose run --rm <서비스> <명령>`        | 새 컨테이너로 한 번 실행 후 삭제                      |
 | 이미지      | `docker compose pull`                            | 정의된 이미지 내려받기                                |
 |             | `docker compose build [--no-cache]`              | `build:`가 있는 서비스 빌드                           |
@@ -254,7 +254,7 @@ docker compose down -v    # 볼륨까지 삭제 (DB 데이터가 지워짐)
 
 | 구분               | 어디에 쓰이나                    | 지정 방법                                |
 |--------------------|----------------------------------|------------------------------------------|
-| 치환 변수 `${VAR}` | `compose.yaml` 안의 값을 바꿀 때 | 셸 환경 변수, 프로젝트 디렉터리의 `.env` |
+| 치환 변수 `${VAR}` | `compose.yaml` 안의 값을 바꿀 때 | 쉘 환경 변수, 프로젝트 디렉터리의 `.env` |
 | 컨테이너 환경 변수 | 컨테이너 안 프로세스가 읽음      | `environment:`, `env_file:`              |
 
 `.env`는 치환에만 쓰이고, 그 자체로 컨테이너에 전달되지 않습니다. 컨테이너에 넘기려면 `environment:`에서 `${VAR}`로 참조하거나 `env_file: .env`를 지정합니다.
@@ -268,7 +268,7 @@ docker compose down -v    # 볼륨까지 삭제 (DB 데이터가 지워짐)
 | `${VAR:?메시지}` | 없거나 비어 있으면 메시지를 내고 실패 |
 | `$$`             | `$` 문자 그대로 (치환하지 않음)       |
 
-우선순위는 셸 환경 변수가 `.env`보다 높습니다. 최종 값은 `docker compose config`로 확인합니다.
+우선순위는 쉘 환경 변수가 `.env`보다 높습니다. 최종 값은 `docker compose config`로 확인합니다.
 
 ```yaml
 services:
@@ -422,7 +422,7 @@ docker image prune -f                # 쓰지 않는 옛 이미지 정리
 
 | 순서 | 확인 내용           | 명령                                   | 기대 결과                                  |
 |------|---------------------|----------------------------------------|--------------------------------------------|
-| 1    | 설치                | `docker compose version`               | 판 번호 출력                               |
+| 1    | 설치                | `docker compose version`               | 버전 번호 출력                             |
 | 2    | 설정 문법·변수      | `docker compose config --quiet`        | 출력 없음, 종료 코드 0                     |
 | 3    | 서비스 목록         | `docker compose config --services`     | `db`, `web`                                |
 | 4    | 기동                | `docker compose up -d --wait`          | 모든 컨테이너 Healthy 또는 Started 뒤 종료 |
@@ -496,6 +496,6 @@ docker image prune -f                # 쓰지 않는 옛 이미지 정리
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

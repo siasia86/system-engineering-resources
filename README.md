@@ -31,7 +31,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [리다이렉션](01_fundamentals/linux/bash_file_redirection.md)                    | stdin/stdout/stderr, 파이프         |
 | [Bash 스크립트](01_fundamentals/linux/bash_scripting.md)                        | 엄격 모드, getopts, ShellCheck      |
 | [텍스트 처리](01_fundamentals/linux/text_processing.md)                         | grep·sed·awk·sort·uniq              |
-| [Ubuntu·Debian](01_fundamentals/linux/ubuntu_debian.md)                         | 판·지원 기간, apt                   |
+| [Ubuntu·Debian](01_fundamentals/linux/ubuntu_debian.md)                         | 버전·지원 기간, apt                 |
 | [RHEL 계열](01_fundamentals/linux/rhel_family.md)                               | Rocky·Alma, dnf, EPEL               |
 | [SUSE Linux](01_fundamentals/linux/suse_linux.md)                               | SLES·openSUSE, zypper               |
 | [BSD 계열](01_fundamentals/linux/bsd_family.md)                                 | FreeBSD·OpenBSD·NetBSD              |
@@ -82,7 +82,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [HTTP 메서드](01_fundamentals/networking/http_methods.md)                                    | GET/POST/PUT/DELETE/PATCH          |
 | [Switch VLAN Mode](01_fundamentals/networking/switch_vlan_mode.md)                           | Access/Trunk/Dynamic               |
 | [VPN Protocol](01_fundamentals/networking/vpn_protocol_concepts.md)                          | PPTP~WireGuard 비교                |
-| [에러 코드](01_fundamentals/networking/error_codes.md)                                       | HTTP/SMTP/FTP 상태 코드            |
+| [오류 코드](01_fundamentals/networking/error_codes.md)                                       | HTTP/SMTP/FTP 상태 코드            |
 | [ASN/DDoS 대응](01_fundamentals/networking/asn_and_cloudflare_ddos.md)                       | ASN 운영, Cloudflare               |
 | [CDN/Proxy/Origin](01_fundamentals/networking/cdn_proxy_origin_ip.md)                        | CDN 구조, Origin IP 보호           |
 | [SoftEther VPN Client](01_fundamentals/networking/softether_vpn_client_guide.md)             | SoftEther 클라이언트 설정          |
@@ -92,7 +92,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [DNS 해석·장애 진단](01_fundamentals/networking/dns_resolution_troubleshooting.md)           | 해석 흐름, TTL, dig 진단           |
 | [MTU·MSS·PMTUD](01_fundamentals/networking/mtu_mss_pmtud.md)                                 | 단편화, PMTUD 블랙홀, MSS clamping |
 | [OSI 모델](01_fundamentals/networking/osi_model.md)                                          | 7계층, TCP/IP 대응, 계층별 진단    |
-| [HTTP와 HTTPS](01_fundamentals/networking/http_https.md)                                     | 판 비교, TLS·ALPN·HSTS             |
+| [HTTP와 HTTPS](01_fundamentals/networking/http_https.md)                                     | 버전 비교, TLS·ALPN·HSTS           |
 | [FTP와 SFTP](01_fundamentals/networking/ftp_sftp.md)                                         | FTPS(vsftpd), SFTP chroot          |
 | [SSH 사용](01_fundamentals/networking/ssh.md)                                                | 키, config, ProxyJump, 포워딩      |
 | [메일 프로토콜](01_fundamentals/networking/mail_protocols.md)                                | SMTP·IMAP·POP3, Postfix·Dovecot    |
@@ -147,7 +147,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [Python 가이드](01_fundamentals/programming/python/)                               | 클래스~subprocess (31개)        |
 | [uv 가이드](01_fundamentals/programming/python/python_uv.md)                       | uv로 버전·가상환경 관리         |
 | [C# 가이드](01_fundamentals/programming/csharp/)                                   | async, LINQ, OOP, 예외 처리     |
-| [Rust 가이드](01_fundamentals/programming/rust/)                                   | 소유권, 동시성, 에러 처리       |
+| [Rust 가이드](01_fundamentals/programming/rust/)                                   | 소유권, 동시성, 오류 처리       |
 | [Go 입문](01_fundamentals/programming/go_for_se.md)                                | SE용 CLI, 정적·교차 빌드        |
 | [Ruby 입문](01_fundamentals/programming/ruby_for_se.md)                            | 스크립트, Bundler, Chef·Vagrant |
 | [Node.js 입문](01_fundamentals/programming/nodejs_for_se.md)                       | 표준 모듈 스크립트, node:test   |
@@ -198,33 +198,33 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 
 ### CI/CD
 
-| 문서                                                                                     | 설명                                                  |
-|------------------------------------------------------------------------------------------|-------------------------------------------------------|
-| [Jenkins 설치](02_infrastructure/cicd/jenkins_install.md)                                | 설치, 플러그인, 초기 설정                             |
-| [Jenkins Pipeline](02_infrastructure/cicd/jenkins_pipeline.md)                           | Declarative/Scripted                                  |
-| [GitHub Actions](02_infrastructure/cicd/github_actions.md)                               | 워크플로우, Runner                                    |
-| [GitHub CLI 명령어 참조](02_infrastructure/cicd/gh_command_reference.md)                 | gh 명령어, PR·Actions 실행                            |
-| [GitHub](02_infrastructure/cicd/github.md)                                               | 2FA, SSH 키, PR, 브랜치 보호                          |
-| [GitLab CI/CD](02_infrastructure/cicd/gitlab_ci.md)                                      | .gitlab-ci.yml, rules, Runner                         |
-| [GitLab](02_infrastructure/cicd/gitlab.md)                                               | Docker 자체 설치, 운영, 백업                          |
-| [Git 호스팅 비교](02_infrastructure/cicd/git_hosting_comparison.md)                      | GitHub·GitLab·Bitbucket, 이전                         |
-| [Nexus Repository](02_infrastructure/cicd/nexus.md)                                      | 저장소 관리자, Docker·PyPI 프록시                     |
-| [아티팩트 저장소 비교](02_infrastructure/cicd/artifact_repository_comparison.md)         | Nexus·Artifactory·Cloudsmith                          |
-| [이미지 판 관리와 단계별 승격](02_infrastructure/cicd/image_versioning_and_promotion.md) | 불변 이미지, 판 번호, 승격, 보관                      |
-| [이미지 관리 도구 비교](02_infrastructure/cicd/image_management_tools_comparison.md)     | HCP Packer, Harbor, 클라우드 갤러리                   |
-| [CI/CD 도구 비교](02_infrastructure/cicd/ci_tools_comparison.md)                         | Jenkins·GitLab CI·TeamCity·CircleCI·Buildkite·Octopus |
-| [ArgoCD](02_infrastructure/cicd/argocd.md)                                               | GitOps CD, Application                                |
-| [FluxCD](02_infrastructure/cicd/fluxcd.md)                                               | GitOps 컨트롤러, Argo CD 비교                         |
-| [Harness](02_infrastructure/cicd/harness_inc.md)                                         | CI/CD 플랫폼                                          |
-| [Git 가이드](02_infrastructure/cicd/git_guide.md)                                        | diff, log, rebase, stash, 복구, 명령 참조             |
-| [Airflow](02_infrastructure/cicd/airflow.md)                                             | DAG, Operator, 스케줄링                               |
-| [AWS Step Functions](02_infrastructure/cicd/aws_step_functions.md)                       | 상태 머신, 워크플로우                                 |
-| [SVN 가이드](02_infrastructure/cicd/svn_guide.md)                                        | Subversion 기본                                       |
-| [Ansible vs Jenkins](02_infrastructure/cicd/ansible_vs_jenkins.md)                       | 도구 비교                                             |
-| [DevOps Toolchain](02_infrastructure/cicd/devops_toolchain.md)                           | 전체 파이프라인 도구 맵                               |
-| [Infra Monorepo](02_infrastructure/cicd/infra_monorepo_and_boilerplate.md)               | 모노레포 구조, 보일러플레이트                         |
-| [.gitignore 패턴](02_infrastructure/cicd/gitignore_patterns.md)                          | 언어별 패턴 정리                                      |
-| [Git 이력 민감 파일 제거](02_infrastructure/cicd/git_history_sensitive_file_removal.md)  | 이력 재작성 런북                                      |
+| 문서                                                                                       | 설명                                                  |
+|--------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| [Jenkins 설치](02_infrastructure/cicd/jenkins_install.md)                                  | 설치, 플러그인, 초기 설정                             |
+| [Jenkins Pipeline](02_infrastructure/cicd/jenkins_pipeline.md)                             | Declarative/Scripted                                  |
+| [GitHub Actions](02_infrastructure/cicd/github_actions.md)                                 | 워크플로, Runner                                      |
+| [GitHub CLI 명령어 참조](02_infrastructure/cicd/gh_command_reference.md)                   | gh 명령어, PR·Actions 실행                            |
+| [GitHub](02_infrastructure/cicd/github.md)                                                 | 2FA, SSH 키, PR, 브랜치 보호                          |
+| [GitLab CI/CD](02_infrastructure/cicd/gitlab_ci.md)                                        | .gitlab-ci.yml, rules, Runner                         |
+| [GitLab](02_infrastructure/cicd/gitlab.md)                                                 | Docker 자체 설치, 운영, 백업                          |
+| [Git 호스팅 비교](02_infrastructure/cicd/git_hosting_comparison.md)                        | GitHub·GitLab·Bitbucket, 이전                         |
+| [Nexus Repository](02_infrastructure/cicd/nexus.md)                                        | 저장소 관리자, Docker·PyPI 프록시                     |
+| [아티팩트 저장소 비교](02_infrastructure/cicd/artifact_repository_comparison.md)           | Nexus·Artifactory·Cloudsmith                          |
+| [이미지 버전 관리와 단계별 승격](02_infrastructure/cicd/image_versioning_and_promotion.md) | 불변 이미지, 버전 번호, 승격, 보관                    |
+| [이미지 관리 도구 비교](02_infrastructure/cicd/image_management_tools_comparison.md)       | HCP Packer, Harbor, 클라우드 갤러리                   |
+| [CI/CD 도구 비교](02_infrastructure/cicd/ci_tools_comparison.md)                           | Jenkins·GitLab CI·TeamCity·CircleCI·Buildkite·Octopus |
+| [ArgoCD](02_infrastructure/cicd/argocd.md)                                                 | GitOps CD, Application                                |
+| [FluxCD](02_infrastructure/cicd/fluxcd.md)                                                 | GitOps 컨트롤러, Argo CD 비교                         |
+| [Harness](02_infrastructure/cicd/harness_inc.md)                                           | CI/CD 플랫폼                                          |
+| [Git 가이드](02_infrastructure/cicd/git_guide.md)                                          | diff, log, rebase, stash, 복구, 명령 참조             |
+| [Airflow](02_infrastructure/cicd/airflow.md)                                               | DAG, Operator, 스케줄링                               |
+| [AWS Step Functions](02_infrastructure/cicd/aws_step_functions.md)                         | 상태 머신, 워크플로                                   |
+| [SVN 가이드](02_infrastructure/cicd/svn_guide.md)                                          | Subversion 기본                                       |
+| [Ansible vs Jenkins](02_infrastructure/cicd/ansible_vs_jenkins.md)                         | 도구 비교                                             |
+| [DevOps Toolchain](02_infrastructure/cicd/devops_toolchain.md)                             | 전체 파이프라인 도구 맵                               |
+| [Infra Monorepo](02_infrastructure/cicd/infra_monorepo_and_boilerplate.md)                 | 모노레포 구조, 보일러플레이트                         |
+| [.gitignore 패턴](02_infrastructure/cicd/gitignore_patterns.md)                            | 언어별 패턴 정리                                      |
+| [Git 이력 민감 파일 제거](02_infrastructure/cicd/git_history_sensitive_file_removal.md)    | 이력 재작성 런북                                      |
 
 ### IaC
 
@@ -247,7 +247,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [설정 관리 도구 비교](02_infrastructure/iac/config_management_comparison.md)   | Ansible·Chef·Puppet·Salt        |
 | [Packer](02_infrastructure/iac/packer.md)                                      | 이미지 빌드                     |
 | [Vagrant](02_infrastructure/iac/vagrant.md)                                    | 개발 환경 프로비저닝            |
-| [VM 이미지 판 관리](02_infrastructure/iac/vm_image_versioning.md)              | box catalog, Packer manifest    |
+| [VM 이미지 버전 관리](02_infrastructure/iac/vm_image_versioning.md)            | box catalog, Packer manifest    |
 | [YAML 문법](02_infrastructure/iac/yaml_syntax.md)                              | YAML 1.2 규칙                   |
 | [IaC 학습 저장소 비교](02_infrastructure/iac/iac_learning_repositories.md)     | GitHub 실습 저장소, 목적별 선택 |
 
@@ -331,7 +331,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [Nginx](02_infrastructure/web_server/nginx_install.md)                               | 가상 호스트, 리버스 프록시        |
 | [Nginx GeoIP2 모듈](02_infrastructure/web_server/nginx_geoip2_install.md)            | GeoIP2 동적 모듈 빌드·설정        |
 | [Apache](02_infrastructure/web_server/apache_install.md)                             | MPM, SSL                          |
-| [Tomcat](02_infrastructure/web_server/tomcat.md)                                     | 판 고르기, WAR 배포, 운영 설정    |
+| [Tomcat](02_infrastructure/web_server/tomcat.md)                                     | 버전 고르기, WAR 배포, 운영 설정  |
 | [Caddy](02_infrastructure/web_server/caddy.md)                                       | 자동 HTTPS, Caddyfile             |
 | [Varnish](02_infrastructure/web_server/varnish.md)                                   | HTTP 캐시, VCL, 적중 확인         |
 | [Squid](02_infrastructure/web_server/squid.md)                                       | 전달 프록시, 접근 제어            |
@@ -608,7 +608,7 @@ AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방
 | 문서                                                                              | 설명                                              |
 |-----------------------------------------------------------------------------------|---------------------------------------------------|
 | [Art 안내](08_art/README.md)                                                      | 나누는 기준과 문서 목록                           |
-| [Blender 설치](08_art/blender/blender_install.md)                                 | 판 고르기(LTS·최신), OS별 설치, 설정 폴더         |
+| [Blender 설치](08_art/blender/blender_install.md)                                 | 버전 고르기(LTS·최신), OS별 설치, 설정 폴더       |
 | [Blender 화면 구성](08_art/blender/blender_interface.md)                          | 작업 공간, 편집기, 모드, 시점                     |
 | [Blender 단축키](08_art/blender/blender_shortcuts.md)                             | 초기 설정 기준 상황별 단축키                      |
 | [Blender 모델링 기초](08_art/blender/blender_modeling.md)                         | 메시 구조, Edit 모드 도구, 토폴로지               |

@@ -31,7 +31,7 @@ git rev-parse --show-toplevel
 
 - Linux 호스트와 `git`을 확인합니다.
 - Codex 작업은 기본적으로 Git 저장소 안에서 실행합니다.
-- 현재 저장소가 없다면 먼저 안전한 작업 디렉토리를 만들고 Git 초기화를 검토합니다.
+- 현재 저장소가 없다면 먼저 안전한 작업 디렉터리를 만들고 Git 초기화를 검토합니다.
 - 설치 후 Linux 샌드박스를 사용할 예정이면 `bubblewrap`도 확인합니다.
 
 ```bash
@@ -205,7 +205,7 @@ codex
 | `/resume`             | 저장된 세션 선택                               |
 | `/exit`, `/quit`      | CLI 종료                                       |
 | `?`                   | TUI 단축키 도움말 표시                         |
-| `codex resume --last` | 현재 디렉토리의 최근 대화 재개                 |
+| `codex resume --last` | 현재 디렉터리의 최근 대화 재개                 |
 | `codex fork --last`   | 최근 대화를 새 세션으로 분기                   |
 
 장시간 작업에서는 `/status`로 현재 권한과 context 사용량을 확인하고, 중간 결과·결정·다음 작업을 파일에 기록한 후 `/compact`를 실행합니다. `/status`에 표시되는 사용량 창은 계정·클라이언트에 따라 일부일 수 있습니다. 계정의 token 활동은 `/usage`로 볼 수 있고, 5시간 단위 한도·크레딧·정확한 리셋 시각은 [Codex Usage Dashboard](https://chatgpt.com/codex/settings/usage)에서 확인합니다.
@@ -263,7 +263,7 @@ codex --sandbox read-only --ask-for-approval on-request
 5. 승인 요청이 표시되면 실행할 명령, 접근 경로, 네트워크 사용 여부를 검토한 뒤 승인합니다.
 6. 작업 후 `/diff`와 테스트 결과를 확인하고 필요하면 다시 읽기 전용 모드로 낮춥니다.
 
-🟡 `/permissions`에서 더 넓은 권한을 선택해도 Codex가 변경한 내용의 정확성이나 명령의 안전성이 보장되는 것은 아닙니다. `danger-full-access`는 임의의 저장소 코드·설치 스크립트·삭제 명령이 실행될 수 있는 환경에서 사용하지 않습니다. `.env`, SSH 키, cloud credential 같은 민감한 파일이 작업공간 또는 writable roots 안에 있으면 별도로 접근을 차단하거나 작업 디렉토리에서 제외합니다.
+🟡 `/permissions`에서 더 넓은 권한을 선택해도 Codex가 변경한 내용의 정확성이나 명령의 안전성이 보장되는 것은 아닙니다. `danger-full-access`는 임의의 저장소 코드·설치 스크립트·삭제 명령이 실행될 수 있는 환경에서 사용하지 않습니다. `.env`, SSH 키, cloud credential 같은 민감한 파일이 작업공간 또는 writable roots 안에 있으면 별도로 접근을 차단하거나 작업 디렉터리에서 제외합니다.
 
 > 현재 공식 설정 문서는 `:read-only`, `:workspace`, `:danger-full-access` 권한 프로필을 안내합니다. 사용자 정의 프로필은 `[permissions.<name>]`에 선언하고 `default_permissions`로 선택합니다. 기존 `sandbox_mode` 방식에서 전환할 때는 설치 버전의 지원 범위와 관리 정책을 확인하고, 새 세션의 `/status`에서 표시되는 권한을 확인합니다. [공식 설정 안내](https://learn.chatgpt.com/docs/config-file/config-basic)
 
@@ -316,7 +316,7 @@ codex exec -c model_reasoning_effort=high "동시성 문제와 최소 수정안�
 | 모드                 | 기본 의미                           | 사용 기준                     |
 |----------------------|-------------------------------------|-------------------------------|
 | `read-only`          | 읽기 중심, 파일 수정 제한           | 분석·리뷰·탐색                |
-| `workspace-write`    | 작업 디렉토리 중심의 파일 수정 허용 | 일반 개발·문서 작성           |
+| `workspace-write`    | 작업 디렉터리 중심의 파일 수정 허용 | 일반 개발·문서 작성           |
 | `danger-full-access` | 파일시스템·네트워크 제한 제거       | 격리된 runner·container에서만 |
 
 일반적인 로컬 작업은 다음 조합으로 시작합니다.
@@ -400,7 +400,7 @@ Codex는 기본적으로 Git 저장소 안에서 실행하도록 요구합니다
 git rev-parse --show-toplevel
 ```
 
-`--skip-git-repo-check`는 작업 디렉토리와 변경 영향 범위를 직접 확인한 경우에만 사용합니다.
+`--skip-git-repo-check`는 작업 디렉터리와 변경 영향 범위를 직접 확인한 경우에만 사용합니다.
 
 ### CI 자격증명 원칙
 
@@ -418,7 +418,7 @@ git rev-parse --show-toplevel
 ### 설정 파일
 
 - 사용자 설정: `$CODEX_HOME/config.toml`. `CODEX_HOME`의 기본값은 `~/.codex`이므로 기본 경로는 `~/.codex/config.toml`입니다.
-- 프로젝트 설정: 신뢰된 저장소의 `.codex/config.toml`. 프로젝트 루트부터 현재 작업 디렉토리까지 발견한 설정을 읽고, 같은 키는 현재 디렉토리에 가까운 설정이 우선합니다.
+- 프로젝트 설정: 신뢰된 저장소의 `.codex/config.toml`. 프로젝트 루트부터 현재 작업 디렉터리까지 발견한 설정을 읽고, 같은 키는 현재 디렉터리에 가까운 설정이 우선합니다.
 - 한 번만 적용할 설정: `-c key=value` 또는 `--config key=value`.
 - 설정 profile: `$CODEX_HOME/<name>.config.toml`을 `--profile <name>`으로 선택합니다. `/permissions`의 권한 선택과 구분합니다.
 - 기본 설정 우선순위(높음 → 낮음): CLI 옵션·일회성 override > 프로젝트 설정 > 선택한 profile > 사용자 설정 > 전달된 클라우드 관리 기본값 > system 설정 > 내장 기본값.
@@ -442,8 +442,8 @@ model_auto_compact_token_limit = 120000
 Codex는 실행 시작 시 사용자 지침과 프로젝트 지침을 다음 순서로 읽습니다.
 
 1. 사용자 지침은 `$CODEX_HOME`에서 `AGENTS.override.md`를 우선 탐색하고, 없으면 `AGENTS.md`를 탐색합니다. 기본 경로는 `~/.codex`입니다.
-2. 프로젝트 지침은 프로젝트 루트(보통 Git root)부터 현재 작업 디렉토리까지 탐색합니다. 루트를 찾지 못하면 현재 디렉토리만 확인합니다.
-3. 각 디렉토리에서 `AGENTS.override.md` → `AGENTS.md` → `project_doc_fallback_filenames`에 등록한 이름 순으로 탐색하고, 디렉토리당 최대 한 파일을 선택합니다. 빈 파일은 제외합니다.
+2. 프로젝트 지침은 프로젝트 루트(보통 Git root)부터 현재 작업 디렉터리까지 탐색합니다. 루트를 찾지 못하면 현재 디렉터리만 확인합니다.
+3. 각 디렉터리에서 `AGENTS.override.md` → `AGENTS.md` → `project_doc_fallback_filenames`에 등록한 이름 순으로 탐색하고, 디렉터리당 최대 한 파일을 선택합니다. 빈 파일은 제외합니다.
 4. 상위 지침 뒤에 하위 지침을 결합하며, 하위 지침은 같은 범위의 앞선 지침보다 우선합니다.
 
 기존 파일이 있다면 내용을 검토해 필요한 규칙만 병합합니다. 지침 파일을 수정하면 다음 CLI 실행에서 탐색 결과를 다시 확인합니다. [공식 지침 탐색 규칙](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
@@ -589,7 +589,7 @@ codex --help
 | 로그인 실패                | `codex login status`, 브라우저 인증, 조직 workspace 권한       |
 | Linux sandbox 경고         | `command -v bwrap`, `bwrap --version`, user namespace·AppArmor |
 | 파일 수정이 거부됨         | `/permissions`, `--sandbox`, writable roots, 승인 정책         |
-| 세션을 찾지 못함           | 같은 작업 디렉토리에서 `codex resume --last` 실행              |
+| 세션을 찾지 못함           | 같은 작업 디렉터리에서 `codex resume --last` 실행              |
 | CI가 대화 입력에서 멈춤    | `codex exec`, 명시적 sandbox·approval, `--json` 출력           |
 
 ### 변경 전후 운영 순서
@@ -635,6 +635,6 @@ codex --help
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

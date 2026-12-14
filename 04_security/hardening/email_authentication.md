@@ -365,7 +365,7 @@ swaks -s mail.example.com -p 25 -f someone@example.net -t bob@example.com --h-Fr
 
 - [메일 프로토콜 (SMTP · IMAP · POP3)](../../01_fundamentals/networking/mail_protocols.md) — 봉투와 헤더, Postfix·Dovecot 기본 서버
 - [DNS 이름 해석과 장애 진단](../../01_fundamentals/networking/dns_resolution_troubleshooting.md) — TXT 레코드 조회
-- [에러 코드](../../01_fundamentals/networking/error_codes.md) — SMTP 응답 코드
+- [오류 코드](../../01_fundamentals/networking/error_codes.md) — SMTP 응답 코드
 
 ---
 
@@ -393,6 +393,6 @@ swaks -s mail.example.com -p 25 -f someone@example.net -t bob@example.com --h-Fr
 
 **작성일**: 2026-11-24
 
-**마지막 업데이트**: 2026-11-24
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

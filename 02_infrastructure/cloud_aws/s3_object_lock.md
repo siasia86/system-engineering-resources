@@ -353,7 +353,7 @@ Defense in depth:
 
 ## 7. 트러블슈팅
 
-| 에러                                                  | 원인                                  | 해결                                                                       |
+| 오류                                                  | 원인                                  | 해결                                                                       |
 |-------------------------------------------------------|---------------------------------------|----------------------------------------------------------------------------|
 | `AccessDenied` on DeleteObject                        | Retention 기간 내 삭제 시도           | 보존 기간 만료 대기 또는 Governance 우회                                   |
 | `InvalidRequest: Object Lock not enabled`             | Object Lock 미활성화 버킷에 보존 설정 | 버전 관리 활성화 후 `put-object-lock-configuration`                        |

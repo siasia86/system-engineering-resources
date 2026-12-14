@@ -135,7 +135,7 @@ sudo systemctl status nginx --no-pager | head -5
 
 ## 4. 기본 설정
 
-### 디렉토리 구조
+### 디렉터리 구조
 
 ```
 /etc/nginx/

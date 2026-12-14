@@ -23,7 +23,7 @@ Linux 서버와 WSL에서 Claude Code CLI를 설치·인증하고, 권한을 제
 | OS       | Ubuntu 20.04+, Debian 10+, Alpine 3.19+ (Fedora·RHEL은 dnf 저장소 제공) |
 | 하드웨어 | RAM 4GB 이상, x64 또는 ARM64                                            |
 | 네트워크 | 인터넷 연결 필요                                                        |
-| 셸       | Bash 또는 Zsh (Windows는 PowerShell·CMD)                                |
+| 쉘       | Bash 또는 Zsh (Windows는 PowerShell·CMD)                                |
 | 계정     | Pro·Max·Ultra·Team·Enterprise 구독 또는 Claude Console 계정             |
 
 ```bash
@@ -139,7 +139,7 @@ unset ANTHROPIC_API_KEY
 
 - Linux 저장 위치: `~/.claude/.credentials.json` (권한 `0600`).
 - 공용 계정이나 공유 홈 디렉터리에서는 로그인하지 않습니다.
-- `claude setup-token`은 토큰을 화면에 한 번만 출력하고 저장하지 않습니다. CI secret에 바로 등록하고 셸 history·로그에 남기지 않습니다.
+- `claude setup-token`은 토큰을 화면에 한 번만 출력하고 저장하지 않습니다. CI secret에 바로 등록하고 쉘 history·로그에 남기지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -354,6 +354,6 @@ claude doctor
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

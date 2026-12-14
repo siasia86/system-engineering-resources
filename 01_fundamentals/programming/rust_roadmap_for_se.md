@@ -45,8 +45,8 @@
 |----------------|----------------------------------------|----------------------|
 | Linux 기초     | 파일시스템, 프로세스, 시그널 이해      | SE라면 이미 충족     |
 | C 언어 경험    | 포인터, 메모리 할당 개념 (코딩 불필요) | 개념만 이해하면 충분 |
-| Python/Go 경험 | 변수, 함수, 에러 처리 패턴             | 하나라도 사용 경험   |
-| Git            | 기본 워크플로우                        | commit/push/branch   |
+| Python/Go 경험 | 변수, 함수, 오류 처리 패턴             | 하나라도 사용 경험   |
+| Git            | 기본 워크플로                          | commit/push/branch   |
 | 영어 문서 독해 | Rust 생태계는 영문 자료가 압도적       | 공식 Book 읽기 가능  |
 
 bash·python을 주로 써 왔다면 [bash·python 사용자를 위한 Rust 전환 가이드](./rust/rust_for_bash_python_se.md)의 대응표와 첫 4주 계획으로 시작합니다.
@@ -83,7 +83,7 @@ Phase 4: 실전 프로젝트 (2~3개월)
 
 | 단계    | 읽을 문서                                                                                                                                                                                                                                                             |
 |---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Phase 1 | [전환 가이드](./rust/rust_for_bash_python_se.md), [기초 문법](./rust/rust_basics.md), [핵심 개념](./rust/rust_key_concepts.md), [소유권과 빌림](./rust/ownership_borrowing.md), [에러 처리](./rust/error_handling.md), [트레이트와 제네릭](./rust/traits_generics.md) |
+| Phase 1 | [전환 가이드](./rust/rust_for_bash_python_se.md), [기초 문법](./rust/rust_basics.md), [핵심 개념](./rust/rust_key_concepts.md), [소유권과 빌림](./rust/ownership_borrowing.md), [오류 처리](./rust/error_handling.md), [트레이트와 제네릭](./rust/traits_generics.md) |
 | Phase 2 | [시스템 프로그래밍](./rust/system_programming.md), [동시성](./rust/concurrency.md), [테스트](./rust/testing.md)                                                                                                                                                       |
 | Phase 3 | [네트워크 프로그래밍](./rust/networking.md), [크레이트 생태계](./rust/crates_ecosystem.md)                                                                                                                                                                            |
 | Phase 4 | [CLI 도구 개발](./rust/cli_tools.md), [SE 실전 예제](./rust/practical_examples.md)                                                                                                                                                                                    |
@@ -101,7 +101,7 @@ Phase 4: 실전 프로젝트 (2~3개월)
 | 1~2주 | 소유권 (Ownership)      | move, copy, drop — Rust의 핵심 차별점    |
 | 3주   | 참조와 빌림 (Borrowing) | &T, &mut T, 빌림 규칙                    |
 | 4주   | 라이프타임 (Lifetime)   | 'a 표기, 함수 시그니처                   |
-| 5주   | 에러 처리               | Result<T, E>, ? 연산자, thiserror/anyhow |
+| 5주   | 오류 처리               | Result<T, E>, ? 연산자, thiserror/anyhow |
 | 6주   | 패턴 매칭 + enum        | match, Option, if let                    |
 | 7~8주 | 트레이트 + 제네릭       | impl Trait, dyn Trait, where 절          |
 
@@ -235,7 +235,7 @@ use prometheus_client::registry::Registry;
 | fd       | 파일 찾기       | 기능 추가, 플랫폼 테스트 |
 | vector   | 로그 파이프라인 | source/sink 플러그인     |
 | bottom   | 시스템 모니터   | 위젯 추가, 버그 수정     |
-| nushell  | 셸              | 명령어 추가              |
+| nushell  | 쉘              | 명령어 추가              |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -252,7 +252,7 @@ use prometheus_client::registry::Registry;
 | bat          | cat       | 구문 강조 출력       | —          |
 | dust         | du        | 디스크 사용량 시각화 | —          |
 | bottom (btm) | top/htop  | 시스템 모니터        | —          |
-| zoxide       | cd        | 스마트 디렉토리 이동 | —          |
+| zoxide       | cd        | 스마트 디렉터리 이동 | —          |
 | procs        | ps        | 프로세스 목록        | —          |
 | delta        | diff      | Git diff 출력 개선   | —          |
 | bandwhich    | iftop     | 프로세스별 대역폭    | —          |
@@ -285,7 +285,7 @@ use prometheus_client::registry::Registry;
 | 메모리 사용       | 최소                      | GC로 인한 오버헤드        |
 | 바이너리 크기     | 작음 (static link 시)     | 중간                      |
 | 동시성 모델       | async/await + 스레드      | goroutine (CSP)           |
-| 에러 처리         | Result<T,E> (강제)        | error interface (관습)    |
+| 오류 처리         | Result<T,E> (강제)        | error interface (관습)    |
 | 생태계 (인프라)   | 성장 중                   | 성숙 (Docker, K8s, TF)    |
 | 적합 영역         | 고성능, 안전 필수, 시스템 | 빠른 개발, 마이크로서비스 |
 | SE 실무 도구 비율 | CLI 도구, 에이전트        | 오케스트레이션, API 서버  |
@@ -335,6 +335,6 @@ use prometheus_client::registry::Registry;
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

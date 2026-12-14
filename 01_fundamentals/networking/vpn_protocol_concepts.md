@@ -1038,7 +1038,7 @@ PPTP              ── ❌ 신규 사용 금지
 - WireGuard Whitepaper: [wireguard.com/papers](https://www.wireguard.com/papers/wireguard.pdf) — ★★★★☆
 - OpenVPN 2.7 매뉴얼: [openvpn.net/community-docs](https://openvpn.net/community-docs/community-articles/openvpn-2-7-manual/) — ★★★☆☆
 - OpenVPN 2.7 변경 사항(epoch data 형식, `--secret` 기본 제거): [github.com/OpenVPN/openvpn Changes.md](https://github.com/OpenVPN/openvpn/blob/release/2.7/Changes.md) — ★★★☆☆
-- OpenVPN 지원 판(2.7 full stable, 2.6 old stable): [community.openvpn.net Supported versions](https://community.openvpn.net/Pages/Supported%20versions) — ★★★☆☆
+- OpenVPN 지원 버전(2.7 full stable, 2.6 old stable): [community.openvpn.net Supported versions](https://community.openvpn.net/Pages/Supported%20versions) — ★★★☆☆
 - Noise Protocol: [noiseprotocol.org](https://noiseprotocol.org/noise.html) — ★★★☆☆
 
 ---

@@ -1,7 +1,7 @@
 # PgBouncer 연결 풀링
 <!-- reference: _reference/postgresql_official_notes.md -->
 
-PostgreSQL 앞단에 두는 경량 연결 풀러(connection pooler) PgBouncer의 동작 방식, 풀 모드 선택, 설정, 운영 명령을 다룹니다. 기준 판은 PgBouncer 1.26.1(2026-10-14 릴리스, 2026-11-16 확인)과 PostgreSQL 18 문서입니다.
+PostgreSQL 앞단에 두는 경량 연결 풀러(connection pooler) PgBouncer의 동작 방식, 풀 모드 선택, 설정, 운영 명령을 다룹니다. 기준 버전은 PgBouncer 1.26.1(2026-10-14 릴리스, 2026-11-16 확인)과 PostgreSQL 18 문서입니다.
 
 ## 목차
 
@@ -90,7 +90,7 @@ sudo dnf install pgbouncer
 pgbouncer --version
 ```
 
-배포판 패키지 판은 최신 릴리스보다 낮을 수 있습니다. 1.26.1은 SCRAM 인증 우회를 포함한 보안 결함 수정이 들어 있으므로, 설치된 판이 그보다 낮으면 해당 배포판의 보안 업데이트 여부를 확인합니다.
+배포판 패키지 버전은 최신 릴리스보다 낮을 수 있습니다. 1.26.1은 SCRAM 인증 우회를 포함한 보안 결함 수정이 들어 있으므로, 설치된 버전이 그보다 낮으면 해당 배포판의 보안 업데이트 여부를 확인합니다.
 
 ### pgbouncer.ini
 
@@ -328,7 +328,7 @@ WAIT_CLOSE appdb;  -- 옛 연결이 모두 닫힐 때까지 대기
 
 | 점검 항목                                                       | 확인 |
 |-----------------------------------------------------------------|------|
-| 설치된 PgBouncer 판이 보안 수정이 반영된 판이다                 | [ ]  |
+| 설치된 PgBouncer 버전이 보안 수정이 반영된 버전이다             | [ ]  |
 | `auth_type`이 `scram-sha-256` 또는 `hba`이고 trust/any가 아니다 | [ ]  |
 | `userlist.txt` 권한이 600이다                                   | [ ]  |
 | 풀 합계 × PgBouncer 대수 < PostgreSQL 가용 연결 수              | [ ]  |
@@ -368,6 +368,6 @@ WAIT_CLOSE appdb;  -- 옛 연결이 모두 닫힐 때까지 대기
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

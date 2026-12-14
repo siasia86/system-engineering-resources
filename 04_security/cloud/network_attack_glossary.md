@@ -144,7 +144,7 @@ net.ipv4.tcp_max_syn_backlog = 65535
 | Session Fixation  | 공격자가 미리 설정한 세션 ID를 피해자에게 사용시킴 | 로그인 전 세션 ID 고정 → 로그인 후 탈취  | 로그인 시 세션 ID 재생성                 |
 | Cookie Theft      | 쿠키를 탈취하여 세션 정보 획득                     | XSS, 스니핑, 브라우저 취약점             | Secure/HttpOnly/SameSite 속성            |
 | Replay Attack     | 캡처한 인증 데이터를 재전송                        | 네트워크 도청 → 동일 요청 재전송         | Nonce, Timestamp, TLS                    |
-| Token Theft       | JWT/API Token 탈취                                 | 로그, 에러 메시지, Referer 헤더에서 노출 | 짧은 만료, Token Rotation                |
+| Token Theft       | JWT/API Token 탈취                                 | 로그, 오류 메시지, Referer 헤더에서 노출 | 짧은 만료, Token Rotation                |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -175,9 +175,9 @@ net.ipv4.tcp_max_syn_backlog = 65535
 | 유형                       | 대상        | 동작                                              | 대응                               |
 |----------------------------|-------------|---------------------------------------------------|------------------------------------|
 | SQL Injection              | DB 쿼리     | 입력값에 SQL 구문 삽입 → DB 조작                  | Prepared Statement, ORM            |
-| OS Command Injection       | 시스템 셸   | 입력값에 셸 명령 삽입 → 서버 명령 실행            | 셸 호출 회피, 인자 배열, 입력 검증 |
+| OS Command Injection       | 시스템 쉘   | 입력값에 쉘 명령 삽입 → 서버 명령 실행            | 쉘 호출 회피, 인자 배열, 입력 검증 |
 | XSS (Cross-Site Scripting) | 브라우저    | 악성 스크립트 삽입 → 피해자 브라우저에서 실행     | 출력 인코딩, CSP                   |
-| LDAP Injection             | LDAP 쿼리   | 입력값에 LDAP 필터 삽입 → 디렉토리 정보 유출      | 입력 이스케이프, 파라미터화        |
+| LDAP Injection             | LDAP 쿼리   | 입력값에 LDAP 필터 삽입 → 디렉터리 정보 유출      | 입력 이스케이프, 파라미터화        |
 | XML Injection (XXE)        | XML 파서    | 외부 엔터티 선언 → 서버 파일 읽기                 | DTD 비활성화, XML 파서 설정        |
 | Template Injection (SSTI)  | 템플릿 엔진 | 템플릿 구문 삽입 → 서버측 코드 실행               | 사용자 입력 샌드박스, 로직 분리    |
 | Log Injection              | 로그 시스템 | 로그에 조작된 데이터 삽입 → 로그 위변조/SIEM 혼란 | 로그 입력값 이스케이프             |

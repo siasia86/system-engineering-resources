@@ -1,9 +1,9 @@
 # 컨테이너 이미지 태그·digest와 단계별 승격
 <!-- reference: _reference/container_image_promotion_official_notes.md -->
 
-컨테이너 이미지를 한 번 빌드해 digest로 식별하고, 다시 빌드하지 않고 단계별 레지스트리(또는 태그)로 올리며, 서명·SBOM을 함께 옮기고 오래된 이미지를 정리하는 방법을 정리합니다. 원칙은 [이미지 판 관리와 단계별 승격](../cicd/image_versioning_and_promotion.md)에 있고, 이 문서는 명령과 설정을 다룹니다.
+컨테이너 이미지를 한 번 빌드해 digest로 식별하고, 다시 빌드하지 않고 단계별 레지스트리(또는 태그)로 올리며, 서명·SBOM을 함께 옮기고 오래된 이미지를 정리하는 방법을 정리합니다. 원칙은 [이미지 버전 관리와 단계별 승격](../cicd/image_versioning_and_promotion.md)에 있고, 이 문서는 명령과 설정을 다룹니다.
 
-- 기준 판: crane v0.22.1, cosign v3.1.6, syft v1.57.2, distribution(registry) v3.1.2, skopeo v1.25.2 (2026-11-27 확인)
+- 기준 버전: crane v0.22.1, cosign v3.1.6, syft v1.57.2, distribution(registry) v3.1.2, skopeo v1.25.2 (2026-11-27 확인)
 - 예제 시험: 2026-11-27 레지스트리 컨테이너 두 개(`registry:3.1.2`, 단계 예시 dev·prod)와 도구 컨테이너에서 2~9절을 실행. 공개 이미지 미러 복사, 라벨 추가, 태그 추가, 레지스트리 간 digest 승격, 태그 덮어쓰기, `crane copy -n`, cosign 키 서명·검증·SPDX 증명, 서명 복사, garbage collection을 확인. skopeo, Harbor·ECR·Nexus의 불변·정리 기능, 키 없는 서명(OIDC)은 미시험(공식 문서만 대조)
 
 ## 목차
@@ -64,12 +64,12 @@ docker buildx imagetools inspect registry.example.com/app:1.4.0
 
 ## 3. 태그 규칙
 
-| 태그 종류    | 예              | 바꿔도 되는가 | 설명                                         |
-|--------------|-----------------|---------------|----------------------------------------------|
-| 불변 판 태그 | `1.4.0-3f2a9c1` | 아니오        | 빌드마다 하나, commit까지 포함해 겹치지 않음 |
-| 판 태그      | `1.4.0`         | 아니오        | 릴리스 판                                    |
-| 단계 태그    | `qa`, `prod`    | 예            | 지금 그 단계에 있는 판 표시                  |
-| 이동 태그    | `latest`, `1.4` | 예            | 편의용, 운영 배포에는 쓰지 않음              |
+| 태그 종류      | 예              | 바꿔도 되는가 | 설명                                         |
+|----------------|-----------------|---------------|----------------------------------------------|
+| 불변 버전 태그 | `1.4.0-3f2a9c1` | 아니오        | 빌드마다 하나, commit까지 포함해 겹치지 않음 |
+| 버전 태그      | `1.4.0`         | 아니오        | 릴리스 버전                                  |
+| 단계 태그      | `qa`, `prod`    | 예            | 지금 그 단계에 있는 버전 표시                |
+| 이동 태그      | `latest`, `1.4` | 예            | 편의용, 운영 배포에는 쓰지 않음              |
 
 - 태그는 영문·숫자·`_`·`.`·`-`로 최대 128자이며 `+`를 쓸 수 없습니다. SemVer build metadata(`1.4.0+3f2a9c1`) 대신 `-`를 씁니다.
 - 바꾸지 않을 태그와 바꿔도 되는 태그를 이름 규칙으로 나누면, 레지스트리의 불변 규칙에서 예외 패턴을 쉽게 정할 수 있습니다(8절).
@@ -80,7 +80,7 @@ docker buildx imagetools inspect registry.example.com/app:1.4.0
 
 ## 4. 출처 라벨
 
-OCI 표준 라벨(annotation 키)에 판, commit, 빌드 시각, 기반 이미지를 넣습니다.
+OCI 표준 라벨(annotation 키)에 버전, commit, 빌드 시각, 기반 이미지를 넣습니다.
 
 ```bash
 docker buildx build \
@@ -94,7 +94,7 @@ docker buildx build \
 
 | 키                                                 | 내용                |
 |----------------------------------------------------|---------------------|
-| `org.opencontainers.image.version`                 | 판 번호             |
+| `org.opencontainers.image.version`                 | 버전 번호           |
 | `org.opencontainers.image.revision`                | 빌드 commit         |
 | `org.opencontainers.image.created`                 | 빌드 시각(RFC 3339) |
 | `org.opencontainers.image.source`                  | 소스 저장소 주소    |
@@ -177,7 +177,7 @@ images:
     digest: sha256:9deaef37429b6c901ba7bd8d210642f4f86982a61bb52262955c5864d34b91e4
 ```
 
-- 태그를 함께 적으면 사람이 판을 알아보기 쉽고, 실제로 받는 이미지는 digest가 정합니다.
+- 태그를 함께 적으면 사람이 버전을 알아보기 쉽고, 실제로 받는 이미지는 digest가 정합니다.
 - GitOps라면 승격 단계에서 배포 저장소의 digest 값을 바꾸는 commit을 만듭니다([Argo CD](../cicd/argocd.md), [FluxCD](../cicd/fluxcd.md)).
 
 [⬆ 목차로 돌아가기](#목차)
@@ -250,7 +250,7 @@ cosign verify-attestation --key cosign.pub --insecure-ignore-tlog --type spdxjso
 | AWS ECR                | 저장소 `IMMUTABLE`, 예외 필터 있는 `IMMUTABLE_WITH_EXCLUSION` | 와일드카드 필터                              |
 | Nexus Docker hosted    | `writePolicy: allow_once`                                     | `latestPolicy`로 `latest`만 다시 올리기 허용 |
 
-- 단계 태그(`qa`, `prod`)를 쓰는 방식이라면 불변 규칙에서 단계 태그를 예외로 둡니다. 판 태그(`1.4.0`, `1.4.0-<commit>`)는 불변으로 둡니다.
+- 단계 태그(`qa`, `prod`)를 쓰는 방식이라면 불변 규칙에서 단계 태그를 예외로 둡니다. 버전 태그(`1.4.0`, `1.4.0-<commit>`)는 불변으로 둡니다.
 - Harbor 불변 태그는 삭제, 다시 올리기, 태그 변경, 복제로도 바뀌지 않습니다. ECR은 덮어쓰려 하면 `ImageTagAlreadyExistsException`을 냅니다. 두 기능은 시험하지 않았습니다.
 - Nexus의 `allow_once` 재배포 거부(409)는 [Nexus 문서](../cicd/nexus.md#7-검증)에서 시험했습니다.
 
@@ -276,7 +276,7 @@ registry garbage-collect --delete-untagged /etc/distribution/config.yml
 | AWS ECR    | 수명 주기 규칙(`imageCountMoreThan`, `sinceImagePushed`, `sinceImagePulled`, 태그 패턴), 24시간 안 처리, 만료·보관                                        |
 | Nexus      | 정리 정책 + `Docker - Delete unused manifests and images` 작업([Nexus 문서](../cicd/nexus.md#6-운영))                                                     |
 
-- 정리 규칙에서 운영 배포 중인 판을 보호합니다. 패턴으로 보호하려면 3절의 태그 규칙이 필요합니다.
+- 정리 규칙에서 운영 배포 중인 버전을 보호합니다. 패턴으로 보호하려면 3절의 태그 규칙이 필요합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -284,15 +284,15 @@ registry garbage-collect --delete-untagged /etc/distribution/config.yml
 
 ## 10. 검증
 
-| 순서 | 확인 내용           | 방법                                              | 기대 결과             |
-|------|---------------------|---------------------------------------------------|-----------------------|
-| 1    | 승격 전후 같은 파일 | `crane digest` 원본·대상                          | 같은 digest           |
-| 2    | 출처 라벨           | `crane config <image>`의 `config.Labels`          | 판·commit·시각        |
-| 3    | 서명                | `cosign verify --key cosign.pub <image>@<digest>` | 종료 코드 0           |
-| 4    | 다른 키 거부        | 다른 공개 키로 검증                               | 실패                  |
-| 5    | SBOM 증명           | `cosign verify-attestation --type spdxjson ...`   | 종료 코드 0           |
-| 6    | 배포 설정           | 매니페스트의 `image:`                             | `@sha256:` 포함       |
-| 7    | 정리 미리 보기      | GC·보존 규칙 dry run                              | 운영 판이 목록에 없음 |
+| 순서 | 확인 내용           | 방법                                              | 기대 결과               |
+|------|---------------------|---------------------------------------------------|-------------------------|
+| 1    | 승격 전후 같은 파일 | `crane digest` 원본·대상                          | 같은 digest             |
+| 2    | 출처 라벨           | `crane config <image>`의 `config.Labels`          | 버전·commit·시각        |
+| 3    | 서명                | `cosign verify --key cosign.pub <image>@<digest>` | 종료 코드 0             |
+| 4    | 다른 키 거부        | 다른 공개 키로 검증                               | 실패                    |
+| 5    | SBOM 증명           | `cosign verify-attestation --type spdxjson ...`   | 종료 코드 0             |
+| 6    | 배포 설정           | 매니페스트의 `image:`                             | `@sha256:` 포함         |
+| 7    | 정리 미리 보기      | GC·보존 규칙 dry run                              | 운영 버전이 목록에 없음 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -316,8 +316,8 @@ registry garbage-collect --delete-untagged /etc/distribution/config.yml
 
 ## 함께 보기
 
-- [이미지 판 관리와 단계별 승격](../cicd/image_versioning_and_promotion.md) — 원칙
-- [VM 이미지 판 관리](../iac/vm_image_versioning.md) — 같은 원칙의 VM판
+- [이미지 버전 관리와 단계별 승격](../cicd/image_versioning_and_promotion.md) — 원칙
+- [VM 이미지 버전 관리](../iac/vm_image_versioning.md) — 같은 원칙의 VM버전
 - [이미지 관리 도구 비교](../cicd/image_management_tools_comparison.md) — Harbor, 클라우드 레지스트리
 - [Dockerfile 작성과 빌드](./dockerfile_best_practices.md) — 기반 이미지 digest 고정
 - [Nexus Repository](../cicd/nexus.md) · [Kubernetes 비밀값 관리](../../04_security/cloud/kubernetes_secrets_management.md)
@@ -347,6 +347,6 @@ registry garbage-collect --delete-untagged /etc/distribution/config.yml
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

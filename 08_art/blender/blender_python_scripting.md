@@ -3,8 +3,8 @@
 
 Blender는 내장 Python과 `bpy` 모듈로 거의 모든 작업을 자동화할 수 있습니다. 이 문서는 `bpy` 구조 → 스크립트 실행 방법 → 데이터 API와 연산자 → 문맥(context) → 연산자·패널 만들기 → 속성과 이벤트 → 외부 패키지 순서로 정리합니다.
 
-- 기준 판: Blender 5.3.0, 내장 Python 3.13.13 (2026-11-26 확인)
-- 예제 시험: 2026-11-26, Blender 5.3.0 Linux판(공식 압축판, sha256 확인)을 컨테이너에서 화면 없이(`-b`) 실행해 이 문서의 코드, 데이터 API와 연산자 속도 비교, 문맥 오류와 `temp_override`, 연산자 등록, 핸들러, 종료 코드, 내장 pip를 확인. 화면(Scripting 작업 공간, 패널 표시)에서의 동작은 확인하지 않았음
+- 기준 버전: Blender 5.3.0, 내장 Python 3.13.13 (2026-11-26 확인)
+- 예제 시험: 2026-11-26, Blender 5.3.0 Linux버전(공식 압축판, sha256 확인)을 컨테이너에서 화면 없이(`-b`) 실행해 이 문서의 코드, 데이터 API와 연산자 속도 비교, 문맥 오류와 `temp_override`, 연산자 등록, 핸들러, 종료 코드, 내장 pip를 확인. 화면(Scripting 작업 공간, 패널 표시)에서의 동작은 확인하지 않았음
 
 ## 목차
 
@@ -25,7 +25,7 @@ Blender는 내장 Python과 `bpy` 모듈로 거의 모든 작업을 자동화할
 | `bpy.ops`     | 연산자. 메뉴·단축키로 하는 동작과 같음                | `bpy.ops.mesh.primitive_cube_add()`          |
 | `bpy.types`   | 클래스 정의. 연산자·패널을 만들 때 상속               | `bpy.types.Operator`                         |
 | `bpy.props`   | 사용자 속성 정의                                      | `bpy.props.IntProperty()`                    |
-| `bpy.app`     | 판, 실행 상태, 핸들러                                 | `bpy.app.version_string`, `bpy.app.handlers` |
+| `bpy.app`     | 버전, 실행 상태, 핸들러                               | `bpy.app.version_string`, `bpy.app.handlers` |
 | `bmesh`       | 메시를 정점·모서리·면 단위로 편집                     | `bmesh.new()`                                |
 | `mathutils`   | 벡터, 행렬, 회전                                      | `mathutils.Vector((1, 0, 0))`                |
 

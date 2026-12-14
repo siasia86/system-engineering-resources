@@ -21,7 +21,7 @@ T3 Code는 Claude Code·Codex 등 여러 coding agent를 한 앱에서 대화(th
 |---------------|-----------------------------------------------------------------------------------------------------------|
 | 공식 저장소   | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code), 사이트 [t3.codes](https://t3.codes)            |
 | 라이선스      | MIT(소스 코드만 해당, 상표는 제외)                                                                        |
-| 확인한 판     | v0.1.15(2026-12-08). nightly 판이 따로 나옴                                                               |
+| 확인한 버전   | v0.1.15(2026-12-08). nightly 버전이 따로 나옴                                                             |
 | 지원 운영체제 | macOS·Windows·Linux(Arch·Debian/Ubuntu·Nix), WSL                                                          |
 | 지원 agent    | README 기준 Claude Code·Codex·OpenCode·Grok Build·Antigravity·Kiro·Pi·Muse Code·fx와 ACP를 지원하는 agent |
 | 원격 수집     | 기본으로 사용 이벤트를 보냄. "Prompts, responses, file contents, and credentials are never included"      |
@@ -106,13 +106,13 @@ irm https://t3.codes/install.ps1 | iex
 
 ## 6. 제한과 미검증 항목
 
-| 구분      | 내용                                                                                                             |
-|-----------|------------------------------------------------------------------------------------------------------------------|
-| 🟡 미검증 | 설치·실행·휴대폰 연결을 직접 해 보지 않았습니다                                                                  |
-| 🟡 미검증 | T3 Connect의 암호화 방식                                                                                         |
-| 🟡 미검증 | Claude Code hook을 다루는 방식(권한 모드 설명 밖의 내용은 찾지 못함)                                             |
-| 🔵 참고   | 원격 수집 끄기: `T3CODE_TELEMETRY_ENABLED=false` 또는 `DO_NOT_TRACK=1`. CI 환경에서는 기본으로 꺼짐              |
-| 🔵 참고   | 판 번호가 0.1.x이고, 공식 사이트와 README에 알파·베타 표시는 없습니다. 대화 저장 형식 V1→V2 이전 문서가 있습니다 |
+| 구분      | 내용                                                                                                               |
+|-----------|--------------------------------------------------------------------------------------------------------------------|
+| 🟡 미검증 | 설치·실행·휴대폰 연결을 직접 해 보지 않았습니다                                                                    |
+| 🟡 미검증 | T3 Connect의 암호화 방식                                                                                           |
+| 🟡 미검증 | Claude Code hook을 다루는 방식(권한 모드 설명 밖의 내용은 찾지 못함)                                               |
+| 🔵 참고   | 원격 수집 끄기: `T3CODE_TELEMETRY_ENABLED=false` 또는 `DO_NOT_TRACK=1`. CI 환경에서는 기본으로 꺼짐                |
+| 🔵 참고   | 버전 번호가 0.1.x이고, 공식 사이트와 README에 알파·베타 표시는 없습니다. 대화 저장 형식 V1→V2 이전 문서가 있습니다 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -138,6 +138,6 @@ irm https://t3.codes/install.ps1 | iex
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

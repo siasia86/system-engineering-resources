@@ -1,7 +1,7 @@
 # Jenkins Pipeline
 <!-- reference: _reference/jenkins_official_notes.md -->
 
-- 기준 판: Jenkins 2.580.3 LTS, Pipeline 플러그인 `workflow-aggregator` 608.v67378e9d3db_1 (2026-11-26 확인)
+- 기준 버전: Jenkins 2.580.3 LTS, Pipeline 플러그인 `workflow-aggregator` 608.v67378e9d3db_1 (2026-11-26 확인)
 - 예제 시험: 2026-11-26, 컨테이너의 선언형 Pipeline(parallel 단계, `archiveArtifacts`, `parameters`)을 REST API로 3회 실행하고 crumb·API 토큰 동작을 확인(9절 표). 그 밖의 절(공유 라이브러리, 에이전트, ECR, Prometheus 등)은 이번에 다시 실행하지 않았음
 
 ## 목차
@@ -58,7 +58,7 @@ Jenkins는 오픈소스 CI/CD 자동화 서버. **Jenkinsfile**로 빌드/테스
 
 - Controller: 파이프라인 오케스트레이션(Job 관리, 스케줄링, UI/API, 플러그인). 실제 빌드 작업은 Agent에서 실행.
 - Agent: 실제 빌드/테스트/배포 실행 노드. Docker, SSH, JNLP 방식으로 연결.
-- Workspace: Agent에서 각 Job이 사용하는 작업 디렉토리.
+- Workspace: Agent에서 각 Job이 사용하는 작업 디렉터리.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -237,7 +237,7 @@ node('linux') {
 
 여러 파이프라인에서 공통 코드 재사용.
 
-### 디렉토리 구조
+### 디렉터리 구조
 
 ```
 jenkins-shared-library/
@@ -710,7 +710,7 @@ pipeline {
 |-----------------------------|-------------------------|
 | `latest`                    | 최신 main 브랜치 이미지 |
 | `main-42` (브랜치-빌드번호) | 재현 가능한 특정 빌드   |
-| `v1.2.3` (Git 태그)         | 릴리즈 버전             |
+| `v1.2.3` (Git 태그)         | 릴리스 버전             |
 | `sha-a1b2c3d` (커밋 해시)   | 정확한 소스 추적        |
 
 ```groovy

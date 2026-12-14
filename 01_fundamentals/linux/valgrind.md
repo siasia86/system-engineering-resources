@@ -28,7 +28,7 @@
 - 초기화되지 않은 메모리 사용 감지
 - 캐시 프로파일링
 - 힙 프로파일링
-- 스레드 에러 감지
+- 스레드 오류 감지
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -117,7 +117,7 @@ ms_print massif.out.12345
 massif-visualizer massif.out.12345
 ```
 
-### 4. Helgrind (스레드 에러)
+### 4. Helgrind (스레드 오류)
 
 ```bash
 # 스레드 에러 검사
@@ -406,7 +406,7 @@ time valgrind --tool=cachegrind ./myapp
 gcc -m64 myapp.c -o myapp
 ```
 
-### 문제 2: 너무 많은 에러
+### 문제 2: 너무 많은 오류
 
 ```bash
 # 에러 보고 개수 제한 해제 (기본값 yes는 일정 개수 이후 보고 중단)
@@ -416,7 +416,7 @@ valgrind --error-limit=no ./myapp
 valgrind --show-error-list=yes ./myapp
 ```
 
-### 문제 3: 라이브러리 에러
+### 문제 3: 라이브러리 오류
 
 ```bash
 # 기본 억제 파일(default.supp)은 자동 적용되므로, 추가 라이브러리 에러는 별도 억제 파일로 무시
@@ -496,12 +496,12 @@ grep "ERROR SUMMARY" valgrind.log
 - Memcheck - 메모리 검사
 - Cachegrind - 캐시 프로파일링
 - Massif - 힙 프로파일링
-- Helgrind - 스레드 에러
+- Helgrind - 스레드 오류
 
 **언제 사용?**
 - 메모리 누수 찾기
 - 버퍼 오버플로우 감지
-- 초기화 에러 확인
+- 초기화 오류 확인
 - 성능 최적화
 
 ---
@@ -528,6 +528,6 @@ grep "ERROR SUMMARY" valgrind.log
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

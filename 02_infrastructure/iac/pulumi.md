@@ -3,7 +3,7 @@
 
 Python·TypeScript·Go·C#·Java·YAML 같은 일반 언어로 인프라를 정의하는 IaC 도구입니다. Terraform처럼 상태(state)를 두고 미리 보기(preview) → 적용(up)으로 바꾸지만, 반복·조건·함수를 언어 그대로 씁니다. 이 문서만으로 설치 → 로컬 파일 backend → 첫 프로젝트 → 비밀값 → 주요 명령 → 상태 파일 확인 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: Pulumi CLI v3.278.0 (2026-11-25), random provider 4.21.6 (2026-11-27 확인)
+- 기준 버전: Pulumi CLI v3.278.0 (2026-11-25), random provider 4.21.6 (2026-11-27 확인)
 - 예제 시험: 2026-11-27 2~7절을 Debian 13 컨테이너에서 로컬 파일 backend로 실행해 패스프레이즈 없음·틀림 오류, `config set --secret`, preview·up·output, 상태 파일 안의 비밀값 암호화, 두 번째 stack, export, refresh, 속성 변경 시 교체(replace) 미리 보기, destroy·stack rm, 로그인 안 한 상태의 오류, `--expect-no-changes`를 확인. Pulumi Cloud, S3·Azure Blob·GCS·PostgreSQL backend, 클라우드 provider(AWS 등) 배포, Python·TypeScript 언어 프로젝트는 미실행
 
 ## 목차
@@ -280,6 +280,6 @@ config:
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

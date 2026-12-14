@@ -1,6 +1,6 @@
 # Kiro CLI Command Reference
 
-> 🟡 이 문서는 Kiro CLI 2.x(V2 하네스, 일부 Classic 화면 전용 기능 포함) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌었고 hooks·권한·에이전트 설정 형식과 일부 명령이 달라졌습니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택하며 변경 내용은 [Upgrade from CLI 2.x](https://kiro.dev/docs/cli/v3/)에서 확인합니다. 최신 판은 3.8.2(2026-12-03)입니다(확인일 2026-12-08).
+> 🟡 이 문서는 Kiro CLI 2.x(V2 하네스, 일부 Classic 화면 전용 기능 포함) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌었고 hooks·권한·에이전트 설정 형식과 일부 명령이 달라졌습니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택하며 변경 내용은 [Upgrade from CLI 2.x](https://kiro.dev/docs/cli/v3/)에서 확인합니다. 최신 버전은 3.8.2(2026-12-03)입니다(확인일 2026-12-08).
 
 ## 목차
 
@@ -9,7 +9,7 @@
 | [1. 명령어 전체 목록](#1-명령어-전체-목록) / [2. 컨텍스트 / 도구 상세](#2-컨텍스트--도구-상세) / [3. 단축키 및 특수 입력](#3-단축키-및-특수-입력)                                                             |
 | [4. Context Window 개념](#4-context-window-개념) / [5. `@` 참조 기능](#5--참조-기능) / [6. 쉘 통합 (Shell Integration)](#6-쉘-통합-shell-integration)                                                         |
 | [7. 도구 권한 관리 (Tool Trust)](#7-도구-권한-관리-tool-trust) / [8. `/plan` — Plan 에이전트 상세](#8-plan--plan-에이전트-상세)                                                                               |
-| [9. `.kiro/` 디렉토리 활용](#9-kiro-디렉토리-활용) / [10. 토큰 절약 & 성능 최적화](#10-토큰-절약--성능-최적화)                                                                                                |
+| [9. `.kiro/` 디렉터리 활용](#9-kiro-디렉터리-활용) / [10. 토큰 절약 & 성능 최적화](#10-토큰-절약--성능-최적화)                                                                                                |
 | [11. Hooks (사용자 정의 동작)](#11-hooks-사용자-정의-동작) / [12. Output Style (출력 스타일 제어)](#12-output-style-출력-스타일-제어)                                                                         |
 | [13. Experimental Features (실험적 기능)](#13-experimental-features-실험적-기능) / [14. 병렬 처리 (Parallel Execution)](#14-병렬-처리-parallel-execution) / [15. CI/CD 비대화형 모드](#15-cicd-비대화형-모드) |
 | [16. MCP 서버 연동](#16-mcp-서버-연동) / [17. 트러블슈팅](#17-트러블슈팅) / [18. 설정 옵션 전체 목록](#18-설정-옵션-전체-목록)                                                                                |
@@ -333,7 +333,7 @@ AI가 도구를 실행하기 전/후에 자동으로 실행되는 스크립트�
 
 ### `/knowledge` — 지식 베이스
 
-파일이나 디렉토리를 인덱싱해서 AI가 의미 기반 검색으로 참고할 수 있게 합니다.
+파일이나 디렉터리를 인덱싱해서 AI가 의미 기반 검색으로 참고할 수 있게 합니다.
 
 ```bash
 /knowledge add --name docs --path ./docs/     # 문서 디렉토리 인덱싱
@@ -536,7 +536,7 @@ N회차: Context 90% → /compact 실행 → 이전 대화 요약 → 40% 로 �
 
 ## 5. `@` 참조 기능
 
-프롬프트 입력 중 `@`를 사용하면 파일/디렉토리 내용을 메시지에 삽입하거나, 프롬프트 템플릿을 호출할 수 있습니다.
+프롬프트 입력 중 `@`를 사용하면 파일/디렉터리 내용을 메시지에 삽입하거나, 프롬프트 템플릿을 호출할 수 있습니다.
 
 ### 파일 참조
 
@@ -574,7 +574,7 @@ N회차: Context 90% → /compact 실행 → 이전 대화 요약 → 40% 로 �
 |----------|------------------------------|
 | 1 (최고) | 프롬프트 템플릿 (`/prompts`) |
 | 2        | 파일                         |
-| 3 (최저) | 디렉토리                     |
+| 3 (최저) | 디렉터리                     |
 
 파일을 강제로 참조하려면 `@./파일명` 으로 경로를 명시합니다.
 
@@ -583,11 +583,11 @@ N회차: Context 90% → /compact 실행 → 이전 대화 요약 → 40% 로 �
 | 항목           | 제한                                         |
 |----------------|----------------------------------------------|
 | 파일 크기      | 250KB 초과 시 잘림 (경고 표시)               |
-| 디렉토리 깊이  | 최대 3단계                                   |
-| 디렉토리 항목  | 단계당 최대 10개 (초과 시 "... N more" 표시) |
+| 디렉터리 깊이  | 최대 3단계                                   |
+| 디렉터리 항목  | 단계당 최대 10개 (초과 시 "... N more" 표시) |
 | 바이너리 파일  | ❌ 지원 안 됨 (이미지, 실행파일 등)          |
 | glob 패턴      | ❌ `@*.rs` 불가                              |
-| 홈 디렉토리    | ❌ `@~` 불가                                 |
+| 홈 디렉터리    | ❌ `@~` 불가                                 |
 | 공백 포함 경로 | `@"path with spaces.txt"` 으로 따옴표 사용   |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -716,7 +716,7 @@ kiro-cli chat --trust-tools=
 
 | 도구명         | 설명                      | 별칭 (alias) |
 |----------------|---------------------------|--------------|
-| `fs_read`      | 파일/디렉토리 읽기        | `read`       |
+| `fs_read`      | 파일/디렉터리 읽기        | `read`       |
 | `fs_write`     | 파일 생성/수정            | `write`      |
 | `execute_bash` | 쉘 명령어 실행            | `shell`      |
 | `grep`         | 텍스트 패턴 검색          |              |
@@ -825,7 +825,7 @@ kiro-cli chat --trust-tools=fs_read,@git/git_status,@git/git_log
 
 ### 에이전트 설정으로 영구 적용
 
-> 에이전트 설정 파일 구조는 [섹션 9. .kiro/ 디렉토리 활용](#9-kiro-디렉토리-활용) 참고
+> 에이전트 설정 파일 구조는 [섹션 9. .kiro/ 디렉터리 활용](#9-kiro-디렉터리-활용) 참고
 
 `.kiro/agents/xxx.json` 에서 `allowedTools` 로 영구 자동 승인을 설정합니다:
 
@@ -877,7 +877,7 @@ Shift+Tab                   ← 이전 에이전트로 복귀
 | 자동화 설계           | "Ansible 로 서버 100대 초기 세팅 자동화 설계해줘" |
 | 장애 대응 프로세스    | "DB 장애 시 복구 절차 플로우 만들어줘"            |
 
-### 워크플로우
+### 워크플로
 
 ```
 1. /plan 으로 전환
@@ -1052,9 +1052,9 @@ Ready to exit [plan] agent to start your implementation? [y/n]: y
 
 [⬆ 목차로 돌아가기](#목차)
 
-## 9. `.kiro/` 디렉토리 활용
+## 9. `.kiro/` 디렉터리 활용
 
-### 디렉토리 구조
+### 디렉터리 구조
 
 ```
 ~/.kiro/                           ← 글로벌 (모든 프로젝트 공통)       
@@ -1430,7 +1430,7 @@ Total         2.5k
 | 250KB 이상 파일    | `@` 참조 시 자동 잘림 → 필요한 부분만 지정 |
 | 대량 문서 참조     | `/context` 대신 `/knowledge` 인덱싱 사용   |
 | 로그 파일 분석     | `grep` 으로 필요한 부분만 추출 후 전달     |
-| 디렉토리 전체 참조 | `@dir/` 대신 특정 파일만 `@dir/file.conf`  |
+| 디렉터리 전체 참조 | `@dir/` 대신 특정 파일만 `@dir/file.conf`  |
 
 ### 응답 속도 최적화
 
@@ -2617,9 +2617,9 @@ kiro-cli chat --delete-session <ID>   # 대화 삭제
 
 | 항목      | 내용                                 |
 |-----------|--------------------------------------|
-| 저장 범위 | 현재 디렉토리 기준 (디렉토리별 분리) |
+| 저장 범위 | 현재 디렉터리 기준 (디렉터리별 분리) |
 | 저장 위치 | 내부 DB (직접 접근 불필요)           |
-| resume    | 현재 디렉토리의 대화만 표시          |
+| resume    | 현재 디렉터리의 대화만 표시          |
 | 자동 삭제 | `cleanup.periodDays` 설정으로 제어   |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -2695,7 +2695,7 @@ kiro-cli chat --delete-session <ID>   # 대화 삭제
 - Kiro CLI Documentation: [kiro.dev](https://kiro.dev/docs/cli/) — ★★★☆☆
 - Kiro CLI 2.x → V3 업그레이드(제거된 명령·변경 사항): [kiro.dev/docs/cli/v3](https://kiro.dev/docs/cli/v3/) — ★★★☆☆ (확인일 2026-12-08)
 - Kiro CLI 3.0.0 변경 이력(V3 기본, 제거된 명령): [kiro.dev/changelog/cli/3-0](https://kiro.dev/changelog/cli/3-0/) — ★★★☆☆ (확인일 2026-12-08)
-- Kiro CLI 변경 이력(최신 판): [kiro.dev/changelog/cli](https://kiro.dev/changelog/cli/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro CLI 변경 이력(최신 버전): [kiro.dev/changelog/cli](https://kiro.dev/changelog/cli/) — ★★★☆☆ (확인일 2026-12-08)
 - Kiro CLI 명령 레퍼런스(서브커맨드·`chat` 옵션): [kiro.dev/docs/reference/cli-commands](https://kiro.dev/docs/reference/cli-commands/) — ★★★☆☆ (확인일 2026-12-08)
 - Kiro 슬래시 명령 레퍼런스: [kiro.dev/docs/reference/slash-commands](https://kiro.dev/docs/reference/slash-commands/) — ★★★☆☆ (확인일 2026-12-08)
 - Kiro CLI 설정 레퍼런스(Classic 전용 표시, `chat.agentEngine`): [kiro.dev/docs/reference/settings](https://kiro.dev/docs/reference/settings/) — ★★★☆☆ (확인일 2026-12-08)

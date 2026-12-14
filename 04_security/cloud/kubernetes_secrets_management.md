@@ -3,7 +3,7 @@
 
 Kubernetes Secret은 base64로 인코딩될 뿐 암호화가 아니어서 Git에 그대로 둘 수 없습니다. 이 문서는 GitOps 저장소와 클러스터에서 비밀값을 다루는 세 방식(암호화한 채 Git에 두기, 외부 비밀 저장소에서 가져오기, 볼륨으로 붙이기)을 비교하고, Sealed Secrets와 External Secrets Operator(ESO)를 시험한 절차와 결과를 정리합니다.
 
-- 기준 판: Sealed Secrets v0.41.2 (2026-10-26), External Secrets Operator v2.15.0 (2026-11-10, Helm 차트 2.15.0) (2026-11-27 확인)
+- 기준 버전: Sealed Secrets v0.41.2 (2026-10-26), External Secrets Operator v2.15.0 (2026-11-10, Helm 차트 2.15.0) (2026-11-27 확인)
 - 예제 시험: 2026-11-27 3·4절을 kind v0.33.0(Kubernetes v1.37.0)에서 실행해 Sealed Secrets 봉인·복원·범위 제한·오프라인 봉인과 ESO Fake provider 연결·갱신·오류 시 동작·삭제 연동을 확인. 클라우드 비밀 저장소(AWS·GCP·Azure·Vault)와 Secrets Store CSI Driver, etcd 저장 암호화는 계정·클러스터 설정이 필요해 미실행
 
 ## 목차
@@ -125,7 +125,7 @@ helm install external-secrets external-secrets/external-secrets \
 ```
 
 - 시험에서 Deployment 3개(external-secrets, cert-controller, webhook)와 CRD 25개가 만들어졌습니다.
-- ESO는 가장 최신 minor 판만 지원합니다. 2.15·2.14는 Kubernetes 1.37 기준으로 표시돼 있습니다.
+- ESO는 가장 최신 minor 버전만 지원합니다. 2.15·2.14는 Kubernetes 1.37 기준으로 표시돼 있습니다.
 
 ### 4.2 SecretStore와 ExternalSecret
 

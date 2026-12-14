@@ -78,7 +78,7 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 
 | 항목       | 조건                                                                                                                                                        |
 |------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 판         | v2.1.323 이상(클라우드 제공자는 v2.1.331 이상). 두 배포 채널 모두                                                                                           |
+| 버전       | v2.1.323 이상(클라우드 제공자는 v2.1.331 이상). 두 배포 채널 모두                                                                                           |
 | 계정       | Claude 구독, Console 계정, 또는 Amazon Bedrock·Google Cloud Agent Platform·Microsoft Foundry                                                                |
 | 안 되는 곳 | gateway 경유, Claude for Government, HIPAA 구성·zero data retention 조직                                                                                    |
 | 모델       | Claude Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2                                                                                                           |
@@ -87,7 +87,7 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 | 함께 쓸 때 | agent teams v2.1.326 이상, 도구 호출을 거는 mod v2.1.327 이상, OpenTelemetry 이벤트·지표 또는 feature flag 가져오기 끔 v2.1.329 이상, tracing v2.1.333 이상 |
 
 - `apiKeyHelper` 같은 일부 설정이 있으면 시작하지 않습니다(8절).
-- 실험 기능이라 어느 판에서든 바뀌거나 없어질 수 있습니다.
+- 실험 기능이라 어느 버전에서든 바뀌거나 없어질 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -112,7 +112,7 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 
 - 처음 켜면 확인 질문에서 **Yes, turn on Code Mode**를 고릅니다. 다시 시작한 세션 위쪽에 `Code Mode (experimental) is on · this session can be resumed only with Code Mode on`이 보이면 켜진 것입니다.
 - 이 변수는 프로젝트 설정 파일(`.claude/settings.json`)에서는 무시됩니다. clone한 저장소가 마음대로 켤 수 없게 하려는 것입니다.
-- 끄기: 셸·`~/.claude/settings.json`·`--settings` 파일에서 변수를 지우거나 값을 `0`으로 둡니다. 한 곳이라도 `0`이면 다른 곳의 `1`보다 우선합니다.
+- 끄기: 쉘·`~/.claude/settings.json`·`--settings` 파일에서 변수를 지우거나 값을 `0`으로 둡니다. 한 곳이라도 `0`이면 다른 곳의 `1`보다 우선합니다.
 - 조직에서 막기: managed settings의 `env`에 `"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "0"`. managed settings로 켜는 것은 안 됩니다.
 - subagent가 `tools` 목록을 가지면 `REPL`을 넣어야 그 subagent도 Code Mode를 씁니다(`tools: Read, Bash, REPL`).
 
@@ -130,8 +130,8 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 
 - auto 분류기는 실행 중에 계산되는 값(검색 결과에서 나온 경로 등)을 보지 못합니다. 반드시 막아야 하는 호출은 `deny`·`ask` 권한 규칙이나 `PreToolUse` hook으로 둡니다. 규칙은 평소 도구 이름(`Bash` 등)으로 씁니다.
 - 코드를 실행 전에 직접 보고 승인하려면 `"ask": ["REPL"]` 규칙을 둡니다.
-- 셸 명령을 검사하는 hook은 명령의 각 부분을 확인해야 합니다. Code Mode에서는 `git push`가 `cd 'app' && git push` 형태로 hook에 들어올 수 있습니다.
-- sandbox는 코드가 실행하는 셸 명령에만 적용됩니다. JavaScript 자체와 파일·웹·MCP 호출은 sandbox 밖에서 돕니다. 이것까지 격리하려면 Claude Code를 컨테이너·VM에서 실행합니다.
+- 쉘 명령을 검사하는 hook은 명령의 각 부분을 확인해야 합니다. Code Mode에서는 `git push`가 `cd 'app' && git push` 형태로 hook에 들어올 수 있습니다.
+- sandbox는 코드가 실행하는 쉘 명령에만 적용됩니다. JavaScript 자체와 파일·웹·MCP 호출은 sandbox 밖에서 돕니다. 이것까지 격리하려면 Claude Code를 컨테이너·VM에서 실행합니다.
 - 코드는 파일의 토큰 같은 값을 읽어 다른 호출에 넘길 수 있습니다. 결과를 가리려면 `REPL`에 거는 `PostToolUse` hook에서 `updatedToolOutput`으로 바꾼 사본을 돌려줍니다. OpenTelemetry로 보낼 때는 `OTEL_LOG_TOOL_DETAILS`를 켜지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -148,7 +148,7 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 | 세션 옮기기       | 데스크톱 앱으로 옮기기, 백그라운드 세션으로 바꾸기, `/fork`로 백그라운드 사본 만들기 불가                   |
 | hook              | `PreToolUse` hook이 끝나지 않으면 호출 거절, 다른 방식으로 실패하면 호출이 계속될 수 있음                   |
 
-- 진행 중인 코드는 `Esc`로 멈춥니다. 응답이 끝난 뒤의 백그라운드 코드는 `/tasks`에서 골라 `x`로 멈춥니다. 멈춘 뒤에도 코드가 시작한 subagent·셸 명령·MCP 호출이 `/tasks`에 남아 있을 수 있습니다.
+- 진행 중인 코드는 `Esc`로 멈춥니다. 응답이 끝난 뒤의 백그라운드 코드는 `/tasks`에서 골라 `x`로 멈춥니다. 멈춘 뒤에도 코드가 시작한 subagent·쉘 명령·MCP 호출이 `/tasks`에 남아 있을 수 있습니다.
 - `PreToolUse` hook이 실패했을 때 호출을 막으려면 `command`·`http` hook에 `"onFailure": "block"`을 둡니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -169,7 +169,7 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 | `it doesn't work in background jobs`                       | 전경에서 `--remote-control` 없이 시작                                                           |
 | `your organization's settings don't allow it`              | 관리자에게 managed settings 확인                                                                |
 
-- 아무 줄도 없으면 판(v2.1.323 이상)과 변수 값 `1`을 확인하고, 어딘가에 남은 `0`을 지웁니다.
+- 아무 줄도 없으면 버전(v2.1.323 이상)과 변수 값 `1`을 확인하고, 어딘가에 남은 `0`을 지웁니다.
 - auto 모드에서 카운트다운 질문(`Claude Code will automatically block this request in 1:59 ...`)이 나오면 시간 안에 답합니다. 시간이 지나면 그 호출은 거절됩니다.
 
 [⬆ 목차로 돌아가기](#목차)

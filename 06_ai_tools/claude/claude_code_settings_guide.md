@@ -51,7 +51,7 @@ Claude Code의 설정 파일(`settings.json`)을 자세히 정리합니다. 설�
 
 - **목록은 합쳐집니다.** `permissions.allow`·`deny`·`ask` 같은 목록 키는 위쪽 파일이 아래쪽을 지우지 않고 항목이 더해집니다. hook도 층마다 더해집니다.
 - **deny가 먼저입니다.** 규칙은 deny → ask → allow 순서로 평가하고 처음 일치한 것이 결과입니다. 어느 층의 deny든 다른 층의 allow보다 앞서므로, 사용자 설정의 deny는 프로젝트의 allow를 막고 그 반대도 같습니다. 더 구체적인 allow로 deny에 예외를 만들 수 없습니다.
-- **환경 변수는 이 순서 밖입니다.** 예를 들어 셸의 `ANTHROPIC_MODEL`은 어느 파일의 `model`보다 앞섭니다. 설정 파일 안의 `env` 블록은 일반 키로 위 순서를 따릅니다.
+- **환경 변수는 이 순서 밖입니다.** 예를 들어 쉘의 `ANTHROPIC_MODEL`은 어느 파일의 `model`보다 앞섭니다. 설정 파일 안의 `env` 블록은 일반 키로 위 순서를 따릅니다.
 - **신뢰 전에는 일부만 적용됩니다.** 공유 파일의 `permissions.allow`, `permissions.additionalDirectories`, 대부분의 `env` 값은 각자 그 폴더의 신뢰 확인 창을 수락한 뒤에 적용됩니다. `deny`와 `ask`는 제한만 하므로 바로 적용됩니다.
 - **저장소 파일에서 무시되는 값이 있습니다.** `permissions.defaultMode`의 `auto`와 `bypassPermissions`는 공유·개인 프로젝트 파일에서는 적용되지 않습니다(사용자 설정이나 `--permission-mode`로 지정).
 - **제한 쪽 값을 존중하는 예외가 있습니다.** `permissions.blockReadsOutsideWorkingDirectories: true`처럼 세션을 제한하는 일부 키는 낮은 층의 `true`도 적용됩니다. 목록은 공식 문서의 "Exceptions to managed settings precedence"에 있습니다.
@@ -107,7 +107,7 @@ Claude Code의 설정 파일(`settings.json`)을 자세히 정리합니다. 설�
 - `*`는 공백을 포함한 아무 글자에 일치합니다. 첫 `*` 앞부분은 쓴 그대로 비교하므로 `*`는 하위 명령 뒤에 둡니다. `Bash(git *)`는 모든 git 명령을 허용합니다.
 - 끝의 ` *`(공백 + `*`)는 인수 없는 명령에도 일치합니다. 공백도 규칙의 일부라서 `Bash(ls *)`는 `lsof`에 일치하지 않습니다.
 - `:*`는 끝에 올 때만 ` *`와 같은 뜻입니다. `Bash(ls:*)`는 `Bash(ls *)`와 같고, 중간의 `:`는 글자 그대로 비교합니다.
-- `&&`·`||`·`;`·`|`·`&`·줄바꿈으로 이은 명령은 나눠서 봅니다. allow는 모든 부분이 허용되어야 하고, deny·ask는 하위 셸·명령 치환·`for` 본문 안의 부분까지 하나라도 일치하면 적용됩니다.
+- `&&`·`||`·`;`·`|`·`&`·줄바꿈으로 이은 명령은 나눠서 봅니다. allow는 모든 부분이 허용되어야 하고, deny·ask는 하위 쉘·명령 치환·`for` 본문 안의 부분까지 하나라도 일치하면 적용됩니다.
 - `timeout`·`time`·`nice`·`nohup`·`stdbuf`·`command`·`builtin`과 옵션 없는 `xargs`는 벗기고 비교합니다. deny·ask는 앞의 변수 대입(`FOO=bar rm -rf x`)을 넘어서도 일치합니다.
 
 🟡 Bash 규칙은 Claude가 쓴 명령 글자를 비교할 뿐 프로그램 자체를 막지 않습니다. `Bash(git push *)`는 `git -C . push`, `/usr/bin/git push`, `sh -c 'git push'`를 막지 못합니다. 실수를 막는 난간으로 쓰고, 최종 방어는 원격 branch 보호·CI·sandbox에 둡니다.
@@ -119,7 +119,7 @@ Claude Code의 설정 파일(`settings.json`)을 자세히 정리합니다. 설�
 | 모양             | 기준                                                                  | 예                   |
 |------------------|-----------------------------------------------------------------------|----------------------|
 | `//path`         | 파일 시스템 루트 (절대 경로)                                          | `Read(//etc/shadow)` |
-| `~/path`         | 홈 디렉토리                                                           | `Read(~/.ssh/**)`    |
+| `~/path`         | 홈 디렉터리                                                           | `Read(~/.ssh/**)`    |
 | `/path`          | 설정 파일 기준 (프로젝트 파일은 작업 폴더, 사용자 파일은 `~/.claude`) | `Edit(/src/**)`      |
 | `path`, `./path` | 현재 폴더                                                             | `Read(./.env)`       |
 

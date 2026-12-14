@@ -3,7 +3,7 @@
 
 Blender는 거의 모든 기능에 단축키가 있고, 단축키는 마우스가 올라가 있는 편집기에만 적용됩니다. 이 문서는 초기 설정(왼쪽 클릭 선택, Space 재생)에서 자주 쓰는 키를 상황별로 정리합니다.
 
-- 기준 판: Blender 5.3.0 기본 키맵 "Blender" (2026-11-26 확인)
+- 기준 버전: Blender 5.3.0 기본 키맵 "Blender" (2026-11-26 확인)
 - 예제 시험: 2026-11-26, `bpy` 5.3.0 컨테이너에서 내장 키맵 정의(`keymap_data/blender_default.py`)를 초기 설정값으로 생성해 표의 키를 모두 대조. 화면에서 직접 눌러 보지는 않았음
 
 ## 목차
@@ -263,7 +263,7 @@ Object 모드와 Edit 모드에서 같습니다.
 
 - [Blender 모델링 기초](./blender_modeling.md) — Edit 모드 도구를 쓰는 순서와 정리 작업
 - [Blender 화면 구성](./blender_interface.md) — 작업 공간·편집기·모드·시점
-- [Blender 설치](./blender_install.md) — 판 고르기, 설정 폴더
+- [Blender 설치](./blender_install.md) — 버전 고르기, 설정 폴더
 
 ---
 

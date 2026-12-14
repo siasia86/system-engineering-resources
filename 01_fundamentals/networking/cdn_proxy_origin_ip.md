@@ -403,7 +403,7 @@ CDN 자체 또는 Origin 서버 장애 시 서비스 연속성을 확보하는 �
 ```
 
 - Origin Group을 생성하여 Primary/Secondary Origin 지정
-- 5xx 에러 또는 타임아웃 시 자동으로 Secondary로 전환
+- 5xx 오류 또는 타임아웃 시 자동으로 Secondary로 전환
 
 ### 설정 포인트
 
@@ -425,8 +425,8 @@ Primary Origin 장애
 S3 정적 에러 페이지 반환 (maintenance.html)
 ```
 
-- S3에 정적 에러 페이지를 미리 배포
-- CloudFront Custom Error Response로 특정 에러 코드에 대해 S3 페이지 반환 가능
+- S3에 정적 오류 페이지를 미리 배포
+- CloudFront Custom Error Response로 특정 오류 코드에 대해 S3 페이지 반환 가능
 
 [⬆ 목차로 돌아가기](#목차)
 

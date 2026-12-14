@@ -200,12 +200,12 @@ dyn 호환(dyn compatible, 이전 명칭 object safe) trait만 `dyn`으로 사�
 
 | 버그 유형        | C/C++       | Rust                         |
 |------------------|-------------|------------------------------|
-| Use after free   | 런타임      | ✅ 컴파일 에러               |
-| Double free      | 런타임      | ✅ 컴파일 에러               |
+| Use after free   | 런타임      | ✅ 컴파일 오류               |
+| Double free      | 런타임      | ✅ 컴파일 오류               |
 | Null dereference | 런타임      | ✅ Option<T>으로 표현        |
 | Buffer overflow  | 런타임      | ✅ 슬라이스 범위 검사        |
-| Data race        | 런타임      | ✅ 컴파일 에러 (Send + Sync) |
-| Use after move   | 미지정 상태 | ✅ 컴파일 에러               |
+| Data race        | 런타임      | ✅ 컴파일 오류 (Send + Sync) |
+| Use after move   | 미지정 상태 | ✅ 컴파일 오류               |
 
 ### Send + Sync 트레이트
 
@@ -229,7 +229,7 @@ Sync 아닌 타입: Cell<T>, RefCell<T>, UnsafeCell<T>
 | 데드락        | Mutex 잘못된 순서 획득 시 데드락 가능    |
 | 정수 오버플로 | debug: panic, release: wrapping (기본값) |
 | 무한 루프     | 컴파일러가 차단하지 않음                 |
-| I/O 에러      | 런타임 에러, Result로 처리               |
+| I/O 오류      | 런타임 오류, Result로 처리               |
 
 🟡 release 빌드에서 정수 오버플로는 wrapping 동작입니다. 명시적 처리가 필요하면 `checked_add()` 등을 사용합니다.
 
@@ -431,7 +431,7 @@ fn main() {
 | Python  | GC (레퍼런스 카운팅 + 사이클) | 높음           | 보장             |
 | Rust    | 소유권 (컴파일 타임)          | 없음           | 컴파일 타임 보장 |
 
-### 에러 처리 방식 비교
+### 오류 처리 방식 비교
 
 | 언어     | 방식                | 강제 처리 여부                              |
 |----------|---------------------|---------------------------------------------|
@@ -488,6 +488,6 @@ fn main() {
 
 **작성일**: 2026-07-31
 
-**마지막 업데이트**: 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

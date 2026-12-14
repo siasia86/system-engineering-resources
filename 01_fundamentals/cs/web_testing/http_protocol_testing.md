@@ -21,7 +21,7 @@ HTTP 프로토콜 테스트는 웹 서버가 요청 형식·메서드·상태 �
 | 핵심 질문 | 같은 요청에 항상 같은 의미의 응답을 돌려주는가            |
 | 판정 근거 | RFC 9110(의미), RFC 9112(HTTP/1.1 연결), RFC 9113(HTTP/2) |
 
-메서드와 상태 코드의 정의 자체는 [HTTP 메서드](../../networking/http_methods.md)와 [에러 코드](../../networking/error_codes.md)를 참조하고, 이 문서는 그 정의를 검증하는 방법을 다룹니다.
+메서드와 상태 코드의 정의 자체는 [HTTP 메서드](../../networking/http_methods.md)와 [오류 코드](../../networking/error_codes.md)를 참조하고, 이 문서는 그 정의를 검증하는 방법을 다룹니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -173,7 +173,7 @@ ALPN 결과는 `openssl s_client -connect 192.0.2.10:443 -servername www.example
 - curl man page: [curl.se/docs/manpage.html](https://curl.se/docs/manpage.html) — ★★★☆☆
 - curl 연결 재사용 메시지 소스(lib/url.c): [github.com/curl/curl](https://github.com/curl/curl/blob/master/lib/url.c) — ★★★☆☆
 - [HTTP 메서드](../../networking/http_methods.md)
-- [에러 코드](../../networking/error_codes.md)
+- [오류 코드](../../networking/error_codes.md)
 
 ---
 
@@ -190,6 +190,6 @@ ALPN 결과는 `openssl s_client -connect 192.0.2.10:443 -servername www.example
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -82,7 +82,7 @@ ansible_remote_tmp=/tmp/.ansible/tmp
     enabled: true        # 부팅 시 자동 시작
 ```
 
-### 파일/디렉토리
+### 파일/디렉터리
 
 ```yaml
 - ansible.builtin.file:

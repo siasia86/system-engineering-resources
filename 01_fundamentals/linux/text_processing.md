@@ -3,7 +3,7 @@
 
 로그·설정 파일·명령 출력에서 원하는 줄을 찾고, 바꾸고, 필드를 뽑아 집계하는 Linux 기본 도구 사용법입니다. 이 문서만으로 설치 확인 → 도구별 기본 사용 → 파이프 조합 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: GNU grep 3.12, sed 4.10, gawk 5.4.2, coreutils 9.12(최신 판, 2026-11-23 확인)
+- 기준 버전: GNU grep 3.12, sed 4.10, gawk 5.4.2, coreutils 9.12(최신 버전, 2026-11-23 확인)
 - 예제 시험: 2026-11-23, GNU grep 3.11·sed 4.9·gawk 5.2.1·coreutils 9.4에서 3~8절 예제를 실행해 결과를 확인
 
 ## 목차
@@ -47,7 +47,7 @@ awk --version | head -1      # GNU Awk 5.x  (mawk·busybox awk는 출력이 다�
 sort --version | head -1     # sort (GNU coreutils) 9.x
 ```
 
-없거나 GNU 판이 아니면 설치합니다.
+없거나 GNU 버전이 아니면 설치합니다.
 
 ```bash
 sudo apt-get install -y grep sed gawk coreutils     # Ubuntu / Debian
@@ -55,7 +55,7 @@ sudo dnf install -y grep sed gawk coreutils         # RHEL 계열
 sudo apt-get install -y jq                          # JSON 처리 (8-4)
 ```
 
-macOS와 BSD 계열의 기본 도구는 GNU 판이 아니라 옵션이 다를 수 있습니다(10절).
+macOS와 BSD 계열의 기본 도구는 GNU 버전이 아니라 옵션이 다를 수 있습니다(10절).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -168,10 +168,10 @@ awk '{c[$9]++} END {for (s in c) print s, c[s]}' access.log   # 상태 코드별
 | `$1`…`$NF`, `$0` | 필드, 마지막 필드, 줄 전체              |
 | `NR` / `NF`      | 지금까지 읽은 줄 수 / 현재 줄의 필드 수 |
 | `-F 구분자`      | 필드 구분자 (기본은 공백 연속)          |
-| `-v 변수=값`     | 셸 값을 awk 변수로 넘김                 |
+| `-v 변수=값`     | 쉘 값을 awk 변수로 넘김                 |
 | `c[키]++`        | 연관 배열로 키별 집계                   |
 
-셸 변수는 따옴표 안에 직접 넣지 말고 `-v`로 넘깁니다.
+쉘 변수는 따옴표 안에 직접 넣지 말고 `-v`로 넘깁니다.
 
 ```bash
 code=500
@@ -247,7 +247,7 @@ printf '{"items":[{"n":"a","v":1},{"n":"b","v":2}]}' | jq -r '.items[] | "\(.n)=
 
 | 순서 | 확인 내용      | 명령                                                         | 기대 결과                               |
 |------|----------------|--------------------------------------------------------------|-----------------------------------------|
-| 1    | GNU 판         | `grep --version`, `sed --version`, `awk --version`           | GNU 판 번호                             |
+| 1    | GNU 버전       | `grep --version`, `sed --version`, `awk --version`           | GNU 버전 번호                           |
 | 2    | 줄 찾기        | `grep -c ' 500 ' access.log`                                 | `2`                                     |
 | 3    | 종료 코드      | `grep -q nomatch app.conf; echo $?`                          | `1`                                     |
 | 4    | 필드 집계      | `awk '$9 >= 500 {n++} END {print n+0}' access.log`           | `2`                                     |
@@ -271,7 +271,7 @@ printf '{"items":[{"n":"a","v":1},{"n":"b","v":2}]}' | jq -r '.items[] | "\(.n)=
 | 숫자 정렬 결과가 `10, 100, 9` 순서         | 문자열 정렬                               | `sort -n` 또는 `sort -h`                        |
 | 정렬·비교 결과가 서버마다 다름             | 로캘(`LC_COLLATE`) 차이                   | `LC_ALL=C sort`로 바이트 순서 고정              |
 | awk 필드가 하나씩 밀림                     | 값 안에 공백이 있음, 구분자가 다름        | `-F` 지정, CSV에 따옴표가 있으면 전용 파서 사용 |
-| 셸 변수가 awk 안에서 비어 있음             | 작은따옴표 안에서는 셸 변수가 바뀌지 않음 | `awk -v 변수="$값"`                             |
+| 쉘 변수가 awk 안에서 비어 있음             | 작은따옴표 안에서는 쉘 변수가 바뀌지 않음 | `awk -v 변수="$값"`                             |
 | `sed -i`로 줄바꿈이 CRLF인 파일이 깨짐     | Windows 줄바꿈(`\r`)                      | `sed -i 's/\r$//' f` 또는 `dos2unix`            |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -311,6 +311,6 @@ printf '{"items":[{"n":"a","v":1},{"n":"b","v":2}]}' | jq -r '.items[] | "\(.n)=
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

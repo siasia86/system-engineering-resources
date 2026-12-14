@@ -123,7 +123,7 @@ ansible_winrm_ca_trust_path=/etc/ansible/certs/winrm-ca.pem
     start_mode: auto     # auto / manual / disabled
 ```
 
-### 파일/디렉토리
+### 파일/디렉터리
 
 ```yaml
 - ansible.windows.win_file:

@@ -94,7 +94,7 @@ tasks:
 |-----------------------|--------|------------------------------------|
 | `result.stdout`       | string | 표준 출력 전체                     |
 | `result.stdout_lines` | list   | 표준 출력 줄 단위 리스트           |
-| `result.stderr`       | string | 표준 에러 출력                     |
+| `result.stderr`       | string | 표준 오류 출력                     |
 | `result.rc`           | int    | 종료 코드 (0 = 성공)               |
 | `result.changed`      | bool   | 변경 발생 여부                     |
 | `result.failed`       | bool   | 실패 여부                          |
@@ -162,7 +162,7 @@ when: result.rc != 0
     - { path: /tmp/b, mode: "0755" }
 ```
 
-### `block` — task 그룹화 및 에러 처리
+### `block` — task 그룹화 및 오류 처리
 
 ```yaml
 - block:

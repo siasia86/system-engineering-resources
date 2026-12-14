@@ -223,7 +223,7 @@ bintrail snapshot --schemas shop
 |------------------------------------|-----------------------------------------------|
 | ALTER TABLE 후 컬럼 수 변경        | 해당 테이블 이벤트 skip + 경고                |
 | 컬럼 이름 변경 (수 동일)           | 잘못된 이름으로 인덱싱 가능 (위험)            |
-| `binlog_row_metadata=FULL` 설정 시 | TABLE_MAP에 컬럼 이름 포함 → 불일치 즉시 에러 |
+| `binlog_row_metadata=FULL` 설정 시 | TABLE_MAP에 컬럼 이름 포함 → 불일치 즉시 오류 |
 
 🟡 `binlog_row_metadata=FULL` 설정을 권장합니다 (MySQL 8.0+):
 
@@ -307,6 +307,6 @@ bintrail doctor --index-dsn "..." --retain 30d
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -5,7 +5,7 @@
 | 단계 | 섹션                                                                                                            |
 |------|-----------------------------------------------------------------------------------------------------------------|
 | 기본 | [1. 개요](#1-개요) / [2. 핵심 개념](#2-핵심-개념) / [3. 상태 유형](#3-상태-유형)                                |
-| 실전 | [4. ASL 작성](#4-asl-작성) / [5. 실행 모드](#5-실행-모드) / [6. 에러 처리](#6-에러-처리)                        |
+| 실전 | [4. ASL 작성](#4-asl-작성) / [5. 실행 모드](#5-실행-모드) / [6. 오류 처리](#6-오류-처리)                        |
 | 운영 | [7. 모니터링](#7-모니터링) / [8. 비용](#8-비용) / [9. Tips](#9-tips)                                            |
 | 고급 | [10. 실전 패턴](#10-실전-패턴) / [11. CDK / Terraform](#11-cdk--terraform) / [12. 로컬 테스트](#12-로컬-테스트) |
 
@@ -13,7 +13,7 @@
 
 ## 1. 개요
 
-AWS Step Functions는 AWS 서비스와 Lambda 등을 **시각적 워크플로우**로 연결하는 서버리스 오케스트레이터.
+AWS Step Functions는 AWS 서비스와 Lambda 등을 **시각적 워크플로**로 연결하는 서버리스 오케스트레이터.
 코드 없이 분산 애플리케이션의 실행 순서, 분기, 병렬 처리, 재시도를 정의합니다.
 
 ```
@@ -27,8 +27,8 @@ AWS Step Functions는 AWS 서비스와 Lambda 등을 **시각적 워크플로우
 └──────────────────────────────────────────────────────┘
 ```
 
-- 상태 머신(State Machine): 워크플로우 전체 정의
-- 상태(State): 워크플로우의 각 단계
+- 상태 머신(State Machine): 워크플로 전체 정의
+- 상태(State): 워크플로의 각 단계
 - 실행(Execution): 상태 머신의 1회 실행 인스턴스
 
 [⬆ 목차로 돌아가기](#목차)
@@ -39,7 +39,7 @@ AWS Step Functions는 AWS 서비스와 Lambda 등을 **시각적 워크플로우
 
 ### Amazon States Language (ASL)
 
-워크플로우를 JSON으로 정의하는 언어.
+워크플로를 JSON으로 정의하는 언어.
 
 ```json
 {
@@ -183,7 +183,7 @@ Lambda 호출 없이 AWS 서비스를 직접 호출.
 
 ---
 
-## 6. 에러 처리
+## 6. 오류 처리
 
 ### Retry
 
@@ -220,11 +220,11 @@ Lambda 호출 없이 AWS 서비스를 직접 호출.
 }
 ```
 
-### 주요 내장 에러 코드
+### 주요 내장 오류 코드
 
-| 에러 코드                 | 발생 조건                         |
+| 오류 코드                 | 발생 조건                         |
 |---------------------------|-----------------------------------|
-| `States.ALL`              | 모든 에러 (catch-all)             |
+| `States.ALL`              | 모든 오류 (catch-all)             |
 | `States.TaskFailed`       | Task 실행 실패                    |
 | `States.Timeout`          | TimeoutSeconds 초과               |
 | `States.HeartbeatTimeout` | HeartbeatSeconds 내 응답 없음     |
@@ -264,7 +264,7 @@ aws stepfunctions describe-execution \
 
 > 미국 동부(버지니아 북부) 기준 요금입니다. 리전별 요금은 공식 요금 페이지에서 확인합니다.
 
-> Express는 고빈도 단기 워크플로우에서 Standard 대비 90% 이상 비용 절감 가능.
+> Express는 고빈도 단기 워크플로에서 Standard 대비 90% 이상 비용 절감 가능.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -274,7 +274,7 @@ aws stepfunctions describe-execution \
 
 ### 설계
 
-- Lambda 체이닝 대신 Step Functions 사용: Lambda에서 다른 Lambda를 직접 호출하면 에러 처리와 재시도가 복잡해짐. Step Functions로 오케스트레이션 분리.
+- Lambda 체이닝 대신 Step Functions 사용: Lambda에서 다른 Lambda를 직접 호출하면 오류 처리와 재시도가 복잡해짐. Step Functions로 오케스트레이션 분리.
 - Map의 `MaxConcurrency` 설정 필수: 기본값 0(무제한)은 하위 서비스 throttling 유발.
 - `ResultPath`로 원본 입력 보존: `"ResultPath": "$.taskResult"` 로 원본 입력과 결과를 함께 유지.
 

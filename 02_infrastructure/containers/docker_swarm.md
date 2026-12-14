@@ -3,7 +3,7 @@
 
 Docker Engine에 들어 있는 컨테이너 오케스트레이션 기능(Swarm 모드)입니다. 여러 Docker 호스트를 하나의 클러스터로 묶고, 서비스 단위로 복제·롤링 업데이트·장애 시 재배치를 합니다. 별도 설치 없이 `docker swarm init`으로 시작하고 Compose 파일 형식으로 배포할 수 있어, Kubernetes보다 작은 규모에 맞습니다. 이 문서만으로 클러스터 만들기 → 서비스 배포 → 업데이트·롤백 → secret·config → stack 배포 → 장애 확인 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 판: Docker Engine v29.10.1 (2026-11-24) (2026-11-27 확인)
+- 기준 버전: Docker Engine v29.10.1 (2026-11-24) (2026-11-27 확인)
 - 예제 시험: 2026-11-27 2~8절을 `docker:29-dind` 컨테이너 3개(관리 노드 1·작업 노드 2, 관리 노드 3개 구성도 따로)로 실행해 init·join, routing mesh, scale, 롤링 업데이트와 실패 시 자동 롤백, drain, secret·config, stack 배포와 overlay DNS, 관리 노드 장애와 quorum 상실, autolock을 확인. 실제 서버 여러 대, 방화벽 설정, TLS 인증서 교체, 백업·복구는 미실행
 
 ## 목차

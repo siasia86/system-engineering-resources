@@ -109,7 +109,7 @@ stop.set()
 
 ### 스레드에서 난 예외
 
-스레드 안에서 처리되지 않은 예외는 메인 스레드로 전달되지 않고 `threading.excepthook`이 표준 에러에 출력만 합니다. 결과와 예외를 모두 받아야 하면 `concurrent.futures`를 쓰는 편이 간단합니다.
+스레드 안에서 처리되지 않은 예외는 메인 스레드로 전달되지 않고 `threading.excepthook`이 표준 오류에 출력만 합니다. 결과와 예외를 모두 받아야 하면 `concurrent.futures`를 쓰는 편이 간단합니다.
 
 ```python
 def log_thread_exc(args):
