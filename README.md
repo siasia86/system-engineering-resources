@@ -560,6 +560,9 @@ AI 코딩 도구·agent 사용법과 게임 제작 agent skill. 도구와 무관
 | [Claude Code의 Code Mode](06_ai_tools/claude/claude_code_mode.md)                                      | 도구 호출을 코드로 묶는 실험 기능, 이름 구분    |
 | [Claude Code 확장 기능](06_ai_tools/claude/claude_code_extensions_guide.md)                            | CLAUDE.md, 설정, Skills, Hooks, MCP             |
 | [Claude Code 설정 파일](06_ai_tools/claude/claude_code_settings_guide.md)                              | 설정 층, 우선순위, 권한 규칙, hook 실패 동작    |
+| [Claude Code 권한 개념](06_ai_tools/claude/claude_code_permissions_concepts.md)                        | 결정 흐름, 모드, 규칙, sandbox, 관리 설정       |
+| [Claude Code auto 모드 분류기](06_ai_tools/claude/claude_code_auto_mode_classifier.md)                 | 판단 순서, 기본 차단·허용, 설정                 |
+| [Claude Code 권한 설정 가이드](06_ai_tools/claude/claude_code_permissions_guide.md)                    | 상황별 구성, 막혔을 때 원인 구분                |
 | [Claude 모델 가이드](06_ai_tools/claude/claude_models_guide.md)                                        | 라인업, 가격, 작업별 선택, Mythos               |
 | [쓸 만한 Claude 스킬 고르기](06_ai_tools/claude/claude_skills_selection_guide.md)                      | 세 가지 구분, 상황별 선택, 주의할 스킬          |
 | [Codex 공통 개념](06_ai_tools/codex/codex_concepts.md)                                                 | 동작 원리, 수정 예시, 설정과 권한               |
