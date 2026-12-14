@@ -87,6 +87,22 @@ Account-A (region R)                         Account-B (region R)
 4. **Properties**(속성) 탭 → **Bucket Versioning**(버킷 버전 관리) → **Edit**(편집) → **Enable**(활성화) → **Save changes**(변경 사항 저장)
 5. **Properties**(속성) 탭 → **Default encryption**(기본 암호화) → **Edit**(편집) → **SSE-KMS** 선택 → B계정 고객 관리 키 선택 → **Bucket Key**(버킷 키) 켬 → **Save changes**(변경 사항 저장)
 
+#### 화면 예시
+
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 버킷 이름과 리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
+
+2단계 객체 소유권 편집 화면: **ACL 비활성화됨(권장)** 선택 후 **변경 사항 저장**
+
+![객체 소유권 편집 화면에서 ACL 비활성화됨(권장)과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_object_ownership_edit.png)
+
+3단계 권한 탭의 퍼블릭 액세스 차단: 개별 설정 네 항목이 모두 체크되어 있는지 확인
+
+![권한 탭과 퍼블릭 액세스 차단 개별 설정 네 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_public_access_block.png)
+
+5단계 기본 암호화 편집 화면: **SSE-KMS** 선택, 버킷 키 **활성화** 후 **변경 사항 저장**(SSE-KMS를 고르면 KMS 키 선택 칸이 나타남)
+
+![기본 암호화 편집 화면에서 SSE-KMS, 버킷 키 활성화, 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_default_encryption_edit.png)
+
 ### CLI
 
 ```bash
