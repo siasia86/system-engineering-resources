@@ -4,12 +4,13 @@ A계정 EC2가 B계정 IAM Role을 맡아(AssumeRole) B계정 S3 버킷에 파�
 
 ## 목차
 
-| 섹션                                                                                                                |
-|---------------------------------------------------------------------------------------------------------------------|
-| [1. 개요](#1-개요) / [2. B계정: 버킷 준비](#2-b계정-버킷-준비) / [3. B계정: KMS 키 정책](#3-b계정-kms-키-정책)      |
-| [4. B계정: 업로드 Role 생성](#4-b계정-업로드-role-생성) / [5. A계정: EC2 인스턴스 Role](#5-a계정-ec2-인스턴스-role) |
-| [6. A계정 EC2: CLI profile](#6-a계정-ec2-cli-profile) / [7. 테스트](#7-테스트) / [8. 상시 운영](#8-상시-운영)       |
-| [9. 보안 점검표](#9-보안-점검표) / [10. 트러블슈팅](#10-트러블슈팅) / [11. 확인 범위](#11-확인-범위)                |
+| 섹션                                                                                                                     |
+|--------------------------------------------------------------------------------------------------------------------------|
+| [1. 개요](#1-개요) / [2. B계정: 버킷 준비](#2-b계정-버킷-준비) / [3. B계정: KMS 키 정책](#3-b계정-kms-키-정책)           |
+| [4. B계정: 업로드 Role 생성](#4-b계정-업로드-role-생성) / [5. A계정: EC2 인스턴스 Role](#5-a계정-ec2-인스턴스-role)      |
+| [6. A계정 EC2: CLI profile](#6-a계정-ec2-cli-profile) / [7. 테스트](#7-테스트) / [8. 상시 운영](#8-상시-운영)            |
+| [9. 공인 IP 없는 서브넷](#9-공인-ip-없는-서브넷) / [10. 보안 점검표](#10-보안-점검표) / [11. 트러블슈팅](#11-트러블슈팅) |
+| [12. 확인 범위](#12-확인-범위)                                                                                           |
 
 ---
 
@@ -446,7 +447,123 @@ systemctl list-timers s3-backup.timer
 
 ---
 
-## 9. 보안 점검표
+## 9. 공인 IP 없는 서브넷
+
+EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성은 동작합니다. 다만 인터넷으로 나가는 경로가 없으므로, EC2가 부르는 AWS 서비스마다 VPC 안의 사설 경로를 만들어 줍니다.
+
+### 호출별 필요한 경로
+
+| 호출                       | 가는 곳                                  | 필요한 것                                                     |
+|----------------------------|------------------------------------------|---------------------------------------------------------------|
+| 인스턴스 Role 자격증명     | IMDS(`169.254.169.254`, 인스턴스 내부)   | 없음                                                          |
+| `sts:AssumeRole`           | STS 리전 주소 `sts.<리전>.amazonaws.com` | STS Interface Endpoint(또는 NAT Gateway)                      |
+| `PutObject`                | S3                                       | S3 Gateway Endpoint(또는 NAT Gateway)                         |
+| SSE-KMS 암호화             | S3가 KMS를 대신 호출                     | 없음(EC2가 KMS를 직접 호출하지 않음)                          |
+| 서버 접속(Session Manager) | Systems Manager                          | `ssm`·`ssmmessages`·`ec2messages` Interface Endpoint(쓸 때만) |
+
+- 버킷 정책 방식은 STS를 부르지 않으므로 S3 Gateway Endpoint만 있으면 됩니다. AssumeRole 방식은 STS 호출이 하나 더 있어 STS Interface Endpoint가 더 필요합니다.
+- S3 Gateway Endpoint 만드는 방법은 [버킷 정책 가이드 2절](s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)에 있습니다. Endpoint 정책을 좁혔다면 B계정 버킷이 허용되어 있는지 확인합니다.
+
+### STS Interface Endpoint 만들기
+
+준비 조건은 세 가지입니다.
+
+- VPC의 **DNS resolution**과 **DNS hostnames**가 켜져 있어야 private DNS를 쓸 수 있습니다.
+- Endpoint에 붙일 보안 그룹은 EC2 서브넷(또는 VPC CIDR)에서 오는 HTTPS(443) 인바운드를 허용해야 합니다.
+- EC2가 있는 AZ의 서브넷에 Endpoint를 둡니다(AZ마다 서브넷 하나).
+
+#### 웹 콘솔
+
+1. A계정 콘솔 → **VPC** → **Endpoints** → **Create endpoint**
+2. **Type**에서 **AWS services** 선택 → **Service name**에서 `com.amazonaws.<리전>.sts` 선택
+3. **VPC**에서 EC2가 있는 VPC 선택 → **Enable DNS name**이 켜져 있는지 확인(기본값 유지)
+4. **Subnets**에서 EC2가 있는 AZ의 서브넷 선택
+5. **Security groups**에서 443 인바운드를 허용한 보안 그룹 선택 → **Create endpoint**
+6. 상태가 **Available**이 되면 EC2에서 [확인 명령](#확인-명령)을 실행
+
+#### CLI
+
+```bash
+# A계정 자격증명으로 실행
+# 1. VPC DNS 속성 켜기 (속성마다 한 번씩)
+aws ec2 modify-vpc-attribute --vpc-id vpc-xxxxxxxx --enable-dns-support '{"Value":true}'
+aws ec2 modify-vpc-attribute --vpc-id vpc-xxxxxxxx --enable-dns-hostnames '{"Value":true}'
+
+# 2. Endpoint용 보안 그룹: VPC CIDR에서 443만 허용
+SG_ID=$(aws ec2 create-security-group \
+  --group-name sts-endpoint-sg \
+  --description "HTTPS from VPC to STS endpoint" \
+  --vpc-id vpc-xxxxxxxx \
+  --query GroupId --output text)
+aws ec2 authorize-security-group-ingress \
+  --group-id "$SG_ID" --protocol tcp --port 443 --cidr <VPC CIDR>
+
+# 3. STS Interface Endpoint 생성 (private DNS 켬)
+aws ec2 create-vpc-endpoint \
+  --vpc-endpoint-type Interface \
+  --vpc-id vpc-xxxxxxxx \
+  --service-name com.amazonaws.<리전>.sts \
+  --subnet-ids subnet-xxxxxxxx \
+  --security-group-ids "$SG_ID" \
+  --private-dns-enabled
+```
+
+### 리전 STS 주소 쓰기
+
+private DNS를 켜면 리전 주소 `sts.<리전>.amazonaws.com`이 Endpoint의 사설 IP로 풀립니다. 그래서 CLI와 SDK가 **리전 주소**로 STS를 부르게 해야 합니다. 도구마다 기본값이 다릅니다.
+
+| 도구                                 | 기본 동작                        | 설정                                                                                               |
+|--------------------------------------|----------------------------------|----------------------------------------------------------------------------------------------------|
+| AWS CLI v2                           | 리전 주소                        | 설정 불필요(`sts_regional_endpoints`를 지원하지 않음)                                              |
+| AWS CLI v1                           | `legacy`(전역 주소를 쓸 수 있음) | profile에 `sts_regional_endpoints = regional` 또는 환경 변수 `AWS_STS_REGIONAL_ENDPOINTS=regional` |
+| SDK for Python(Boto3)                | `regional`                       | 설정 불필요                                                                                        |
+| Java 1.x, JavaScript 2.x, Go 1.x SDK | `legacy`                         | 위와 같은 설정 또는 해당 SDK의 리전 주소 옵션                                                      |
+
+```ini
+# AWS CLI v1이나 legacy 기본값 SDK를 쓰는 경우 ~/.aws/config
+[profile backup-b]
+role_arn = arn:aws:iam::<B계정 ID>:role/<B 업로드 Role>
+credential_source = Ec2InstanceMetadata
+role_session_name = backup-<호스트 이름>
+region = <리전>
+sts_regional_endpoints = regional
+```
+
+🟡 전역 주소 `sts.amazonaws.com`으로 보낸 요청이 Interface Endpoint를 거치는지는 공식 문서에서 확인하지 못했습니다. 공인 IP 없는 서브넷에서는 리전 주소를 쓰도록 설정해 두는 것이 안전합니다.
+
+### 확인 명령
+
+```bash
+# A계정 EC2 안에서 실행
+# 1. STS 리전 주소가 VPC 사설 IP로 풀리는지
+getent hosts sts.<리전>.amazonaws.com
+
+# 2. AssumeRole이 되는지
+aws sts get-caller-identity --profile backup-b
+
+# 3. 업로드가 되는지
+aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt --profile backup-b
+```
+
+| 결과                   | 뜻                                                       |
+|------------------------|----------------------------------------------------------|
+| 1번이 VPC 사설 대역 IP | private DNS가 동작함                                     |
+| 1번이 공인 IP          | Endpoint의 private DNS가 꺼져 있거나 VPC DNS 속성이 꺼짐 |
+| 2번이 시간 초과        | STS로 가는 경로 없음(Endpoint·보안 그룹·서브넷 AZ 확인)  |
+| 2번이 `AccessDenied`   | 경로는 있고 권한 문제([11. 트러블슈팅](#11-트러블슈팅))  |
+| 3번만 시간 초과        | S3 Gateway Endpoint가 EC2 서브넷 라우트 테이블에 없음    |
+
+### 비용과 관리 경로
+
+- S3 Gateway Endpoint는 추가 요금이 없습니다.
+- Interface Endpoint는 만들어 둔 AZ마다 시간당 요금과 처리한 GB당 요금이 붙습니다. STS 호출은 데이터가 매우 적으므로 대부분 시간당 요금입니다. 이미 NAT Gateway가 있는 서브넷이라면 STS는 NAT로 보내도 됩니다.
+- 공인 IP가 없으면 SSH로 바로 접속할 수 없습니다. Session Manager를 쓰려면 `com.amazonaws.<리전>.ssm`, `ssmmessages`, `ec2messages` Interface Endpoint가 필요합니다. SSM Agent 3.3.40.0부터는 쓸 수 있으면 `ec2messages` 대신 `ssmmessages`를 씁니다.
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 10. 보안 점검표
 
 | #  | 항목                                          | 확인 방법                                                          |
 |----|-----------------------------------------------|--------------------------------------------------------------------|
@@ -462,31 +579,32 @@ systemctl list-timers s3-backup.timer
 | 10 | 누락 감지 경보와 정기 복원 테스트             | CloudWatch 경보, 복원 기록                                         |
 
 - 버킷 정책에 `aws:SecureTransport`가 `false`인 요청을 거부하는 문장을 두면 평문 HTTP 요청을 막습니다. 예시는 [버킷 정책 가이드 3절](s3_cross_account_bucket_policy_upload_guide.md#3-b계정-버킷-정책)에 있습니다.
-- A계정 VPC에 S3 Gateway Endpoint를 두면 업로드가 NAT Gateway나 인터넷을 거치지 않습니다([버킷 정책 가이드 2절](s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)). STS 호출은 Gateway Endpoint 대상이 아니므로, 인터넷 경로가 없는 서브넷이면 STS Interface Endpoint가 필요합니다.
+- A계정 VPC에 S3 Gateway Endpoint를 두면 업로드가 NAT Gateway나 인터넷을 거치지 않습니다([버킷 정책 가이드 2절](s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)). 공인 IP 없는 서브넷의 STS 경로는 [9. 공인 IP 없는 서브넷](#9-공인-ip-없는-서브넷)을 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 10. 트러블슈팅
+## 11. 트러블슈팅
 
-| 증상                                             | 흔한 원인                                                       | 확인 방법                                                   |
-|--------------------------------------------------|-----------------------------------------------------------------|-------------------------------------------------------------|
-| `AssumeRole`이 `AccessDenied`                    | A계정 Role에 `sts:AssumeRole` 권한이 없음                       | A계정 Role 정책의 `Resource`가 B계정 Role ARN과 같은지 대조 |
-| `AssumeRole`이 `AccessDenied`                    | B계정 신뢰 정책 Principal이 실제 Role과 다름                    | `get-caller-identity`의 A계정 Role 이름과 신뢰 정책을 대조  |
-| `AssumeRole`이 `AccessDenied`                    | A계정 Role을 지우고 다시 만듦                                   | B계정 신뢰 정책을 다시 저장                                 |
-| `get-caller-identity --profile`이 A계정으로 나옴 | profile 이름 오타, 다른 사용자의 `~/.aws/config`를 읽음         | 실행 사용자와 `aws configure list --profile backup-b` 확인  |
-| `PutObject`가 `AccessDenied`                     | B계정 Role 권한 정책의 경로가 업로드 키와 다름                  | `Resource`의 `<업로드 경로>/*`와 실제 키를 대조             |
-| `PutObject`가 `AccessDenied` (KMS)               | 키 정책에 B계정 Role이 없거나 `kms:Decrypt` 빠짐                | `aws kms get-key-policy`로 3절 문장 확인                    |
-| `aws s3 sync`·`head-object`가 `AccessDenied`     | 업로드 전용 Role에 `ListBucket`·`GetObject`가 없음              | 4절 설명대로 필요한 권한만 더하거나 `aws s3 cp`로 바꿈      |
-| 큰 파일 업로드 중 `ExpiredToken`                 | 환경 변수로 넣은 임시 자격증명이 만료됨                         | 6절 profile 방식으로 바꿈                                   |
-| 연결 시간 초과                                   | 인터넷 경로 없는 서브넷에 S3 Gateway Endpoint·STS Endpoint 없음 | 라우트 테이블과 VPC Endpoint 목록 확인                      |
+| 증상                                             | 흔한 원인                                                       | 확인 방법                                                                     |
+|--------------------------------------------------|-----------------------------------------------------------------|-------------------------------------------------------------------------------|
+| `AssumeRole`이 `AccessDenied`                    | A계정 Role에 `sts:AssumeRole` 권한이 없음                       | A계정 Role 정책의 `Resource`가 B계정 Role ARN과 같은지 대조                   |
+| `AssumeRole`이 `AccessDenied`                    | B계정 신뢰 정책 Principal이 실제 Role과 다름                    | `get-caller-identity`의 A계정 Role 이름과 신뢰 정책을 대조                    |
+| `AssumeRole`이 `AccessDenied`                    | A계정 Role을 지우고 다시 만듦                                   | B계정 신뢰 정책을 다시 저장                                                   |
+| `get-caller-identity --profile`이 A계정으로 나옴 | profile 이름 오타, 다른 사용자의 `~/.aws/config`를 읽음         | 실행 사용자와 `aws configure list --profile backup-b` 확인                    |
+| `PutObject`가 `AccessDenied`                     | B계정 Role 권한 정책의 경로가 업로드 키와 다름                  | `Resource`의 `<업로드 경로>/*`와 실제 키를 대조                               |
+| `PutObject`가 `AccessDenied` (KMS)               | 키 정책에 B계정 Role이 없거나 `kms:Decrypt` 빠짐                | `aws kms get-key-policy`로 3절 문장 확인                                      |
+| `aws s3 sync`·`head-object`가 `AccessDenied`     | 업로드 전용 Role에 `ListBucket`·`GetObject`가 없음              | 4절 설명대로 필요한 권한만 더하거나 `aws s3 cp`로 바꿈                        |
+| 큰 파일 업로드 중 `ExpiredToken`                 | 환경 변수로 넣은 임시 자격증명이 만료됨                         | 6절 profile 방식으로 바꿈                                                     |
+| 연결 시간 초과                                   | 인터넷 경로 없는 서브넷에 S3 Gateway Endpoint·STS Endpoint 없음 | 라우트 테이블과 VPC Endpoint 목록 확인                                        |
+| AssumeRole만 시간 초과 (S3는 됨)                 | STS Interface Endpoint 없음, 또는 CLI v1이 전역 주소를 씀       | [9절 확인 명령](#확인-명령)으로 DNS 확인, `sts_regional_endpoints = regional` |
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 11. 확인 범위
+## 12. 확인 범위
 
 아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-14). 콘솔 절차와 명령은 실제 계정에서 실행해 보지 않았습니다.
 
@@ -499,6 +617,11 @@ systemctl list-timers s3-backup.timer
 | 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안     | 공식 문서 원문 확인                       |
 | Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로              | 공식 문서 원문 확인                       |
 | EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로       | 공식 문서 원문 확인                       |
+| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`    | 공식 문서 원문 확인                       |
+| CLI·SDK별 `sts_regional_endpoints` 기본값                        | 공식 문서 원문 확인                       |
+| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건    | 공식 문서 원문 확인                       |
+| Session Manager용 Endpoint, Interface Endpoint 요금 구조         | 공식 문서 원문 확인                       |
+| 전역 STS 주소가 Interface Endpoint를 거치는지                    | 미확인                                    |
 | Object Ownership 기본값 `BucketOwnerEnforced`                    | 공식 문서 원문 확인                       |
 | 콘솔 메뉴 이름(영어 콘솔)                                        | 공식 문서 절차 기준, 화면 직접 확인 안 함 |
 
@@ -516,6 +639,11 @@ systemctl list-timers s3-backup.timer
 - AWS KMS: [Change a key policy](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying.html) — ★★★☆☆
 - Amazon S3: [Uploading and copying objects using multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html) — ★★★☆☆
 - Amazon S3: [Controlling ownership of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html) — ★★★☆☆
+- AWS PrivateLink: [Create an interface endpoint](https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html) — ★★★☆☆
+- AWS PrivateLink: [AWS services that integrate with AWS PrivateLink](https://docs.aws.amazon.com/vpc/latest/privatelink/aws-services-privatelink-support.html) — ★★★☆☆
+- AWS IAM: [AWS STS and interface VPC endpoints](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_sts_vpce.html) — ★★★☆☆
+- AWS SDKs and Tools: [AWS STS Regionalized endpoints](https://docs.aws.amazon.com/sdkref/latest/guide/feature-sts-regionalized-endpoints.html) — ★★★☆☆
+- AWS Systems Manager: [Use VPC endpoints for Systems Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-create-vpc.html) — ★★★☆☆
 - [STS AssumeRole 설정 가이드](sts_assume_role.md) — STS 개념, 세션 유형, 파라미터
 - [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md) — 버킷 정책 방식(웹·CLI)
 - [S3 Object Lock](s3_object_lock.md)

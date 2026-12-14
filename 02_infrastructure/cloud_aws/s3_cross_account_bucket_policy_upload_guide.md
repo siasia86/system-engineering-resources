@@ -511,7 +511,7 @@ curl --fail -T data.tar.gz "<받은 URL>"
 
 #### Gateway Endpoint는 필요한가
 
-- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다.
+- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다. 이 방식은 STS를 부르지 않으므로(EC2 Role 자격증명은 인스턴스 내부 IMDS에서 받음) 공인 IP 없는 서브넷에서도 S3 Gateway Endpoint만 있으면 됩니다. AssumeRole 방식은 STS Interface Endpoint가 더 필요합니다([AssumeRole 가이드 9절](s3_cross_account_assume_role_upload_guide.md#9-공인-ip-없는-서브넷)).
 - NAT Gateway가 있고 데이터가 작다면 생략해도 됩니다. Endpoint는 무료이므로 만들어 두어도 손해는 없습니다.
 - 데이터가 크다면 NAT Gateway의 데이터 처리 요금을 피하기 위해 만드는 편이 낫습니다.
 
