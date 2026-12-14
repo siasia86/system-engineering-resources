@@ -91,7 +91,7 @@ Claude Code는 세션을 시작할 때 다음 내용을 자동으로 읽어 작�
 | `AGENTS.md`     | 프로젝트 루트                            | `CLAUDE.md`가 없을 때 프로젝트 지침으로 |
 | Auto memory     | 저장소별 메모리                          | Claude가 기록한 선호·교정 내용          |
 
-- 이 저장소처럼 `AGENTS.md`만 있는 경우 Claude Code는 `AGENTS.md`를 프로젝트 지침으로 읽습니다. `CLAUDE.md`를 새로 만들면 `AGENTS.md`는 읽지 않으므로, 둘 다 쓰려면 `CLAUDE.md`에서 `AGENTS.md`를 import합니다.
+- `AGENTS.md`만 있는 저장소에서 Claude Code는 `AGENTS.md`를 프로젝트 지침으로 읽습니다. `CLAUDE.md`를 새로 만들면 `AGENTS.md`는 읽지 않으므로, 둘 다 쓰려면 `CLAUDE.md`에서 `AGENTS.md`를 import합니다.
 - 요청에는 목표, 수정 범위, 완료 확인 방법을 함께 적습니다. 예: "`scripts/cleanup.sh`만 수정하고, 공백 포함 경로로 재현 명령을 실행해 확인".
 
 [⬆ 목차로 돌아가기](#목차)
@@ -194,6 +194,6 @@ Claude Code는 세션을 시작할 때 다음 내용을 자동으로 읽어 작�
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

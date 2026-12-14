@@ -11,7 +11,7 @@ Claude Code·Codex 같은 coding agent를 여러 개 띄우고, 끊기지 않게
 | [4. Orca](#4-orca) / [5. 함께 볼 도구](#5-함께-볼-도구) / [6. 선택 가이드](#6-선택-가이드) |
 | [7. 도입 전 확인 사항](#7-도입-전-확인-사항)                                               |
 
-[⬆ 목차로 돌아가기](#목차)
+---
 
 ## 1. 개요
 
@@ -164,6 +164,10 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 - **라이선스:** Claude Squad(AGPL-3.0)와 cmux(자체 라이선스)는 회사 배포·수정 전에 조건을 확인합니다.
 - **변화 속도:** 세 도구 모두 생긴 지 1년이 안 됐고 거의 매일 릴리스됩니다. 명령·기능은 공식 문서에서 다시 확인합니다.
 
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
 ## 참고 자료
 
 - herdr: [GitHub](https://github.com/herdrdev/herdr), [문서](https://herdr.dev/docs/), [Windows 지원](https://herdr.dev/docs/windows-beta/) — ★★★☆☆ (확인일 2026-12-08)
@@ -198,6 +202,6 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

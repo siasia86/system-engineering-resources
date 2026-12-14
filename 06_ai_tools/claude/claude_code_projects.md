@@ -1,7 +1,7 @@
 # Claude Code의 Projects
 <!-- reference: _reference/claude_code_official_notes.md -->
 
-Projects는 관련된 작업 흐름을 대화 하나에 맡기면, Claude가 작업마다 스레드(대부분 클라우드 세션)를 시작해 병렬로 진행하고 결과를 모아 주는 기능입니다. 저장소·지침·메모리를 모든 스레드가 함께 씁니다. 이 문서는 개념 → 언제 쓰나 → 구성 → 만들기 → 일 맡기기 → 공통 문맥 → 내 컴퓨터에서 실행 → 비용 → 다른 기능과 관계 → 제한 순서로 정리합니다.
+Projects는 관련된 작업 흐름을 대화 하나에 맡기면, Claude가 작업마다 스레드(대부분 클라우드 세션)를 시작해 병렬로 진행하고 결과를 모아 주는 기능입니다. 저장소·지침·메모리를 모든 스레드가 함께 씁니다. 이 문서는 개념 → 언제 쓰나 → 구성 → 만들기 → 일 맡기기 → 공통 문맥 → 내 컴퓨터에서 실행 → 사용량 → 다른 기능과 관계 → 제한 순서로 정리합니다.
 
 - 기준: 공식 문서 [Projects](https://code.claude.com/docs/en/claude-projects.md)(확인일 2026-12-08). Pro·Max·Ultra·Team·Enterprise 공개 beta(Pro·Max·Ultra는 단계적 제공, Team·Enterprise는 Owner가 켬)
 - 예제 시험: 미실행. 화면 조작과 클라우드 스레드 실행은 하지 않았고 공식 문서와 대조했습니다. 데스크톱 앱 화면에서 쓰는 방법 요약은 [데스크톱 앱](./claude_code_desktop_guide.md) 8절에 있습니다
@@ -240,6 +240,6 @@ Overview 창 **Threads** 탭의 상태:
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

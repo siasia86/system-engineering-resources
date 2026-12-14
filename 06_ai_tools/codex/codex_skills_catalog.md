@@ -135,7 +135,7 @@ $debugging-and-recovery 서버 실행 실패의 로그를 분석하고 복구 �
 
 - OpenAI Build skills: [learn.chatgpt.com/docs/build-skills](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆ (확인일 2026-12-08)
 - OpenAI Skills and plugins: [learn.chatgpt.com/docs/skills-and-plugins](https://learn.chatgpt.com/docs/skills-and-plugins) — ★★★☆☆ (확인일 2026-12-08)
-- 작성·설치 상세: [Codex Skills 설정 가이드](codex_skills_setup_guide.md) — ★★★☆☆
+- 작성·설치 상세: [Codex Skills 설정 가이드](codex_skills_setup_guide.md)
 
 공식 호출 방법 확인일은 2026-12-08입니다. 스킬 31개 목록은 세션에 제공된 메타데이터를 대조한 결과이며 각 플러그인의 설치·실행 검증 기록은 아닙니다.
 
@@ -154,6 +154,6 @@ $debugging-and-recovery 서버 실행 실패의 로그를 분석하고 복구 �
 
 **작성일**: 2026-10-04
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -218,7 +218,7 @@ Copy this checklist to track progress:
 - [ ] Step 6: Verify operation
 ```
 
-> 산문형 지시보다 번호 매긴 단계가 훨씬 정확하게 따릅니다.
+> AI는 산문형 지시보다 번호 매긴 단계를 훨씬 정확하게 따릅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -329,7 +329,7 @@ Global:    ~/.kiro/skills/   ← 개인 전역, 모든 프로젝트
 
 ## 8. 실전 적용 예시 (Kiro CLI)
 
-### 현재 work-rules 스킬에 frontmatter 적용
+### 기존 work-rules 스킬에 frontmatter 적용
 
 ```markdown
 ---
@@ -392,6 +392,6 @@ description: >
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-18
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

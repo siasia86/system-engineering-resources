@@ -25,7 +25,7 @@ Code Mode는 Claude가 도구를 하나씩 부르는 대신, 여러 도구 호�
 | Code Mode (이 문서) | 도구 호출을 JavaScript로 묶어 한 단계에 실행하는 실험 기능    | 터미널 `claude` 대화형 세션            | 이 문서                                       |
 | Code 탭             | Claude 데스크톱 앱·claude.ai/code에서 Claude Code를 쓰는 화면 | 데스크톱 앱, 브라우저                  | [데스크톱 앱](./claude_code_desktop_guide.md) |
 | 권한 모드           | 묻고 실행할지 정하는 방식(Manual·acceptEdits·plan·auto 등)    | 모든 Claude Code 화면                  | [공통 개념](./claude_code_concepts.md)        |
-| plan 모드           | 권한 모드의 하나. 바꾸지 않고 계획만 세움                     | 모든 Claude Code 화면                  | [기본 사용법](./claude_code_basics_guide.md)  |
+| plan 모드           | 권한 모드의 하나. 파일을 바꾸지 않고 계획만 세움              | 모든 Claude Code 화면                  | [기본 사용법](./claude_code_basics_guide.md)  |
 | fast mode           | `/fast`로 켜는 빠른 응답                                      | Claude Code                            | 공식 문서 Fast mode                           |
 | Projects            | 관련 작업을 여러 클라우드 세션(스레드)으로 나눠 맡기는 기능   | claude.ai/code, 데스크톱 앱, 모바일 앱 | [Projects](./claude_code_projects.md)         |
 
@@ -204,6 +204,6 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
