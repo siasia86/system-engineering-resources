@@ -159,11 +159,17 @@ fi
 ### 정기 복원 테스트
 
 ```bash
-# 월 1회: 최신 백업 다운로드 → 무결성 확인
-aws s3 cp s3://my-backup-bucket/backup/latest.tar.zst /tmp/restore_test/
+# 월 1회: 가장 최근 백업 다운로드 → 무결성 확인
+KEY=$(aws s3api list-objects-v2 --bucket my-backup-bucket --prefix backup/ \
+  --query 'sort_by(Contents, &LastModified)[-1].Key' --output text)
+mkdir -p /tmp/restore_test/
+aws s3 cp "s3://my-backup-bucket/$KEY" /tmp/restore_test/latest.tar.zst
 tar -I zstd -tf /tmp/restore_test/latest.tar.zst > /dev/null && echo "OK" || echo "CORRUPT"
 rm -rf /tmp/restore_test/
 ```
+
+- 복원 테스트는 `s3:ListBucket`·`s3:GetObject`(SSE-KMS면 `kms:Decrypt`)가 필요합니다. 업로더 권한을 `PutObject`로 줄였다면 업로드 서버가 아니라 읽기 전용 검증 role(별도 서버나 백업 계정 쪽)에서 실행합니다.
+- 압축 목록 확인은 파일이 깨지지 않았는지만 봅니다. 실제 복원 가능 여부는 [7. DB 백업 특이사항](#7-db-백업-특이사항)처럼 복원까지 해 봐야 압니다.
 
 ---
 
@@ -304,12 +310,15 @@ aws cloudwatch get-metric-statistics \
 
 ```bash
 # S3 이벤트를 EventBridge로 전송 → 규칙에서 SNS 알림 (객체 생성 등 성공 이벤트만 발생, 실패한 업로드는 이벤트 없음)
+aws s3api get-bucket-notification-configuration --bucket my-backup-bucket   # 기존 설정 먼저 확인
 aws s3api put-bucket-notification-configuration \
   --bucket my-backup-bucket \
   --notification-configuration '{
     "EventBridgeConfiguration": {}
   }'
 ```
+
+🟡 `put-bucket-notification-configuration`은 버킷의 알림 설정 전체를 바꿉니다. 이미 SNS·SQS·Lambda 알림이 있다면 위 명령으로 사라지므로, 조회한 기존 설정에 `EventBridgeConfiguration`을 더한 JSON으로 적용합니다.
 
 🟡 이벤트 알림은 "올라온 것"만 알려 줍니다. 백업이 아예 멈추면 이벤트가 없으므로, 정해진 시간 안에 새 객체가 없을 때 알리는 장치(예: 업로드 성공 시 CloudWatch 사용자 지표를 보내고 "데이터 없음"을 경보로 처리)를 따로 둡니다.
 

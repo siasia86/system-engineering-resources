@@ -102,13 +102,13 @@ AssumeRole 호출 성공 시 `Credentials` 객체에 아래 4개 값이 반환�
 
 ### 주요 파라미터
 
-| 파라미터        | 필수 | 설명                                              | 예시                                           |
-|-----------------|------|---------------------------------------------------|------------------------------------------------|
-| RoleArn         | ✅   | 위임받을 역할 ARN                                 | arn:aws:iam::<ACCOUNT-ID-2>:role/backup-writer |
-| RoleSessionName | ✅   | 세션 식별자 (CloudTrail 추적용)                   | ec2-backup-session                             |
-| DurationSeconds | ❌   | 900초~역할 `MaxSessionDuration` (최대 43200초)    | 3600                                           |
-| ExternalId      | ❌   | 제3자 위임의 confused deputy 완화용 식별자        | SecureKey123                                   |
-| Policy          | ❌   | 역할 정책보다 좁게 제한하는 inline session policy | 인라인 JSON Policy                             |
+| 파라미터        | 필수 | 설명                                              | 예시                                             |
+|-----------------|------|---------------------------------------------------|--------------------------------------------------|
+| RoleArn         | ✅   | 위임받을 역할 ARN                                 | `arn:aws:iam::<ACCOUNT-ID-2>:role/backup-writer` |
+| RoleSessionName | ✅   | 세션 식별자 (CloudTrail 추적용)                   | ec2-backup-session                               |
+| DurationSeconds | ❌   | 900초~역할 `MaxSessionDuration` (최대 43200초)    | 3600                                             |
+| ExternalId      | ❌   | 제3자 위임의 confused deputy 완화용 식별자        | `<EXTERNAL-ID>`                                  |
+| Policy          | ❌   | 역할 정책보다 좁게 제한하는 inline session policy | 인라인 JSON Policy                               |
 
 > Confused deputy: 권한이 있는 중개자가 요청자의 의도와 다른 대상에게
 > 권한을 행사하도록 속이는 문제입니다. `ExternalId`는 제3자 위임에서
@@ -131,7 +131,7 @@ aws sts assume-role \
 aws sts assume-role \
   --role-arn "arn:aws:iam::<ACCOUNT-ID-2>:role/backup-writer" \
   --role-session-name "ec2-backup-session" \
-  --external-id "SecureKey123"
+  --external-id "<EXTERNAL-ID>"
 ```
 
 ```bash
@@ -197,12 +197,12 @@ Trust Policy는 **B계정 역할(Role)에 설정**합니다. "누가 이 역할�
 
 ### 구성 요소
 
-| 요소      | 설명                               | 예시 값                          |
-|-----------|------------------------------------|----------------------------------|
-| Effect    | 허용/거부                          | Allow                            |
-| Principal | 역할을 위임할 수 있는 주체         | arn:aws:iam::<ACCOUNT-ID-1>:root |
-| Action    | 허용할 STS 작업                    | sts:AssumeRole                   |
-| Condition | 추가 조건 (ExternalId, MFA, IP 등) | StringEquals: sts:ExternalId     |
+| 요소      | 설명                               | 예시 값                            |
+|-----------|------------------------------------|------------------------------------|
+| Effect    | 허용/거부                          | Allow                              |
+| Principal | 역할을 위임할 수 있는 주체         | `arn:aws:iam::<ACCOUNT-ID-1>:root` |
+| Action    | 허용할 STS 작업                    | sts:AssumeRole                     |
+| Condition | 추가 조건 (ExternalId, MFA, IP 등) | StringEquals: sts:ExternalId       |
 
 ### 기본 Trust Policy (A계정 EC2 → B계정 역할)
 
@@ -257,7 +257,7 @@ A계정 EC2의 인스턴스 Role 하나만 이 역할을 맡을 수 있게 합�
       "Action": "sts:AssumeRole",
       "Condition": {
         "StringEquals": {
-          "sts:ExternalId": "SecureKey123"
+          "sts:ExternalId": "<EXTERNAL-ID>"
         }
       }
     }
