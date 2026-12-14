@@ -159,7 +159,7 @@ pyenv install 3.15.2
 pyenv install 3.14.10
 
 # 버전 전환
-pyenv global 3.15.2       # 시스템 전체
+pyenv global 3.15.2       # 사용자 기본값 (~/.pyenv/version)
 pyenv local 3.14.10       # 현재 디렉토리 (.python-version 생성)
 pyenv shell 3.15.2        # 현재 셸만
 
@@ -324,6 +324,6 @@ uv pip freeze > requirements.txt
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

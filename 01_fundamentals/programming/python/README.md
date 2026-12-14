@@ -229,9 +229,6 @@ logging.info("작업 시작")
 
 ---
 
-
----
-
 ## 참고 자료
 
 - Python Documentation: [docs.python.org](https://docs.python.org/3/) — ★★★☆☆
@@ -252,6 +249,6 @@ logging.info("작업 시작")
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

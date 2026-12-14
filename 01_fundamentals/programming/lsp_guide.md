@@ -44,7 +44,7 @@ Emacs  ─┘
 ### 동작 구조
 
 ```
-┌────────────────┐   JSON─RPC over stdio   ┌───────────────────┐
+┌────────────────┐   JSON-RPC over stdio   ┌───────────────────┐
 │  editor/client │ ──────────────────────→ │  Language Server  │
 │  (VSCode, Vim) │ ←────────────────────── │  (pyright, gopls) │
 └────────────────┘                         └───────────────────┘
@@ -390,6 +390,6 @@ vim.lsp.enable({ 'terraformls', 'bashls', 'yamlls', 'pyright', 'ansiblels' })
 
 **작성일**: 2026-04-08
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

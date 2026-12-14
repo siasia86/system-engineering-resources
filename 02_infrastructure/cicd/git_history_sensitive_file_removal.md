@@ -348,17 +348,17 @@ curl -sS -o /dev/null -w '%{http_code}\n' "${API}/git/blobs/<blob-sha>"
 - `filter-repo` 출력의 `NOTE: First Changed Commit(s)` 값
 - `NOTE: There were LFS Objects Orphaned by this rewrite` 가 있었다면 해당 사실과 파일
 
-조건을 충족하면 GitHub 은 영향받은 PR 역참조·삭제, 서버 측 garbage collection, 캐시 뷰 제거를 수행합니다.
+조건을 충족하면 GitHub은 영향받은 PR 역참조·삭제, 서버 측 garbage collection, 캐시 뷰 제거를 수행합니다.
 
-🟡 GitHub 은 non-sensitive data 는 제거하지 않으며, 자격증명 교체로 위험을 완화할 수 있는 경우에도 지원하지 않습니다. 저작권 사유만으로는 거절될 수 있습니다.
+🟡 GitHub은 non-sensitive data는 제거하지 않으며, 자격증명 교체로 위험을 완화할 수 있는 경우에도 지원하지 않습니다. 저작권 사유만으로는 거절될 수 있습니다.
 
-🟡 blob SHA 를 공개 문서나 이슈에 적으면 오히려 노출을 확대합니다. 비공개 지원 채널로만 전달합니다.
+🟡 blob SHA를 공개 문서나 이슈에 적으면 오히려 노출을 확대합니다. 비공개 지원 채널로만 전달합니다.
 
 ### 회수 불가 영역
 
 - 공개 기간 중 클론·크롤링된 사본
 - 검색 엔진·아카이브 서비스 캐시
-- 포크된 저장소 — 포크가 참조를 보유하면 Support 가 GC 를 수행하지 않으며, 포크 소유자에게 직접 요청해야 합니다 (GitHub 은 소유자 연락처를 제공하지 않음)
+- 포크된 저장소 — 포크가 참조를 보유하면 Support가 GC를 수행하지 않으며, 포크 소유자에게 직접 요청해야 합니다 (GitHub은 소유자 연락처를 제공하지 않음)
 
 개인정보라면 이 한계를 전제로 후속 대응을 판단해야 합니다.
 
@@ -667,6 +667,6 @@ PY
 
 **작성일**: 2026-08-26
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

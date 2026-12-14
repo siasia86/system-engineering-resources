@@ -40,10 +40,10 @@
 |----------------|------------|----------------|--------------|-------------|-------------------|-------------------|
 | 암호화         | RC4 (취약) | AES-CBC/GCM    | AES-GCM      | AES-256-GCM | ChaCha20-Poly1305 | AES (TLS 1.3)     |
 | 키 교환        | 없음       | DH Group 1/2/5 | DH Group 14+ | DH (TLS)    | Curve25519        | TLS 핸드셰이크    |
-| PFS            | ❌         | 설정 시 가능   | ✅           | ✅          | ✅ 항상           | ✅ TLS 기반       |
+| PFS            | ❌         | 설정 시 가능   | 설정 시 가능 | ✅          | ✅ 항상           | ✅ TLS 기반       |
 | 인증서 인증    | ❌         | 가능           | ✅           | ✅          | 공개키            | ✅ X.509          |
 | 알려진 취약점  | 크랙됨     | DH Group 취약  | 없음         | 없음        | 없음              | L2TP 모드 시 동일 |
-| 보안 감사 이력 | -          | -              | RFC 표준     | 20년+ 이력  | 2016 논문 공개    | 제한적            |
+| 보안 감사 이력 | -          | -              | RFC 표준     | 20년+ 이력  | 2017 논문 공개    | 제한적            |
 
 🟡 SoftEther의 L2TP/IPsec 모드는 DH Group 1/2/5 (MODP 768~1536, 2048bit 미만)를 사용합니다. SoftEther를 L2TP 모드로 운영할 경우 동일한 취약점이 있습니다. SSL-VPN 모드(TLS 1.3)를 사용하면 이 문제가 없습니다.
 
@@ -221,7 +221,7 @@ SoftEther는 단일 서버에서 여러 VPN 프로토콜을 동시에 수신하�
 - [SoftEther 공식 참조 노트](../../_reference/softether_official_notes.md)
 - [VPN 프로토콜 공식 참조 노트](../../_reference/vpn_protocol_official_notes.md)
 - WireGuard: [wireguard.com/papers/wireguard.pdf](https://www.wireguard.com/papers/wireguard.pdf) — ★★★★☆
-- OpenVPN Reference Manual: [openvpn.net/community-resources](https://openvpn.net/community-resources/reference-manual-for-openvpn-2-6/) — ★★★☆☆
+- OpenVPN 2.7 매뉴얼: [openvpn.net/community-docs](https://openvpn.net/community-docs/community-articles/openvpn-2-7-manual/) — ★★★☆☆
 - SoftEther 공식 스펙: [softether.org/3-spec](https://www.softether.org/3-spec) — ★★★☆☆
 
 ## 통계
@@ -237,6 +237,6 @@ SoftEther는 단일 서버에서 여러 VPN 프로토콜을 동시에 수신하�
 
 **작성일**: 2026-08-05
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

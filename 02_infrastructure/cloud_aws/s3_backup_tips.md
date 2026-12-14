@@ -62,8 +62,8 @@ aws s3api put-bucket-lifecycle-configuration \
 ```bash
 # 기본값: 8MB 이상 파일을 8MB 파트로 자동 분할
 # 파트 크기 조정: 대용량 파일 시 파트 수 제한(10,000) 대비
-aws configure set s3.multipart_threshold 100MB
-aws configure set s3.multipart_chunksize 64MB
+aws configure set default.s3.multipart_threshold 100MB
+aws configure set default.s3.multipart_chunksize 64MB
 ```
 
 ---
@@ -90,7 +90,7 @@ aws ec2 create-vpc-endpoint \
 
 ```bash
 # 동시 요청 수 (업로드·다운로드 공통 설정, 기본 10)
-aws configure set s3.max_concurrent_requests 20
+aws configure set default.s3.max_concurrent_requests 20
 
 # sync 시 스레드 수 증가 효과
 # 파일 수 많고 개별 크기 작을 때 효과적
@@ -551,6 +551,6 @@ aws ec2 stop-instances --instance-ids i-verify-server
 
 **작성일**: 2026-07-01
 
-**마지막 업데이트**: 2026-12-04
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

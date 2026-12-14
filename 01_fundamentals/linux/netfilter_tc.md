@@ -271,8 +271,8 @@ echo 60 > /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_established
 
 ---
 
-**작성일** : 2026-05-21
+**작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

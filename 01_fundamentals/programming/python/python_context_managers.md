@@ -345,9 +345,9 @@ import asyncio
 
 @asynccontextmanager
 async def async_timer(name):
-    start = asyncio.get_event_loop().time()
+    start = asyncio.get_running_loop().time()
     yield
-    elapsed = asyncio.get_event_loop().time() - start
+    elapsed = asyncio.get_running_loop().time() - start
     print(f"{name}: {elapsed:.4f}초")
 
 async def main():
@@ -865,6 +865,6 @@ class GoodContext:
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

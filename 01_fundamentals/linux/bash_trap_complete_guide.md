@@ -558,10 +558,10 @@ echo "Done"
 2. **변수 인용 주의** - 큰따옴표 vs 작은따옴표
    ```bash
    FILE="test.txt"
-   trap "rm -f $FILE" EXIT    # 즉시 평가: rm -f test.txt (권장)
+   trap "rm -f $FILE" EXIT    # 즉시 평가: rm -f test.txt
    trap 'rm -f $FILE' EXIT    # 나중 평가: 실행 시점의 $FILE 값 사용
    ```
-   **권장**: 대부분의 경우 큰따옴표(`"`)를 사용하여 trap 설정 시점의 값을 고정
+   **권장**: 보통은 작은따옴표 안에서 변수를 따옴표로 감싸 실행 시점에 평가합니다(`trap 'rm -f "$FILE"' EXIT`). 설정 시점의 값을 고정해야 할 때만 큰따옴표를 쓰고 변수를 다시 감쌉니다(`trap "rm -f \"$FILE\"" EXIT`).
 
 3. **서브셸에서는 trap 상속 안됨** - `( )` 내부는 별도 처리 필요
 
@@ -1593,7 +1593,7 @@ done
 | 디버깅         | `trap 'echo "$BASH_COMMAND"' DEBUG`       |
 | 락 파일 관리   | `trap "rm -f $LOCK_FILE" EXIT`            |
 
-**핵심**: `trap`을 사용하면 스크립트가 어떻게 종료되든 (정상, 에러, Ctrl+C) 정리 작업을 보장할 수 있습니다!
+**핵심**: `trap`을 사용하면 정상 종료·에러·Ctrl+C 등 대부분의 종료 상황에서 정리 작업을 실행할 수 있습니다(SIGKILL·SIGSTOP은 잡을 수 없음).
 
 
 ---
@@ -1618,6 +1618,6 @@ done
 
 **작성일**: 2026-04-28
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

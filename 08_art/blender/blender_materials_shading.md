@@ -219,7 +219,7 @@ Principled BSDF 입력만으로 만드는 출발점 값입니다. 실제 모습�
 
 ## 참고 자료
 
-- Blender Manual: [Materials](https://docs.blender.org/manual/en/latest/render/materials/index.html) · [Principled BSDF](https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html) · [Color Management](https://docs.blender.org/manual/en/latest/render/color_management.html) — ★★★☆☆
+- Blender Manual: [Materials](https://docs.blender.org/manual/en/latest/render/materials/index.html) · [Principled BSDF](https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html) · [Color Management](https://docs.blender.org/manual/en/latest/render/color_management/index.html) — ★★★☆☆
 - Blender Python API: [ShaderNodeBsdfPrincipled](https://docs.blender.org/api/current/bpy.types.ShaderNodeBsdfPrincipled.html) — 시험에 쓴 입력 이름 — ★★★☆☆
 
 ---
@@ -237,6 +237,6 @@ Principled BSDF 입력만으로 만드는 출발점 값입니다. 실제 모습�
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

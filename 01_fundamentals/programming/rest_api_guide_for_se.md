@@ -94,7 +94,7 @@ REST API를 사용한다고 해서 endpoint를 단순히 동사 목록으로 만
 ```bash
 curl --fail-with-body \
   -H 'Accept: application/json' \
-  https://api.example.com/v1/accounts/Secureuser123/hosts
+  https://api.example.com/v1/accounts/acct-001/hosts
 ```
 
 - URI는 안정적인 identity를 표현하고, 동작은 method와 request content로 표현합니다.
@@ -386,6 +386,6 @@ CI와 배포 검증에는 다음 항목을 포함합니다.
 
 **작성일**: 2026-09-11
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

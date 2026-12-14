@@ -1,7 +1,7 @@
 # iperf3 네트워크 성능·loss 측정 가이드
 <!-- reference: _reference/iperf3_official_notes.md -->
 
-`iperf3`는 두 호스트 사이의 TCP·UDP throughput, latency 변동, UDP packet loss, jitter를 측정하는 네트워크 테스트 도구입니다. ICMP `ping`이 차단된 환경에서도 실제 TCP·UDP 포트를 사용해 통신 품질을 확인할 수 있습니다.
+`iperf3`는 두 호스트 사이의 TCP·UDP throughput, UDP packet loss, jitter를 측정하는 네트워크 테스트 도구입니다. ICMP `ping`이 차단된 환경에서도 실제 TCP·UDP 포트를 사용해 통신 품질을 확인할 수 있습니다.
 
 `iperf3`는 운영 트래픽을 대체하지 않습니다. 테스트 bandwidth를 과도하게 설정하면 네트워크 congestion을 만들 수 있으므로, 관리망 또는 승인된 테스트 시간에 제한된 source·destination으로 수행합니다.
 
@@ -407,6 +407,6 @@ iperf3 -c 192.0.2.10 -u -b 10M -t 60 --json > iperf3-20260828-udp.json
 
 **작성일**: 2026-08-28
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

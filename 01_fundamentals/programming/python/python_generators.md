@@ -543,7 +543,7 @@ def fetch_page(url, page):
         return []
     return [f"item_{page}_{i}" for i in range(5)]
 
-print(list(fetch_all_pages('api.com')))
+print(list(fetch_all_pages('https://api.example.com')))
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -856,6 +856,6 @@ count = sum(1 for _ in gen)
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

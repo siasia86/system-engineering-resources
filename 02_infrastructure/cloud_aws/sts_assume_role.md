@@ -107,7 +107,7 @@ AssumeRole 호출 성공 시 `Credentials` 객체에 아래 4개 값이 반환�
 | RoleArn         | ✅   | 위임받을 역할 ARN                                 | arn:aws:iam::<ACCOUNT-ID-2>:role/backup-writer |
 | RoleSessionName | ✅   | 세션 식별자 (CloudTrail 추적용)                   | ec2-backup-session                             |
 | DurationSeconds | ❌   | 900초~역할 `MaxSessionDuration` (최대 43200초)    | 3600                                           |
-| ExternalId      | ❌   | 제3자 위임의 confused deputy 완화용 식별자        | SecureExternalId123                            |
+| ExternalId      | ❌   | 제3자 위임의 confused deputy 완화용 식별자        | SecureKey123                                   |
 | Policy          | ❌   | 역할 정책보다 좁게 제한하는 inline session policy | 인라인 JSON Policy                             |
 
 > Confused deputy: 권한이 있는 중개자가 요청자의 의도와 다른 대상에게
@@ -422,6 +422,6 @@ aws sts get-caller-identity
 
 **작성일**: 2026-08-12
 
-**마지막 업데이트**: 2026-08-21
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -249,7 +249,7 @@ LOD(Level of Detail)는 카메라에서 멀어질수록 면 수가 적은 모델
 
 - Blender Manual: [Snapping](https://docs.blender.org/manual/en/latest/editors/3dview/controls/snapping.html) · [Apply](https://docs.blender.org/manual/en/latest/scene_layout/object/editing/apply.html) · [Scene Properties](https://docs.blender.org/manual/en/latest/scene_layout/scene/properties.html) — ★★★☆☆
 - Blender Manual: [Cycles Baking](https://docs.blender.org/manual/en/latest/render/cycles/baking.html) · [Decimate](https://docs.blender.org/manual/en/latest/modeling/modifiers/generate/decimate.html) · [Asset Libraries](https://docs.blender.org/manual/en/latest/files/asset_libraries/introduction.html) — ★★★☆☆
-- Blender Manual: [glTF 2.0](https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html) · [FBX (legacy)](https://docs.blender.org/manual/en/latest/files/import_export/fbx_legacy.html) — ★★★☆☆
+- Blender Manual: [glTF 2.0](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) · [FBX (legacy)](https://docs.blender.org/manual/en/latest/files/import_export/fbx_legacy.html) — ★★★☆☆
 - Khronos: [glTF 2.0 규격](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) — ★★★☆☆
 - Unreal: [FBX Static Mesh Pipeline](https://dev.epicgames.com/documentation/en-us/unreal-engine/fbx-static-mesh-pipeline-in-unreal-engine) — ★★★☆☆
 - Godot: [Node type customization](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/node_type_customization.html) · [Mesh LOD](https://docs.godotengine.org/en/stable/tutorials/3d/mesh_lod.html) — ★★★☆☆
@@ -270,6 +270,6 @@ LOD(Level of Detail)는 카메라에서 멀어질수록 면 수가 적은 모델
 
 **작성일**: 2026-12-05
 
-**마지막 업데이트**: 2026-12-05
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

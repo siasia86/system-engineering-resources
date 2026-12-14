@@ -1,5 +1,4 @@
 # Windows Server 2022 서버 리소스 분석
-
 <!-- reference: _reference/windows_server_2022_monitoring_notes.md -->
 
 Windows Server 2022 (Hyper-V 호스트 포함) 환경에서 CPU, Memory, Disk I/O, Network 리소스를 분석하는 방법을 정리합니다.
@@ -415,7 +414,7 @@ Select-Object @{N='CPU%';E={[math]::Round($_.CookedValue,1)}}
 
 Write-Host "`n=== Memory ===" -ForegroundColor Cyan
 $os = Get-CimInstance Win32_OperatingSystem
-Write-Host "Total: $([math]::Round($os.TotalVisibleMemorySize/1MB,0))GB, Available: $([math]::Round($os.FreePhysicalMemory/1MB,1))GB"
+Write-Host "Total: $([math]::Round($os.TotalVisibleMemorySize/1MB,0))GB, Free: $([math]::Round($os.FreePhysicalMemory/1MB,1))GB"
 
 Write-Host "`n=== Disk Latency ===" -ForegroundColor Cyan
 (Get-Counter @('\PhysicalDisk(*)\Avg. Disk sec/Read','\PhysicalDisk(*)\Avg. Disk sec/Write') -SampleInterval 2 -MaxSamples 1).CounterSamples |
@@ -627,6 +626,6 @@ Export-Csv -Path "$dir\csv_volume.csv" -NoTypeInformation -Encoding UTF8
 
 **작성일**: 2026-07-23
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

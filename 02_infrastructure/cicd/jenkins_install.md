@@ -496,7 +496,7 @@ Jenkins → Manage Jenkins → Nodes → New Node
 |-----------------------------------------|-----------------------------------------|------------------------------------------------------------------------|
 | 웹 UI 접속 불가                         | 서비스 미실행 또는 포트 차단            | `systemctl status jenkins`, 방화벽 확인                                |
 | 플러그인 설치 실패                      | 네트워크 또는 프록시 문제               | Manage Jenkins → Plugin Manager → Advanced → 프록시 설정               |
-| 빌드 `Permission denied`                | jenkins 사용자 권한 부족                | `usermod -aG docker jenkins` 후 재시작                                 |
+| 빌드 `Permission denied`                | jenkins 사용자 권한 부족                | `usermod -aG docker jenkins` 후 재시작(docker 그룹은 사실상 root 권한) |
 | `OutOfMemoryError`                      | JVM 힙 부족                             | `systemctl edit jenkins`로 `JAVA_OPTS` 조정                            |
 | Git checkout 실패                       | Credential 오류                         | Credential ID 확인, 토큰 만료 여부 확인                                |
 | Java 17에서 기동 안 됨                  | 2.555.1부터 Java 21 이상 필요           | Java 21·25로 올림                                                      |
@@ -542,6 +542,6 @@ sudo journalctl -u jenkins -f
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

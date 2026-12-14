@@ -48,7 +48,7 @@ AWS Step Functions는 AWS 서비스와 Lambda 등을 **시각적 워크플로우
   "States": {
     "HelloWorld": {
       "Type": "Task",
-      "Resource": "arn:aws:lambda:ap-northeast-1:123456789:function:hello",
+      "Resource": "arn:aws:lambda:ap-northeast-1:123456789012:function:hello",
       "End": true
     }
   }
@@ -243,12 +243,12 @@ Lambda 호출 없이 AWS 서비스를 직접 호출.
 ```bash
 # 실행 목록 조회
 aws stepfunctions list-executions \
-  --state-machine-arn arn:aws:states:ap-northeast-1:123456789:stateMachine:MyMachine \
+  --state-machine-arn arn:aws:states:ap-northeast-1:123456789012:stateMachine:MyMachine \
   --status-filter FAILED
 
 # 실행 상세 조회
 aws stepfunctions describe-execution \
-  --execution-arn arn:aws:states:ap-northeast-1:123456789:execution:MyMachine:exec-id
+  --execution-arn arn:aws:states:ap-northeast-1:123456789012:execution:MyMachine:exec-id
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -298,8 +298,6 @@ Pass 상태로 중간 데이터 확인:
 ```
 
 `$$.Execution.Name`, `$$.Execution.StartTime` 등 컨텍스트 객체(`$$.`로 접근) 활용 가능.
-
----
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -358,7 +356,7 @@ Pass 상태로 중간 데이터 확인:
       "Type": "Task",
       "Resource": "arn:aws:states:::sns:publish",
       "Parameters": {
-        "TopicArn": "arn:aws:sns:ap-northeast-1:123456789:batch-complete",
+        "TopicArn": "arn:aws:sns:ap-northeast-1:123456789012:batch-complete",
         "Message": "Batch processing complete"
       },
       "End": true
@@ -447,7 +445,7 @@ def send_callback(task_token: str, approved: bool):
   "Type": "Task",
   "Resource": "arn:aws:states:::states:startExecution.sync",
   "Parameters": {
-    "StateMachineArn": "arn:aws:states:ap-northeast-1:123456789:stateMachine:SubWorkflow",
+    "StateMachineArn": "arn:aws:states:ap-northeast-1:123456789012:stateMachine:SubWorkflow",
     "Input": {
       "orderId.$": "$.orderId"
     }
@@ -585,13 +583,13 @@ docker run -p 8083:8083   -e AWS_DEFAULT_REGION=ap-northeast-1   -e AWS_ACCESS_K
 
 ```bash
 # 로컬 State Machine 생성
-aws stepfunctions create-state-machine   --endpoint-url http://localhost:8083   --name "TestMachine"   --definition file://my_state_machine.json   --role-arn "arn:aws:iam::123456789:role/DummyRole"
+aws stepfunctions create-state-machine   --endpoint-url http://localhost:8083   --name "TestMachine"   --definition file://my_state_machine.json   --role-arn "arn:aws:iam::123456789012:role/DummyRole"
 
 # 실행
-aws stepfunctions start-execution   --endpoint-url http://localhost:8083   --state-machine-arn "arn:aws:states:ap-northeast-1:123456789:stateMachine:TestMachine"   --input '{"orderId": "ORD-001"}'
+aws stepfunctions start-execution   --endpoint-url http://localhost:8083   --state-machine-arn "arn:aws:states:ap-northeast-1:123456789012:stateMachine:TestMachine"   --input '{"orderId": "ORD-001"}'
 
 # 실행 결과 확인
-aws stepfunctions describe-execution   --endpoint-url http://localhost:8083   --execution-arn "arn:aws:states:ap-northeast-1:123456789:execution:TestMachine:exec-1"
+aws stepfunctions describe-execution   --endpoint-url http://localhost:8083   --execution-arn "arn:aws:states:ap-northeast-1:123456789012:execution:TestMachine:exec-1"
 ```
 
 ### Lambda Mock 연동
@@ -635,7 +633,7 @@ Step Functions Local에서 Lambda를 Mock으로 대체합니다.
 docker run -p 8083:8083   -e SFN_MOCK_CONFIG=/MockConfigFile.json   -v $(pwd)/MockConfigFile.json:/MockConfigFile.json   amazon/aws-stepfunctions-local
 
 # Mock 테스트 케이스 실행
-aws stepfunctions start-execution   --endpoint-url http://localhost:8083   --state-machine-arn "arn:aws:states:ap-northeast-1:123456789:stateMachine:TestMachine#HappyPath"   --input '{}'
+aws stepfunctions start-execution   --endpoint-url http://localhost:8083   --state-machine-arn "arn:aws:states:ap-northeast-1:123456789012:stateMachine:TestMachine#HappyPath"   --input '{}'
 ```
 
 ### ASL 문법 검증 (AWS CLI)
@@ -672,6 +670,6 @@ aws stepfunctions validate-state-machine-definition   --definition file://my_sta
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -1029,7 +1029,7 @@ def my_decorator(func):
     return wrapper
 ```
 
-### 실수 4: 클래스 데코레이터에서 self 누락
+### 실수 4: 메서드 데코레이터에서 self 누락
 
 ```python
 # 나쁜 예
@@ -1148,6 +1148,6 @@ def expensive_function(n):
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

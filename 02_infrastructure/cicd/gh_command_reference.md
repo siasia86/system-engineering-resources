@@ -503,7 +503,7 @@ gh run list --limit 10
 
 # 브랜치·워크플로·상태로 필터링
 gh run list --branch main --limit 3
-gh run list --workflow update-date.yml
+gh run list --workflow ci.yml
 gh run list --status failure
 gh run list --commit "$(git rev-parse HEAD)"
 ```
@@ -511,7 +511,7 @@ gh run list --commit "$(git rev-parse HEAD)"
 출력 예시입니다. 탭으로 구분된 열은 상태, 결과, 커밋 제목, 워크플로 이름, 브랜치, 이벤트, 실행 ID, 소요 시간, 시작 시각입니다.
 
 ```text
-completed	success	docs: AI 업무 원형과 Aside 브라우저 조사 추가	Markdown validation and README dates	main	push	38365410580	12s	2026-10-13T07:51:52Z
+completed	success	docs: update README	CI	main	push	12345678	12s	2026-10-13T07:51:52Z
 ```
 
 | 상태(status)  | 결과(conclusion)                             |
@@ -868,11 +868,11 @@ gh pr create
 |-------------------|--------------------|-------------------------------------|
 | 실행 위치         | 내 PC              | GitHub 서버                         |
 | 리뷰/승인         | 없음 (바로 머지)   | PR 리뷰 프로세스 거침               |
-| branch protection | 우회됨 (로컬)      | 적용됨 (CI 통과, 리뷰 필수 등)      |
+| branch protection | push 시 거부됨     | 적용됨 (CI 통과, 리뷰 필수 등)      |
 | 기록              | git log에만 남음   | PR #번호 + 코멘트 + 리뷰 이력       |
 | CI 확인           | 안 함              | required checks 통과 필수 (설정 시) |
 | 알림              | 없음               | 팀원에게 알림 발송                  |
-| 롤백              | `git reset`        | GitHub "Revert" 버튼 1클릭          |
+| 롤백              | `git revert`       | GitHub "Revert" 버튼 1클릭          |
 
 ```bash
 # 로컬 merge (혼자 작업, 빠르게)
@@ -1016,6 +1016,6 @@ gh auth login
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

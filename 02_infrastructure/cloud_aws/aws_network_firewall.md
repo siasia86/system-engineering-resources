@@ -49,7 +49,7 @@ EC2 / 서브넷
 ```bash
 # Stateless Rule Group 예시
 aws network-firewall create-rule-group \
-  --rule-group-name "GameWhitelist-RuleGroup-shield-1" \
+  --rule-group-name "example-stateless-rg" \
   --type STATELESS \
   --capacity 100 \
   --rule-group file://stateless-rules.json \
@@ -65,7 +65,7 @@ aws network-firewall create-firewall-policy \
     "StatelessDefaultActions": ["aws:forward_to_sfe"],
     "StatelessFragmentDefaultActions": ["aws:forward_to_sfe"],
     "StatelessRuleGroupReferences": [
-      {"ResourceArn": "arn:aws:...:stateless-rulegroup/GameWhitelist-RuleGroup-shield-1", "Priority": 1}
+      {"ResourceArn": "arn:aws:...:stateless-rulegroup/example-stateless-rg", "Priority": 1}
     ],
     "StatefulRuleGroupReferences": [
       {"ResourceArn": "arn:aws:...:stateful-rulegroup/ip-policy"}
@@ -235,7 +235,7 @@ aws network-firewall delete-firewall-policy \
 
 ```bash
 aws network-firewall delete-rule-group \
-  --rule-group-name GameWhitelist-RuleGroup-shield-1 \
+  --rule-group-name example-stateless-rg \
   --type STATELESS \
   --region ap-northeast-3
 ```
@@ -380,6 +380,6 @@ aws ec2 describe-nat-gateways   --nat-gateway-ids nat-xxx   --query "NatGateways
 
 **작성일**: 2026-06-17
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

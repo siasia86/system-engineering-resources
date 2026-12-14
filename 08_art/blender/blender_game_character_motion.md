@@ -191,7 +191,7 @@ Rigify는 Blender에 들어 있는 자동 리깅 도구입니다. 사람형 기�
 
 ## 참고 자료
 
-- Blender: [4.4 릴리스(Slotted Actions)](https://www.blender.org/press/blender-4-4-release) · [Pose Library](https://docs.blender.org/manual/en/5.0/animation/armatures/posing/editing/pose_library.html) · [FBX](https://docs.blender.org/manual/en/5.0/addons/import_export/scene_fbx.html) · [Rigify](https://docs.blender.org/manual/en/latest/addons/rigging/rigify/index.html) — ★★★☆☆
+- Blender: [4.4 릴리스(Slotted Actions)](https://www.blender.org/press/blender-4-4-release) · [Pose Library](https://docs.blender.org/manual/en/5.0/animation/armatures/posing/editing/pose_library.html) · [FBX](https://docs.blender.org/manual/en/5.0/addons/import_export/scene_fbx.html) · [Rigify](https://docs.blender.org/manual/en/latest/addons/rigify/index.html) — ★★★☆☆
 - Blender 개발자 포럼: [4.2 이후 애드온 동봉 변경](https://devtalk.blender.org/t/changes-to-add-on-bundling-4-2-onwards/34593) — ★★☆☆☆
 - Unity: [Root Motion](https://docs.unity.com/en-us/engine/current/manual/animation-section/animation-mecanim/avatar-creationand-setup/root-motion) · [Rig 탭](https://docs.unity3d.com/Manual/FBXImporter-Rig.html) — ★★★☆☆
 - Unreal: [Root Motion](https://dev.epicgames.com/documentation/en-us/unreal-engine/root-motion-in-unreal-engine) — ★★★☆☆
@@ -214,6 +214,6 @@ Rigify는 Blender에 들어 있는 자동 리깅 도구입니다. 사람형 기�
 
 **작성일**: 2026-12-05
 
-**마지막 업데이트**: 2026-12-05
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

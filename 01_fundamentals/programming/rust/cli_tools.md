@@ -448,15 +448,15 @@ fn run() -> Result<()> {
 
 ## 9. 요약
 
-| 크레이트       | 용도          | 비고                      |
-|----------------|---------------|---------------------------|
-| `clap`         | CLI 인수 파싱 | derive 방식 권장          |
-| `serde`/`toml` | 설정 파일     | TOML/YAML/JSON 지원       |
-| `colored`      | 터미널 색상   | stdout.isatty() 자동 감지 |
-| `indicatif`    | 진행률 바     | 대량 작업 시              |
-| `env_logger`   | 간단한 로깅   | RUST_LOG 환경변수         |
-| `tracing`      | 구조적 로깅   | async 대응, span 추적     |
-| `cross`        | 크로스 컴파일 | Docker 기반               |
+| 크레이트       | 용도          | 비고                                |
+|----------------|---------------|-------------------------------------|
+| `clap`         | CLI 인수 파싱 | derive 방식 권장                    |
+| `serde`/`toml` | 설정 파일     | serde는 형식 공통, toml은 TOML 전용 |
+| `colored`      | 터미널 색상   | stdout.isatty() 자동 감지           |
+| `indicatif`    | 진행률 바     | 대량 작업 시                        |
+| `env_logger`   | 간단한 로깅   | RUST_LOG 환경변수                   |
+| `tracing`      | 구조적 로깅   | async 대응, span 추적               |
+| `cross`        | 크로스 컴파일 | Docker 기반                         |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -486,6 +486,6 @@ fn run() -> Result<()> {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

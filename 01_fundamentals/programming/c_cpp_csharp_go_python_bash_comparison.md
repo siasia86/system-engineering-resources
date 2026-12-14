@@ -423,7 +423,7 @@ GOOS=linux GOARCH=amd64 go build
 
 ### 장단점
 **장점:**
-- 매우 빠른 컴파일 (수백만 줄도 초 단위)
+- 매우 빠른 컴파일
 - 단순하고 읽기 쉬운 코드
 - 우수한 동시성 지원 (고루틴)
 - 단일 바이너리 배포 (cgo 미사용 시 외부 의존성 없음)
@@ -520,7 +520,7 @@ python setup.py build
 ```bash
 pip install cython
 
-# .py → .c → .so (공유 라이브러리)
+# .py → .c → 실행 파일 (--embed로 main 함수 포함)
 cython script.py --embed
 gcc -O3 script.c -o script $(python3-config --includes --ldflags --embed)
 ```
@@ -562,10 +562,10 @@ pyinstaller --onefile --windowed app.py
 ```python
 # compute.pyx (Cython 파일)
 def calculate(int n):
-    cdef int i, sum = 0
+    cdef long long i, total = 0
     for i in range(n):
-        sum += i
-    return sum
+        total += i
+    return total
 ```
 
 ```bash
@@ -1260,6 +1260,6 @@ Bash ―― Python ―― Go ―― C# ―――――― C ―――――― C
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -186,8 +186,8 @@ secrets/**
 
 ```gitignore
 # 설정 전체 무시, README만 추적
-12_config_gitlab/**
-!12_config_gitlab/README.md
+config_gitlab/**
+!config_gitlab/README.md
 ```
 
 ---
@@ -230,7 +230,7 @@ git add .
 git commit -m "apply .gitignore changes"
 ```
 
-🟡 `git rm --cached`는 원격에서도 파일이 삭제됩니다. 로컬에만 유지하려면 팀원에게 사전 공유합니다.
+🟡 `git rm --cached`는 내 작업 트리의 파일은 남기지만, 그 커밋을 push하면 다른 사람이 pull할 때 그쪽 작업 트리에서는 파일이 삭제됩니다. 팀원에게 미리 알리고 필요한 파일은 백업하게 합니다.
 
 ---
 
@@ -243,6 +243,6 @@ git commit -m "apply .gitignore changes"
 
 **작성일**: 2026-06-17
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

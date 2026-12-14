@@ -441,7 +441,7 @@ def on_retry(context):
 with DAG(
     dag_id='my_pipeline',
     start_date=datetime(2026, 1, 1),
-    on_failure_callback=on_failure,   # DAG 레벨 (모든 task에 적용)
+    on_failure_callback=on_failure,   # DAG 레벨 (DAG Run 실패 시 호출)
 ) as dag:
 
     task = PythonOperator(
@@ -810,7 +810,7 @@ airflow tasks states-for-dag-run my_dag manual__2026-04-27T00:00:00+00:00
 | DAG 파싱 시간               | 1초 미만 (`airflow dags report` 로 확인) |
 | `catchup`                   | `False` (불필요한 과거 Run 방지)         |
 | `max_active_runs_per_dag`   | `1` (중복 실행 방지)                     |
-| XCom 크기                   | 48KB 이하 (대용량은 S3 경로 전달)        |
+| XCom 크기                   | 작은 값만 (대용량은 S3 경로 전달)        |
 | Sensor `mode`               | `reschedule` (Worker 슬롯 점유 방지)     |
 | Pool                        | 외부 시스템 연동 Task에 반드시 설정      |
 | `min_file_process_interval` | DAG 수가 많으면 60~120초로 증가          |
@@ -844,6 +844,6 @@ airflow tasks states-for-dag-run my_dag manual__2026-04-27T00:00:00+00:00
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-11-19
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

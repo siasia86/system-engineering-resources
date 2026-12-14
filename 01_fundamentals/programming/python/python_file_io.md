@@ -46,7 +46,7 @@ file.close()  # 반드시 닫아야 함
 # 나쁜 예: 파일을 닫지 않음
 file = open('data.txt', 'r')
 content = file.read()
-# 메모리 누수, 파일 잠금 문제 발생
+# 파일 디스크립터 누수, 버퍼 미기록, (Windows) 파일 잠금 문제 발생
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -721,6 +721,6 @@ content = data_file.read_text()
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

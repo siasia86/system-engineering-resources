@@ -62,7 +62,7 @@ fn append_line(path: &str, line: &str) -> io::Result<()> {
 fn atomic_write(path: &str, content: &str) -> io::Result<()> {
     let tmp = format!("{}.tmp", path);
     fs::write(&tmp, content)?;
-    fs::rename(&tmp, path) // rename은 atomic
+    fs::rename(&tmp, path) // 같은 파일시스템 안에서 rename은 atomic (전원 장애 대비는 fsync 추가)
 }
 ```
 
@@ -569,6 +569,6 @@ fn ensure_single_instance(pid_file: &str) -> io::Result<()> {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

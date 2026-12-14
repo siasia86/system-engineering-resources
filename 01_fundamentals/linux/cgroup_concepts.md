@@ -9,6 +9,7 @@
 | [4. 주요 컨트롤러](#4-주요-컨트롤러) / [5. 실습](#5-실습) / [6. Docker와 cgroup](#6-docker와-cgroup) |
 | [7. systemd와 cgroup](#7-systemd와-cgroup) / [8. 트러블슈팅](#8-트러블슈팅) / [9. Tips](#9-tips)     |
 | [10. cgroup 파일시스템](#10-cgroup-파일시스템) / [11. 실 테스트 (Docker)](#11-실-테스트-docker)      |
+
 ---
 
 ## 1. 개요
@@ -133,7 +134,7 @@ mount | grep cgroup
     └── user-1000.slice/                 # UID 1000 user
 ```
 
-🟡 root cgroup에는 `memory.max`, `cpu.max`, `pids.max` 등 **제한 설정 파일이 없습니다** . 통계/pressure 파일만 존재합니다. 제한은 하위 cgroup(`system.slice/`, `user.slice/` 이하)에서만 설정 가능합니다.
+🟡 root cgroup에는 `memory.max`, `cpu.max`, `pids.max` 등 **제한 설정 파일이 없습니다**. 통계/pressure 파일만 존재합니다. 제한은 하위 cgroup(`system.slice/`, `user.slice/` 이하)에서만 설정 가능합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -839,14 +840,14 @@ cgroupv2 환경(Ubuntu 22.04 컨테이너)에서 실제 검증한 결과입니�
 | 항목          | 내용                               |
 |---------------|------------------------------------|
 | 호스트 cgroup | `cgroup2fs` (cgroupv2)             |
-| 컨테이너      | `02_compose-ubuntu22-1`            |
+| 컨테이너      | `<container>`                      |
 | 컨테이너 설정 | `privileged: true`, `cgroup: host` |
 | PID 1         | `systemd`                          |
 
 ### systemd 동작 확인
 
 ```bash
-docker exec -it 02_compose-ubuntu22-1 bash
+docker exec -it <container> bash
 
 # PID 1 확인
 ps -p 1 -o pid,comm=
@@ -939,8 +940,8 @@ rm -f /tmp/testfile
 
 ---
 
-**작성일** : 2026-05-15
+**작성일**: 2026-05-15
 
-**마지막 업데이트** : 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

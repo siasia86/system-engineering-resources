@@ -83,7 +83,7 @@ Jenkins              │
 | 컨테이너 구성     | Docker Compose           | v5.7.0    | Multi-container application definition              |
 | 오케스트레이션    | Kubernetes               | v1.37.2   | Automated container deployment, scaling, management |
 | K8s 패키지 관리   | Helm                     | v4.3.1    | The package manager for Kubernetes                  |
-| GitOps CD         | ArgoCD                   | v3.6.1    | Declarative GitOps CD tool for Kubernetes           |
+| GitOps CD         | ArgoCD                   | v3.6.3    | Declarative GitOps CD tool for Kubernetes           |
 | CI/CD             | GitHub Actions / Jenkins | —         | Automate any workflow / Build great things          |
 | 메트릭 수집       | Prometheus               | v3.16.0   | Open source monitoring and alerting toolkit         |
 | 시각화            | Grafana                  | v13.3.0   | Full-stack observability platform                   |
@@ -315,6 +315,6 @@ Grafana (dashboards)    Alertmanager (Slack/Email)
 
 **작성일**: 2026-05-26
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

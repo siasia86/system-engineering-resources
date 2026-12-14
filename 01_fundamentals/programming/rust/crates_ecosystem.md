@@ -341,7 +341,7 @@ cargo audit --deny warnings
 - Cargo Book: [doc.rust-lang.org/cargo](https://doc.rust-lang.org/cargo/) — ★★★☆☆
 - Cargo Book - rust-version: [doc.rust-lang.org/cargo/reference/rust-version.html](https://doc.rust-lang.org/cargo/reference/rust-version.html) — ★★★☆☆
 - Edition Guide - Rust 2024: [doc.rust-lang.org/edition-guide/rust-2024](https://doc.rust-lang.org/edition-guide/rust-2024/index.html) — ★★★☆☆
-- Edition Guide - Cargo: Remove implicit features: [doc.rust-lang.org/edition-guide/rust-2024/cargo-remove-implicit-features.html](https://doc.rust-lang.org/edition-guide/rust-2024/cargo-remove-implicit-features.html) — ★★★☆☆ (확인일 2026-11-16)
+- Edition Guide - Rust 2024 Cargo 변경: [doc.rust-lang.org/edition-guide/rust-2024/cargo.html](https://doc.rust-lang.org/edition-guide/rust-2024/cargo.html) — ★★★☆☆ (확인일 2026-12-14, 옛 implicit features 페이지는 404)
 - Edition Guide - Transitioning to a new edition: [doc.rust-lang.org/edition-guide](https://doc.rust-lang.org/edition-guide/editions/transitioning-an-existing-project-to-a-new-edition.html) — ★★★☆☆
 
 ---
@@ -359,6 +359,6 @@ cargo audit --deny warnings
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

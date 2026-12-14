@@ -1,5 +1,6 @@
 # SE를 위한 gRPC 가이드
-<!-- reference: _reference/grpc_official_notes.md, _reference/protobuf_official_notes.md -->
+<!-- reference: _reference/grpc_official_notes.md -->
+<!-- reference: _reference/protobuf_official_notes.md -->
 
 시스템 엔지니어 관점에서 gRPC를 학습하고 운영하는 가이드입니다. `.proto` 서비스 계약, RPC 호출 유형, deadline, status code, retry, TLS와 health checking에 초점을 맞춥니다.
 
@@ -358,6 +359,6 @@ CI에는 다음 검증을 포함합니다.
 
 **작성일**: 2026-09-11
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

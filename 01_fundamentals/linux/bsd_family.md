@@ -58,7 +58,7 @@ GNU 옵션에 익숙하면 `sed -i`, `grep -P`, `date -d` 같은 옵션이 BSD�
 | 기본 시스템 갱신 | `freebsd-update fetch install` | `syspatch` | 새 판 설치·빌드          |
 | 방화벽           | PF, IPFW, IPF                  | PF         | NPF                      |
 | 파일 시스템      | UFS, ZFS                       | FFS        | FFS, 그 밖에 여러 가지   |
-| 가상화·격리      | jail, bhyve                    | vmm        | -                        |
+| 가상화·격리      | jail, bhyve                    | vmm        | NVMM, Xen                |
 | 릴리스 주기      | 부판을 계획에 따라 출시        | 6개월마다  | 주판과 그 갱신판         |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -158,6 +158,6 @@ BSD 장비를 처음 받았을 때 아래 순서로 확인합니다.
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

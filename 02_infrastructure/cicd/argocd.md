@@ -230,7 +230,7 @@ spec:
       values: |
         auth:
           enabled: true
-          password: "SecurePassword123"
+          password: "<PASSWORD>"   # 운영은 auth.existingSecret으로 Secret 참조
       valueFiles:
         - values-prod.yaml
 ```
@@ -258,12 +258,12 @@ spec:
 
 ### Sync 옵션 비교
 
-| 옵션        | 설명                                        | 권장 환경 |
-|-------------|---------------------------------------------|-----------|
-| Auto Sync   | Git 변경 감지 시 자동 적용                  | dev/stg   |
-| Manual Sync | 수동으로 Sync 실행                          | prod      |
-| Self Heal   | 클러스터 직접 변경 시 Git 상태로 복원       | 모든 환경 |
-| Prune       | Git에서 삭제된 리소스를 클러스터에서도 삭제 | 주의 필요 |
+| 옵션        | 설명                                        | 권장 환경      |
+|-------------|---------------------------------------------|----------------|
+| Auto Sync   | Git 변경 감지 시 자동 적용                  | dev/stg        |
+| Manual Sync | 수동으로 Sync 실행                          | prod           |
+| Self Heal   | 클러스터 직접 변경 시 Git 상태로 복원       | Auto Sync일 때 |
+| Prune       | Git에서 삭제된 리소스를 클러스터에서도 삭제 | 주의 필요      |
 
 ### Sync Wave (순서 제어)
 
@@ -589,6 +589,6 @@ kubectl apply -n argocd --server-side --force-conflicts \
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-11-27
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

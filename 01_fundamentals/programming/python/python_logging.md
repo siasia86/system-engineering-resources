@@ -96,7 +96,7 @@ logging.basicConfig(
     level=logging.INFO,      # 로그 레벨
     format="%(asctime)s - %(levelname)s - %(message)s",  # 포맷
     datefmt="%Y-%m-%d %H:%M:%S",  # 날짜 포맷
-    encoding="utf-8",        # 파일 인코딩
+    encoding="utf-8",        # 파일 인코딩 (Python 3.9+)
     force=True               # 기존 설정 덮어쓰기 (Python 3.8+)
 )
 ```
@@ -928,6 +928,6 @@ logger.error("에러 발생")
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

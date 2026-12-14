@@ -396,8 +396,8 @@ inotifywait -m /sys/block/sda/queue/scheduler
 
 ---
 
-**작성일** : 2026-05-15
+**작성일**: 2026-05-15
 
-**마지막 업데이트** : 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

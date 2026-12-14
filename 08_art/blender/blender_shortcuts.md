@@ -269,7 +269,7 @@ Object 모드와 Edit 모드에서 같습니다.
 
 ## 참고 자료
 
-- Blender Manual: [Default Keymap](https://docs.blender.org/manual/en/latest/interface/keymap/blender_default.html) · [Common Shortcuts](https://docs.blender.org/manual/en/latest/interface/keymap/introduction.html) — ★★★☆☆
+- Blender Manual: [Default Keymap](https://docs.blender.org/manual/en/latest/interface/keymap/blender_default.html) · [Common Shortcuts](https://docs.blender.org/manual/en/latest/interface/keymap/index.html) — ★★★☆☆
 - Blender 소스: `scripts/presets/keyconfig/keymap_data/blender_default.py` (5.3.0, `bpy` 패키지에 포함) — ★★★☆☆
 
 ---
@@ -287,6 +287,6 @@ Object 모드와 Edit 모드에서 같습니다.
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

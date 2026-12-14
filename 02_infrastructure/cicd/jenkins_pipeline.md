@@ -532,7 +532,7 @@ steps {
 ```groovy
 sh '''
     set +x
-    echo $SECRET_VAR | docker login --password-stdin
+    printf '%s' "$SECRET_VAR" | docker login -u "$REGISTRY_USER" --password-stdin
     set -x
 '''
 ```
@@ -726,8 +726,8 @@ stage('Build') {
     steps {
         script {
             sh "docker pull ${ECR_URI}:builder || true"
-            sh "docker build --target builder --cache-from ${ECR_URI}:builder -t ${ECR_URI}:builder ."
-            sh "docker build --cache-from ${ECR_URI}:builder --cache-from ${ECR_URI}:latest -t ${ECR_URI}:${IMAGE_TAG} ."
+            sh "docker build --build-arg BUILDKIT_INLINE_CACHE=1 --target builder --cache-from ${ECR_URI}:builder -t ${ECR_URI}:builder ."
+            sh "docker build --build-arg BUILDKIT_INLINE_CACHE=1 --cache-from ${ECR_URI}:builder --cache-from ${ECR_URI}:latest -t ${ECR_URI}:${IMAGE_TAG} ."
             sh "docker push ${ECR_URI}:builder"
         }
     }
@@ -858,6 +858,6 @@ stage('Integration Test') {
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

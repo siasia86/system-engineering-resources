@@ -311,7 +311,7 @@ git remote show origin
 
 ## 7. stash
 
-작업 중인 변경사항을 임시 저장하고 Working Directory를 깨끗하게 만든다.
+작업 중인 변경사항을 임시 저장하고 Working Directory를 깨끗하게 만듭니다.
 
 ```bash
 # 저장 (Staged + Modified)
@@ -607,6 +607,6 @@ sudo chown -R $(whoami):$(whoami) /path/to/repo
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

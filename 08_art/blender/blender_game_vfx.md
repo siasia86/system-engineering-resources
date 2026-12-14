@@ -200,7 +200,7 @@ Blender에는 이미지 시퀀스를 한 장의 시트로 합치는 기본 기�
 
 - Blender Manual: [Film (Transparent)](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/film.html) · [Output Properties](https://docs.blender.org/manual/en/latest/render/output/properties/output.html) · [Image Settings](https://docs.blender.org/manual/en/latest/editors/image/image_settings.html) — ★★★☆☆
 - Blender Manual: [Cycles Baking](https://docs.blender.org/manual/en/latest/render/cycles/baking.html) · [Simulation Zone](https://docs.blender.org/manual/en/latest/modeling/geometry_nodes/simulation/simulation_zone.html) · [Image Texture 노드](https://docs.blender.org/manual/en/latest/render/shader_nodes/textures/image.html) — ★★★☆☆
-- Blender Manual: [glTF 2.0](https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html) — ★★★☆☆
+- Blender Manual: [glTF 2.0](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) — ★★★☆☆
 - Effekseer: [공식 사이트](https://effekseer.github.io/en/) · [모델 렌더러](https://effekseer.github.io/Help_Tool/en/ToolReference/rendererModel.html) · [GitHub](https://github.com/effekseer/Effekseer) — ★★★☆☆
 
 ---
@@ -218,6 +218,6 @@ Blender에는 이미지 시퀀스를 한 장의 시트로 합치는 기본 기�
 
 **작성일**: 2026-12-05
 
-**마지막 업데이트**: 2026-12-05
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

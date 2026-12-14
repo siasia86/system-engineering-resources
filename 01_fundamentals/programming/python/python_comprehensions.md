@@ -37,7 +37,7 @@ S = [x**2 for x in range(5)]
 
 ### 역사
 
-- **1990년대**: Haskell 등 함수형 언어에서 List Comprehension 개념 도입
+- **1970~1990년대**: SETL·NPL·Miranda·Haskell 등에서 List Comprehension 개념 도입·대중화
 - **2000년**: Python 2.0에서 리스트 컴프리헨션 추가 (PEP 202)
 - **2004년**: Python 2.4에서 제너레이터 표현식 추가 (PEP 289)
 - **2008년**: Python 3.0에서 딕셔너리/세트 컴프리헨션 추가 (PEP 274, PEP 3100)
@@ -587,6 +587,6 @@ result = [process_row(row) for row in matrix if sum(row) > 10]
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -148,7 +148,7 @@ CAP_CHOWN:        파일 소유권 변경
 - 이미지 관리
 
 특징:
-- 완전한 OS 실행(Full OS Virtualization)
+- 완전한 OS 실행(시스템 컨테이너, 커널은 호스트와 공유)
 - VM처럼 사용
 - systemd 지원
 
@@ -679,7 +679,7 @@ $ docker run -d nginx
    - 파일시스템 준비
    
 3. runc (OCI runtime)
-   - 컨테이너 스펙 생성
+   - OCI 스펙(config.json)에 따라 컨테이너 생성
    
 4. Kernel (Low-level)
    - Namespace 생성
@@ -818,7 +818,7 @@ runc run container-id
 ### 커널이 제공 (Low-level)
 ```bash
 # Namespace 생성 (시스템 콜)
-unshare --pid --net --mount /bin/bash
+unshare --pid --fork --net --mount /bin/bash
 
 # Cgroup 설정 (파일시스템, cgroup v1 예시)
 echo 1000000 > /sys/fs/cgroup/cpu/mygroup/cpu.cfs_quota_us
@@ -1088,6 +1088,6 @@ Kernel:      Linux Kernel (기반)
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

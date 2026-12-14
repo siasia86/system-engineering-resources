@@ -78,7 +78,7 @@ RHEL 계열은 같은 release의 `.rpm`(`powershell-7.7.0-1.rh.x86_64.rpm`)을 `
 명령 이름은 `동사-명사` 형식이고 대소문자를 구분하지 않습니다.
 
 ```powershell
-Get-Command -Noun Process          # 이름에 Process가 들어간 명령 찾기
+Get-Command -Noun Process          # 명사가 Process인 명령 찾기
 Get-Help Get-Process -Examples     # 사용 예 (처음 한 번 Update-Help)
 Get-Process | Get-Member           # 결과 객체의 속성·메서드 보기
 
@@ -174,15 +174,15 @@ echo $LASTEXITCODE              # 0
 
 ## 6. 서버 관리 명령
 
-| 작업               | Windows                                            | Linux에서 (PowerShell 7)        |
-|--------------------|----------------------------------------------------|---------------------------------|
-| 프로세스           | `Get-Process`, `Stop-Process -Id`                  | 같음                            |
-| 서비스             | `Get-Service`, `Restart-Service -Name`             | 없음 (`systemctl` 사용)         |
-| 이벤트 로그        | `Get-WinEvent -LogName System -MaxEvents 20`       | 없음 (`journalctl` 사용)        |
-| 디스크             | `Get-Volume`, `Get-PSDrive -PSProvider FileSystem` | `Get-PSDrive`                   |
-| 네트워크 연결 시험 | `Test-NetConnection host -Port 443`                | 없음 (`Test-Connection`은 ICMP) |
-| 업데이트·패키지    | `winget upgrade --all`                             | apt·dnf                         |
-| 기능·역할 (Server) | `Get-WindowsFeature`, `Install-WindowsFeature`     | 해당 없음                       |
+| 작업               | Windows                                            | Linux에서 (PowerShell 7)            |
+|--------------------|----------------------------------------------------|-------------------------------------|
+| 프로세스           | `Get-Process`, `Stop-Process -Id`                  | 같음                                |
+| 서비스             | `Get-Service`, `Restart-Service -Name`             | 없음 (`systemctl` 사용)             |
+| 이벤트 로그        | `Get-WinEvent -LogName System -MaxEvents 20`       | 없음 (`journalctl` 사용)            |
+| 디스크             | `Get-Volume`, `Get-PSDrive -PSProvider FileSystem` | `Get-PSDrive`                       |
+| 네트워크 연결 시험 | `Test-NetConnection host -Port 443`                | `Test-Connection host -TcpPort 443` |
+| 업데이트·패키지    | `winget upgrade --all`                             | apt·dnf                             |
+| 기능·역할 (Server) | `Get-WindowsFeature`, `Install-WindowsFeature`     | 해당 없음                           |
 
 Windows 진단 명령은 함께 보기의 Windows 문서에 자세히 있습니다.
 
@@ -271,6 +271,6 @@ SSH 원격은 대상의 `sshd_config`에 PowerShell 서브시스템(Linux `Subsy
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

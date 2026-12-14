@@ -45,7 +45,7 @@ fn get_disk_usage() -> Vec<DiskUsage> {
                 Some(DiskUsage { mount_point: mount, total_gb: total, used_gb: used, usage_percent: percent })
             } else { None }
         })
-        .filter(|d| d.total_gb > 0.1) // tmpfs 등 제외
+        .filter(|d| d.total_gb > 0.1) // 0.1GB 이하의 작은 파일시스템 제외 (tmpfs 자체를 거르지는 않음)
         .collect()
 }
 
@@ -510,6 +510,6 @@ fn main() {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

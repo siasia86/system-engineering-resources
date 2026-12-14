@@ -41,7 +41,7 @@ parser.add_argument('filename')           # 이름으로 접근
 
 # 옵션 인자 (선택)
 parser.add_argument('-o', '--output')     # 짧은/긴 형태
-parser.add_argument('--dry-run')          # 긴 형태만
+parser.add_argument('--dry-run', action='store_true')  # 긴 형태만 (플래그)
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -249,7 +249,7 @@ if __name__ == '__main__':
 ```
 
 ```bash
-$ python sysadmin.py ping 8.8.8.8 1.1.1.1
+$ python sysadmin.py ping 192.0.2.10 192.0.2.11
 $ python sysadmin.py disk -t 80
 ```
 
@@ -295,6 +295,6 @@ $ python sysadmin.py disk -t 80
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

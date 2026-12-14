@@ -541,8 +541,8 @@ gcc -g -O0 myapp.c -o myapp
 ### 문제 2: "Cannot access memory"
 
 ```bash
-# 원인: 최적화로 인한 변수 제거
-# 해결: 최적화 비활성화
+# 원인: 유효하지 않은 주소(NULL·해제된 포인터 등) 접근, 또는 최적화로 변수 위치 정보가 사라진 경우
+# 해결: 포인터 값을 확인하고, 최적화 문제면 -O0으로 재컴파일 (최적화로 제거된 변수는 보통 <optimized out>으로 표시됨)
 gcc -g -O0 myapp.c -o myapp
 ```
 
@@ -661,6 +661,6 @@ echo "$old" | sudo tee /proc/sys/kernel/yama/ptrace_scope
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

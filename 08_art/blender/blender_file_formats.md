@@ -164,7 +164,7 @@ Blender 작업 파일은 `.blend`이고, 다른 프로그램·게임 엔진·3D 
 
 ## 참고 자료
 
-- Blender Manual: [Import & Export](https://docs.blender.org/manual/en/latest/files/import_export/index.html) · [glTF 2.0](https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html) · [FBX](https://docs.blender.org/manual/en/latest/addons/import_export/scene_fbx.html) — ★★★☆☆
+- Blender Manual: [Import & Export](https://docs.blender.org/manual/en/latest/files/import_export/index.html) · [glTF 2.0](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) · [FBX](https://docs.blender.org/manual/en/latest/files/import_export/fbx.html) — ★★★☆☆
 - Blender Manual: [USD](https://docs.blender.org/manual/en/latest/files/import_export/usd.html) · [Linked Libraries](https://docs.blender.org/manual/en/latest/files/linked_libraries/index.html) — ★★★☆☆
 - Khronos: [glTF 2.0 규격](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html) — Y 위쪽, 미터 단위 — ★★★☆☆
 
@@ -183,6 +183,6 @@ Blender 작업 파일은 `.blend`이고, 다른 프로그램·게임 엔진·3D 
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-11-26
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -269,7 +269,7 @@ for host in hosts:
 ```python
 def search_log(log_file, pattern, lines=10):
     result = subprocess.run(
-        ['grep', '-i', '-n', pattern, log_file],
+        ['grep', '-i', '-n', '-e', pattern, '--', log_file],
         capture_output=True, text=True
     )
     matches = result.stdout.strip().split('\n')
@@ -319,6 +319,6 @@ def search_log(log_file, pattern, lines=10):
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

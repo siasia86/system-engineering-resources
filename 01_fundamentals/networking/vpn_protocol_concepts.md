@@ -661,7 +661,7 @@ IKE_SA_INIT에서 DH 키 교환이 완료되므로, IKE_AUTH부터는 모든 페
 ```
 Phone (Wi-Fi 192.168.1.10)
      │
-     │─── IKE SA established ─────────────────> VPN Gateway (1.2.3.4)
+     │─── IKE SA established ─────────────────> VPN Gateway (203.0.113.1)
      │    Child SA: ESP Tunnel
      │
      │  (Wi-Fi down -> LTE up -> IP changed)
@@ -783,7 +783,7 @@ OpenVPN 2.7 문서 기준으로 비-AEAD data cipher는 Encrypt-then-MAC을 사�
 
 ## 8. WireGuard
 
-Jason A. Donenfeld이 설계한 현대적 VPN 프로토콜입니다. 2020년 Linux 커널 5.6에 공식 통합되었습니다. Noise Protocol Framework 기반의 단순한 설계와 최소한의 암호 프리미티브가 특징입니다.
+Jason A. Donenfeld가 설계한 현대적 VPN 프로토콜입니다. 2020년 Linux 커널 5.6에 공식 통합되었습니다. Noise Protocol Framework 기반의 단순한 설계와 최소한의 암호 프리미티브가 특징입니다.
 
 | 항목      | 값                                          |
 |-----------|---------------------------------------------|
@@ -873,11 +873,11 @@ AllowedIPs = `0.0.0.0/0`이면 모든 트래픽이 VPN을 통과하고, 특정 C
 WireGuard는 명시적 세션 개념이 없습니다. 패킷을 수신하면 소스 IP와 포트를 Endpoint로 갱신합니다. 클라이언트 IP가 변경되어도 다음 패킷 수신 시 Roaming이 동작합니다.
 
 ```
-Client (IP: 1.2.3.4) ── Data Packet ──> Server
-Server: "record Peer X endpoint = 1.2.3.4:12345"
+Client (IP: 198.51.100.4) ── Data Packet ──> Server
+Server: "record Peer X endpoint = 198.51.100.4:12345"
 
-Client (IP changed to 5.6.7.8) ── Data Packet ──> Server
-Server: "auto-update Peer X endpoint = 5.6.7.8:54321"
+Client (IP changed to 198.51.100.8) ── Data Packet ──> Server
+Server: "auto-update Peer X endpoint = 198.51.100.8:54321"
 ```
 
 ### DoS 방어 — Cookie 메커니즘
@@ -1045,6 +1045,6 @@ PPTP              ── ❌ 신규 사용 금지
 
 **작성일**: 2026-06-29
 
-**마지막 업데이트**: 2026-11-10
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.

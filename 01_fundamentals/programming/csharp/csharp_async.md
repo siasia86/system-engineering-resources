@@ -20,7 +20,7 @@ C# 5에서 도입된 비동기 모델입니다. 스레드를 블로킹하지 않
 // async 메서드 기본 구조
 public async Task<string> FetchDataAsync(string url)
 {
-    using var client = new HttpClient();
+    using var client = new HttpClient(); // 예시용. 실제로는 IHttpClientFactory나 공유 인스턴스 사용
     string result = await client.GetStringAsync(url); // 대기 중 스레드 반환
     return result;
 }
@@ -95,7 +95,7 @@ public ValueTask<string> GetFromCacheAsync(string key)
 }
 ```
 
-🟡 `ValueTask`는 단순 await 외 반복 await, 여러 번 await 금지입니다. 일반적으로 `Task`를 기본으로 사용하고 성능 측정 후 교체합니다.
+🟡 `ValueTask`는 한 번만 await해야 하며, 여러 번 await하거나 동시에 await하면 안 됩니다. 일반적으로 `Task`를 기본으로 사용하고 성능 측정 후 교체합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -114,8 +114,8 @@ var orders = await GetOrdersAsync(id);
 var userTask = GetUserAsync(id);
 var ordersTask = GetOrdersAsync(id);
 await Task.WhenAll(userTask, ordersTask);
-var user = userTask.Result;
-var orders = ordersTask.Result;
+var userResult = userTask.Result;   // WhenAll 뒤라 이미 완료됨
+var ordersResult = ordersTask.Result;
 ```
 
 ### ConfigureAwait
@@ -129,7 +129,7 @@ public async Task<string> LibraryMethodAsync()
 }
 ```
 
-🟡 ASP.NET Core와 .NET 5+ 콘솔/서버 앱은 동기화 컨텍스트가 없어 `ConfigureAwait(false)` 효과가 없습니다. 라이브러리 코드에서의 사용이 주된 목적입니다.
+🟡 ASP.NET Core와 콘솔 앱은 기본 동기화 컨텍스트가 없어 `ConfigureAwait(false)` 효과가 없습니다. 라이브러리 코드에서의 사용이 주된 목적입니다.
 
 ### async 스트림 (C# 8+)
 
@@ -214,7 +214,7 @@ var result2 = SomeAsync().GetAwaiter().GetResult();
 Task.Run(() => SomeAsync()).Wait();
 
 // ✅ await 사용
-var result = await SomeAsync();
+var result3 = await SomeAsync();
 ```
 
 ### async void 예외 처리 불가
@@ -265,6 +265,6 @@ async Task GoodMethod()
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
