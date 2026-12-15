@@ -316,7 +316,7 @@ aws s3api put-bucket-ownership-controls \
 
 ### KMS 암호화
 
-B 버킷의 기본 암호화가 SSE-S3이면 추가 설정이 필요 없습니다. SSE-KMS이면 어떤 키를 쓰는지에 따라 달라집니다.
+B 버킷의 기본 암호화가 SSE-S3이면 추가 설정이 필요 없습니다. SSE-KMS이면 어떤 키를 쓰는지에 따라 달라집니다. 암호화 방식별 차이와 선택 기준은 [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md)에 있고, B계정 키를 새로 만드는 절차는 [AssumeRole 가이드 2절](s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)에 있습니다. 키는 버킷과 같은 리전의 대칭 키여야 합니다.
 
 **원문 인용과 풀이**
 
@@ -869,7 +869,9 @@ A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업�
 - S3 Requester Pays: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html) — ★★★☆☆
 - Amazon S3 요금: [aws.amazon.com](https://aws.amazon.com/s3/pricing/) — ★★★☆☆
 - Amazon VPC 요금: [aws.amazon.com](https://aws.amazon.com/vpc/pricing/) — ★★★☆☆
+- [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md) — SSE-S3·SSE-KMS·DSSE-KMS·SSE-C 비교와 선택 기준
 - [AWS KMS 개념](../../04_security/cloud/aws_key_management/aws_kms_concepts.md) — 키 종류, 키 정책, 계정 간 사용, 비용
+- [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md) — AssumeRole 방식(웹·CLI)
 - [STS AssumeRole 설정 가이드](sts_assume_role.md)
 - [S3 Object Lock](s3_object_lock.md)
 - [EC2 → S3 백업 운영 팁](s3_backup_tips.md)

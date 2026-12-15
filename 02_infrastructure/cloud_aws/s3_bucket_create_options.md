@@ -214,134 +214,28 @@ aws s3api list-object-versions \
 
 ## 8. 기본 암호화
 
-S3 서버 측 암호화(SSE)는 저장 데이터의 **기밀성**을 보장합니다. 암호화 키를 누가 관리하느냐에 따라 3가지 방식으로 나뉩니다. 2023년 1월 5일부터 새로 올리는 객체는 따로 설정하지 않아도 SSE-S3로 암호화되므로, 이 설정은 SSE-KMS 같은 다른 방식이 필요할 때 바꿉니다.
+버킷 기본 암호화는 업로드 요청에 암호화 헤더가 없을 때 쓸 방식입니다. 2023년 1월 5일부터 새 객체는 따로 설정하지 않아도 SSE-S3로 암호화되므로, 이 설정은 키를 따로 통제해야 할 때 바꿉니다. 방식별 동작, 키 구조, 권한, 비용, 선택 기준은 [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md)에 정리했습니다.
 
-### SSE 방식 비교
+| 방식     | 고르는 경우                                  | 버킷을 만들 때                                    |
+|----------|----------------------------------------------|---------------------------------------------------|
+| SSE-S3   | 저장 데이터 암호화만 필요할 때(기본값)       | 그대로 둠                                         |
+| SSE-KMS  | 키 사용 감사, 키 권한 분리, 다른 계정과 공유 | 고객 관리 키 ARN 지정, Bucket Key 켬              |
+| DSSE-KMS | 다층 암호화를 요구하는 준수 기준             | KMS 키 지정(Bucket Key 미지원, GB당 요금 추가)    |
+| SSE-C    | 키를 AWS 밖에 직접 보관해야 할 때            | 기본 암호화로 지정할 수 없음. 새 버킷은 기본 차단 |
 
-| 항목         | SSE-S3        | SSE-KMS (권장)                       | DSSE-KMS                   |
-|--------------|---------------|--------------------------------------|----------------------------|
-| 키 관리      | AWS 자동 관리 | KMS CMK (사용자 제어)                | KMS CMK (이중 암호화)      |
-| 키 교체      | 자동          | 수동 또는 자동 (설정 가능)           | 수동 또는 자동             |
-| 접근 감사    | ❌ 불가       | ✅ CloudTrail KMS API 로깅           | ✅ CloudTrail KMS API 로깅 |
-| 키 권한 제어 | ❌ 불가       | ✅ KMS Key Policy로 세분화           | ✅ KMS Key Policy로 세분화 |
-| 추가 비용    | 없음          | 🟡 KMS API 호출 비용 발생            | 🟡 SSE-KMS보다 높음        |
-| 규제 준수    | 일반          | 금융, 의료, 공공 기관 요건 충족 가능 | 상위 규제 요건             |
-| Bucket Key   | 해당 없음     | ✅ 활성화 권장 (비용 절감)           | ❌ 미지원                  |
-
-### 8.1 SSE-S3 — AWS 자동 관리
-
-AWS가 키 생성·관리·교체를 모두 자동으로 처리합니다. 사용자가 키를 제어할 수 없습니다.
-
-```
-업로드 흐름:
-  평문 객체
-    → S3가 DEK 자동 생성 (AES-256)
-    → DEK로 객체 암호화
-    → DEK를 KEK로 암호화하여 함께 저장
-    → 평문 DEK 폐기
-
-다운로드 흐름:
-  암호화된 객체
-    → S3가 KEK로 DEK 복호화
-    → DEK로 객체 복호화
-    → 평문 반환
-```
-
-| 계층 | 키 이름                   | 관리 주체   | 설명                           |
-|------|---------------------------|-------------|--------------------------------|
-| 1    | DEK (Data Encryption Key) | AWS S3 자동 | 객체 1개당 1개 생성, AES-256   |
-| 2    | KEK (Key Encryption Key)  | AWS S3 자동 | DEK를 암호화, 주기적 자동 교체 |
-
-> DEK(Data Encryption Key): 실제 데이터를 암호화하는 키입니다.
-> KEK(Key Encryption Key): DEK 자체를 암호화하는 키입니다. 키를 암호화하는 키 계층 구조로 객체와 함께 저장되는 것은 암호화된 DEK뿐이며 평문 DEK는 남기지 않습니다.
-
-**적합한 경우**: 정적 웹사이트, 공개 데이터, 규제 요건 없는 일반 스토리지
-
-### 8.2 SSE-KMS — 사용자 키 제어
-
-AWS KMS(Key Management Service)의 CMK를 사용합니다. 키 접근 권한을 IAM/KMS Key Policy로 세분화하고 CloudTrail로 모든 키 사용을 감사할 수 있습니다.
-
-```
-업로드 흐름:
-  평문 객체
-    → S3가 KMS에 GenerateDataKey 요청
-    → KMS가 DEK(평문) + DEK(CMK로 암호화) 반환
-    → DEK(평문)으로 객체 암호화
-    → DEK(암호화본)을 객체 메타데이터에 저장
-    → DEK(평문) 폐기
-
-다운로드 흐름:
-  암호화된 객체
-    → S3가 KMS에 Decrypt 요청 (DEK 암호화본 전달)
-    → KMS가 CMK로 DEK 복호화 후 반환
-    → DEK로 객체 복호화
-    → 평문 반환
-```
-
-| 계층 | 키 이름                   | 관리 주체   | 설명                            |
-|------|---------------------------|-------------|---------------------------------|
-| 1    | DEK (Data Encryption Key) | KMS 생성    | 객체 1개당 1개, KMS가 생성·반환 |
-| 2    | CMK (Customer Master Key) | 사용자 제어 | DEK를 암호화, KMS에 저장        |
-
-> CMK(Customer Master Key): KMS에 저장되는 최상위 키입니다. CMK 자체는 KMS 밖으로 나오지 않으며, 모든 암호화/복호화 요청은 KMS API를 통해 처리됩니다.
-
-**STS와의 연동**: STS로 발급된 임시 자격증명이 SSE-KMS 버킷에 접근하려면 S3 권한 외에 KMS Key Policy에서 `kms:GenerateDataKey`(업로드)와 `kms:Decrypt`(다운로드)를 별도로 허용해야 합니다. 멀티파트 업로드는 업로드인데도 `kms:Decrypt`가 함께 필요하며, `aws s3 cp`는 큰 파일을 자동으로 멀티파트로 올리므로 업로드 전용 주체에도 두 권한을 함께 둡니다([Uploading and copying objects using multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)).
-
-| 단계 | 체크포인트          | 필요 권한                                      | 없을 때 결과       |
-|------|---------------------|------------------------------------------------|--------------------|
-| 1    | STS AssumeRole      | sts:AssumeRole                                 | AssumeRole 실패    |
-| 2    | S3 PutObject        | s3:PutObject                                   | AccessDenied (S3)  |
-| 3    | KMS GenerateDataKey | kms:GenerateDataKey (멀티파트는 + kms:Decrypt) | AccessDenied (KMS) |
-| 4    | S3 GetObject        | s3:GetObject + kms:Decrypt                     | AccessDenied (KMS) |
-
-**적합한 경우**: 내부 백업, DB 스냅샷, 감사 로그, 규제 환경
-
-### 8.3 DSSE-KMS — 이중 암호화
-
-SSE-KMS의 암호화를 2단계로 적용합니다. 단일 암호화 레이어 손상 시에도 데이터가 보호됩니다. 미국 DoD(국방부) 등 최상위 규제 요건을 충족하기 위해 설계되었습니다.
-
-```
-upload flow:
-  plaintext object
-    → KMS generates DEK → layer 1: encrypt object with AES-256 (DEK)
-    → layer 2: encrypt layer-1 ciphertext with AES-256 (S3 managed key)
-    → store DEK encrypted by CMK in object metadata
-```
-
-평문 객체는 KMS가 만든 DEK로 1차 암호화되고, 그 암호문이 S3가 관리하는 별도 AES-256 키로 다시 암호화됩니다. CMK로 암호화한 DEK는 메타데이터에 저장됩니다(AWS 공식 문서의 DSSE-KMS 설명과 같음).
-
-| 계층 | 키 이름          | 관리 주체   | 설명                                 |
-|------|------------------|-------------|--------------------------------------|
-| 1    | DEK (1차 암호화) | KMS 생성    | 객체를 AES-256으로 1차 암호화        |
-| 2    | S3 관리 키 (2차) | AWS S3      | 1차 암호문을 다시 AES-256으로 암호화 |
-| 3    | CMK              | 사용자 제어 | DEK를 암호화, KMS에 저장             |
-
-**적합한 경우**: 공공기관, 금융 규제 최상위 등급, DoD 요건
-
-### 8.4 Bucket Key
-
-SSE-KMS 사용 시 객체 업로드마다 KMS API를 호출합니다. 대량 업로드 환경에서는 KMS API 비용이 급증합니다. Bucket Key는 버킷 레벨 데이터 키를 S3에 캐싱하여 KMS 직접 호출 횟수를 줄입니다.
-
-```
-Bucket Key OFF:
-  객체 100개 업로드 → KMS API 100회 호출 → 비용 100배
-
-Bucket Key ON:
-  버킷 키 1개 캐싱 → 객체 100개 암호화 → KMS API 소수 호출
-  → KMS API 호출 비용 최대 99% 절감
-```
-
-🟡 Bucket Key는 SSE-KMS에서만 동작합니다. SSE-S3는 해당 없고 DSSE-KMS는 지원하지 않습니다.
+- SSE-KMS 키는 버킷과 같은 리전의 대칭 암호화 키여야 하고, 키 ID나 별칭보다 전체 키 ARN을 씁니다.
+- 기본 암호화를 바꿔도 이미 있는 객체의 암호화는 바뀌지 않습니다.
+- 다른 계정이 올리거나 읽는 버킷은 AWS 관리 키 `aws/s3`로는 공유할 수 없으므로 고객 관리 키를 씁니다.
 
 ```bash
-# SSE-KMS + Bucket Key 활성화
+# SSE-KMS + Bucket Key로 기본 암호화 설정
 aws s3api put-bucket-encryption \
-  --bucket my-bucket \
+  --bucket amzn-s3-demo-bucket \
   --server-side-encryption-configuration '{
     "Rules": [{
       "ApplyServerSideEncryptionByDefault": {
         "SSEAlgorithm": "aws:kms",
-        "KMSMasterKeyID": "arn:aws:kms:ap-northeast-2:123456789012:key/KEY-ID"
+        "KMSMasterKeyID": "arn:aws:kms:<리전>:111122223333:key/<키 ID>"
       },
       "BucketKeyEnabled": true
     }]
@@ -392,7 +286,7 @@ aws s3api put-bucket-encryption \
 
 ## 부록. STS(Security Token Service) 개요
 
-S3 버킷 생성 옵션과 직접적인 관계는 없지만, SSE-KMS(섹션 8.2)와 Cross-account 접근에서 반드시 이해가 필요한 개념입니다. 상세 설정은 [sts_assume_role.md](sts_assume_role.md)를 참고합니다.
+S3 버킷 생성 옵션과 직접적인 관계는 없지만, SSE-KMS([S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md))와 Cross-account 접근에서 반드시 이해가 필요한 개념입니다. 상세 설정은 [sts_assume_role.md](sts_assume_role.md)를 참고합니다.
 
 > STS(Security Token Service): IAM 영구 키 대신 임시 자격증명을 발급하는 AWS 서비스입니다.
 > 유효 기간이 지나면 자동으로 만료되므로 키 유출 피해 범위를 줄일 수 있습니다.
@@ -462,6 +356,7 @@ SSE-KMS 버킷에 Cross-account로 접근할 때 권한이 누락되기 쉬운 �
 - AWS Documentation: [General purpose bucket naming rules](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucketnamingrules.html) — ★★★☆☆
 - AWS Documentation: [DSSE-KMS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingDSSEncryption.html) — ★★★☆☆
 - AWS Documentation: [Configuring S3 Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock-configure.html) — ★★★☆☆
+- [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md) — 암호화 방식 비교, 키 구조, 선택 기준
 - [s3_object_lock.md](s3_object_lock.md)
 - [sts_assume_role.md](sts_assume_role.md)
 

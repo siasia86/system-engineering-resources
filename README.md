@@ -278,6 +278,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [서버리스 함수 비교](02_infrastructure/cloud_aws/serverless_functions_comparison.md)                      | Lambda, Azure Functions, Cloud Run functions         |
 | [PaaS 비교](02_infrastructure/cloud_aws/paas_comparison.md)                                               | Cloudflare, Vercel, Netlify, Render, Railway, Heroku |
 | [S3 버킷 생성 옵션](02_infrastructure/cloud_aws/s3_bucket_create_options.md)                              | SSE, 버전관리, Object Lock                           |
+| [S3 서버 측 암호화 개념](02_infrastructure/cloud_aws/s3_server_side_encryption_concepts.md)               | SSE-S3·SSE-KMS·DSSE-KMS·SSE-C 비교, 선택 기준        |
 | [버킷 정책 계정 간 S3 업로드](02_infrastructure/cloud_aws/s3_cross_account_bucket_policy_upload_guide.md) | 웹·CLI 절차, Gateway Endpoint                        |
 | [S3 Object Lock](02_infrastructure/cloud_aws/s3_object_lock.md)                                           | WORM, Compliance                                     |
 | [S3 백업 팁](02_infrastructure/cloud_aws/s3_backup_tips.md)                                               | 비용/성능/무결성                                     |

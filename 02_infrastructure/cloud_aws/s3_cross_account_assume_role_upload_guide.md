@@ -83,7 +83,7 @@ Account-A (region R)                         Account-B (region R)
 
 ## 2. B계정: KMS 키 준비
 
-버킷 기본 암호화(3절)에서 KMS 키를 골라야 하므로 키를 먼저 준비합니다. 새 키를 만들거나 B계정에 이미 있는 키를 씁니다. 업로드 Role을 허용하는 키 정책 문장은 Role이 생긴 뒤 [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)에서 더합니다. SSE-S3로 충분하면 이 절과 6절을 건너뜁니다.
+버킷 기본 암호화(3절)에서 KMS 키를 골라야 하므로 키를 먼저 준비합니다. 새 키를 만들거나 B계정에 이미 있는 키를 씁니다. 업로드 Role을 허용하는 키 정책 문장은 Role이 생긴 뒤 [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)에서 더합니다. SSE-S3로 충분하면 이 절과 6절을 건너뜁니다. SSE-S3·SSE-KMS 중 어느 쪽이 맞는지는 [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md)의 선택 기준을 봅니다.
 
 | 방법         | 맞는 경우                                | 주의                                                  |
 |--------------|------------------------------------------|-------------------------------------------------------|
@@ -313,7 +313,7 @@ aws s3api put-bucket-encryption \
 ```
 
 - AWS 관리 키(`aws/s3`)도 이 방식에서는 쓸 수 있습니다. 요청 주체가 B계정 Role이기 때문입니다. 다만 키 정책을 바꿀 수 없어 접근 통제를 세밀하게 할 수 없으므로 고객 관리 키를 권장합니다.
-- SSE-S3로 충분하다면 암호화 설정, [2. B계정: KMS 키 준비](#2-b계정-kms-키-준비), [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)은 건너뜁니다. 2023년 1월 5일부터 새 객체는 기본으로 SSE-S3 암호화됩니다.
+- SSE-S3로 충분하다면 암호화 설정, [2. B계정: KMS 키 준비](#2-b계정-kms-키-준비), [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)은 건너뜁니다. 2023년 1월 5일부터 새 객체는 기본으로 SSE-S3 암호화됩니다. 방식별 차이는 [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md)에 정리했습니다.
 - `KMSMasterKeyID`에는 별칭 대신 키 ARN을 씁니다. 별칭은 요청하는 쪽 계정에서 해석되므로 의도하지 않은 키가 쓰일 수 있습니다.
 - 기본 암호화를 SSE-KMS로 바꿔도 이미 있는 객체의 암호화는 바뀌지 않습니다. 기존 객체까지 바꾸려면 S3 Batch Operations의 복사 작업을 씁니다.
 
@@ -401,10 +401,11 @@ aws ec2 associate-iam-instance-profile \
   --instance-id i-xxxxxxxxxxxxxxxxx \
   --iam-instance-profile Name=<A 인스턴스 Role>
 
-# IMDSv2 강제
+# IMDSv2 강제, 홉 제한 1 (같은 인스턴스의 컨테이너가 IMDS를 쓰면 2)
 aws ec2 modify-instance-metadata-options \
   --instance-id i-xxxxxxxxxxxxxxxxx \
   --http-tokens required \
+  --http-put-response-hop-limit 1 \
   --http-endpoint enabled
 ```
 
@@ -671,7 +672,7 @@ EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성�
 
 1. A계정 콘솔 → **VPC** → **Endpoints**(엔드포인트) → **Create endpoint**(엔드포인트 생성)
 2. **Type**(유형)에서 **AWS services**(AWS 서비스) 선택 → **Service name**(서비스 이름)에서 `com.amazonaws.<리전>.sts` 선택
-3. **VPC**에서 EC2가 있는 VPC 선택 → **Enable DNS name**(DNS 이름 활성화)이 켜져 있는지 확인(기본값 유지)
+3. **VPC**에서 EC2가 있는 VPC 선택 → **Enable DNS name**(프라이빗 DNS 이름 활성화)이 켜져 있는지 확인(기본값 유지)
 4. **Subnets**(서브넷)에서 EC2가 있는 AZ의 서브넷 선택
 5. **Security groups**(보안 그룹)에서 443 인바운드를 허용한 보안 그룹 선택 → **Create endpoint**(엔드포인트 생성)
 6. 상태가 **Available**(사용 가능)이 되면 EC2에서 [확인 명령](#확인-명령)을 실행
@@ -964,6 +965,7 @@ systemctl list-timers s3-backup.timer
 - AWS IAM: [AWS STS and interface VPC endpoints](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_sts_vpce.html) — ★★★☆☆
 - AWS SDKs and Tools: [AWS STS Regionalized endpoints](https://docs.aws.amazon.com/sdkref/latest/guide/feature-sts-regionalized-endpoints.html) — ★★★☆☆
 - AWS Systems Manager: [Use VPC endpoints for Systems Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-create-vpc.html) — ★★★☆☆
+- [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md) — SSE-S3·SSE-KMS·DSSE-KMS·SSE-C 비교와 선택 기준
 - [AWS KMS 개념](../../04_security/cloud/aws_key_management/aws_kms_concepts.md) — 키 종류, 키 정책, 계정 간 사용, 비용
 - [STS AssumeRole 설정 가이드](sts_assume_role.md) — STS 개념, 세션 유형, 파라미터
 - [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md) — 버킷 정책 방식(웹·CLI)
