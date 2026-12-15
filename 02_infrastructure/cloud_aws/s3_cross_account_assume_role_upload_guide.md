@@ -527,6 +527,22 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 
 ![역할 생성의 권한 추가 화면에서 인라인 정책 생성 선택과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_inline_policy.png)
 
+복사할 권한 정책(편집 영역의 기본 내용을 모두 지우고 붙여 넣음):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AssumeAccountBUploader",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::<B계정 ID>:role/<B 업로드 Role>"
+    }
+  ]
+}
+```
+
 ---
 
 → **5단계** **Instances**(인스턴스) 목록
@@ -758,6 +774,23 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 ![역할 상세 화면에서 신뢰 관계 탭과 신뢰 정책 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_trust_relationships.png)
 
+복사할 신뢰 정책(편집 영역의 내용을 모두 바꿈, `<A 인스턴스 Role>`은 4절에서 만든 Role):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<A계정 ID>:role/<A 인스턴스 Role>"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+```
+
 ---
 
 → **5단계** **Permissions**(권한) 탭
@@ -775,6 +808,22 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 - 정책 편집 영역: 기본 내용을 위 권한 정책으로 바꿈 → 정책 이름(예: `put-upload-objects`) → **Create policy**(정책 생성)
 
 ![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_inline_policy_json_editor.png)
+
+복사할 권한 정책(편집 영역의 기본 내용을 모두 지우고 붙여 넣음):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PutUploadObjects",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::<B계정 버킷>/<업로드 경로>/*"
+    }
+  ]
+}
+```
 
 ### CLI
 
@@ -869,6 +918,23 @@ aws iam get-role --role-name <B 업로드 Role> --query Role.Arn --output text
 - **Save changes**(변경 사항 저장)
 
 ![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_edit.png)
+
+복사할 키 정책 문장(기존 정책을 지우지 않고 `Statement` 배열의 마지막 문장 뒤에 쉼표를 붙인 다음 이어 붙임):
+
+```json
+{
+  "Sid": "AllowS3UploaderUseOfKey",
+  "Effect": "Allow",
+  "Principal": {
+    "AWS": "arn:aws:iam::<B계정 ID>:role/<B 업로드 Role>"
+  },
+  "Action": [
+    "kms:GenerateDataKey",
+    "kms:Decrypt"
+  ],
+  "Resource": "*"
+}
+```
 
 ### CLI
 
