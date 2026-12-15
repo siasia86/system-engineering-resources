@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- S3B-22 버킷 정책 가이드 정책 붙여넣기 그림 바로 아래에 복사용 JSON 추가 (2026-12-15, 사용자 직접 요청 "push 도 진행 후 나머지 문서 및 skill 도 적용"): [버킷 정책 가이드](../02_infrastructure/cloud_aws/s3_cross_account_bucket_policy_upload_guide.md) 3절 3단계·기존 Role 2단계(권한 정책), 4절 버킷 정책 편집, 7절 키 정책 편집 그림 아래에 해당 JSON을 둠. VPC 피어링 가이드는 정책을 붙여 넣는 화면 단계가 없어 대상 아님
 - S3B-21 AssumeRole 가이드 정책 붙여넣기 그림 바로 아래에 복사용 JSON 추가 (2026-12-15, 사용자 직접 요청 "\"권한 정책 (업로드 전용)\" 등 복사 문구도 사진 바로 아래에 있었으면 해"): [AssumeRole 가이드](../02_infrastructure/cloud_aws/s3_cross_account_assume_role_upload_guide.md) 4절 3단계(권한 정책), 5절 4단계(신뢰 정책), 5절 5단계(업로드 권한 정책), 6절 3단계(키 정책 문장) 그림 아래에 붙여 넣는 방법 한 줄과 해당 JSON을 둠. 원래 정책 절은 유지
 - S3B-20 AssumeRole 가이드 5절 4단계에 `<A 인스턴스 Role>` 안내 추가 (2026-12-15, 사용자 직접 요청 "5-4 단계에 안내 문구 추가하고 push 진행"): [AssumeRole 가이드](../02_infrastructure/cloud_aws/s3_cross_account_assume_role_upload_guide.md) 5절 4단계에 4절에서 만든 Role이라는 설명, ARN 예시와 확인 위치, Role이 없으면 저장이 실패한다는 주의를 더하고 화면 예시 설명에도 Role ARN 형식을 적음
 - S3B-19 버킷 정책·VPC 피어링 가이드 구분선과 6단계 메뉴 경로 보강 (2026-12-15, 사용자 결정 "둘 다 진행"): [버킷 정책 가이드](../02_infrastructure/cloud_aws/s3_cross_account_bucket_policy_upload_guide.md) 7곳, [VPC 피어링 계정 간 가이드](../02_infrastructure/cloud_aws/vpc_peering_cross_account_guide.md) 2곳에 단계 묶음 구분선. 두 S3 계정 간 가이드의 6단계(IMDSv2)를 **EC2** → **Instances**에서 시작하는 경로로 고치고, 작업 → 인스턴스 설정 → 인스턴스 메타데이터 옵션 수정 메뉴 그림(`ec2_actions_instance_settings_metadata.png`)을 6단계 설정 창 그림 앞에 추가

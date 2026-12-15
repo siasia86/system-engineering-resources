@@ -230,6 +230,22 @@ B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 �
 
 ![역할 생성의 권한 추가 화면에서 인라인 정책 생성 선택과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_create_role_ec2_inline_policy.png)
 
+복사할 권한 정책(편집 영역의 기본 내용을 모두 지우고 붙여 넣음):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UploadToAccountBBucket",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::<B계정 버킷>/<업로드 경로>/*"
+    }
+  ]
+}
+```
+
 ---
 
 → **5단계** **Instances**(인스턴스) 목록
@@ -382,6 +398,22 @@ aws ec2 describe-instances --instance-ids i-xxxxxxxxxxxxxxxxx \
 - 정책 편집 영역: 위 정책 붙여넣기
 
 ![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_inline_policy_json_editor.png)
+
+복사할 권한 정책(3절 권한 정책과 같음, 편집 영역의 기본 내용을 모두 지우고 붙여 넣음):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UploadToAccountBBucket",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::<B계정 버킷>/<업로드 경로>/*"
+    }
+  ]
+}
+```
 
 #### CLI
 
@@ -551,6 +583,45 @@ Role을 지우면 정책의 Principal이 ARN 대신 예전 Role의 고유 ID로 
 - 정책 편집 영역: 위 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈
 
 ![버킷 정책 편집 화면의 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_bucket_policy_edit.png)
+
+복사할 버킷 정책(자리표시자를 실제 값으로 바꿔 붙여 넣음):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowUploadFromAccountARoleViaVpce",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<A계정 ID>:role/<업로드 Role>"
+      },
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::<B계정 버킷>/<업로드 경로>/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:sourceVpce": "vpce-xxxxxxxx"
+        }
+      }
+    },
+    {
+      "Sid": "DenyInsecureTransport",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::<B계정 버킷>",
+        "arn:aws:s3:::<B계정 버킷>/*"
+      ],
+      "Condition": {
+        "Bool": {
+          "aws:SecureTransport": "false"
+        }
+      }
+    }
+  ]
+}
+```
 
 #### CLI
 
@@ -774,6 +845,23 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷>
 - **Save changes**(변경 사항 저장)
 
 ![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/kms_key_policy_edit.png)
+
+복사할 키 정책 문장(기존 정책을 지우지 않고 `Statement` 배열의 마지막 문장 뒤에 쉼표를 붙인 다음 이어 붙임):
+
+```json
+{
+  "Sid": "AllowAccountAUploadRoleUseOfKey",
+  "Effect": "Allow",
+  "Principal": {
+    "AWS": "arn:aws:iam::<A계정 ID>:role/<업로드 Role>"
+  },
+  "Action": [
+    "kms:GenerateDataKey",
+    "kms:Decrypt"
+  ],
+  "Resource": "*"
+}
+```
 
 ### EC2 자격증명 보호 (IMDSv2)
 
