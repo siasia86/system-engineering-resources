@@ -138,6 +138,19 @@ aws ec2 create-vpc-endpoint \
   --service-name com.amazonaws.<리전>.s3 \
   --route-table-ids rtb-xxxxxxxx \
   --region <리전>
+
+# 확인: Endpoint 유형·상태와 연결한 라우트 테이블
+aws ec2 describe-vpc-endpoints \
+  --filters Name=vpc-id,Values=vpc-xxxxxxxx Name=service-name,Values=com.amazonaws.<리전>.s3 \
+  --query 'VpcEndpoints[].[VpcEndpointId,VpcEndpointType,State,RouteTableIds[0]]' --output text \
+  --region <리전>
+# 기대: vpce-xxxxxxxx  Gateway  available  rtb-xxxxxxxx
+
+# 확인: 라우트 테이블에 S3 prefix list 경로가 생겼는지
+aws ec2 describe-route-tables --route-table-ids rtb-xxxxxxxx \
+  --query "RouteTables[].Routes[?GatewayId=='vpce-xxxxxxxx'].[DestinationPrefixListId,State]" \
+  --output text --region <리전>
+# 기대: pl-xxxxxxxx  active
 ```
 
 - `--route-table-ids`에는 EC2가 속한 서브넷의 라우트 테이블을 모두 넣습니다. 빠진 라우트 테이블의 서브넷은 Endpoint를 거치지 않습니다.
@@ -260,11 +273,21 @@ aws iam create-role \
   --role-name <업로드 Role> \
   --assume-role-policy-document file://ec2-trust.json
 
+# 확인: EC2가 맡을 수 있는 Role인지
+aws iam get-role --role-name <업로드 Role> \
+  --query 'Role.AssumeRolePolicyDocument.Statement[].Principal.Service' --output text
+# 기대: ec2.amazonaws.com
+
 # 2. 위 정책을 upload-policy.json에 저장하고 인라인 정책으로 추가
 aws iam put-role-policy \
   --role-name <업로드 Role> \
   --policy-name cross-account-s3-upload \
   --policy-document file://upload-policy.json
+
+# 확인: 인라인 정책 내용
+aws iam get-role-policy --role-name <업로드 Role> --policy-name cross-account-s3-upload \
+  --query 'PolicyDocument.Statement[].[Action,Resource]' --output text
+# 기대: s3:PutObject  arn:aws:s3:::<B계정 버킷>/<업로드 경로>/*
 
 # 3. Instance Profile을 만들고 Role 넣기 (콘솔에서는 자동)
 aws iam create-instance-profile --instance-profile-name <업로드 Role>
@@ -272,10 +295,21 @@ aws iam add-role-to-instance-profile \
   --instance-profile-name <업로드 Role> \
   --role-name <업로드 Role>
 
+# 확인: Instance Profile에 Role이 들어갔는지
+aws iam get-instance-profile --instance-profile-name <업로드 Role> \
+  --query 'InstanceProfile.Roles[].RoleName' --output text
+# 기대: <업로드 Role>
+
 # 4. 실행 중인 EC2에 연결
 aws ec2 associate-iam-instance-profile \
   --instance-id i-xxxxxxxxxxxxxxxxx \
   --iam-instance-profile Name=<업로드 Role>
+
+# 확인: EC2에 연결됐는지 (직후에는 associating)
+aws ec2 describe-iam-instance-profile-associations \
+  --filters Name=instance-id,Values=i-xxxxxxxxxxxxxxxxx \
+  --query 'IamInstanceProfileAssociations[].[State,IamInstanceProfile.Arn]' --output text
+# 기대: associated  arn:aws:iam::<A계정 ID>:instance-profile/<업로드 Role>
 
 # 5. IMDSv2 강제, 홉 제한 1 (같은 인스턴스의 컨테이너가 IMDS를 쓰면 2)
 aws ec2 modify-instance-metadata-options \
@@ -283,6 +317,12 @@ aws ec2 modify-instance-metadata-options \
   --http-tokens required \
   --http-put-response-hop-limit 1 \
   --http-endpoint enabled
+
+# 확인: IMDSv2 필수, 홉 제한 (직후에는 pending)
+aws ec2 describe-instances --instance-ids i-xxxxxxxxxxxxxxxxx \
+  --query 'Reservations[].Instances[].MetadataOptions.[State,HttpTokens,HttpPutResponseHopLimit,HttpEndpoint]' \
+  --output text
+# 기대: applied  required  1  enabled
 ```
 
 **원문 인용과 풀이**
@@ -383,6 +423,18 @@ aws s3api create-bucket \
   --bucket <B계정 버킷> \
   --region <리전> \
   --create-bucket-configuration LocationConstraint=<리전>
+
+# 확인: 버킷이 생겼고 리전이 맞는지
+aws s3api get-bucket-location --bucket <B계정 버킷> --output text
+# 기대: <리전> (us-east-1이면 None)
+
+# 확인: 새 버킷 기본값(객체 소유권, 기본 암호화)
+aws s3api get-bucket-ownership-controls --bucket <B계정 버킷> \
+  --query 'OwnershipControls.Rules[0].ObjectOwnership' --output text
+# 기대: BucketOwnerEnforced
+aws s3api get-bucket-encryption --bucket <B계정 버킷> \
+  --query 'ServerSideEncryptionConfiguration.Rules[0].ApplyServerSideEncryptionByDefault.SSEAlgorithm' --output text
+# 기대: AES256 (SSE-S3)
 ```
 
 - 새 범용 버킷은 ACL 비활성화(`BucketOwnerEnforced`), 퍼블릭 액세스 차단 네 항목, SSE-S3 기본 암호화가 기본값이라 따로 설정할 것이 없습니다.
@@ -486,6 +538,11 @@ aws s3api put-bucket-policy \
 
 # 적용된 정책 확인
 aws s3api get-bucket-policy --bucket <B계정 버킷> --query Policy --output text
+# 기대: 위 JSON과 같은 정책(Principal이 업로드 Role ARN)
+
+# 확인: 정책이 공개 정책으로 판정되지 않는지
+aws s3api get-bucket-policy-status --bucket <B계정 버킷> --query PolicyStatus.IsPublic --output text
+# 기대: False
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -614,6 +671,11 @@ aws s3api get-bucket-ownership-controls --bucket <B계정 버킷>
 aws s3api put-bucket-ownership-controls \
   --bucket <B계정 버킷> \
   --ownership-controls 'Rules=[{ObjectOwnership=BucketOwnerEnforced}]'
+
+# 확인: 바꾼 뒤 값
+aws s3api get-bucket-ownership-controls --bucket <B계정 버킷> \
+  --query 'OwnershipControls.Rules[0].ObjectOwnership' --output text
+# 기대: BucketOwnerEnforced
 ```
 
 > 🟡 이미 ACL로 다른 계정에 권한을 준 객체가 있다면, 변경하기 전에 그 권한을 버킷 정책으로 옮겨야 합니다. 그렇지 않으면 ACL로 주었던 접근이 끊깁니다.
@@ -1029,6 +1091,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 | Role을 지운 뒤 리소스 기반 정책에 고유 ID가 남음                                                      | 공식 문서 원문 확인(2026-12-15)                                                    |
 | 아직 없는 Role ARN을 Principal로 넣은 버킷 정책의 저장 거부                                           | 미확인(공식 문서에서 원문을 찾지 못함). 설정 순서는 이를 피하도록 Role을 먼저 만듦 |
 | 역할 생성 2단계의 인라인 정책 생성 화면                                                               | 한국어 콘솔 화면 확인(2026-12-15). 역할 생성 버튼은 누르지 않음                    |
+| CLI 확인 명령의 출력 필드와 상태 값(`associated`, `applied`, `pending-acceptance`, `available` 등)    | 공식 AWS CLI 참조 확인(2026-12-15). 명령은 실제 계정에서 실행하지 않음             |
 
 [⬆ 목차로 돌아가기](#목차)
 

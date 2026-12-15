@@ -189,6 +189,11 @@ aws kms create-alias \
   --alias-name alias/s3-upload-b \
   --target-key-id <키 ID> \
   --region <리전>
+
+# 확인: 별칭이 새 키를 가리키는지와 키 구성
+aws kms describe-key --key-id alias/s3-upload-b --region <리전> \
+  --query 'KeyMetadata.[Arn,KeyState,KeySpec,KeyUsage,MultiRegion]' --output text
+# 기대: arn:aws:kms:<리전>:<B계정 ID>:key/<키 ID>  Enabled  SYMMETRIC_DEFAULT  ENCRYPT_DECRYPT  False
 ```
 
 - `--policy`를 주지 않으면 계정 root 허용 문장 하나로 된 기본 키 정책이 붙습니다. 콘솔에서 관리자·사용자를 고르지 않았을 때와 같습니다.
@@ -373,15 +378,30 @@ aws s3api create-bucket \
   --region <리전> \
   --create-bucket-configuration LocationConstraint=<리전>
 
+# 확인: 버킷이 생겼고 리전이 맞는지
+aws s3api get-bucket-location --bucket <B계정 버킷> --output text
+# 기대: <리전> (us-east-1이면 None)
+
 # 소유권·공개 차단은 새 버킷의 기본값과 같음. 기존 버킷을 쓸 때 설정을 맞추는 명령
 aws s3api put-bucket-ownership-controls \
   --bucket <B계정 버킷> \
   --ownership-controls 'Rules=[{ObjectOwnership=BucketOwnerEnforced}]'
 
+# 확인
+aws s3api get-bucket-ownership-controls --bucket <B계정 버킷> \
+  --query 'OwnershipControls.Rules[0].ObjectOwnership' --output text
+# 기대: BucketOwnerEnforced
+
 aws s3api put-public-access-block \
   --bucket <B계정 버킷> \
   --public-access-block-configuration \
   BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+
+# 확인
+aws s3api get-public-access-block --bucket <B계정 버킷> \
+  --query 'PublicAccessBlockConfiguration.[BlockPublicAcls,IgnorePublicAcls,BlockPublicPolicy,RestrictPublicBuckets]' \
+  --output text
+# 기대: True  True  True  True
 
 aws s3api put-bucket-encryption \
   --bucket <B계정 버킷> \
@@ -394,6 +414,12 @@ aws s3api put-bucket-encryption \
       "BucketKeyEnabled": true
     }]
   }'
+
+# 확인: SSE-KMS, 2절 키, 버킷 키
+aws s3api get-bucket-encryption --bucket <B계정 버킷> \
+  --query 'ServerSideEncryptionConfiguration.Rules[0].[ApplyServerSideEncryptionByDefault.SSEAlgorithm,ApplyServerSideEncryptionByDefault.KMSMasterKeyID,BucketKeyEnabled]' \
+  --output text
+# 기대: aws:kms  arn:aws:kms:<리전>:<B계정 ID>:key/<키 ID>  True
 ```
 
 - AWS 관리 키(`aws/s3`)도 이 방식에서는 쓸 수 있습니다. 요청 주체가 B계정 Role이기 때문입니다. 다만 키 정책을 바꿀 수 없어 접근 통제를 세밀하게 할 수 없으므로 고객 관리 키를 권장합니다.
@@ -528,11 +554,21 @@ aws iam create-role \
   --role-name <A 인스턴스 Role> \
   --assume-role-policy-document file://ec2-trust.json
 
+# 확인: EC2가 맡을 수 있는 Role인지
+aws iam get-role --role-name <A 인스턴스 Role> \
+  --query 'Role.AssumeRolePolicyDocument.Statement[].Principal.Service' --output text
+# 기대: ec2.amazonaws.com
+
 # 2. 위 권한 정책을 assume.json에 저장하고 인라인 정책으로 추가
 aws iam put-role-policy \
   --role-name <A 인스턴스 Role> \
   --policy-name assume-b-uploader \
   --policy-document file://assume.json
+
+# 확인: 인라인 정책 내용
+aws iam get-role-policy --role-name <A 인스턴스 Role> --policy-name assume-b-uploader \
+  --query 'PolicyDocument.Statement[].[Action,Resource]' --output text
+# 기대: sts:AssumeRole  arn:aws:iam::<B계정 ID>:role/<B 업로드 Role>
 
 # 3. Instance Profile을 만들고 Role 넣기 (콘솔에서는 자동)
 aws iam create-instance-profile --instance-profile-name <A 인스턴스 Role>
@@ -540,10 +576,21 @@ aws iam add-role-to-instance-profile \
   --instance-profile-name <A 인스턴스 Role> \
   --role-name <A 인스턴스 Role>
 
+# 확인: Instance Profile에 Role이 들어갔는지
+aws iam get-instance-profile --instance-profile-name <A 인스턴스 Role> \
+  --query 'InstanceProfile.Roles[].RoleName' --output text
+# 기대: <A 인스턴스 Role>
+
 # 4. 실행 중인 EC2에 연결
 aws ec2 associate-iam-instance-profile \
   --instance-id i-xxxxxxxxxxxxxxxxx \
   --iam-instance-profile Name=<A 인스턴스 Role>
+
+# 확인: EC2에 연결됐는지 (직후에는 associating)
+aws ec2 describe-iam-instance-profile-associations \
+  --filters Name=instance-id,Values=i-xxxxxxxxxxxxxxxxx \
+  --query 'IamInstanceProfileAssociations[].[State,IamInstanceProfile.Arn]' --output text
+# 기대: associated  arn:aws:iam::<A계정 ID>:instance-profile/<A 인스턴스 Role>
 
 # 5. IMDSv2 강제, 홉 제한 1 (같은 인스턴스의 컨테이너가 IMDS를 쓰면 2)
 aws ec2 modify-instance-metadata-options \
@@ -551,6 +598,12 @@ aws ec2 modify-instance-metadata-options \
   --http-tokens required \
   --http-put-response-hop-limit 1 \
   --http-endpoint enabled
+
+# 확인: IMDSv2 필수, 홉 제한 (직후에는 pending)
+aws ec2 describe-instances --instance-ids i-xxxxxxxxxxxxxxxxx \
+  --query 'Reservations[].Instances[].MetadataOptions.[State,HttpTokens,HttpPutResponseHopLimit,HttpEndpoint]' \
+  --output text
+# 기대: applied  required  1  enabled
 ```
 
 **원문 인용과 풀이**
@@ -688,10 +741,20 @@ aws iam create-role \
   --assume-role-policy-document file://trust.json \
   --max-session-duration 3600
 
+# 확인: 신뢰 정책 Principal이 A계정 인스턴스 Role인지
+aws iam get-role --role-name <B 업로드 Role> \
+  --query 'Role.AssumeRolePolicyDocument.Statement[].Principal.AWS' --output text
+# 기대: arn:aws:iam::<A계정 ID>:role/<A 인스턴스 Role>
+
 aws iam put-role-policy \
   --role-name <B 업로드 Role> \
   --policy-name put-upload-objects \
   --policy-document file://permission.json
+
+# 확인: 권한 정책 동작
+aws iam get-role-policy --role-name <B 업로드 Role> --policy-name put-upload-objects \
+  --query 'PolicyDocument.Statement[].Action' --output text
+# 기대: 위 권한 정책에 적은 동작 목록
 
 # 만든 Role ARN 확인 (A계정 설정과 6절 키 정책에 사용)
 aws iam get-role --role-name <B 업로드 Role> --query Role.Arn --output text
@@ -773,6 +836,11 @@ aws kms put-key-policy \
   --key-id <키 ID> \
   --policy-name default \
   --policy file://key-policy.json
+
+# 확인: 추가한 문장이 키 정책에 들어갔는지
+aws kms get-key-policy --key-id <키 ID> --policy-name default \
+  --query Policy --output text | grep -c 'role/<B 업로드 Role>'
+# 기대: 1 (0이면 문장이 빠진 것)
 ```
 
 🟡 `put-key-policy`에 `--bypass-policy-lockout-safety-check`를 붙이지 않습니다. 이 검사는 적용하는 주체가 이후 키 정책을 바꿀 수 없게 되는 정책을 거부해 키 잠김을 막아 줍니다.
@@ -903,6 +971,13 @@ EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성�
 aws ec2 modify-vpc-attribute --vpc-id vpc-xxxxxxxx --enable-dns-support '{"Value":true}'
 aws ec2 modify-vpc-attribute --vpc-id vpc-xxxxxxxx --enable-dns-hostnames '{"Value":true}'
 
+# 확인: 두 속성 모두 켜졌는지
+aws ec2 describe-vpc-attribute --vpc-id vpc-xxxxxxxx --attribute enableDnsSupport \
+  --query EnableDnsSupport.Value --output text
+aws ec2 describe-vpc-attribute --vpc-id vpc-xxxxxxxx --attribute enableDnsHostnames \
+  --query EnableDnsHostnames.Value --output text
+# 기대: True (두 명령 모두)
+
 # 2. Endpoint용 보안 그룹: VPC CIDR에서 443만 허용
 SG_ID=$(aws ec2 create-security-group \
   --group-name sts-endpoint-sg \
@@ -912,6 +987,11 @@ SG_ID=$(aws ec2 create-security-group \
 aws ec2 authorize-security-group-ingress \
   --group-id "$SG_ID" --protocol tcp --port 443 --cidr <VPC CIDR>
 
+# 확인: 인바운드 규칙
+aws ec2 describe-security-group-rules --filters Name=group-id,Values="$SG_ID" \
+  --query 'SecurityGroupRules[?!IsEgress].[IpProtocol,FromPort,ToPort,CidrIpv4]' --output text
+# 기대: tcp  443  443  <VPC CIDR>
+
 # 3. STS Interface Endpoint 생성 (private DNS 켬)
 aws ec2 create-vpc-endpoint \
   --vpc-endpoint-type Interface \
@@ -920,6 +1000,12 @@ aws ec2 create-vpc-endpoint \
   --subnet-ids subnet-xxxxxxxx \
   --security-group-ids "$SG_ID" \
   --private-dns-enabled
+
+# 확인: Endpoint 상태와 private DNS (직후에는 pending)
+aws ec2 describe-vpc-endpoints \
+  --filters Name=vpc-id,Values=vpc-xxxxxxxx Name=service-name,Values=com.amazonaws.<리전>.sts \
+  --query 'VpcEndpoints[].[VpcEndpointId,State,PrivateDnsEnabled]' --output text
+# 기대: vpce-xxxxxxxx  available  True
 ```
 
 ### 리전 STS 주소 쓰기
@@ -1021,34 +1107,35 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 
 아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-14). 콘솔 절차와 명령은 실제 계정에서 실행해 보지 않았습니다.
 
-| 내용                                                                                         | 확인 결과                                                                        |
-|----------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| 키 정책 `Resource: "*"`, 잠금 방지 검사                                                      | 공식 문서 원문 확인                                                              |
-| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`                                | 공식 문서 원문 확인                                                              |
-| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                                                   | 공식 문서 원문 확인                                                              |
-| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신                             | 공식 문서 원문 확인                                                              |
-| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안                                 | 공식 문서 원문 확인                                                              |
-| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로                                          | 공식 문서 원문 확인                                                              |
-| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로                                   | 공식 문서 원문 확인                                                              |
-| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`                                | 공식 문서 원문 확인                                                              |
-| CLI·SDK별 `sts_regional_endpoints` 기본값                                                    | 공식 문서 원문 확인                                                              |
-| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건                                | 공식 문서 원문 확인                                                              |
-| Session Manager용 Endpoint, Interface Endpoint 요금 구조                                     | 공식 문서 원문 확인                                                              |
-| 전역 STS 주소가 Interface Endpoint를 거치는지                                                | 미확인                                                                           |
-| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감          | 공식 요금표·문서 원문 확인(2026-12-15)                                           |
-| S3 SSE-KMS 키는 버킷과 같은 리전, 대칭 키만, 키 ARN 권장, 기존 객체 암호화 유지              | 공식 문서 원문 확인(2026-12-15)                                                  |
-| 콘솔 키 생성 단계 이름과 기본값(키 삭제 허용 체크 켜짐, 관리자·사용자 미선택 때 root 문장만) | 한국어 콘솔 화면 확인(2026-12-15)                                                |
-| 콘솔 키 사용자가 받는 권한(`kms:Encrypt`·`kms:ReEncrypt*` 포함)                              | 공식 문서 예시 정책 기준, 콘솔이 만드는 정책 원문은 대조 안 함                   |
-| 자동 키 교체 요금(1·2번째 교체 각 월 $1, 이후 증가 없음)                                     | 공식 요금표 원문 확인(2026-12-15)                                                |
-| IAM 권한 정책 `Resource`에 아직 없는 Role ARN을 적어도 저장됨                                | 미확인(신뢰·키 정책과 달리 존재 확인을 하지 않는 것으로 알려짐)                  |
-| Object Ownership 기본값 `BucketOwnerEnforced`                                                | 공식 문서 원문 확인                                                              |
-| 콘솔 메뉴 이름(영어 콘솔)                                                                    | 공식 문서 절차 기준, 화면 직접 확인 안 함                                        |
-| 괄호 안 한국어 콘솔 이름                                                                     | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지 미확인  |
-| 새 범용 버킷 기본값(ACL 비활성화, 퍼블릭 액세스 차단 네 항목, 콘솔 버킷 키 활성화)           | 공식 문서 원문과 한국어 콘솔 화면 확인(2026-12-15)                               |
-| `create-bucket`의 `us-east-1` 밖 `LocationConstraint` 필요                                   | 공식 CLI 문서 원문 확인(2026-12-15)                                              |
-| 버킷 만들기 화면의 버킷 네임스페이스 항목                                                    | 한국어 콘솔 화면 확인(2026-12-15), 계정 리전 네임스페이스는 다루지 않음          |
-| 역할 생성 2단계의 인라인 정책 생성 선택지                                                    | 한국어 콘솔 화면 확인(2026-12-15). 정책을 넣은 뒤 다음 단계 진행은 확인하지 못함 |
-| 인스턴스당 Role 하나, 콘솔 Role 생성 때 Instance Profile 자동 생성, EC2 신뢰 정책            | 공식 문서 원문 확인(2026-12-15)                                                  |
+| 내용                                                                                               | 확인 결과                                                                        |
+|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| 키 정책 `Resource: "*"`, 잠금 방지 검사                                                            | 공식 문서 원문 확인                                                              |
+| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`                                      | 공식 문서 원문 확인                                                              |
+| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                                                         | 공식 문서 원문 확인                                                              |
+| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신                                   | 공식 문서 원문 확인                                                              |
+| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안                                       | 공식 문서 원문 확인                                                              |
+| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로                                                | 공식 문서 원문 확인                                                              |
+| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로                                         | 공식 문서 원문 확인                                                              |
+| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`                                      | 공식 문서 원문 확인                                                              |
+| CLI·SDK별 `sts_regional_endpoints` 기본값                                                          | 공식 문서 원문 확인                                                              |
+| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건                                      | 공식 문서 원문 확인                                                              |
+| Session Manager용 Endpoint, Interface Endpoint 요금 구조                                           | 공식 문서 원문 확인                                                              |
+| 전역 STS 주소가 Interface Endpoint를 거치는지                                                      | 미확인                                                                           |
+| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감                | 공식 요금표·문서 원문 확인(2026-12-15)                                           |
+| S3 SSE-KMS 키는 버킷과 같은 리전, 대칭 키만, 키 ARN 권장, 기존 객체 암호화 유지                    | 공식 문서 원문 확인(2026-12-15)                                                  |
+| 콘솔 키 생성 단계 이름과 기본값(키 삭제 허용 체크 켜짐, 관리자·사용자 미선택 때 root 문장만)       | 한국어 콘솔 화면 확인(2026-12-15)                                                |
+| 콘솔 키 사용자가 받는 권한(`kms:Encrypt`·`kms:ReEncrypt*` 포함)                                    | 공식 문서 예시 정책 기준, 콘솔이 만드는 정책 원문은 대조 안 함                   |
+| 자동 키 교체 요금(1·2번째 교체 각 월 $1, 이후 증가 없음)                                           | 공식 요금표 원문 확인(2026-12-15)                                                |
+| IAM 권한 정책 `Resource`에 아직 없는 Role ARN을 적어도 저장됨                                      | 미확인(신뢰·키 정책과 달리 존재 확인을 하지 않는 것으로 알려짐)                  |
+| Object Ownership 기본값 `BucketOwnerEnforced`                                                      | 공식 문서 원문 확인                                                              |
+| 콘솔 메뉴 이름(영어 콘솔)                                                                          | 공식 문서 절차 기준, 화면 직접 확인 안 함                                        |
+| 괄호 안 한국어 콘솔 이름                                                                           | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지 미확인  |
+| 새 범용 버킷 기본값(ACL 비활성화, 퍼블릭 액세스 차단 네 항목, 콘솔 버킷 키 활성화)                 | 공식 문서 원문과 한국어 콘솔 화면 확인(2026-12-15)                               |
+| `create-bucket`의 `us-east-1` 밖 `LocationConstraint` 필요                                         | 공식 CLI 문서 원문 확인(2026-12-15)                                              |
+| 버킷 만들기 화면의 버킷 네임스페이스 항목                                                          | 한국어 콘솔 화면 확인(2026-12-15), 계정 리전 네임스페이스는 다루지 않음          |
+| 역할 생성 2단계의 인라인 정책 생성 선택지                                                          | 한국어 콘솔 화면 확인(2026-12-15). 정책을 넣은 뒤 다음 단계 진행은 확인하지 못함 |
+| 인스턴스당 Role 하나, 콘솔 Role 생성 때 Instance Profile 자동 생성, EC2 신뢰 정책                  | 공식 문서 원문 확인(2026-12-15)                                                  |
+| CLI 확인 명령의 출력 필드와 상태 값(`associated`, `applied`, `pending-acceptance`, `available` 등) | 공식 AWS CLI 참조 확인(2026-12-15). 명령은 실제 계정에서 실행하지 않음           |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -1075,6 +1162,10 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 aws s3api put-bucket-versioning \
   --bucket <B계정 버킷> \
   --versioning-configuration Status=Enabled
+
+# 확인
+aws s3api get-bucket-versioning --bucket <B계정 버킷> --query Status --output text
+# 기대: Enabled
 ```
 
 ### 정기 실행 (systemd timer)
