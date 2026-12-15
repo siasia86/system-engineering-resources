@@ -863,6 +863,7 @@ A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업�
 - S3 Requester Pays: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html) — ★★★☆☆
 - Amazon S3 요금: [aws.amazon.com](https://aws.amazon.com/s3/pricing/) — ★★★☆☆
 - Amazon VPC 요금: [aws.amazon.com](https://aws.amazon.com/vpc/pricing/) — ★★★☆☆
+- [AWS KMS 개념](../../04_security/cloud/aws_key_management/aws_kms_concepts.md) — 키 종류, 키 정책, 계정 간 사용, 비용
 - [STS AssumeRole 설정 가이드](sts_assume_role.md)
 - [S3 Object Lock](s3_object_lock.md)
 - [EC2 → S3 백업 운영 팁](s3_backup_tips.md)

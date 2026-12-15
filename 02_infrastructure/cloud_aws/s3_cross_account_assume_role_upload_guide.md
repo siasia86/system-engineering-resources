@@ -800,6 +800,7 @@ systemctl list-timers s3-backup.timer
 - AWS IAM: [AWS STS and interface VPC endpoints](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_sts_vpce.html) — ★★★☆☆
 - AWS SDKs and Tools: [AWS STS Regionalized endpoints](https://docs.aws.amazon.com/sdkref/latest/guide/feature-sts-regionalized-endpoints.html) — ★★★☆☆
 - AWS Systems Manager: [Use VPC endpoints for Systems Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-create-vpc.html) — ★★★☆☆
+- [AWS KMS 개념](../../04_security/cloud/aws_key_management/aws_kms_concepts.md) — 키 종류, 키 정책, 계정 간 사용, 비용
 - [STS AssumeRole 설정 가이드](sts_assume_role.md) — STS 개념, 세션 유형, 파라미터
 - [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md) — 버킷 정책 방식(웹·CLI)
 - [S3 Object Lock](s3_object_lock.md)
