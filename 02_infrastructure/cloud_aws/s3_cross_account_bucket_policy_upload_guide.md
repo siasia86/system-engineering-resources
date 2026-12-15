@@ -87,11 +87,15 @@ A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일
 
 ![엔드포인트 생성 화면의 서비스 목록에서 유형이 Gateway인 s3 서비스 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_service.png)
 
-→ **2단계** 서비스 목록에서 `s3`로 검색 → `com.amazonaws.<리전>.s3` 중 유형이 **Gateway**인 행 선택
+→ **2단계** **Services**(서비스) 목록
+
+- `s3`로 검색 → `com.amazonaws.<리전>.s3` 중 **Type**(유형)이 **Gateway**인 행 선택
 
 ![라우팅 테이블 목록 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_route_table.png)
 
-→ **3단계** VPC 선택 뒤 EC2가 속한 서브넷의 라우트 테이블 체크 → **5단계** **엔드포인트 생성**
+→ **3단계** **Route tables**(라우팅 테이블)
+
+- EC2가 속한 서브넷의 라우트 테이블 행 체크
 
 ### CLI
 
@@ -204,7 +208,9 @@ Endpoint를 거친 요청에는 공인 IP가 없어서 버킷 정책에 `aws:Sou
 
 ![버킷 정책 편집 화면의 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_bucket_policy_edit.png)
 
-→ **3·4단계** 편집 영역에 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈 → **5단계** **변경 사항 저장**
+→ **3·4단계** **Bucket policy**(버킷 정책) 편집
+
+- 정책 편집 영역: 위 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈
 
 ### CLI
 
@@ -255,11 +261,17 @@ B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 �
 
 ![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_role_create_inline_policy.png)
 
-→ **2단계** **권한** 탭 → **권한 추가** → **인라인 정책 생성**
+→ **2단계** **Permissions**(권한) 탭
+
+- **Add permissions**(권한 추가)
+- **Create inline policy**(인라인 정책 생성)
 
 ![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_inline_policy_json_editor.png)
 
-→ **2·3단계** **JSON**을 누르고 편집 영역의 기본 내용을 정책으로 바꿈 → **4단계** 정책 이름 입력 → **정책 생성**
+→ **2·3단계** 정책 편집기
+
+- **JSON**
+- 정책 편집 영역: 기본 내용을 위 정책으로 바꿈
 
 ### CLI
 
@@ -467,7 +479,10 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷>
 
 ![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/kms_key_policy_edit.png)
 
-→ **키 정책 편집** 화면에서 **새 문 추가** 또는 편집 영역의 `Statement` 배열에 위 문장 추가 → **변경 사항 저장**
+→ **Edit key policy**(키 정책 편집)
+
+- **Add new statement**(새 문 추가)를 누르거나 `Statement` 배열에 위 Statement를 직접 더함
+- **Save changes**(변경 사항 저장)
 
 ### EC2 자격증명 보호 (IMDSv2)
 
@@ -490,7 +505,11 @@ aws ec2 modify-instance-metadata-options \
 
 ![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_instance_metadata_options.png)
 
-→ **IMDSv2** **필수**, **HTTP PUT 응답 홉 제한** `1` → **저장**
+→ **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정)
+
+- **IMDSv2**: **Required**(필수)
+- **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한): `1`(같은 인스턴스의 컨테이너가 IMDS를 쓰면 `2`)
+- **Save**(저장)
 
 ### Organizations 조건 (같은 조직인 경우)
 

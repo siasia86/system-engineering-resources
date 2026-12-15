@@ -199,7 +199,13 @@ B계정 수락 권한은 `ec2:RequesterVpc` 조건으로 A계정 VPC에서 온 �
 
 ![피어링 연결 생성 화면에서 요청자 VPC ID, 다른 계정, 계정 ID, 수락자 VPC ID 입력칸과 피어링 연결 생성 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_create_other_account.png)
 
-→ **4~6단계** **VPC ID(요청자)** 선택 → **계정**에서 **다른 계정** → **계정 ID** 입력 → **VPC ID(수락자)** 입력 → **피어링 연결 생성**
+→ **4~6단계** **Create peering connection**(피어링 연결 생성)
+
+- **VPC ID (Requester)**(VPC ID(요청자)): `<A VPC>` 선택
+- **Account**(계정): **Another account**(다른 계정) 선택
+- **Account ID**(계정 ID): `<B계정 ID>` 입력
+- **VPC ID (Accepter)**(VPC ID(수락자)): `<B VPC>` 입력
+- **Create peering connection**(피어링 연결 생성)
 
 ### CLI
 
@@ -252,15 +258,23 @@ aws ec2 create-vpc-peering-connection \
 
 ![수락 대기 중인 피어링 연결 상세 화면에서 상태와 요청 수락 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_pending_acceptance.png)
 
-→ **2·4단계** 상태가 **Pending Acceptance**인 연결을 열고 **요청 수락**
+→ **2·4단계** 피어링 연결 상세
+
+- **Status**(상태): **Pending Acceptance** 확인
+- **Accept request**(요청 수락)
 
 ![VPC 피어링 연결 요청 수락 확인 창에서 요청 수락 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_accept_dialog.png)
 
-→ **3·4단계** 확인 창의 요청자 VPC·CIDR·소유자 ID가 A계정 값인지 확인 → **요청 수락**
+→ **3·4단계** **Accept request**(요청 수락) 확인 창: 요청자 VPC·CIDR·소유자 ID가 A계정 값인지 확인
+
+- **Accept request**(요청 수락)
 
 ![활성 상태의 피어링 연결 상세 화면에서 Active 상태와 DNS 설정 편집 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_active_dns.png)
 
-→ 수락 뒤 상태가 **Active**로 바뀌고 수락자 CIDR이 채워짐. 경로는 자동으로 생기지 않으므로 5절로 이동
+→ 수락 뒤 피어링 연결 상세
+
+- **Status**(상태): **Active**로 바뀜. 경로는 자동으로 생기지 않으므로 5절로 이동
+- **Edit DNS settings**(DNS 설정 편집): 7절에서 사용
 
 목록에 요청이 보이지 않으면 먼저 선택한 리전을 확인합니다. 리전이 다른 연결은 수락 측 VPC 리전에서만 수락할 수 있습니다.
 
@@ -312,7 +326,12 @@ aws ec2 accept-vpc-peering-connection \
 
 ![라우팅 편집 화면에서 새 경로의 대상 CIDR, 피어링 연결 대상 유형, pcx 선택칸과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_route_edit.png)
 
-→ **2~4단계** **라우팅 편집**에서 **라우팅 추가** → 대상에 상대 VPC CIDR → 대상 유형 **피어링 연결** → `pcx-` 선택 → **변경 사항 저장**
+→ **2~4단계** **Edit routes**(라우팅 편집)
+
+- **Destination**(대상): 상대 VPC CIDR 입력
+- **Target**(대상): **Peering Connection**(피어링 연결)
+- `<pcx>` 선택
+- **Save changes**(변경 사항 저장)
 
 ### CLI
 
@@ -367,7 +386,11 @@ aws ec2 create-route \
 
 ![인바운드 규칙 편집 화면에서 포트 범위, 소스 CIDR 입력칸과 규칙 저장 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_sg_inbound.png)
 
-→ **2~4단계** **인바운드 규칙 편집**에서 **규칙 추가** → 포트 범위 → 소스에 상대 VPC CIDR(다른 리전) 또는 `<B계정 ID>/<B sg>`(같은 리전) → **규칙 저장**
+→ **2~4단계** **Edit inbound rules**(인바운드 규칙 편집)
+
+- 포트 범위 지정
+- **Source**(소스): 다른 리전은 상대 VPC CIDR, 같은 리전은 `<B계정 ID>/<B sg>`
+- **Save rules**(규칙 저장)
 
 ### CLI
 
@@ -427,7 +450,10 @@ ping으로 확인하려면 ICMP도 허용합니다(`--protocol icmp --port -1`).
 
 ![DNS 설정 편집 화면에서 요청자·수락자 DNS 확인 체크 상자와 변경 사항 저장 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_dns_edit.png)
 
-→ **3~5단계** **요청자 DNS 확인**·**수락자 DNS 확인** 중 자기 쪽 항목 체크 → **변경 사항 저장**
+→ **3~5단계** **Edit DNS settings**(DNS 설정 편집)
+
+- **Requester DNS resolution**(요청자 DNS 확인)·**Accepter DNS resolution**(수락자 DNS 확인) 중 자기 쪽 항목 체크
+- **Save changes**(변경 사항 저장)
 
 같은 계정이면 한 화면에서 둘 다 바꿀 수 있고, 다른 계정이면 각 계정이 자기 쪽만 바꿉니다. 화면 안내처럼 양쪽 VPC의 DNS 호스트 이름도 켜져 있어야 합니다.
 
@@ -560,7 +586,11 @@ Reachability Analyzer는 패킷을 보내지 않고 설정만으로 경로를 �
 
 ![피어링 연결 삭제 확인 창에서 연결을 대상으로 하는 라우팅 목록, 확인 입력칸, 삭제 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_delete_dialog.png)
 
-→ **3단계** 이 연결을 대상으로 하는 경로 목록 확인 → 확인 칸에 `삭제` 입력 → **삭제**
+→ **3단계** **Delete peering connection**(피어링 연결 삭제) 확인 창
+
+- 이 연결을 대상으로 하는 경로 목록 확인
+- 확인 칸에 `delete` 입력(한국어 콘솔은 `삭제`)
+- **Delete**(삭제)
 
 확인 창의 경로가 남아 있으면 삭제 뒤 `blackhole`이 되므로 목록을 확인하고 지웁니다.
 
