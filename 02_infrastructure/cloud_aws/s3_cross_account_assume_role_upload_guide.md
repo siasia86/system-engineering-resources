@@ -353,6 +353,8 @@ A계정 EC2에 연결한 인스턴스 Role에는 B계정 Role을 맡는 권한�
 }
 ```
 
+- `<B 업로드 Role>`에는 5절에서 B계정에 만들 Role의 이름(예: `s3-uploader`)을 적습니다. 대소문자까지 같아야 하며, 다르면 AssumeRole이 `AccessDenied`로 실패합니다. Role을 이미 만들었다면 B계정에서 `aws iam get-role --role-name <B 업로드 Role> --query Role.Arn --output text`로 확인한 ARN을 그대로 붙여 넣습니다.
+
 ### 웹 콘솔
 
 1. A계정 콘솔 → **IAM** → **Roles**(역할) → EC2에 연결된 `<A 인스턴스 Role>` 선택
