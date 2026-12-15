@@ -380,6 +380,8 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷>
 
 ![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/kms_key_policy_edit.png)
 
+→ **키 정책 편집** 화면에서 **새 문 추가** 또는 편집 영역의 `Statement` 배열에 위 문장 추가 → **변경 사항 저장**
+
 ### EC2 자격증명 보호 (IMDSv2)
 
 EC2 Role의 임시 자격증명은 인스턴스 메타데이터 서비스(IMDS)에서 받습니다. IMDSv2를 강제하면 세션 토큰 없이는 메타데이터를 읽을 수 없어서, 웹 애플리케이션의 SSRF 취약점 등으로 자격증명이 새어 나가는 경로가 줄어듭니다.
@@ -400,6 +402,8 @@ aws ec2 modify-instance-metadata-options \
 화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
 
 ![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_instance_metadata_options.png)
+
+→ **IMDSv2** **필수**, **HTTP PUT 응답 홉 제한** `1` → **저장**
 
 ### Organizations 조건 (같은 조직인 경우)
 
@@ -716,13 +720,13 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
 
-서비스 목록에서 `s3`로 검색 → `com.amazonaws.<리전>.s3` 중 유형이 **Gateway**인 행 선택
-
 ![엔드포인트 생성 화면의 서비스 목록에서 유형이 Gateway인 s3 서비스 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_service.png)
 
-VPC 선택 뒤 EC2가 속한 서브넷의 라우트 테이블 체크
+→ **2단계** 서비스 목록에서 `s3`로 검색 → `com.amazonaws.<리전>.s3` 중 유형이 **Gateway**인 행 선택
 
 ![라우팅 테이블 목록 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_route_table.png)
+
+→ **2단계** VPC 선택 뒤 EC2가 속한 서브넷의 라우트 테이블 체크 → **3단계** `엔드포인트 생성`
 
 ### B계정: S3 버킷 정책
 
@@ -732,9 +736,11 @@ VPC 선택 뒤 EC2가 속한 서브넷의 라우트 테이블 체크
 4. [3. B계정: 버킷 정책](#3-b계정-버킷-정책)의 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿉니다.
 5. `변경 사항 저장`(Save changes)
 
-화면 예시: 3·4단계 버킷 정책 편집 화면에서 편집 영역에 JSON을 붙여넣습니다(버킷 ARN은 자리표시자로 가림, 캡처일 2026-12-14).
+화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 버킷 ARN은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
 
 ![버킷 정책 편집 화면의 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_bucket_policy_edit.png)
+
+→ **3·4단계** 편집 영역에 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈 → **5단계** `변경 사항 저장`
 
 ### A계정: IAM 정책
 
@@ -745,13 +751,13 @@ VPC 선택 뒤 EC2가 속한 서브넷의 라우트 테이블 체크
 
 화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14). 역할 이름과 ARN도 가렸습니다.
 
-2단계 `권한` 탭 → `권한 추가` → `인라인 정책 생성`
-
 ![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_role_create_inline_policy.png)
 
-2·3단계 `JSON`을 누르고 편집 영역의 기본 내용을 정책으로 바꿈
+→ **2단계** `권한` 탭 → `권한 추가` → `인라인 정책 생성`
 
 ![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_inline_policy_json_editor.png)
+
+→ **2·3단계** `JSON`을 누르고 편집 영역의 기본 내용을 정책으로 바꿈 → **4단계** 정책 이름 입력 → `정책 생성`
 
 ### 확인
 
