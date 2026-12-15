@@ -166,6 +166,22 @@ SSE-KMS 고객 관리 키를 쓰면 키 정책에 B계정 업로드 Role을 허�
 2. **Key policy**(키 정책) 영역 → **Switch to policy view**(화면에 **Policy view (JSON)**(정책 보기(JSON))이 보이면 그것을 선택) → **Edit**(편집)
 3. **Add new statement**(새 문 추가)를 누르거나 `Statement` 배열 끝에 위 문장을 직접 추가 → **Save changes**(변경 사항 저장)
 
+#### 화면 예시
+
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15). 키 정책은 새로 만든 키의 기본 정책(계정 root 허용 문장 하나)입니다.
+
+1단계 **고객 관리형 키** → 대상 키 선택
+
+![고객 관리형 키 목록에서 왼쪽 메뉴의 고객 관리형 키와 키 별칭 링크에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_customer_managed_keys.png)
+
+2단계 **키 정책** 탭 → **정책 보기(JSON)** → **편집**
+
+![키 상세 화면에서 키 정책 탭, 정책 보기(JSON) 버튼, 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_json_view.png)
+
+3단계 **키 정책 편집** 화면에서 **새 문 추가** 또는 편집 영역에 문장 추가 → **변경 사항 저장**
+
+![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_edit.png)
+
 ### CLI
 
 ```bash
@@ -326,6 +342,18 @@ A계정 EC2에 연결한 인스턴스 Role에는 B계정 Role을 맡는 권한�
 ![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_service.png)
 
 2단계 인라인 정책 추가는 [4절 화면 예시](#4-b계정-업로드-role-생성)의 **권한 추가** → **인라인 정책 생성** → **JSON** 화면과 같습니다.
+
+3단계 인스턴스 선택 → **작업** → **보안** → **IAM 역할 수정**
+
+![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_actions_security_modify_iam_role.png)
+
+3단계 **IAM 역할** 목록에서 `<A 인스턴스 Role>` 선택 → **IAM 역할 업데이트**(화면은 Role을 고르기 전 상태)
+
+![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_modify_iam_role.png)
+
+4단계 **작업** → **인스턴스 설정** → **인스턴스 메타데이터 옵션 수정** → **IMDSv2** **필수** → **저장**. 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 **HTTP PUT 응답 홉 제한**을 `1`로 둡니다(Amazon Linux 2023 기본값은 2)
+
+![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_instance_metadata_options.png)
 
 ### CLI
 
@@ -590,23 +618,23 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 
 아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-14). 콘솔 절차와 명령은 실제 계정에서 실행해 보지 않았습니다.
 
-| 내용                                                             | 확인 결과                                 |
-|------------------------------------------------------------------|-------------------------------------------|
-| 키 정책 `Resource: "*"`, 잠금 방지 검사                          | 공식 문서 원문 확인                       |
-| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`    | 공식 문서 원문 확인                       |
-| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                       | 공식 문서 원문 확인                       |
-| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신 | 공식 문서 원문 확인                       |
-| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안     | 공식 문서 원문 확인                       |
-| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로              | 공식 문서 원문 확인                       |
-| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로       | 공식 문서 원문 확인                       |
-| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`    | 공식 문서 원문 확인                       |
-| CLI·SDK별 `sts_regional_endpoints` 기본값                        | 공식 문서 원문 확인                       |
-| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건    | 공식 문서 원문 확인                       |
-| Session Manager용 Endpoint, Interface Endpoint 요금 구조         | 공식 문서 원문 확인                       |
-| 전역 STS 주소가 Interface Endpoint를 거치는지                    | 미확인                                    |
-| Object Ownership 기본값 `BucketOwnerEnforced`                    | 공식 문서 원문 확인                       |
-| 콘솔 메뉴 이름(영어 콘솔)                                        | 공식 문서 절차 기준, 화면 직접 확인 안 함 |
-| 괄호 안 한국어 콘솔 이름                                         | 미확인(한국어 콘솔 화면 직접 확인 안 함)  |
+| 내용                                                             | 확인 결과                                                                       |
+|------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| 키 정책 `Resource: "*"`, 잠금 방지 검사                          | 공식 문서 원문 확인                                                             |
+| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`    | 공식 문서 원문 확인                                                             |
+| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                       | 공식 문서 원문 확인                                                             |
+| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신 | 공식 문서 원문 확인                                                             |
+| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안     | 공식 문서 원문 확인                                                             |
+| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로              | 공식 문서 원문 확인                                                             |
+| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로       | 공식 문서 원문 확인                                                             |
+| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`    | 공식 문서 원문 확인                                                             |
+| CLI·SDK별 `sts_regional_endpoints` 기본값                        | 공식 문서 원문 확인                                                             |
+| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건    | 공식 문서 원문 확인                                                             |
+| Session Manager용 Endpoint, Interface Endpoint 요금 구조         | 공식 문서 원문 확인                                                             |
+| 전역 STS 주소가 Interface Endpoint를 거치는지                    | 미확인                                                                          |
+| Object Ownership 기본값 `BucketOwnerEnforced`                    | 공식 문서 원문 확인                                                             |
+| 콘솔 메뉴 이름(영어 콘솔)                                        | 공식 문서 절차 기준, 화면 직접 확인 안 함                                       |
+| 괄호 안 한국어 콘솔 이름                                         | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지 미확인 |
 
 [⬆ 목차로 돌아가기](#목차)
 

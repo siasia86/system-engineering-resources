@@ -374,6 +374,12 @@ SSE-KMS 버킷에 멀티파트로 올리려면 `kms:GenerateDataKey`와 함께 `
 aws s3api get-bucket-encryption --bucket <B계정 버킷>
 ```
 
+웹 콘솔에서는 B계정 **KMS** → **고객 관리형 키** → 대상 키 → **키 정책** 탭 → **정책 보기(JSON)** → **편집**에서 위 Statement를 `Statement` 배열에 더하고 **변경 사항 저장**을 누릅니다. 키 목록과 정책 보기 화면은 [AssumeRole 가이드 3절](s3_cross_account_assume_role_upload_guide.md#3-b계정-kms-키-정책)에 있습니다.
+
+화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
+
+![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/kms_key_policy_edit.png)
+
 ### EC2 자격증명 보호 (IMDSv2)
 
 EC2 Role의 임시 자격증명은 인스턴스 메타데이터 서비스(IMDS)에서 받습니다. IMDSv2를 강제하면 세션 토큰 없이는 메타데이터를 읽을 수 없어서, 웹 애플리케이션의 SSRF 취약점 등으로 자격증명이 새어 나가는 경로가 줄어듭니다.
@@ -388,6 +394,12 @@ aws ec2 modify-instance-metadata-options \
 ```
 
 - 홉 제한 1이면 인스턴스 밖으로 토큰 응답이 나가지 않습니다. 같은 인스턴스에서 컨테이너가 IMDS를 써야 한다면 2로 둡니다.
+
+웹 콘솔에서는 A계정 **EC2** → **인스턴스** → 대상 인스턴스 선택 → **작업** → **인스턴스 설정** → **인스턴스 메타데이터 옵션 수정** → **IMDSv2** **필수**, **HTTP PUT 응답 홉 제한** `1` → **저장**을 누릅니다.
+
+화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
+
+![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_instance_metadata_options.png)
 
 ### Organizations 조건 (같은 조직인 경우)
 
