@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- S3B-18 AssumeRole 가이드 화면 예시의 단계 묶음 사이에 구분선 추가 (2026-12-15, 사용자 직접 요청 "웹 콘솔에서 작업할때, 각각의 다음 작업에 구분자(선)도 있었으면해 assomerole 먼저 수정 후 push 까지 진행"): [AssumeRole 가이드](../02_infrastructure/cloud_aws/s3_cross_account_assume_role_upload_guide.md)의 그림 다음에 다음 단계 설명이 이어지는 20곳에 `---`를 둠. 각 화면 예시의 마지막 그림 뒤에는 두지 않음
 - S3B-17 계정 간 가이드 3개의 CLI 명령마다 확인 명령과 기대 결과 추가 (2026-12-15, 사용자 직접 요청 "cli 로 작업 했을때의 각각의 명령에 대한 확인 하는 방법도 추가 할것"): [AssumeRole 가이드](../02_infrastructure/cloud_aws/s3_cross_account_assume_role_upload_guide.md) 17곳, [버킷 정책 가이드](../02_infrastructure/cloud_aws/s3_cross_account_bucket_policy_upload_guide.md) 8곳, [VPC 피어링 계정 간 가이드](../02_infrastructure/cloud_aws/vpc_peering_cross_account_guide.md) 7곳에 설정을 바꾸는 명령 바로 아래 `# 확인:` 조회 명령과 `# 기대:` 결과를 둠. 출력 필드·상태 값 8종은 공식 AWS CLI 참조로 확인, 실제 계정에서는 실행하지 않음. 세 문서 확인 범위에 1행씩 추가
 - S3B-16 버킷 정책·VPC 피어링 계정 간 가이드의 그림 설명 묶음도 그림 위로 옮김 (2026-12-15, 사용자 결정 "둘 다 적용·push"): [버킷 정책 가이드](../02_infrastructure/cloud_aws/s3_cross_account_bucket_policy_upload_guide.md), [VPC 피어링 계정 간 가이드](../02_infrastructure/cloud_aws/vpc_peering_cross_account_guide.md)의 그림 설명을 그림 바로 위에 둠. 문구는 바꾸지 않음
 - S3B-15 AssumeRole 가이드의 그림 설명 묶음을 그림 위로 옮김 (2026-12-15, 사용자 직접 요청 "문구가 사진 위에 있어야할것 같아, 불편하네"): [AssumeRole 가이드](../02_infrastructure/cloud_aws/s3_cross_account_assume_role_upload_guide.md)의 그림 27장에서 `→ **N단계** 화면 이름` 줄과 빨간 테두리별 줄을 그림 바로 위에 둠. 문구는 바꾸지 않음

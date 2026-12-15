@@ -137,6 +137,8 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 
 ![키 구성 화면에서 대칭, 암호화 및 해독, KMS 권장, 단일 리전 키에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_configure.png)
 
+---
+
 → **3단계** **Add labels**(레이블 추가)
 
 - **Alias**(별칭): 별칭 입력(예: `s3-upload-b`)
@@ -144,17 +146,23 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 
 ![레이블 추가 화면에서 별칭 입력칸과 다음 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_labels.png)
 
+---
+
 → **4단계** **Define key administrative permissions**(키 관리 권한 정의)
 
 - **Allow key administrators to delete this key**(키 관리자가 이 키를 삭제하도록 허용): 기본으로 켜져 있으므로 삭제를 맡길 관리자가 아니면 끔 → **Next**(다음)
 
 ![키 관리 권한 정의 화면에서 키 관리자가 이 키를 삭제하도록 허용 체크 상자에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_admins.png)
 
+---
+
 → **5단계** **Define key usage permissions**(키 사용 권한 정의)
 
 - 아무것도 고르지 않고 **Next**(다음)
 
 ![키 사용 권한 정의 화면의 키 사용자 목록, 이름은 가림](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_users.png)
+
+---
 
 → **7단계** **Review**(검토)
 
@@ -165,6 +173,8 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 - 리전 특성: **단일 리전 키**
 
 ![검토 화면에서 키 유형, 키 사양, 키 사용, 원본, 리전 특성 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_review.png)
+
+---
 
 → **7단계** **Review**(검토) 아래쪽
 
@@ -318,12 +328,16 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 ![버킷 만들기 화면의 일반 구성에서 범용 버킷 유형과 버킷 이름 입력칸에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_create_bucket_general.png)
 
+---
+
 → **3단계** **Object Ownership**(객체 소유권), **Block Public Access**(퍼블릭 액세스 차단)
 
 - **ACLs disabled (recommended)**(ACL 비활성화됨(권장)) 선택 확인
 - **Block all public access**(모든 퍼블릭 액세스 차단) 체크 확인
 
 ![버킷 만들기 화면에서 ACL 비활성화됨(권장)과 모든 퍼블릭 액세스 차단 체크 상자에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_create_bucket_ownership_public_access.png)
+
+---
 
 → **4단계** **Default encryption**(기본 암호화)
 
@@ -354,12 +368,16 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 ![객체 소유권 편집 화면에서 ACL 비활성화됨(권장)과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_object_ownership_edit.png)
 
+---
+
 → **3단계** **Permissions**(권한) 탭의 퍼블릭 액세스 차단
 
 - **Permissions**(권한) 탭
 - **Block public access (bucket settings)**(퍼블릭 액세스 차단 - 버킷 설정): 네 항목이 모두 켜져 있는지 확인
 
 ![권한 탭과 퍼블릭 액세스 차단 개별 설정 네 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_public_access_block.png)
+
+---
 
 → **4단계** **Default encryption**(기본 암호화) 편집
 
@@ -500,12 +518,16 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 
 ![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_service.png)
 
+---
+
 → **3단계** **Add permissions**(권한 추가)
 
 - **Create inline policy**(인라인 정책 생성) 선택
 - 정책 편집 영역: 기본 내용을 위 권한 정책으로 바꿈 → **Next**(다음)
 
 ![역할 생성의 권한 추가 화면에서 인라인 정책 생성 선택과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_inline_policy.png)
+
+---
 
 → **5단계** **Instances**(인스턴스) 목록
 
@@ -515,12 +537,16 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 
 ![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_actions_security_modify_iam_role.png)
 
+---
+
 → **5단계** **Modify IAM role**(IAM 역할 수정)
 
 - **IAM role**(IAM 역할): `<A 인스턴스 Role>` 선택
 - **Update IAM role**(IAM 역할 업데이트)
 
 ![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_modify_iam_role.png)
+
+---
 
 → **6단계** **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정)
 
@@ -711,6 +737,8 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 ![역할 생성 화면에서 AWS 계정 유형과 다른 AWS 계정, 계정 ID 입력칸에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_other_account.png)
 
+---
+
 → **4단계** 만든 Role 상세
 
 - **Trust relationships**(신뢰 관계) 탭
@@ -718,12 +746,16 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 ![역할 상세 화면에서 신뢰 관계 탭과 신뢰 정책 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_trust_relationships.png)
 
+---
+
 → **5단계** **Permissions**(권한) 탭
 
 - **Add permissions**(권한 추가)
 - **Create inline policy**(인라인 정책 생성)
 
 ![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_create_inline_policy.png)
+
+---
 
 → **5단계** 정책 편집기
 
@@ -807,6 +839,8 @@ aws iam get-role --role-name <B 업로드 Role> --query Role.Arn --output text
 
 ![고객 관리형 키 목록에서 왼쪽 메뉴의 고객 관리형 키와 키 별칭 링크에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_customer_managed_keys.png)
 
+---
+
 → **2단계** 키 상세
 
 - **Key policy**(키 정책) 탭
@@ -814,6 +848,8 @@ aws iam get-role --role-name <B 업로드 Role> --query Role.Arn --output text
 - **Edit**(편집)
 
 ![키 상세 화면에서 키 정책 탭, 정책 보기(JSON) 버튼, 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_json_view.png)
+
+---
 
 → **3단계** **Edit key policy**(키 정책 편집)
 
@@ -949,6 +985,8 @@ EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성�
 
 ![엔드포인트 생성 화면의 서비스 목록에서 sts 서비스 행에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/vpc_endpoint_sts_service.png)
 
+---
+
 → **3·4단계** **Create endpoint**(엔드포인트 생성)의 네트워크 설정
 
 - **VPC**: EC2가 있는 VPC 선택
@@ -956,6 +994,8 @@ EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성�
 - **Subnets**(서브넷): EC2가 있는 AZ의 서브넷 선택
 
 ![VPC 선택칸, 프라이빗 DNS 이름 활성화 체크, 서브넷 선택 행에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/vpc_endpoint_sts_network.png)
+
+---
 
 → **5단계** **Create endpoint**(엔드포인트 생성)의 보안 그룹
 
