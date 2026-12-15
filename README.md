@@ -285,6 +285,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [STS AssumeRole](02_infrastructure/cloud_aws/sts_assume_role.md)                                          | 크로스 계정 역할 위임                                |
 | [AssumeRole 계정 간 S3 업로드](02_infrastructure/cloud_aws/s3_cross_account_assume_role_upload_guide.md)  | 웹·CLI 절차, 상시 백업 운영                          |
 | [클라우드 백업 비용 비교](02_infrastructure/cloud_aws/cloud_backup_cost_comparison.md)                    | 백업 도구 리소스·비용 비교                           |
+| [VPC Peering 개념](02_infrastructure/cloud_aws/vpc_peering_concepts.md)                                   | 상태, 제한 사항, 할당량, Transit Gateway 등과 비교   |
 | [VPC Peering](02_infrastructure/cloud_aws/vpc_peering_inter_region_guide.md)                              | Inter-Region Peering                                 |
 | [계정 간 VPC 피어링](02_infrastructure/cloud_aws/vpc_peering_cross_account_guide.md)                      | A계정 요청·B계정 수락, 라우팅, 보안 그룹, DNS        |
 | [AWS Network Firewall](02_infrastructure/cloud_aws/aws_network_firewall_concepts.md)                      | 관리형 방화벽                                        |

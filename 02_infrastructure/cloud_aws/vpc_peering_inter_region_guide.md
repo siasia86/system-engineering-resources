@@ -4,6 +4,8 @@
 
 다른 계정의 VPC와 연결하는 절차(요청·수락을 계정별로 나눔)는 [계정 간 VPC 피어링 가이드](vpc_peering_cross_account_guide.md)를 따릅니다.
 
+개념(상태, 제한 사항, 할당량, 다른 연결 방식과 비교)은 [VPC Peering 개념](vpc_peering_concepts.md)에 정리했습니다.
+
 ## 목차
 
 | 섹션                                                                                                |
