@@ -374,7 +374,7 @@ SSE-KMS 버킷에 멀티파트로 올리려면 `kms:GenerateDataKey`와 함께 `
 aws s3api get-bucket-encryption --bucket <B계정 버킷>
 ```
 
-웹 콘솔에서는 B계정 **KMS** → **고객 관리형 키** → 대상 키 → **키 정책** 탭 → **정책 보기(JSON)** → **편집**에서 위 Statement를 `Statement` 배열에 더하고 **변경 사항 저장**을 누릅니다. 키 목록과 정책 보기 화면은 [AssumeRole 가이드 3절](s3_cross_account_assume_role_upload_guide.md#3-b계정-kms-키-정책)에 있습니다.
+웹 콘솔에서는 B계정 **KMS** → **고객 관리형 키** → 대상 키 → **키 정책** 탭 → **정책 보기(JSON)** → **편집**에서 위 Statement를 `Statement` 배열에 더하고 **변경 사항 저장**을 누릅니다. 키 목록과 정책 보기 화면은 [AssumeRole 가이드 2·6절](s3_cross_account_assume_role_upload_guide.md#6-b계정-kms-키-정책)에 있습니다.
 
 화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
 
@@ -512,7 +512,7 @@ curl --fail -T data.tar.gz "<받은 URL>"
 
 #### Gateway Endpoint는 필요한가
 
-- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다. 이 방식은 STS를 부르지 않으므로(EC2 Role 자격증명은 인스턴스 내부 IMDS에서 받음) 공인 IP 없는 서브넷에서도 S3 Gateway Endpoint만 있으면 됩니다. AssumeRole 방식은 STS Interface Endpoint가 더 필요합니다([AssumeRole 가이드 8절](s3_cross_account_assume_role_upload_guide.md#8-공인-ip-없는-서브넷)).
+- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다. 이 방식은 STS를 부르지 않으므로(EC2 Role 자격증명은 인스턴스 내부 IMDS에서 받음) 공인 IP 없는 서브넷에서도 S3 Gateway Endpoint만 있으면 됩니다. AssumeRole 방식은 STS Interface Endpoint가 더 필요합니다([AssumeRole 가이드 9절](s3_cross_account_assume_role_upload_guide.md#9-공인-ip-없는-서브넷)).
 - NAT Gateway가 있고 데이터가 작다면 생략해도 됩니다. Endpoint는 무료이므로 만들어 두어도 손해는 없습니다.
 - 데이터가 크다면 NAT Gateway의 데이터 처리 요금을 피하기 위해 만드는 편이 낫습니다.
 

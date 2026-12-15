@@ -1,16 +1,15 @@
 # STS AssumeRole로 다른 계정 S3에 업로드하는 가이드
 
-A계정 EC2가 B계정 IAM Role을 맡아(AssumeRole) B계정 S3 버킷에 파일을 올리는 구성을 처음부터 끝까지 정리합니다. 각 단계를 AWS 웹 콘솔과 AWS CLI 두 방법으로 설명하고, 보안 점검과 트러블슈팅을 함께 다룹니다. 본문은 업로드에 필요한 설정만 다루고, 버전 관리·정기 실행처럼 업로드 밖의 운영 내용은 맨 끝 [12. 기타 사항](#12-기타-사항)에 모았습니다.
+A계정 EC2가 B계정 IAM Role을 맡아(AssumeRole) B계정 S3 버킷에 파일을 올리는 구성을 처음부터 끝까지 정리합니다. 각 단계를 AWS 웹 콘솔과 AWS CLI 두 방법으로 설명하고, 보안 점검과 트러블슈팅을 함께 다룹니다. 본문은 업로드에 필요한 설정만 다루고, 버전 관리·정기 실행처럼 업로드 밖의 운영 내용은 맨 끝 [13. 기타 사항](#13-기타-사항)에 모았습니다.
 
 ## 목차
 
-| 섹션                                                                                                                              |
-|-----------------------------------------------------------------------------------------------------------------------------------|
-| [1. 개요](#1-개요) / [2. B계정: 버킷 준비](#2-b계정-버킷-준비) / [3. B계정: KMS 키 정책](#3-b계정-kms-키-정책)                    |
-| [4. B계정: 업로드 Role 생성](#4-b계정-업로드-role-생성) / [5. A계정: EC2 인스턴스 Role](#5-a계정-ec2-인스턴스-role)               |
-| [6. A계정 EC2: CLI profile](#6-a계정-ec2-cli-profile) / [7. 테스트](#7-테스트) / [8. 공인 IP 없는 서브넷](#8-공인-ip-없는-서브넷) |
-| [9. 보안 점검표](#9-보안-점검표) / [10. 트러블슈팅](#10-트러블슈팅) / [11. 확인 범위](#11-확인-범위)                              |
-| [12. 기타 사항](#12-기타-사항)                                                                                                    |
+| 섹션                                                                                                                                                                |
+|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [1. 개요](#1-개요) / [2. B계정: KMS 키 준비](#2-b계정-kms-키-준비) / [3. B계정: 버킷 준비](#3-b계정-버킷-준비)                                                      |
+| [4. A계정: EC2 인스턴스 Role](#4-a계정-ec2-인스턴스-role) / [5. B계정: 업로드 Role 생성](#5-b계정-업로드-role-생성) / [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책) |
+| [7. A계정 EC2: CLI profile](#7-a계정-ec2-cli-profile) / [8. 테스트](#8-테스트) / [9. 공인 IP 없는 서브넷](#9-공인-ip-없는-서브넷)                                   |
+| [10. 보안 점검표](#10-보안-점검표) / [11. 트러블슈팅](#11-트러블슈팅) / [12. 확인 범위](#12-확인-범위) / [13. 기타 사항](#13-기타-사항)                             |
 
 ---
 
@@ -35,6 +34,19 @@ Account-A (region R)                         Account-B (region R)
 2. STS가 B계정 Role의 신뢰 정책을 확인하고 B계정 Role의 임시 자격증명을 줍니다.
 3. EC2는 그 자격증명으로 B계정 버킷에 `PutObject`를 보냅니다. 요청 주체가 B계정 Role이므로 객체 소유권과 KMS 권한이 B계정 안에서 해결됩니다.
 
+### 설정 순서
+
+각 단계는 앞 단계에서 만든 리소스를 가리키므로 아래 순서로 진행합니다.
+
+| 순서 | 계정  | 작업                                  | 앞 단계가 필요한 이유                       |
+|------|-------|---------------------------------------|---------------------------------------------|
+| 2    | B계정 | KMS 키 준비(새로 만들기·기존 키 활용) | 없음                                        |
+| 3    | B계정 | 버킷 준비                             | 기본 암호화에서 2의 키를 고름               |
+| 4    | A계정 | EC2 인스턴스 Role                     | 없음                                        |
+| 5    | B계정 | 업로드 Role 생성                      | 신뢰 정책 Principal이 4의 Role이어야 저장됨 |
+| 6    | B계정 | KMS 키 정책에 업로드 Role 추가        | 키 정책 Principal이 5의 Role이어야 저장됨   |
+| 7~8  | A계정 | CLI profile, 테스트                   | 5의 Role ARN, 3·6 설정이 끝나야 업로드됨    |
+
 ### 버킷 정책 방식과 비교
 
 다른 계정 S3에 올리는 방법은 크게 두 가지입니다. 버킷 정책 방식(A계정 Role이 직접 쓰기)은 [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md)에 웹·CLI 절차가 있습니다.
@@ -52,16 +64,16 @@ Account-A (region R)                         Account-B (region R)
 
 ### 자리표시자
 
-| 자리표시자          | 뜻                                      | 예                     |
-|---------------------|-----------------------------------------|------------------------|
-| `<리전>`            | A계정 EC2와 B계정 버킷이 있는 리전      | `ap-northeast-2`       |
-| `<A계정 ID>`        | 업로드하는 쪽 12자리 계정 ID            | `111122223333`         |
-| `<B계정 ID>`        | 버킷이 있는 쪽 12자리 계정 ID           | `444455556666`         |
-| `<A 인스턴스 Role>` | A계정 EC2에 연결한 IAM Role 이름        | `ec2-uploader-a`       |
-| `<B 업로드 Role>`   | B계정에 만들 업로드 전용 Role 이름      | `s3-uploader`          |
-| `<B계정 버킷>`      | B계정 S3 버킷 이름                      | `amzn-s3-demo-bucket`  |
-| `<업로드 경로>`     | 업로드를 허용할 접두사                  | `a-account/ec2`        |
-| `<키 ID>`           | B계정 KMS 고객 관리 키 ID(SSE-KMS일 때) | 콘솔이나 CLI 조회 결과 |
+| 자리표시자          | 뜻                                      | 예                       |
+|---------------------|-----------------------------------------|--------------------------|
+| `<리전>`            | A계정 EC2와 B계정 버킷이 있는 리전      | `ap-northeast-2`         |
+| `<A계정 ID>`        | 업로드하는 쪽 12자리 계정 ID            | `111122223333`           |
+| `<B계정 ID>`        | 버킷이 있는 쪽 12자리 계정 ID           | `444455556666`           |
+| `<A 인스턴스 Role>` | A계정 EC2에 연결한 IAM Role 이름        | `ec2-uploader-a`         |
+| `<B 업로드 Role>`   | B계정에 만들 업로드 전용 Role 이름      | `s3-uploader`            |
+| `<B계정 버킷>`      | B계정 S3 버킷 이름                      | `amzn-s3-demo-bucket`    |
+| `<업로드 경로>`     | 업로드를 허용할 접두사                  | `a-account/ec2`          |
+| `<키 ID>`           | B계정 KMS 고객 관리 키 ID(SSE-KMS일 때) | 2절에서 만들거나 고른 키 |
 
 🔵 콘솔 메뉴 이름은 영어 콘솔 이름을 먼저 적고 괄호에 한국어 콘솔 이름을 적었습니다(예: **Permissions**(권한) 탭). 화면 구성과 번역은 바뀔 수 있으므로 위치나 이름이 다르면 AWS 문서의 현재 절차를 확인합니다.
 
@@ -69,9 +81,180 @@ Account-A (region R)                         Account-B (region R)
 
 ---
 
-## 2. B계정: 버킷 준비
+## 2. B계정: KMS 키 준비
 
-업로드를 받을 버킷의 소유권·공개 차단·암호화를 먼저 맞춥니다. 버킷을 새로 만든다면 [S3 버킷 생성 옵션](s3_bucket_create_options.md)을 함께 봅니다.
+버킷 기본 암호화(3절)에서 KMS 키를 골라야 하므로 키를 먼저 준비합니다. 새 키를 만들거나 B계정에 이미 있는 키를 씁니다. 업로드 Role을 허용하는 키 정책 문장은 Role이 생긴 뒤 [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)에서 더합니다. SSE-S3로 충분하면 이 절과 6절을 건너뜁니다.
+
+| 방법         | 맞는 경우                                | 주의                                                  |
+|--------------|------------------------------------------|-------------------------------------------------------|
+| 새 키 만들기 | 업로드 버킷 전용 키를 두고 싶을 때(권장) | 키 1개당 월 요금이 생김([KMS 비용](#kms-비용))        |
+| 기존 키 활용 | B계정에 이미 쓰는 고객 관리 키가 있을 때 | 다른 용도와 키를 함께 쓰므로 키 정책 변경 영향을 확인 |
+
+**원문 인용과 풀이**
+
+> "the AWS KMS keys must be in the same Region as the bucket."
+> — [Using server-side encryption with AWS KMS keys (SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html) (일부 발췌)
+
+키는 버킷과 같은 리전에 있어야 합니다. 새 키는 버킷 리전에서 만들고, 기존 키는 리전부터 확인합니다.
+
+> "Amazon S3 supports only symmetric encryption KMS keys."
+> — [Using server-side encryption with AWS KMS keys (SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html)
+
+S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCRYPT_DECRYPT`)만 쓸 수 있습니다.
+
+### 방법 1: 새 KMS 키 만들기
+
+#### 웹 콘솔
+
+1. B계정 콘솔 → 리전 선택기에서 **버킷과 같은 리전** 선택 → **Key Management Service (KMS)** → **Customer managed keys**(고객 관리형 키) → **Create key**(키 생성)
+2. **Configure key**(키 구성): **Key type**(키 유형) **Symmetric**(대칭), **Key usage**(키 사용) **Encrypt and decrypt**(암호화 및 해독). **Advanced options**(고급 옵션)는 기본값(키 구성 요소 원본 **KMS**, **Single-Region key**(단일 리전 키)) 그대로 → **Next**(다음)
+3. **Add labels**(레이블 추가): **Alias**(별칭) 입력(예: `s3-upload-b`), 설명·태그는 선택 → **Next**(다음)
+4. **Define key administrative permissions**(키 관리 권한 정의): 키를 관리할 B계정 관리자 Role이나 사용자를 고름. 고르지 않으면 계정 root 허용 문장만 남고 IAM 정책으로 관리 권한을 줍니다. **Allow key administrators to delete this key**(키 관리자가 이 키를 삭제하도록 허용)는 기본으로 켜져 있으므로 삭제를 맡길 관리자가 아니면 끕니다 → **Next**(다음)
+5. **Define key usage permissions**(키 사용 권한 정의): 이 단계에서는 아무것도 고르지 않습니다. 업로드 Role은 아직 없고, 콘솔 키 사용자로 넣으면 업로드에 필요 없는 권한(`kms:Encrypt`, `kms:ReEncrypt*` 등)까지 들어갑니다. 6절에서 필요한 두 동작만 더합니다 → **Next**(다음)
+6. **Edit key policy**(키 정책 편집): 그대로 → **Next**(다음)
+7. **Review**(검토): 키 유형 **대칭**, 키 사양 `SYMMETRIC_DEFAULT`, 키 사용 **암호화 및 해독**, **단일 리전 키**인지 확인 → **Finish**(완료)
+8. 만든 키를 열어 **ARN**을 복사해 둡니다(3절 기본 암호화와 6절 키 정책에 사용)
+
+🔵 키 구성(키 유형, 키 사용, 리전 특성)은 만든 뒤 바꿀 수 없습니다. 검토 화면에서 확인합니다.
+
+#### 화면 예시
+
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID와 IAM 사용자·역할 목록은 자리표시자로 가렸습니다. 별칭·설명은 예시 값입니다. 마지막 화면에서 **완료**를 누르지 않고 취소했으므로 키는 만들지 않았습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
+
+2단계 **키 구성**: **대칭**, **암호화 및 해독**, 고급 옵션의 **KMS - 권장**과 **단일 리전 키**
+
+![키 구성 화면에서 대칭, 암호화 및 해독, KMS 권장, 단일 리전 키에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_configure.png)
+
+3단계 **레이블 추가**: 별칭 입력 → **다음**
+
+![레이블 추가 화면에서 별칭 입력칸과 다음 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_labels.png)
+
+4단계 **키 관리 권한 정의**: 관리자 선택. 아래 **키 삭제** 체크가 기본으로 켜져 있음
+
+![키 관리 권한 정의 화면에서 키 관리자가 이 키를 삭제하도록 허용 체크 상자에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_admins.png)
+
+5단계 **키 사용 권한 정의**: 아무것도 고르지 않고 **다음**
+
+![키 사용 권한 정의 화면의 키 사용자 목록, 이름은 가림](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_users.png)
+
+7단계 **검토**: 키 구성 확인
+
+![검토 화면에서 키 유형, 키 사양, 키 사용, 원본, 리전 특성 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_review.png)
+
+7단계 **검토** 아래쪽: 관리자·사용자를 고르지 않으면 키 정책은 계정 root 허용 문장 하나 → **완료**
+
+![검토 화면 아래쪽의 키 정책과 완료 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_finish.png)
+
+#### CLI
+
+```bash
+# B계정 자격증명으로 실행 (버킷과 같은 리전)
+aws kms create-key \
+  --description "SSE-KMS key for cross-account upload bucket" \
+  --key-spec SYMMETRIC_DEFAULT \
+  --key-usage ENCRYPT_DECRYPT \
+  --region <리전> \
+  --query KeyMetadata.Arn --output text
+# 출력: arn:aws:kms:<리전>:<B계정 ID>:key/<키 ID>
+
+aws kms create-alias \
+  --alias-name alias/s3-upload-b \
+  --target-key-id <키 ID> \
+  --region <리전>
+```
+
+- `--policy`를 주지 않으면 계정 root 허용 문장 하나로 된 기본 키 정책이 붙습니다. 콘솔에서 관리자·사용자를 고르지 않았을 때와 같습니다.
+- (선택) 자동 키 교체는 `aws kms enable-key-rotation --key-id <키 ID>`로 켭니다. 교체할 때마다 1번째와 2번째 교체에 키 요금이 월 $1씩 더해지고, 3번째부터는 늘지 않습니다([KMS 비용](#kms-비용)).
+
+### 방법 2: 이미 있는 키 활용
+
+기존 키가 아래 조건을 모두 만족하는지 먼저 확인합니다.
+
+| 확인 항목    | 필요한 값                               | 맞지 않으면                                        |
+|--------------|-----------------------------------------|----------------------------------------------------|
+| 소유 계정    | B계정                                   | 방법 1로 B계정에 새 키를 만듦                      |
+| 키 관리 주체 | 고객 관리 키(`KeyManager`가 `CUSTOMER`) | `aws/s3` 같은 AWS 관리 키는 키 정책을 바꿀 수 없음 |
+| 리전         | 버킷과 같은 리전                        | 버킷 리전에 새 키를 만듦                           |
+| 키 사양·용도 | `SYMMETRIC_DEFAULT`, `ENCRYPT_DECRYPT`  | S3에 쓸 수 없음. 새 키를 만듦                      |
+| 상태         | `Enabled`                               | 사용 중지·삭제 대기 키는 업로드가 실패함           |
+
+#### 웹 콘솔
+
+1. B계정 콘솔 → 버킷과 같은 리전 → **KMS** → **Customer managed keys**(고객 관리형 키)
+2. 목록에서 **Status**(상태) **Enabled**(활성화됨), **Key type**(키 유형) **Symmetric**(대칭), **Key usage**(키 사용) **Encrypt and decrypt**(암호화 및 해독)인지 확인
+3. 키를 열어 **ARN**을 복사하고 **Key policy**(키 정책) 탭에서 지금 누가 이 키를 쓰는지 확인(6절에서는 기존 문장을 두고 업로드 Role 문장만 더함)
+
+#### CLI
+
+```bash
+# B계정 자격증명으로 실행
+aws kms list-aliases --region <리전> \
+  --query 'Aliases[?TargetKeyId].[AliasName,TargetKeyId]' --output table
+
+aws kms describe-key --key-id <키 ID> --region <리전> \
+  --query 'KeyMetadata.[Arn,KeyManager,KeyState,KeySpec,KeyUsage,MultiRegion]' \
+  --output text
+# 기대: arn:aws:kms:<리전>:<B계정 ID>:key/<키 ID>  CUSTOMER  Enabled  SYMMETRIC_DEFAULT  ENCRYPT_DECRYPT  False
+```
+
+- 이미 다른 서비스가 쓰는 키라면 키 정책은 문장을 **더하기만** 합니다. 기존 문장을 지우거나 바꾸면 다른 서비스의 복호화가 실패할 수 있습니다.
+- 키를 바꿔 기본 암호화를 다시 설정해도 이미 올라간 객체의 암호화는 바뀌지 않습니다(3절).
+
+### KMS 비용
+
+| 항목                           | 부담 계정 | 설명                                                                  |
+|--------------------------------|-----------|-----------------------------------------------------------------------|
+| 고객 관리 키 보관              | B계정     | 키 1개 월 $1(시간 단위 계산). 업로드 계정이 늘어도 키는 1개           |
+| 자동 키 교체(켰을 때)          | B계정     | 1·2번째 교체마다 월 $1씩 더해지고 3번째부터는 늘지 않음               |
+| 삭제 예약한 키                 | 없음      | 대기 기간 동안 요금 없음. 취소하면 그 기간도 과금                     |
+| AWS 관리 키 `aws/s3`           | 없음      | 보관 요금 없음. 이 방식은 B계정 Role이 올리므로 `aws/s3`도 쓸 수 있음 |
+| KMS 요청(`GenerateDataKey` 등) | B계정     | API를 호출한 계정이 냄. 이 방식의 호출 주체는 B계정 Role              |
+
+**원문 인용과 풀이**
+
+> "Each AWS KMS key that you create in AWS KMS costs $1/month (prorated hourly)."
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/)
+
+고객 관리 키는 개수만큼 월 요금이 붙고 시간 단위로 나눠 계산합니다. 키는 받는 쪽인 B계정에 하나만 두면 되므로 업로드하는 계정이 늘어도 키 요금은 늘지 않습니다.
+
+> "no charge for customer managed KMS keys" … "scheduled for deletion"
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) (일부 발췌)
+
+삭제를 예약한 키는 대기 기간(7~30일) 동안 요금이 없습니다. 대기 중에 삭제를 취소하면 예약하지 않았던 것처럼 그 기간도 과금됩니다. AWS 관리 키(`aws/s3`)는 만들고 보관하는 요금이 없습니다.
+
+> "This price increase is capped at the second rotation."
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) (일부 발췌)
+
+자동 키 교체를 켜면 교체로 생긴 키 구성 요소 때문에 1번째와 2번째 교체에서 각각 월 $1(시간 단위 계산)이 더해지고, 그 뒤 교체로는 더 늘지 않습니다.
+
+> "AWS KMS provides a free tier of 20,000 requests/month"
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/)
+
+SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟수만큼 KMS 요청이 생깁니다. 무료 범위를 넘는 요청 단가는 같은 요금표에서 리전별로 확인합니다(요금표 예시 계산은 대칭 키 요청 1만 건당 $0.03을 씀).
+
+> "the AWS account that makes the API request is charged"
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) (일부 발췌)
+
+다른 계정의 키를 쓰면 요청 요금은 API를 호출한 계정이 냅니다. 키 보관 요금은 키를 가진 B계정이 냅니다.
+
+> "can reduce AWS KMS request costs by up to 99 percent"
+> — [Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html) (일부 발췌)
+
+버킷 키를 켜면 S3가 KMS에 보내는 요청이 줄어듭니다. 같은 문서는 절감 폭이 요청 주체 수와 요청 패턴에 따라 달라진다고 설명하므로, 업로드 계정·Role이 많을수록 절감 폭이 작아질 수 있습니다.
+
+**업로드 계정이 여러 개일 때(예: A·C·D·E 등 10개 계정의 EC2)**
+
+- KMS 키는 B계정에 1개만 둡니다. 키 정책은 B계정 업로드 Role만 허용하므로 바뀌지 않습니다.
+- 계정을 늘릴 때는 5절 신뢰 정책에 각 계정의 인스턴스 Role을 더하거나, 계정마다 B계정 업로드 Role을 따로 만듭니다. Role을 나누면 한 계정만 권한을 회수하거나 CloudTrail에서 올린 계정을 구분하기 쉽습니다. Role을 나눠도 키는 1개입니다.
+- 요청 요금은 업로드 횟수에 비례합니다. 예: 10개 계정이 하루 100건씩 올리면 월 약 30,000건이며, 무료 20,000건을 넘는 약 10,000건만 과금됩니다(버킷 키를 켜면 더 줄어듦).
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 3. B계정: 버킷 준비
+
+업로드를 받을 버킷의 소유권·공개 차단·암호화를 맞춥니다. 기본 암호화에는 2절에서 준비한 키를 씁니다. 버킷을 새로 만든다면 [S3 버킷 생성 옵션](s3_bucket_create_options.md)을 함께 봅니다.
 
 | 설정                | 권장 값                         | 이유                                                                             |
 |---------------------|---------------------------------|----------------------------------------------------------------------------------|
@@ -85,7 +268,7 @@ Account-A (region R)                         Account-B (region R)
 1. B계정 콘솔 → **S3** → 대상 버킷 선택
 2. **Permissions**(권한) 탭 → **Object Ownership**(객체 소유권) → **Edit**(편집) → **ACLs disabled (recommended)**(ACL 비활성화됨 - 권장) 선택 → **Save changes**(변경 사항 저장)
 3. **Permissions**(권한) 탭 → **Block public access (bucket settings)**(퍼블릭 액세스 차단 - 버킷 설정) → 네 항목이 모두 켜져 있는지 확인
-4. **Properties**(속성) 탭 → **Default encryption**(기본 암호화) → **Edit**(편집) → **SSE-KMS** 선택 → B계정 고객 관리 키 선택 → **Bucket Key**(버킷 키) 켬 → **Save changes**(변경 사항 저장)
+4. **Properties**(속성) 탭 → **Default encryption**(기본 암호화) → **Edit**(편집) → **SSE-KMS** 선택 → **AWS KMS 키**에서 2절 키 선택(같은 리전 키만 목록에 나오며, 목록에 없으면 키 ARN 입력) → **Bucket Key**(버킷 키) 켬 → **Save changes**(변경 사항 저장)
 
 #### 화면 예시
 
@@ -130,123 +313,109 @@ aws s3api put-bucket-encryption \
 ```
 
 - AWS 관리 키(`aws/s3`)도 이 방식에서는 쓸 수 있습니다. 요청 주체가 B계정 Role이기 때문입니다. 다만 키 정책을 바꿀 수 없어 접근 통제를 세밀하게 할 수 없으므로 고객 관리 키를 권장합니다.
-- SSE-S3로 충분하다면 암호화 설정과 [3. B계정: KMS 키 정책](#3-b계정-kms-키-정책)은 건너뜁니다. 2023년 1월 5일부터 새 객체는 기본으로 SSE-S3 암호화됩니다.
+- SSE-S3로 충분하다면 암호화 설정, [2. B계정: KMS 키 준비](#2-b계정-kms-키-준비), [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)은 건너뜁니다. 2023년 1월 5일부터 새 객체는 기본으로 SSE-S3 암호화됩니다.
+- `KMSMasterKeyID`에는 별칭 대신 키 ARN을 씁니다. 별칭은 요청하는 쪽 계정에서 해석되므로 의도하지 않은 키가 쓰일 수 있습니다.
+- 기본 암호화를 SSE-KMS로 바꿔도 이미 있는 객체의 암호화는 바뀌지 않습니다. 기존 객체까지 바꾸려면 S3 Batch Operations의 복사 작업을 씁니다.
+
+**원문 인용과 풀이**
+
+> "we recommend using a fully qualified KMS key ARN."
+> — [Using server-side encryption with AWS KMS keys (SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html) (일부 발췌)
+
+고객 관리 키를 지정할 때는 키 ID나 별칭보다 전체 키 ARN을 권장합니다.
+
+> "the encryption type of the existing Amazon S3 objects"
+> — [Specifying server-side encryption with AWS KMS (SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-kms-encryption.html) (일부 발췌)
+
+버킷 기본 암호화를 SSE-KMS로 바꿔도 기존 객체의 암호화 방식은 그대로라는 문장의 일부입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 3. B계정: KMS 키 정책
+## 4. A계정: EC2 인스턴스 Role
 
-SSE-KMS 고객 관리 키를 쓰면 키 정책에 B계정 업로드 Role을 허용하는 문장을 **추가**합니다. 4절에서 Role을 만든 뒤에 적용합니다(없는 Role ARN을 넣으면 정책 저장이 실패합니다).
+A계정 EC2에 연결한 인스턴스 Role에는 B계정 Role을 맡는 권한만 둡니다. S3 권한은 두지 않습니다. B계정 신뢰 정책(5절)이 이 Role ARN을 가리키므로 B계정 Role보다 먼저 만듭니다. 권한 정책의 `Resource`에 적는 B계정 Role은 5절에서 만들 이름을 미리 적습니다.
+
+### 권한 정책
 
 ```json
 {
-  "Sid": "AllowS3UploaderUseOfKey",
-  "Effect": "Allow",
-  "Principal": {
-    "AWS": "arn:aws:iam::<B계정 ID>:role/<B 업로드 Role>"
-  },
-  "Action": [
-    "kms:GenerateDataKey",
-    "kms:Decrypt"
-  ],
-  "Resource": "*"
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AssumeAccountBUploader",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::<B계정 ID>:role/<B 업로드 Role>"
+    }
+  ]
 }
 ```
 
-- 키 정책의 `Resource`는 `"*"`로 적으며 "이 키"를 뜻합니다.
-- `kms:Decrypt`는 업로드에도 필요합니다. `aws s3 cp`는 큰 파일을 자동으로 멀티파트로 올리고, SSE-KMS 버킷의 멀티파트 업로드에는 `kms:GenerateDataKey`와 `kms:Decrypt`가 함께 필요합니다.
-- 키 정책 전체를 이 문장 하나로 바꾸지 않습니다. 관리자 문장이 빠지면 키를 더는 관리할 수 없게 됩니다.
-- 키 정책의 기본 문장(계정 root 허용)이 남아 있다면, 같은 계정의 Role은 IAM 정책으로도 키를 쓸 수 있습니다. 이 경우 4절 Role 권한 정책에 KMS 문장을 넣는 방법도 됩니다. 어느 쪽이든 한 곳에서만 관리하도록 정합니다.
-
 ### 웹 콘솔
 
-1. B계정 콘솔 → **Key Management Service (KMS)** → **Customer managed keys**(고객 관리형 키) → 대상 키 선택
-2. **Key policy**(키 정책) 영역 → **Switch to policy view**(화면에 **Policy view (JSON)**(정책 보기(JSON))이 보이면 그것을 선택) → **Edit**(편집)
-3. **Add new statement**(새 문 추가)를 누르거나 `Statement` 배열 끝에 위 문장을 직접 추가 → **Save changes**(변경 사항 저장)
+1. A계정 콘솔 → **IAM** → **Roles**(역할) → EC2에 연결된 `<A 인스턴스 Role>` 선택
+   - Role이 없으면 **Create role**(역할 생성) → **AWS service**(AWS 서비스) → **EC2** 선택 → 이름 입력 → **Create role**(역할 생성)
+2. **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON** → 위 정책 붙여넣기 → 정책 이름(예: `assume-b-uploader`) → **Create policy**(정책 생성)
+3. Role이 EC2에 아직 연결되지 않았다면 **EC2** → **Instances**(인스턴스) → 대상 인스턴스 → **Actions**(작업) → **Security**(보안) → **Modify IAM role**(IAM 역할 수정) → Role 선택 → **Update IAM role**(IAM 역할 업데이트)
+4. 같은 인스턴스 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2**를 **Required**(필수)로 → **Save**(저장)
 
 #### 화면 예시
 
-한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15). 키 정책은 새로 만든 키의 기본 정책(계정 root 허용 문장 하나)입니다.
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
 
-1단계 **고객 관리형 키** → 대상 키 선택
+1단계 Role이 없을 때: **AWS 서비스** → 사용 사례 **EC2**
 
-![고객 관리형 키 목록에서 왼쪽 메뉴의 고객 관리형 키와 키 별칭 링크에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_customer_managed_keys.png)
+![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_service.png)
 
-2단계 **키 정책** 탭 → **정책 보기(JSON)** → **편집**
+2단계 인라인 정책 추가는 [5절 화면 예시](#5-b계정-업로드-role-생성)의 **권한 추가** → **인라인 정책 생성** → **JSON** 화면과 같습니다.
 
-![키 상세 화면에서 키 정책 탭, 정책 보기(JSON) 버튼, 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_json_view.png)
+3단계 인스턴스 선택 → **작업** → **보안** → **IAM 역할 수정**
 
-3단계 **키 정책 편집** 화면에서 **새 문 추가** 또는 편집 영역에 문장 추가 → **변경 사항 저장**
+![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_actions_security_modify_iam_role.png)
 
-![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_edit.png)
+3단계 **IAM 역할** 목록에서 `<A 인스턴스 Role>` 선택 → **IAM 역할 업데이트**(화면은 Role을 고르기 전 상태)
+
+![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_modify_iam_role.png)
+
+4단계 **작업** → **인스턴스 설정** → **인스턴스 메타데이터 옵션 수정** → **IMDSv2** **필수** → **저장**. 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 **HTTP PUT 응답 홉 제한**을 `1`로 둡니다(Amazon Linux 2023 기본값은 2)
+
+![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_instance_metadata_options.png)
 
 ### CLI
 
 ```bash
-# 현재 키 정책을 파일로 받기
-aws kms get-key-policy \
-  --key-id <키 ID> \
-  --policy-name default \
-  --query Policy --output text > key-policy.json
+# A계정 자격증명으로 실행. assume.json에 위 정책을 저장
+aws iam put-role-policy \
+  --role-name <A 인스턴스 Role> \
+  --policy-name assume-b-uploader \
+  --policy-document file://assume.json
 
-# key-policy.json의 Statement 배열에 위 문장을 추가한 뒤 적용
-aws kms put-key-policy \
-  --key-id <키 ID> \
-  --policy-name default \
-  --policy file://key-policy.json
+# 인스턴스에 Role이 없을 때만: Instance Profile을 만들고 연결
+aws iam create-instance-profile --instance-profile-name <A 인스턴스 Role>
+aws iam add-role-to-instance-profile \
+  --instance-profile-name <A 인스턴스 Role> \
+  --role-name <A 인스턴스 Role>
+aws ec2 associate-iam-instance-profile \
+  --instance-id i-xxxxxxxxxxxxxxxxx \
+  --iam-instance-profile Name=<A 인스턴스 Role>
+
+# IMDSv2 강제
+aws ec2 modify-instance-metadata-options \
+  --instance-id i-xxxxxxxxxxxxxxxxx \
+  --http-tokens required \
+  --http-endpoint enabled
 ```
 
-🟡 `put-key-policy`에 `--bypass-policy-lockout-safety-check`를 붙이지 않습니다. 이 검사는 적용하는 주체가 이후 키 정책을 바꿀 수 없게 되는 정책을 거부해 키 잠김을 막아 줍니다.
-
-### KMS 비용
-
-| 항목                           | 부담 계정 | 설명                                                                  |
-|--------------------------------|-----------|-----------------------------------------------------------------------|
-| 고객 관리 키 보관              | B계정     | 키 1개 월 $1(시간 단위 계산). 업로드 계정이 늘어도 키는 1개           |
-| 삭제 예약한 키                 | 없음      | 대기 기간 동안 요금 없음. 취소하면 그 기간도 과금                     |
-| AWS 관리 키 `aws/s3`           | 없음      | 보관 요금 없음. 이 방식은 B계정 Role이 올리므로 `aws/s3`도 쓸 수 있음 |
-| KMS 요청(`GenerateDataKey` 등) | B계정     | API를 호출한 계정이 냄. 이 방식의 호출 주체는 B계정 Role              |
-
-**원문 인용과 풀이**
-
-> "Each AWS KMS key that you create in AWS KMS costs $1/month (prorated hourly)."
-> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/)
-
-고객 관리 키는 개수만큼 월 요금이 붙고 시간 단위로 나눠 계산합니다. 키는 받는 쪽인 B계정에 하나만 두면 되므로 업로드하는 계정이 늘어도 키 요금은 늘지 않습니다.
-
-> "no charge for customer managed KMS keys" … "scheduled for deletion"
-> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) (일부 발췌)
-
-삭제를 예약한 키는 대기 기간(7~30일) 동안 요금이 없습니다. 대기 중에 삭제를 취소하면 예약하지 않았던 것처럼 그 기간도 과금됩니다. AWS 관리 키(`aws/s3`)는 만들고 보관하는 요금이 없습니다.
-
-> "AWS KMS provides a free tier of 20,000 requests/month"
-> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/)
-
-SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟수만큼 KMS 요청이 생깁니다. 무료 범위를 넘는 요청 단가는 같은 요금표에서 리전별로 확인합니다(요금표 예시 계산은 대칭 키 요청 1만 건당 $0.03을 씀).
-
-> "the AWS account that makes the API request is charged"
-> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) (일부 발췌)
-
-다른 계정의 키를 쓰면 요청 요금은 API를 호출한 계정이 냅니다. 키 보관 요금은 키를 가진 B계정이 냅니다.
-
-> "can reduce AWS KMS request costs by up to 99 percent"
-> — [Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html) (일부 발췌)
-
-버킷 키를 켜면 S3가 KMS에 보내는 요청이 줄어듭니다. 같은 문서는 절감 폭이 요청 주체 수와 요청 패턴에 따라 달라진다고 설명하므로, 업로드 계정·Role이 많을수록 절감 폭이 작아질 수 있습니다.
-
-**업로드 계정이 여러 개일 때(예: A·C·D·E 등 10개 계정의 EC2)**
-
-- KMS 키는 B계정에 1개만 둡니다. 키 정책은 B계정 업로드 Role만 허용하므로 바뀌지 않습니다.
-- 계정을 늘릴 때는 4절 신뢰 정책에 각 계정의 인스턴스 Role을 더하거나, 계정마다 B계정 업로드 Role을 따로 만듭니다. Role을 나누면 한 계정만 권한을 회수하거나 CloudTrail에서 올린 계정을 구분하기 쉽습니다. Role을 나눠도 키는 1개입니다.
-- 요청 요금은 업로드 횟수에 비례합니다. 예: 10개 계정이 하루 100건씩 올리면 월 약 30,000건이며, 무료 20,000건을 넘는 약 10,000건만 과금됩니다(버킷 키를 켜면 더 줄어듦).
+- 콘솔에서 EC2용 Role을 만들면 같은 이름의 Instance Profile이 자동으로 생깁니다. CLI로 만들 때는 위처럼 따로 만듭니다.
+- 이미 다른 Role이 연결된 인스턴스는 `associate-iam-instance-profile` 대신 `replace-iam-instance-profile-association`을 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 4. B계정: 업로드 Role 생성
+## 5. B계정: 업로드 Role 생성
 
 B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 Role을 맡을 수 있는가", 권한 정책은 "맡은 뒤 무엇을 할 수 있는가"를 정합니다.
 
@@ -337,99 +506,85 @@ aws iam put-role-policy \
   --policy-name put-upload-objects \
   --policy-document file://permission.json
 
-# 만든 Role ARN 확인 (A계정 설정과 3절 키 정책에 사용)
+# 만든 Role ARN 확인 (A계정 설정과 6절 키 정책에 사용)
 aws iam get-role --role-name <B 업로드 Role> --query Role.Arn --output text
 ```
 
-🟡 A계정 인스턴스 Role이 아직 없으면 신뢰 정책 저장이 실패합니다(존재하지 않는 Principal). 5절에서 A계정 Role을 먼저 만들고 돌아와도 됩니다.
+🟡 A계정 인스턴스 Role이 아직 없으면 신뢰 정책 저장이 실패합니다(존재하지 않는 Principal). 4절에서 A계정 Role을 먼저 만듭니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 5. A계정: EC2 인스턴스 Role
+## 6. B계정: KMS 키 정책
 
-A계정 EC2에 연결한 인스턴스 Role에는 B계정 Role을 맡는 권한만 둡니다. S3 권한은 두지 않습니다.
-
-### 권한 정책
+2절에서 준비한 키의 정책에 B계정 업로드 Role을 허용하는 문장을 **추가**합니다. 5절에서 Role을 만든 뒤에 적용합니다(없는 Role ARN을 넣으면 정책 저장이 실패합니다). 새 키를 만들 때 키 사용자로 Role을 고르지 않은 이유가 이것입니다.
 
 ```json
 {
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "AssumeAccountBUploader",
-      "Effect": "Allow",
-      "Action": "sts:AssumeRole",
-      "Resource": "arn:aws:iam::<B계정 ID>:role/<B 업로드 Role>"
-    }
-  ]
+  "Sid": "AllowS3UploaderUseOfKey",
+  "Effect": "Allow",
+  "Principal": {
+    "AWS": "arn:aws:iam::<B계정 ID>:role/<B 업로드 Role>"
+  },
+  "Action": [
+    "kms:GenerateDataKey",
+    "kms:Decrypt"
+  ],
+  "Resource": "*"
 }
 ```
 
+- 키 정책의 `Resource`는 `"*"`로 적으며 "이 키"를 뜻합니다.
+- `kms:Decrypt`는 업로드에도 필요합니다. `aws s3 cp`는 큰 파일을 자동으로 멀티파트로 올리고, SSE-KMS 버킷의 멀티파트 업로드에는 `kms:GenerateDataKey`와 `kms:Decrypt`가 함께 필요합니다.
+- 키 정책 전체를 이 문장 하나로 바꾸지 않습니다. 관리자 문장이 빠지면 키를 더는 관리할 수 없게 됩니다.
+- 키 정책의 기본 문장(계정 root 허용)이 남아 있다면, 같은 계정의 Role은 IAM 정책으로도 키를 쓸 수 있습니다. 이 경우 5절 Role 권한 정책에 KMS 문장을 넣는 방법도 됩니다. 어느 쪽이든 한 곳에서만 관리하도록 정합니다.
+
 ### 웹 콘솔
 
-1. A계정 콘솔 → **IAM** → **Roles**(역할) → EC2에 연결된 `<A 인스턴스 Role>` 선택
-   - Role이 없으면 **Create role**(역할 생성) → **AWS service**(AWS 서비스) → **EC2** 선택 → 이름 입력 → **Create role**(역할 생성)
-2. **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON** → 위 정책 붙여넣기 → 정책 이름(예: `assume-b-uploader`) → **Create policy**(정책 생성)
-3. Role이 EC2에 아직 연결되지 않았다면 **EC2** → **Instances**(인스턴스) → 대상 인스턴스 → **Actions**(작업) → **Security**(보안) → **Modify IAM role**(IAM 역할 수정) → Role 선택 → **Update IAM role**(IAM 역할 업데이트)
-4. 같은 인스턴스 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2**를 **Required**(필수)로 → **Save**(저장)
+1. B계정 콘솔 → **Key Management Service (KMS)** → **Customer managed keys**(고객 관리형 키) → 대상 키 선택
+2. **Key policy**(키 정책) 영역 → **Switch to policy view**(화면에 **Policy view (JSON)**(정책 보기(JSON))이 보이면 그것을 선택) → **Edit**(편집)
+3. **Add new statement**(새 문 추가)를 누르거나 `Statement` 배열 끝에 위 문장을 직접 추가 → **Save changes**(변경 사항 저장)
 
 #### 화면 예시
 
-한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15). 키 정책은 새로 만든 키의 기본 정책(계정 root 허용 문장 하나)입니다.
 
-1단계 Role이 없을 때: **AWS 서비스** → 사용 사례 **EC2**
+1단계 **고객 관리형 키** → 대상 키 선택
 
-![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_service.png)
+![고객 관리형 키 목록에서 왼쪽 메뉴의 고객 관리형 키와 키 별칭 링크에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_customer_managed_keys.png)
 
-2단계 인라인 정책 추가는 [4절 화면 예시](#4-b계정-업로드-role-생성)의 **권한 추가** → **인라인 정책 생성** → **JSON** 화면과 같습니다.
+2단계 **키 정책** 탭 → **정책 보기(JSON)** → **편집**
 
-3단계 인스턴스 선택 → **작업** → **보안** → **IAM 역할 수정**
+![키 상세 화면에서 키 정책 탭, 정책 보기(JSON) 버튼, 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_json_view.png)
 
-![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_actions_security_modify_iam_role.png)
+3단계 **키 정책 편집** 화면에서 **새 문 추가** 또는 편집 영역에 문장 추가 → **변경 사항 저장**
 
-3단계 **IAM 역할** 목록에서 `<A 인스턴스 Role>` 선택 → **IAM 역할 업데이트**(화면은 Role을 고르기 전 상태)
-
-![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_modify_iam_role.png)
-
-4단계 **작업** → **인스턴스 설정** → **인스턴스 메타데이터 옵션 수정** → **IMDSv2** **필수** → **저장**. 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 **HTTP PUT 응답 홉 제한**을 `1`로 둡니다(Amazon Linux 2023 기본값은 2)
-
-![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_instance_metadata_options.png)
+![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_edit.png)
 
 ### CLI
 
 ```bash
-# A계정 자격증명으로 실행. assume.json에 위 정책을 저장
-aws iam put-role-policy \
-  --role-name <A 인스턴스 Role> \
-  --policy-name assume-b-uploader \
-  --policy-document file://assume.json
+# 현재 키 정책을 파일로 받기
+aws kms get-key-policy \
+  --key-id <키 ID> \
+  --policy-name default \
+  --query Policy --output text > key-policy.json
 
-# 인스턴스에 Role이 없을 때만: Instance Profile을 만들고 연결
-aws iam create-instance-profile --instance-profile-name <A 인스턴스 Role>
-aws iam add-role-to-instance-profile \
-  --instance-profile-name <A 인스턴스 Role> \
-  --role-name <A 인스턴스 Role>
-aws ec2 associate-iam-instance-profile \
-  --instance-id i-xxxxxxxxxxxxxxxxx \
-  --iam-instance-profile Name=<A 인스턴스 Role>
-
-# IMDSv2 강제
-aws ec2 modify-instance-metadata-options \
-  --instance-id i-xxxxxxxxxxxxxxxxx \
-  --http-tokens required \
-  --http-endpoint enabled
+# key-policy.json의 Statement 배열에 위 문장을 추가한 뒤 적용
+aws kms put-key-policy \
+  --key-id <키 ID> \
+  --policy-name default \
+  --policy file://key-policy.json
 ```
 
-- 콘솔에서 EC2용 Role을 만들면 같은 이름의 Instance Profile이 자동으로 생깁니다. CLI로 만들 때는 위처럼 따로 만듭니다.
-- 이미 다른 Role이 연결된 인스턴스는 `associate-iam-instance-profile` 대신 `replace-iam-instance-profile-association`을 씁니다.
+🟡 `put-key-policy`에 `--bypass-policy-lockout-safety-check`를 붙이지 않습니다. 이 검사는 적용하는 주체가 이후 키 정책을 바꿀 수 없게 되는 정책을 거부해 키 잠김을 막아 줍니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 6. A계정 EC2: CLI profile
+## 7. A계정 EC2: CLI profile
 
 EC2 안의 AWS CLI 설정에 B계정 Role용 profile을 둡니다. CLI가 인스턴스 Role 자격증명으로 AssumeRole을 하고, 받은 임시 자격증명을 `~/.aws/cli/cache`에 두었다가 만료되면 자동으로 다시 받습니다. 서버에 Access Key를 두지 않습니다.
 
@@ -454,7 +609,7 @@ region = <리전>
 
 ---
 
-## 7. 테스트
+## 8. 테스트
 
 ```bash
 # 1. A계정 EC2: 인스턴스 Role로 동작하는지 확인
@@ -487,7 +642,7 @@ aws s3api head-object --bucket <B계정 버킷> --key <업로드 경로>/test-<�
 
 ---
 
-## 8. 공인 IP 없는 서브넷
+## 9. 공인 IP 없는 서브넷
 
 EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성은 동작합니다. 다만 인터넷으로 나가는 경로가 없으므로, EC2가 부르는 AWS 서비스마다 VPC 안의 사설 경로를 만들어 줍니다.
 
@@ -604,7 +759,7 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 | 1번이 VPC 사설 대역 IP | private DNS가 동작함                                                                                                        |
 | 1번이 공인 IP          | Endpoint의 private DNS가 꺼져 있거나 VPC DNS 속성이 꺼짐                                                                    |
 | 2번이 시간 초과        | STS로 가는 경로 없음(Endpoint 상태, Endpoint 보안 그룹의 VPC CIDR 443 인바운드, NACL, private DNS, 리전 STS 주소 사용 확인) |
-| 2번이 `AccessDenied`   | 경로는 있고 권한 문제([10. 트러블슈팅](#10-트러블슈팅))                                                                     |
+| 2번이 `AccessDenied`   | 경로는 있고 권한 문제([11. 트러블슈팅](#11-트러블슈팅))                                                                     |
 | 3번만 시간 초과        | S3 Gateway Endpoint가 EC2 서브넷 라우트 테이블에 없음                                                                       |
 
 ### 비용과 관리 경로
@@ -617,7 +772,7 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 
 ---
 
-## 9. 보안 점검표
+## 10. 보안 점검표
 
 | # | 항목                                          | 확인 방법                                                   |
 |---|-----------------------------------------------|-------------------------------------------------------------|
@@ -629,15 +784,16 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 | 6 | 버킷 Object Ownership이 `BucketOwnerEnforced` | `aws s3api get-bucket-ownership-controls`                   |
 | 7 | Block Public Access 네 항목 켬                | `aws s3api get-public-access-block`                         |
 | 8 | KMS 키를 B계정이 소유, 삭제 권한 제한         | `aws kms get-key-policy`                                    |
+| 9 | KMS 키가 버킷과 같은 리전의 대칭 키           | `aws kms describe-key`                                      |
 
 - 버킷 정책에 `aws:SecureTransport`가 `false`인 요청을 거부하는 문장을 두면 평문 HTTP 요청을 막습니다. 예시는 [버킷 정책 가이드 3절](s3_cross_account_bucket_policy_upload_guide.md#3-b계정-버킷-정책)에 있습니다.
-- A계정 VPC에 S3 Gateway Endpoint를 두면 업로드가 NAT Gateway나 인터넷을 거치지 않습니다([버킷 정책 가이드 2절](s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)). 공인 IP 없는 서브넷의 STS 경로는 [8. 공인 IP 없는 서브넷](#8-공인-ip-없는-서브넷)을 봅니다.
+- A계정 VPC에 S3 Gateway Endpoint를 두면 업로드가 NAT Gateway나 인터넷을 거치지 않습니다([버킷 정책 가이드 2절](s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)). 공인 IP 없는 서브넷의 STS 경로는 [9. 공인 IP 없는 서브넷](#9-공인-ip-없는-서브넷)을 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 10. 트러블슈팅
+## 11. 트러블슈팅
 
 | 증상                                             | 흔한 원인                                                       | 확인 방법                                                                     |
 |--------------------------------------------------|-----------------------------------------------------------------|-------------------------------------------------------------------------------|
@@ -646,44 +802,49 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 | `AssumeRole`이 `AccessDenied`                    | A계정 Role을 지우고 다시 만듦                                   | B계정 신뢰 정책을 다시 저장                                                   |
 | `get-caller-identity --profile`이 A계정으로 나옴 | profile 이름 오타, 다른 사용자의 `~/.aws/config`를 읽음         | 실행 사용자와 `aws configure list --profile upload-b` 확인                    |
 | `PutObject`가 `AccessDenied`                     | B계정 Role 권한 정책의 경로가 업로드 키와 다름                  | `Resource`의 `<업로드 경로>/*`와 실제 키를 대조                               |
-| `PutObject`가 `AccessDenied` (KMS)               | 키 정책에 B계정 Role이 없거나 `kms:Decrypt` 빠짐                | `aws kms get-key-policy`로 3절 문장 확인                                      |
-| `aws s3 sync`·`head-object`가 `AccessDenied`     | 업로드 전용 Role에 `ListBucket`·`GetObject`가 없음              | 4절 설명대로 필요한 권한만 더하거나 `aws s3 cp`로 바꿈                        |
-| 큰 파일 업로드 중 `ExpiredToken`                 | 환경 변수로 넣은 임시 자격증명이 만료됨                         | 6절 profile 방식으로 바꿈                                                     |
+| `PutObject`가 `AccessDenied` (KMS)               | 키 정책에 B계정 Role이 없거나 `kms:Decrypt` 빠짐                | `aws kms get-key-policy`로 6절 문장 확인                                      |
+| `aws s3 sync`·`head-object`가 `AccessDenied`     | 업로드 전용 Role에 `ListBucket`·`GetObject`가 없음              | 5절 설명대로 필요한 권한만 더하거나 `aws s3 cp`로 바꿈                        |
+| 큰 파일 업로드 중 `ExpiredToken`                 | 환경 변수로 넣은 임시 자격증명이 만료됨                         | 7절 profile 방식으로 바꿈                                                     |
 | 연결 시간 초과                                   | 인터넷 경로 없는 서브넷에 S3 Gateway Endpoint·STS Endpoint 없음 | 라우트 테이블과 VPC Endpoint 목록 확인                                        |
-| AssumeRole만 시간 초과 (S3는 됨)                 | STS Interface Endpoint 없음, 또는 CLI v1이 전역 주소를 씀       | [8절 확인 명령](#확인-명령)으로 DNS 확인, `sts_regional_endpoints = regional` |
+| AssumeRole만 시간 초과 (S3는 됨)                 | STS Interface Endpoint 없음, 또는 CLI v1이 전역 주소를 씀       | [9절 확인 명령](#확인-명령)으로 DNS 확인, `sts_regional_endpoints = regional` |
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 11. 확인 범위
+## 12. 확인 범위
 
 아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-14). 콘솔 절차와 명령은 실제 계정에서 실행해 보지 않았습니다.
 
-| 내용                                                                                | 확인 결과                                                                       |
-|-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| 키 정책 `Resource: "*"`, 잠금 방지 검사                                             | 공식 문서 원문 확인                                                             |
-| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`                       | 공식 문서 원문 확인                                                             |
-| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                                          | 공식 문서 원문 확인                                                             |
-| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신                    | 공식 문서 원문 확인                                                             |
-| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안                        | 공식 문서 원문 확인                                                             |
-| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로                                 | 공식 문서 원문 확인                                                             |
-| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로                          | 공식 문서 원문 확인                                                             |
-| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`                       | 공식 문서 원문 확인                                                             |
-| CLI·SDK별 `sts_regional_endpoints` 기본값                                           | 공식 문서 원문 확인                                                             |
-| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건                       | 공식 문서 원문 확인                                                             |
-| Session Manager용 Endpoint, Interface Endpoint 요금 구조                            | 공식 문서 원문 확인                                                             |
-| 전역 STS 주소가 Interface Endpoint를 거치는지                                       | 미확인                                                                          |
-| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감 | 공식 요금표·문서 원문 확인(2026-12-15)                                          |
-| Object Ownership 기본값 `BucketOwnerEnforced`                                       | 공식 문서 원문 확인                                                             |
-| 콘솔 메뉴 이름(영어 콘솔)                                                           | 공식 문서 절차 기준, 화면 직접 확인 안 함                                       |
-| 괄호 안 한국어 콘솔 이름                                                            | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지 미확인 |
+| 내용                                                                                         | 확인 결과                                                                       |
+|----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| 키 정책 `Resource: "*"`, 잠금 방지 검사                                                      | 공식 문서 원문 확인                                                             |
+| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`                                | 공식 문서 원문 확인                                                             |
+| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                                                   | 공식 문서 원문 확인                                                             |
+| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신                             | 공식 문서 원문 확인                                                             |
+| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안                                 | 공식 문서 원문 확인                                                             |
+| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로                                          | 공식 문서 원문 확인                                                             |
+| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로                                   | 공식 문서 원문 확인                                                             |
+| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`                                | 공식 문서 원문 확인                                                             |
+| CLI·SDK별 `sts_regional_endpoints` 기본값                                                    | 공식 문서 원문 확인                                                             |
+| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건                                | 공식 문서 원문 확인                                                             |
+| Session Manager용 Endpoint, Interface Endpoint 요금 구조                                     | 공식 문서 원문 확인                                                             |
+| 전역 STS 주소가 Interface Endpoint를 거치는지                                                | 미확인                                                                          |
+| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감          | 공식 요금표·문서 원문 확인(2026-12-15)                                          |
+| S3 SSE-KMS 키는 버킷과 같은 리전, 대칭 키만, 키 ARN 권장, 기존 객체 암호화 유지              | 공식 문서 원문 확인(2026-12-15)                                                 |
+| 콘솔 키 생성 단계 이름과 기본값(키 삭제 허용 체크 켜짐, 관리자·사용자 미선택 때 root 문장만) | 한국어 콘솔 화면 확인(2026-12-15)                                               |
+| 콘솔 키 사용자가 받는 권한(`kms:Encrypt`·`kms:ReEncrypt*` 포함)                              | 공식 문서 예시 정책 기준, 콘솔이 만드는 정책 원문은 대조 안 함                  |
+| 자동 키 교체 요금(1·2번째 교체 각 월 $1, 이후 증가 없음)                                     | 공식 요금표 원문 확인(2026-12-15)                                               |
+| IAM 권한 정책 `Resource`에 아직 없는 Role ARN을 적어도 저장됨                                | 미확인(신뢰·키 정책과 달리 존재 확인을 하지 않는 것으로 알려짐)                 |
+| Object Ownership 기본값 `BucketOwnerEnforced`                                                | 공식 문서 원문 확인                                                             |
+| 콘솔 메뉴 이름(영어 콘솔)                                                                    | 공식 문서 절차 기준, 화면 직접 확인 안 함                                       |
+| 괄호 안 한국어 콘솔 이름                                                                     | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지 미확인 |
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
-## 12. 기타 사항
+## 13. 기타 사항
 
 업로드 자체에는 필요 없지만, 올린 파일을 백업으로 보관하거나 정기적으로 올릴 때 더하는 운영 설정입니다.
 
@@ -792,6 +953,9 @@ systemctl list-timers s3-backup.timer
 - AWS KMS: [Key policies in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-overview.html) — ★★★☆☆
 - AWS KMS: [Change a key policy](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying.html) — ★★★☆☆
 - AWS KMS: [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) — ★★★☆☆
+- Amazon S3: [Using server-side encryption with AWS KMS keys (SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html) — ★★★☆☆
+- Amazon S3: [Specifying server-side encryption with AWS KMS (SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/specifying-kms-encryption.html) — ★★★☆☆
+- AWS KMS: [Create a symmetric encryption KMS key](https://docs.aws.amazon.com/kms/latest/developerguide/create-symmetric-cmk.html) — ★★★☆☆
 - Amazon S3: [Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html) — ★★★☆☆
 - Amazon S3: [Uploading and copying objects using multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html) — ★★★☆☆
 - Amazon S3: [Controlling ownership of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html) — ★★★☆☆
