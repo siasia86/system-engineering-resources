@@ -268,11 +268,15 @@ aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> --re
 
 ![수락 대기 중인 피어링 연결 상세 화면에서 상태와 요청 수락 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_pending_acceptance.png)
 
+---
+
 → **3·4단계** **Accept request**(요청 수락) 확인 창: 요청자 VPC·CIDR·소유자 ID가 A계정 값인지 확인
 
 - **Accept request**(요청 수락)
 
 ![VPC 피어링 연결 요청 수락 확인 창에서 요청 수락 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_accept_dialog.png)
+
+---
 
 → 수락 뒤 피어링 연결 상세
 

@@ -502,7 +502,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 3. **Add permissions**(권한 추가)에서 **Create inline policy**(인라인 정책 생성) 선택 → 편집 영역의 기본 내용을 위 권한 정책으로 바꿈 → **Next**(다음)
 4. **Role name**(역할 이름)에 `<A 인스턴스 Role>` 입력 → **Create role**(역할 생성)
 5. **EC2** → **Instances**(인스턴스) → 대상 인스턴스 선택 → **Actions**(작업) → **Security**(보안) → **Modify IAM role**(IAM 역할 수정) → **IAM role**(IAM 역할)에서 `<A 인스턴스 Role>` 선택 → **Update IAM role**(IAM 역할 업데이트)
-6. 같은 인스턴스 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2**를 **Required**(필수)로, 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한)을 `1`로(Amazon Linux 2023 기본값은 2) → **Save**(저장)
+6. **EC2** → **Instances**(인스턴스) → 5단계와 같은 인스턴스 선택 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2**를 **Required**(필수)로, 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한)을 `1`로(Amazon Linux 2023 기본값은 2) → **Save**(저장)
 
 - 3단계 화면에 **Create inline policy**(인라인 정책 생성)가 없으면 정책을 고르지 않고 **Next**(다음)로 넘어가 Role을 만든 뒤, Role의 **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON**에서 더합니다([5절 화면 예시](#5-b계정-업로드-role-생성)와 같음).
 - 콘솔에서 EC2용 Role을 만들면 같은 이름의 Instance Profile이 자동으로 생기므로 5단계 목록에 바로 나옵니다.
@@ -545,6 +545,16 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 - **Update IAM role**(IAM 역할 업데이트)
 
 ![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_modify_iam_role.png)
+
+---
+
+→ **6단계** **Instances**(인스턴스) 목록
+
+- 5단계와 같은 인스턴스 선택 → **Actions**(작업)
+- **Instance settings**(인스턴스 설정)
+- 하위 메뉴 맨 아래의 **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정)
+
+![인스턴스 목록에서 작업 버튼, 인스턴스 설정 메뉴, 인스턴스 메타데이터 옵션 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_actions_instance_settings_metadata.png)
 
 ---
 

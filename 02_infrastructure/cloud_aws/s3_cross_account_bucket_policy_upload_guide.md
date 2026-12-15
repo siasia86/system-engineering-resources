@@ -110,6 +110,8 @@ A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일
 
 ![엔드포인트 생성 화면의 서비스 목록에서 유형이 Gateway인 s3 서비스 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_service.png)
 
+---
+
 → **3단계** **Route tables**(라우팅 테이블)
 
 - EC2가 속한 서브넷의 라우트 테이블 행 체크
@@ -203,7 +205,7 @@ B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 �
 3. **Add permissions**(권한 추가)에서 **Create inline policy**(인라인 정책 생성) 선택 → 편집 영역의 기본 내용을 위 정책으로 바꿈(B 버킷이 SSE-KMS면 [KMS 암호화](#kms-암호화)의 A계정 정책도 더함) → **Next**(다음)
 4. **Role name**(역할 이름)에 `<업로드 Role>` 입력 → **Create role**(역할 생성)
 5. **EC2** → **Instances**(인스턴스) → 대상 인스턴스 선택 → **Actions**(작업) → **Security**(보안) → **Modify IAM role**(IAM 역할 수정) → **IAM role**(IAM 역할)에서 `<업로드 Role>` 선택 → **Update IAM role**(IAM 역할 업데이트)
-6. 같은 인스턴스 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2**를 **Required**(필수)로, 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한)을 `1`로(Amazon Linux 2023 기본값은 2) → **Save**(저장)
+6. **EC2** → **Instances**(인스턴스) → 5단계와 같은 인스턴스 선택 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2**를 **Required**(필수)로, 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한)을 `1`로(Amazon Linux 2023 기본값은 2) → **Save**(저장)
 
 - 3단계 화면에 **Create inline policy**(인라인 정책 생성)가 없으면 정책을 고르지 않고 **Next**(다음)로 넘어가 Role을 만든 뒤, Role의 **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON**에서 더합니다([EC2에 이미 Role이 있을 때](#ec2에-이미-role이-있을-때)의 화면과 같음).
 - 콘솔에서 EC2용 Role을 만들면 같은 이름의 Instance Profile이 자동으로 생기므로 5단계 목록에 바로 나옵니다.
@@ -219,12 +221,16 @@ B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 �
 
 ![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_create_role_ec2_service.png)
 
+---
+
 → **3단계** **Add permissions**(권한 추가)
 
 - **Create inline policy**(인라인 정책 생성) 선택
 - 정책 편집 영역: 기본 내용을 위 정책으로 바꿈 → **Next**(다음)
 
 ![역할 생성의 권한 추가 화면에서 인라인 정책 생성 선택과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_create_role_ec2_inline_policy.png)
+
+---
 
 → **5단계** **Instances**(인스턴스) 목록
 
@@ -234,12 +240,26 @@ B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 �
 
 ![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_actions_security_modify_iam_role.png)
 
+---
+
 → **5단계** **Modify IAM role**(IAM 역할 수정)
 
 - **IAM role**(IAM 역할): `<업로드 Role>` 선택
 - **Update IAM role**(IAM 역할 업데이트)
 
 ![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_modify_iam_role.png)
+
+---
+
+→ **6단계** **Instances**(인스턴스) 목록
+
+- 5단계와 같은 인스턴스 선택 → **Actions**(작업)
+- **Instance settings**(인스턴스 설정)
+- 하위 메뉴 맨 아래의 **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정)
+
+![인스턴스 목록에서 작업 버튼, 인스턴스 설정 메뉴, 인스턴스 메타데이터 옵션 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_actions_instance_settings_metadata.png)
+
+---
 
 → **6단계** **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정)
 
@@ -354,6 +374,8 @@ aws ec2 describe-instances --instance-ids i-xxxxxxxxxxxxxxxxx \
 
 ![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_role_create_inline_policy.png)
 
+---
+
 → **2단계** 정책 편집기
 
 - **JSON**
@@ -407,6 +429,8 @@ aws iam get-instance-profile --instance-profile-name <Instance Profile 이름> \
 - **Bucket name**(버킷 이름): `<B계정 버킷>` 입력
 
 ![버킷 만들기 화면의 일반 구성에서 범용 버킷 유형과 버킷 이름 입력칸에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_create_bucket_general.png)
+
+---
 
 → **3단계** **Object Ownership**(객체 소유권), **Block Public Access**(퍼블릭 액세스 차단)
 
