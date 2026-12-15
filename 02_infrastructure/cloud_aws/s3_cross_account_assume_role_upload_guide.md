@@ -730,6 +730,8 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 2. Role 유형으로 **AWS account**(AWS 계정) 선택 → **Another AWS account**(다른 AWS 계정) 선택 → **Account ID**(계정 ID)에 `<A계정 ID>` 입력 → **Next**(**Require external ID**(외부 ID 필요)는 켜지 않음. 켜면 콘솔 역할 전환이 막히고 CLI·API로만 맡을 수 있습니다)
 3. 권한 선택 화면은 건너뛰고(**Next**(다음)) Role 이름 `<B 업로드 Role>` 입력 → **Create role**(역할 생성)
 4. 만든 Role → **Trust relationships**(신뢰 관계) 탭 → **Edit trust policy**(신뢰 정책 편집) → Principal을 위 신뢰 정책처럼 `arn:aws:iam::<A계정 ID>:role/<A 인스턴스 Role>`로 바꿈 → **Update policy**(정책 업데이트)
+   - `<A 인스턴스 Role>`은 [4절](#4-a계정-ec2-인스턴스-role-만들기와-연결)에서 A계정에 만들어 EC2에 연결한 Role의 이름입니다(예: `ec2-uploader-a` → `arn:aws:iam::<A계정 ID>:role/ec2-uploader-a`). 정확한 ARN은 A계정 **IAM** → **Roles**(역할) → 해당 Role의 **ARN**에서 복사합니다.
+   - 4절의 Role이 아직 없으면 저장이 실패합니다. 4절을 먼저 마칩니다.
 5. **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON** → 위 권한 정책 붙여넣기 → 정책 이름(예: `put-upload-objects`) → **Create policy**(정책 생성)
 6. (선택) **Summary**(요약) 영역 → **Edit**(편집) → **Maximum session duration**(최대 세션 기간)을 업로드 시간에 맞게 조정(기본 1시간, 1~12시간) → **Save changes**(변경 사항 저장)
 
@@ -752,7 +754,7 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 → **4단계** 만든 Role 상세
 
 - **Trust relationships**(신뢰 관계) 탭
-- **Edit trust policy**(신뢰 정책 편집) → Principal을 위 신뢰 정책처럼 바꿈 → **Update policy**(정책 업데이트)
+- **Edit trust policy**(신뢰 정책 편집) → Principal을 위 신뢰 정책처럼 `arn:aws:iam::<A계정 ID>:role/<A 인스턴스 Role>`(4절에서 만든 Role)로 바꿈 → **Update policy**(정책 업데이트)
 
 ![역할 상세 화면에서 신뢰 관계 탭과 신뢰 정책 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_trust_relationships.png)
 
