@@ -4,12 +4,12 @@ A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일
 
 ## 목차
 
-| 섹션                                                                                                                                        |
-|---------------------------------------------------------------------------------------------------------------------------------------------|
-| [1. 개요](#1-개요) / [2. A계정: S3 Gateway Endpoint 생성](#2-a계정-s3-gateway-endpoint-생성) / [3. B계정: 버킷 정책](#3-b계정-버킷-정책)    |
-| [4. A계정: IAM 정책](#4-a계정-iam-정책) / [5. A계정: VPC Endpoint 정책 (선택)](#5-a계정-vpc-endpoint-정책-선택) / [6. 테스트](#6-테스트)    |
-| [7. 보안 보완 사항](#7-보안-보완-사항) / [8. 작업 유형별 선택](#8-작업-유형별-선택) / [9. 트러블슈팅](#9-트러블슈팅) / [10. 비용](#10-비용) |
-| [11. 확인 체크리스트](#11-확인-체크리스트) / [12. 확인 범위](#12-확인-범위) / [13. 기타 사항](#13-기타-사항)                                |
+| 섹션                                                                                                                                                                     |
+|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [1. 개요](#1-개요) / [2. A계정: S3 Gateway Endpoint 생성](#2-a계정-s3-gateway-endpoint-생성) / [3. A계정: 업로드 Role 만들기와 연결](#3-a계정-업로드-role-만들기와-연결) |
+| [4. B계정: 버킷 만들기와 버킷 정책](#4-b계정-버킷-만들기와-버킷-정책) / [5. A계정: VPC Endpoint 정책 (선택)](#5-a계정-vpc-endpoint-정책-선택) / [6. 테스트](#6-테스트)   |
+| [7. 보안 보완 사항](#7-보안-보완-사항) / [8. 작업 유형별 선택](#8-작업-유형별-선택) / [9. 트러블슈팅](#9-트러블슈팅) / [10. 비용](#10-비용)                              |
+| [11. 확인 체크리스트](#11-확인-체크리스트) / [12. 확인 범위](#12-확인-범위) / [13. 기타 사항](#13-기타-사항)                                                             |
 
 ---
 
@@ -21,8 +21,15 @@ A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일
 |--------------------------------|-----------|---------------------------------------------------------------|
 | EC2 IAM Role(Instance Profile) | A계정     | EC2에 임시 자격증명을 주고, B계정 버킷에 쓸 권한을 허용합니다 |
 | 버킷 정책                      | B계정     | A계정의 업로드 Role이 버킷에 쓰는 것을 허용합니다             |
+| S3 버킷                        | B계정     | 업로드한 객체를 받습니다                                      |
 | S3 Gateway Endpoint            | A계정 VPC | 같은 리전 S3 트래픽을 NAT Gateway나 인터넷 없이 보냅니다      |
 | VPC Endpoint 정책(선택)        | A계정 VPC | Endpoint를 거쳐 갈 수 있는 S3 범위를 제한합니다               |
+
+### 전제
+
+- A계정에 업로드할 EC2가 이미 실행 중이고, EC2에 AWS CLI v2가 설치되어 있습니다(Amazon Linux 2023은 기본 포함).
+- A계정 EC2와 B계정 버킷은 같은 리전에 둡니다. S3 Gateway Endpoint는 같은 리전 버킷에만 쓰입니다.
+- 그 밖의 리소스(S3 Gateway Endpoint, A계정 업로드 Role, B계정 버킷과 버킷 정책)는 이 문서에서 새로 만듭니다. 이미 있는 Role·버킷을 쓰는 방법은 3·4절에 있습니다.
 
 ### 구성도
 
@@ -37,6 +44,18 @@ A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일
 │  (vpce-xxxx)              │          │    (Allow Role + VPCE)    │
 └───────────────────────────┘          └───────────────────────────┘
 ```
+
+### 설정 순서
+
+버킷 정책이 Endpoint ID와 Role ARN을 가리키므로 아래 순서로 진행합니다.
+
+| 순서 | 계정  | 작업                                | 앞 단계가 필요한 이유                                      |
+|------|-------|-------------------------------------|------------------------------------------------------------|
+| 2    | A계정 | S3 Gateway Endpoint 만들기          | 없음                                                       |
+| 3    | A계정 | 업로드 Role 만들기, 기존 EC2에 연결 | 없음                                                       |
+| 4    | B계정 | 버킷 만들기, 버킷 정책              | 정책 Principal이 3의 Role, 조건이 2의 Endpoint ID를 가리킴 |
+| 5    | A계정 | VPC Endpoint 정책(선택)             | 2의 Endpoint에 붙임                                        |
+| 6    | A계정 | 테스트                              | 2~4가 끝나야 업로드됨                                      |
 
 ### 장점과 주의점
 
@@ -140,7 +159,247 @@ A계정 VPC와 B계정 버킷이 같은 리전에 있어야 Gateway Endpoint를 
 
 ---
 
-## 3. B계정: 버킷 정책
+## 3. A계정: 업로드 Role 만들기와 연결
+
+이미 실행 중인 A계정 EC2에 연결할 업로드 Role을 새로 만들고, B계정 버킷에 쓰는 권한을 줍니다. 4절 버킷 정책의 Principal이 이 Role ARN을 가리키므로 버킷 정책보다 먼저 만듭니다. EC2에 이미 다른 Role이 연결되어 있다면 [EC2에 이미 Role이 있을 때](#ec2에-이미-role이-있을-때)를 봅니다.
+
+### 권한 정책
+
+4절 버킷 정책과 같은 범위(`s3:PutObject`, 업로드 경로)로 맞춥니다.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UploadToAccountBBucket",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::<B계정 버킷>/<업로드 경로>/*"
+    }
+  ]
+}
+```
+
+B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 더합니다. 자세한 내용은 [KMS 암호화](#kms-암호화)에 있습니다.
+
+### 웹 콘솔
+
+1. A계정 콘솔 → **IAM** → **Roles**(역할) → **Create role**(역할 생성)
+2. **Trusted entity type**(신뢰할 수 있는 엔터티 유형) **AWS service**(AWS 서비스) → **Use case**(사용 사례)에서 **EC2** 선택 → **Next**(다음)
+3. **Add permissions**(권한 추가)에서 **Create inline policy**(인라인 정책 생성) 선택 → 편집 영역의 기본 내용을 위 정책으로 바꿈(B 버킷이 SSE-KMS면 [KMS 암호화](#kms-암호화)의 A계정 정책도 더함) → **Next**(다음)
+4. **Role name**(역할 이름)에 `<업로드 Role>` 입력 → **Create role**(역할 생성)
+5. **EC2** → **Instances**(인스턴스) → 대상 인스턴스 선택 → **Actions**(작업) → **Security**(보안) → **Modify IAM role**(IAM 역할 수정) → **IAM role**(IAM 역할)에서 `<업로드 Role>` 선택 → **Update IAM role**(IAM 역할 업데이트)
+6. 같은 인스턴스 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2**를 **Required**(필수)로, 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한)을 `1`로(Amazon Linux 2023 기본값은 2) → **Save**(저장)
+
+- 3단계 화면에 **Create inline policy**(인라인 정책 생성)가 없으면 정책을 고르지 않고 **Next**(다음)로 넘어가 Role을 만든 뒤, Role의 **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON**에서 더합니다([EC2에 이미 Role이 있을 때](#ec2에-이미-role이-있을-때)의 화면과 같음).
+- 콘솔에서 EC2용 Role을 만들면 같은 이름의 Instance Profile이 자동으로 생기므로 5단계 목록에 바로 나옵니다.
+
+#### 화면 예시
+
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 정책의 버킷 이름과 경로는 예시 값입니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14·15).
+
+![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_create_role_ec2_service.png)
+
+→ **2단계** **Select trusted entity**(신뢰할 수 있는 엔터티 선택)
+
+- **Trusted entity type**(신뢰할 수 있는 엔터티 유형): **AWS service**(AWS 서비스)
+- **Use case**(사용 사례): **EC2** 선택 → **Next**(다음)
+
+![역할 생성의 권한 추가 화면에서 인라인 정책 생성 선택과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_create_role_ec2_inline_policy.png)
+
+→ **3단계** **Add permissions**(권한 추가)
+
+- **Create inline policy**(인라인 정책 생성) 선택
+- 정책 편집 영역: 기본 내용을 위 정책으로 바꿈 → **Next**(다음)
+
+![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_actions_security_modify_iam_role.png)
+
+→ **5단계** **Instances**(인스턴스) 목록
+
+- 대상 인스턴스 선택 → **Actions**(작업)
+- **Security**(보안)
+- **Modify IAM role**(IAM 역할 수정)
+
+![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_modify_iam_role.png)
+
+→ **5단계** **Modify IAM role**(IAM 역할 수정)
+
+- **IAM role**(IAM 역할): `<업로드 Role>` 선택
+- **Update IAM role**(IAM 역할 업데이트)
+
+![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_instance_metadata_options.png)
+
+→ **6단계** **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정)
+
+- **IMDSv2**: **Required**(필수)
+- **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한): 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 `1`
+- **Save**(저장)
+
+### CLI
+
+EC2가 이 Role을 맡을 수 있게 하는 신뢰 정책입니다. `ec2-trust.json`으로 저장합니다.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": { "Service": "ec2.amazonaws.com" },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+```
+
+```bash
+# A계정 자격증명으로 실행
+# 1. Role 만들기
+aws iam create-role \
+  --role-name <업로드 Role> \
+  --assume-role-policy-document file://ec2-trust.json
+
+# 2. 위 정책을 upload-policy.json에 저장하고 인라인 정책으로 추가
+aws iam put-role-policy \
+  --role-name <업로드 Role> \
+  --policy-name cross-account-s3-upload \
+  --policy-document file://upload-policy.json
+
+# 3. Instance Profile을 만들고 Role 넣기 (콘솔에서는 자동)
+aws iam create-instance-profile --instance-profile-name <업로드 Role>
+aws iam add-role-to-instance-profile \
+  --instance-profile-name <업로드 Role> \
+  --role-name <업로드 Role>
+
+# 4. 실행 중인 EC2에 연결
+aws ec2 associate-iam-instance-profile \
+  --instance-id i-xxxxxxxxxxxxxxxxx \
+  --iam-instance-profile Name=<업로드 Role>
+
+# 5. IMDSv2 강제, 홉 제한 1 (같은 인스턴스의 컨테이너가 IMDS를 쓰면 2)
+aws ec2 modify-instance-metadata-options \
+  --instance-id i-xxxxxxxxxxxxxxxxx \
+  --http-tokens required \
+  --http-put-response-hop-limit 1 \
+  --http-endpoint enabled
+```
+
+**원문 인용과 풀이**
+
+> "the instance profile is created for you with the same name as the role."
+> — [Create a role to give permissions to an AWS service](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-service.html) (일부 발췌)
+
+콘솔은 Role과 같은 이름의 Instance Profile을 자동으로 만들고, CLI로 만들 때는 위 3번처럼 따로 만듭니다. EC2에 연결하는 대상은 Role이 아니라 Instance Profile입니다.
+
+### EC2에 이미 Role이 있을 때
+
+> "You can only attach one IAM role to an instance"
+> — [IAM roles for Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html) (일부 발췌)
+
+인스턴스 하나에는 Role을 하나만 연결할 수 있습니다. 이미 다른 Role이 연결되어 있다면 새 Role로 바꾸지 말고, 연결된 Role에 위 정책을 인라인 정책으로 더합니다. 이 경우 4절 버킷 정책의 `<업로드 Role>`에는 이미 연결된 Role 이름을 씁니다.
+
+1. **EC2** → **Instances**(인스턴스) → 대상 인스턴스 선택 → 아래 **Security**(보안) 탭에서 **IAM Role**(IAM 역할) 이름 확인
+2. **IAM** → **Roles**(역할) → 그 Role 선택 → **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON** → 위 정책 붙여넣기 → 정책 이름(예: `cross-account-s3-upload`) → **Create policy**(정책 생성)
+3. 위 웹 콘솔 6단계처럼 IMDSv2를 확인
+
+#### 화면 예시
+
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
+
+![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_role_create_inline_policy.png)
+
+→ **2단계** **Permissions**(권한) 탭
+
+- **Add permissions**(권한 추가)
+- **Create inline policy**(인라인 정책 생성)
+
+![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_inline_policy_json_editor.png)
+
+→ **2단계** 정책 편집기
+
+- **JSON**
+- 정책 편집 영역: 위 정책 붙여넣기
+
+#### CLI
+
+```bash
+# A계정 자격증명으로 실행: 인스턴스에 연결된 Instance Profile 확인
+aws ec2 describe-iam-instance-profile-associations \
+  --filters Name=instance-id,Values=i-xxxxxxxxxxxxxxxxx \
+  --query 'IamInstanceProfileAssociations[].IamInstanceProfile.Arn' --output text
+
+# Instance Profile에 들어 있는 Role 이름 확인
+aws iam get-instance-profile --instance-profile-name <Instance Profile 이름> \
+  --query 'InstanceProfile.Roles[].RoleName' --output text
+```
+
+- 확인한 Role에 `put-role-policy`로 위 정책을 더합니다.
+- `replace-iam-instance-profile-association`으로 새 Role로 교체하면 기존 Role의 권한이 사라져, 그 Role을 쓰던 다른 작업이 멈출 수 있습니다.
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 4. B계정: 버킷 만들기와 버킷 정책
+
+업로드를 받을 B계정 버킷을 만들고, 3절에서 만든 Role만 쓸 수 있도록 버킷 정책을 붙입니다. 이미 있는 버킷을 쓴다면 [기존 버킷을 쓸 때](#기존-버킷을-쓸-때)를 봅니다.
+
+### 버킷 만들기
+
+#### 웹 콘솔
+
+1. B계정 콘솔 → 리전 선택기에서 **A계정 VPC와 같은 리전** 선택 → **S3** → **Create bucket**(버킷 만들기)
+2. **General configuration**(일반 구성): **Bucket type**(버킷 유형) **General purpose**(범용) → **Bucket name**(버킷 이름)에 `<B계정 버킷>` 입력
+3. **Object Ownership**(객체 소유권) **ACLs disabled (recommended)**(ACL 비활성화됨(권장))와 **Block all public access**(모든 퍼블릭 액세스 차단) 체크가 기본으로 켜져 있는지 확인
+4. **Default encryption**(기본 암호화)는 기본값 **SSE-S3** 그대로 둠. SSE-KMS를 쓰려면 [KMS 암호화](#kms-암호화)를 먼저 봄
+5. 나머지는 기본값 그대로 두고 **Create bucket**(버킷 만들기)
+
+- 화면에 **버킷 네임스페이스** 항목이 보이면 기본값 **글로벌 네임스페이스**를 그대로 둡니다.
+
+#### 화면 예시
+
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 리전은 자리표시자로 가렸습니다. 버킷 이름은 예시 값입니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
+
+![버킷 만들기 화면의 일반 구성에서 범용 버킷 유형과 버킷 이름 입력칸에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_create_bucket_general.png)
+
+→ **2단계** **General configuration**(일반 구성)
+
+- **Bucket type**(버킷 유형): **General purpose**(범용)
+- **Bucket name**(버킷 이름): `<B계정 버킷>` 입력
+
+![버킷 만들기 화면에서 ACL 비활성화됨(권장)과 모든 퍼블릭 액세스 차단 체크 상자에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_create_bucket_ownership_public_access.png)
+
+→ **3단계** **Object Ownership**(객체 소유권), **Block Public Access**(퍼블릭 액세스 차단)
+
+- **ACLs disabled (recommended)**(ACL 비활성화됨(권장)) 선택 확인
+- **Block all public access**(모든 퍼블릭 액세스 차단) 체크 확인
+
+#### CLI
+
+```bash
+# B계정 자격증명으로 실행 (us-east-1이면 --create-bucket-configuration을 뺌)
+aws s3api create-bucket \
+  --bucket <B계정 버킷> \
+  --region <리전> \
+  --create-bucket-configuration LocationConstraint=<리전>
+```
+
+- 새 범용 버킷은 ACL 비활성화(`BucketOwnerEnforced`), 퍼블릭 액세스 차단 네 항목, SSE-S3 기본 암호화가 기본값이라 따로 설정할 것이 없습니다.
+
+> "Regions outside of `us-east-1` require the appropriate `LocationConstraint` to be specified"
+> — [AWS CLI: create-bucket](https://docs.aws.amazon.com/cli/latest/reference/s3api/create-bucket.html) (일부 발췌)
+
+`us-east-1`이 아닌 리전에 버킷을 만들 때는 `--create-bucket-configuration LocationConstraint=<리전>`을 함께 줍니다.
+
+### 기존 버킷을 쓸 때
+
+이미 있는 B계정 버킷에 올린다면 버킷을 만드는 대신 객체 소유권을 확인합니다.
+
+1. B계정 콘솔 → **S3** → 대상 버킷 선택
+2. **Permissions**(권한) 탭 → **Object Ownership**(객체 소유권)이 **Bucket owner enforced**(버킷 소유자 적용)인지 확인(다르면 [객체 소유권](#객체-소유권) 참고)
+
+### 버킷 정책
 
 B계정 버킷에 아래 정책을 적용합니다. Principal은 A계정 전체(`:root`)가 아니라 업로드 Role ARN으로 지정하고, 업로드 경로와 동작을 좁힙니다.
 
@@ -184,6 +443,7 @@ B계정 버킷에 아래 정책을 적용합니다. Principal은 A계정 전체(
 - `:root` Principal은 "A계정 안에서 IAM 정책으로 허용받은 누구나"라는 뜻입니다. A계정에 S3 전체 권한을 가진 다른 Role이 있으면 그 Role도 B 버킷에 쓸 수 있게 되므로, Role ARN으로 좁히는 편이 안전합니다.
 - `s3:PutObject` 하나로 일반 업로드와 멀티파트 업로드(`CreateMultipartUpload`, `CompleteMultipartUpload`)를 모두 처리합니다. 업로드 결과를 A계정에서 다시 읽어야 할 때만 `s3:GetObject`(객체 ARN)와 `s3:ListBucket`(버킷 ARN)을 별도 Statement로 더합니다.
 - `DenyInsecureTransport`는 HTTP(평문) 요청을 거부합니다. AWS CLI와 SDK는 기본적으로 HTTPS를 쓰므로 정상 업로드에는 영향이 없습니다.
+- 버킷 정책의 Principal은 3절에서 만든 Role을 가리켜야 하므로 Role을 먼저 만듭니다. Role을 지우고 같은 이름으로 다시 만들면 정책에 저장된 Principal이 옛 Role을 가리키게 되므로, 버킷 정책을 다시 저장합니다.
 
 > 🟡 `aws:sourceVpce` 조건은 선택사항입니다. 넣으면 해당 Endpoint를 거친 요청만 허용됩니다. 넣었는데 EC2 서브넷의 라우트 테이블에 Endpoint가 연결되지 않았다면, 요청이 NAT Gateway로 나가서 AccessDenied가 납니다.
 
@@ -194,13 +454,17 @@ B계정 버킷에 아래 정책을 적용합니다. Principal은 A계정 전체(
 
 Endpoint를 거친 요청에는 공인 IP가 없어서 버킷 정책에 `aws:SourceIp` 조건을 쓸 수 없습니다. 같은 페이지는 IP로 제한하려면 `aws:VpcSourceIp`를 쓰라고 안내합니다. "어느 Endpoint를 거쳤는가"로 제한할 때는 위 예시처럼 `aws:sourceVpce`를 씁니다. 두 조건은 확인하는 대상이 다르므로 목적에 맞게 고릅니다.
 
-### 웹 콘솔
+> "the principal ID appears in resource-based policies"
+> — [IAM JSON policy elements: Principal](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html) (일부 발췌)
 
-1. B계정 콘솔 → **S3** → 대상 버킷 선택
-2. **Permissions**(권한) 탭 → **Object Ownership**(객체 소유권)이 **Bucket owner enforced**(버킷 소유자 적용)인지 확인(다르면 [객체 소유권](#객체-소유권) 참고)
-3. **Permissions**(권한) 탭 → **Bucket policy**(버킷 정책) → **Edit**(편집)
-4. 위 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈
-5. **Save changes**(변경 사항 저장)
+Role을 지우면 정책의 Principal이 ARN 대신 예전 Role의 고유 ID로 보이고, 같은 이름의 새 Role에는 적용되지 않습니다.
+
+#### 웹 콘솔
+
+1. B계정 콘솔 → **S3** → 버킷 선택
+2. **Permissions**(권한) 탭 → **Bucket policy**(버킷 정책) → **Edit**(편집)
+3. 위 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈
+4. **Save changes**(변경 사항 저장)
 
 #### 화면 예시
 
@@ -208,11 +472,11 @@ Endpoint를 거친 요청에는 공인 IP가 없어서 버킷 정책에 `aws:Sou
 
 ![버킷 정책 편집 화면의 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_bucket_policy_edit.png)
 
-→ **3·4단계** **Bucket policy**(버킷 정책) 편집
+→ **2·3단계** **Bucket policy**(버킷 정책) 편집
 
 - 정책 편집 영역: 위 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈
 
-### CLI
+#### CLI
 
 ```bash
 # B계정 자격증명으로 실행. bucket-policy.json에 위 정책을 저장
@@ -222,65 +486,6 @@ aws s3api put-bucket-policy \
 
 # 적용된 정책 확인
 aws s3api get-bucket-policy --bucket <B계정 버킷> --query Policy --output text
-```
-
-[⬆ 목차로 돌아가기](#목차)
-
----
-
-## 4. A계정: IAM 정책
-
-EC2에 연결한 A계정 IAM Role에 아래 정책을 추가합니다. 버킷 정책과 같은 범위로 맞춥니다.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "UploadToAccountBBucket",
-      "Effect": "Allow",
-      "Action": "s3:PutObject",
-      "Resource": "arn:aws:s3:::<B계정 버킷>/<업로드 경로>/*"
-    }
-  ]
-}
-```
-
-B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 더합니다. 자세한 내용은 [KMS 암호화](#kms-암호화)에 있습니다.
-
-### 웹 콘솔
-
-1. A계정 콘솔 → **IAM** → **Roles**(역할) → EC2에 연결된 `<업로드 Role>` 선택
-2. **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON**
-3. 위 정책을 붙여넣음. B 버킷이 SSE-KMS를 쓰면 [KMS 암호화](#kms-암호화)의 A계정 정책도 더함
-4. 정책 이름 입력(예: `cross-account-s3-upload`) → **Create policy**(정책 생성)
-
-#### 화면 예시
-
-한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14). 역할 이름과 ARN도 가렸습니다.
-
-![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_role_create_inline_policy.png)
-
-→ **2단계** **Permissions**(권한) 탭
-
-- **Add permissions**(권한 추가)
-- **Create inline policy**(인라인 정책 생성)
-
-![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_inline_policy_json_editor.png)
-
-→ **2·3단계** 정책 편집기
-
-- **JSON**
-- 정책 편집 영역: 기본 내용을 위 정책으로 바꿈
-
-### CLI
-
-```bash
-# A계정 자격증명으로 실행. upload-policy.json에 위 정책을 저장
-aws iam put-role-policy \
-  --role-name <업로드 Role> \
-  --policy-name cross-account-s3-upload \
-  --policy-document file://upload-policy.json
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -488,28 +693,9 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷>
 
 EC2 Role의 임시 자격증명은 인스턴스 메타데이터 서비스(IMDS)에서 받습니다. IMDSv2를 강제하면 세션 토큰 없이는 메타데이터를 읽을 수 없어서, 웹 애플리케이션의 SSRF 취약점 등으로 자격증명이 새어 나가는 경로가 줄어듭니다.
 
-```bash
-# A계정에서 실행: IMDSv2 강제, 홉 제한 1
-aws ec2 modify-instance-metadata-options \
-  --instance-id i-xxxxxxxxxxxxxxxxx \
-  --http-tokens required \
-  --http-put-response-hop-limit 1 \
-  --region <리전>
-```
+설정 방법은 [3. A계정: 업로드 Role 만들기와 연결](#3-a계정-업로드-role-만들기와-연결)의 웹 콘솔 6단계와 CLI 5번에 있습니다.
 
 - 홉 제한 1이면 인스턴스 밖으로 토큰 응답이 나가지 않습니다. 같은 인스턴스에서 컨테이너가 IMDS를 써야 한다면 2로 둡니다.
-
-웹 콘솔에서는 A계정 **EC2** → **Instances**(인스턴스) → 대상 인스턴스 선택 → **Actions**(작업) → **Instance settings**(인스턴스 설정) → **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정) → **IMDSv2** **Required**(필수), **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한) `1` → **Save**(저장)를 누릅니다.
-
-화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
-
-![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_instance_metadata_options.png)
-
-→ **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정)
-
-- **IMDSv2**: **Required**(필수)
-- **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한): `1`(같은 인스턴스의 컨테이너가 IMDS를 쓰면 `2`)
-- **Save**(저장)
 
 ### Organizations 조건 (같은 조직인 경우)
 
@@ -793,17 +979,19 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 ## 11. 확인 체크리스트
 
-| # | 항목                                 | 확인 방법                                       |
-|---|--------------------------------------|-------------------------------------------------|
-| 1 | Gateway Endpoint 생성                | describe-vpc-endpoints                          |
-| 2 | 라우트 테이블에 pl-xxx 경로          | describe-route-tables                           |
-| 3 | B계정 버킷 정책 (업로드 Role만 허용) | s3api get-bucket-policy                         |
-| 4 | A계정 IAM Role (B버킷 PutObject)     | iam get-role-policy                             |
-| 5 | B 버킷 Object Ownership              | s3api get-bucket-ownership-controls             |
-| 6 | B 버킷 기본 암호화와 KMS 키 정책     | s3api get-bucket-encryption, kms get-key-policy |
-| 7 | EC2 IMDSv2 강제                      | ec2 describe-instances (MetadataOptions)        |
-| 8 | 자격증명이 EC2 Role인지              | sts get-caller-identity                         |
-| 9 | EC2 → S3 업로드와 B계정 확인         | aws s3 cp, s3api head-object                    |
+| #  | 항목                                 | 확인 방법                                       |
+|----|--------------------------------------|-------------------------------------------------|
+| 1  | Gateway Endpoint 생성                | describe-vpc-endpoints                          |
+| 2  | 라우트 테이블에 pl-xxx 경로          | describe-route-tables                           |
+| 3  | B계정 버킷 정책 (업로드 Role만 허용) | s3api get-bucket-policy                         |
+| 4  | 업로드 Role이 EC2에 연결됨           | ec2 describe-iam-instance-profile-associations  |
+| 5  | B 버킷이 A계정 VPC와 같은 리전       | s3api get-bucket-location                       |
+| 6  | A계정 IAM Role (B버킷 PutObject)     | iam get-role-policy                             |
+| 7  | B 버킷 Object Ownership              | s3api get-bucket-ownership-controls             |
+| 8  | B 버킷 기본 암호화와 KMS 키 정책     | s3api get-bucket-encryption, kms get-key-policy |
+| 9  | EC2 IMDSv2 강제                      | ec2 describe-instances (MetadataOptions)        |
+| 10 | 자격증명이 EC2 Role인지              | sts get-caller-identity                         |
+| 11 | EC2 → S3 업로드와 B계정 확인         | aws s3 cp, s3api head-object                    |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -813,29 +1001,34 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 아래 AWS 공식 문서에서 이 문서의 인용문을 원문과 대조했습니다(마지막 대조 2026-12-04). 정책과 명령 예시는 실제 계정에서 실행해 보지 않았습니다.
 
-| 내용                                                                                | 확인 결과                                                                         |
-|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| Gateway Endpoint 무료, 같은 리전만                                                  | 공식 문서 원문 확인                                                               |
-| Endpoint 경유 시 `aws:SourceIp` 불가, `aws:VpcSourceIp` 안내                        | 공식 문서 원문 확인                                                               |
-| Endpoint 정책 예시의 `s3:ResourceAccount`                                           | 공식 문서 예시 확인                                                               |
-| Object Ownership 기본값과 Object writer 소유                                        | 공식 문서 원문 확인                                                               |
-| `AccessControlListNotSupported` 오류                                                | 공식 문서 원문 확인                                                               |
-| `aws/s3` 관리 키 계정 간 공유 불가, 키 정책 변경 불가                               | 공식 문서 원문 확인                                                               |
-| 고객 관리 키의 외부 계정 허용                                                       | 공식 문서 원문 확인                                                               |
-| 멀티파트 업로드의 `kms:Decrypt`·`kms:GenerateDataKey`                               | 공식 문서 원문 확인                                                               |
-| `s3:PutObject`가 멀티파트 시작·완료를 포함                                          | 공식 권한 표 확인(`UploadPart`는 원문 미확인)                                     |
-| Pre-signed URL 최대 7일, 임시 자격증명 만료 시 무효                                 | 공식 문서 원문 확인                                                               |
-| 단일 PUT 5GB                                                                        | 공식 문서 원문 확인                                                               |
-| `credential_source = Ec2InstanceMetadata`                                           | 공식 문서 원문 확인                                                               |
-| `aws:PrincipalOrgID`                                                                | 공식 문서 원문 확인                                                               |
-| 복제본 소유자 변경, 다른 계정 버킷의 Access Point                                   | 공식 문서 원문 확인                                                               |
-| CloudTrail 데이터 이벤트 기본 미기록, `vpcEndpointId` 필드                          | 공식 문서 원문 확인(`vpcEndpointId`는 일반 필드 정의로 확인)                      |
-| NAT Gateway 시간당·GB당 요금, S3 전송 요금 예외, 저장 비용은 버킷 소유자            | 공식 요금표·문서 원문 확인                                                        |
-| Endpoint 정책이 막는 AWS 소유 버킷의 구체적인 이름                                  | 미확인(서비스·OS별 공식 문서에서 확인)                                            |
-| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감 | 공식 요금표·문서 원문 확인(2026-12-15)                                            |
-| S3가 대신 부르는 계정 간 KMS 호출의 청구 계정                                       | 미확인                                                                            |
-| 콘솔 메뉴 이름(영어 콘솔)                                                           | 공식 문서 절차 기준, 화면 직접 확인 안 함                                         |
-| 괄호 안 한국어 콘솔 이름                                                            | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지는 미확인 |
+| 내용                                                                                                  | 확인 결과                                                                          |
+|-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| Gateway Endpoint 무료, 같은 리전만                                                                    | 공식 문서 원문 확인                                                                |
+| Endpoint 경유 시 `aws:SourceIp` 불가, `aws:VpcSourceIp` 안내                                          | 공식 문서 원문 확인                                                                |
+| Endpoint 정책 예시의 `s3:ResourceAccount`                                                             | 공식 문서 예시 확인                                                                |
+| Object Ownership 기본값과 Object writer 소유                                                          | 공식 문서 원문 확인                                                                |
+| `AccessControlListNotSupported` 오류                                                                  | 공식 문서 원문 확인                                                                |
+| `aws/s3` 관리 키 계정 간 공유 불가, 키 정책 변경 불가                                                 | 공식 문서 원문 확인                                                                |
+| 고객 관리 키의 외부 계정 허용                                                                         | 공식 문서 원문 확인                                                                |
+| 멀티파트 업로드의 `kms:Decrypt`·`kms:GenerateDataKey`                                                 | 공식 문서 원문 확인                                                                |
+| `s3:PutObject`가 멀티파트 시작·완료를 포함                                                            | 공식 권한 표 확인(`UploadPart`는 원문 미확인)                                      |
+| Pre-signed URL 최대 7일, 임시 자격증명 만료 시 무효                                                   | 공식 문서 원문 확인                                                                |
+| 단일 PUT 5GB                                                                                          | 공식 문서 원문 확인                                                                |
+| `credential_source = Ec2InstanceMetadata`                                                             | 공식 문서 원문 확인                                                                |
+| `aws:PrincipalOrgID`                                                                                  | 공식 문서 원문 확인                                                                |
+| 복제본 소유자 변경, 다른 계정 버킷의 Access Point                                                     | 공식 문서 원문 확인                                                                |
+| CloudTrail 데이터 이벤트 기본 미기록, `vpcEndpointId` 필드                                            | 공식 문서 원문 확인(`vpcEndpointId`는 일반 필드 정의로 확인)                       |
+| NAT Gateway 시간당·GB당 요금, S3 전송 요금 예외, 저장 비용은 버킷 소유자                              | 공식 요금표·문서 원문 확인                                                         |
+| Endpoint 정책이 막는 AWS 소유 버킷의 구체적인 이름                                                    | 미확인(서비스·OS별 공식 문서에서 확인)                                             |
+| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감                   | 공식 요금표·문서 원문 확인(2026-12-15)                                             |
+| S3가 대신 부르는 계정 간 KMS 호출의 청구 계정                                                         | 미확인                                                                             |
+| 콘솔 메뉴 이름(영어 콘솔)                                                                             | 공식 문서 절차 기준, 화면 직접 확인 안 함                                          |
+| 괄호 안 한국어 콘솔 이름                                                                              | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지는 미확인  |
+| 새 범용 버킷 기본값(ACL 비활성화, 퍼블릭 액세스 차단, SSE-S3), `create-bucket`의 `LocationConstraint` | 공식 문서 원문 확인(2026-12-15)                                                    |
+| 인스턴스당 Role 하나, 콘솔 Role 생성 때 Instance Profile 자동 생성, EC2 신뢰 정책                     | 공식 문서 원문 확인(2026-12-15)                                                    |
+| Role을 지운 뒤 리소스 기반 정책에 고유 ID가 남음                                                      | 공식 문서 원문 확인(2026-12-15)                                                    |
+| 아직 없는 Role ARN을 Principal로 넣은 버킷 정책의 저장 거부                                           | 미확인(공식 문서에서 원문을 찾지 못함). 설정 순서는 이를 피하도록 Role을 먼저 만듦 |
+| 역할 생성 2단계의 인라인 정책 생성 화면                                                               | 한국어 콘솔 화면 확인(2026-12-15). 역할 생성 버튼은 누르지 않음                    |
 
 [⬆ 목차로 돌아가기](#목차)
 

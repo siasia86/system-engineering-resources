@@ -991,7 +991,7 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 | 8 | KMS 키를 B계정이 소유, 삭제 권한 제한         | `aws kms get-key-policy`                                    |
 | 9 | KMS 키가 버킷과 같은 리전의 대칭 키           | `aws kms describe-key`                                      |
 
-- 버킷 정책에 `aws:SecureTransport`가 `false`인 요청을 거부하는 문장을 두면 평문 HTTP 요청을 막습니다. 예시는 [버킷 정책 가이드 3절](s3_cross_account_bucket_policy_upload_guide.md#3-b계정-버킷-정책)에 있습니다.
+- 버킷 정책에 `aws:SecureTransport`가 `false`인 요청을 거부하는 문장을 두면 평문 HTTP 요청을 막습니다. 예시는 [버킷 정책 가이드 4절](s3_cross_account_bucket_policy_upload_guide.md#4-b계정-버킷-만들기와-버킷-정책)에 있습니다.
 - A계정 VPC에 S3 Gateway Endpoint를 두면 업로드가 NAT Gateway나 인터넷을 거치지 않습니다([버킷 정책 가이드 2절](s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)). 공인 IP 없는 서브넷의 STS 경로는 [9. 공인 IP 없는 서브넷](#9-공인-ip-없는-서브넷)을 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
