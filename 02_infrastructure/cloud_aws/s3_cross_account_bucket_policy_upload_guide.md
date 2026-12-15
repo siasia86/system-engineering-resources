@@ -104,17 +104,17 @@ A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일
 
 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
 
-![엔드포인트 생성 화면의 서비스 목록에서 유형이 Gateway인 s3 서비스 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_service.png)
-
 → **2단계** **Services**(서비스) 목록
 
 - `s3`로 검색 → `com.amazonaws.<리전>.s3` 중 **Type**(유형)이 **Gateway**인 행 선택
 
-![라우팅 테이블 목록 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_route_table.png)
+![엔드포인트 생성 화면의 서비스 목록에서 유형이 Gateway인 s3 서비스 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_service.png)
 
 → **3단계** **Route tables**(라우팅 테이블)
 
 - EC2가 속한 서브넷의 라우트 테이블 행 체크
+
+![라우팅 테이블 목록 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_route_table.png)
 
 ### CLI
 
@@ -199,21 +199,19 @@ B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 �
 
 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 정책의 버킷 이름과 경로는 예시 값입니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14·15).
 
-![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_create_role_ec2_service.png)
-
 → **2단계** **Select trusted entity**(신뢰할 수 있는 엔터티 선택)
 
 - **Trusted entity type**(신뢰할 수 있는 엔터티 유형): **AWS service**(AWS 서비스)
 - **Use case**(사용 사례): **EC2** 선택 → **Next**(다음)
 
-![역할 생성의 권한 추가 화면에서 인라인 정책 생성 선택과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_create_role_ec2_inline_policy.png)
+![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_create_role_ec2_service.png)
 
 → **3단계** **Add permissions**(권한 추가)
 
 - **Create inline policy**(인라인 정책 생성) 선택
 - 정책 편집 영역: 기본 내용을 위 정책으로 바꿈 → **Next**(다음)
 
-![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_actions_security_modify_iam_role.png)
+![역할 생성의 권한 추가 화면에서 인라인 정책 생성 선택과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_create_role_ec2_inline_policy.png)
 
 → **5단계** **Instances**(인스턴스) 목록
 
@@ -221,20 +219,22 @@ B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 �
 - **Security**(보안)
 - **Modify IAM role**(IAM 역할 수정)
 
-![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_modify_iam_role.png)
+![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_actions_security_modify_iam_role.png)
 
 → **5단계** **Modify IAM role**(IAM 역할 수정)
 
 - **IAM role**(IAM 역할): `<업로드 Role>` 선택
 - **Update IAM role**(IAM 역할 업데이트)
 
-![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_instance_metadata_options.png)
+![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_modify_iam_role.png)
 
 → **6단계** **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정)
 
 - **IMDSv2**: **Required**(필수)
 - **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한): 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 `1`
 - **Save**(저장)
+
+![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_instance_metadata_options.png)
 
 ### CLI
 
@@ -307,19 +307,19 @@ aws ec2 modify-instance-metadata-options \
 
 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
 
-![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_role_create_inline_policy.png)
-
 → **2단계** **Permissions**(권한) 탭
 
 - **Add permissions**(권한 추가)
 - **Create inline policy**(인라인 정책 생성)
 
-![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_inline_policy_json_editor.png)
+![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_role_create_inline_policy.png)
 
 → **2단계** 정책 편집기
 
 - **JSON**
 - 정책 편집 영역: 위 정책 붙여넣기
+
+![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/iam_inline_policy_json_editor.png)
 
 #### CLI
 
@@ -361,19 +361,19 @@ aws iam get-instance-profile --instance-profile-name <Instance Profile 이름> \
 
 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 리전은 자리표시자로 가렸습니다. 버킷 이름은 예시 값입니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
 
-![버킷 만들기 화면의 일반 구성에서 범용 버킷 유형과 버킷 이름 입력칸에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_create_bucket_general.png)
-
 → **2단계** **General configuration**(일반 구성)
 
 - **Bucket type**(버킷 유형): **General purpose**(범용)
 - **Bucket name**(버킷 이름): `<B계정 버킷>` 입력
 
-![버킷 만들기 화면에서 ACL 비활성화됨(권장)과 모든 퍼블릭 액세스 차단 체크 상자에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_create_bucket_ownership_public_access.png)
+![버킷 만들기 화면의 일반 구성에서 범용 버킷 유형과 버킷 이름 입력칸에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_create_bucket_general.png)
 
 → **3단계** **Object Ownership**(객체 소유권), **Block Public Access**(퍼블릭 액세스 차단)
 
 - **ACLs disabled (recommended)**(ACL 비활성화됨(권장)) 선택 확인
 - **Block all public access**(모든 퍼블릭 액세스 차단) 체크 확인
+
+![버킷 만들기 화면에서 ACL 비활성화됨(권장)과 모든 퍼블릭 액세스 차단 체크 상자에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_create_bucket_ownership_public_access.png)
 
 #### CLI
 
@@ -470,11 +470,11 @@ Role을 지우면 정책의 Principal이 ARN 대신 예전 Role의 고유 ID로 
 
 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 버킷 ARN은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
 
-![버킷 정책 편집 화면의 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_bucket_policy_edit.png)
-
 → **2·3단계** **Bucket policy**(버킷 정책) 편집
 
 - 정책 편집 영역: 위 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈
+
+![버킷 정책 편집 화면의 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/s3_bucket_policy_edit.png)
 
 #### CLI
 
@@ -682,12 +682,12 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷>
 
 화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
 
-![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/kms_key_policy_edit.png)
-
 → **Edit key policy**(키 정책 편집)
 
 - **Add new statement**(새 문 추가)를 누르거나 `Statement` 배열에 위 Statement를 직접 더함
 - **Save changes**(변경 사항 저장)
+
+![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/kms_key_policy_edit.png)
 
 ### EC2 자격증명 보호 (IMDSv2)
 
