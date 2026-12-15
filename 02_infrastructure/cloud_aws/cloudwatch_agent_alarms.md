@@ -280,7 +280,7 @@ aws cloudwatch set-alarm-state --alarm-name "prod-web01-mem-high" \
     --state-value ALARM --state-reason "notification test"
 ```
 
-여러 경보를 묶는 복합 경보(composite alarm)는 다른 경보들의 상태를 규칙식으로 조합합니다. 예를 들어 "CPU 높음 AND 응답 지연 높음"일 때만 알림을 보내 알림 소음을 줄일 수 있습니다. 복합 경보는 SNS 알림은 보낼 수 있지만 EC2 동작이나 Auto Scaling 동작은 할 수 없습니다.
+여러 경보를 묶는 복합 경보(composite alarm)는 다른 경보들의 상태를 규칙식으로 조합합니다. 예를 들어 "CPU 높음 AND 응답 지연 높음"일 때만 알림을 보내 알림 소음을 줄일 수 있습니다. [복합 경보](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutCompositeAlarm.html)는 SNS 알림, Lambda 함수 호출, Systems Manager OpsItem·Incident Manager 인시던트 생성은 할 수 있지만 EC2 동작이나 Auto Scaling 동작은 할 수 없습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -380,6 +380,6 @@ VPC에 인터넷 경로가 없는 사설 서브넷 인스턴스는 CloudWatch(`m
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

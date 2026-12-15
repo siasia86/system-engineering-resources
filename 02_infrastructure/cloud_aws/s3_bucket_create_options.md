@@ -23,7 +23,7 @@ S3 버킷 생성 시 선택하는 주요 옵션을 Web Console 기준으로 정�
 | 스토리지 클래스 | S3 Standard, IA, Glacier 등 전체   | S3 Express One Zone 전용              |
 | 가용 영역       | 리전 내 다중 AZ                    | 단일 AZ                               |
 | 지연 시간       | 일반 (수십 ms)                     | 한 자릿수 ms (10배 빠름)              |
-| 내구성          | 99.999999999% (11 nine)            | 명시되지 않음 (단일 AZ)               |
+| 내구성          | 99.999999999% (11 nine)            | 수치 미기재 (단일 AZ 안에만 저장)     |
 | 가격            | 낮음                               | 높음 (성능 프리미엄)                  |
 | Object Lock     | ✅ 지원                            | ❌ 미지원                             |
 | Lifecycle       | ✅ 지원                            | 🟡 만료만 지원 (전환 미지원)          |
@@ -31,7 +31,7 @@ S3 버킷 생성 시 선택하는 주요 옵션을 Web Console 기준으로 정�
 | 버전 관리       | ✅ 지원                            | ❌ 미지원                             |
 | 용도            | 일반 백업, 로그, 정적 웹, 아카이브 | ML 학습 데이터, 고빈도 트랜잭션, 캐시 |
 
-🟡 디렉터리 버킷은 단일 AZ 장애 시 데이터 손실 위험이 있습니다. 중요 데이터에는 범용 버킷을 사용합니다.
+🟡 디렉터리 버킷(S3 Express One Zone)은 단일 AZ 안의 여러 장치에 중복 저장하지만 AZ 간에는 중복 저장하지 않으며, 가용성은 단일 AZ 기준 99.95%로 설계되었습니다([High performance workloads](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html)). 단일 AZ 장애 시 데이터 손실 위험이 있습니다. 중요 데이터에는 범용 버킷을 사용합니다.
 
 ---
 
@@ -47,9 +47,10 @@ S3 버킷 생성 시 선택하는 주요 옵션을 Web Console 기준으로 정�
 | DR 구성           | 메인 리전과 다른 리전에 복제 버킷 구성                        |
 
 ```bash
-# 서울 리전 버킷 생성 예시
+# 서울 리전 버킷 생성 예시 (계정 리전 네임스페이스, 3절 참고)
 aws s3api create-bucket \
-  --bucket my-bucket-123456789012-ap-northeast-2 \
+  --bucket my-bucket-123456789012-ap-northeast-2-an \
+  --bucket-namespace account-regional \
   --region ap-northeast-2 \
   --create-bucket-configuration LocationConstraint=ap-northeast-2
 ```
@@ -62,31 +63,57 @@ aws s3api create-bucket \
 
 ### 글로벌 네임스페이스 vs 계정-리전 네임스페이스
 
-| 항목                    | 글로벌 네임스페이스만  | 계정ID + 리전 포함 (권장)  |
-|-------------------------|------------------------|----------------------------|
-| 이름 충돌               | 🟡 타 계정과 충돌 가능 | ✅ 계정ID로 유일성 보장    |
-| 버킷 소유 계정 식별     | ❌ 불가                | ✅ 이름에서 즉시 파악      |
-| Terraform 재사용        | 🟡 하드코딩 필요       | ✅ 변수 조합으로 자동 생성 |
-| S3 Confused Deputy 방지 | ❌ 취약                | ✅ 계정ID 검증으로 방어    |
-| 멀티 리전 운영          | 🟡 이름 충돌 위험      | ✅ 리전별 구분 명확        |
+| 항목                | 글로벌 네임스페이스 (기본)                       | 계정 리전 네임스페이스 (권장)     |
+|---------------------|--------------------------------------------------|-----------------------------------|
+| 이름 충돌           | 🟡 타 계정과 충돌 가능                           | ✅ 계정·리전 접미사로 구분        |
+| 버킷 소유 계정 식별 | 🟡 이름에 계정ID를 넣어도 표시일 뿐 보장 없음    | ✅ 접미사의 계정만 생성 가능      |
+| Terraform 재사용    | 🟡 하드코딩 필요                                 | ✅ 변수 조합으로 자동 생성        |
+| 버킷 이름 선점      | ❌ 다른 계정이 먼저 만들거나 삭제 후 재생성 가능 | ✅ 다른 계정의 생성 요청은 거부됨 |
+| 멀티 리전 운영      | 🟡 이름 충돌 위험                                | ✅ 리전별 구분 명확               |
 
-> S3 Confused Deputy: 공격자가 동일한 이름의 버킷을 다른 계정에 생성하여
-> IAM Policy의 Resource ARN이 의도치 않은 버킷을 가리키게 만드는 공격입니다.
-> 버킷 이름에 계정ID를 포함하면 이름 자체가 달라지므로 혼동이 불가합니다.
+계정 리전 네임스페이스는 이름에 계정ID와 리전을 넣는 것만으로 적용되지 않습니다. 이름이 `{접두사}-{계정ID}-{리전}-an` 형식이어야 하고, `CreateBucket` 요청에 `x-amz-bucket-namespace: account-regional` 헤더(CLI는 `--bucket-namespace account-regional`)를 함께 지정해야 합니다. 이 헤더 없이 만든 버킷은 기본값인 글로벌 네임스페이스에 속하므로, 이름에 계정ID가 들어 있어도 다른 계정이 그 이름을 먼저 만들 수 있습니다([Namespaces for general purpose buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/gpbucketnamespaces.html)).
+
+- 접미사(`-{계정ID}-{리전}-an`)도 63자 제한에 포함됩니다.
+- 콘솔은 접미사를 자동으로 붙이고, API·CLI는 접미사까지 포함한 전체 이름을 지정합니다.
+- 디렉터리 버킷은 지원하지 않습니다(`aws s3api create-bucket help`의 `--bucket-namespace` 설명).
+- 중동(바레인)·중동(UAE) 리전은 지원하지 않습니다.
+- `s3:x-amz-bucket-namespace` 조건 키로 계정 리전 네임스페이스 생성만 허용하도록 IAM 정책·SCP·RCP에서 강제할 수 있습니다.
+
+> 버킷 이름 선점(bucket name squatting): 다른 계정이 예측 가능한 이름의 버킷을 먼저 만들거나,
+> 삭제된 버킷 이름으로 다시 만들어 원래 버킷으로 가야 할 요청을 받는 문제입니다.
+> 글로벌 네임스페이스에서는 이름에 계정ID를 넣어도 막을 수 없으며, AWS도 버킷 이름 규칙을
+> 가용성·보안 검증 수단으로 쓰지 말라고 안내합니다.
+
+실제 방어 수단은 다음과 같습니다.
+
+- 계정 리전 네임스페이스로 생성: 다른 계정이 같은 접미사로 버킷을 만드는 요청은 거부됩니다.
+- 요청에 `--expected-bucket-owner {계정ID}` 지정(버킷 소유자 조건): 버킷 소유 계정이 다르면 `Access Denied`로 실패합니다. `CreateBucket`·`ListBuckets`에는 적용되지 않습니다([Verifying bucket ownership with bucket owner condition](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-owner-condition.html)).
+- IAM 정책에 `aws:ResourceAccount` 조건: 요청 대상 리소스의 소유 계정을 비교해 지정한 계정 소유 리소스만 허용하거나 나머지를 거부합니다([AWS global condition context keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html#condition-keys-resourceaccount)).
 
 ```
-권장 네이밍 패턴:
-  {목적}-{계정ID}-{리전}
+권장 네이밍 패턴 (계정 리전 네임스페이스):
+  {목적}-{계정ID}-{리전}-an
 
 예시:
-  game-resource-db-123456789012-ap-northeast-2
-  backup-logs-123456789012-ap-northeast-2
+  game-resource-db-123456789012-ap-northeast-2-an
+  backup-logs-123456789012-ap-northeast-2-an
 ```
 
 ```bash
-# Terraform 예시
-bucket = "${var.purpose}-${data.aws_caller_identity.current.account_id}-${var.region}"
+# AWS CLI 예시
+aws s3api create-bucket \
+  --bucket backup-logs-123456789012-ap-northeast-2-an \
+  --bucket-namespace account-regional \
+  --region ap-northeast-2 \
+  --create-bucket-configuration LocationConstraint=ap-northeast-2
 ```
+
+```bash
+# Terraform 예시 (이름 조합만)
+bucket = "${var.purpose}-${data.aws_caller_identity.current.account_id}-${var.region}-an"
+```
+
+🟡 Terraform aws provider가 버킷 네임스페이스 지정을 지원하는지는 확인하지 못했습니다. 이름만 위처럼 만들고 네임스페이스를 지정하지 않으면 계정 리전 네임스페이스가 적용되지 않으므로, 사용하는 provider 버전 문서에서 해당 인수를 확인한 뒤 씁니다. CloudFormation은 `BucketNamespace: "account-regional"` 속성을 지원합니다.
 
 ### 이름 규칙 제약
 
@@ -181,7 +208,7 @@ aws s3api list-object-versions \
 | `CostCenter`  | `cc-1234`             | 비용 배분                    |
 | `DataClass`   | `internal` / `public` | 데이터 분류 (보안 정책 적용) |
 
-태그는 비용 배분(Cost Allocation Tags), S3 Lifecycle 조건, IAM Policy 조건(ABAC)에 활용됩니다.
+버킷 태그는 비용 배분(Cost Allocation Tags)과 IAM Policy 조건(ABAC)에 활용됩니다. S3 Lifecycle 규칙의 필터는 버킷 태그가 아니라 객체 태그(와 prefix)를 기준으로 합니다([Tagging your objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-tagging.html)).
 
 ---
 
@@ -453,6 +480,6 @@ SSE-KMS 버킷에 Cross-account로 접근할 때 권한이 누락되기 쉬운 �
 
 **작성일**: 2026-08-12
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

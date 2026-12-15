@@ -220,40 +220,52 @@ CloudTrail에서는 정상적인 Vault Role의 `kms:Decrypt`, `kms:Encrypt`, `km
 - 예상하지 않은 Principal·리전·시간대의 KMS API 호출
 
 ```bash
-KEY_ID="alias/vault-unseal-key"
+KEY_ALIAS="alias/vault-unseal-key"
 REGION="ap-northeast-2"
 
+# 별칭은 describe-key에서만 쓰고 키 ARN으로 바꿔 둠
+# get-key-policy·cancel-key-deletion·enable-key는 키 ID 또는 키 ARN만 받음
+KEY_ARN=$(aws kms describe-key --key-id "$KEY_ALIAS" --region "$REGION" \
+    --query KeyMetadata.Arn --output text)
+
 # 키 상태와 현재 Key Policy 확인
-aws kms describe-key --key-id "$KEY_ID" --region "$REGION"
+aws kms describe-key --key-id "$KEY_ARN" --region "$REGION"
 aws kms get-key-policy \
-    --key-id "$KEY_ID" \
+    --key-id "$KEY_ARN" \
     --policy-name default \
     --region "$REGION"
 
-# 최근 KMS Decrypt와 키 삭제 관련 이벤트 확인
+# 최근 7일 KMS Decrypt 중 이 키의 이벤트만 확인
+# Event History는 속성 필터를 하나만 받으므로 키 ARN은 --query로 거름
 aws cloudtrail lookup-events \
     --lookup-attributes AttributeKey=EventName,AttributeValue=Decrypt \
+    --start-time "$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
     --region "$REGION" \
-    --max-results 50
+    --query "Events[?contains(CloudTrailEvent, '${KEY_ARN}')].[EventTime,Username]" \
+    --output text
+
+# 키 삭제 관련 이벤트 확인
 aws cloudtrail lookup-events \
     --lookup-attributes AttributeKey=EventName,AttributeValue=ScheduleKeyDeletion \
     --region "$REGION" \
     --max-results 50
 ```
 
-CloudTrail Event History는 보존 기간이 제한되므로 장기 감사가 필요하면 조직 단위 Trail과 중앙 로그 저장소를 구성합니다. Vault가 실행되는 Role의 `Decrypt` 호출이 예상한 리전과 Principal에서 발생하는지 확인하고, KMS Key Policy 변경에는 별도 승인과 알림을 적용합니다.
+`EventName=Decrypt`만으로 조회하면 S3·EBS 등 다른 서비스가 호출한 Decrypt까지 섞이므로 시간 범위와 키 ARN으로 좁힙니다. [CloudTrail Event History](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html)는 최근 90일의 관리 이벤트만, 조회한 리전 하나에서만 보여 주며 속성 필터는 하나와 시간 범위만 지정할 수 있습니다. 장기 감사가 필요하면 조직 단위 Trail과 중앙 로그 저장소를 구성합니다. Vault가 실행되는 Role의 `Decrypt` 호출이 예상한 리전과 Principal에서 발생하는지 확인하고, KMS Key Policy 변경에는 별도 승인과 알림을 적용합니다.
 
 AWS KMS 키의 영구 삭제는 일반적인 백업 복원으로 되돌릴 수 없습니다. 삭제가 예약된 상태라면 삭제 대기 기간 안에 다음 명령으로 취소할 수 있지만, 영구 삭제 후 새 KMS 키를 같은 별칭으로 만들어도 기존 Vault 암호문을 복호화할 수 없습니다.
+
+[KMS 키 삭제 문서](https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html)에 따르면 별칭은 대기 기간이 끝나 키가 삭제될 때 함께 삭제됩니다. 그래도 별칭이 바뀌거나 지워진 경우에 대비해 키 ARN을 Vault 설정·운영 기록에 미리 남겨 두고, 아래 명령의 `KEY_ARN`에는 그 값을 씁니다.
 
 ```bash
 # 삭제 예약 상태에서만 취소 가능 — 승인된 복구 절차에서 실행
 aws kms cancel-key-deletion \
-    --key-id "$KEY_ID" \
+    --key-id "$KEY_ARN" \
     --region "$REGION"
 
 # 비활성화된 키를 활성화 — 원인과 승인 상태를 먼저 확인
 aws kms enable-key \
-    --key-id "$KEY_ID" \
+    --key-id "$KEY_ARN" \
     --region "$REGION"
 ```
 
@@ -549,6 +561,6 @@ AWS 단일 환경에서 일반 Secret만 관리한다면 AWS Secrets Manager의 
 
 **작성일**: 2026-08-20
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

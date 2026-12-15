@@ -517,7 +517,7 @@ B계정 IAM User의 Access Key를 A계정 EC2에 넣는 방식은 빠르지만 �
 B계정에 업로드 전용 Role을 만들고, A계정 EC2 Role이 그 Role을 맡아(AssumeRole) 업로드합니다. 업로드 요청은 B계정 주체로 처리됩니다. 웹 콘솔·CLI 단계별 절차와 상시 운영은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md)에 있습니다.
 
 - 객체 소유권과 KMS 키가 모두 B계정 안에서 해결되므로, 계정 간 KMS 키 정책을 따로 열 필요가 없습니다.
-- 권한을 회수할 때는 B계정 Role의 신뢰 정책만 고치면 됩니다.
+- 새 AssumeRole은 B계정 Role의 신뢰 정책만 고치면 막힙니다. 이미 발급된 세션은 만료 전까지 유효하므로 함께 끊어야 하면 Role의 활성 세션을 회수합니다([Revoke IAM role temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html), [AssumeRole 가이드의 권한 회수와 교체](s3_cross_account_assume_role_upload_guide.md#권한-회수와-교체)).
 - 업로드 기록(CloudTrail)이 B계정에 남습니다.
 
 B계정 업로드 Role의 신뢰 정책은 A계정 업로드 Role을 Principal로 두고 `sts:AssumeRole`을 허용합니다. A계정 Role에는 B계정 Role ARN에 대한 `sts:AssumeRole`을 허용합니다. 신뢰 정책과 권한 정책의 전체 예시, ExternalId, 세션 유효 기간은 [STS AssumeRole 설정 가이드](sts_assume_role.md#4-trust-policy-설정)에 있습니다.
@@ -837,6 +837,6 @@ A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업�
 
 **작성일**: 2026-04-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

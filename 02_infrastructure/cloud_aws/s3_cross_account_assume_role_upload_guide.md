@@ -39,14 +39,16 @@ Account-A (region R)                         Account-B (region R)
 
 다른 계정 S3에 올리는 방법은 크게 두 가지입니다. 버킷 정책 방식(A계정 Role이 직접 쓰기)은 [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md)에 웹·CLI 절차가 있습니다.
 
-| 관점             | 버킷 정책 방식 (A계정 Role이 직접 쓰기)  | AssumeRole 방식 (이 문서)                                     |
-|------------------|------------------------------------------|---------------------------------------------------------------|
-| 권한이 있는 위치 | A계정 IAM 정책과 B계정 버킷 정책 두 곳   | B계정 Role 한 곳. A계정에는 `sts:AssumeRole`만 둠             |
-| 권한 회수        | 양쪽을 고쳐야 확실함                     | B계정 Role의 신뢰 정책만 고치면 즉시 막힘                     |
-| KMS 키 정책      | B계정 키 정책에 A계정 Role을 허용해야 함 | B계정 Role만 허용하면 됨(계정 간 키 허용 불필요)              |
-| 업로드 기록      | CloudTrail에 A계정 Role이 남음           | B계정 CloudTrail에 Role 세션 이름으로 남음                    |
-| 구성 난이도      | 단순(Role 하나, 정책 두 개)              | Role이 하나 더 늘고 CLI profile 설정이 필요                   |
-| 맞는 경우        | 서버 몇 대, 단순 구성                    | 계정·서버가 여러 개, 업로드 받는 계정을 별도 보안 경계로 운영 |
+| 관점             | 버킷 정책 방식 (A계정 Role이 직접 쓰기)  | AssumeRole 방식 (이 문서)                                      |
+|------------------|------------------------------------------|----------------------------------------------------------------|
+| 권한이 있는 위치 | A계정 IAM 정책과 B계정 버킷 정책 두 곳   | B계정 Role 한 곳. A계정에는 `sts:AssumeRole`만 둠              |
+| 권한 회수        | 양쪽을 고쳐야 확실함                     | 신뢰 정책 수정은 새 AssumeRole만 막음. 발급된 세션은 따로 회수 |
+| KMS 키 정책      | B계정 키 정책에 A계정 Role을 허용해야 함 | B계정 Role만 허용하면 됨(계정 간 키 허용 불필요)               |
+| 업로드 기록      | CloudTrail에 A계정 Role이 남음           | B계정 CloudTrail에 Role 세션 이름으로 남음                     |
+| 구성 난이도      | 단순(Role 하나, 정책 두 개)              | Role이 하나 더 늘고 CLI profile 설정이 필요                    |
+| 맞는 경우        | 서버 몇 대, 단순 구성                    | 계정·서버가 여러 개, 업로드 받는 계정을 별도 보안 경계로 운영  |
+
+신뢰 정책을 고쳐도 이미 발급된 세션은 만료될 때까지 유효하므로 [세션 회수](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html)가 필요합니다([권한 회수와 교체](#권한-회수와-교체)).
 
 ### 자리표시자
 
@@ -434,11 +436,11 @@ EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성�
 
 ### STS Interface Endpoint 만들기
 
-준비 조건은 세 가지입니다.
+준비 조건과 권장 배치는 다음과 같습니다.
 
 - VPC의 **DNS resolution**(DNS 확인)과 **DNS hostnames**(DNS 호스트 이름)가 켜져 있어야 private DNS를 쓸 수 있습니다.
 - Endpoint에 붙일 보안 그룹은 EC2 서브넷(또는 VPC CIDR)에서 오는 HTTPS(443) 인바운드를 허용해야 합니다.
-- EC2가 있는 AZ의 서브넷에 Endpoint를 둡니다(AZ마다 서브넷 하나).
+- Endpoint는 AZ마다 서브넷 하나를 고릅니다. 같은 VPC라면 Endpoint가 없는 AZ의 서브넷에서도 private DNS로 Endpoint에 접근할 수 있지만, Endpoint를 둔 AZ에 장애가 나면 접근을 잃습니다. 운영 환경에서는 EC2가 있는 AZ를 포함해 2개 이상 AZ에 두는 것을 권장합니다([Subnets and Availability Zones](https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html#aws-service-subnets-zones)).
 
 #### 웹 콘솔
 
@@ -527,13 +529,13 @@ aws sts get-caller-identity --profile upload-b
 aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt --profile upload-b
 ```
 
-| 결과                   | 뜻                                                       |
-|------------------------|----------------------------------------------------------|
-| 1번이 VPC 사설 대역 IP | private DNS가 동작함                                     |
-| 1번이 공인 IP          | Endpoint의 private DNS가 꺼져 있거나 VPC DNS 속성이 꺼짐 |
-| 2번이 시간 초과        | STS로 가는 경로 없음(Endpoint·보안 그룹·서브넷 AZ 확인)  |
-| 2번이 `AccessDenied`   | 경로는 있고 권한 문제([10. 트러블슈팅](#10-트러블슈팅))  |
-| 3번만 시간 초과        | S3 Gateway Endpoint가 EC2 서브넷 라우트 테이블에 없음    |
+| 결과                   | 뜻                                                                                                                          |
+|------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| 1번이 VPC 사설 대역 IP | private DNS가 동작함                                                                                                        |
+| 1번이 공인 IP          | Endpoint의 private DNS가 꺼져 있거나 VPC DNS 속성이 꺼짐                                                                    |
+| 2번이 시간 초과        | STS로 가는 경로 없음(Endpoint 상태, Endpoint 보안 그룹의 VPC CIDR 443 인바운드, NACL, private DNS, 리전 STS 주소 사용 확인) |
+| 2번이 `AccessDenied`   | 경로는 있고 권한 문제([10. 트러블슈팅](#10-트러블슈팅))                                                                     |
+| 3번만 시간 초과        | S3 Gateway Endpoint가 EC2 서브넷 라우트 테이블에 없음                                                                       |
 
 ### 비용과 관리 경로
 
@@ -745,6 +747,6 @@ systemctl list-timers s3-backup.timer
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -57,13 +57,15 @@ AWS Step Functions는 AWS 서비스와 Lambda 등을 **시각적 워크플로**�
 
 ### 실행 유형 비교
 
-| 구분            | Standard               | Express                 |
-|-----------------|------------------------|-------------------------|
-| 최대 실행 시간  | 1년                    | 5분                     |
-| 실행 이력       | 90일 보관              | CloudWatch Logs만       |
-| 과금 기준       | 상태 전환 횟수         | 실행 횟수 + 실행 시간   |
-| 적합 용도       | 장기 비즈니스 프로세스 | 고빈도 단기 이벤트 처리 |
-| 정확히 1회 실행 | 보장                   | 최소 1회 (중복 가능)    |
+| 구분            | Standard               | Express                        |
+|-----------------|------------------------|--------------------------------|
+| 최대 실행 시간  | 1년                    | 5분                            |
+| 실행 이력       | 90일 보관              | CloudWatch Logs만              |
+| 과금 기준       | 상태 전환 횟수         | 실행 횟수 + 실행 시간          |
+| 적합 용도       | 장기 비즈니스 프로세스 | 고빈도 단기 이벤트 처리        |
+| 정확히 1회 실행 | 보장                   | 비동기 최소 1회, 동기 최대 1회 |
+
+> 실행 보장은 [Choosing workflow type](https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html) 기준입니다. 비동기 Express는 같은 실행이 두 번 이상 돌 수 있고, 동기 Express는 예외가 나도 다시 시작하지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -264,7 +266,7 @@ aws stepfunctions describe-execution \
 
 > 미국 동부(버지니아 북부) 기준 요금입니다. 리전별 요금은 공식 요금 페이지에서 확인합니다.
 
-> Express는 고빈도 단기 워크플로에서 Standard 대비 90% 이상 비용 절감 가능.
+> Standard와 Express 중 어느 쪽이 싼지는 상태 전환 수·실행 시간·메모리 사용량에 따라 달라집니다. 공식 문서는 고정 절감률을 제시하지 않으므로 [요금 페이지](https://aws.amazon.com/step-functions/pricing/)로 워크로드별로 계산합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -275,13 +277,13 @@ aws stepfunctions describe-execution \
 ### 설계
 
 - Lambda 체이닝 대신 Step Functions 사용: Lambda에서 다른 Lambda를 직접 호출하면 오류 처리와 재시도가 복잡해짐. Step Functions로 오케스트레이션 분리.
-- Map의 `MaxConcurrency` 설정 필수: 기본값 0(무제한)은 하위 서비스 throttling 유발.
+- Map의 `MaxConcurrency` 설정 필수: 기본값 0은 상한을 두지 않고 가능한 한 동시에 실행해 하위 서비스 throttling을 유발할 수 있음. 단 [Inline Map](https://docs.aws.amazon.com/step-functions/latest/dg/state-map-inline.html)은 최대 40개 반복만 동시에 실행하므로 그 이상은 Distributed Map을 사용.
 - `ResultPath`로 원본 입력 보존: `"ResultPath": "$.taskResult"` 로 원본 입력과 결과를 함께 유지.
 
 ### 운영
 
 - 실행 이름 지정: `--name` 옵션으로 의미 있는 이름 부여 → 콘솔 검색 용이.
-- 타임아웃 반드시 설정: `TimeoutSeconds` 미설정 시 1년까지 실행 유지 → 비용 발생.
+- 타임아웃 반드시 설정: `TimeoutSeconds` 미설정 시 멈춘 Standard 실행이 최대 1년까지 열린 채 남음. Standard는 상태 전환 횟수로 과금되므로 대기 자체보다는 [열린 실행 수 할당량](https://docs.aws.amazon.com/step-functions/latest/dg/service-quotas.html)(계정·리전당, 초과 시 `ExecutionLimitExceeded`)을 차지하는 것이 문제.
 - Express + SQS 조합: 고빈도 이벤트는 SQS로 버퍼링 후 Express로 처리.
 
 ### 디버깅
@@ -670,6 +672,6 @@ aws stepfunctions validate-state-machine-definition   --definition file://my_sta
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

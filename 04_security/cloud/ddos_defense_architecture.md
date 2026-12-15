@@ -34,6 +34,7 @@ Route 53 (DNS)
 │                  VPC Border Defense Layer                   │
 └─────────────────────────────────────────────────────────────┘
 AWS Network Firewall (Suricata-based IPS/IDS)
+├─ Dedicated firewall subnet + IGW edge route table
 ├─ DDoS pattern detection
 ├─ Malicious traffic blocking
 ├─ Stateful inspection
@@ -147,6 +148,8 @@ Windows Game Server (Auto Scaling)                                │   │  │
 └─────────────────────────────────────┘
 ```
 
+> 대용량(L3/L4) DDoS 완화는 모든 AWS 고객에게 추가 비용 없이 자동 적용되는 AWS Shield Standard가 담당합니다([AWS Shield Standard overview](https://docs.aws.amazon.com/waf/latest/developerguide/ddos-standard-summary.html)). Network Firewall은 규칙 기반 검사·차단 계층이며 대용량 DDoS 완화 수단이 아닙니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -225,6 +228,9 @@ Admin
 ```
 VPC (10.0.0.0/16)
 │
+├─ Firewall Subnet (10.0.0.0/28, Network Firewall 전용)
+│  └─ Network Firewall Endpoint
+│
 ├─ Public Subnet (10.0.1.0/24)
 │  ├─ NLB
 │  └─ NAT Gateway
@@ -241,6 +247,18 @@ VPC (10.0.0.0/16)
    ├─ Zabbix Server
    └─ RDS (MySQL/PostgreSQL)
 ```
+
+### 라우팅 (Network Firewall 경유)
+
+방화벽 엔드포인트는 자신이 있는 서브넷의 트래픽을 검사하지 못하므로 다른 리소스를 두지 않는 전용 서브넷에 배치합니다([VPC subnet configuration](https://docs.aws.amazon.com/network-firewall/latest/developerguide/vpc-config-subnets.html)). 들어오고 나가는 트래픽이 모두 엔드포인트를 지나도록 라우팅 테이블을 구성합니다([single zone architecture with an internet gateway](https://docs.aws.amazon.com/network-firewall/latest/developerguide/arch-single-zone-igw.html)). 엔드포인트는 AZ마다 하나씩 둡니다.
+
+| 라우팅 테이블                     | 대상 (Destination) | 경로 (Target)          |
+|-----------------------------------|--------------------|------------------------|
+| IGW 엣지(ingress) 라우팅 테이블   | 10.0.1.0/24        | 방화벽 엔드포인트 vpce |
+| Public Subnet (NLB) 라우팅 테이블 | 10.0.0.0/16        | local                  |
+| Public Subnet (NLB) 라우팅 테이블 | 0.0.0.0/0          | 방화벽 엔드포인트 vpce |
+| Firewall Subnet 라우팅 테이블     | 10.0.0.0/16        | local                  |
+| Firewall Subnet 라우팅 테이블     | 0.0.0.0/0          | IGW                    |
 
 ### 보안 그룹
 
@@ -450,11 +468,13 @@ aws s3 cp s3://logs/haproxy/<로그 객체> - | awk '{print $1}' | sort | uniq -
 
 ### 차단 속도
 
-| 방법                    | 동기화 시간 | 차단 위치          |
-|-------------------------|-------------|--------------------|
-| **XDP (Redis)**         | 10초        | NIC 드라이버 단계  |
-| **nftables (CrowdSec)** | 10초        | 커널 네트워크 스택 |
-| **Network Firewall**    | 실시간      | VPC 경계           |
+| 방법                    | 동기화 시간               | 차단 위치          |
+|-------------------------|---------------------------|--------------------|
+| **XDP (Redis)**         | 10초                      | NIC 드라이버 단계  |
+| **nftables (CrowdSec)** | 10초                      | 커널 네트워크 스택 |
+| **Network Firewall**    | 엔드포인트 동기화 후 적용 | VPC 경계           |
+
+Network Firewall은 Rule Group·정책 변경이 Endpoint에 동기화되는 데 시간이 걸립니다. `aws network-firewall describe-firewall` 결과의 `ConfigurationSyncStateSummary`(`SyncStates`별 상태)가 `IN_SYNC`가 될 때까지 기다린 뒤 다시 시험합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -530,6 +550,6 @@ redis-cli -h redis.xxxxx.cache.amazonaws.com SMEMBERS blocked_ips
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

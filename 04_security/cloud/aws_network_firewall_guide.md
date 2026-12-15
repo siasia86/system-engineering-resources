@@ -764,11 +764,13 @@ aws ec2 describe-nat-gateways \
 
 | 오류                                                        | 원인                          | 해결                                      |
 |-------------------------------------------------------------|-------------------------------|-------------------------------------------|
-| `Cannot delete firewall with a logging configuration`       | 로깅 설정이 남아 있음         | [11-2](#11-2-로깅-설정-제거) 후 재시도    |
+| Firewall 삭제 거부 (로깅 설정 잔존)                         | 로깅 설정이 남아 있음         | [11-2](#11-2-로깅-설정-제거) 후 재시도    |
 | `InvalidRequestException: multiple log destination configs` | 로그 대상 동시 추가·제거 시도 | 한 번에 하나씩 순차 호출                  |
 | `InvalidTokenException`                                     | 오래된 UpdateToken 사용       | describe로 최신 UpdateToken을 받아 재시도 |
 | `InvalidRoute.NotFound`                                     | 경로가 이미 없음              | 무시하고 다음 단계 진행                   |
 | `ResourceNotFoundException`                                 | 이미 삭제됨                   | 무시하고 다음 단계 진행                   |
+
+로깅 설정을 비활성화하지 않은 Firewall은 삭제할 수 없습니다([Deleting a firewall](https://docs.aws.amazon.com/network-firewall/latest/developerguide/deleting-firewall.html)). 이때 반환되는 정확한 오류 메시지는 공식 문서에서 확인하지 못했습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -940,6 +942,6 @@ aws network-firewall delete-rule-group \
 
 **작성일**: 2026-05-12
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

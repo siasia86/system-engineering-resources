@@ -559,7 +559,8 @@ BorgBackup (lz4): 20GB/일
 ```bash
 # S3 Lifecycle
 # 30일 후 Glacier ($0.0045/GB)
-# 90일 후 Deep Archive ($0.002/GB, 서울 리전)
+# 120일 후 Deep Archive ($0.002/GB, 서울 리전)
+#   Glacier Flexible Retrieval 최소 보관 90일을 채운 뒤 전환 (30 + 90)
 
 # 1.5TB 기준:
 # Standard: $37.5/월
@@ -570,13 +571,15 @@ BorgBackup (lz4): 20GB/일
 ### 4. 하이브리드 전략
 ```bash
 # 최근 7일: S3 Standard (빠른 복원)
-# 8-30일: S3 Glacier (저렴)
-# 31일+: Deep Archive (장기 보관)
+# 8-97일: S3 Glacier Flexible Retrieval (저렴, 최소 보관 90일)
+# 98일+: Deep Archive (장기 보관, 최소 보관 180일)
 
 # Restic + Lifecycle
 restic forget --keep-daily 7
 # + S3 Lifecycle 정책
 ```
+
+🟡 S3 Glacier Flexible Retrieval은 최소 보관 기간이 90일, S3 Glacier Deep Archive는 180일입니다. 최소 기간 전에 다른 클래스로 전환하거나 삭제·덮어쓰면 남은 기간만큼 요금이 부과되므로, Deep Archive 전환은 Glacier 전환 후 90일이 지난 뒤로 잡습니다([Transitioning objects using Amazon S3 Lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -901,10 +904,9 @@ borg check --repair /backup
 
 #### 문제: "Connection timeout"
 ```bash
-# 해결: 동시 요청 수·대역폭·멀티파트 임계값을 낮춰 연결 부하 줄이기
-aws configure set default.s3.max_concurrent_requests 10
+# 해결: 동시 요청 수(기본 10)와 대역폭을 낮춰 연결 부하 줄이기
+aws configure set default.s3.max_concurrent_requests 4
 aws configure set default.s3.max_bandwidth 50MB/s
-aws configure set default.s3.multipart_threshold 64MB
 ```
 
 #### 문제: 대용량 파일 업로드 실패
@@ -1008,6 +1010,6 @@ rclone sync /data remote: --buffer-size 256M
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

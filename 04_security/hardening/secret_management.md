@@ -84,10 +84,13 @@ aws secretsmanager update-secret \
 rm -f secret.json
 
 # 자동 교체 활성화 (Lambda 사용)
+# RotateImmediately 기본값이 true라 옵션을 생략하면 즉시 한 번 교체됨
+# 일정만 설정하고 다음 교체 창까지 기다리려면 --no-rotate-immediately 지정
 aws secretsmanager rotate-secret \
     --secret-id "prod/app/db" \
     --rotation-lambda-arn arn:aws:lambda:ap-northeast-2:123456789012:function:rotate-db \
-    --rotation-rules '{"ScheduleExpression": "rate(30 days)"}'
+    --rotation-rules '{"ScheduleExpression": "rate(30 days)"}' \
+    --no-rotate-immediately
 ```
 
 ```python
@@ -392,6 +395,6 @@ chmod +x .git/hooks/pre-commit
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

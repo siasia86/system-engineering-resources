@@ -168,13 +168,13 @@ aws s3 cp backup.tar.zst s3://my-bucket/backup/ --profile backup-b
 
 ### 권한 범위 제한
 
-Session Policy를 사용하면 역할 권한보다 좁게 제한할 수 있습니다. 역할보다 넓게 확장은 불가합니다.
+Session Policy를 사용하면 역할 권한보다 좁게 제한할 수 있습니다. 역할보다 넓게 확장은 불가합니다. Session Policy를 넘기면 세션 권한은 역할의 자격 증명 기반 정책과 Session Policy의 교집합이고, 넘기지 않으면 역할의 자격 증명 기반 정책이 그대로 적용됩니다. 권한 경계와 SCP는 어느 경우든 최대 권한을 제한합니다([Request temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_request.html), [Session policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html#policies_session)).
 
-| 시나리오       | Role Policy  | Session Policy | 유효 권한                      |
-|----------------|--------------|----------------|--------------------------------|
-| 제한 없음      | s3:*, kms:*  | 없음           | 역할 정책과 다른 정책의 교집합 |
-| 세션 축소      | s3:*, kms:*  | s3:GetObject   | 허용된 리소스의 s3:GetObject   |
-| 세션 확장 시도 | s3:GetObject | s3:*           | s3:GetObject만 (확장 불가)     |
+| 시나리오       | Role Policy  | Session Policy | 유효 권한                                                          |
+|----------------|--------------|----------------|--------------------------------------------------------------------|
+| 제한 없음      | s3:*, kms:*  | 없음           | 역할의 자격 증명 기반 정책 권한(권한 경계·SCP가 있으면 그 범위 안) |
+| 세션 축소      | s3:*, kms:*  | s3:GetObject   | 허용된 리소스의 s3:GetObject                                       |
+| 세션 확장 시도 | s3:GetObject | s3:*           | s3:GetObject만 (확장 불가)                                         |
 
 ---
 
@@ -366,7 +366,7 @@ A계정 EC2 인스턴스 역할에 부여합니다.
 - 키 정책을 통째로 바꿀 때 관리자 문장(기본 키 정책의 계정 root 허용 문장 등)이 빠지면 키를 더는 관리할 수 없게 됩니다. KMS는 요청한 주체가 이후 `PutKeyPolicy`를 호출할 수 없는 정책을 기본적으로 거부하지만(policy lockout safety check), `BypassPolicyLockoutSafetyCheck`를 켜면 이 검사를 건너뛰므로 켜지 않습니다.
 - `kms:Decrypt`는 SSE-KMS 버킷에 멀티파트로 올릴 때도 필요합니다. `aws s3 cp`는 큰 파일을 자동으로 멀티파트로 올립니다.
 
-🟡 SSE-KMS를 사용할 때는 S3 Role Policy, KMS Role Policy, KMS Key Policy의 허용 조건을 모두 충족해야 합니다. customer managed KMS key를 사용하고, 키와 버킷을 같은 리전에 배치해야 합니다. 어느 한쪽의 권한이나 리소스 ARN이 맞지 않으면 `AccessDenied`가 발생할 수 있습니다.
+🟡 AssumeRole 뒤 S3를 호출하는 주체는 버킷·키와 같은 B계정의 역할이므로 AWS managed key(`aws/s3`)도 쓸 수 있습니다([Using SSE-KMS encryption for cross-account operations](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html#sse-kms-cross-account-operations)). 다만 키 정책으로 접근 주체를 좁히고 교체·비활성화를 직접 관리할 수 있도록 customer managed KMS key를 권장합니다. 키와 역할이 같은 계정이면 키 정책이 역할을 Principal로 직접 허용하는 것만으로 쓸 수 있고, 키 정책이 계정(`arn:aws:iam::<ACCOUNT-ID-2>:root`)에 IAM 정책 사용을 위임하는 경우에는 Role Policy에도 KMS 권한이 있어야 합니다([KMS key access and permissions](https://docs.aws.amazon.com/kms/latest/developerguide/control-access.html), [Default key policy](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html#key-policy-default-allow-root-enable-iam)). 키와 버킷은 같은 리전에 있어야 합니다([Using SSE-KMS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html)). 어느 한쪽의 권한이나 리소스 ARN이 맞지 않으면 `AccessDenied`가 발생할 수 있습니다.
 
 ---
 
@@ -427,14 +427,16 @@ aws sts get-caller-identity
 
 ## 7. 트러블슈팅
 
-| 오류                         | 원인                                | 해결                                 |
-|------------------------------|-------------------------------------|--------------------------------------|
-| `AccessDenied` on AssumeRole | Trust Policy에 Principal 미등록     | B계정 Role Trust Policy에 A계정 추가 |
-| `InvalidClientTokenId`       | SessionToken 누락 또는 잘못된 값    | AWS_SESSION_TOKEN 환경변수 확인      |
-| `AccessDenied` on s3:Put     | S3 PutObject 또는 KMS 권한/ARN 오류 | Role Policy와 KMS 권한 확인          |
-| `AccessDenied` on kms:*      | KMS IAM/Key Policy 또는 키 ARN 오류 | Role과 KMS Key Policy 모두 확인      |
-| `ExpiredTokenException`      | 임시 자격증명 만료                  | AssumeRole 재호출하여 갱신           |
-| `AccessDenied` + ExternalId  | Trust Policy 조건과 값 불일치       | ExternalId 조건과 호출값 확인        |
+| 오류                         | 원인                                                           | 해결                                                               |
+|------------------------------|----------------------------------------------------------------|--------------------------------------------------------------------|
+| `AccessDenied` on AssumeRole | Trust Policy에 Principal 미등록                                | B계정 Role Trust Policy에 A계정 추가                               |
+| `InvalidClientTokenId`       | 자격증명을 인식하지 못함. SessionToken 누락·불일치를 먼저 확인 | 키 ID·`AWS_SESSION_TOKEN`을 같은 AssumeRole 결과로 설정했는지 확인 |
+| `AccessDenied` on s3:Put     | S3 PutObject 또는 KMS 권한/ARN 오류                            | Role Policy와 KMS 권한 확인                                        |
+| `AccessDenied` on kms:*      | KMS IAM/Key Policy 또는 키 ARN 오류                            | Role과 KMS Key Policy 모두 확인                                    |
+| `ExpiredTokenException`      | 임시 자격증명 만료                                             | AssumeRole 재호출하여 갱신                                         |
+| `AccessDenied` + ExternalId  | Trust Policy 조건과 값 불일치                                  | ExternalId 조건과 호출값 확인                                      |
+
+임시 자격증명은 키 ID·비밀 키와 함께 SessionToken을 보내야 합니다([Use temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html)). 토큰 누락 때 서비스별로 어떤 오류 코드가 나오는지는 공식 문서에서 확인하지 못했습니다.
 
 ---
 
@@ -467,6 +469,6 @@ aws sts get-caller-identity
 
 **작성일**: 2026-08-12
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

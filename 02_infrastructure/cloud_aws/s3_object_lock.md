@@ -253,29 +253,27 @@ aws s3api list-object-versions --bucket my-lock-bucket \
 | 버전 관리 필수         | 덮어쓰기 시 이전 버전 유지 → 저장 용량 증가             |
 | Retention 내 삭제 불가 | Lifecycle Rule로 자동 삭제 안 됨 → 비용 고정            |
 | Glacier 전환           | 가능 (Lifecycle Transition은 동작함)                    |
-| 불필요 버전 누적       | `s3 cp` 반복 시 버전 쌓임 → size 비교 후 skip 로직 필요 |
+| 불필요 버전 누적       | `s3 cp` 반복 시 버전 쌓임 → 날짜 키 또는 `s3 sync` 사용 |
 
 ### 5.3 s3 sync vs s3 cp 주의점
 
-| 명령어              | Object Lock 환경 동작                     |
-|---------------------|-------------------------------------------|
-| `s3 sync`           | 변경 없으면 skip → 불필요 버전 생성 안 됨 |
-| `s3 cp`             | 무조건 업로드 → 매번 새 버전 생성 (낭비)  |
-| `s3 cp` + 사전 비교 | ETag/size 비교 후 skip → 안전             |
+| 명령어            | Object Lock 환경 동작                     |
+|-------------------|-------------------------------------------|
+| `s3 sync`         | 변경 없으면 skip → 불필요 버전 생성 안 됨 |
+| `s3 cp`           | 무조건 업로드 → 매번 새 버전 생성 (낭비)  |
+| `s3 cp` + 날짜 키 | 새 키로 업로드 → 같은 키 덮어쓰기 없음    |
 
 ```bash
 # 추천: sync 사용
 aws s3 sync /opt/backup/ s3://my-lock-bucket/backup/
 
-# cp 사용 시: 업로드 전 비교 (또는 파일 이름에 날짜를 넣어 같은 키에 다시 올리지 않음)
-REMOTE_SIZE=$(aws s3api head-object --bucket my-lock-bucket --key backup/A.file   --query 'ContentLength' --output text 2>/dev/null || echo "0")
-LOCAL_SIZE=$(stat -c%s /opt/backup/A.file)
-if [ "$LOCAL_SIZE" != "$REMOTE_SIZE" ]; then
-  aws s3 cp /opt/backup/A.file s3://my-lock-bucket/backup/A.file
-fi
+# cp 사용 시: 날짜가 들어간 새 키로 올려 같은 키를 덮어쓰지 않음
+aws s3 cp /opt/backup/A.file "s3://my-lock-bucket/backup/$(date +%Y-%m-%d)/A.file"
 ```
 
-🟡 `s3 sync`는 대상 목록을 읽으므로 `s3:ListBucket`이, `head-object` 비교는 `s3:GetObject`가 필요합니다. 업로더에게 `s3:PutObject`만 준 구성이라면 두 방법 모두 실패하므로, 날짜·시각이 들어간 새 키로만 올리는 방식을 씁니다.
+🟡 크기(size)만 비교해 건너뛰는 방식은 내용이 바뀌어도 크기가 같으면 업로드를 건너뛰므로 변경 감지로 쓰지 않습니다. 같은 키를 유지해야 한다면 체크섬을 비교합니다.
+
+🟡 `s3 sync`는 대상 목록을 읽으므로 `s3:ListBucket`이, `head-object`로 원격 값을 비교하려면 `s3:GetObject`가 필요합니다. 업로더에게 `s3:PutObject`만 준 구성이라면 날짜·시각이 들어간 새 키로만 올리는 방식을 씁니다.
 
 ### 5.4 보존 상태 확인
 
@@ -306,7 +304,7 @@ A Account EC2                              B Account
 ┌──────────────────────┐                   ┌────────────────────────────────┐
 │ assume-role          │                   │ Role: backup-writer            │
 │                      │──────────────────>│   Policy: s3:PutObject (only)  │
-│ s3 sync ─────────────│──────────────────>│                                │
+│ s3 cp (new key) ─────│──────────────────>│                                │
 │                      │                   │ Bucket: Object Lock ON         │
 │ (s3:DeleteObject X)  │                   │   Governance 30d               │
 │                      │                   │   → 30d later: Glacier         │
@@ -361,7 +359,7 @@ Defense in depth:
 |-------------------------------------------------------|---------------------------------------|----------------------------------------------------------------------------|
 | `AccessDenied` on DeleteObject                        | Retention 기간 내 삭제 시도           | 보존 기간 만료 대기 또는 Governance 우회                                   |
 | `InvalidRequest: Object Lock not enabled`             | Object Lock 미활성화 버킷에 보존 설정 | 버전 관리 활성화 후 `put-object-lock-configuration`                        |
-| `ObjectLockConfigurationNotFound`                     | 설정 조회 실패                        | Object Lock 미활성화 버킷                                                  |
+| `ObjectLockConfigurationNotFoundError`                | 설정 조회 실패                        | Object Lock 미활성화 버킷                                                  |
 | Lifecycle 삭제 안 됨                                  | Retention 기간 > Lifecycle Days       | 현재 버전 만료는 삭제 마커만 추가, 잠긴 버전 영구 삭제는 Retention 만료 후 |
 | 버전 용량 계속 증가                                   | `s3 cp` 반복 실행                     | `s3 sync` 또는 사전 비교 로직 추가                                         |
 | Compliance 모드 해제 불가                             | 설계상 의도된 동작                    | 보존 기간 만료까지 대기 (방법 없음)                                        |
@@ -389,6 +387,6 @@ Defense in depth:
 
 **작성일**: 2026-07-01
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

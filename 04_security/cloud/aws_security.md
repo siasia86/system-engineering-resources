@@ -239,8 +239,29 @@ aws cloudtrail lookup-events \
     --lookup-attributes AttributeKey=Username,AttributeValue=Secureuser123
 ```
 
+CLI로 만든 trail의 기존 S3 버킷에는 CloudTrail이 로그를 쓸 수 있도록 허용하는 버킷 정책이 필요합니다([Amazon S3 bucket policy for CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/create-s3-bucket-policy-for-cloudtrail.html)).
+
+루트 계정 사용 알람은 trail → CloudWatch Logs 전송, 메트릭 필터, 알람 순서로 구성해야 동작합니다. 메트릭 필터가 없으면 메트릭이 생성되지 않아 알람이 울리지 않습니다([Sending events to CloudWatch Logs](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/send-cloudtrail-events-to-cloudwatch-logs.html), [Creating CloudWatch alarms for CloudTrail events](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudwatch-alarms-for-cloudtrail.html)). 필터 패턴은 [Security Hub CSPM CloudWatch.1](https://docs.aws.amazon.com/securityhub/latest/userguide/cloudwatch-controls.html#cloudwatch-1)의 CIS 패턴입니다.
+
 ```bash
-# CloudWatch Logs 연동 — 루트 계정 사용 알람
+# 1) trail을 CloudWatch Logs 로그 그룹으로 전송
+#    역할은 CloudTrail이 맡을 수 있어야 하고(cloudtrail.amazonaws.com 신뢰)
+#    logs:CreateLogStream, logs:PutLogEvents 권한이 필요
+aws logs create-log-group --log-group-name CloudTrail/logs
+
+aws cloudtrail update-trail \
+    --name "org-trail" \
+    --cloud-watch-logs-log-group-arn <log-group-arn> \
+    --cloud-watch-logs-role-arn <role-arn>
+
+# 2) 루트 계정 사용 메트릭 필터 (CIS 패턴, Security Hub CSPM CloudWatch.1)
+aws logs put-metric-filter \
+    --log-group-name CloudTrail/logs \
+    --filter-name "RootAccountUsage" \
+    --filter-pattern '{$.userIdentity.type="Root" && $.userIdentity.invokedBy NOT EXISTS && $.eventType !="AwsServiceEvent"}' \
+    --metric-transformations metricName=RootAccountUsage,metricNamespace=CloudTrailMetrics,metricValue=1
+
+# 3) 알람
 aws cloudwatch put-metric-alarm \
     --alarm-name "RootAccountUsage" \
     --metric-name "RootAccountUsage" \
@@ -313,6 +334,6 @@ aws securityhub get-findings \
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

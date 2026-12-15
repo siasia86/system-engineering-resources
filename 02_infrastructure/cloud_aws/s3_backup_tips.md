@@ -160,8 +160,9 @@ fi
 
 ```bash
 # 월 1회: 가장 최근 백업 다운로드 → 무결성 확인
+# --output text는 페이지(1,000개)마다 --query를 적용하므로 정렬은 sort로 전체에 대해 수행
 KEY=$(aws s3api list-objects-v2 --bucket my-backup-bucket --prefix backup/ \
-  --query 'sort_by(Contents, &LastModified)[-1].Key' --output text)
+  --query 'Contents[].[LastModified,Key]' --output text | sort | tail -n 1 | cut -f2)
 mkdir -p /tmp/restore_test/
 aws s3 cp "s3://my-backup-bucket/$KEY" /tmp/restore_test/latest.tar.zst
 tar -I zstd -tf /tmp/restore_test/latest.tar.zst > /dev/null && echo "OK" || echo "CORRUPT"
@@ -338,7 +339,7 @@ fi
 
 ### S3 Storage Lens
 
-계정 전체 S3 사용량·비용 대시보드입니다. 콘솔에서 활성화하면 버킷별·prefix별 용량 추이를 확인할 수 있습니다.
+계정 전체 S3 사용량·비용 대시보드입니다. 기본 대시보드(`default-account-dashboard`)는 미리 구성되어 있고 무료 지표로 버킷별 용량 추이를 확인할 수 있습니다. prefix 단위 집계(Prefix aggregation)는 추가 요금이 드는 고급(advanced) 지표에서 제공됩니다([Understanding Amazon S3 Storage Lens](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens_basics_metrics_recommendations.html)).
 
 ---
 
@@ -378,8 +379,11 @@ aws s3api put-object-tagging \
     ]
   }'
 
-# 태그 기반 비용 분석: Cost Explorer에서 S3 태그별 필터
+# 객체 태그 활용: Lifecycle 규칙 필터, 태그 조건 접근 제어, S3 analytics·CloudWatch 지표 필터
+# 비용 분석: 비용 배분 태그는 버킷에만 붙으므로 Cost Explorer는 버킷 태그로 나눔
 ```
+
+비용 배분 태그는 버킷에만 붙일 수 있으므로 객체 태그로는 비용을 나눌 수 없습니다. 비용을 나누려면 버킷에 태그를 달고 Billing 콘솔에서 비용 배분 태그로 활성화합니다([Using cost allocation S3 bucket tags](https://docs.aws.amazon.com/AmazonS3/latest/userguide/CostAllocTagging.html), [Tagging your objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-tagging.html)).
 
 ### 실패 시 재시도 패턴
 
@@ -597,6 +601,6 @@ aws ec2 stop-instances --instance-ids i-verify-server
 
 **작성일**: 2026-07-01
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -133,6 +133,8 @@ Routing:
 
 ### Step 5: DNS 해석 활성화 (선택)
 
+사전 조건: 양쪽 VPC 모두 **DNS hostnames**와 **DNS resolution**이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
+
 1. VPC → Peering connections → 해당 Peering 선택
 2. Actions → Edit DNS settings
 3. 양쪽 모두 `Allow DNS resolution` 체크
@@ -203,6 +205,8 @@ aws ec2 authorize-security-group-ingress \
 
 ### Step 5: DNS 해석 활성화 (선택)
 
+사전 조건: 양쪽 VPC 모두 **DNS hostnames**와 **DNS resolution**이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
+
 ```bash
 # 버지니아 측
 aws ec2 modify-vpc-peering-connection-options \
@@ -271,7 +275,9 @@ traceroute 10.1.1.10
 | 대역폭             | 제한 없음 (인스턴스 네트워크 성능에 의존)              |
 | 보안 그룹 참조     | Inter-Region Peering에서는 상대 보안 그룹 ID 참조 불가 |
 | IPv6               | Inter-Region Peering에서 IPv6 지원                     |
+| MTU                | Inter-Region 8500바이트, 같은 리전 9001바이트          |
 
+MTU 값은 [VPC peering limitations](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html#vpc-peering-limitations) 기준입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -382,6 +388,6 @@ aws ec2 describe-route-tables \
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.

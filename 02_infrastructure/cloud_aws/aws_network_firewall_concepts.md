@@ -154,15 +154,16 @@ Stateless rules (lower Priority number first, stop at first match)
 
 - 평가 순서(RuleOrder)는 정책을 만들 때만 정할 수 있고 나중에 바꿀 수 없습니다. Rule Group의 설정도 정책과 같아야 합니다.
 - Action order에서는 어떤 규칙에도 맞지 않는 트래픽을 허용합니다. pass 규칙에 맞은 흐름의 나머지 패킷은 더 검사하지 않습니다.
-- drop·alert 규칙에 맞아도 다른 규칙 평가가 계속될 수 있습니다. 첫 일치 규칙의 액션이 drop이면 차단하고, alert면 평가를 계속합니다.
+- Action order는 규칙 작성 순서가 아니라 액션 우선순위로 평가합니다. 모든 pass 규칙을 drop·reject·alert 규칙보다 먼저 평가하므로(`priority` 값과 무관) pass 규칙에 맞은 트래픽에는 drop 규칙이 적용되지 않습니다([Managing evaluation order](https://docs.aws.amazon.com/network-firewall/latest/developerguide/suricata-rule-evaluation-order.html)).
 - Strict order에서는 규칙에 맞지 않은 트래픽에 적용할 기본 동작을 고릅니다.
 
-| Strict order 기본 동작        | 설명                                                                               |
-|-------------------------------|------------------------------------------------------------------------------------|
-| Drop all (`aws:drop_strict`)  | 모든 패킷 차단                                                                     |
-| Drop established              | 연결 수립 패킷은 허용하고 수립된 연결의 패킷을 차단. 기본 차단 구성에 사용         |
-| Application drop established  | 수립된 연결 차단에 더해 분할된 TLS Client Hello·HTTP 요청을 SNI·Host 확인까지 허용 |
-| Alert all / Alert established | 차단하지 않고 "Drop 했다면 차단됐을 패킷"을 ALERT 로그로 기록                      |
+| Strict order 기본 동작                              | 설명                                                                                                                                                  |
+|-----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Drop all (`aws:drop_strict`)                        | 모든 패킷 차단                                                                                                                                        |
+| Drop established                                    | 연결 수립 패킷은 허용하고 수립된 연결의 클라이언트→서버 패킷을 차단. 서버→클라이언트 반환 패킷은 허용. 기본 차단 구성에 사용                          |
+| Application drop established (bidirectional)        | 서버가 먼저 보내는 배너 패킷과 수립된 연결의 패킷을 양방향 차단. 분할된 TLS Client Hello·HTTP 요청은 SNI·Host 확인까지 허용                           |
+| Application drop established (server-directed only) | 수립된 연결에서 pass 규칙에 맞지 않는 클라이언트→서버 TCP·IP 패킷만 차단. 서버→클라이언트 배너·TCP 제어 패킷은 허용. 분할 처리는 bidirectional과 같음 |
+| Alert all / Alert established                       | 차단하지 않고 "Drop 했다면 차단됐을 패킷"을 ALERT 로그로 기록                                                                                         |
 
 🟡 Strict order에서 직접 만든 Domain List를 쓰면 Drop established를 고릅니다. Domain List는 연결이 수립된 뒤에 통과·차단을 판단하기 때문입니다. UDP·ICMP 같은 비연결 프로토콜은 Drop established에서 모두 차단되므로 필요한 트래픽은 별도 pass 규칙으로 허용합니다.
 
@@ -411,6 +412,6 @@ TLS Inspection Configuration은 Firewall을 지나는 SSL/TLS 트래픽을 복�
 
 **작성일**: 2026-06-17
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-15
 
 © 2026 siasia86. Licensed under CC BY 4.0.
