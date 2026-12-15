@@ -200,6 +200,48 @@ aws kms put-key-policy \
 
 🟡 `put-key-policy`에 `--bypass-policy-lockout-safety-check`를 붙이지 않습니다. 이 검사는 적용하는 주체가 이후 키 정책을 바꿀 수 없게 되는 정책을 거부해 키 잠김을 막아 줍니다.
 
+### KMS 비용
+
+| 항목                           | 부담 계정 | 설명                                                                  |
+|--------------------------------|-----------|-----------------------------------------------------------------------|
+| 고객 관리 키 보관              | B계정     | 키 1개 월 $1(시간 단위 계산). 업로드 계정이 늘어도 키는 1개           |
+| 삭제 예약한 키                 | 없음      | 대기 기간 동안 요금 없음. 취소하면 그 기간도 과금                     |
+| AWS 관리 키 `aws/s3`           | 없음      | 보관 요금 없음. 이 방식은 B계정 Role이 올리므로 `aws/s3`도 쓸 수 있음 |
+| KMS 요청(`GenerateDataKey` 등) | B계정     | API를 호출한 계정이 냄. 이 방식의 호출 주체는 B계정 Role              |
+
+**원문 인용과 풀이**
+
+> "Each AWS KMS key that you create in AWS KMS costs $1/month (prorated hourly)."
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/)
+
+고객 관리 키는 개수만큼 월 요금이 붙고 시간 단위로 나눠 계산합니다. 키는 받는 쪽인 B계정에 하나만 두면 되므로 업로드하는 계정이 늘어도 키 요금은 늘지 않습니다.
+
+> "no charge for customer managed KMS keys" … "scheduled for deletion"
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) (일부 발췌)
+
+삭제를 예약한 키는 대기 기간(7~30일) 동안 요금이 없습니다. 대기 중에 삭제를 취소하면 예약하지 않았던 것처럼 그 기간도 과금됩니다. AWS 관리 키(`aws/s3`)는 만들고 보관하는 요금이 없습니다.
+
+> "AWS KMS provides a free tier of 20,000 requests/month"
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/)
+
+SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟수만큼 KMS 요청이 생깁니다. 무료 범위를 넘는 요청 단가는 같은 요금표에서 리전별로 확인합니다(요금표 예시 계산은 대칭 키 요청 1만 건당 $0.03을 씀).
+
+> "the AWS account that makes the API request is charged"
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) (일부 발췌)
+
+다른 계정의 키를 쓰면 요청 요금은 API를 호출한 계정이 냅니다. 키 보관 요금은 키를 가진 B계정이 냅니다.
+
+> "can reduce AWS KMS request costs by up to 99 percent"
+> — [Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html) (일부 발췌)
+
+버킷 키를 켜면 S3가 KMS에 보내는 요청이 줄어듭니다. 같은 문서는 절감 폭이 요청 주체 수와 요청 패턴에 따라 달라진다고 설명하므로, 업로드 계정·Role이 많을수록 절감 폭이 작아질 수 있습니다.
+
+**업로드 계정이 여러 개일 때(예: A·C·D·E 등 10개 계정의 EC2)**
+
+- KMS 키는 B계정에 1개만 둡니다. 키 정책은 B계정 업로드 Role만 허용하므로 바뀌지 않습니다.
+- 계정을 늘릴 때는 4절 신뢰 정책에 각 계정의 인스턴스 Role을 더하거나, 계정마다 B계정 업로드 Role을 따로 만듭니다. Role을 나누면 한 계정만 권한을 회수하거나 CloudTrail에서 올린 계정을 구분하기 쉽습니다. Role을 나눠도 키는 1개입니다.
+- 요청 요금은 업로드 횟수에 비례합니다. 예: 10개 계정이 하루 100건씩 올리면 월 약 30,000건이며, 무료 20,000건을 넘는 약 10,000건만 과금됩니다(버킷 키를 켜면 더 줄어듦).
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -618,23 +660,24 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 
 아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-14). 콘솔 절차와 명령은 실제 계정에서 실행해 보지 않았습니다.
 
-| 내용                                                             | 확인 결과                                                                       |
-|------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| 키 정책 `Resource: "*"`, 잠금 방지 검사                          | 공식 문서 원문 확인                                                             |
-| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`    | 공식 문서 원문 확인                                                             |
-| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                       | 공식 문서 원문 확인                                                             |
-| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신 | 공식 문서 원문 확인                                                             |
-| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안     | 공식 문서 원문 확인                                                             |
-| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로              | 공식 문서 원문 확인                                                             |
-| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로       | 공식 문서 원문 확인                                                             |
-| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`    | 공식 문서 원문 확인                                                             |
-| CLI·SDK별 `sts_regional_endpoints` 기본값                        | 공식 문서 원문 확인                                                             |
-| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건    | 공식 문서 원문 확인                                                             |
-| Session Manager용 Endpoint, Interface Endpoint 요금 구조         | 공식 문서 원문 확인                                                             |
-| 전역 STS 주소가 Interface Endpoint를 거치는지                    | 미확인                                                                          |
-| Object Ownership 기본값 `BucketOwnerEnforced`                    | 공식 문서 원문 확인                                                             |
-| 콘솔 메뉴 이름(영어 콘솔)                                        | 공식 문서 절차 기준, 화면 직접 확인 안 함                                       |
-| 괄호 안 한국어 콘솔 이름                                         | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지 미확인 |
+| 내용                                                                                | 확인 결과                                                                       |
+|-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| 키 정책 `Resource: "*"`, 잠금 방지 검사                                             | 공식 문서 원문 확인                                                             |
+| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`                       | 공식 문서 원문 확인                                                             |
+| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                                          | 공식 문서 원문 확인                                                             |
+| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신                    | 공식 문서 원문 확인                                                             |
+| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안                        | 공식 문서 원문 확인                                                             |
+| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로                                 | 공식 문서 원문 확인                                                             |
+| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로                          | 공식 문서 원문 확인                                                             |
+| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`                       | 공식 문서 원문 확인                                                             |
+| CLI·SDK별 `sts_regional_endpoints` 기본값                                           | 공식 문서 원문 확인                                                             |
+| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건                       | 공식 문서 원문 확인                                                             |
+| Session Manager용 Endpoint, Interface Endpoint 요금 구조                            | 공식 문서 원문 확인                                                             |
+| 전역 STS 주소가 Interface Endpoint를 거치는지                                       | 미확인                                                                          |
+| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감 | 공식 요금표·문서 원문 확인(2026-12-15)                                          |
+| Object Ownership 기본값 `BucketOwnerEnforced`                                       | 공식 문서 원문 확인                                                             |
+| 콘솔 메뉴 이름(영어 콘솔)                                                           | 공식 문서 절차 기준, 화면 직접 확인 안 함                                       |
+| 괄호 안 한국어 콘솔 이름                                                            | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지 미확인 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -748,6 +791,8 @@ systemctl list-timers s3-backup.timer
 - Amazon EC2: [IAM roles for Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html) — ★★★☆☆
 - AWS KMS: [Key policies in AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-overview.html) — ★★★☆☆
 - AWS KMS: [Change a key policy](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying.html) — ★★★☆☆
+- AWS KMS: [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) — ★★★☆☆
+- Amazon S3: [Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html) — ★★★☆☆
 - Amazon S3: [Uploading and copying objects using multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html) — ★★★☆☆
 - Amazon S3: [Controlling ownership of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html) — ★★★☆☆
 - AWS PrivateLink: [Create an interface endpoint](https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html) — ★★★☆☆

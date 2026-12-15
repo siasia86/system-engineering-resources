@@ -626,6 +626,8 @@ aws s3 cp data.tar.gz s3://<B계정 버킷>/<업로드 경로>/ --profile b-uplo
 | S3로 들어오는 데이터 전송          | 없음      | S3 요금표에서 요금 예외로 둡니다                                     |
 | 저장 비용                          | B계정     | 버킷 소유자가 냅니다                                                 |
 | 요청 비용(`PUT` 등)                | B계정     | 기본은 버킷 소유자가 냅니다. Requester Pays 버킷이면 요청자가 냅니다 |
+| KMS 고객 관리 키 보관              | B계정     | 키 1개 월 $1(시간 단위 계산). 업로드 계정이 늘어도 키는 1개          |
+| KMS 요청(SSE-KMS일 때)             | 미확인    | 호출 계정이 냄. 이 방식의 청구 계정은 공식 문서에 없음               |
 
 **원문 인용과 풀이**
 
@@ -643,6 +645,35 @@ Endpoint 없이 NAT Gateway로 S3에 올리면 올린 양만큼 처리 요금이
 > — [Using Requester Pays buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html)
 
 A계정이 올린 데이터라도 저장 비용은 B계정(버킷 소유자)이 냅니다. 비용을 업로드하는 쪽에 돌리려면 Requester Pays 설정을 검토하되, 이 설정으로도 저장 비용은 옮겨지지 않습니다.
+
+버킷이 SSE-KMS이면 아래 KMS 요금이 더해집니다. 이 방식은 [KMS 암호화](#kms-암호화)대로 B계정 고객 관리 키가 필요합니다.
+
+> "Each AWS KMS key that you create in AWS KMS costs $1/month (prorated hourly)."
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/)
+
+고객 관리 키는 개수만큼 월 요금이 붙고 시간 단위로 나눠 계산합니다. 키는 받는 쪽인 B계정에 하나만 두면 되므로 업로드하는 계정이 늘어도 키 요금은 늘지 않습니다.
+
+> "no charge for customer managed KMS keys" … "scheduled for deletion"
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) (일부 발췌)
+
+삭제를 예약한 키는 대기 기간(7~30일) 동안 요금이 없습니다. 대기 중에 삭제를 취소하면 예약하지 않았던 것처럼 그 기간도 과금됩니다. AWS 관리 키(`aws/s3`)는 만들고 보관하는 요금이 없습니다.
+
+> "AWS KMS provides a free tier of 20,000 requests/month"
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/)
+
+SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟수만큼 KMS 요청이 생깁니다. 무료 범위를 넘는 요청 단가는 같은 요금표에서 리전별로 확인합니다(요금표 예시 계산은 대칭 키 요청 1만 건당 $0.03을 씀).
+
+> "the AWS account that makes the API request is charged"
+> — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/) (일부 발췌)
+
+다른 계정의 키를 쓰면 요청 요금은 API를 호출한 계정이 냅니다. 키 보관 요금은 키를 가진 B계정이 냅니다.
+
+> "can reduce AWS KMS request costs by up to 99 percent"
+> — [Reducing the cost of SSE-KMS with Amazon S3 Bucket Keys](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html) (일부 발췌)
+
+버킷 키를 켜면 S3가 KMS에 보내는 요청이 줄어듭니다. 같은 문서는 절감 폭이 요청 주체 수와 요청 패턴에 따라 달라진다고 설명하므로, 업로드 계정·Role이 많을수록 절감 폭이 작아질 수 있습니다.
+
+업로드 계정이 여러 개여도(예: 10개 계정의 EC2) KMS 키는 B계정에 1개만 둡니다. 계정을 늘릴 때는 버킷 정책과 키 정책 양쪽에 각 계정의 Role을 더합니다.
 
 - 요금 단가는 리전과 시점에 따라 바뀌므로 위 공식 요금표에서 확인합니다.
 
@@ -737,25 +768,27 @@ VPC 선택 뒤 EC2가 속한 서브넷의 라우트 테이블 체크
 
 아래 AWS 공식 문서에서 이 문서의 인용문을 원문과 대조했습니다(마지막 대조 2026-12-04). 정책과 명령 예시는 실제 계정에서 실행해 보지 않았습니다.
 
-| 내용                                                                     | 확인 결과                                                    |
-|--------------------------------------------------------------------------|--------------------------------------------------------------|
-| Gateway Endpoint 무료, 같은 리전만                                       | 공식 문서 원문 확인                                          |
-| Endpoint 경유 시 `aws:SourceIp` 불가, `aws:VpcSourceIp` 안내             | 공식 문서 원문 확인                                          |
-| Endpoint 정책 예시의 `s3:ResourceAccount`                                | 공식 문서 예시 확인                                          |
-| Object Ownership 기본값과 Object writer 소유                             | 공식 문서 원문 확인                                          |
-| `AccessControlListNotSupported` 오류                                     | 공식 문서 원문 확인                                          |
-| `aws/s3` 관리 키 계정 간 공유 불가, 키 정책 변경 불가                    | 공식 문서 원문 확인                                          |
-| 고객 관리 키의 외부 계정 허용                                            | 공식 문서 원문 확인                                          |
-| 멀티파트 업로드의 `kms:Decrypt`·`kms:GenerateDataKey`                    | 공식 문서 원문 확인                                          |
-| `s3:PutObject`가 멀티파트 시작·완료를 포함                               | 공식 권한 표 확인(`UploadPart`는 원문 미확인)                |
-| Pre-signed URL 최대 7일, 임시 자격증명 만료 시 무효                      | 공식 문서 원문 확인                                          |
-| 단일 PUT 5GB                                                             | 공식 문서 원문 확인                                          |
-| `credential_source = Ec2InstanceMetadata`                                | 공식 문서 원문 확인                                          |
-| `aws:PrincipalOrgID`                                                     | 공식 문서 원문 확인                                          |
-| 복제본 소유자 변경, 다른 계정 버킷의 Access Point                        | 공식 문서 원문 확인                                          |
-| CloudTrail 데이터 이벤트 기본 미기록, `vpcEndpointId` 필드               | 공식 문서 원문 확인(`vpcEndpointId`는 일반 필드 정의로 확인) |
-| NAT Gateway 시간당·GB당 요금, S3 전송 요금 예외, 저장 비용은 버킷 소유자 | 공식 요금표·문서 원문 확인                                   |
-| Endpoint 정책이 막는 AWS 소유 버킷의 구체적인 이름                       | 미확인(서비스·OS별 공식 문서에서 확인)                       |
+| 내용                                                                                | 확인 결과                                                    |
+|-------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| Gateway Endpoint 무료, 같은 리전만                                                  | 공식 문서 원문 확인                                          |
+| Endpoint 경유 시 `aws:SourceIp` 불가, `aws:VpcSourceIp` 안내                        | 공식 문서 원문 확인                                          |
+| Endpoint 정책 예시의 `s3:ResourceAccount`                                           | 공식 문서 예시 확인                                          |
+| Object Ownership 기본값과 Object writer 소유                                        | 공식 문서 원문 확인                                          |
+| `AccessControlListNotSupported` 오류                                                | 공식 문서 원문 확인                                          |
+| `aws/s3` 관리 키 계정 간 공유 불가, 키 정책 변경 불가                               | 공식 문서 원문 확인                                          |
+| 고객 관리 키의 외부 계정 허용                                                       | 공식 문서 원문 확인                                          |
+| 멀티파트 업로드의 `kms:Decrypt`·`kms:GenerateDataKey`                               | 공식 문서 원문 확인                                          |
+| `s3:PutObject`가 멀티파트 시작·완료를 포함                                          | 공식 권한 표 확인(`UploadPart`는 원문 미확인)                |
+| Pre-signed URL 최대 7일, 임시 자격증명 만료 시 무효                                 | 공식 문서 원문 확인                                          |
+| 단일 PUT 5GB                                                                        | 공식 문서 원문 확인                                          |
+| `credential_source = Ec2InstanceMetadata`                                           | 공식 문서 원문 확인                                          |
+| `aws:PrincipalOrgID`                                                                | 공식 문서 원문 확인                                          |
+| 복제본 소유자 변경, 다른 계정 버킷의 Access Point                                   | 공식 문서 원문 확인                                          |
+| CloudTrail 데이터 이벤트 기본 미기록, `vpcEndpointId` 필드                          | 공식 문서 원문 확인(`vpcEndpointId`는 일반 필드 정의로 확인) |
+| NAT Gateway 시간당·GB당 요금, S3 전송 요금 예외, 저장 비용은 버킷 소유자            | 공식 요금표·문서 원문 확인                                   |
+| Endpoint 정책이 막는 AWS 소유 버킷의 구체적인 이름                                  | 미확인(서비스·OS별 공식 문서에서 확인)                       |
+| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감 | 공식 요금표·문서 원문 확인(2026-12-15)                       |
+| S3가 대신 부르는 계정 간 KMS 호출의 청구 계정                                       | 미확인                                                       |
 
 [⬆ 목차로 돌아가기](#목차)
 
