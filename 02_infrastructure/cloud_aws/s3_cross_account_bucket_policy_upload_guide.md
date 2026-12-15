@@ -196,6 +196,8 @@ A계정 VPC와 B계정 버킷이 같은 리전에 있어야 Gateway Endpoint를 
 }
 ```
 
+예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `incoming`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/incoming/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
+
 B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 더합니다. 자세한 내용은 [KMS 암호화](#kms-암호화)에 있습니다.
 
 ### 웹 콘솔
@@ -245,6 +247,8 @@ B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 �
   ]
 }
 ```
+
+예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `incoming`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/incoming/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
 
 ---
 
@@ -415,6 +419,8 @@ aws ec2 describe-instances --instance-ids i-xxxxxxxxxxxxxxxxx \
 }
 ```
 
+예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `incoming`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/incoming/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
+
 #### CLI
 
 ```bash
@@ -548,6 +554,8 @@ B계정 버킷에 아래 정책을 적용합니다. Principal은 A계정 전체(
 }
 ```
 
+예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `incoming`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/incoming/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
+
 - `:root` Principal은 "A계정 안에서 IAM 정책으로 허용받은 누구나"라는 뜻입니다. A계정에 S3 전체 권한을 가진 다른 Role이 있으면 그 Role도 B 버킷에 쓸 수 있게 되므로, Role ARN으로 좁히는 편이 안전합니다.
 - `s3:PutObject` 하나로 일반 업로드와 멀티파트 업로드(`CreateMultipartUpload`, `CompleteMultipartUpload`)를 모두 처리합니다. 업로드 결과를 A계정에서 다시 읽어야 할 때만 `s3:GetObject`(객체 ARN)와 `s3:ListBucket`(버킷 ARN)을 별도 Statement로 더합니다.
 - `DenyInsecureTransport`는 HTTP(평문) 요청을 거부합니다. AWS CLI와 SDK는 기본적으로 HTTPS를 쓰므로 정상 업로드에는 영향이 없습니다.
@@ -622,6 +630,8 @@ Role을 지우면 정책의 Principal이 ARN 대신 예전 Role의 고유 ID로 
   ]
 }
 ```
+
+예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `incoming`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/incoming/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
 
 #### CLI
 
@@ -976,6 +986,8 @@ curl --fail -T data.tar.gz "<받은 URL>"
   }
 }
 ```
+
+예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `incoming`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/incoming/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
 
 - 시각은 UTC로 적습니다.
 - 효력이 끝나도 문장은 정책에 남으므로, 작업이 끝나면 지웁니다. A계정 Role에 더한 정책도 함께 지웁니다.

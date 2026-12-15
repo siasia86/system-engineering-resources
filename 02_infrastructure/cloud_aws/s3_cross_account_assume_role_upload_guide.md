@@ -736,6 +736,8 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 }
 ```
 
+예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `a-account/ec2`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/a-account/ec2/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
+
 - `s3:PutObject` 하나로 일반 업로드와 멀티파트 업로드를 처리합니다.
 - `s3:DeleteObject`는 주지 않습니다. A계정 서버가 침해되어도 이미 올린 파일을 지울 수 없게 하는 것이 이 구성의 핵심입니다.
 - `aws s3 sync`를 쓰면 `s3:ListBucket`(버킷 ARN)이, 업로드 뒤 `head-object`로 확인하면 `s3:GetObject`가 더 필요합니다. 날짜·시각이 들어간 새 이름으로 `aws s3 cp`만 한다면 `PutObject`로 충분합니다.
@@ -824,6 +826,8 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
   ]
 }
 ```
+
+예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `a-account/ec2`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/a-account/ec2/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
 
 ### CLI
 
