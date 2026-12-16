@@ -81,10 +81,32 @@ Routing:
 
 1. 콘솔 오른쪽 위에서 **아시아 태평양 (서울)** 리전으로 전환
 2. **VPC** → **Peering connections**(피어링 연결)
-3. 상태가 `Pending acceptance`인 연결 선택
-4. **Actions** → **Accept request** → **Accept**
+3. 상태가 `Pending acceptance`(수락 대기 중)인 연결 선택
+4. **Actions**(작업) → **Accept request**(요청 수락) → 확인 창에서 **Accept request**(요청 수락)
+5. 상태가 `Active`(활성)로 바뀌는지 확인
 
-🔵 상태가 `active`가 되면 Step 3으로 넘어갑니다.
+→ **3·4단계** 수락 대기 중인 연결과 **작업** 메뉴
+
+- 요청을 만든 버지니아 콘솔에서는 수락할 수 없습니다. 수락 측 리전(서울)으로 바꿔야 목록에 **수락 대기 중** 연결이 보입니다.
+- 이 상태에서는 **DNS 설정 편집**이 비활성입니다. 요청은 만든 뒤 7일 안에 수락하거나 거절해야 하며, 화면 아래 안내에 만료 시각이 나옵니다.
+
+![수락 대기 중 상태와 작업 메뉴의 요청 수락에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/peering_pending_accept_menu.png)
+
+---
+
+→ **4단계** **VPC 피어링 연결 요청 수락** 창
+
+- 요청자·수락자 VPC, 요청자 CIDR, 양쪽 리전을 확인하고 **요청 수락**을 누릅니다. 수락자 CIDR은 수락하기 전이라 비어 있습니다.
+
+![요청 수락 확인 창의 요청 수락 단추에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/peering_accept_dialog.png)
+
+---
+
+→ **5단계** 상태 **활성**
+
+- 잠시 프로비저닝을 거쳐 **활성**이 되고 수락자 CIDR이 채워집니다. 위쪽 안내처럼 이제 양쪽 라우팅 테이블에 경로를 넣어야 통신합니다(Step 3).
+
+![활성 상태와 지금 내 라우팅 테이블 수정 단추에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/peering_active.png)
 
 ### Step 3: 라우팅 테이블 추가 (양쪽 모두)
 
@@ -165,10 +187,28 @@ Routing:
 
 사전 조건: 양쪽 VPC 모두 **DNS hostnames**와 **DNS resolution**이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
 
-1. **VPC** → **Peering connections**(피어링 연결) → 해당 Peering 선택
-2. **Actions** → **Edit DNS settings**
-3. 양쪽 모두 `Allow DNS resolution` 체크
-4. **Save**
+🟡 기본 VPC가 아닌 VPC는 **DNS hostnames**가 꺼진 채로 만들어집니다. **VPC** → 대상 VPC → **Actions**(작업) → **Edit VPC settings**(VPC 설정 편집)에서 **DNS 호스트 이름 활성화**를 켭니다.
+
+리전 간 연결에서는 **DNS 설정 편집** 화면이 그 리전 쪽 옵션 하나만 보여 줍니다. 그래서 두 리전에서 각각 켭니다.
+
+1. 서울 리전 → **VPC** → **Peering connections**(피어링 연결) → 해당 연결 선택 → **Actions**(작업) → **Edit DNS settings**(DNS 설정 편집)
+2. **수락자 DNS 확인**의 체크 상자를 켜고 **Save changes**(변경 사항 저장)
+3. 버지니아 리전으로 전환해 같은 메뉴를 열고, **요청자 DNS 확인**의 체크 상자를 켜고 **Save changes**(변경 사항 저장)
+
+→ **2단계** 서울(수락 측)의 **DNS 설정 편집**
+
+- **수락자 DNS 확인**은 요청자 VPC의 인스턴스가 수락자 VPC 호스트의 퍼블릭 DNS 이름을 조회하면 사설 IP를 받게 합니다.
+- 아래 안내 상자는 관련 VPC 두 개에 **DNS 호스트 이름**이 켜져 있어야 한다고 알려 줍니다.
+
+![수락자 DNS 확인 체크 상자와 변경 사항 저장 단추에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/peering_dns_accepter.png)
+
+---
+
+→ **3단계** 버지니아(요청 측)의 **DNS 설정 편집**
+
+- **요청자 DNS 확인**은 반대 방향(수락자 VPC 인스턴스가 요청자 VPC 호스트를 조회)에 적용됩니다.
+
+![요청자 DNS 확인 체크 상자와 변경 사항 저장 단추에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/peering_dns_requester.png)
 
 [⬆ 목차로 돌아가기](#목차)
 
