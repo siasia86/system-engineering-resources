@@ -96,25 +96,25 @@ Linux Proxy (3-5 instances, Auto Scaling)
    └─ HAProxy status                                          │   │   │  │
                                                               │   │   │  │
   v                                                           │   │   │  │
-┌─────────────────────────────────────────────────────────────┐   │   │  │
-│                  Backend Application                        │   │   │  │
-└─────────────────────────────────────────────────────────────┘   │   │  │
-Windows Game Server (Auto Scaling)                                │   │  │
-├─ Game logic                                                     │   │  │
-├─ Player session management                                      │   │  │
-└─ Database integration                                           │   │  │
-                                                                  │   │  │
-===============================================================   │   │  │
-                    Central Management Layer (Separate)           │   │  │
-===============================================================   │   │  │
-                                                                  │   │  │
-┌─────────────────────────────────────┐                           │   │  │
-│  CrowdSec LAPI Server               │ <─────────────────────────┘   │  │
+┌─────────────────────────────────────────────────────────┐   │   │   │  │
+│                   Backend Application                   │   │   │   │  │
+└─────────────────────────────────────────────────────────┘   │   │   │  │
+Windows Game Server (Auto Scaling)                            │   │   │  │
+├─ Game logic                                                 │   │   │  │
+├─ Player session management                                  │   │   │  │
+└─ Database integration                                       │   │   │  │
+                                                              │   │   │  │
+===========================================================   │   │   │  │
+                    Central Management Layer (Separate)       │   │   │  │
+===========================================================   │   │   │  │
+                                                              │   │   │  │
+┌─────────────────────────────────────┐                       │   │   │  │
+│  CrowdSec LAPI Server               │ <─────────────────────┴───┘   │  │
 │  ├─ MySQL/PostgreSQL (RDS)          │                               │  │
 │  ├─ Alert collection (agents)       │                               │  │
 │  ├─ Community blocklist             │                               │  │
 │  └─ Block decision management       │                               │  │
-└─────────────────────────────────────┘ <────────────────────────────────┘                              
+└─────────────────────────────────────┘                               │  │
                                                                       │  │
 ┌─────────────────────────────────────┐                               │  │
 │  Redis (ElastiCache)                │ <─────────────────────────────┘  │
@@ -552,6 +552,6 @@ redis-cli -h redis.xxxxx.cache.amazonaws.com SMEMBERS blocked_ips
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -70,7 +70,7 @@ Routing:
 
 4. **Create peering connection**(피어링 연결 생성) 클릭
 
-→ **3단계** 설정 입력의 리전과 수락자 VPC ID
+→ **3·4단계** 설정 입력과 생성 단추
 
 - **리전**에서 **다른 리전**을 고르면 리전 선택칸이 나타납니다. 수락자 VPC는 목록에서 고르지 않고 ID를 직접 입력합니다.
 - 요청자 VPC 아래 표에서 CIDR을 확인합니다. 서울 VPC CIDR과 겹치면 안 됩니다.
@@ -276,7 +276,7 @@ aws ec2 describe-vpc-peering-connections \
 # 라우팅 확인
 aws ec2 describe-route-tables \
   --route-table-ids <rtb-id> \
-  --query "RouteTables[].Routes[?VpcPeeringConnectionId!=`null`]" \
+  --query 'RouteTables[].Routes[?VpcPeeringConnectionId!=`null`]' \
   --region us-east-1
 
 # 통신 테스트 (버지니아 EC2에서)
@@ -402,7 +402,7 @@ done
 ```bash
 aws ec2 describe-route-tables \
   --route-table-ids <rtb-id> \
-  --query "RouteTables[].Routes[?VpcPeeringConnectionId!=`null`].{Dest:DestinationCidrBlock,Peering:VpcPeeringConnectionId,Status:State}" \
+  --query 'RouteTables[].Routes[?VpcPeeringConnectionId!=`null`].{Dest:DestinationCidrBlock,Peering:VpcPeeringConnectionId,Status:State}' \
   --region us-east-1 \
   --output table
 ```

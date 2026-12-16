@@ -681,7 +681,7 @@ aws ec2 delete-vpc-peering-connection --vpc-peering-connection-id <pcx>
 # 확인: 삭제 상태 (삭제한 연결은 잠시 목록에 남음)
 aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> \
   --query 'VpcPeeringConnections[].Status.Code' --output text
-# 기대: deleted
+# 기대: deleted (리전 간 연결은 잠시 deleting)
 ```
 
 ### 삭제 뒤 정리

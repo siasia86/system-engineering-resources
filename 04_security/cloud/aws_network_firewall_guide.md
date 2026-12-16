@@ -210,20 +210,20 @@ Standard 규칙을 JSON으로 쓰면 다음과 같습니다. `RulesSource.Statef
 3-2와 같은 Rule Group을 콘솔에서 만드는 방법입니다. 콘솔의 기본값은 CLI와 다른 곳이 있어 아래 표의 값으로 바꿉니다.
 
 1. 콘솔 → **VPC** → 왼쪽 메뉴 **Network Firewall** 아래 **Network Firewall rule groups**(Network Firewall 규칙 그룹) → **Create Network Firewall rule group**(네트워크 방화벽 규칙 그룹 생성)
-2. **1단계** 규칙 그룹 설명: 이름 `allow-domains` 입력
-3. **2단계** 규칙 그룹 유형 선택: 아래 표대로 선택
-4. **3단계** 규칙 구성: 도메인, 프로토콜, 작업, 용량 입력
-5. **4단계** 검토 및 생성: 값을 확인하고 생성
+2. 규칙 그룹 설명: 이름 `allow-domains` 입력
+3. 규칙 그룹 유형 선택: 아래 표대로 선택
+4. 규칙 구성: 도메인, 프로토콜, 작업, 용량 입력
+5. 검토 및 생성: 값을 확인하고 생성
 
-| 항목           | 콘솔 기본값            | 3-2와 맞추는 값                        |
-|----------------|------------------------|----------------------------------------|
-| 규칙 그룹 버전 | **차세대 - 권장**      | **클래식**(4절 정책이 클래식 구성)     |
-| 규칙 그룹 유형 | 상태 저장 규칙 그룹    | 상태 저장 규칙 그룹                    |
-| 규칙 그룹 형식 | 시각적 규칙 빌더       | **도메인 목록**                        |
-| 규칙 평가 순서 | **엄격한 순서 - 권장** | **작업 순서**(CLI 기본값 Action order) |
-| 프로토콜       | HTTP, HTTPS            | HTTP, HTTPS(`HTTP_HOST`, `TLS_SNI`)    |
-| 작업           | 허용                   | 허용(`ALLOWLIST`)                      |
-| 용량           | 확장 여유 확보(100)    | 100                                    |
+| 항목           | 처음 화면 값             | 3-2와 맞추는 값                        |
+|----------------|--------------------------|----------------------------------------|
+| 규칙 그룹 버전 | **차세대 - 권장**        | **클래식**(4절 정책이 클래식 구성)     |
+| 규칙 그룹 유형 | 방화벽 규칙 그룹(차세대) | 상태 저장 규칙 그룹                    |
+| 규칙 그룹 형식 | 시각적 규칙 빌더         | **도메인 목록**                        |
+| 규칙 평가 순서 | **엄격한 순서 - 권장**   | **작업 순서**(CLI 기본값 Action order) |
+| 프로토콜       | HTTP, HTTPS              | HTTP, HTTPS(`HTTP_HOST`, `TLS_SNI`)    |
+| 작업           | 허용                     | 허용(`ALLOWLIST`)                      |
+| 용량           | 확장 여유 확보(100)      | 100                                    |
 
 🟡 Rule Group의 규칙 평가 순서는 그 Rule Group을 쓰는 정책의 평가 순서와 같아야 합니다. 엄격한 순서 정책을 쓸 때만 Rule Group도 엄격한 순서로 만듭니다.
 
@@ -240,7 +240,7 @@ Standard 규칙을 JSON으로 쓰면 다음과 같습니다. `RulesSource.Statef
 → **3단계** 클래식으로 바꾼 뒤의 유형, 형식, 평가 순서
 
 - **상태 저장 규칙 그룹**, 형식 **도메인 목록**, 평가 순서 **작업 순서**를 고릅니다.
-- 안내 상자는 도메인 목록 규칙이 HTTP·HTTPS와 함께 쓰이지 않으면 모든 프로토콜에 매칭된다고 설명합니다. 특정 프로토콜만 거르려면 표준 상태 저장 규칙 그룹을 씁니다.
+- 안내 상자는 **Route 53으로 확인된 IP**를 쓰는 도메인 목록 규칙의 매칭 범위를 설명합니다. 그 검증을 켜지 않은 3-2 구성에는 해당하지 않습니다. 특정 프로토콜만 거르려면 표준 상태 저장 규칙 그룹을 씁니다.
 
 ![클래식, 상태 저장 규칙 그룹, 도메인 목록 형식, 작업 순서에 빨간 테두리](../../98_image/aws-network-firewall-guide/rule_group_classic_domain_list.png)
 
@@ -313,15 +313,16 @@ aws network-firewall describe-firewall-policy \
 ### 4-1. 웹 콘솔
 
 1. 콘솔 → **VPC** → 왼쪽 메뉴 **Network Firewall** 아래 **Firewall policies**(방화벽 정책) → **Create firewall policy**(방화벽 정책 생성)
-2. **1단계** 방화벽 정책 세부 정보: 정책 버전 **클래식**, 이름 `main-policy`
-3. **2단계** 트래픽 검사(선택): Route 53 IP 검증, TLS 검사 구성, TCP 유휴 타임아웃(이 가이드에서는 바꾸지 않음)
-4. **3단계** 규칙 그룹 추가: 평가 순서 **작업 순서**, 상태 저장·상태 비저장 Rule Group 추가, 상태 비저장 기본 작업 지정
-5. **4단계** 네트워크 및 암호화(선택), **5단계** 검토 및 생성
+2. 방화벽 정책 세부 정보: 정책 버전 **클래식**, 이름 `main-policy`
+3. 트래픽 검사(선택): Route 53 IP 검증, TLS 검사 구성, TCP 유휴 타임아웃(이 가이드에서는 바꾸지 않음)
+4. 규칙 그룹 추가: 평가 순서 **작업 순서**, 상태 저장·상태 비저장 Rule Group 추가, 상태 비저장 기본 작업 지정
+5. 네트워크 및 암호화(선택), 검토 및 생성
 
 → **2단계** 정책 버전과 이름
 
 - 정책도 처음에는 **차세대 - 권장**이 선택돼 있어 **클래식**으로 바꿉니다. 한 정책이나 방화벽 안에서 두 버전을 섞을 수 없습니다.
-- **Active Threat Defense 활성화**는 기본으로 체크돼 있고 추가 요금이 붙습니다. CLI 예시처럼 쓰지 않으려면 체크를 풉니다.
+- **Active Threat Defense 활성화**는 처음 화면에서 체크돼 있었고 추가 요금이 붙습니다. CLI 예시처럼 쓰지 않으려면 체크를 풉니다.
+- **스트림 예외 정책**은 콘솔에서 **거부**가 먼저 선택돼 있습니다. CLI 예시처럼 지정하지 않으면 API 기본값은 삭제(drop)이므로, 맞추려면 **삭제**를 고릅니다([Stream exception policy](https://docs.aws.amazon.com/network-firewall/latest/developerguide/stream-exception-policy.html)).
 
 ![클래식 정책 버전, 이름 main-policy, Active Threat Defense 체크 상자에 빨간 테두리](../../98_image/aws-network-firewall-guide/policy_classic_details.png)
 
@@ -389,11 +390,11 @@ aws network-firewall describe-firewall \
 ### 5-1. 웹 콘솔
 
 1. 콘솔 → **VPC** → 왼쪽 메뉴 **Network Firewall** 아래 **Firewalls**(방화벽) → **Create firewall**(방화벽 생성)
-2. **1단계** 방화벽 설명: 이름 `main-firewall` (생성 후 바꿀 수 없음)
-3. **2단계** 연결 유형: **VPC** 선택 → VPC 선택 → AZ마다 Firewall Subnet과 IP 주소 유형 지정
-4. **3단계** 고급 설정 구성(선택): 변경 방지, 고객 관리형 키, 로깅
-5. **4단계** 방화벽 정책 연결: 4절의 `main-policy` 선택
-6. **5단계** 태그(선택), **6단계** 검토 및 생성
+2. 방화벽 설명: 이름 `main-firewall` (생성 후 바꿀 수 없음)
+3. 연결 유형: **VPC** 선택 → VPC 선택 → AZ마다 Firewall Subnet과 IP 주소 유형 지정
+4. 고급 설정 구성(선택): 변경 방지, 트래픽 분석 모드, 고객 관리형 키, 로깅
+5. 방화벽 정책 연결: 4절의 `main-policy` 선택
+6. 태그(선택), 검토 및 생성
 
 🟡 **방화벽 생성**을 누르는 순간부터 Endpoint 시간 요금이 붙습니다.
 
@@ -408,7 +409,7 @@ aws network-firewall describe-firewall \
 
 → **4단계** 변경 방지
 
-- **삭제 방지**와 **서브넷 변경 보호**가 기본으로 켜져 있습니다. CLI 예시는 `--delete-protection`만 켭니다. 지울 때는 [11-3](#11-3-firewall-삭제)처럼 보호를 먼저 끕니다.
+- **삭제 방지**와 **서브넷 변경 보호**가 기본으로 켜져 있습니다. API 문서도 두 설정이 생성 때 `TRUE`로 시작한다고 적습니다([CreateFirewall](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_CreateFirewall.html)). 지울 때는 [11-3](#11-3-firewall-삭제)처럼 보호를 먼저 끕니다.
 - 같은 화면의 **로깅 구성**에서 7절 로깅을 함께 정할 수 있습니다.
 
 ![삭제 방지와 서브넷 변경 보호 체크 상자에 빨간 테두리](../../98_image/aws-network-firewall-guide/firewall_protection.png)
@@ -718,7 +719,7 @@ aws network-firewall describe-firewall \
 # 각 Route Table에서 Firewall Endpoint로 가는 경로 확인
 aws ec2 describe-route-tables \
   --filters "Name=vpc-id,Values=vpc-xxxxxxxx" \
-  --query "RouteTables[].[RouteTableId, Routes[?VpcEndpointId!=null].[DestinationCidrBlock,VpcEndpointId]]" \
+  --query 'RouteTables[].[RouteTableId, Routes[?VpcEndpointId!=`null`].[DestinationCidrBlock,VpcEndpointId]]' \
   --region ap-northeast-2
 ```
 
