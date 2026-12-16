@@ -135,6 +135,8 @@ Routing:
 
 3. Save rules
 
+아웃바운드 규칙을 기본값(모든 트래픽 허용)에서 좁혔다면 **Outbound rules**에도 상대 VPC CIDR을 추가합니다. 아웃바운드 규칙이 없으면 경로와 인바운드가 맞아도 연결 시간 초과가 납니다.
+
 ### Step 5: DNS 해석 활성화 (선택)
 
 사전 조건: 양쪽 VPC 모두 **DNS hostnames**와 **DNS resolution**이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
@@ -211,7 +213,16 @@ aws ec2 authorize-security-group-ingress \
 
 사전 조건: 양쪽 VPC 모두 **DNS hostnames**와 **DNS resolution**이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
 
+기본 VPC가 아니면 DNS hostnames는 기본값이 꺼짐이므로 먼저 확인합니다([DNS attributes for your VPC](https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html)).
+
 ```bash
+# 확인: 각 리전에서 자기 VPC의 DNS hostnames
+aws ec2 describe-vpc-attribute --vpc-id <서울-vpc-id> --attribute enableDnsHostnames \
+  --query 'EnableDnsHostnames.Value' --output text --region ap-northeast-2
+# 기대: True (False면 켬)
+aws ec2 modify-vpc-attribute --vpc-id <서울-vpc-id> --enable-dns-hostnames '{"Value":true}' --region ap-northeast-2
+# 버지니아 VPC도 --region us-east-1로 같은 방식
+
 # 버지니아 측
 aws ec2 modify-vpc-peering-connection-options \
   --vpc-peering-connection-id <pcx-xxxxxxxxx> \
@@ -255,15 +266,16 @@ traceroute 10.1.1.10
 
 ## 체크리스트
 
-| 항목                          | 버지니아 | 서울 | 확인 |
-|-------------------------------|----------|------|------|
-| CIDR 겹침 없음                | ✅       | ✅   |      |
-| Peering 상태 active           | ✅       | ✅   |      |
-| 라우팅 테이블 경로 추가       | ✅       | ✅   |      |
-| 보안 그룹 인바운드 허용       | ✅       | ✅   |      |
-| NACL 인바운드/아웃바운드 허용 | ✅       | ✅   |      |
-| DNS 해석 활성화 (필요 시)     | ✅       | ✅   |      |
-| ping/traceroute 통신 확인     | ✅       | ✅   |      |
+| 항목                                 | 버지니아 | 서울 | 확인 |
+|--------------------------------------|----------|------|------|
+| CIDR 겹침 없음                       | ✅       | ✅   |      |
+| Peering 상태 active                  | ✅       | ✅   |      |
+| 라우팅 테이블 경로 추가              | ✅       | ✅   |      |
+| 보안 그룹 인바운드 허용              | ✅       | ✅   |      |
+| 보안 그룹 아웃바운드 허용(좁혔을 때) | ✅       | ✅   |      |
+| NACL 인바운드/아웃바운드 허용        | ✅       | ✅   |      |
+| DNS 해석 활성화 (필요 시)            | ✅       | ✅   |      |
+| ping/traceroute 통신 확인            | ✅       | ✅   |      |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -392,6 +404,6 @@ aws ec2 describe-route-tables \
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.
