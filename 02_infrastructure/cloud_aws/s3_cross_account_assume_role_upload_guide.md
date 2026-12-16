@@ -1044,91 +1044,17 @@ EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성�
 
 ### STS Interface Endpoint 만들기
 
-준비 조건과 권장 배치는 다음과 같습니다.
+STS Interface Endpoint와 S3 Gateway Endpoint를 만드는 웹 콘솔·CLI 절차, 화면 예시, 확인 방법은 [VPC Endpoint 가이드](vpc_endpoint_guide.md)에 있습니다. 이 구성에서 맞춰야 할 조건만 요약합니다.
 
-- VPC의 **DNS resolution**(DNS 확인)과 **DNS hostnames**(DNS 호스트 이름)가 켜져 있어야 private DNS를 쓸 수 있습니다.
-- Endpoint에 붙일 보안 그룹은 EC2 서브넷(또는 VPC CIDR)에서 오는 HTTPS(443) 인바운드를 허용해야 합니다.
-- Endpoint는 AZ마다 서브넷 하나를 고릅니다. 같은 VPC라면 Endpoint가 없는 AZ의 서브넷에서도 private DNS로 Endpoint에 접근할 수 있지만, Endpoint를 둔 AZ에 장애가 나면 접근을 잃습니다. 운영 환경에서는 EC2가 있는 AZ를 포함해 2개 이상 AZ에 두는 것을 권장합니다([Subnets and Availability Zones](https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html#aws-service-subnets-zones)).
+| 조건                     | 설정                                                                                    | 자세한 절차                                                                  |
+|--------------------------|-----------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| VPC DNS 속성             | DNS 확인과 DNS 호스트 이름 모두 켬(기본 VPC가 아니면 DNS 호스트 이름 기본값은 꺼짐)     | [VPC Endpoint 가이드 3절](vpc_endpoint_guide.md#3-사전-조건)                 |
+| STS Interface Endpoint   | `com.amazonaws.<리전>.sts`, 프라이빗 DNS 켬, EC2가 있는 AZ의 서브넷                     | [VPC Endpoint 가이드 5절](vpc_endpoint_guide.md#5-interface-endpoint-sts-예) |
+| Endpoint 보안 그룹       | EC2 보안 그룹(또는 EC2 서브넷 CIDR)에서 오는 443 인바운드 허용                          | [VPC Endpoint 가이드 5절](vpc_endpoint_guide.md#endpoint-보안-그룹-준비)     |
+| S3 Gateway Endpoint      | EC2 서브넷의 라우트 테이블에 연결                                                       | [VPC Endpoint 가이드 4절](vpc_endpoint_guide.md#4-s3-gateway-endpoint)       |
+| EC2 보안 그룹 아웃바운드 | 기본 규칙(모든 트래픽 허용)을 지웠다면 Endpoint 보안 그룹 443과 S3 접두사 목록 443 허용 | [VPC Endpoint 가이드 6절](vpc_endpoint_guide.md#6-보안-그룹-아웃바운드)      |
 
-#### 웹 콘솔
-
-1. A계정 콘솔 → **VPC** → **Endpoints**(엔드포인트) → **Create endpoint**(엔드포인트 생성)
-2. **Type**(유형)에서 **AWS services**(AWS 서비스) 선택 → **Service name**(서비스 이름)에서 `com.amazonaws.<리전>.sts` 선택
-3. **VPC**에서 EC2가 있는 VPC 선택 → **Enable DNS name**(프라이빗 DNS 이름 활성화)이 켜져 있는지 확인(기본값 유지)
-4. **Subnets**(서브넷)에서 EC2가 있는 AZ의 서브넷 선택
-5. **Security groups**(보안 그룹)에서 443 인바운드를 허용한 보안 그룹 선택 → **Create endpoint**(엔드포인트 생성)
-6. 상태가 **Available**(사용 가능)이 되면 EC2에서 [확인 명령](#확인-명령)을 실행
-
-화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-14).
-
-→ **2단계** **Create endpoint**(엔드포인트 생성)의 서비스 목록
-
-- `sts`로 검색 → `com.amazonaws.<리전>.sts` 선택
-
-![엔드포인트 생성 화면의 서비스 목록에서 sts 서비스 행에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/vpc_endpoint_sts_service.png)
-
----
-
-→ **3·4단계** **Create endpoint**(엔드포인트 생성)의 네트워크 설정
-
-- **VPC**: EC2가 있는 VPC 선택
-- **Enable DNS name**(프라이빗 DNS 이름 활성화): 켜져 있는지 확인(기본값 유지)
-- **Subnets**(서브넷): EC2가 있는 AZ의 서브넷 선택
-
-![VPC 선택칸, 프라이빗 DNS 이름 활성화 체크, 서브넷 선택 행에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/vpc_endpoint_sts_network.png)
-
----
-
-→ **5단계** **Create endpoint**(엔드포인트 생성)의 보안 그룹
-
-- **Security groups**(보안 그룹): 443 인바운드를 허용한 보안 그룹 선택 → **Create endpoint**(엔드포인트 생성)
-
-![보안 그룹 목록 행에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/vpc_endpoint_sts_security_group.png)
-
-#### CLI
-
-```bash
-# A계정 자격증명으로 실행
-# 1. VPC DNS 속성 켜기 (속성마다 한 번씩)
-aws ec2 modify-vpc-attribute --vpc-id vpc-xxxxxxxx --enable-dns-support '{"Value":true}'
-aws ec2 modify-vpc-attribute --vpc-id vpc-xxxxxxxx --enable-dns-hostnames '{"Value":true}'
-
-# 확인: 두 속성 모두 켜졌는지
-aws ec2 describe-vpc-attribute --vpc-id vpc-xxxxxxxx --attribute enableDnsSupport \
-  --query EnableDnsSupport.Value --output text
-aws ec2 describe-vpc-attribute --vpc-id vpc-xxxxxxxx --attribute enableDnsHostnames \
-  --query EnableDnsHostnames.Value --output text
-# 기대: True (두 명령 모두)
-
-# 2. Endpoint용 보안 그룹: VPC CIDR에서 443만 허용
-SG_ID=$(aws ec2 create-security-group \
-  --group-name sts-endpoint-sg \
-  --description "HTTPS from VPC to STS endpoint" \
-  --vpc-id vpc-xxxxxxxx \
-  --query GroupId --output text)
-aws ec2 authorize-security-group-ingress \
-  --group-id "$SG_ID" --protocol tcp --port 443 --cidr <VPC CIDR>
-
-# 확인: 인바운드 규칙
-aws ec2 describe-security-group-rules --filters Name=group-id,Values="$SG_ID" \
-  --query 'SecurityGroupRules[?!IsEgress].[IpProtocol,FromPort,ToPort,CidrIpv4]' --output text
-# 기대: tcp  443  443  <VPC CIDR>
-
-# 3. STS Interface Endpoint 생성 (private DNS 켬)
-aws ec2 create-vpc-endpoint \
-  --vpc-endpoint-type Interface \
-  --vpc-id vpc-xxxxxxxx \
-  --service-name com.amazonaws.<리전>.sts \
-  --subnet-ids subnet-xxxxxxxx \
-  --security-group-ids "$SG_ID" \
-  --private-dns-enabled
-
-# 확인: Endpoint 상태와 private DNS (직후에는 pending)
-aws ec2 describe-vpc-endpoints \
-  --filters Name=vpc-id,Values=vpc-xxxxxxxx Name=service-name,Values=com.amazonaws.<리전>.sts \
-  --query 'VpcEndpoints[].[VpcEndpointId,State,PrivateDnsEnabled]' --output text
-# 기대: vpce-xxxxxxxx  available  True
-```
+🔵 Endpoint만 만들고 EC2 보안 그룹 아웃바운드가 비어 있으면, STS 주소는 사설 IP로 풀리지만 연결은 시간 초과가 납니다. 실제 시험 결과는 [VPC Endpoint 가이드 7절](vpc_endpoint_guide.md#단계별로-해-본-결과)에 있습니다.
 
 ### 리전 STS 주소 쓰기
 
@@ -1167,13 +1093,13 @@ aws sts get-caller-identity --profile upload-b
 aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt --profile upload-b
 ```
 
-| 결과                   | 뜻                                                                                                                          |
-|------------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| 1번이 VPC 사설 대역 IP | private DNS가 동작함                                                                                                        |
-| 1번이 공인 IP          | Endpoint의 private DNS가 꺼져 있거나 VPC DNS 속성이 꺼짐                                                                    |
-| 2번이 시간 초과        | STS로 가는 경로 없음(Endpoint 상태, Endpoint 보안 그룹의 VPC CIDR 443 인바운드, NACL, private DNS, 리전 STS 주소 사용 확인) |
-| 2번이 `AccessDenied`   | 경로는 있고 권한 문제([11. 트러블슈팅](#11-트러블슈팅))                                                                     |
-| 3번만 시간 초과        | S3 Gateway Endpoint가 EC2 서브넷 라우트 테이블에 없음                                                                       |
+| 결과                             | 뜻                                                                                                                                                                                                                              |
+|----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1번이 VPC 사설 대역 IP           | private DNS가 동작함                                                                                                                                                                                                            |
+| 1번이 공인 IP                    | Endpoint의 private DNS가 꺼져 있거나 VPC DNS 속성이 꺼짐                                                                                                                                                                        |
+| 2번이 시간 초과                  | STS로 가는 경로 없음(Endpoint 상태, EC2 보안 그룹 아웃바운드 443, Endpoint 보안 그룹 443 인바운드, NACL, private DNS, 리전 STS 주소 사용 확인). 메시지는 `Connect timeout on endpoint URL: "https://sts.<리전>.amazonaws.com/"` |
+| 2번이 `AccessDenied`             | 경로는 있고 권한 문제([11. 트러블슈팅](#11-트러블슈팅))                                                                                                                                                                         |
+| 3번만 시간 초과(`upload failed`) | S3 Gateway Endpoint가 EC2 서브넷 라우트 테이블에 없음, 또는 EC2 보안 그룹 아웃바운드에 S3 접두사 목록 443이 없음                                                                                                                |
 
 ### 비용과 관리 경로
 
@@ -1208,18 +1134,19 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 
 ## 11. 트러블슈팅
 
-| 증상                                             | 흔한 원인                                                       | 확인 방법                                                                     |
-|--------------------------------------------------|-----------------------------------------------------------------|-------------------------------------------------------------------------------|
-| `AssumeRole`이 `AccessDenied`                    | A계정 Role에 `sts:AssumeRole` 권한이 없음                       | A계정 Role 정책의 `Resource`가 B계정 Role ARN과 같은지 대조                   |
-| `AssumeRole`이 `AccessDenied`                    | B계정 신뢰 정책 Principal이 실제 Role과 다름                    | `get-caller-identity`의 A계정 Role 이름과 신뢰 정책을 대조                    |
-| `AssumeRole`이 `AccessDenied`                    | A계정 Role을 지우고 다시 만듦                                   | B계정 신뢰 정책을 다시 저장                                                   |
-| `get-caller-identity --profile`이 A계정으로 나옴 | profile 이름 오타, 다른 사용자의 `~/.aws/config`를 읽음         | 실행 사용자와 `aws configure list --profile upload-b` 확인                    |
-| `PutObject`가 `AccessDenied`                     | B계정 Role 권한 정책의 경로가 업로드 키와 다름                  | `Resource`의 `<업로드 경로>/*`와 실제 키를 대조                               |
-| `PutObject`가 `AccessDenied` (KMS)               | 키 정책에 B계정 Role이 없거나 `kms:Decrypt` 빠짐                | `aws kms get-key-policy`로 6절 문장 확인                                      |
-| `aws s3 sync`·`head-object`가 `AccessDenied`     | 업로드 전용 Role에 `ListBucket`·`GetObject`가 없음              | 5절 설명대로 필요한 권한만 더하거나 `aws s3 cp`로 바꿈                        |
-| 큰 파일 업로드 중 `ExpiredToken`                 | 환경 변수로 넣은 임시 자격증명이 만료됨                         | 7절 profile 방식으로 바꿈                                                     |
-| 연결 시간 초과                                   | 인터넷 경로 없는 서브넷에 S3 Gateway Endpoint·STS Endpoint 없음 | 라우트 테이블과 VPC Endpoint 목록 확인                                        |
-| AssumeRole만 시간 초과 (S3는 됨)                 | STS Interface Endpoint 없음, 또는 CLI v1이 전역 주소를 씀       | [9절 확인 명령](#확인-명령)으로 DNS 확인, `sts_regional_endpoints = regional` |
+| 증상                                             | 흔한 원인                                                                             | 확인 방법                                                                                                                  |
+|--------------------------------------------------|---------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| `AssumeRole`이 `AccessDenied`                    | A계정 Role에 `sts:AssumeRole` 권한이 없음                                             | A계정 Role 정책의 `Resource`가 B계정 Role ARN과 같은지 대조                                                                |
+| `AssumeRole`이 `AccessDenied`                    | B계정 신뢰 정책 Principal이 실제 Role과 다름                                          | `get-caller-identity`의 A계정 Role 이름과 신뢰 정책을 대조                                                                 |
+| `AssumeRole`이 `AccessDenied`                    | A계정 Role을 지우고 다시 만듦                                                         | B계정 신뢰 정책을 다시 저장                                                                                                |
+| `get-caller-identity --profile`이 A계정으로 나옴 | profile 이름 오타, 다른 사용자의 `~/.aws/config`를 읽음                               | 실행 사용자와 `aws configure list --profile upload-b` 확인                                                                 |
+| `PutObject`가 `AccessDenied`                     | B계정 Role 권한 정책의 경로가 업로드 키와 다름                                        | `Resource`의 `<업로드 경로>/*`와 실제 키를 대조                                                                            |
+| `PutObject`가 `AccessDenied` (KMS)               | 키 정책에 B계정 Role이 없거나 `kms:Decrypt` 빠짐                                      | `aws kms get-key-policy`로 6절 문장 확인                                                                                   |
+| `aws s3 sync`·`head-object`가 `AccessDenied`     | 업로드 전용 Role에 `ListBucket`·`GetObject`가 없음                                    | 5절 설명대로 필요한 권한만 더하거나 `aws s3 cp`로 바꿈                                                                     |
+| 큰 파일 업로드 중 `ExpiredToken`                 | 환경 변수로 넣은 임시 자격증명이 만료됨                                               | 7절 profile 방식으로 바꿈                                                                                                  |
+| 연결 시간 초과                                   | 인터넷 경로 없는 서브넷에 S3 Gateway Endpoint·STS Endpoint 없음                       | 라우트 테이블과 VPC Endpoint 목록 확인                                                                                     |
+| Endpoint가 있는데도 연결 시간 초과               | EC2 보안 그룹에 아웃바운드 규칙이 없거나 Endpoint 보안 그룹·S3 접두사 목록 443이 빠짐 | `describe-security-group-rules`의 아웃바운드 확인([VPC Endpoint 가이드 6절](vpc_endpoint_guide.md#6-보안-그룹-아웃바운드)) |
+| AssumeRole만 시간 초과 (S3는 됨)                 | STS Interface Endpoint 없음, 또는 CLI v1이 전역 주소를 씀                             | [9절 확인 명령](#확인-명령)으로 DNS 확인, `sts_regional_endpoints = regional`                                              |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -1227,37 +1154,38 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 
 ## 12. 확인 범위
 
-아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-14). 콘솔 절차와 명령은 실제 계정에서 실행해 보지 않았습니다.
+아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-14). 콘솔 절차와 명령은 9절의 Endpoint 경로를 빼고는 실제 계정에서 실행해 보지 않았습니다.
 
-| 내용                                                                                               | 확인 결과                                                                        |
-|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| 키 정책 `Resource: "*"`, 잠금 방지 검사                                                            | 공식 문서 원문 확인                                                              |
-| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`                                      | 공식 문서 원문 확인                                                              |
-| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                                                         | 공식 문서 원문 확인                                                              |
-| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신                                   | 공식 문서 원문 확인                                                              |
-| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안                                       | 공식 문서 원문 확인                                                              |
-| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로                                                | 공식 문서 원문 확인                                                              |
-| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로                                         | 공식 문서 원문 확인                                                              |
-| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`                                      | 공식 문서 원문 확인                                                              |
-| CLI·SDK별 `sts_regional_endpoints` 기본값                                                          | 공식 문서 원문 확인                                                              |
-| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건                                      | 공식 문서 원문 확인                                                              |
-| Session Manager용 Endpoint, Interface Endpoint 요금 구조                                           | 공식 문서 원문 확인                                                              |
-| 전역 STS 주소가 Interface Endpoint를 거치는지                                                      | 미확인                                                                           |
-| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감                | 공식 요금표·문서 원문 확인(2026-12-15)                                           |
-| S3 SSE-KMS 키는 버킷과 같은 리전, 대칭 키만, 키 ARN 권장, 기존 객체 암호화 유지                    | 공식 문서 원문 확인(2026-12-15)                                                  |
-| 콘솔 키 생성 단계 이름과 기본값(키 삭제 허용 체크 켜짐, 관리자·사용자 미선택 때 root 문장만)       | 한국어 콘솔 화면 확인(2026-12-15)                                                |
-| 콘솔 키 사용자가 받는 권한(`kms:Encrypt`·`kms:ReEncrypt*` 포함)                                    | 공식 문서 예시 정책 기준, 콘솔이 만드는 정책 원문은 대조 안 함                   |
-| 자동 키 교체 요금(1·2번째 교체 각 월 $1, 이후 증가 없음)                                           | 공식 요금표 원문 확인(2026-12-15)                                                |
-| IAM 권한 정책 `Resource`에 아직 없는 Role ARN을 적어도 저장됨                                      | 미확인(신뢰·키 정책과 달리 존재 확인을 하지 않는 것으로 알려짐)                  |
-| Object Ownership 기본값 `BucketOwnerEnforced`                                                      | 공식 문서 원문 확인                                                              |
-| 콘솔 메뉴 이름(영어 콘솔)                                                                          | 공식 문서 절차 기준, 화면 직접 확인 안 함                                        |
-| 괄호 안 한국어 콘솔 이름                                                                           | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지 미확인  |
-| 새 범용 버킷 기본값(ACL 비활성화, 퍼블릭 액세스 차단 네 항목, 콘솔 버킷 키 활성화)                 | 공식 문서 원문과 한국어 콘솔 화면 확인(2026-12-15)                               |
-| `create-bucket`의 `us-east-1` 밖 `LocationConstraint` 필요                                         | 공식 CLI 문서 원문 확인(2026-12-15)                                              |
-| 버킷 만들기 화면의 버킷 네임스페이스 항목                                                          | 한국어 콘솔 화면 확인(2026-12-15), 계정 리전 네임스페이스는 다루지 않음          |
-| 역할 생성 2단계의 인라인 정책 생성 선택지                                                          | 한국어 콘솔 화면 확인(2026-12-15). 정책을 넣은 뒤 다음 단계 진행은 확인하지 못함 |
-| 인스턴스당 Role 하나, 콘솔 Role 생성 때 Instance Profile 자동 생성, EC2 신뢰 정책                  | 공식 문서 원문 확인(2026-12-15)                                                  |
-| CLI 확인 명령의 출력 필드와 상태 값(`associated`, `applied`, `pending-acceptance`, `available` 등) | 공식 AWS CLI 참조 확인(2026-12-15). 명령은 실제 계정에서 실행하지 않음           |
+| 내용                                                                                                                                 | 확인 결과                                                                        |
+|--------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| 키 정책 `Resource: "*"`, 잠금 방지 검사                                                                                              | 공식 문서 원문 확인                                                              |
+| SSE-KMS 멀티파트 업로드의 `kms:GenerateDataKey`·`kms:Decrypt`                                                                        | 공식 문서 원문 확인                                                              |
+| 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                                                                                           | 공식 문서 원문 확인                                                              |
+| CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신                                                                     | 공식 문서 원문 확인                                                              |
+| 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안                                                                         | 공식 문서 원문 확인                                                              |
+| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로                                                                                  | 공식 문서 원문 확인                                                              |
+| EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로                                                                           | 공식 문서 원문 확인                                                              |
+| STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`                                                                        | 공식 문서 원문 확인                                                              |
+| CLI·SDK별 `sts_regional_endpoints` 기본값                                                                                            | 공식 문서 원문 확인                                                              |
+| Interface Endpoint 콘솔 절차, 443 인바운드, VPC DNS 속성 조건                                                                        | 공식 문서 원문 확인                                                              |
+| Session Manager용 Endpoint, Interface Endpoint 요금 구조                                                                             | 공식 문서 원문 확인                                                              |
+| 전역 STS 주소가 Interface Endpoint를 거치는지                                                                                        | 미확인                                                                           |
+| 인터넷 경로 없는 서브넷에서 STS Interface Endpoint·S3 Gateway Endpoint로 AssumeRole 뒤 업로드, 보안 그룹 아웃바운드가 비면 시간 초과 | 실제 계정 시험(2026-12-16, AWS CLI v2, 같은 계정 안의 두 Role로 재현)            |
+| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감                                                  | 공식 요금표·문서 원문 확인(2026-12-15)                                           |
+| S3 SSE-KMS 키는 버킷과 같은 리전, 대칭 키만, 키 ARN 권장, 기존 객체 암호화 유지                                                      | 공식 문서 원문 확인(2026-12-15)                                                  |
+| 콘솔 키 생성 단계 이름과 기본값(키 삭제 허용 체크 켜짐, 관리자·사용자 미선택 때 root 문장만)                                         | 한국어 콘솔 화면 확인(2026-12-15)                                                |
+| 콘솔 키 사용자가 받는 권한(`kms:Encrypt`·`kms:ReEncrypt*` 포함)                                                                      | 공식 문서 예시 정책 기준, 콘솔이 만드는 정책 원문은 대조 안 함                   |
+| 자동 키 교체 요금(1·2번째 교체 각 월 $1, 이후 증가 없음)                                                                             | 공식 요금표 원문 확인(2026-12-15)                                                |
+| IAM 권한 정책 `Resource`에 아직 없는 Role ARN을 적어도 저장됨                                                                        | 미확인(신뢰·키 정책과 달리 존재 확인을 하지 않는 것으로 알려짐)                  |
+| Object Ownership 기본값 `BucketOwnerEnforced`                                                                                        | 공식 문서 원문 확인                                                              |
+| 콘솔 메뉴 이름(영어 콘솔)                                                                                                            | 공식 문서 절차 기준, 화면 직접 확인 안 함                                        |
+| 괄호 안 한국어 콘솔 이름                                                                                                             | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지 미확인  |
+| 새 범용 버킷 기본값(ACL 비활성화, 퍼블릭 액세스 차단 네 항목, 콘솔 버킷 키 활성화)                                                   | 공식 문서 원문과 한국어 콘솔 화면 확인(2026-12-15)                               |
+| `create-bucket`의 `us-east-1` 밖 `LocationConstraint` 필요                                                                           | 공식 CLI 문서 원문 확인(2026-12-15)                                              |
+| 버킷 만들기 화면의 버킷 네임스페이스 항목                                                                                            | 한국어 콘솔 화면 확인(2026-12-15), 계정 리전 네임스페이스는 다루지 않음          |
+| 역할 생성 2단계의 인라인 정책 생성 선택지                                                                                            | 한국어 콘솔 화면 확인(2026-12-15). 정책을 넣은 뒤 다음 단계 진행은 확인하지 못함 |
+| 인스턴스당 Role 하나, 콘솔 Role 생성 때 Instance Profile 자동 생성, EC2 신뢰 정책                                                    | 공식 문서 원문 확인(2026-12-15)                                                  |
+| CLI 확인 명령의 출력 필드와 상태 값(`associated`, `applied`, `pending-acceptance`, `available` 등)                                   | 공식 AWS CLI 참조 확인(2026-12-15). 명령은 실제 계정에서 실행하지 않음           |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -1409,6 +1337,6 @@ systemctl list-timers s3-backup.timer
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

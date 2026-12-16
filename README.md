@@ -289,6 +289,8 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [VPC Peering 개념](02_infrastructure/cloud_aws/vpc_peering_concepts.md)                                   | 상태, 제한 사항, 할당량, Transit Gateway 등과 비교   |
 | [VPC Peering](02_infrastructure/cloud_aws/vpc_peering_inter_region_guide.md)                              | Inter-Region Peering                                 |
 | [계정 간 VPC 피어링](02_infrastructure/cloud_aws/vpc_peering_cross_account_guide.md)                      | A계정 요청·B계정 수락, 라우팅, 보안 그룹, DNS        |
+| [VPC 기본 구성](02_infrastructure/cloud_aws/vpc_basics_guide.md)                                          | 서브넷, 라우팅, IGW·NAT, 보안 그룹·NACL, DNS 속성    |
+| [VPC Endpoint](02_infrastructure/cloud_aws/vpc_endpoint_guide.md)                                         | Gateway·Interface, 보안 그룹 아웃바운드, 동작 확인   |
 | [AWS Network Firewall](02_infrastructure/cloud_aws/aws_network_firewall_concepts.md)                      | 관리형 방화벽                                        |
 
 ### Windows Server
