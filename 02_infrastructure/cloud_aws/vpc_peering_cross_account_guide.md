@@ -184,14 +184,14 @@ B계정 수락 권한은 `ec2:RequesterVpc` 조건으로 A계정 VPC에서 온 �
 ### 웹 콘솔
 
 1. A계정 콘솔 → **VPC** → 리전 선택기에서 `<A VPC>`가 있는 리전 선택
-2. **Peering connections** → **Create peering connection**
-3. (선택) **Name**에 이름 입력(`Name` 태그가 만들어짐)
-4. **VPC ID (Requester)**에서 `<A VPC>` 선택
-5. **Select another VPC to peer with** 영역
-   - **Account**: **Another account** 선택 → **Account ID**에 `<B계정 ID>` 입력
-   - **Region**: 같은 리전이면 **This Region** 유지, 다르면 **Another Region** → `<B 리전>` 선택
-   - **VPC ID (Accepter)**: `<B VPC>` 입력
-6. **Create peering connection** → 상태가 `pending-acceptance`인지 확인
+2. **Peering connections**(피어링 연결) → **Create peering connection**(피어링 연결 생성)
+3. (선택) **Name**(이름)에 이름 입력(`Name` 태그가 만들어짐)
+4. **VPC ID (Requester)**(VPC ID(요청자))에서 `<A VPC>` 선택
+5. **Select another VPC to peer with**(피어링할 다른 VPC 선택) 영역
+   - **Account**(계정): **Another account**(다른 계정) 선택 → **Account ID**(계정 ID)에 `<B계정 ID>` 입력
+   - **Region**(리전): 같은 리전이면 **This Region**(현재 리전) 유지, 다르면 **Another Region**(다른 리전) → `<B 리전>` 선택
+   - **VPC ID (Accepter)**(VPC ID(수락자)): `<B VPC>` 입력
+6. **Create peering connection**(피어링 연결 생성) → 상태가 `pending-acceptance`인지 확인
 
 #### 화면 예시
 
@@ -252,10 +252,10 @@ aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> --re
 ### 웹 콘솔
 
 1. B계정 콘솔 → 리전 선택기에서 **`<B VPC>`가 있는 리전** 선택
-2. **Peering connections** → 상태가 `pending-acceptance`인 연결 선택
+2. **Peering connections**(피어링 연결) → 상태가 `pending-acceptance`인 연결 선택
 3. 요청 측 계정 ID와 VPC ID가 예상한 A계정 값인지 확인
-4. **Actions** → **Accept request** → 확인 창에서 **Accept request**
-5. (선택) **Modify my route tables now**를 눌러 [5. 양쪽 라우팅 테이블](#5-양쪽-라우팅-테이블)로 이동
+4. **Actions**(작업) → **Accept request**(요청 수락) → 확인 창에서 **Accept request**(요청 수락)
+5. (선택) **Modify my route tables now**(지금 내 라우팅 테이블 수정)를 눌러 [5. 양쪽 라우팅 테이블](#5-양쪽-라우팅-테이블)로 이동
 
 #### 화면 예시
 
@@ -263,7 +263,7 @@ aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> --re
 
 → **2·4단계** 피어링 연결 상세
 
-- **Status**(상태): **Pending Acceptance** 확인
+- **Status**(상태): **Pending Acceptance**(수락 대기 중) 확인. 상세 화면은 영어 그대로 보일 수 있습니다
 - **Accept request**(요청 수락). 그림처럼 상세 화면 안내 상자의 단추를 눌러도 되고, **Actions**(작업) 메뉴에서 골라도 됩니다
 
 ![수락 대기 중인 피어링 연결 상세 화면에서 상태와 요청 수락 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_pending_acceptance.png)
@@ -280,7 +280,7 @@ aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> --re
 
 → 수락 뒤 피어링 연결 상세
 
-- **Status**(상태): **Active**로 바뀜. 경로는 자동으로 생기지 않으므로 5절로 이동
+- **Status**(상태): **Active**(활성)로 바뀜. 경로는 자동으로 생기지 않으므로 5절로 이동
 - **Edit DNS settings**(DNS 설정 편집): 7절에서 사용
 
 ![활성 상태의 피어링 연결 상세 화면에서 Active 상태와 DNS 설정 편집 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_active_dns.png)
@@ -310,7 +310,7 @@ aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> --re
 
 같은 리전이면 `<B 리전>` 자리에 `<리전>`을 씁니다. 수락 직후 상태는 `provisioning`이고 곧 `active`가 됩니다.
 
-🔴 모르는 계정의 요청은 수락하지 않습니다. 공식 문서는 이런 요청을 "peer phishing"으로 부르며, 거절하거나 만료되도록 두어도 요청 측이 B계정 정보를 얻지 못한다고 설명합니다. 거절은 **Actions** → **Reject request** 또는 `aws ec2 reject-vpc-peering-connection`입니다.
+🔴 모르는 계정의 요청은 수락하지 않습니다. 공식 문서는 이런 요청을 "peer phishing"으로 부르며, 거절하거나 만료되도록 두어도 요청 측이 B계정 정보를 얻지 못한다고 설명합니다. 거절은 **Actions**(작업) → **Reject request**(요청 거부) 또는 `aws ec2 reject-vpc-peering-connection`입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -329,10 +329,10 @@ aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> --re
 
 각 계정에서 같은 절차를 따릅니다.
 
-1. **VPC** → **Route tables** → EC2 서브넷에 연결된 라우팅 테이블 선택(명시 연결이 없으면 VPC의 main 라우팅 테이블)
-2. **Actions** → **Edit routes** → **Add route**
-3. **Destination**에 상대 VPC CIDR 입력(A계정은 `10.1.0.0/16`, B계정은 `10.0.0.0/16`). 전체 CIDR 대신 일부 대역이나 `/32` 하나만 넣어도 됩니다.
-4. **Target**에서 **Peering Connection** → `<pcx>` 선택 → **Save changes**
+1. **VPC** → **Route tables**(라우팅 테이블) → EC2 서브넷에 연결된 라우팅 테이블 선택(명시 연결이 없으면 VPC의 main 라우팅 테이블)
+2. **Actions**(작업) → **Edit routes**(라우팅 편집) → **Add route**(라우팅 추가)
+3. **Destination**(대상)에 상대 VPC CIDR 입력(A계정은 `10.1.0.0/16`, B계정은 `10.0.0.0/16`). 전체 CIDR 대신 일부 대역이나 `/32` 하나만 넣어도 됩니다.
+4. **Target**(대상)에서 **Peering Connection**(피어링 연결) → `<pcx>` 선택 → **Save changes**(변경 사항 저장)
 
 #### 화면 예시
 
@@ -397,12 +397,12 @@ aws ec2 describe-route-tables --route-table-ids <B rtb> \
 
 ### 웹 콘솔
 
-1. **VPC**(또는 **EC2**) → **Security groups** → 대상 보안 그룹 선택
-2. **Actions** → **Edit inbound rules** → **Add rule** → 유형·프로토콜·포트 지정
-3. **Source**에 값 입력
+1. **VPC**(또는 **EC2**) → **Security groups**(보안 그룹) → 대상 보안 그룹 선택
+2. **Actions**(작업) → **Edit inbound rules**(인바운드 규칙 편집) → **Add rule**(규칙 추가) → 유형·프로토콜·포트 지정
+3. **Source**(소스)에 값 입력
    - 같은 리전: `<B계정 ID>/<B sg>` 형식으로 직접 입력(상대 계정 보안 그룹은 목록에 나오지 않음)
    - 다른 리전: 상대 VPC CIDR(`10.1.0.0/16`)
-4. **Save rules**
+4. **Save rules**(규칙 저장)
 
 #### 화면 예시
 
@@ -502,11 +502,11 @@ B계정도 아웃바운드를 좁혔다면 응답이 아닌 새 연결(B → A)�
 
 ### 웹 콘솔
 
-1. **VPC** → **Peering connections** → `<pcx>` 선택
-2. **Actions** → **Edit DNS settings**
-3. A계정은 **Requester DNS resolution** → **Allow accepter VPC to resolve the DNS of requester VPC** 선택
-4. B계정은 **Accepter DNS resolution** → **Allow requester VPC to resolve the DNS of accepter VPC** 선택
-5. **Save changes**
+1. **VPC** → **Peering connections**(피어링 연결) → `<pcx>` 선택
+2. **Actions**(작업) → **Edit DNS settings**(DNS 설정 편집)
+3. A계정은 **Requester DNS resolution**(요청자 DNS 확인) → 수락자 VPC가 요청자 VPC 호스트의 DNS를 확인하도록 허용하는 확인란 선택
+4. B계정은 **Accepter DNS resolution**(수락자 DNS 확인) → 요청자 VPC가 수락자 VPC 호스트의 DNS를 확인하도록 허용하는 확인란 선택
+5. **Save changes**(변경 사항 저장)
 
 #### 화면 예시
 
@@ -654,9 +654,9 @@ Reachability Analyzer는 패킷을 보내지 않고 설정만으로 경로를 �
 
 ### 웹 콘솔
 
-1. **VPC** → **Peering connections** → `<pcx>` 선택
-2. **Actions** → **Delete peering connection**
-3. 확인 창에 `delete` 입력 → **Delete** (한국어 콘솔은 `삭제` 입력 → **삭제**)
+1. **VPC** → **Peering connections**(피어링 연결) → `<pcx>` 선택
+2. **Actions**(작업) → **Delete peering connection**(피어링 연결 삭제)
+3. 확인 창에 `delete`(한국어 콘솔은 `삭제`) 입력 → **Delete**(삭제)
 
 #### 화면 예시
 
@@ -686,11 +686,11 @@ aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> \
 
 ### 삭제 뒤 정리
 
-| 남는 것                    | 상태                                 | 정리                                          |
-|----------------------------|--------------------------------------|-----------------------------------------------|
-| 라우팅 테이블의 `pcx` 경로 | 각 계정에 남음                       | 각 계정이 `aws ec2 delete-route`로 삭제       |
-| 상대 보안 그룹 참조 규칙   | stale 규칙으로 남음(자동 삭제 안 됨) | **Actions** → **Manage stale rules**에서 삭제 |
-| CIDR 허용 규칙             | 그대로 남음                          | 각 계정이 직접 삭제                           |
+| 남는 것                    | 상태                                 | 정리                                                                  |
+|----------------------------|--------------------------------------|-----------------------------------------------------------------------|
+| 라우팅 테이블의 `pcx` 경로 | 각 계정에 남음                       | 각 계정이 `aws ec2 delete-route`로 삭제                               |
+| 상대 보안 그룹 참조 규칙   | stale 규칙으로 남음(자동 삭제 안 됨) | **Actions**(작업) → **Manage stale rules**(오래된 규칙 관리)에서 삭제 |
+| CIDR 허용 규칙             | 그대로 남음                          | 각 계정이 직접 삭제                                                   |
 
 ```bash
 # 각 계정에서 stale 규칙 확인
@@ -733,30 +733,30 @@ aws ec2 describe-stale-security-groups --vpc-id <A VPC>
 
 아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-15). 콘솔 절차와 명령은 실제 계정에서 실행해 보지 않았습니다.
 
-| 내용                                                                                          | 확인 결과                                                                                                            |
-|-----------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| 다른 계정 요청·수락 절차, 리전 간 수락 리전                                                   | 공식 문서 원문 확인                                                                                                  |
-| 요청 만료 7일(168시간, 조정 불가)                                                             | 공식 문서 원문 확인                                                                                                  |
-| 상태 9가지와 표시 기간                                                                        | 공식 문서·CLI 참조 원문 확인                                                                                         |
-| CIDR 겹침·전이 라우팅·경계 라우팅 제한, MTU                                                   | 공식 문서 원문 확인                                                                                                  |
-| 할당량(활성 50·최대 125, 대기 25)                                                             | 공식 문서 원문 확인                                                                                                  |
-| 요청·수락·삭제 IAM 예시와 조건 키                                                             | 공식 문서 원문 확인                                                                                                  |
-| `CreateRoute`·`ModifyVpcPeeringConnectionOptions` 등 IAM 동작 이름                            | API 이름 기준, Service Authorization Reference 대조 안 함                                                            |
-| 상대 보안 그룹 참조 같은 리전만, `<계정 ID>/sg-...` 형식                                      | 공식 문서 원문 확인                                                                                                  |
-| DNS 옵션은 각 VPC 소유자가 자기 쪽만 설정                                                     | 공식 문서 원문 확인                                                                                                  |
-| `modify-vpc-peering-connection-options` CLI 참조 설명                                         | 피어링 가이드와 표현이 달라 가이드 기준으로 씀                                                                       |
-| 어느 쪽이든 삭제 가능, stale 규칙 수동 삭제                                                   | 공식 문서 원문 확인                                                                                                  |
-| 생성 요금 없음, 같은 AZ 무료, AZ 간 GB당 $0.01                                                | 공식 문서·요금표 원문 확인                                                                                           |
-| AZ 이름과 AZ ID의 계정별 대응                                                                 | 공식 문서 원문 확인                                                                                                  |
-| 피어링 연결 시간당 요금 없음                                                                  | 미확인(요금표에 항목 없음만 확인)                                                                                    |
-| 데이터 전송 요금을 내는 계정                                                                  | 미확인                                                                                                               |
-| 리전 간 피어링 전송 단가                                                                      | 미확인(EC2 요금표 위치만 확인)                                                                                       |
-| Reachability Analyzer 피어링·다른 계정 조건                                                   | 공식 문서 원문 확인                                                                                                  |
-| 콘솔 메뉴 이름(영어 콘솔)                                                                     | 공식 문서 절차 기준, 영어 콘솔 화면 직접 확인 안 함                                                                  |
-| 한국어 콘솔 메뉴 이름                                                                         | 화면 예시가 있는 3·4·5·6·7·10절 확인(2026-12-15)                                                                     |
-| 보안 그룹 아웃바운드 규칙이 없으면 모든 송신 차단, 새 보안 그룹의 기본 아웃바운드 전체 허용   | 공식 문서 원문 확인, 실제 계정에서 아웃바운드를 비운 EC2의 연결 시간 초과 재현(2026-12-16, VPC Endpoint 경로로 시험) |
-| 기본 VPC가 아닌 VPC의 DNS 호스트 이름 기본값 꺼짐, **VPC and more** 화면의 DNS 옵션 기본 체크 | 공식 문서 원문 확인, 한국어 콘솔 화면 확인(2026-12-16)                                                               |
-| CLI 확인 명령의 출력 필드와 상태 값(`pending-acceptance`, `active` 등)                        | 공식 AWS CLI 참조 확인(2026-12-15). 명령은 실제 계정에서 실행하지 않음                                               |
+| 내용                                                                                                  | 확인 결과                                                                                                            |
+|-------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| 다른 계정 요청·수락 절차, 리전 간 수락 리전                                                           | 공식 문서 원문 확인                                                                                                  |
+| 요청 만료 7일(168시간, 조정 불가)                                                                     | 공식 문서 원문 확인                                                                                                  |
+| 상태 9가지와 표시 기간                                                                                | 공식 문서·CLI 참조 원문 확인                                                                                         |
+| CIDR 겹침·전이 라우팅·경계 라우팅 제한, MTU                                                           | 공식 문서 원문 확인                                                                                                  |
+| 할당량(활성 50·최대 125, 대기 25)                                                                     | 공식 문서 원문 확인                                                                                                  |
+| 요청·수락·삭제 IAM 예시와 조건 키                                                                     | 공식 문서 원문 확인                                                                                                  |
+| `CreateRoute`·`ModifyVpcPeeringConnectionOptions` 등 IAM 동작 이름                                    | API 이름 기준, Service Authorization Reference 대조 안 함                                                            |
+| 상대 보안 그룹 참조 같은 리전만, `<계정 ID>/sg-...` 형식                                              | 공식 문서 원문 확인                                                                                                  |
+| DNS 옵션은 각 VPC 소유자가 자기 쪽만 설정                                                             | 공식 문서 원문 확인                                                                                                  |
+| `modify-vpc-peering-connection-options` CLI 참조 설명                                                 | 피어링 가이드와 표현이 달라 가이드 기준으로 씀                                                                       |
+| 어느 쪽이든 삭제 가능, stale 규칙 수동 삭제                                                           | 공식 문서 원문 확인                                                                                                  |
+| 생성 요금 없음, 같은 AZ 무료, AZ 간 GB당 $0.01                                                        | 공식 문서·요금표 원문 확인                                                                                           |
+| AZ 이름과 AZ ID의 계정별 대응                                                                         | 공식 문서 원문 확인                                                                                                  |
+| 피어링 연결 시간당 요금 없음                                                                          | 미확인(요금표에 항목 없음만 확인)                                                                                    |
+| 데이터 전송 요금을 내는 계정                                                                          | 미확인                                                                                                               |
+| 리전 간 피어링 전송 단가                                                                              | 미확인(EC2 요금표 위치만 확인)                                                                                       |
+| Reachability Analyzer 피어링·다른 계정 조건                                                           | 공식 문서 원문 확인                                                                                                  |
+| 콘솔 메뉴 이름(영어 콘솔)                                                                             | 공식 문서 절차 기준, 영어 콘솔 화면 직접 확인 안 함                                                                  |
+| 한국어 콘솔 메뉴 이름                                                                                 | 화면 예시가 있는 3·4·5·6·7·10절 확인(2026-12-15)                                                                     |
+| 보안 그룹 아웃바운드 규칙이 없으면 모든 송신 차단, 새 보안 그룹의 기본 아웃바운드 전체 허용           | 공식 문서 원문 확인, 실제 계정에서 아웃바운드를 비운 EC2의 연결 시간 초과 재현(2026-12-16, VPC Endpoint 경로로 시험) |
+| 기본 VPC가 아닌 VPC의 DNS 호스트 이름 기본값 꺼짐, **VPC and more**(VPC 등) 화면의 DNS 옵션 기본 체크 | 공식 문서 원문 확인, 한국어 콘솔 화면 확인(2026-12-16)                                                               |
+| CLI 확인 명령의 출력 필드와 상태 값(`pending-acceptance`, `active` 등)                                | 공식 AWS CLI 참조 확인(2026-12-15). 명령은 실제 계정에서 실행하지 않음                                               |
 
 🔵 `modify-vpc-peering-connection-options`의 CLI 참조 설명에는 "다른 계정이나 다른 리전이면 이 옵션을 쓸 수 없다"는 문장이 있습니다. 같은 계정에서 양쪽을 한 번에 켜는 경우를 말하는 것으로 보이며, 피어링 가이드는 다른 계정·리전에서도 각 소유자가 자기 쪽을 켜는 방식이 된다고 설명합니다. 이 문서는 피어링 가이드를 따랐습니다.
 

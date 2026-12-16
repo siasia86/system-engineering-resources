@@ -162,13 +162,13 @@ Routing:
 
 확인 방법:
 1. **VPC** → **Subnets**(서브넷) → 대상 서브넷 선택
-2. **Route table** 탭에서 연결된 라우팅 테이블 확인
+2. **Route table**(라우팅 테이블) 탭에서 연결된 라우팅 테이블 확인
 3. 해당 라우팅 테이블에 Peering 경로가 있는지 확인
 
 ### Step 4: 보안 그룹 수정 (양쪽 모두)
 
 1. **EC2** → **Security Groups**(보안 그룹) → 대상 보안 그룹 선택
-2. **Inbound rules** → **Edit inbound rules**(인바운드 규칙 편집) → **Add rule**(규칙 추가)
+2. **Inbound rules**(인바운드 규칙) 탭 → **Edit inbound rules**(인바운드 규칙 편집) → **Add rule**(규칙 추가)
 
 | Type(유형)                   | Source(소스)    | 설명             |
 |------------------------------|-----------------|------------------|
@@ -182,13 +182,13 @@ Routing:
 
 ![모든 트래픽 유형, 소스 10.0.0.0/16, 설명, 규칙 저장 단추에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/sg_inbound_peer_cidr.png)
 
-아웃바운드 규칙을 기본값(모든 트래픽 허용)에서 좁혔다면 **Outbound rules**에도 상대 VPC CIDR을 추가합니다. 아웃바운드 규칙이 없으면 경로와 인바운드가 맞아도 연결 시간 초과가 납니다.
+아웃바운드 규칙을 기본값(모든 트래픽 허용)에서 좁혔다면 **Outbound rules**(아웃바운드 규칙)에도 상대 VPC CIDR을 추가합니다. 아웃바운드 규칙이 없으면 경로와 인바운드가 맞아도 연결 시간 초과가 납니다.
 
 ### Step 5: DNS 해석 활성화 (선택)
 
-사전 조건: 양쪽 VPC 모두 **DNS hostnames**와 **DNS resolution**이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
+사전 조건: 양쪽 VPC 모두 **DNS hostnames**(DNS 호스트 이름)와 **DNS resolution**(DNS 확인)이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
 
-🟡 기본 VPC가 아닌 VPC는 **DNS hostnames**가 꺼진 채로 만들어집니다. **VPC** → 대상 VPC → **Actions**(작업) → **Edit VPC settings**(VPC 설정 편집)에서 **DNS 호스트 이름 활성화**를 켭니다.
+🟡 기본 VPC가 아닌 VPC는 **DNS hostnames**(DNS 호스트 이름)가 꺼진 채로 만들어집니다. **VPC** → 대상 VPC → **Actions**(작업) → **Edit VPC settings**(VPC 설정 편집)에서 **Enable DNS hostnames**(DNS 호스트 이름 활성화)를 켭니다.
 
 Peering 가이드는 같은 계정이면 양쪽 옵션을 한 번에 켤 수 있다고 적지만, CLI 참조는 리전 간 연결의 요청 측 옵션은 요청 측 리전에서, 수락 측 옵션은 수락 측 리전에서 바꿔야 한다고 적습니다([modify-vpc-peering-connection-options](https://docs.aws.amazon.com/cli/latest/reference/ec2/modify-vpc-peering-connection-options.html)). 한국어 콘솔(2026-12-16)도 리전 간 연결의 **DNS 설정 편집** 화면에 그 리전 쪽 옵션 하나만 보여 줍니다. 그래서 두 리전에서 각각 켭니다.
 
@@ -276,7 +276,7 @@ aws ec2 authorize-security-group-ingress \
 
 ### Step 5: DNS 해석 활성화 (선택)
 
-사전 조건: 양쪽 VPC 모두 **DNS hostnames**와 **DNS resolution**이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
+사전 조건: 양쪽 VPC 모두 **DNS hostnames**(DNS 호스트 이름)와 **DNS resolution**(DNS 확인)이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
 
 기본 VPC가 아니면 DNS hostnames는 기본값이 꺼짐이므로 먼저 확인합니다([DNS attributes for your VPC](https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html)).
 

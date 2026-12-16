@@ -357,7 +357,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 1. B계정 콘솔 → **S3** → 대상 버킷 선택
 2. **Permissions**(권한) 탭 → **Object Ownership**(객체 소유권) → **Edit**(편집) → **ACLs disabled (recommended)**(ACL 비활성화됨(권장)) 선택 → **Save changes**(변경 사항 저장)
 3. **Permissions**(권한) 탭 → **Block public access (bucket settings)**(퍼블릭 액세스 차단 - 버킷 설정) → 네 항목이 모두 켜져 있는지 확인
-4. **Properties**(속성) 탭 → **Default encryption**(기본 암호화) → **Edit**(편집) → **SSE-KMS** 선택 → **AWS KMS 키**에서 2절 키 선택(같은 리전 키만 목록에 나오며, 목록에 없으면 키 ARN 입력) → **Bucket Key**(버킷 키) 켬 → **Save changes**(변경 사항 저장)
+4. **Properties**(속성) 탭 → **Default encryption**(기본 암호화) → **Edit**(편집) → **SSE-KMS** 선택 → **AWS KMS key**(AWS KMS 키)에서 2절 키 선택(같은 리전 키만 목록에 나오며, 목록에 없으면 키 ARN 입력) → **Bucket Key**(버킷 키) 켬 → **Save changes**(변경 사항 저장)
 
 #### 화면 예시
 
@@ -383,7 +383,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 → **4단계** **Default encryption**(기본 암호화) 편집
 
-- **SSE-KMS** 선택 → **AWS KMS 키**에서 2절 키 선택(목록에 없으면 키 ARN 입력). 그림은 SSE-KMS를 고르기 전 상태이며, 고르면 키를 고르는 영역이 나타납니다
+- **SSE-KMS** 선택 → **AWS KMS key**(AWS KMS 키)에서 2절 키 선택(목록에 없으면 키 ARN 입력). 그림은 SSE-KMS를 고르기 전 상태이며, 고르면 키를 고르는 영역이 나타납니다
 - **Bucket Key**(버킷 키): 켬
 - **Save changes**(변경 사항 저장)
 
