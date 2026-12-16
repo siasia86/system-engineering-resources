@@ -427,14 +427,15 @@ aws sts get-caller-identity
 
 ## 7. 트러블슈팅
 
-| 오류                         | 원인                                                           | 해결                                                               |
-|------------------------------|----------------------------------------------------------------|--------------------------------------------------------------------|
-| `AccessDenied` on AssumeRole | Trust Policy에 Principal 미등록                                | B계정 Role Trust Policy에 A계정 추가                               |
-| `InvalidClientTokenId`       | 자격증명을 인식하지 못함. SessionToken 누락·불일치를 먼저 확인 | 키 ID·`AWS_SESSION_TOKEN`을 같은 AssumeRole 결과로 설정했는지 확인 |
-| `AccessDenied` on s3:Put     | S3 PutObject 또는 KMS 권한/ARN 오류                            | Role Policy와 KMS 권한 확인                                        |
-| `AccessDenied` on kms:*      | KMS IAM/Key Policy 또는 키 ARN 오류                            | Role과 KMS Key Policy 모두 확인                                    |
-| `ExpiredTokenException`      | 임시 자격증명 만료                                             | AssumeRole 재호출하여 갱신                                         |
-| `AccessDenied` + ExternalId  | Trust Policy 조건과 값 불일치                                  | ExternalId 조건과 호출값 확인                                      |
+| 오류                                                                   | 원인                                                                                                                  | 해결                                                                                                                                 |
+|------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| `AccessDenied` on AssumeRole                                           | Trust Policy에 Principal 미등록                                                                                       | B계정 Role Trust Policy에 A계정 추가                                                                                                 |
+| `InvalidClientTokenId`                                                 | 자격증명을 인식하지 못함. SessionToken 누락·불일치를 먼저 확인                                                        | 키 ID·`AWS_SESSION_TOKEN`을 같은 AssumeRole 결과로 설정했는지 확인                                                                   |
+| `AccessDenied` on s3:Put                                               | S3 PutObject 또는 KMS 권한/ARN 오류                                                                                   | Role Policy와 KMS 권한 확인                                                                                                          |
+| `AccessDenied` on kms:*                                                | KMS IAM/Key Policy 또는 키 ARN 오류                                                                                   | Role과 KMS Key Policy 모두 확인                                                                                                      |
+| `ExpiredTokenException`                                                | 임시 자격증명 만료                                                                                                    | AssumeRole 재호출하여 갱신                                                                                                           |
+| `AccessDenied` + ExternalId                                            | Trust Policy 조건과 값 불일치                                                                                         | ExternalId 조건과 호출값 확인                                                                                                        |
+| `Connect timeout on endpoint URL: "https://sts.<리전>.amazonaws.com/"` | 권한이 아니라 네트워크 경로 문제. 보안 그룹 아웃바운드 443이 막혔거나, 인터넷 경로(NAT)·STS Interface Endpoint가 없음 | `curl -s -o /dev/null -w '%{http_code}' https://sts.<리전>.amazonaws.com/`이 `000`이면 경로 문제. 보안 그룹 아웃바운드와 라우팅 확인 |
 
 임시 자격증명은 키 ID·비밀 키와 함께 SessionToken을 보내야 합니다([Use temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html)). 토큰 누락 때 서비스별로 어떤 오류 코드가 나오는지는 공식 문서에서 확인하지 못했습니다.
 
@@ -469,6 +470,6 @@ aws sts get-caller-identity
 
 **작성일**: 2026-08-12
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

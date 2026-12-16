@@ -92,6 +92,9 @@ aws ec2 create-vpc-endpoint \
 # Gateway Endpoint: $0
 ```
 
+- 보안 그룹 아웃바운드를 기본값(모든 트래픽 허용)에서 좁혔다면 S3 접두사 목록(`com.amazonaws.<리전>.s3`, `pl-...`)으로 가는 443을 허용해야 합니다. 없으면 Endpoint가 있어도 연결 시간 초과로 `upload failed`가 납니다.
+- Gateway Endpoint는 만든 VPC 안에서만 쓰입니다. 피어링 VPC, VPN·Direct Connect로 연결된 온프레미스, Transit Gateway 너머에서는 쓸 수 없습니다([Gateway endpoints for Amazon S3](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)).
+
 ### 병렬 전송 설정
 
 ```bash
@@ -601,6 +604,6 @@ aws ec2 stop-instances --instance-ids i-verify-server
 
 **작성일**: 2026-07-01
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

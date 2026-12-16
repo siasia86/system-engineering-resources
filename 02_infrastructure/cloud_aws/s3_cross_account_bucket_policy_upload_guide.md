@@ -170,6 +170,29 @@ Gateway Endpoint 자체에는 시간당 요금이나 데이터 처리 요금이 
 
 A계정 VPC와 B계정 버킷이 같은 리전에 있어야 Gateway Endpoint를 거칩니다. 버킷이 다른 리전에 있으면 요청은 Endpoint를 거치지 않으므로 NAT Gateway 같은 다른 경로가 필요합니다.
 
+> "Endpoint connections cannot be extended out of a VPC."
+> — [AWS PrivateLink: Gateway endpoints for Amazon S3](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html)
+
+Gateway Endpoint는 만든 VPC 안의 리소스만 씁니다. 피어링으로 연결된 다른 VPC, VPN·Direct Connect로 연결된 온프레미스, Transit Gateway 너머에서는 이 Endpoint로 S3에 갈 수 없습니다. 업로드하는 EC2가 있는 VPC에 Endpoint를 만듭니다.
+
+EC2 보안 그룹의 아웃바운드 규칙을 기본값(모든 트래픽 허용)에서 좁혔다면, S3 접두사 목록(`com.amazonaws.<리전>.s3`, `pl-xxxxxxxx`)으로 가는 HTTPS(443) 아웃바운드도 허용해야 합니다. 보안 그룹 아웃바운드는 Endpoint로 가는 트래픽에도 적용되므로, 규칙이 없으면 Endpoint를 만들어도 연결 시간 초과가 납니다.
+
+```bash
+# A계정: EC2 보안 그룹에 S3 접두사 목록으로 가는 443 허용 (아웃바운드를 좁혔을 때만)
+PL=$(aws ec2 describe-managed-prefix-lists \
+  --filters Name=prefix-list-name,Values=com.amazonaws.<리전>.s3 \
+  --query 'PrefixLists[0].PrefixListId' --output text --region <리전>)
+aws ec2 authorize-security-group-egress --group-id sg-xxxxxxxx \
+  --ip-permissions "IpProtocol=tcp,FromPort=443,ToPort=443,PrefixListIds=[{PrefixListId=$PL}]" \
+  --region <리전>
+
+# 확인: 아웃바운드 규칙
+aws ec2 describe-security-group-rules --filters Name=group-id,Values=sg-xxxxxxxx \
+  --query 'SecurityGroupRules[?IsEgress].[IpProtocol,FromPort,CidrIpv4,PrefixListId]' \
+  --output text --region <리전>
+# 기대: -1  -1  0.0.0.0/0  None (기본 규칙) 또는 tcp  443  None  pl-xxxxxxxx
+```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -994,7 +1017,7 @@ curl --fail -T data.tar.gz "<받은 URL>"
 
 #### Gateway Endpoint는 필요한가
 
-- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다. 이 방식은 STS를 부르지 않으므로(EC2 Role 자격증명은 인스턴스 내부 IMDS에서 받음) 공인 IP 없는 서브넷에서도 S3 Gateway Endpoint만 있으면 됩니다. AssumeRole 방식은 STS Interface Endpoint가 더 필요합니다([AssumeRole 가이드 9절](s3_cross_account_assume_role_upload_guide.md#9-공인-ip-없는-서브넷)).
+- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다. 이 방식은 STS를 부르지 않으므로(EC2 Role 자격증명은 인스턴스 내부 IMDS에서 받음) 공인 IP 없는 서브넷에서도 S3 Gateway Endpoint만 있으면 됩니다(보안 그룹 아웃바운드를 좁혔다면 S3 접두사 목록으로 가는 443도 허용). AssumeRole 방식은 STS Interface Endpoint가 더 필요합니다([AssumeRole 가이드 9절](s3_cross_account_assume_role_upload_guide.md#9-공인-ip-없는-서브넷)).
 - NAT Gateway가 있고 데이터가 작다면 생략해도 됩니다. Endpoint는 무료이므로 만들어 두어도 손해는 없습니다.
 - 데이터가 크다면 NAT Gateway의 데이터 처리 요금을 피하기 위해 만드는 편이 낫습니다.
 
@@ -1071,17 +1094,18 @@ aws s3 cp data.tar.gz s3://<B계정 버킷>/<업로드 경로>/ --profile b-uplo
 
 ## 9. 트러블슈팅
 
-| 증상                                   | 흔한 원인                                                      | 확인 방법                                                                           |
-|----------------------------------------|----------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| `PutObject`가 `AccessDenied`           | A계정 IAM 정책이나 B계정 버킷 정책 중 한쪽이 허용하지 않음     | 두 정책의 Action·Resource(업로드 경로 포함)가 같은지 대조합니다                     |
-| `PutObject`가 `AccessDenied`           | 버킷 정책 Principal이 실제 자격증명과 다름                     | `aws sts get-caller-identity`의 Role 이름과 정책의 Role ARN을 대조합니다            |
-| `PutObject`가 `AccessDenied`           | `aws:sourceVpce` 조건이 있는데 요청이 NAT Gateway로 나감       | EC2 서브넷의 라우트 테이블에 `pl-xxxxxxxx` 경로가 있는지 확인합니다                 |
-| `PutObject`가 `AccessDenied`           | SSE-KMS 키 권한 부족                                           | 키 정책과 A계정 Role 정책에 `kms:GenerateDataKey`·`kms:Decrypt`가 있는지 확인합니다 |
-| `PutObject`가 `AccessDenied`           | Endpoint 정책이 대상 버킷을 허용하지 않음                      | `aws ec2 describe-vpc-endpoints`로 정책 문서를 확인합니다                           |
-| `AccessControlListNotSupported`        | `BucketOwnerEnforced` 버킷에 ACL을 지정해 업로드               | 업로드 명령의 `--acl` 옵션을 빼거나 `bucket-owner-full-control`만 씁니다            |
-| 연결 시간 초과                         | NAT Gateway 없는 서브넷에 Endpoint 경로도 없음                 | 라우트 테이블과 Endpoint의 연결 라우트 테이블 목록을 대조합니다                     |
-| 연결 시간 초과                         | 버킷이 다른 리전에 있어 Endpoint를 거치지 않음                 | `aws s3api get-bucket-location`으로 버킷 리전을 확인합니다                          |
-| 업로드는 되는데 B계정이 객체를 못 읽음 | Object Ownership이 `ObjectWriter`이거나 `aws/s3` 키로 암호화됨 | [7. 보안 보완 사항](#7-보안-보완-사항)의 객체 소유권·KMS 확인 명령을 실행합니다     |
+| 증상                                   | 흔한 원인                                                                   | 확인 방법                                                                            |
+|----------------------------------------|-----------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| `PutObject`가 `AccessDenied`           | A계정 IAM 정책이나 B계정 버킷 정책 중 한쪽이 허용하지 않음                  | 두 정책의 Action·Resource(업로드 경로 포함)가 같은지 대조합니다                      |
+| `PutObject`가 `AccessDenied`           | 버킷 정책 Principal이 실제 자격증명과 다름                                  | `aws sts get-caller-identity`의 Role 이름과 정책의 Role ARN을 대조합니다             |
+| `PutObject`가 `AccessDenied`           | `aws:sourceVpce` 조건이 있는데 요청이 NAT Gateway로 나감                    | EC2 서브넷의 라우트 테이블에 `pl-xxxxxxxx` 경로가 있는지 확인합니다                  |
+| `PutObject`가 `AccessDenied`           | SSE-KMS 키 권한 부족                                                        | 키 정책과 A계정 Role 정책에 `kms:GenerateDataKey`·`kms:Decrypt`가 있는지 확인합니다  |
+| `PutObject`가 `AccessDenied`           | Endpoint 정책이 대상 버킷을 허용하지 않음                                   | `aws ec2 describe-vpc-endpoints`로 정책 문서를 확인합니다                            |
+| `AccessControlListNotSupported`        | `BucketOwnerEnforced` 버킷에 ACL을 지정해 업로드                            | 업로드 명령의 `--acl` 옵션을 빼거나 `bucket-owner-full-control`만 씁니다             |
+| 연결 시간 초과                         | NAT Gateway 없는 서브넷에 Endpoint 경로도 없음                              | 라우트 테이블과 Endpoint의 연결 라우트 테이블 목록을 대조합니다                      |
+| 연결 시간 초과(`upload failed`)        | Endpoint 경로는 있는데 EC2 보안 그룹 아웃바운드에 S3 접두사 목록 443이 없음 | `describe-security-group-rules`의 아웃바운드에 `pl-xxxxxxxx` 443이 있는지 확인합니다 |
+| 연결 시간 초과                         | 버킷이 다른 리전에 있어 Endpoint를 거치지 않음                              | `aws s3api get-bucket-location`으로 버킷 리전을 확인합니다                           |
+| 업로드는 되는데 B계정이 객체를 못 읽음 | Object Ownership이 `ObjectWriter`이거나 `aws/s3` 키로 암호화됨              | [7. 보안 보완 사항](#7-보안-보완-사항)의 객체 소유권·KMS 확인 명령을 실행합니다      |
 
 **원문 인용과 풀이**
 
@@ -1187,35 +1211,37 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 아래 AWS 공식 문서에서 이 문서의 인용문을 원문과 대조했습니다(마지막 대조 2026-12-04). 정책과 명령 예시는 실제 계정에서 실행해 보지 않았습니다.
 
-| 내용                                                                                                  | 확인 결과                                                                          |
-|-------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| Gateway Endpoint 무료, 같은 리전만                                                                    | 공식 문서 원문 확인                                                                |
-| Endpoint 경유 시 `aws:SourceIp` 불가, `aws:VpcSourceIp` 안내                                          | 공식 문서 원문 확인                                                                |
-| Endpoint 정책 예시의 `s3:ResourceAccount`                                                             | 공식 문서 예시 확인                                                                |
-| Object Ownership 기본값과 Object writer 소유                                                          | 공식 문서 원문 확인                                                                |
-| `AccessControlListNotSupported` 오류                                                                  | 공식 문서 원문 확인                                                                |
-| `aws/s3` 관리 키 계정 간 공유 불가, 키 정책 변경 불가                                                 | 공식 문서 원문 확인                                                                |
-| 고객 관리 키의 외부 계정 허용                                                                         | 공식 문서 원문 확인                                                                |
-| 멀티파트 업로드의 `kms:Decrypt`·`kms:GenerateDataKey`                                                 | 공식 문서 원문 확인                                                                |
-| `s3:PutObject`가 멀티파트 시작·완료를 포함                                                            | 공식 권한 표 확인(`UploadPart`는 원문 미확인)                                      |
-| Pre-signed URL 최대 7일, 임시 자격증명 만료 시 무효                                                   | 공식 문서 원문 확인                                                                |
-| 단일 PUT 5GB                                                                                          | 공식 문서 원문 확인                                                                |
-| `credential_source = Ec2InstanceMetadata`                                                             | 공식 문서 원문 확인                                                                |
-| `aws:PrincipalOrgID`                                                                                  | 공식 문서 원문 확인                                                                |
-| 복제본 소유자 변경, 다른 계정 버킷의 Access Point                                                     | 공식 문서 원문 확인                                                                |
-| CloudTrail 데이터 이벤트 기본 미기록, `vpcEndpointId` 필드                                            | 공식 문서 원문 확인(`vpcEndpointId`는 일반 필드 정의로 확인)                       |
-| NAT Gateway 시간당·GB당 요금, S3 전송 요금 예외, 저장 비용은 버킷 소유자                              | 공식 요금표·문서 원문 확인                                                         |
-| Endpoint 정책이 막는 AWS 소유 버킷의 구체적인 이름                                                    | 미확인(서비스·OS별 공식 문서에서 확인)                                             |
-| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감                   | 공식 요금표·문서 원문 확인(2026-12-15)                                             |
-| S3가 대신 부르는 계정 간 KMS 호출의 청구 계정                                                         | 미확인                                                                             |
-| 콘솔 메뉴 이름(영어 콘솔)                                                                             | 공식 문서 절차 기준, 화면 직접 확인 안 함                                          |
-| 괄호 안 한국어 콘솔 이름                                                                              | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지는 미확인  |
-| 새 범용 버킷 기본값(ACL 비활성화, 퍼블릭 액세스 차단, SSE-S3), `create-bucket`의 `LocationConstraint` | 공식 문서 원문 확인(2026-12-15)                                                    |
-| 인스턴스당 Role 하나, 콘솔 Role 생성 때 Instance Profile 자동 생성, EC2 신뢰 정책                     | 공식 문서 원문 확인(2026-12-15)                                                    |
-| Role을 지운 뒤 리소스 기반 정책에 고유 ID가 남음                                                      | 공식 문서 원문 확인(2026-12-15)                                                    |
-| 아직 없는 Role ARN을 Principal로 넣은 버킷 정책의 저장 거부                                           | 미확인(공식 문서에서 원문을 찾지 못함). 설정 순서는 이를 피하도록 Role을 먼저 만듦 |
-| 역할 생성 2단계의 인라인 정책 생성 화면                                                               | 한국어 콘솔 화면 확인(2026-12-15). 역할 생성 버튼은 누르지 않음                    |
-| CLI 확인 명령의 출력 필드와 상태 값(`associated`, `applied`, `pending-acceptance`, `available` 등)    | 공식 AWS CLI 참조 확인(2026-12-15). 명령은 실제 계정에서 실행하지 않음             |
+| 내용                                                                                                    | 확인 결과                                                                                                                      |
+|---------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| Gateway Endpoint 무료, 같은 리전만                                                                      | 공식 문서 원문 확인                                                                                                            |
+| Gateway Endpoint를 피어링·VPN·Direct Connect·Transit Gateway 너머에서 못 씀                             | 공식 문서 원문 확인                                                                                                            |
+| 보안 그룹 아웃바운드가 없으면 Gateway Endpoint 경로도 시간 초과, S3 접두사 목록 443 허용 뒤 업로드 성공 | 실제 계정 시험(2026-12-16). 같은 Gateway Endpoint 경로를 AssumeRole 자격증명으로 시험했고, 버킷 정책 방식 자체는 실행하지 않음 |
+| Endpoint 경유 시 `aws:SourceIp` 불가, `aws:VpcSourceIp` 안내                                            | 공식 문서 원문 확인                                                                                                            |
+| Endpoint 정책 예시의 `s3:ResourceAccount`                                                               | 공식 문서 예시 확인                                                                                                            |
+| Object Ownership 기본값과 Object writer 소유                                                            | 공식 문서 원문 확인                                                                                                            |
+| `AccessControlListNotSupported` 오류                                                                    | 공식 문서 원문 확인                                                                                                            |
+| `aws/s3` 관리 키 계정 간 공유 불가, 키 정책 변경 불가                                                   | 공식 문서 원문 확인                                                                                                            |
+| 고객 관리 키의 외부 계정 허용                                                                           | 공식 문서 원문 확인                                                                                                            |
+| 멀티파트 업로드의 `kms:Decrypt`·`kms:GenerateDataKey`                                                   | 공식 문서 원문 확인                                                                                                            |
+| `s3:PutObject`가 멀티파트 시작·완료를 포함                                                              | 공식 권한 표 확인(`UploadPart`는 원문 미확인)                                                                                  |
+| Pre-signed URL 최대 7일, 임시 자격증명 만료 시 무효                                                     | 공식 문서 원문 확인                                                                                                            |
+| 단일 PUT 5GB                                                                                            | 공식 문서 원문 확인                                                                                                            |
+| `credential_source = Ec2InstanceMetadata`                                                               | 공식 문서 원문 확인                                                                                                            |
+| `aws:PrincipalOrgID`                                                                                    | 공식 문서 원문 확인                                                                                                            |
+| 복제본 소유자 변경, 다른 계정 버킷의 Access Point                                                       | 공식 문서 원문 확인                                                                                                            |
+| CloudTrail 데이터 이벤트 기본 미기록, `vpcEndpointId` 필드                                              | 공식 문서 원문 확인(`vpcEndpointId`는 일반 필드 정의로 확인)                                                                   |
+| NAT Gateway 시간당·GB당 요금, S3 전송 요금 예외, 저장 비용은 버킷 소유자                                | 공식 요금표·문서 원문 확인                                                                                                     |
+| Endpoint 정책이 막는 AWS 소유 버킷의 구체적인 이름                                                      | 미확인(서비스·OS별 공식 문서에서 확인)                                                                                         |
+| KMS 키 월 $1·삭제 예약 키 무료·요청 무료 범위·호출 계정 과금, 버킷 키 최대 99% 절감                     | 공식 요금표·문서 원문 확인(2026-12-15)                                                                                         |
+| S3가 대신 부르는 계정 간 KMS 호출의 청구 계정                                                           | 미확인                                                                                                                         |
+| 콘솔 메뉴 이름(영어 콘솔)                                                                               | 공식 문서 절차 기준, 화면 직접 확인 안 함                                                                                      |
+| 괄호 안 한국어 콘솔 이름                                                                                | 화면 예시가 있는 단계만 한국어 콘솔 화면으로 확인(2026-12-14·15), 나머지는 미확인                                              |
+| 새 범용 버킷 기본값(ACL 비활성화, 퍼블릭 액세스 차단, SSE-S3), `create-bucket`의 `LocationConstraint`   | 공식 문서 원문 확인(2026-12-15)                                                                                                |
+| 인스턴스당 Role 하나, 콘솔 Role 생성 때 Instance Profile 자동 생성, EC2 신뢰 정책                       | 공식 문서 원문 확인(2026-12-15)                                                                                                |
+| Role을 지운 뒤 리소스 기반 정책에 고유 ID가 남음                                                        | 공식 문서 원문 확인(2026-12-15)                                                                                                |
+| 아직 없는 Role ARN을 Principal로 넣은 버킷 정책의 저장 거부                                             | 미확인(공식 문서에서 원문을 찾지 못함). 설정 순서는 이를 피하도록 Role을 먼저 만듦                                             |
+| 역할 생성 2단계의 인라인 정책 생성 화면                                                                 | 한국어 콘솔 화면 확인(2026-12-15). 역할 생성 버튼은 누르지 않음                                                                |
+| CLI 확인 명령의 출력 필드와 상태 값(`associated`, `applied`, `pending-acceptance`, `available` 등)      | 공식 AWS CLI 참조 확인(2026-12-15). 명령은 실제 계정에서 실행하지 않음                                                         |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -1312,6 +1338,6 @@ A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업�
 
 **작성일**: 2026-04-08
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

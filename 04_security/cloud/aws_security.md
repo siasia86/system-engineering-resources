@@ -83,6 +83,8 @@ aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
 
 상태 기반(Stateful) 방화벽. Inbound 허용 시 응답 트래픽 자동 허용.
 
+새 보안 그룹에는 모든 아웃바운드를 허용하는 규칙이 기본으로 들어 있습니다. 이 규칙을 지우고 아웃바운드를 좁히면 VPC Endpoint로 가는 트래픽을 포함해 허용하지 않은 모든 송신이 막히므로, 필요한 대상(예: Endpoint 보안 그룹, S3 접두사 목록)으로 가는 443을 따로 허용합니다([Security group rules](https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html)).
+
 ```bash
 # Security Group 생성
 aws ec2 create-security-group \
@@ -334,6 +336,6 @@ aws securityhub get-findings \
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

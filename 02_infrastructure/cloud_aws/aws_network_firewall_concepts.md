@@ -357,13 +357,13 @@ TLS Inspection Configuration은 Firewall을 지나는 SSL/TLS 트래픽을 복�
 
 ## 10. 다른 AWS 보안 서비스와 비교
 
-| 서비스                         | 적용 위치                       | 계층·상태                    | 주요 용도                                         |
-|--------------------------------|---------------------------------|------------------------------|---------------------------------------------------|
-| Security Group                 | ENI(인스턴스 등)                | L3/L4, Stateful, 허용 규칙만 | 리소스 단위 접근 제어 (기본 차단)                 |
-| Network ACL                    | 서브넷 경계                     | L3/L4, Stateless, 허용·차단  | 서브넷 단위 거친 필터링                           |
-| AWS Network Firewall           | Route Table로 유도한 VPC 트래픽 | L3~L7, Stateless+Stateful    | 도메인 필터링, IPS, VPC·하이브리드 경계 중앙 통제 |
-| AWS WAF                        | CloudFront, ALB, API Gateway 등 | L7 HTTP(S)                   | SQL 인젝션·XSS·봇 등 웹 요청 필터링               |
-| Route 53 Resolver DNS Firewall | VPC Resolver로 가는 DNS 질의    | DNS                          | 악성 도메인 질의 차단, DNS 유출 방지              |
+| 서비스                         | 적용 위치                       | 계층·상태                    | 주요 용도                                                             |
+|--------------------------------|---------------------------------|------------------------------|-----------------------------------------------------------------------|
+| Security Group                 | ENI(인스턴스 등)                | L3/L4, Stateful, 허용 규칙만 | 리소스 단위 접근 제어 (인바운드 기본 차단, 아웃바운드 기본 전체 허용) |
+| Network ACL                    | 서브넷 경계                     | L3/L4, Stateless, 허용·차단  | 서브넷 단위 거친 필터링                                               |
+| AWS Network Firewall           | Route Table로 유도한 VPC 트래픽 | L3~L7, Stateless+Stateful    | 도메인 필터링, IPS, VPC·하이브리드 경계 중앙 통제                     |
+| AWS WAF                        | CloudFront, ALB, API Gateway 등 | L7 HTTP(S)                   | SQL 인젝션·XSS·봇 등 웹 요청 필터링                                   |
+| Route 53 Resolver DNS Firewall | VPC Resolver로 가는 DNS 질의    | DNS                          | 악성 도메인 질의 차단, DNS 유출 방지                                  |
 
 - Security Group·NACL은 무료이며 기본 접근 제어로 항상 함께 씁니다. Network Firewall은 그 위에 도메인·콘텐츠 기반 검사를 더합니다.
 - AWS WAF는 HTTP 요청 내용(헤더·본문·쿼리)을 보는 웹 애플리케이션 방화벽이고, Network Firewall은 HTTP 외 프로토콜까지 다루는 네트워크 방화벽입니다.
@@ -412,6 +412,6 @@ TLS Inspection Configuration은 Firewall을 지나는 SSL/TLS 트래픽을 복�
 
 **작성일**: 2026-06-17
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

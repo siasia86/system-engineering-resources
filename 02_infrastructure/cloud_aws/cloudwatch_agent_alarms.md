@@ -325,7 +325,11 @@ aws cloudwatch set-alarm-state --alarm-name "prod-web01-mem-high" \
 | 비용이 갑자기 늘어남            | 지표 수(차원 조합), 수집 주기, `resources: ["*"]`   | 필요한 마운트·차원만 남기고 주기 조정                   |
 | 메일 알림이 오지 않음           | SNS 구독 상태가 `PendingConfirmation`인지           | 확인 메일의 링크로 구독 확인                            |
 
-VPC에 인터넷 경로가 없는 사설 서브넷 인스턴스는 CloudWatch(`monitoring`)·CloudWatch Logs(`logs`) 인터페이스 VPC 엔드포인트가 있어야 Agent가 데이터를 보낼 수 있습니다.
+VPC에 인터넷 경로가 없는 사설 서브넷 인스턴스는 CloudWatch(`monitoring`)·CloudWatch Logs(`logs`) 인터페이스 VPC 엔드포인트가 있어야 Agent가 데이터를 보낼 수 있습니다. 엔드포인트만으로는 부족하고 다음도 맞아야 합니다.
+
+- 엔드포인트 보안 그룹이 인스턴스에서 오는 443 인바운드를 허용
+- 인스턴스 보안 그룹의 아웃바운드를 좁혔다면 엔드포인트 보안 그룹으로 가는 443 아웃바운드 허용
+- private DNS를 쓰려면 VPC의 DNS 확인(`enableDnsSupport`)과 DNS 호스트 이름(`enableDnsHostnames`)이 모두 켜짐. 기본 VPC가 아니면 DNS 호스트 이름의 기본값은 꺼짐([DNS attributes for your VPC](https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html))
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -380,6 +384,6 @@ VPC에 인터넷 경로가 없는 사설 서브넷 인스턴스는 CloudWatch(`m
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.
