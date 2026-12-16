@@ -36,7 +36,7 @@ aws_key_management/
 | ALB·CloudFront TLS, 사내 mTLS·사설 인증서         | ACM, AWS Private CA      | 인증서와 개인 키를 관리하고 자동 갱신         |
 
 - S3 객체 암호화 방식(SSE-S3, SSE-KMS, DSSE-KMS, SSE-C) 비교는 [S3 버킷 생성 옵션](../../../02_infrastructure/cloud_aws/s3_bucket_create_options.md)에 있습니다.
-- 계정 간 S3 업로드에서 KMS 키 정책과 비용은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](../../../02_infrastructure/cloud_aws/s3_cross_account_assume_role_upload_guide.md)의 3절에 있습니다.
+- 계정 간 S3 업로드에서 KMS 키 정책과 비용은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](../../../02_infrastructure/cloud_aws/archive/s3_cross_account_assume_role_upload_guide.md)(보관 문서)의 2절·6절에 있습니다.
 - 요금 단가는 리전과 시점에 따라 바뀌므로 각 문서의 비용 절과 공식 요금표에서 확인합니다.
 
 ## 관련 문서
@@ -61,6 +61,6 @@ aws_key_management/
 
 **작성일**: 2026-12-15
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

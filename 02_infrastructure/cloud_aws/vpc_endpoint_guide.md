@@ -284,7 +284,7 @@ aws ec2 describe-vpc-endpoints \
 
 ### STS 리전 주소
 
-private DNS는 리전 주소 `sts.<리전>.amazonaws.com`을 Endpoint 사설 IP로 풉니다. AWS CLI v2와 Boto3는 기본으로 리전 주소를 쓰지만, AWS CLI v1과 일부 SDK는 전역 주소 `sts.amazonaws.com`을 쓸 수 있습니다. 도구별 설정은 [AssumeRole 가이드 9절](s3_cross_account_assume_role_upload_guide.md#리전-sts-주소-쓰기)에 있습니다.
+private DNS는 리전 주소 `sts.<리전>.amazonaws.com`을 Endpoint 사설 IP로 풉니다. AWS CLI v2와 Boto3는 기본으로 리전 주소를 쓰지만, AWS CLI v1과 일부 SDK는 전역 주소 `sts.amazonaws.com`을 쓸 수 있습니다. 도구별 설정은 [AssumeRole 가이드 9절](archive/s3_cross_account_assume_role_upload_guide.md#리전-sts-주소-쓰기)에 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -568,7 +568,7 @@ aws ec2 delete-security-group --group-id sg-zzzzzzzz --region <리전>
 - Amazon VPC: [DNS attributes for your VPC](https://docs.aws.amazon.com/vpc/latest/userguide/AmazonDNS-concepts.html) — ★★★☆☆
 - AWS IAM: [AWS STS and interface VPC endpoints](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_sts_vpce.html) — ★★★☆☆
 - [VPC 기본 구성 가이드](vpc_basics_guide.md) — VPC, 서브넷, 라우팅, 보안 그룹, DNS 속성
-- [AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md) — 공인 IP 없는 서브넷의 STS·S3 경로
+- [AssumeRole로 다른 계정 S3에 업로드하는 가이드](archive/s3_cross_account_assume_role_upload_guide.md) — 공인 IP 없는 서브넷의 STS·S3 경로
 - [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md) — S3 Gateway Endpoint와 버킷 정책
 - [EC2 → S3 백업 운영 팁](s3_backup_tips.md)
 

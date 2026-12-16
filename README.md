@@ -271,27 +271,27 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 
 ### Cloud (AWS)
 
-| 문서                                                                                                      | 설명                                                 |
-|-----------------------------------------------------------------------------------------------------------|------------------------------------------------------|
-| [AWS 개요](02_infrastructure/cloud_aws/aws_overview.md)                                                   | 리전, 계정 구조, 요금                                |
-| [클라우드 사업자 비교](02_infrastructure/cloud_aws/cloud_provider_comparison.md)                          | Azure, GCP, DO, Alibaba, Hetzner                     |
-| [서버리스 함수 비교](02_infrastructure/cloud_aws/serverless_functions_comparison.md)                      | Lambda, Azure Functions, Cloud Run functions         |
-| [PaaS 비교](02_infrastructure/cloud_aws/paas_comparison.md)                                               | Cloudflare, Vercel, Netlify, Render, Railway, Heroku |
-| [S3 버킷 생성 옵션](02_infrastructure/cloud_aws/s3_bucket_create_options.md)                              | SSE, 버전관리, Object Lock                           |
-| [S3 서버 측 암호화 개념](02_infrastructure/cloud_aws/s3_server_side_encryption_concepts.md)               | SSE-S3·SSE-KMS·DSSE-KMS·SSE-C 비교, 선택 기준        |
-| [버킷 정책 계정 간 S3 업로드](02_infrastructure/cloud_aws/s3_cross_account_bucket_policy_upload_guide.md) | 웹·CLI 절차, Gateway Endpoint                        |
-| [S3 Object Lock](02_infrastructure/cloud_aws/s3_object_lock.md)                                           | WORM, Compliance                                     |
-| [S3 백업 팁](02_infrastructure/cloud_aws/s3_backup_tips.md)                                               | 비용/성능/무결성                                     |
-| [CloudWatch Agent·경보](02_infrastructure/cloud_aws/cloudwatch_agent_alarms.md)                           | Agent 설정, 경보 평가                                |
-| [STS AssumeRole](02_infrastructure/cloud_aws/sts_assume_role.md)                                          | 크로스 계정 역할 위임                                |
-| [AssumeRole 계정 간 S3 업로드](02_infrastructure/cloud_aws/s3_cross_account_assume_role_upload_guide.md)  | 웹·CLI 절차, 상시 백업 운영                          |
-| [클라우드 백업 비용 비교](02_infrastructure/cloud_aws/cloud_backup_cost_comparison.md)                    | 백업 도구 리소스·비용 비교                           |
-| [VPC Peering 개념](02_infrastructure/cloud_aws/vpc_peering_concepts.md)                                   | 상태, 제한 사항, 할당량, Transit Gateway 등과 비교   |
-| [VPC Peering](02_infrastructure/cloud_aws/vpc_peering_inter_region_guide.md)                              | Inter-Region Peering                                 |
-| [계정 간 VPC 피어링](02_infrastructure/cloud_aws/vpc_peering_cross_account_guide.md)                      | A계정 요청·B계정 수락, 라우팅, 보안 그룹, DNS        |
-| [VPC 기본 구성](02_infrastructure/cloud_aws/vpc_basics_guide.md)                                          | 서브넷, 라우팅, IGW·NAT, 보안 그룹·NACL, DNS 속성    |
-| [VPC Endpoint](02_infrastructure/cloud_aws/vpc_endpoint_guide.md)                                         | Gateway·Interface, 보안 그룹 아웃바운드, 동작 확인   |
-| [AWS Network Firewall](02_infrastructure/cloud_aws/aws_network_firewall_concepts.md)                      | 관리형 방화벽                                        |
+| 문서                                                                                                             | 설명                                                 |
+|------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
+| [AWS 개요](02_infrastructure/cloud_aws/aws_overview.md)                                                          | 리전, 계정 구조, 요금                                |
+| [클라우드 사업자 비교](02_infrastructure/cloud_aws/cloud_provider_comparison.md)                                 | Azure, GCP, DO, Alibaba, Hetzner                     |
+| [서버리스 함수 비교](02_infrastructure/cloud_aws/serverless_functions_comparison.md)                             | Lambda, Azure Functions, Cloud Run functions         |
+| [PaaS 비교](02_infrastructure/cloud_aws/paas_comparison.md)                                                      | Cloudflare, Vercel, Netlify, Render, Railway, Heroku |
+| [S3 버킷 생성 옵션](02_infrastructure/cloud_aws/s3_bucket_create_options.md)                                     | SSE, 버전관리, Object Lock                           |
+| [S3 서버 측 암호화 개념](02_infrastructure/cloud_aws/s3_server_side_encryption_concepts.md)                      | SSE-S3·SSE-KMS·DSSE-KMS·SSE-C 비교, 선택 기준        |
+| [버킷 정책 계정 간 S3 업로드](02_infrastructure/cloud_aws/s3_cross_account_bucket_policy_upload_guide.md)        | 웹·CLI 절차, Gateway Endpoint                        |
+| [S3 Object Lock](02_infrastructure/cloud_aws/s3_object_lock.md)                                                  | WORM, Compliance                                     |
+| [S3 백업 팁](02_infrastructure/cloud_aws/s3_backup_tips.md)                                                      | 비용/성능/무결성                                     |
+| [CloudWatch Agent·경보](02_infrastructure/cloud_aws/cloudwatch_agent_alarms.md)                                  | Agent 설정, 경보 평가                                |
+| [STS AssumeRole](02_infrastructure/cloud_aws/sts_assume_role.md)                                                 | 크로스 계정 역할 위임                                |
+| [AssumeRole 계정 간 S3 업로드](02_infrastructure/cloud_aws/archive/s3_cross_account_assume_role_upload_guide.md) | 보관 문서, 계정·서버가 많을 때                       |
+| [클라우드 백업 비용 비교](02_infrastructure/cloud_aws/cloud_backup_cost_comparison.md)                           | 백업 도구 리소스·비용 비교                           |
+| [VPC Peering 개념](02_infrastructure/cloud_aws/vpc_peering_concepts.md)                                          | 상태, 제한 사항, 할당량, Transit Gateway 등과 비교   |
+| [VPC Peering](02_infrastructure/cloud_aws/vpc_peering_inter_region_guide.md)                                     | Inter-Region Peering                                 |
+| [계정 간 VPC 피어링](02_infrastructure/cloud_aws/vpc_peering_cross_account_guide.md)                             | A계정 요청·B계정 수락, 라우팅, 보안 그룹, DNS        |
+| [VPC 기본 구성](02_infrastructure/cloud_aws/vpc_basics_guide.md)                                                 | 서브넷, 라우팅, IGW·NAT, 보안 그룹·NACL, DNS 속성    |
+| [VPC Endpoint](02_infrastructure/cloud_aws/vpc_endpoint_guide.md)                                                | Gateway·Interface, 보안 그룹 아웃바운드, 동작 확인   |
+| [AWS Network Firewall](02_infrastructure/cloud_aws/aws_network_firewall_concepts.md)                             | 관리형 방화벽                                        |
 
 ### Windows Server
 
@@ -751,6 +751,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

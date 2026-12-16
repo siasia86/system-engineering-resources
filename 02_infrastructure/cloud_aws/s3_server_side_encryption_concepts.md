@@ -1,6 +1,6 @@
 # S3 서버 측 암호화 개념
 
-Amazon S3 서버 측 암호화(SSE)의 네 가지 방식인 SSE-S3·SSE-KMS·DSSE-KMS·SSE-C가 어떻게 동작하고 어떻게 다른지, 기본 암호화가 어떻게 적용되는지, 어떤 기준으로 고르는지를 개념 중심으로 정리합니다. 버킷을 만들 때의 나머지 옵션은 [S3 버킷 생성 옵션](s3_bucket_create_options.md)에, KMS 키를 만드는 단계별 절차는 [B계정: KMS 키 준비](s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)에, KMS 자체의 키 종류·정책·교체는 [AWS KMS 개념](../../04_security/cloud/aws_key_management/aws_kms_concepts.md)에 있습니다.
+Amazon S3 서버 측 암호화(SSE)의 네 가지 방식인 SSE-S3·SSE-KMS·DSSE-KMS·SSE-C가 어떻게 동작하고 어떻게 다른지, 기본 암호화가 어떻게 적용되는지, 어떤 기준으로 고르는지를 개념 중심으로 정리합니다. 버킷을 만들 때의 나머지 옵션은 [S3 버킷 생성 옵션](s3_bucket_create_options.md)에, KMS 키를 만드는 단계별 절차는 [B계정: KMS 키 준비](archive/s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)에, KMS 자체의 키 종류·정책·교체는 [AWS KMS 개념](../../04_security/cloud/aws_key_management/aws_kms_concepts.md)에 있습니다.
 
 ## 목차
 
@@ -369,7 +369,7 @@ aws s3api put-bucket-encryption \
 
 ## 8. 계정 간 사용 시 주의
 
-다른 계정이 객체를 올리거나 읽는 구성에서는 KMS 키 선택이 성패를 가릅니다. 실제 구성 절차는 [B계정: KMS 키 준비](s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)와 [버킷 정책 방식의 KMS 암호화](s3_cross_account_bucket_policy_upload_guide.md#kms-암호화)에 있습니다.
+다른 계정이 객체를 올리거나 읽는 구성에서는 KMS 키 선택이 성패를 가릅니다. 실제 구성 절차는 [B계정: KMS 키 준비](archive/s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)와 [버킷 정책 방식의 KMS 암호화](s3_cross_account_bucket_policy_upload_guide.md#kms-암호화)에 있습니다.
 
 **원문 인용과 풀이**
 
@@ -540,7 +540,7 @@ aws s3api head-object \
 - AWS CLI: [head-object](https://docs.aws.amazon.com/cli/latest/reference/s3api/head-object.html) — ★★★☆☆
 - AWS CLI: [get-bucket-encryption](https://docs.aws.amazon.com/cli/latest/reference/s3api/get-bucket-encryption.html) — ★★★☆☆
 - [S3 버킷 생성 옵션](s3_bucket_create_options.md) — 버킷 생성 시 나머지 설정
-- [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md) — KMS 키 준비와 키 정책 절차
+- [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](archive/s3_cross_account_assume_role_upload_guide.md) — KMS 키 준비와 키 정책 절차
 - [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md) — 버킷 정책 방식의 KMS 암호화
 - [AWS KMS 개념](../../04_security/cloud/aws_key_management/aws_kms_concepts.md) — 키 종류·정책·교체·계정 간 사용
 

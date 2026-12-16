@@ -1,7 +1,7 @@
 # STS AssumeRole 설정 가이드
 <!-- reference: _reference/aws_sts_iam_s3_kms_official_notes.md -->
 
-AWS STS(Security Token Service)를 사용하여 임시 자격증명을 발급하고 Cross-account 접근을 구성하는 방법을 정리합니다. A계정 EC2에서 B계정 S3로 업로드하는 전체 절차(웹 콘솔·CLI)는 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md)를 봅니다.
+AWS STS(Security Token Service)를 사용하여 임시 자격증명을 발급하고 Cross-account 접근을 구성하는 방법을 정리합니다. A계정 EC2에서 B계정 S3로 업로드하는 전체 절차(웹 콘솔·CLI)는 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](archive/s3_cross_account_assume_role_upload_guide.md)(보관 문서)를 봅니다.
 
 AWS 계정 ID, KMS key ID, 버킷명은 문서용 placeholder입니다. 실행 시 `<ACCOUNT-ID-1>`, `<ACCOUNT-ID-2>`, `<KEY-ID>`, `my-bucket`을 실제 값으로 대체합니다.
 

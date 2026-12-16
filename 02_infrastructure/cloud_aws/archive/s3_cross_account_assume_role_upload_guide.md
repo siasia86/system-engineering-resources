@@ -1,5 +1,7 @@
 # STS AssumeRole로 다른 계정 S3에 업로드하는 가이드
 
+> 보관 문서입니다. 업로드할 버킷이 하나이고 보내는 서버가 적으면 STS Interface Endpoint와 서버별 CLI profile이 필요 없는 [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](../s3_cross_account_bucket_policy_upload_guide.md)를 먼저 봅니다. 보관 이유와 이 방식이 맞는 경우는 [보관 문서 안내](README.md)에 있습니다.
+
 A계정 EC2가 B계정 IAM Role을 맡아(AssumeRole) B계정 S3 버킷에 파일을 올리는 구성을 처음부터 끝까지 정리합니다. 각 단계를 AWS 웹 콘솔과 AWS CLI 두 방법으로 설명하고, 보안 점검과 트러블슈팅을 함께 다룹니다. 본문은 업로드에 필요한 설정만 다루고, 버전 관리·정기 실행처럼 업로드 밖의 운영 내용은 맨 끝 [13. 기타 사항](#13-기타-사항)에 모았습니다.
 
 ## 목차
@@ -56,7 +58,7 @@ Account-A (region R)                         Account-B (region R)
 
 ### 버킷 정책 방식과 비교
 
-다른 계정 S3에 올리는 방법은 크게 두 가지입니다. 버킷 정책 방식(A계정 Role이 직접 쓰기)은 [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md)에 웹·CLI 절차가 있습니다.
+다른 계정 S3에 올리는 방법은 크게 두 가지입니다. 버킷 정책 방식(A계정 Role이 직접 쓰기)은 [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](../s3_cross_account_bucket_policy_upload_guide.md)에 웹·CLI 절차가 있습니다.
 
 | 관점             | 버킷 정책 방식 (A계정 Role이 직접 쓰기)  | AssumeRole 방식 (이 문서)                                      |
 |------------------|------------------------------------------|----------------------------------------------------------------|
@@ -90,7 +92,7 @@ Account-A (region R)                         Account-B (region R)
 
 ## 2. B계정: KMS 키 준비
 
-버킷을 만들 때(3절) 기본 암호화에 KMS 키를 넣어야 하므로 키를 먼저 준비합니다. 새 키를 만들거나 B계정에 이미 있는 키를 씁니다. 업로드 Role을 허용하는 키 정책 문장은 Role이 생긴 뒤 [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)에서 더합니다. SSE-S3로 충분하면 이 절과 6절을 건너뜁니다. SSE-S3·SSE-KMS 중 어느 쪽이 맞는지는 [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md)의 선택 기준을 봅니다.
+버킷을 만들 때(3절) 기본 암호화에 KMS 키를 넣어야 하므로 키를 먼저 준비합니다. 새 키를 만들거나 B계정에 이미 있는 키를 씁니다. 업로드 Role을 허용하는 키 정책 문장은 Role이 생긴 뒤 [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)에서 더합니다. SSE-S3로 충분하면 이 절과 6절을 건너뜁니다. SSE-S3·SSE-KMS 중 어느 쪽이 맞는지는 [S3 서버 측 암호화 개념](../s3_server_side_encryption_concepts.md)의 선택 기준을 봅니다.
 
 | 방법         | 맞는 경우                                | 주의                                                  |
 |--------------|------------------------------------------|-------------------------------------------------------|
@@ -135,7 +137,7 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 - **Advanced options**(고급 옵션)의 키 구성 요소 원본: **KMS** 기본값 유지
 - **Advanced options**(고급 옵션)의 리전 특성: **Single-Region key**(단일 리전 키) 기본값 유지 → **Next**(다음)
 
-![키 구성 화면에서 대칭, 암호화 및 해독, KMS 권장, 단일 리전 키에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_configure.png)
+![키 구성 화면에서 대칭, 암호화 및 해독, KMS 권장, 단일 리전 키에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_configure.png)
 
 ---
 
@@ -144,7 +146,7 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 - **Alias**(별칭): 별칭 입력(예: `s3-upload-b`)
 - **Next**(다음)
 
-![레이블 추가 화면에서 별칭 입력칸과 다음 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_labels.png)
+![레이블 추가 화면에서 별칭 입력칸과 다음 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_labels.png)
 
 ---
 
@@ -152,7 +154,7 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 
 - **Allow key administrators to delete this key**(키 관리자가 이 키를 삭제하도록 허용): 기본으로 켜져 있으므로 삭제를 맡길 관리자가 아니면 끔 → **Next**(다음)
 
-![키 관리 권한 정의 화면에서 키 관리자가 이 키를 삭제하도록 허용 체크 상자에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_admins.png)
+![키 관리 권한 정의 화면에서 키 관리자가 이 키를 삭제하도록 허용 체크 상자에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_admins.png)
 
 ---
 
@@ -160,7 +162,7 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 
 - 아무것도 고르지 않고 **Next**(다음)
 
-![키 사용 권한 정의 화면의 키 사용자 목록, 이름은 가림](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_users.png)
+![키 사용 권한 정의 화면의 키 사용자 목록, 이름은 가림](../../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_users.png)
 
 ---
 
@@ -172,7 +174,7 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 - 원본: **AWS KMS**
 - 리전 특성: **단일 리전 키**
 
-![검토 화면에서 키 유형, 키 사양, 키 사용, 원본, 리전 특성 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_review.png)
+![검토 화면에서 키 유형, 키 사양, 키 사용, 원본, 리전 특성 영역에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_review.png)
 
 ---
 
@@ -181,7 +183,7 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 - 키 정책: 관리자·사용자를 고르지 않았다면 계정 root 허용 문장 하나
 - **Finish**(완료)
 
-![검토 화면 아래쪽의 키 정책과 완료 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_finish.png)
+![검토 화면 아래쪽의 키 정책과 완료 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_finish.png)
 
 #### CLI
 
@@ -297,7 +299,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 ## 3. B계정: 버킷 만들기
 
-업로드를 받을 버킷을 새로 만듭니다. **Create bucket**(버킷 만들기) 화면 한 곳에서 소유권·공개 차단·암호화를 함께 정하고, 기본 암호화에는 2절에서 만든 키를 씁니다. 버킷 옵션 전반은 [S3 버킷 생성 옵션](s3_bucket_create_options.md)에 있습니다.
+업로드를 받을 버킷을 새로 만듭니다. **Create bucket**(버킷 만들기) 화면 한 곳에서 소유권·공개 차단·암호화를 함께 정하고, 기본 암호화에는 2절에서 만든 키를 씁니다. 버킷 옵션 전반은 [S3 버킷 생성 옵션](../s3_bucket_create_options.md)에 있습니다.
 
 | 설정                | 권장 값                         | 이유                                                                             |
 |---------------------|---------------------------------|----------------------------------------------------------------------------------|
@@ -326,7 +328,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 - **Bucket type**(버킷 유형): **General purpose**(범용)
 - **Bucket name**(버킷 이름): `<B계정 버킷>` 입력
 
-![버킷 만들기 화면의 일반 구성에서 범용 버킷 유형과 버킷 이름 입력칸에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_create_bucket_general.png)
+![버킷 만들기 화면의 일반 구성에서 범용 버킷 유형과 버킷 이름 입력칸에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/s3_create_bucket_general.png)
 
 ---
 
@@ -335,7 +337,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 - **ACLs disabled (recommended)**(ACL 비활성화됨(권장)) 선택 확인
 - **Block all public access**(모든 퍼블릭 액세스 차단) 체크 확인
 
-![버킷 만들기 화면에서 ACL 비활성화됨(권장)과 모든 퍼블릭 액세스 차단 체크 상자에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_create_bucket_ownership_public_access.png)
+![버킷 만들기 화면에서 ACL 비활성화됨(권장)과 모든 퍼블릭 액세스 차단 체크 상자에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/s3_create_bucket_ownership_public_access.png)
 
 ---
 
@@ -346,7 +348,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 - **AWS KMS key ARN**(AWS KMS 키 ARN): 2절에서 복사한 키 ARN 입력
 - **Bucket Key**(버킷 키): **Enable**(활성화) 확인
 
-![버킷 만들기 화면의 기본 암호화에서 SSE-KMS, AWS KMS 키 ARN 입력, 키 ARN 입력칸, 버킷 키 활성화에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_create_bucket_default_encryption.png)
+![버킷 만들기 화면의 기본 암호화에서 SSE-KMS, AWS KMS 키 ARN 입력, 키 ARN 입력칸, 버킷 키 활성화에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/s3_create_bucket_default_encryption.png)
 
 ### 기존 버킷을 쓸 때
 
@@ -366,7 +368,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 - **ACLs disabled (recommended)**(ACL 비활성화됨(권장)) 선택
 - **Save changes**(변경 사항 저장)
 
-![객체 소유권 편집 화면에서 ACL 비활성화됨(권장)과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_object_ownership_edit.png)
+![객체 소유권 편집 화면에서 ACL 비활성화됨(권장)과 변경 사항 저장 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/s3_object_ownership_edit.png)
 
 ---
 
@@ -375,7 +377,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 - **Permissions**(권한) 탭
 - **Block public access (bucket settings)**(퍼블릭 액세스 차단 - 버킷 설정): 네 항목이 모두 켜져 있는지 확인
 
-![권한 탭과 퍼블릭 액세스 차단 개별 설정 네 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_public_access_block.png)
+![권한 탭과 퍼블릭 액세스 차단 개별 설정 네 항목에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/s3_public_access_block.png)
 
 ---
 
@@ -385,7 +387,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 - **Bucket Key**(버킷 키): 켬
 - **Save changes**(변경 사항 저장)
 
-![기본 암호화 편집 화면에서 SSE-KMS, 버킷 키 활성화, 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_default_encryption_edit.png)
+![기본 암호화 편집 화면에서 SSE-KMS, 버킷 키 활성화, 변경 사항 저장 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/s3_default_encryption_edit.png)
 
 ### CLI
 
@@ -441,7 +443,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 ```
 
 - AWS 관리 키(`aws/s3`)도 이 방식에서는 쓸 수 있습니다. 요청 주체가 B계정 Role이기 때문입니다. 다만 키 정책을 바꿀 수 없어 접근 통제를 세밀하게 할 수 없으므로 고객 관리 키를 권장합니다.
-- SSE-S3로 충분하다면 암호화 설정, [2. B계정: KMS 키 준비](#2-b계정-kms-키-준비), [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)은 건너뜁니다. 2023년 1월 5일부터 새 객체는 기본으로 SSE-S3 암호화됩니다. 방식별 차이는 [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md)에 정리했습니다.
+- SSE-S3로 충분하다면 암호화 설정, [2. B계정: KMS 키 준비](#2-b계정-kms-키-준비), [6. B계정: KMS 키 정책](#6-b계정-kms-키-정책)은 건너뜁니다. 2023년 1월 5일부터 새 객체는 기본으로 SSE-S3 암호화됩니다. 방식별 차이는 [S3 서버 측 암호화 개념](../s3_server_side_encryption_concepts.md)에 정리했습니다.
 - `KMSMasterKeyID`에는 별칭 대신 키 ARN을 씁니다. 별칭은 요청하는 쪽 계정에서 해석되므로 의도하지 않은 키가 쓰일 수 있습니다.
 - 기본 암호화를 SSE-KMS로 바꿔도 이미 있는 객체의 암호화는 바뀌지 않습니다. 기존 객체까지 바꾸려면 S3 Batch Operations의 복사 작업을 씁니다.
 
@@ -516,7 +518,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 - **Trusted entity type**(신뢰할 수 있는 엔터티 유형): **AWS service**(AWS 서비스)
 - **Use case**(사용 사례): **EC2** 선택 → **Next**(다음)
 
-![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_service.png)
+![역할 생성 화면에서 AWS 서비스 유형과 EC2 사용 사례에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_service.png)
 
 ---
 
@@ -525,7 +527,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 - **Create inline policy**(인라인 정책 생성) 선택
 - 정책 편집 영역: 기본 내용을 위 권한 정책으로 바꿈 → **Next**(다음)
 
-![역할 생성의 권한 추가 화면에서 인라인 정책 생성 선택과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_inline_policy.png)
+![역할 생성의 권한 추가 화면에서 인라인 정책 생성 선택과 정책 편집 영역에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_ec2_inline_policy.png)
 
 복사할 권한 정책(편집 영역의 기본 내용을 모두 지우고 붙여 넣음):
 
@@ -551,7 +553,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 - **Security**(보안)
 - **Modify IAM role**(IAM 역할 수정)
 
-![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_actions_security_modify_iam_role.png)
+![인스턴스 목록에서 작업 버튼, 보안 메뉴, IAM 역할 수정 항목에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/ec2_actions_security_modify_iam_role.png)
 
 ---
 
@@ -560,7 +562,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 - **IAM role**(IAM 역할): 목록에서 `<A 인스턴스 Role>` 선택. 그림은 고르기 전 상태입니다
 - **Update IAM role**(IAM 역할 업데이트)
 
-![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_modify_iam_role.png)
+![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/ec2_modify_iam_role.png)
 
 ---
 
@@ -570,7 +572,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 - **Instance settings**(인스턴스 설정)
 - 하위 메뉴 맨 아래의 **Modify instance metadata options**(인스턴스 메타데이터 옵션 수정)
 
-![인스턴스 목록에서 작업 버튼, 인스턴스 설정 메뉴, 인스턴스 메타데이터 옵션 수정 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_actions_instance_settings_metadata.png)
+![인스턴스 목록에서 작업 버튼, 인스턴스 설정 메뉴, 인스턴스 메타데이터 옵션 수정 항목에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/ec2_actions_instance_settings_metadata.png)
 
 ---
 
@@ -580,7 +582,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 - **HTTP PUT response hop limit**(HTTP PUT 응답 홉 제한): 같은 인스턴스의 컨테이너가 IMDS를 쓰지 않으면 `1`
 - **Save**(저장)
 
-![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_instance_metadata_options.png)
+![인스턴스 메타데이터 옵션 수정 창에서 IMDSv2 필수, HTTP PUT 응답 홉 제한 입력칸, 저장 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/ec2_instance_metadata_options.png)
 
 ### CLI
 
@@ -766,7 +768,7 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 - **Another AWS account**(다른 AWS 계정) 선택
 - **Account ID**(계정 ID): `<A계정 ID>` 입력 → **Next**(다음). **Require external ID**(외부 ID 필요)는 켜지 않음
 
-![역할 생성 화면에서 AWS 계정 유형과 다른 AWS 계정, 계정 ID 입력칸에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_other_account.png)
+![역할 생성 화면에서 AWS 계정 유형과 다른 AWS 계정, 계정 ID 입력칸에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/iam_create_role_other_account.png)
 
 ---
 
@@ -777,7 +779,7 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 🟡 그림은 탭과 단추 위치를 보이는 다른 Role(EC2 서비스용) 화면이라 Principal이 `ec2.amazonaws.com`으로 보입니다. 이 단계에서 만든 Role은 처음에 `arn:aws:iam::<A계정 ID>:root`로 보이고, 저장 뒤에는 아래 JSON처럼 보입니다.
 
-![역할 상세 화면에서 신뢰 관계 탭과 신뢰 정책 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_trust_relationships.png)
+![역할 상세 화면에서 신뢰 관계 탭과 신뢰 정책 편집 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_trust_relationships.png)
 
 복사할 신뢰 정책(편집 영역의 내용을 모두 바꿈, `<A 인스턴스 Role>`은 4절에서 만든 Role):
 
@@ -805,7 +807,7 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 - 그림은 메뉴 위치를 보이는 다른 Role 화면이라 정책 1개와 인스턴스 프로파일 ARN이 보입니다. 이 단계에서 만든 Role은 정책이 없고 인스턴스 프로파일도 없습니다.
 
-![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_create_inline_policy.png)
+![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_create_inline_policy.png)
 
 ---
 
@@ -814,7 +816,7 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 - **JSON**
 - 정책 편집 영역: 기본 내용을 위 권한 정책으로 바꿈 → 정책 이름(예: `put-upload-objects`) → **Create policy**(정책 생성)
 
-![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_inline_policy_json_editor.png)
+![정책 생성 화면에서 JSON 전환 버튼과 정책 편집 영역에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/iam_inline_policy_json_editor.png)
 
 복사할 권한 정책(편집 영역의 기본 내용을 모두 지우고 붙여 넣음):
 
@@ -907,7 +909,7 @@ aws iam get-role --role-name <B 업로드 Role> --query Role.Arn --output text
 - **Customer managed keys**(고객 관리형 키)
 - 대상 키의 별칭 링크 선택
 
-![고객 관리형 키 목록에서 왼쪽 메뉴의 고객 관리형 키와 키 별칭 링크에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_customer_managed_keys.png)
+![고객 관리형 키 목록에서 왼쪽 메뉴의 고객 관리형 키와 키 별칭 링크에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/kms_customer_managed_keys.png)
 
 ---
 
@@ -917,7 +919,7 @@ aws iam get-role --role-name <B 업로드 Role> --query Role.Arn --output text
 - **Switch to policy view**(정책 보기(JSON))
 - **Edit**(편집)
 
-![키 상세 화면에서 키 정책 탭, 정책 보기(JSON) 버튼, 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_json_view.png)
+![키 상세 화면에서 키 정책 탭, 정책 보기(JSON) 버튼, 편집 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_json_view.png)
 
 ---
 
@@ -926,7 +928,7 @@ aws iam get-role --role-name <B 업로드 Role> --query Role.Arn --output text
 - **Add new statement**(새 문 추가)를 누르거나 `Statement` 배열 끝에 위 문장을 직접 추가
 - **Save changes**(변경 사항 저장)
 
-![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_edit.png)
+![키 정책 편집 화면에서 새 문 추가 버튼과 변경 사항 저장 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/kms_key_policy_edit.png)
 
 복사할 키 정책 문장(기존 정책을 지우지 않고 `Statement` 배열의 마지막 문장 뒤에 쉼표를 붙인 다음 이어 붙임):
 
@@ -1051,21 +1053,21 @@ EC2에 공인 IP가 없고 NAT Gateway도 없는 서브넷에서도 이 구성�
 | 서버 접속(Session Manager) | Systems Manager                          | `ssm`·`ssmmessages`·`ec2messages` Interface Endpoint(쓸 때만) |
 
 - 버킷 정책 방식은 STS를 부르지 않으므로 S3 Gateway Endpoint만 있으면 됩니다. AssumeRole 방식은 STS 호출이 하나 더 있어 STS Interface Endpoint가 더 필요합니다.
-- S3 Gateway Endpoint 만드는 방법은 [버킷 정책 가이드 2절](s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)에 있습니다. Endpoint 정책을 좁혔다면 B계정 버킷이 허용되어 있는지 확인합니다.
+- S3 Gateway Endpoint 만드는 방법은 [버킷 정책 가이드 2절](../s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)에 있습니다. Endpoint 정책을 좁혔다면 B계정 버킷이 허용되어 있는지 확인합니다.
 
 ### STS Interface Endpoint 만들기
 
-STS Interface Endpoint와 S3 Gateway Endpoint를 만드는 웹 콘솔·CLI 절차, 화면 예시, 확인 방법은 [VPC Endpoint 가이드](vpc_endpoint_guide.md)에 있습니다. 이 구성에서 맞춰야 할 조건만 요약합니다.
+STS Interface Endpoint와 S3 Gateway Endpoint를 만드는 웹 콘솔·CLI 절차, 화면 예시, 확인 방법은 [VPC Endpoint 가이드](../vpc_endpoint_guide.md)에 있습니다. 이 구성에서 맞춰야 할 조건만 요약합니다.
 
-| 조건                     | 설정                                                                                    | 자세한 절차                                                                  |
-|--------------------------|-----------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| VPC DNS 속성             | DNS 확인과 DNS 호스트 이름 모두 켬(기본 VPC가 아니면 DNS 호스트 이름 기본값은 꺼짐)     | [VPC Endpoint 가이드 3절](vpc_endpoint_guide.md#3-사전-조건)                 |
-| STS Interface Endpoint   | `com.amazonaws.<리전>.sts`, 프라이빗 DNS 켬, EC2가 있는 AZ의 서브넷                     | [VPC Endpoint 가이드 5절](vpc_endpoint_guide.md#5-interface-endpoint-sts-예) |
-| Endpoint 보안 그룹       | EC2 보안 그룹(또는 EC2 서브넷 CIDR)에서 오는 443 인바운드 허용                          | [VPC Endpoint 가이드 5절](vpc_endpoint_guide.md#endpoint-보안-그룹-준비)     |
-| S3 Gateway Endpoint      | EC2 서브넷의 라우트 테이블에 연결                                                       | [VPC Endpoint 가이드 4절](vpc_endpoint_guide.md#4-s3-gateway-endpoint)       |
-| EC2 보안 그룹 아웃바운드 | 기본 규칙(모든 트래픽 허용)을 지웠다면 Endpoint 보안 그룹 443과 S3 접두사 목록 443 허용 | [VPC Endpoint 가이드 6절](vpc_endpoint_guide.md#6-보안-그룹-아웃바운드)      |
+| 조건                     | 설정                                                                                    | 자세한 절차                                                                     |
+|--------------------------|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| VPC DNS 속성             | DNS 확인과 DNS 호스트 이름 모두 켬(기본 VPC가 아니면 DNS 호스트 이름 기본값은 꺼짐)     | [VPC Endpoint 가이드 3절](../vpc_endpoint_guide.md#3-사전-조건)                 |
+| STS Interface Endpoint   | `com.amazonaws.<리전>.sts`, 프라이빗 DNS 켬, EC2가 있는 AZ의 서브넷                     | [VPC Endpoint 가이드 5절](../vpc_endpoint_guide.md#5-interface-endpoint-sts-예) |
+| Endpoint 보안 그룹       | EC2 보안 그룹(또는 EC2 서브넷 CIDR)에서 오는 443 인바운드 허용                          | [VPC Endpoint 가이드 5절](../vpc_endpoint_guide.md#endpoint-보안-그룹-준비)     |
+| S3 Gateway Endpoint      | EC2 서브넷의 라우트 테이블에 연결                                                       | [VPC Endpoint 가이드 4절](../vpc_endpoint_guide.md#4-s3-gateway-endpoint)       |
+| EC2 보안 그룹 아웃바운드 | 기본 규칙(모든 트래픽 허용)을 지웠다면 Endpoint 보안 그룹 443과 S3 접두사 목록 443 허용 | [VPC Endpoint 가이드 6절](../vpc_endpoint_guide.md#6-보안-그룹-아웃바운드)      |
 
-🔵 Endpoint만 만들고 EC2 보안 그룹 아웃바운드가 비어 있으면, STS 주소는 사설 IP로 풀리지만 연결은 시간 초과가 납니다. 실제 시험 결과는 [VPC Endpoint 가이드 7절](vpc_endpoint_guide.md#단계별로-해-본-결과)에 있습니다.
+🔵 Endpoint만 만들고 EC2 보안 그룹 아웃바운드가 비어 있으면, STS 주소는 사설 IP로 풀리지만 연결은 시간 초과가 납니다. 실제 시험 결과는 [VPC Endpoint 가이드 7절](../vpc_endpoint_guide.md#단계별로-해-본-결과)에 있습니다.
 
 ### 리전 STS 주소 쓰기
 
@@ -1136,8 +1138,8 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 | 8 | KMS 키를 B계정이 소유, 삭제 권한 제한         | `aws kms get-key-policy`                                    |
 | 9 | KMS 키가 버킷과 같은 리전의 대칭 키           | `aws kms describe-key`                                      |
 
-- 버킷 정책에 `aws:SecureTransport`가 `false`인 요청을 거부하는 문장을 두면 평문 HTTP 요청을 막습니다. 예시는 [버킷 정책 가이드 4절](s3_cross_account_bucket_policy_upload_guide.md#4-b계정-버킷-만들기와-버킷-정책)에 있습니다.
-- A계정 VPC에 S3 Gateway Endpoint를 두면 업로드가 NAT Gateway나 인터넷을 거치지 않습니다([버킷 정책 가이드 2절](s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)). 공인 IP 없는 서브넷의 STS 경로는 [9. 공인 IP 없는 서브넷](#9-공인-ip-없는-서브넷)을 봅니다.
+- 버킷 정책에 `aws:SecureTransport`가 `false`인 요청을 거부하는 문장을 두면 평문 HTTP 요청을 막습니다. 예시는 [버킷 정책 가이드 4절](../s3_cross_account_bucket_policy_upload_guide.md#4-b계정-버킷-만들기와-버킷-정책)에 있습니다.
+- A계정 VPC에 S3 Gateway Endpoint를 두면 업로드가 NAT Gateway나 인터넷을 거치지 않습니다([버킷 정책 가이드 2절](../s3_cross_account_bucket_policy_upload_guide.md#2-a계정-s3-gateway-endpoint-생성)). 공인 IP 없는 서브넷의 STS 경로는 [9. 공인 IP 없는 서브넷](#9-공인-ip-없는-서브넷)을 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -1145,19 +1147,19 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 
 ## 11. 트러블슈팅
 
-| 증상                                             | 흔한 원인                                                                             | 확인 방법                                                                                                                  |
-|--------------------------------------------------|---------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| `AssumeRole`이 `AccessDenied`                    | A계정 Role에 `sts:AssumeRole` 권한이 없음                                             | A계정 Role 정책의 `Resource`가 B계정 Role ARN과 같은지 대조                                                                |
-| `AssumeRole`이 `AccessDenied`                    | B계정 신뢰 정책 Principal이 실제 Role과 다름                                          | `get-caller-identity`의 A계정 Role 이름과 신뢰 정책을 대조                                                                 |
-| `AssumeRole`이 `AccessDenied`                    | A계정 Role을 지우고 다시 만듦                                                         | B계정 신뢰 정책을 다시 저장                                                                                                |
-| `get-caller-identity --profile`이 A계정으로 나옴 | profile 이름 오타, 다른 사용자의 `~/.aws/config`를 읽음                               | 실행 사용자와 `aws configure list --profile upload-b` 확인                                                                 |
-| `PutObject`가 `AccessDenied`                     | B계정 Role 권한 정책의 경로가 업로드 키와 다름                                        | `Resource`의 `<업로드 경로>/*`와 실제 키를 대조                                                                            |
-| `PutObject`가 `AccessDenied` (KMS)               | 키 정책에 B계정 Role이 없거나 `kms:Decrypt` 빠짐                                      | `aws kms get-key-policy`로 6절 문장 확인                                                                                   |
-| `aws s3 sync`·`head-object`가 `AccessDenied`     | 업로드 전용 Role에 `ListBucket`·`GetObject`가 없음                                    | 5절 설명대로 필요한 권한만 더하거나 `aws s3 cp`로 바꿈                                                                     |
-| 큰 파일 업로드 중 `ExpiredToken`                 | 환경 변수로 넣은 임시 자격증명이 만료됨                                               | 7절 profile 방식으로 바꿈                                                                                                  |
-| 연결 시간 초과                                   | 인터넷 경로 없는 서브넷에 S3 Gateway Endpoint·STS Endpoint 없음                       | 라우트 테이블과 VPC Endpoint 목록 확인                                                                                     |
-| Endpoint가 있는데도 연결 시간 초과               | EC2 보안 그룹에 아웃바운드 규칙이 없거나 Endpoint 보안 그룹·S3 접두사 목록 443이 빠짐 | `describe-security-group-rules`의 아웃바운드 확인([VPC Endpoint 가이드 6절](vpc_endpoint_guide.md#6-보안-그룹-아웃바운드)) |
-| AssumeRole만 시간 초과 (S3는 됨)                 | STS Interface Endpoint 없음, 또는 CLI v1이 전역 주소를 씀                             | [9절 확인 명령](#확인-명령)으로 DNS 확인, `sts_regional_endpoints = regional`                                              |
+| 증상                                             | 흔한 원인                                                                             | 확인 방법                                                                                                                     |
+|--------------------------------------------------|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| `AssumeRole`이 `AccessDenied`                    | A계정 Role에 `sts:AssumeRole` 권한이 없음                                             | A계정 Role 정책의 `Resource`가 B계정 Role ARN과 같은지 대조                                                                   |
+| `AssumeRole`이 `AccessDenied`                    | B계정 신뢰 정책 Principal이 실제 Role과 다름                                          | `get-caller-identity`의 A계정 Role 이름과 신뢰 정책을 대조                                                                    |
+| `AssumeRole`이 `AccessDenied`                    | A계정 Role을 지우고 다시 만듦                                                         | B계정 신뢰 정책을 다시 저장                                                                                                   |
+| `get-caller-identity --profile`이 A계정으로 나옴 | profile 이름 오타, 다른 사용자의 `~/.aws/config`를 읽음                               | 실행 사용자와 `aws configure list --profile upload-b` 확인                                                                    |
+| `PutObject`가 `AccessDenied`                     | B계정 Role 권한 정책의 경로가 업로드 키와 다름                                        | `Resource`의 `<업로드 경로>/*`와 실제 키를 대조                                                                               |
+| `PutObject`가 `AccessDenied` (KMS)               | 키 정책에 B계정 Role이 없거나 `kms:Decrypt` 빠짐                                      | `aws kms get-key-policy`로 6절 문장 확인                                                                                      |
+| `aws s3 sync`·`head-object`가 `AccessDenied`     | 업로드 전용 Role에 `ListBucket`·`GetObject`가 없음                                    | 5절 설명대로 필요한 권한만 더하거나 `aws s3 cp`로 바꿈                                                                        |
+| 큰 파일 업로드 중 `ExpiredToken`                 | 환경 변수로 넣은 임시 자격증명이 만료됨                                               | 7절 profile 방식으로 바꿈                                                                                                     |
+| 연결 시간 초과                                   | 인터넷 경로 없는 서브넷에 S3 Gateway Endpoint·STS Endpoint 없음                       | 라우트 테이블과 VPC Endpoint 목록 확인                                                                                        |
+| Endpoint가 있는데도 연결 시간 초과               | EC2 보안 그룹에 아웃바운드 규칙이 없거나 Endpoint 보안 그룹·S3 접두사 목록 443이 빠짐 | `describe-security-group-rules`의 아웃바운드 확인([VPC Endpoint 가이드 6절](../vpc_endpoint_guide.md#6-보안-그룹-아웃바운드)) |
+| AssumeRole만 시간 초과 (S3는 됨)                 | STS Interface Endpoint 없음, 또는 CLI v1이 전역 주소를 씀                             | [9절 확인 명령](#확인-명령)으로 DNS 확인, `sts_regional_endpoints = regional`                                                 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -1328,12 +1330,12 @@ systemctl list-timers s3-backup.timer
 - AWS IAM: [AWS STS and interface VPC endpoints](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_sts_vpce.html) — ★★★☆☆
 - AWS SDKs and Tools: [AWS STS Regionalized endpoints](https://docs.aws.amazon.com/sdkref/latest/guide/feature-sts-regionalized-endpoints.html) — ★★★☆☆
 - AWS Systems Manager: [Use VPC endpoints for Systems Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-create-vpc.html) — ★★★☆☆
-- [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md) — SSE-S3·SSE-KMS·DSSE-KMS·SSE-C 비교와 선택 기준
-- [AWS KMS 개념](../../04_security/cloud/aws_key_management/aws_kms_concepts.md) — 키 종류, 키 정책, 계정 간 사용, 비용
-- [STS AssumeRole 설정 가이드](sts_assume_role.md) — STS 개념, 세션 유형, 파라미터
-- [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_bucket_policy_upload_guide.md) — 버킷 정책 방식(웹·CLI)
-- [S3 Object Lock](s3_object_lock.md)
-- [EC2 → S3 백업 운영 팁](s3_backup_tips.md)
+- [S3 서버 측 암호화 개념](../s3_server_side_encryption_concepts.md) — SSE-S3·SSE-KMS·DSSE-KMS·SSE-C 비교와 선택 기준
+- [AWS KMS 개념](../../../04_security/cloud/aws_key_management/aws_kms_concepts.md) — 키 종류, 키 정책, 계정 간 사용, 비용
+- [STS AssumeRole 설정 가이드](../sts_assume_role.md) — STS 개념, 세션 유형, 파라미터
+- [버킷 정책으로 다른 계정 S3에 업로드하는 가이드](../s3_cross_account_bucket_policy_upload_guide.md) — 버킷 정책 방식(웹·CLI)
+- [S3 Object Lock](../s3_object_lock.md)
+- [EC2 → S3 백업 운영 팁](../s3_backup_tips.md)
 
 ---
 

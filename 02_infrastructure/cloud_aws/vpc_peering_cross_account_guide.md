@@ -785,7 +785,7 @@ aws ec2 describe-stale-security-groups --vpc-id <A VPC>
 - Amazon VPC: [Amazon VPC pricing](https://aws.amazon.com/vpc/pricing/) — ★★★☆☆
 - Amazon EC2: [Amazon EC2 On-Demand Pricing](https://aws.amazon.com/ec2/pricing/on-demand/) — ★★★☆☆
 - [Inter-Region VPC Peering 가이드](vpc_peering_inter_region_guide.md) — 같은 계정 리전 간 연결, 기존 라우팅 테이블에 경로 추가
-- [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md) — 계정별 절차 구성 예
+- [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](archive/s3_cross_account_assume_role_upload_guide.md) — 계정별 절차 구성 예
 
 ---
 

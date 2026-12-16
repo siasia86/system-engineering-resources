@@ -1,6 +1,6 @@
 # 버킷 정책으로 다른 계정 S3에 업로드하는 가이드
 
-A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일을 올리는 구성을 정리합니다. A계정 Role이 B계정 버킷 정책의 허용을 받아 직접 쓰는 방식이며, B계정 Role을 맡아 올리는 방식은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md)에 있습니다. EC2 IAM Role, B계정 버킷 정책, A계정 S3 Gateway Endpoint를 조합하는 기본 방법과 보안 보완 사항을 설명하고, 작업 빈도에 따른 대안, 트러블슈팅, 비용을 함께 다룹니다. 삭제·변조 방지와 복제처럼 업로드 밖의 운영 내용은 맨 끝 [13. 기타 사항](#13-기타-사항)에 모았습니다. 설정 단계는 웹 콘솔과 AWS CLI 두 방법으로 설명합니다.
+A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일을 올리는 구성을 정리합니다. A계정 Role이 B계정 버킷 정책의 허용을 받아 직접 쓰는 방식이며, B계정 Role을 맡아 올리는 방식은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](archive/s3_cross_account_assume_role_upload_guide.md)(보관 문서, 보내는 계정·서버가 많을 때)에 있습니다. EC2 IAM Role, B계정 버킷 정책, A계정 S3 Gateway Endpoint를 조합하는 기본 방법과 보안 보완 사항을 설명하고, 작업 빈도에 따른 대안, 트러블슈팅, 비용을 함께 다룹니다. 삭제·변조 방지와 복제처럼 업로드 밖의 운영 내용은 맨 끝 [13. 기타 사항](#13-기타-사항)에 모았습니다. 설정 단계는 웹 콘솔과 AWS CLI 두 방법으로 설명합니다.
 
 ## 목차
 
@@ -810,7 +810,7 @@ aws s3api get-bucket-ownership-controls --bucket <B계정 버킷> \
 
 ### KMS 암호화
 
-B 버킷의 기본 암호화가 SSE-S3이면 추가 설정이 필요 없습니다. SSE-KMS이면 어떤 키를 쓰는지에 따라 달라집니다. 암호화 방식별 차이와 선택 기준은 [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md)에 있고, B계정 키를 새로 만드는 절차는 [AssumeRole 가이드 2절](s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)에 있습니다. 키는 버킷과 같은 리전의 대칭 키여야 합니다.
+B 버킷의 기본 암호화가 SSE-S3이면 추가 설정이 필요 없습니다. SSE-KMS이면 어떤 키를 쓰는지에 따라 달라집니다. 암호화 방식별 차이와 선택 기준은 [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md)에 있고, B계정 키를 새로 만드는 절차는 [AssumeRole 가이드 2절](archive/s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)에 있습니다. 키는 버킷과 같은 리전의 대칭 키여야 합니다.
 
 **원문 인용과 풀이**
 
@@ -873,7 +873,7 @@ SSE-KMS 버킷에 멀티파트로 올리려면 `kms:GenerateDataKey`와 함께 `
 aws s3api get-bucket-encryption --bucket <B계정 버킷>
 ```
 
-웹 콘솔에서는 B계정 **KMS** → **Customer managed keys**(고객 관리형 키) → 대상 키 → **Key policy**(키 정책) 탭 → **Switch to policy view**(정책 보기(JSON)) → **Edit**(편집)에서 위 Statement를 `Statement` 배열에 더하고 **Save changes**(변경 사항 저장)를 누릅니다. 키 목록과 정책 보기 화면은 AssumeRole 가이드 [2절](s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)·[6절](s3_cross_account_assume_role_upload_guide.md#6-b계정-kms-키-정책)에 있습니다.
+웹 콘솔에서는 B계정 **KMS** → **Customer managed keys**(고객 관리형 키) → 대상 키 → **Key policy**(키 정책) 탭 → **Switch to policy view**(정책 보기(JSON)) → **Edit**(편집)에서 위 Statement를 `Statement` 배열에 더하고 **Save changes**(변경 사항 저장)를 누릅니다. 키 목록과 정책 보기 화면은 AssumeRole 가이드 [2절](archive/s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)·[6절](archive/s3_cross_account_assume_role_upload_guide.md#6-b계정-kms-키-정책)에 있습니다.
 
 화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
 
@@ -1022,7 +1022,7 @@ curl --fail -T data.tar.gz "<받은 URL>"
 
 #### Gateway Endpoint는 필요한가
 
-- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다. 이 방식은 STS를 부르지 않으므로(EC2 Role 자격증명은 인스턴스 내부 IMDS에서 받음) 공인 IP 없는 서브넷에서도 S3 Gateway Endpoint만 있으면 됩니다(보안 그룹 아웃바운드를 좁혔다면 S3 접두사 목록으로 가는 443도 허용). AssumeRole 방식은 STS Interface Endpoint가 더 필요합니다([AssumeRole 가이드 9절](s3_cross_account_assume_role_upload_guide.md#9-공인-ip-없는-서브넷)).
+- EC2가 NAT Gateway 없는 Private 서브넷이면 필요합니다. 이 방식은 STS를 부르지 않으므로(EC2 Role 자격증명은 인스턴스 내부 IMDS에서 받음) 공인 IP 없는 서브넷에서도 S3 Gateway Endpoint만 있으면 됩니다(보안 그룹 아웃바운드를 좁혔다면 S3 접두사 목록으로 가는 443도 허용). AssumeRole 방식은 STS Interface Endpoint가 더 필요합니다([AssumeRole 가이드 9절](archive/s3_cross_account_assume_role_upload_guide.md#9-공인-ip-없는-서브넷)).
 - NAT Gateway가 있고 데이터가 작다면 생략해도 됩니다. Endpoint는 무료이므로 만들어 두어도 손해는 없습니다.
 - 데이터가 크다면 NAT Gateway의 데이터 처리 요금을 피하기 위해 만드는 편이 낫습니다.
 
@@ -1036,10 +1036,10 @@ B계정 IAM User의 Access Key를 A계정 EC2에 넣는 방식은 빠르지만 �
 
 #### 방법 1: B계정 Role을 AssumeRole
 
-B계정에 업로드 전용 Role을 만들고, A계정 EC2 Role이 그 Role을 맡아(AssumeRole) 업로드합니다. 업로드 요청은 B계정 주체로 처리됩니다. 웹 콘솔·CLI 단계별 절차와 상시 운영은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md)에 있습니다.
+B계정에 업로드 전용 Role을 만들고, A계정 EC2 Role이 그 Role을 맡아(AssumeRole) 업로드합니다. 업로드 요청은 B계정 주체로 처리됩니다. 웹 콘솔·CLI 단계별 절차와 상시 운영은 [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](archive/s3_cross_account_assume_role_upload_guide.md)에 있습니다.
 
 - 객체 소유권과 KMS 키가 모두 B계정 안에서 해결되므로, 계정 간 KMS 키 정책을 따로 열 필요가 없습니다.
-- 새 AssumeRole은 B계정 Role의 신뢰 정책만 고치면 막힙니다. 이미 발급된 세션은 만료 전까지 유효하므로 함께 끊어야 하면 Role의 활성 세션을 회수합니다([Revoke IAM role temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html), [AssumeRole 가이드의 권한 회수와 교체](s3_cross_account_assume_role_upload_guide.md#권한-회수와-교체)).
+- 새 AssumeRole은 B계정 Role의 신뢰 정책만 고치면 막힙니다. 이미 발급된 세션은 만료 전까지 유효하므로 함께 끊어야 하면 Role의 활성 세션을 회수합니다([Revoke IAM role temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html), [AssumeRole 가이드의 권한 회수와 교체](archive/s3_cross_account_assume_role_upload_guide.md#권한-회수와-교체)).
 - 업로드 기록(CloudTrail)이 B계정에 남습니다.
 
 B계정 업로드 Role의 신뢰 정책은 A계정 업로드 Role을 Principal로 두고 `sts:AssumeRole`을 허용합니다. A계정 Role에는 B계정 Role ARN에 대한 `sts:AssumeRole`을 허용합니다. 신뢰 정책과 권한 정책의 전체 예시, ExternalId, 세션 유효 기간은 [STS AssumeRole 설정 가이드](sts_assume_role.md#4-trust-policy-설정)에 있습니다.
@@ -1323,7 +1323,7 @@ A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업�
 - Amazon VPC 요금: [aws.amazon.com](https://aws.amazon.com/vpc/pricing/) — ★★★☆☆
 - [S3 서버 측 암호화 개념](s3_server_side_encryption_concepts.md) — SSE-S3·SSE-KMS·DSSE-KMS·SSE-C 비교와 선택 기준
 - [AWS KMS 개념](../../04_security/cloud/aws_key_management/aws_kms_concepts.md) — 키 종류, 키 정책, 계정 간 사용, 비용
-- [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](s3_cross_account_assume_role_upload_guide.md) — AssumeRole 방식(웹·CLI)
+- [STS AssumeRole로 다른 계정 S3에 업로드하는 가이드](archive/s3_cross_account_assume_role_upload_guide.md) — AssumeRole 방식(웹·CLI)
 - [STS AssumeRole 설정 가이드](sts_assume_role.md)
 - [S3 Object Lock](s3_object_lock.md)
 - [EC2 → S3 백업 운영 팁](s3_backup_tips.md)
