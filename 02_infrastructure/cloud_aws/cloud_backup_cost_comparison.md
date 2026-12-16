@@ -775,9 +775,9 @@ restic key add  # 추가 키 생성
 
 ### 4. 네트워크 장애 대응
 ```bash
-# 재시도 설정
+# 멈춘 요청을 다시 보낼 때까지 기다리는 시간 (기본 5m)
 restic backup /data \
-  --option s3.retries=10
+  --stuck-request-timeout 10m
 
 # 타임아웃 설정
 rclone sync /data remote: \

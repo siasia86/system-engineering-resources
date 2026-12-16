@@ -179,7 +179,7 @@ aws ec2 describe-route-tables --route-table-ids rtb-xxxxxxxx \
 # 기대: pl-xxxxxxxx  vpce-xxxxxxxx  active
 ```
 
-- 이미 만든 Endpoint에 라우트 테이블을 더하려면 `aws ec2 modify-vpc-endpoint --vpc-endpoint-id vpce-xxxxxxxx --add-route-table-ids rtb-yyyyyyyy`를 씁니다.
+- 이미 만든 Endpoint에 라우트 테이블을 더하려면 `aws ec2 modify-vpc-endpoint --vpc-endpoint-id vpce-xxxxxxxx --add-route-table-ids rtb-yyyyyyyy --region <리전>`를 씁니다.
 - EC2 보안 그룹 아웃바운드를 좁혔다면 S3 접두사 목록으로 가는 443도 허용합니다([6절](#6-보안-그룹-아웃바운드)).
 
 [⬆ 목차로 돌아가기](#목차)
@@ -511,7 +511,7 @@ Endpoint 보안 그룹은 Endpoint가 지워진 뒤에 지울 수 있습니다. 
 | 버킷 정책 `aws:SourceIp` 조건에 걸려 `AccessDenied`       | Endpoint를 거치면 원본 IP가 사설 IP가 됨                                                       | `aws:SourceVpce`나 `aws:SourceVpc` 조건으로 바꿈                                  |
 | Endpoint 정책을 좁힌 뒤 다른 S3 작업 실패                 | 정책의 `Resource`에 없는 버킷                                                                  | Endpoint 정책에 필요한 버킷 추가                                                  |
 | Endpoint를 만든 뒤 같은 VPC의 다른 서버에서 STS 시간 초과 | private DNS로 그 서버도 Endpoint로 가는데 Endpoint 보안 그룹 인바운드가 막음                   | Endpoint 보안 그룹 인바운드에 VPC CIDR나 그 서버의 보안 그룹 추가                 |
-| AssumeRole만 시간 초과(CLI v1 등)                         | 전역 STS 주소 `sts.amazonaws.com`을 씀                                                         | `sts_regional_endpoints = regional` 설정                                          |
+| STS 호출 시간 초과(CLI v1·legacy 설정)                    | 전역 STS 주소 `sts.amazonaws.com`을 씀                                                         | `sts_regional_endpoints = regional` 설정                                          |
 
 [⬆ 목차로 돌아가기](#목차)
 

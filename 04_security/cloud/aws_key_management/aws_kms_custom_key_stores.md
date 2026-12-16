@@ -153,13 +153,13 @@ KMS 키를 만들면 KMS가 연결된 CloudHSM 클러스터 안에 추출할 수
 > "The cluster must have at least two active HSMs in different Availability Zones."
 > — [AWS CloudHSM key stores](https://docs.aws.amazon.com/kms/latest/developerguide/keystore-cloudhsm.html)
 
-키를 만들려면 서로 다른 가용 영역에 활성 HSM이 두 개 이상 있어야 합니다. 같은 문서는 키 생성 외의 작업은 HSM 하나로도 된다고 설명하며, 연결(`connect-custom-key-store`)에는 활성 HSM이 하나 이상 필요합니다.
+키 저장소를 만들거나(`create-custom-key-store`) 고칠 때(`update-custom-key-store`), 그리고 키를 만들 때 서로 다른 가용 영역에 활성 HSM이 두 개 이상 있어야 합니다([CreateCustomKeyStore](https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateCustomKeyStore.html)). 연결(`connect-custom-key-store`)에는 활성 HSM이 하나 이상 필요합니다.
 
 | 요건             | 내용                                                               |
 |------------------|--------------------------------------------------------------------|
 | 클러스터 상태    | 초기화되고 활성 상태                                               |
 | 계정·리전        | 키 저장소와 같은 계정·같은 리전                                    |
-| HSM 수           | 키 생성 시 서로 다른 AZ에 활성 HSM 2개 이상                        |
+| HSM 수           | 저장소 생성·수정과 키 생성 때 서로 다른 AZ에 활성 HSM 2개 이상     |
 | 전용 사용자      | 클러스터의 Crypto User(CU) `kmsuser`                               |
 | 신뢰 앵커 인증서 | 클러스터 초기화 때 만든 `customerCA.crt` 내용                      |
 | 서브넷 여유 IP   | 연결 시 클러스터의 각 사설 서브넷에 여유 IP 1개 이상(2개 권장)     |

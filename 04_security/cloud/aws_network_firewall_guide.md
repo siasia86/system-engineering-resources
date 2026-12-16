@@ -1,6 +1,6 @@
 # AWS Network Firewall 가이드
 
-AWS CLI로 AWS Network Firewall을 실제로 구성하는 실습 가이드입니다. Firewall Subnet과 Route Table 준비, Rule Group·Firewall Policy·Firewall 생성, CloudWatch Logs·S3 로깅, 동작 검증, 트러블슈팅, 삭제 순서, 운영 체크리스트를 단계별로 다룹니다.
+AWS CLI로 AWS Network Firewall을 실제로 구성하는 실습 가이드입니다. 3~5절에는 같은 구성을 웹 콘솔로 만드는 단계와 화면도 함께 둡니다. Firewall Subnet과 Route Table 준비, Rule Group·Firewall Policy·Firewall 생성, CloudWatch Logs·S3 로깅, 동작 검증, 트러블슈팅, 삭제 순서, 운영 체크리스트를 단계별로 다룹니다.
 
 구성 요소, 규칙 엔진의 평가 순서, 배포 모델, 대칭 라우팅, 비용·쿼터, 다른 보안 서비스와의 비교 같은 개념은 [AWS Network Firewall 개념 문서](../../02_infrastructure/cloud_aws/aws_network_firewall_concepts.md)를 먼저 참고합니다. 이 가이드는 Classic Network Firewall 정책(Stateless·Stateful 엔진)과 Routed firewall 방식을 기준으로 합니다.
 
@@ -44,8 +44,8 @@ AWS CLI로 AWS Network Firewall을 실제로 구성하는 실습 가이드입니
 2. Rule Group 생성 (Stateless / Stateful)
 3. Firewall Policy 생성 (Rule Group 연결, 기본 동작 지정)
 4. Firewall 생성 -> READY 대기 -> Endpoint ID 확인
-5. 로깅 설정 (트래픽 전환 전에 켜 두면 검증이 쉬움)
-6. Route Table 전환 (Firewall Subnet RT -> IGW Edge RT + Protected Subnet RT)
+5. Route Table 전환 (Firewall Subnet RT -> IGW Edge RT + Protected Subnet RT)
+6. 로깅 설정 (7절, 6절 전환 전에 먼저 켜 두면 검증이 쉬움)
 7. 동작 검증 (허용·차단 시험, 로그·지표 확인)
 ```
 
@@ -205,6 +205,62 @@ Standard 규칙을 JSON으로 쓰면 다음과 같습니다. `RulesSource.Statef
 
 🟡 Rule Group의 `--capacity`는 만든 뒤 바꿀 수 없습니다. 규칙 증가를 고려해 여유 있게 잡습니다.
 
+### 3-5. 웹 콘솔: 도메인 허용 목록
+
+3-2와 같은 Rule Group을 콘솔에서 만드는 방법입니다. 콘솔의 기본값은 CLI와 다른 곳이 있어 아래 표의 값으로 바꿉니다.
+
+1. 콘솔 → **VPC** → 왼쪽 메뉴 **Network Firewall** 아래 **Network Firewall rule groups**(Network Firewall 규칙 그룹) → **Create Network Firewall rule group**(네트워크 방화벽 규칙 그룹 생성)
+2. **1단계** 규칙 그룹 설명: 이름 `allow-domains` 입력
+3. **2단계** 규칙 그룹 유형 선택: 아래 표대로 선택
+4. **3단계** 규칙 구성: 도메인, 프로토콜, 작업, 용량 입력
+5. **4단계** 검토 및 생성: 값을 확인하고 생성
+
+| 항목           | 콘솔 기본값            | 3-2와 맞추는 값                        |
+|----------------|------------------------|----------------------------------------|
+| 규칙 그룹 버전 | **차세대 - 권장**      | **클래식**(4절 정책이 클래식 구성)     |
+| 규칙 그룹 유형 | 상태 저장 규칙 그룹    | 상태 저장 규칙 그룹                    |
+| 규칙 그룹 형식 | 시각적 규칙 빌더       | **도메인 목록**                        |
+| 규칙 평가 순서 | **엄격한 순서 - 권장** | **작업 순서**(CLI 기본값 Action order) |
+| 프로토콜       | HTTP, HTTPS            | HTTP, HTTPS(`HTTP_HOST`, `TLS_SNI`)    |
+| 작업           | 허용                   | 허용(`ALLOWLIST`)                      |
+| 용량           | 확장 여유 확보(100)    | 100                                    |
+
+🟡 Rule Group의 규칙 평가 순서는 그 Rule Group을 쓰는 정책의 평가 순서와 같아야 합니다. 엄격한 순서 정책을 쓸 때만 Rule Group도 엄격한 순서로 만듭니다.
+
+화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID는 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-16).
+
+→ **3단계** 규칙 그룹 버전
+
+- 처음 열면 **차세대 - 권장**이 선택돼 있습니다. **클래식**을 누르면 전환 확인 창이 뜨고, 전환하면 마법사 단계와 선택칸이 바뀝니다.
+
+![규칙 그룹 버전의 클래식 선택칸에 빨간 테두리](../../98_image/aws-network-firewall-guide/rule_group_version.png)
+
+---
+
+→ **3단계** 클래식으로 바꾼 뒤의 유형, 형식, 평가 순서
+
+- **상태 저장 규칙 그룹**, 형식 **도메인 목록**, 평가 순서 **작업 순서**를 고릅니다.
+- 안내 상자는 도메인 목록 규칙이 HTTP·HTTPS와 함께 쓰이지 않으면 모든 프로토콜에 매칭된다고 설명합니다. 특정 프로토콜만 거르려면 표준 상태 저장 규칙 그룹을 씁니다.
+
+![클래식, 상태 저장 규칙 그룹, 도메인 목록 형식, 작업 순서에 빨간 테두리](../../98_image/aws-network-firewall-guide/rule_group_classic_domain_list.png)
+
+---
+
+→ **4단계** 도메인 이름, CIDR 범위, 프로토콜, 작업
+
+- 한 줄에 도메인 하나씩 `.example.com`, `api.example.org`를 넣습니다.
+- **CIDR 범위**는 **기본값**(방화벽이 있는 VPC CIDR)을 둡니다. **프로토콜**은 HTTP와 HTTPS, **작업**은 **허용**입니다.
+
+![도메인 이름 입력칸, CIDR 범위 기본값, HTTP와 HTTPS, 허용 작업에 빨간 테두리](../../98_image/aws-network-firewall-guide/rule_group_domain_names.png)
+
+---
+
+→ **4단계** 용량
+
+- 규칙 2개에 최소 용량은 4로 나옵니다. **확장 여유 확보(100)**를 고르면 용량칸이 100이 됩니다. 용량은 생성 뒤 바꿀 수 없습니다.
+
+![허용 작업, 확장 여유 확보 선택칸, 용량 100에 빨간 테두리](../../98_image/aws-network-firewall-guide/rule_group_capacity.png)
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -254,6 +310,40 @@ aws network-firewall describe-firewall-policy \
   --region ap-northeast-2
 ```
 
+### 4-1. 웹 콘솔
+
+1. 콘솔 → **VPC** → 왼쪽 메뉴 **Network Firewall** 아래 **Firewall policies**(방화벽 정책) → **Create firewall policy**(방화벽 정책 생성)
+2. **1단계** 방화벽 정책 세부 정보: 정책 버전 **클래식**, 이름 `main-policy`
+3. **2단계** 트래픽 검사(선택): Route 53 IP 검증, TLS 검사 구성, TCP 유휴 타임아웃(이 가이드에서는 바꾸지 않음)
+4. **3단계** 규칙 그룹 추가: 평가 순서 **작업 순서**, 상태 저장·상태 비저장 Rule Group 추가, 상태 비저장 기본 작업 지정
+5. **4단계** 네트워크 및 암호화(선택), **5단계** 검토 및 생성
+
+→ **2단계** 정책 버전과 이름
+
+- 정책도 처음에는 **차세대 - 권장**이 선택돼 있어 **클래식**으로 바꿉니다. 한 정책이나 방화벽 안에서 두 버전을 섞을 수 없습니다.
+- **Active Threat Defense 활성화**는 기본으로 체크돼 있고 추가 요금이 붙습니다. CLI 예시처럼 쓰지 않으려면 체크를 풉니다.
+
+![클래식 정책 버전, 이름 main-policy, Active Threat Defense 체크 상자에 빨간 테두리](../../98_image/aws-network-firewall-guide/policy_classic_details.png)
+
+---
+
+→ **4단계** 평가 순서와 상태 저장 규칙 그룹
+
+- 평가 순서는 **작업 순서**를 고릅니다. 이 선택은 정책을 만든 뒤 바꿀 수 없습니다.
+- Active Threat Defense를 켜 둔 상태에서는 상태 저장 목록에 AWS 관리형 규칙 그룹(`AttackInfrastructureActionOrder`, 용량 15000)이 들어가 있습니다.
+- **상태 저장 규칙 그룹 추가**로 `allow-domains`, `suricata-basic`을 더합니다.
+
+![작업 순서, 관리형 규칙 그룹 행, 상태 저장 규칙 그룹 추가 단추에 빨간 테두리](../../98_image/aws-network-firewall-guide/policy_action_order.png)
+
+---
+
+→ **4단계** 상태 비저장 기본 작업
+
+- **규칙 작업**은 **상태 저장 규칙 그룹으로 전달**(`aws:forward_to_sfe`)을 둡니다. 조각화된 패킷도 **모든 패킷에 대해 동일한 작업 사용**이면 같은 값입니다.
+- 3-1의 `stateless-basic`을 쓰면 **상태 비저장 규칙 그룹 추가**로 더합니다.
+
+![상태 저장 규칙 그룹으로 전달 선택칸과 상태 비저장 규칙 그룹 추가 단추에 빨간 테두리](../../98_image/aws-network-firewall-guide/policy_stateless_default.png)
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -296,11 +386,40 @@ aws network-firewall describe-firewall \
   --region ap-northeast-2
 ```
 
+### 5-1. 웹 콘솔
+
+1. 콘솔 → **VPC** → 왼쪽 메뉴 **Network Firewall** 아래 **Firewalls**(방화벽) → **Create firewall**(방화벽 생성)
+2. **1단계** 방화벽 설명: 이름 `main-firewall` (생성 후 바꿀 수 없음)
+3. **2단계** 연결 유형: **VPC** 선택 → VPC 선택 → AZ마다 Firewall Subnet과 IP 주소 유형 지정
+4. **3단계** 고급 설정 구성(선택): 변경 방지, 고객 관리형 키, 로깅
+5. **4단계** 방화벽 정책 연결: 4절의 `main-policy` 선택
+6. **5단계** 태그(선택), **6단계** 검토 및 생성
+
+🟡 **방화벽 생성**을 누르는 순간부터 Endpoint 시간 요금이 붙습니다.
+
+→ **3단계** VPC와 Firewall Subnet
+
+- **방화벽 서브넷**에는 2절에서 만든 Firewall 전용 서브넷을 고릅니다. 보호 대상 서브넷을 고르지 않습니다.
+- 서브넷의 IP 주소 유형은 생성 뒤 바꿀 수 없습니다.
+
+![VPC 연결 유형, VPC 선택칸, 가용 영역·서브넷·IP 주소 유형 행에 빨간 테두리](../../98_image/aws-network-firewall-guide/firewall_vpc_subnet.png)
+
+---
+
+→ **4단계** 변경 방지
+
+- **삭제 방지**와 **서브넷 변경 보호**가 기본으로 켜져 있습니다. CLI 예시는 `--delete-protection`만 켭니다. 지울 때는 [11-3](#11-3-firewall-삭제)처럼 보호를 먼저 끕니다.
+- 같은 화면의 **로깅 구성**에서 7절 로깅을 함께 정할 수 있습니다.
+
+![삭제 방지와 서브넷 변경 보호 체크 상자에 빨간 테두리](../../98_image/aws-network-firewall-guide/firewall_protection.png)
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
 ## 6. Route Table 전환
+
+🔵 전환 직후의 허용·차단을 로그로 확인하려면 [7. 로깅 설정](#7-로깅-설정)을 먼저 해 둡니다.
 
 목표 Route Table은 다음과 같습니다.
 
@@ -869,6 +988,11 @@ aws network-firewall delete-rule-group \
   --rule-group-name "allow-domains" \
   --type STATEFUL \
   --region ap-northeast-2
+
+aws network-firewall delete-rule-group \
+  --rule-group-name "suricata-basic" \
+  --type STATEFUL \
+  --region ap-northeast-2
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -942,6 +1066,6 @@ aws network-firewall delete-rule-group \
 
 **작성일**: 2026-05-12
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

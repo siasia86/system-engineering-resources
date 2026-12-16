@@ -41,7 +41,7 @@ Amazon CloudWatch는 AWS 리소스와 애플리케이션의 지표·로그를 �
 | 주기      | 기본(basic) 5분, 상태 검사는 1분. 세부(detailed) 1분 | `metrics_collection_interval`로 지정 (기본 60초)             |
 | 요금      | 기본 모니터링 무료, 세부 모니터링 유료               | 사용자 지정 지표(custom metric)로 과금                       |
 
-메모리와 디스크 사용률은 하이퍼바이저가 볼 수 없는 게스트 OS 내부 정보라서 Agent가 필요합니다. 세부 모니터링은 `aws ec2 monitor-instances --instance-ids <INSTANCE_ID>`로 켭니다.
+메모리와 디스크 사용률은 하이퍼바이저가 볼 수 없는 게스트 OS 내부 정보라서 Agent가 필요합니다. 세부 모니터링은 `aws ec2 monitor-instances --instance-ids <인스턴스 ID>`로 켭니다.
 
 Agent 지표는 지표 이름 × 차원(dimension) 조합마다 별도 사용자 지정 지표로 과금됩니다. 차원을 많이 붙이거나 모든 마운트·모든 CPU 코어를 수집하면 비용이 빠르게 늘어납니다.
 
@@ -235,7 +235,7 @@ SNS 주제를 만들고 구독을 확인한 뒤 경보를 만듭니다.
 ```bash
 # 1. 알림용 SNS 주제와 메일 구독 (메일로 온 확인 링크를 눌러야 활성화)
 aws sns create-topic --name ops-alerts
-aws sns subscribe --topic-arn arn:aws:sns:<REGION>:<ACCOUNT_ID>:ops-alerts \
+aws sns subscribe --topic-arn arn:aws:sns:<리전>:<계정 ID>:ops-alerts \
     --protocol email --notification-endpoint ops@example.com
 
 # 2. 메모리 경보: 1분 주기, 5개 중 3개가 90% 초과면 ALARM
@@ -243,7 +243,7 @@ aws cloudwatch put-metric-alarm \
     --alarm-name "prod-web01-mem-high" \
     --namespace CWAgent \
     --metric-name mem_used_percent \
-    --dimensions Name=InstanceId,Value=<INSTANCE_ID> \
+    --dimensions Name=InstanceId,Value=<인스턴스 ID> \
     --statistic Average \
     --period 60 \
     --evaluation-periods 5 \
@@ -251,26 +251,26 @@ aws cloudwatch put-metric-alarm \
     --threshold 90 \
     --comparison-operator GreaterThanThreshold \
     --treat-missing-data breaching \
-    --alarm-actions arn:aws:sns:<REGION>:<ACCOUNT_ID>:ops-alerts \
-    --ok-actions arn:aws:sns:<REGION>:<ACCOUNT_ID>:ops-alerts
+    --alarm-actions arn:aws:sns:<리전>:<계정 ID>:ops-alerts \
+    --ok-actions arn:aws:sns:<리전>:<계정 ID>:ops-alerts
 
 # 3. 상태 검사 실패 시 인스턴스 복구 (EC2 동작은 missing 권고)
 aws cloudwatch put-metric-alarm \
     --alarm-name "prod-web01-status-recover" \
     --namespace AWS/EC2 \
     --metric-name StatusCheckFailed_System \
-    --dimensions Name=InstanceId,Value=<INSTANCE_ID> \
+    --dimensions Name=InstanceId,Value=<인스턴스 ID> \
     --statistic Maximum --period 60 --evaluation-periods 2 \
     --threshold 0 --comparison-operator GreaterThanThreshold \
     --treat-missing-data missing \
-    --alarm-actions arn:aws:automate:<REGION>:ec2:recover
+    --alarm-actions arn:aws:automate:<리전>:ec2:recover
 ```
 
 디스크 경보는 `append_dimensions`와 `drop_device` 설정에 따라 차원이 달라집니다. 먼저 실제 차원을 확인하고 그대로 지정합니다.
 
 ```bash
 aws cloudwatch list-metrics --namespace CWAgent --metric-name disk_used_percent \
-    --dimensions Name=InstanceId,Value=<INSTANCE_ID>
+    --dimensions Name=InstanceId,Value=<인스턴스 ID>
 ```
 
 경보 동작을 시험할 때는 `set-alarm-state`로 상태를 잠시 바꿉니다. 바뀐 상태는 다음 평가 때 원래대로 돌아갑니다.

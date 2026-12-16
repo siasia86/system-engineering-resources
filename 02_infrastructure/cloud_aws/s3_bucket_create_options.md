@@ -318,13 +318,13 @@ Account-A EC2                 AWS STS                      Account-B
 | SessionToken    | 임시 세션 토큰 (필수, 없으면 인증 실패) |
 | Expiration      | 만료 시각 (기본 1시간, 최대 12시간)     |
 
-🟡 SessionToken은 일반 API 호출 시 `AWS_SESSION_TOKEN` 환경변수 또는 헤더에 반드시 포함해야 합니다. 누락 시 `InvalidClientTokenId` 오류가 발생합니다.
+🟡 SessionToken은 일반 API 호출 시 `AWS_SESSION_TOKEN` 환경변수 또는 헤더에 반드시 포함해야 합니다. 누락하면 인증에 실패합니다. 이때 돌아오는 오류 코드는 서비스마다 다를 수 있어 확인하지 않았습니다([STS AssumeRole](sts_assume_role.md) 참고).
 
 ### STS 임시 자격증명 vs IAM 영구 키
 
 | 항목          | IAM 영구 키                             | STS 임시 자격증명              |
 |---------------|-----------------------------------------|--------------------------------|
-| 유효 기간     | 만료 없음 (수동 삭제 전까지)            | 15분~12시간 (설정 가능)        |
+| 유효 기간     | 만료 없음 (수동 삭제 전까지)            | AssumeRole 기준 15분~12시간    |
 | 키 유출 시    | 즉시 악용 가능                          | 만료 후 자동 무효화            |
 | 권한 범위     | 연결된 정책과 조건에 따라 결정          | 역할 정책과 세션 정책의 교집합 |
 | Cross-account | 대상 계정 사용자 키를 건네야 함(비권장) | Trust Policy로 역할 위임       |

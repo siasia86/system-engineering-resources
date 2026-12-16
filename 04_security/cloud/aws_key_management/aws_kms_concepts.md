@@ -465,15 +465,15 @@ S3 버킷 키를 켜면 S3가 짧게 쓰는 버킷 수준 키로 객체별 데�
 
 ## 12. KMS와 다른 키 관리 방식 선택
 
-| 요구 사항                               | 선택                     | 문서                                                    |
-|-----------------------------------------|--------------------------|---------------------------------------------------------|
-| 일반적인 데이터 암호화, AWS 서비스 연동 | KMS 표준 키 스토어       | 이 문서                                                 |
-| 키 자료를 직접 만들고 만료·삭제를 통제  | KMS 가져온 키 자료(BYOK) | 이 문서 3절                                             |
-| 단일 테넌트 HSM에 키 자료를 두는 규제   | KMS CloudHSM 키 스토어   | [사용자 지정 키 스토어](aws_kms_custom_key_stores.md)   |
-| 키 자료를 AWS 밖에 두는 명시적 요구     | KMS 외부 키 스토어(XKS)  | [사용자 지정 키 스토어](aws_kms_custom_key_stores.md)   |
-| 애플리케이션이 HSM을 직접 사용          | AWS CloudHSM             | [AWS CloudHSM](aws_cloudhsm.md)                         |
-| 결제 업계 암호 작업                     | AWS Payment Cryptography | [AWS Payment Cryptography](aws_payment_cryptography.md) |
-| 사설 인증서 발급                        | AWS Private CA           | [AWS Private CA](aws_acm_private_ca.md)                 |
+| 요구 사항                               | 선택                     | 문서                                                                                                |
+|-----------------------------------------|--------------------------|-----------------------------------------------------------------------------------------------------|
+| 일반적인 데이터 암호화, AWS 서비스 연동 | KMS 표준 키 스토어       | 이 문서                                                                                             |
+| 키 자료를 직접 만들고 만료·삭제를 통제  | KMS 가져온 키 자료(BYOK) | [Importing key material](https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html) |
+| 단일 테넌트 HSM에 키 자료를 두는 규제   | KMS CloudHSM 키 스토어   | [사용자 지정 키 스토어](aws_kms_custom_key_stores.md)                                               |
+| 키 자료를 AWS 밖에 두는 명시적 요구     | KMS 외부 키 스토어(XKS)  | [사용자 지정 키 스토어](aws_kms_custom_key_stores.md)                                               |
+| 애플리케이션이 HSM을 직접 사용          | AWS CloudHSM             | [AWS CloudHSM](aws_cloudhsm.md)                                                                     |
+| 결제 업계 암호 작업                     | AWS Payment Cryptography | [AWS Payment Cryptography](aws_payment_cryptography.md)                                             |
+| 사설 인증서 발급                        | AWS Private CA           | [AWS Private CA](aws_acm_private_ca.md)                                                             |
 
 - 사용자 지정 키 스토어는 대칭 암호화 키만 지원합니다. 비대칭·HMAC 키, 자동 교체, 다중 리전 키, 가져온 키 자료는 쓸 수 없습니다.
 - CloudHSM 키 스토어와 외부 키 스토어는 처리량이 낮고 지연이 크며 SLA가 없습니다. 공식 문서는 대량 S3 작업·DynamoDB·데이터 분석처럼 요청이 많은 작업에 쓰지 말라고 안내합니다.

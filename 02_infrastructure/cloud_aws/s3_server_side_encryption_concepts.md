@@ -482,7 +482,7 @@ aws s3api head-object \
 | `ServerSideEncryption`   | `AES256`·`aws:kms`·`aws:kms:dsse` | 객체에 실제 적용된 방식         |
 | `SSEKMSKeyId`            | 키 ARN                            | 객체 암호화에 쓰인 KMS 키       |
 
-- SSE-KMS·DSSE-KMS·SSE-S3 객체를 `head-object`할 때 `--server-side-encryption` 같은 암호화 옵션을 붙이지 않습니다. 붙이면 `400 Bad Request`가 납니다.
+- SSE-KMS·DSSE-KMS·SSE-S3 객체를 HEAD·GET으로 조회할 때 `x-amz-server-side-encryption` 같은 암호화 요청 헤더를 넣지 않습니다. SDK나 직접 요청에서 넣으면 `400 Bad Request`가 납니다. CLI `head-object`에는 이 옵션이 없고, 응답의 `ServerSideEncryption` 필드로 방식을 확인합니다.
 - SSE-C 객체는 `--sse-customer-algorithm`·`--sse-customer-key`·`--sse-customer-key-md5`를 함께 줘야 조회됩니다.
 - `get-bucket-encryption`은 `s3:GetEncryptionConfiguration` 권한이 필요합니다.
 

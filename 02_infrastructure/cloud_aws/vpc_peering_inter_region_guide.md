@@ -52,28 +52,39 @@ Routing:
 
 ## 웹 콘솔 방법
 
+화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID는 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-16).
+
 ### Step 1: Peering 연결 생성 (요청 측 리전)
 
-1. AWS 콘솔 → 버지니아 리전 선택
-2. VPC → Peering connections → Create peering connection
+1. 콘솔 오른쪽 위에서 **미국 (버지니아 북부)** 리전 선택
+2. **VPC** → **Peering connections**(피어링 연결) → **Create peering connection**(피어링 연결 생성)
 3. 설정 입력:
 
-| 항목               | 값                                |
-|--------------------|-----------------------------------|
-| Name tag           | `virginia-to-seoul`               |
-| VPC ID (Requester) | 버지니아 VPC 선택                 |
-| Account            | My account                        |
-| Region             | Another Region → `ap-northeast-2` |
-| VPC ID (Accepter)  | 서울 VPC ID 직접 입력             |
+| 항목                            | 값                                               |
+|---------------------------------|--------------------------------------------------|
+| **Name**(이름) 또는 태그 `Name` | `virginia-to-seoul`                              |
+| **VPC ID (Requester)**(요청자)  | 버지니아 VPC 선택                                |
+| **Account**(계정)               | **My account**(현재 계정)                        |
+| **Region**(리전)                | **Another Region**(다른 리전) → `ap-northeast-2` |
+| **VPC ID (Accepter)**(수락자)   | 서울 VPC ID 직접 입력                            |
 
-4. Create peering connection 클릭
+4. **Create peering connection**(피어링 연결 생성) 클릭
+
+→ **3단계** 설정 입력의 리전과 수락자 VPC ID
+
+- **리전**에서 **다른 리전**을 고르면 리전 선택칸이 나타납니다. 수락자 VPC는 목록에서 고르지 않고 ID를 직접 입력합니다.
+- 요청자 VPC 아래 표에서 CIDR을 확인합니다. 서울 VPC CIDR과 겹치면 안 됩니다.
+
+![다른 리전, 서울 리전 선택칸, 수락자 VPC ID, 이름 태그, 피어링 연결 생성 단추에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/peering_create_other_region.png)
 
 ### Step 2: Peering 수락 (수락 측 리전)
 
-1. AWS 콘솔 → 서울 리전으로 전환
-2. VPC → Peering connections
+1. 콘솔 오른쪽 위에서 **아시아 태평양 (서울)** 리전으로 전환
+2. **VPC** → **Peering connections**(피어링 연결)
 3. 상태가 `Pending acceptance`인 연결 선택
-4. Actions → Accept request → Accept
+4. **Actions** → **Accept request** → **Accept**
+
+🔵 상태가 `active`가 되면 Step 3으로 넘어갑니다.
 
 ### Step 3: 라우팅 테이블 추가 (양쪽 모두)
 
@@ -81,59 +92,72 @@ Routing:
 
 버지니아 측:
 
-1. VPC → Route tables → 버지니아 VPC의 라우팅 테이블 선택
-2. Routes 탭 → Edit routes → Add route
+1. **VPC** → **Route tables**(라우팅 테이블) → 버지니아 VPC의 라우팅 테이블 선택
+2. **Routes**(라우팅) 탭 → **Edit routes**(라우팅 편집) → **Add route**(라우팅 추가)
 
-| Destination   | Target                  |
-|---------------|-------------------------|
-| `10.1.0.0/16` | Peering Connection 선택 |
+| Destination(대상) | Target(대상)                             |
+|-------------------|------------------------------------------|
+| `10.1.0.0/16`     | **Peering Connection**(피어링 연결) 선택 |
 
-3. Save changes
+3. **Save changes**(변경 사항 저장)
 
 서울 측:
 
 1. 서울 리전으로 전환
-2. VPC → Route tables → 서울 VPC의 라우팅 테이블 선택
-3. Routes 탭 → Edit routes → Add route
+2. **VPC** → **Route tables**(라우팅 테이블) → 서울 VPC의 라우팅 테이블 선택
+3. **Routes**(라우팅) 탭 → **Edit routes**(라우팅 편집) → **Add route**(라우팅 추가)
 
-| Destination   | Target                  |
-|---------------|-------------------------|
-| `10.0.0.0/16` | Peering Connection 선택 |
+| Destination(대상) | Target(대상)                             |
+|-------------------|------------------------------------------|
+| `10.0.0.0/16`     | **Peering Connection**(피어링 연결) 선택 |
 
-4. Save changes
+4. **Save changes**(변경 사항 저장)
+
+→ **3단계** 서울 측 **라우팅 편집**에서 새 경로 추가
+
+- 왼쪽 **대상**에 상대 VPC CIDR `10.0.0.0/16`을 넣고, 오른쪽 **대상**(타깃) 종류에서 **피어링 연결**을 고릅니다.
+- 그 아래 검색칸에 `pcx-`를 넣으면 수락된 연결이 나옵니다. 그 연결을 고른 뒤 **변경 사항 저장**을 누릅니다.
+
+![새 경로의 대상 CIDR, 피어링 연결 대상 종류, pcx 검색칸, 변경 사항 저장 단추에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/route_add_peering_target.png)
 
 ### Step 3-1: 기존 라우팅 테이블에 Peering 경로만 추가
 
 이미 라우팅 테이블이 존재하는 경우, 기존 경로를 건드리지 않고 Peering 경로만 추가합니다.
 
-1. VPC → Route tables → 대상 라우팅 테이블 선택
-2. Routes 탭에서 상대 VPC CIDR로 향하는 경로가 있는지 확인
-3. 경로가 없으면: Edit routes → Add route
+1. **VPC** → **Route tables**(라우팅 테이블) → 대상 라우팅 테이블 선택
+2. **Routes**(라우팅) 탭에서 상대 VPC CIDR로 향하는 경로가 있는지 확인
+3. 경로가 없으면: **Edit routes**(라우팅 편집) → **Add route**(라우팅 추가)
 
-| Destination     | Target                  |
-|-----------------|-------------------------|
-| `상대 VPC CIDR` | Peering Connection 선택 |
+| Destination(대상) | Target(대상)                             |
+|-------------------|------------------------------------------|
+| `상대 VPC CIDR`   | **Peering Connection**(피어링 연결) 선택 |
 
 4. 경로가 이미 있으면 (다른 Target으로 설정된 경우): 해당 경로의 Target을 Peering Connection으로 변경
-5. Save changes
+5. **Save changes**(변경 사항 저장)
 
 🟡 서브넷별로 라우팅 테이블이 다를 수 있습니다. Peering 통신이 필요한 서브넷의 라우팅 테이블에만 추가합니다.
 
 확인 방법:
-1. VPC → Subnets → 대상 서브넷 선택
-2. Route table 탭에서 연결된 라우팅 테이블 확인
+1. **VPC** → **Subnets**(서브넷) → 대상 서브넷 선택
+2. **Route table** 탭에서 연결된 라우팅 테이블 확인
 3. 해당 라우팅 테이블에 Peering 경로가 있는지 확인
 
 ### Step 4: 보안 그룹 수정 (양쪽 모두)
 
-1. EC2 → Security Groups → 대상 보안 그룹 선택
-2. Inbound rules → Edit inbound rules → Add rule
+1. **EC2** → **Security Groups**(보안 그룹) → 대상 보안 그룹 선택
+2. **Inbound rules** → **Edit inbound rules**(인바운드 규칙 편집) → **Add rule**(규칙 추가)
 
-| Type        | Source          | 설명             |
-|-------------|-----------------|------------------|
-| All traffic | `상대 VPC CIDR` | VPC Peering 허용 |
+| Type(유형)                   | Source(소스)    | 설명             |
+|------------------------------|-----------------|------------------|
+| **All traffic**(모든 트래픽) | `상대 VPC CIDR` | VPC Peering 허용 |
 
-3. Save rules
+3. **Save rules**(규칙 저장)
+
+→ **2단계** 서울 측 보안 그룹의 **인바운드 규칙 편집**
+
+- **유형**은 **모든 트래픽**, **소스 유형**은 **사용자 지정**, **소스**에는 버지니아 VPC CIDR `10.0.0.0/16`을 넣습니다. 시험이 끝나면 필요한 포트만 남기도록 좁힙니다.
+
+![모든 트래픽 유형, 소스 10.0.0.0/16, 설명, 규칙 저장 단추에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/sg_inbound_peer_cidr.png)
 
 아웃바운드 규칙을 기본값(모든 트래픽 허용)에서 좁혔다면 **Outbound rules**에도 상대 VPC CIDR을 추가합니다. 아웃바운드 규칙이 없으면 경로와 인바운드가 맞아도 연결 시간 초과가 납니다.
 
@@ -141,10 +165,10 @@ Routing:
 
 사전 조건: 양쪽 VPC 모두 **DNS hostnames**와 **DNS resolution**이 켜져 있어야 하고, Peering 연결이 `active` 상태여야 합니다. 연결을 만들 때는 DNS 해석을 켤 수 없습니다([Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html)).
 
-1. VPC → Peering connections → 해당 Peering 선택
-2. Actions → Edit DNS settings
+1. **VPC** → **Peering connections**(피어링 연결) → 해당 Peering 선택
+2. **Actions** → **Edit DNS settings**
 3. 양쪽 모두 `Allow DNS resolution` 체크
-4. Save
+4. **Save**
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -252,7 +276,7 @@ aws ec2 describe-vpc-peering-connections \
 # 라우팅 확인
 aws ec2 describe-route-tables \
   --route-table-ids <rtb-id> \
-  --query "RouteTables[].Routes[?VpcPeeringConnectionId!=null]" \
+  --query "RouteTables[].Routes[?VpcPeeringConnectionId!=`null`]" \
   --region us-east-1
 
 # 통신 테스트 (버지니아 EC2에서)
@@ -378,7 +402,7 @@ done
 ```bash
 aws ec2 describe-route-tables \
   --route-table-ids <rtb-id> \
-  --query "RouteTables[].Routes[?VpcPeeringConnectionId!=null].{Dest:DestinationCidrBlock,Peering:VpcPeeringConnectionId,Status:State}" \
+  --query "RouteTables[].Routes[?VpcPeeringConnectionId!=`null`].{Dest:DestinationCidrBlock,Peering:VpcPeeringConnectionId,Status:State}" \
   --region us-east-1 \
   --output table
 ```
