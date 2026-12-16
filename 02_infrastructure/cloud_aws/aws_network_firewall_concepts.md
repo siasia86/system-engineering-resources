@@ -309,7 +309,7 @@ TLS Inspection Configuration은 Firewall을 지나는 SSL/TLS 트래픽을 복�
 | 트래픽 처리                | Endpoint를 지난 데이터 GB당 요금                                                            |
 | 보조 Endpoint              | VPC Endpoint Association 등 보조 Endpoint는 낮은 시간 요금, GB 요금은 Firewall 단위로 한 번 |
 | 고급 검사 (TLS)            | TLS 검사를 쓰면 AZ별 추가 시간 요금                                                         |
-| NAT Gateway 상쇄           | 같은 경로의 NAT Gateway 시간·처리 요금을 Firewall 사용량만큼 면제                           |
+| NAT Gateway 상쇄           | 같은 경로의 공개 zonal NAT Gateway 시간·처리 요금을 Firewall 사용량만큼 면제                |
 | Firewall Policy·Rule Group | 리소스 자체 요금 없음 (Marketplace 관리형 규칙 그룹은 판매자 요금 별도)                     |
 | 부가 비용                  | 로그 대상 요금, AZ 간 전송 요금                                                             |
 

@@ -12,18 +12,18 @@
 |-----------------------------------------------------------------------------------------------------|
 | [사전 조건](#1-사전-조건) / [구성도](#2-구성도) / [웹 콘솔 방법](#웹-콘솔-방법)                     |
 | [CLI 방법](#cli-방법) / [통신 확인](#통신-확인) / [체크리스트](#체크리스트) / [주의사항](#주의사항) |
-| [기존 라우팅 테이블에 Peering 경로 추가](#기존-라우팅-테이블에-peering-경로-추가)                   |
+| [기존 라우팅 테이블에 Peering 경로 추가](#기존-라우팅-테이블에-peering-경로-추가) / [삭제](#삭제)   |
 
 
 ---
 
 ## 1. 사전 조건
 
-| 항목     | 조건                                 |
-|----------|--------------------------------------|
-| VPC CIDR | 양쪽 VPC의 CIDR이 겹치지 않아야 함   |
-| 리전     | 양쪽 리전 모두 VPC Peering 지원 리전 |
-| 계정     | 같은 계정 또는 다른 계정 모두 가능   |
+| 항목     | 조건                                                                        |
+|----------|-----------------------------------------------------------------------------|
+| VPC CIDR | 양쪽 VPC의 CIDR이 겹치지 않아야 함                                          |
+| 리전     | 양쪽 리전 모두 VPC Peering 지원 리전                                        |
+| 계정     | 같은 계정(다른 계정은 [계정 간 가이드](vpc_peering_cross_account_guide.md)) |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -96,7 +96,7 @@ Routing:
 
 → **4단계** **VPC 피어링 연결 요청 수락** 창
 
-- 요청자·수락자 VPC, 요청자 CIDR, 양쪽 리전을 확인하고 **요청 수락**을 누릅니다. 수락자 CIDR은 수락하기 전이라 비어 있습니다.
+- 요청자·수락자 VPC, 요청자 CIDR, 양쪽 리전을 확인하고 **요청 수락**을 누릅니다. 그림의 CIDR(`10.50.0.0/16`, 수락 측 기본 VPC `172.31.0.0/16`)은 화면 예시이며, 이 문서의 구성도 예(`10.0.0.0/16`·`10.1.0.0/16`)와 다릅니다. 수락자 CIDR은 수락하기 전이라 비어 있습니다.
 
 ![요청 수락 확인 창의 요청 수락 단추에 빨간 테두리](../../98_image/vpc-peering-inter-region-guide/peering_accept_dialog.png)
 
@@ -155,6 +155,7 @@ Routing:
 | `상대 VPC CIDR`   | **Peering Connection**(피어링 연결) 선택 |
 
 4. 경로가 이미 있으면 (다른 Target으로 설정된 경우): 해당 경로의 Target을 Peering Connection으로 변경
+   - 🟡 그 대역으로 VPN·Transit Gateway 등을 거쳐 가던 통신이 끊깁니다. 기존 Target이 무엇인지 먼저 확인합니다.
 5. **Save changes**(변경 사항 저장)
 
 🟡 서브넷별로 라우팅 테이블이 다를 수 있습니다. Peering 통신이 필요한 서브넷의 라우팅 테이블에만 추가합니다.
@@ -189,7 +190,7 @@ Routing:
 
 🟡 기본 VPC가 아닌 VPC는 **DNS hostnames**가 꺼진 채로 만들어집니다. **VPC** → 대상 VPC → **Actions**(작업) → **Edit VPC settings**(VPC 설정 편집)에서 **DNS 호스트 이름 활성화**를 켭니다.
 
-리전 간 연결에서는 **DNS 설정 편집** 화면이 그 리전 쪽 옵션 하나만 보여 줍니다. 그래서 두 리전에서 각각 켭니다.
+Peering 가이드는 같은 계정이면 양쪽 옵션을 한 번에 켤 수 있다고 적지만, CLI 참조는 리전 간 연결의 요청 측 옵션은 요청 측 리전에서, 수락 측 옵션은 수락 측 리전에서 바꿔야 한다고 적습니다([modify-vpc-peering-connection-options](https://docs.aws.amazon.com/cli/latest/reference/ec2/modify-vpc-peering-connection-options.html)). 한국어 콘솔(2026-12-16)도 리전 간 연결의 **DNS 설정 편집** 화면에 그 리전 쪽 옵션 하나만 보여 줍니다. 그래서 두 리전에서 각각 켭니다.
 
 1. 서울 리전 → **VPC** → **Peering connections**(피어링 연결) → 해당 연결 선택 → **Actions**(작업) → **Edit DNS settings**(DNS 설정 편집)
 2. **수락자 DNS 확인**의 체크 상자를 켜고 **Save changes**(변경 사항 저장)
@@ -261,14 +262,14 @@ aws ec2 create-route \
 # 버지니아 측 (서울 CIDR 허용)
 aws ec2 authorize-security-group-ingress \
   --group-id <버지니아-sg-id> \
-  --protocol -1 \
+  --protocol all \
   --cidr 10.1.0.0/16 \
   --region us-east-1
 
 # 서울 측 (버지니아 CIDR 허용)
 aws ec2 authorize-security-group-ingress \
   --group-id <서울-sg-id> \
-  --protocol -1 \
+  --protocol all \
   --cidr 10.0.0.0/16 \
   --region ap-northeast-2
 ```
@@ -320,7 +321,7 @@ aws ec2 describe-route-tables \
   --region us-east-1
 
 # 통신 테스트 (버지니아 EC2에서)
-ping 10.1.1.10
+ping -c 3 10.1.1.10
 traceroute 10.1.1.10
 ```
 
@@ -446,6 +447,37 @@ aws ec2 describe-route-tables \
   --region us-east-1 \
   --output table
 ```
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 삭제
+
+순서는 [계정 간 가이드 10절](vpc_peering_cross_account_guide.md#10-삭제와-권한-회수)과 같고, 리전 간 연결은 명령마다 그 리소스가 있는 리전을 넣습니다.
+
+1. 양쪽 리전의 라우팅 테이블에서 이 Peering을 Target으로 하는 경로 삭제
+2. 양쪽 보안 그룹에서 상대 VPC CIDR을 허용한 규칙 삭제
+3. Peering 연결 삭제. 요청 측·수락 측 어느 리전에서 지워도 됩니다.
+
+```bash
+# 1. 경로 삭제 (리전마다)
+aws ec2 delete-route --route-table-id <rtb-id> \
+  --destination-cidr-block 10.1.0.0/16 --region us-east-1
+aws ec2 delete-route --route-table-id <rtb-id> \
+  --destination-cidr-block 10.0.0.0/16 --region ap-northeast-2
+
+# 3. 연결 삭제와 확인
+aws ec2 delete-vpc-peering-connection \
+  --vpc-peering-connection-id <pcx-xxxxxxxxx> --region us-east-1
+aws ec2 describe-vpc-peering-connections \
+  --vpc-peering-connection-ids <pcx-xxxxxxxxx> \
+  --query 'VpcPeeringConnections[].Status.Code' --output text --region us-east-1
+# 기대: deleted (리전 간 연결은 잠시 deleting)
+```
+
+[⬆ 목차로 돌아가기](#목차)
+
 ---
 
 ## 참고 자료

@@ -114,7 +114,7 @@ A계정 VPC 안의 EC2가 같은 리전에 있는 B계정 S3 버킷으로 파일
 
 → **3단계** **Route tables**(라우팅 테이블)
 
-- EC2가 속한 서브넷의 라우트 테이블 행 체크
+- EC2가 속한 서브넷의 라우트 테이블 행 체크(그림은 체크하기 전 상태)
 
 ![라우팅 테이블 목록 행에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/vpc_endpoint_s3_gateway_route_table.png)
 
@@ -287,7 +287,7 @@ B 버킷이 SSE-KMS(고객 관리 키)를 쓰면 같은 Role에 KMS 권한도 �
 
 → **5단계** **Modify IAM role**(IAM 역할 수정)
 
-- **IAM role**(IAM 역할): `<업로드 Role>` 선택
+- **IAM role**(IAM 역할): 목록에서 `<업로드 Role>` 선택. 그림은 고르기 전 상태입니다
 - **Update IAM role**(IAM 역할 업데이트)
 
 ![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-bucket-policy-upload-guide/ec2_modify_iam_role.png)
@@ -478,7 +478,7 @@ aws iam get-instance-profile --instance-profile-name <Instance Profile 이름> \
 4. **Default encryption**(기본 암호화)는 기본값 **SSE-S3** 그대로 둠. SSE-KMS를 쓰려면 [KMS 암호화](#kms-암호화)를 먼저 봄
 5. 나머지는 기본값 그대로 두고 **Create bucket**(버킷 만들기)
 
-- 화면에 **버킷 네임스페이스** 항목이 보이면 기본값 **글로벌 네임스페이스**를 그대로 둡니다.
+- 화면에 **버킷 네임스페이스** 항목이 보이면 **글로벌 네임스페이스**를 고릅니다. 이 문서의 버킷 ARN·정책 예시는 글로벌 네임스페이스 버킷 이름을 기준으로 합니다.
 
 #### 화면 예시
 
@@ -748,7 +748,7 @@ aws sts get-caller-identity
 # A계정 EC2에서 실행: 업로드
 aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test.txt --region <리전>
 
-# B계정에서 실행: 객체 소유자와 암호화 방식 확인
+# B계정에서 실행: 암호화 방식 확인 (head-object 응답에는 소유자가 없음)
 aws s3api head-object \
   --bucket <B계정 버킷> \
   --key <업로드 경로>/test.txt \
@@ -829,6 +829,11 @@ AWS 관리 키는 키 정책을 바꿀 수 없어서 A계정을 허용하도록 
 
 고객 관리 키는 두 곳에서 허용해야 합니다. B계정 키 정책이 A계정(또는 A Role)을 허용하고, A계정 IAM 정책이 그 키 사용을 허용해야 합니다. 버킷 정책과 IAM 정책의 관계와 같습니다.
 
+> "we recommend using a fully qualified KMS key ARN"
+> — [Setting default server-side encryption behavior for Amazon S3 buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html)
+
+🟡 버킷 기본 암호화에는 키 별칭(`alias/...`)이 아니라 키 ARN 전체를 넣습니다. 같은 문서는 별칭을 쓰면 KMS가 요청자 계정 안에서 키를 찾는다고 설명합니다. 그러면 A계정이 올린 객체가 B계정 키가 아닌 A계정 쪽 키로 암호화될 수 있습니다.
+
 > "The `kms:Decrypt` and `kms:GenerateDataKey` actions on the key."
 > — [Uploading and copying objects using multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html) (멀티파트 업로드 권한 표)
 
@@ -868,7 +873,7 @@ SSE-KMS 버킷에 멀티파트로 올리려면 `kms:GenerateDataKey`와 함께 `
 aws s3api get-bucket-encryption --bucket <B계정 버킷>
 ```
 
-웹 콘솔에서는 B계정 **KMS** → **Customer managed keys**(고객 관리형 키) → 대상 키 → **Key policy**(키 정책) 탭 → **Switch to policy view**(정책 보기(JSON)) → **Edit**(편집)에서 위 Statement를 `Statement` 배열에 더하고 **Save changes**(변경 사항 저장)를 누릅니다. 키 목록과 정책 보기 화면은 [AssumeRole 가이드 2·6절](s3_cross_account_assume_role_upload_guide.md#6-b계정-kms-키-정책)에 있습니다.
+웹 콘솔에서는 B계정 **KMS** → **Customer managed keys**(고객 관리형 키) → 대상 키 → **Key policy**(키 정책) 탭 → **Switch to policy view**(정책 보기(JSON)) → **Edit**(편집)에서 위 Statement를 `Statement` 배열에 더하고 **Save changes**(변경 사항 저장)를 누릅니다. 키 목록과 정책 보기 화면은 AssumeRole 가이드 [2절](s3_cross_account_assume_role_upload_guide.md#2-b계정-kms-키-준비)·[6절](s3_cross_account_assume_role_upload_guide.md#6-b계정-kms-키-정책)에 있습니다.
 
 화면 예시: 한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, 계정 ID·리소스 이름·ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
 
@@ -1209,7 +1214,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 ## 12. 확인 범위
 
-아래 AWS 공식 문서에서 이 문서의 인용문을 원문과 대조했습니다(인용문 대조 2026-12-04, 이후 더한 행은 행마다 날짜를 적음). 정책과 명령 예시는 실제 계정에서 실행해 보지 않았습니다.
+아래 AWS 공식 문서에서 이 문서의 인용문을 원문과 대조했습니다(인용문 대조 2026-12-04, 이후 더한 행은 행마다 날짜를 적음). 정책과 명령 예시는 실제 계정에서 실행해 보지 않았습니다(아래 "실제 계정 시험" 행은 예외).
 
 | 내용                                                                                                    | 확인 결과                                                                                                                      |
 |---------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
@@ -1283,7 +1288,7 @@ A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업�
 ```
 
 - 양쪽 버킷 모두 버전 관리(Versioning)를 켜야 합니다.
-- B계정 버킷 정책은 A계정 복제 Role에 `s3:ReplicateObject`와 `s3:ObjectOwnerOverrideToBucketOwner`를 허용해야 합니다.
+- B계정 버킷 정책은 A계정 복제 Role에 `s3:ReplicateObject`를 허용합니다. 대상 버킷이 **BucketOwnerEnforced**가 아니면 소유자 변경 옵션과 `s3:ObjectOwnerOverrideToBucketOwner`도 허용합니다. BucketOwnerEnforced면 이 권한 없이도 객체 소유자가 B계정이 됩니다([Changing the replica owner](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-change-owner.html)).
 - 저장 비용이 양쪽에서 들고 복제 요금이 더해지므로, 원본 보관이 꼭 필요할 때만 고릅니다.
 
 ### 기타 사항 점검

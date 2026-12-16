@@ -92,6 +92,8 @@ AWS Step Functions는 AWS 서비스와 Lambda 등을 **시각적 워크플로**�
 
 ### 데이터 흐름 제어
 
+🔵 이 절의 예시는 JSONPath 문법(`InputPath`·`Parameters`·`$$.`)입니다. 상태 머신이나 상태의 `QueryLanguage`를 `JSONata`로 정하면 `Arguments`·`Output`으로 데이터를 다룹니다. 변수(`Assign`)는 두 문법 모두에서 쓸 수 있습니다. 필드 이름이 다르므로 콘솔·Workflow Studio에서 JSONata로 만든 예시를 이 절의 JSONPath 정의에 섞지 않습니다([Transforming data](https://docs.aws.amazon.com/step-functions/latest/dg/transforming-data.html)).
+
 ```json
 {
   "Type": "Task",
@@ -264,7 +266,7 @@ aws stepfunctions describe-execution \
 | 무료 티어 | 월 4,000회 상태 전환       | 없음                                                   |
 | 과금 단위 | 상태 전환 1,000회당 $0.025 | 요청 100만 회당 $1 + GB-시간당 $0.06(첫 1,000 GB-시간) |
 
-> 미국 동부(버지니아 북부) 기준 요금입니다. 리전별 요금은 공식 요금 페이지에서 확인합니다.
+> 미국 동부(버지니아 북부) 기준 요금입니다(확인일 2026-12-16). Express의 GB-시간 요금은 처음 1,000 GB-시간 $0.06, 다음 4,000 GB-시간 $0.03, 그 이상 $0.01642입니다(요금 페이지 예시 기준). 리전별 요금과 구간은 [요금 페이지](https://aws.amazon.com/step-functions/pricing/)에서 확인합니다.
 
 > Standard와 Express 중 어느 쪽이 싼지는 상태 전환 수·실행 시간·메모리 사용량에 따라 달라집니다. 공식 문서는 고정 절감률을 제시하지 않으므로 [요금 페이지](https://aws.amazon.com/step-functions/pricing/)로 워크로드별로 계산합니다.
 
@@ -411,7 +413,14 @@ Pass 상태로 중간 데이터 확인:
       "Resource": "arn:aws:states:::ecs:runTask.sync",
       "Parameters": {
         "Cluster": "prod-cluster",
-        "TaskDefinition": "deploy-task"
+        "TaskDefinition": "deploy-task",
+        "LaunchType": "FARGATE",
+        "NetworkConfiguration": {
+          "AwsvpcConfiguration": {
+            "Subnets": ["subnet-xxxxxxxx"],
+            "SecurityGroups": ["sg-xxxxxxxx"]
+          }
+        }
       },
       "End": true
     },
@@ -433,10 +442,11 @@ def send_callback(task_token: str, approved: bool):
             output='{"approved": true}'
         )
     else:
-        sf.send_task_failure(
+        # 거절도 성공 콜백으로 보내 CheckApproval의 Default(Rejected Fail 상태)로 보냄
+        # send_task_failure를 쓰면 Catch에 그 오류 이름이 없어 승인 Task에서 바로 실패하고 Rejected 상태를 거치지 않음
+        sf.send_task_success(
             taskToken=task_token,
-            error='Rejected',
-            cause='Denied by approver'
+            output='{"approved": false}'
         )
 ```
 
@@ -564,7 +574,38 @@ resource "aws_iam_role" "sfn_role" {
     }]
   })
 }
+
+# 실행 Role 권한: Lambda 호출, 로그 전달, X-Ray
+resource "aws_iam_role_policy" "sfn_role" {
+  role = aws_iam_role.sfn_role.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["lambda:InvokeFunction"]
+        Resource = [aws_lambda_function.processor.arn, "${aws_lambda_function.processor.arn}:*"]
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "logs:CreateLogDelivery", "logs:CreateLogStream", "logs:GetLogDelivery", "logs:UpdateLogDelivery",
+          "logs:DeleteLogDelivery", "logs:ListLogDeliveries", "logs:PutResourcePolicy",
+          "logs:DescribeResourcePolicies", "logs:DescribeLogGroups", "logs:PutLogEvents"
+        ]
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords", "xray:GetSamplingRules", "xray:GetSamplingTargets"]
+        Resource = "*"
+      }
+    ]
+  })
+}
 ```
+
+🔵 로그 전달 권한 목록은 [Logging using CloudWatch Logs](https://docs.aws.amazon.com/step-functions/latest/dg/cw-logs.html), 나머지는 상태 머신이 부르는 서비스에 맞춰 더합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -576,22 +617,35 @@ resource "aws_iam_role" "sfn_role" {
 
 AWS 비용 없이 로컬에서 State Machine을 실행합니다.
 
-🟡 AWS 문서 기준 Step Functions Local은 기능 동등성을 제공하지 않으며 지원되지 않습니다(unsupported). 배포 전 단위 시험에는 TestState API를 우선 검토합니다. Step Functions Local은 Map의 `ItemProcessor`를 지원하지 않아 `Iterator`를 사용해야 합니다.
+🟡 AWS 문서 기준 Step Functions Local은 기능 동등성을 제공하지 않으며 지원되지 않습니다(unsupported). 배포 전 단위 시험에는 TestState API를 우선 검토합니다. 새 기능일수록 Local에서 동작하지 않을 수 있으므로, Local에서 실패하면 TestState API나 실제 계정에서 다시 확인합니다.
 
 ```bash
 # Docker로 실행
-docker run -p 8083:8083   -e AWS_DEFAULT_REGION=ap-northeast-1   -e AWS_ACCESS_KEY_ID=local   -e AWS_SECRET_ACCESS_KEY=local   amazon/aws-stepfunctions-local
+docker run -p 8083:8083 \
+  -e AWS_DEFAULT_REGION=ap-northeast-1 \
+  -e AWS_ACCESS_KEY_ID=local \
+  -e AWS_SECRET_ACCESS_KEY=local \
+  amazon/aws-stepfunctions-local
 ```
 
 ```bash
 # 로컬 State Machine 생성
-aws stepfunctions create-state-machine   --endpoint-url http://localhost:8083   --name "TestMachine"   --definition file://my_state_machine.json   --role-arn "arn:aws:iam::123456789012:role/DummyRole"
+aws stepfunctions create-state-machine \
+  --endpoint-url http://localhost:8083 \
+  --name "TestMachine" \
+  --definition file://my_state_machine.json \
+  --role-arn "arn:aws:iam::123456789012:role/DummyRole"
 
 # 실행
-aws stepfunctions start-execution   --endpoint-url http://localhost:8083   --state-machine-arn "arn:aws:states:ap-northeast-1:123456789012:stateMachine:TestMachine"   --input '{"orderId": "ORD-001"}'
+aws stepfunctions start-execution \
+  --endpoint-url http://localhost:8083 \
+  --state-machine-arn "arn:aws:states:ap-northeast-1:123456789012:stateMachine:TestMachine" \
+  --input '{"orderId": "ORD-001"}'
 
 # 실행 결과 확인
-aws stepfunctions describe-execution   --endpoint-url http://localhost:8083   --execution-arn "arn:aws:states:ap-northeast-1:123456789012:execution:TestMachine:exec-1"
+aws stepfunctions describe-execution \
+  --endpoint-url http://localhost:8083 \
+  --execution-arn "arn:aws:states:ap-northeast-1:123456789012:execution:TestMachine:exec-1"
 ```
 
 ### Lambda Mock 연동
@@ -632,17 +686,24 @@ Step Functions Local에서 Lambda를 Mock으로 대체합니다.
 
 ```bash
 # Mock 설정 파일과 함께 실행
-docker run -p 8083:8083   -e SFN_MOCK_CONFIG=/MockConfigFile.json   -v $(pwd)/MockConfigFile.json:/MockConfigFile.json   amazon/aws-stepfunctions-local
+docker run -p 8083:8083 \
+  -e SFN_MOCK_CONFIG=/MockConfigFile.json \
+  -v "$(pwd)/MockConfigFile.json:/MockConfigFile.json" \
+  amazon/aws-stepfunctions-local
 
 # Mock 테스트 케이스 실행
-aws stepfunctions start-execution   --endpoint-url http://localhost:8083   --state-machine-arn "arn:aws:states:ap-northeast-1:123456789012:stateMachine:TestMachine#HappyPath"   --input '{}'
+aws stepfunctions start-execution \
+  --endpoint-url http://localhost:8083 \
+  --state-machine-arn "arn:aws:states:ap-northeast-1:123456789012:stateMachine:TestMachine#HappyPath" \
+  --input '{}'
 ```
 
 ### ASL 문법 검증 (AWS CLI)
 
 ```bash
 # AWS CLI로 정의 유효성 검사 (실제 배포 없이)
-aws stepfunctions validate-state-machine-definition   --definition file://my_state_machine.json
+aws stepfunctions validate-state-machine-definition \
+  --definition file://my_state_machine.json
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -672,6 +733,6 @@ aws stepfunctions validate-state-machine-definition   --definition file://my_sta
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

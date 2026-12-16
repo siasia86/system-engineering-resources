@@ -195,7 +195,7 @@ B계정 수락 권한은 `ec2:RequesterVpc` 조건으로 A계정 VPC에서 온 �
 
 #### 화면 예시
 
-한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, VPC ID·CIDR·라우팅 테이블 ID·게이트웨이 ID·리전은 자리표시자로 가렸습니다. 계정 ID와 수락자 VPC ID 칸은 예시 값입니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, VPC ID·CIDR·라우팅 테이블 ID·게이트웨이 ID·리전은 자리표시자로 가렸습니다. 계정 ID와 수락자 VPC ID 칸은 문서 예시 값(계정 ID `111122223333`)으로 채운 화면이며, 실제로는 B계정 ID와 B계정 VPC ID를 넣습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
 
 → **4~6단계** **Create peering connection**(피어링 연결 생성)
 
@@ -264,7 +264,7 @@ aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> --re
 → **2·4단계** 피어링 연결 상세
 
 - **Status**(상태): **Pending Acceptance** 확인
-- **Accept request**(요청 수락)
+- **Accept request**(요청 수락). 그림처럼 상세 화면 안내 상자의 단추를 눌러도 되고, **Actions**(작업) 메뉴에서 골라도 됩니다
 
 ![수락 대기 중인 피어링 연결 상세 화면에서 상태와 요청 수락 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_pending_acceptance.png)
 
@@ -336,7 +336,7 @@ aws ec2 describe-vpc-peering-connections --vpc-peering-connection-ids <pcx> --re
 
 #### 화면 예시
 
-한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, VPC ID·CIDR·라우팅 테이블 ID·게이트웨이 ID·리전은 자리표시자로 가렸습니다. 계정 ID와 수락자 VPC ID 칸은 예시 값입니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, VPC ID·CIDR·라우팅 테이블 ID·게이트웨이 ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
 
 → **2~4단계** **Edit routes**(라우팅 편집)
 
@@ -406,11 +406,11 @@ aws ec2 describe-route-tables --route-table-ids <B rtb> \
 
 #### 화면 예시
 
-한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, VPC ID·CIDR·라우팅 테이블 ID·게이트웨이 ID·리전은 자리표시자로 가렸습니다. 계정 ID와 수락자 VPC ID 칸은 예시 값입니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
+한국어 콘솔 화면입니다. 빨간 테두리는 누르거나 확인할 항목이고, VPC ID·CIDR·라우팅 테이블 ID·게이트웨이 ID·리전은 자리표시자로 가렸습니다. 콘솔 화면은 바뀔 수 있습니다(캡처일 2026-12-15).
 
 → **2~4단계** **Edit inbound rules**(인바운드 규칙 편집)
 
-- 포트 범위 지정
+- 포트 범위 지정(그림은 443 예시, 아래 CLI는 22 예시)
 - **Source**(소스): 다른 리전은 상대 VPC CIDR, 같은 리전은 `<B계정 ID>/<B sg>`
 - **Save rules**(규칙 저장)
 
@@ -665,7 +665,7 @@ Reachability Analyzer는 패킷을 보내지 않고 설정만으로 경로를 �
 → **3단계** **Delete peering connection**(피어링 연결 삭제) 확인 창
 
 - 이 연결을 대상으로 하는 경로 목록 확인
-- 확인 칸에 `delete` 입력(한국어 콘솔은 `삭제`)
+- 확인 칸에 `delete` 입력(한국어 콘솔은 `삭제`). 그림은 입력 전 화면이라 **삭제** 단추가 꺼져 있고, 입력하면 켜집니다
 - **Delete**(삭제)
 
 ![피어링 연결 삭제 확인 창에서 연결을 대상으로 하는 라우팅 목록, 확인 입력칸, 삭제 버튼에 빨간 테두리](../../98_image/vpc-peering-cross-account-guide/vpc_peering_delete_dialog.png)

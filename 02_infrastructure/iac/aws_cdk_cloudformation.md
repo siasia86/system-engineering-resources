@@ -172,12 +172,12 @@ cdk deploy           # 변경 적용 (미실행)
 
 ## 6. 비교
 
-| 항목      | CloudFormation | CDK                              | [Terraform](./terraform.md) | [Pulumi](./pulumi.md)          |
-|-----------|----------------|----------------------------------|-----------------------------|--------------------------------|
-| 대상      | AWS            | AWS(CloudFormation으로 배포)     | 여러 클라우드               | 여러 클라우드                  |
-| 언어      | JSON·YAML      | TypeScript, Python, Java, C#, Go | HCL                         | 일반 언어, YAML                |
-| 상태      | AWS 스택       | AWS 스택                         | 상태 파일(원격 backend)     | Pulumi Cloud 또는 자체 backend |
-| 로컬 검사 | cfn-lint       | synth + cfn-lint                 | `terraform validate`·`plan` | `pulumi preview`               |
+| 항목      | CloudFormation | CDK                                          | [Terraform](./terraform.md) | [Pulumi](./pulumi.md)          |
+|-----------|----------------|----------------------------------------------|-----------------------------|--------------------------------|
+| 대상      | AWS            | AWS(CloudFormation으로 배포)                 | 여러 클라우드               | 여러 클라우드                  |
+| 언어      | JSON·YAML      | TypeScript, JavaScript, Python, Java, C#, Go | HCL                         | 일반 언어, YAML                |
+| 상태      | AWS 스택       | AWS 스택                                     | 상태 파일(원격 backend)     | Pulumi Cloud 또는 자체 backend |
+| 로컬 검사 | cfn-lint       | synth + cfn-lint                             | `terraform validate`·`plan` | `pulumi preview`               |
 
 - AWS만 쓰고 AWS가 상태를 관리해 주길 원하면 CloudFormation·CDK, 여러 클라우드나 SaaS를 함께 다루면 Terraform·Pulumi가 맞습니다.
 
@@ -241,6 +241,6 @@ cdk deploy           # 변경 적용 (미실행)
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-16
 
 © 2026 siasia86. Licensed under CC BY 4.0.

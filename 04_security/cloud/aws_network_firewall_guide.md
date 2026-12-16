@@ -409,7 +409,7 @@ aws network-firewall describe-firewall \
 
 → **4단계** 변경 방지
 
-- **삭제 방지**와 **서브넷 변경 보호**가 기본으로 켜져 있습니다. API 문서도 두 설정이 생성 때 `TRUE`로 시작한다고 적습니다([CreateFirewall](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_CreateFirewall.html)). 지울 때는 [11-3](#11-3-firewall-삭제)처럼 보호를 먼저 끕니다.
+- **삭제 방지**와 **서브넷 변경 보호**가 기본으로 켜져 있습니다. API 문서는 이 둘과 **정책 변경 보호**(`FirewallPolicyChangeProtection`)가 생성 때 `TRUE`로 시작한다고 적습니다([CreateFirewall](https://docs.aws.amazon.com/network-firewall/latest/APIReference/API_CreateFirewall.html)). 지울 때는 [11-3](#11-3-firewall-삭제)처럼 보호를 먼저 끕니다.
 - 같은 화면의 **로깅 구성**에서 7절 로깅을 함께 정할 수 있습니다.
 
 ![삭제 방지와 서브넷 변경 보호 체크 상자에 빨간 테두리](../../98_image/aws-network-firewall-guide/firewall_protection.png)
@@ -631,7 +631,21 @@ aws network-firewall create-tls-inspection-configuration \
   --region ap-northeast-2
 ```
 
-이후 `create-firewall-policy`의 정책 JSON에 `"TLSInspectionConfigurationArn"`을 넣어 새 정책을 만들고, `associate-firewall-policy`로 Firewall의 정책을 교체합니다. TLS 로그(`LogType: TLS`)는 이 설정이 있을 때만 기록됩니다.
+이후 `create-firewall-policy`의 정책 JSON에 `"TLSInspectionConfigurationArn"`을 넣어 새 정책을 만들고, `associate-firewall-policy`로 Firewall의 정책을 교체합니다. 정책 변경 보호가 켜져 있으면 교체가 거부되므로 먼저 끕니다.
+
+```bash
+aws network-firewall update-firewall-policy-change-protection \
+  --firewall-name <firewall-name> \
+  --no-firewall-policy-change-protection \
+  --region ap-northeast-2
+
+aws network-firewall associate-firewall-policy \
+  --firewall-name <firewall-name> \
+  --firewall-policy-arn <새 정책 ARN> \
+  --region ap-northeast-2
+```
+
+교체한 뒤에는 `--firewall-policy-change-protection`으로 다시 켭니다. TLS 로그(`LogType: TLS`)는 이 설정이 있을 때만 기록됩니다.
 
 ### 8-3. 멀티 AZ 구성
 

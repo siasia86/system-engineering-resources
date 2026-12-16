@@ -491,7 +491,20 @@ aws ec2 describe-vpc-endpoints --vpc-endpoint-ids vpce-xxxxxxxx \
   --query 'VpcEndpoints[].State' --output text --region <리전>
 ```
 
-Endpoint 보안 그룹은 Endpoint가 지워진 뒤에 지울 수 있습니다. EC2 보안 그룹 아웃바운드에서 그 보안 그룹을 가리키는 규칙도 함께 정리합니다.
+보안 그룹은 아래 순서로 정리합니다. 다른 보안 그룹 규칙이 가리키고 있거나 Endpoint 네트워크 인터페이스에 붙어 있는 보안 그룹은 지울 수 없습니다.
+
+1. EC2 보안 그룹 아웃바운드에서 Endpoint 보안 그룹·S3 접두사 목록을 가리키는 규칙 삭제
+2. Endpoint 삭제(위 명령)와 `deleted` 확인
+3. Endpoint 보안 그룹 삭제
+
+```bash
+# 1. EC2 보안 그룹 아웃바운드 규칙 삭제 (규칙 ID는 describe-security-group-rules로 확인)
+aws ec2 revoke-security-group-egress --group-id sg-xxxxxxxx \
+  --security-group-rule-ids sgr-xxxxxxxx sgr-yyyyyyyy --region <리전>
+
+# 3. Endpoint 보안 그룹 삭제
+aws ec2 delete-security-group --group-id sg-zzzzzzzz --region <리전>
+```
 
 [⬆ 목차로 돌아가기](#목차)
 

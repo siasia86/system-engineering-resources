@@ -227,12 +227,12 @@ Destination에는 상대 VPC CIDR 전체, 그 일부 대역, 단일 IP(`/32`)를
 
 기본값에서는 상대 EC2 인스턴스의 공용 IPv4 DNS 이름이 공인 IPv4 주소로 풀립니다. 피어링 연결의 DNS 해석 옵션을 켜면 피어링 너머에서 질의할 때 같은 이름이 사설 IPv4 주소로 풀립니다.
 
-| 조건      | 내용                                                         |
-|-----------|--------------------------------------------------------------|
-| VPC 속성  | 양쪽 VPC 모두 DNS hostnames와 DNS resolution을 켬            |
-| 연결 상태 | `active`일 때만 설정(연결을 만들 때는 켤 수 없음)            |
-| 설정 주체 | 요청 측 옵션은 요청 측 소유자, 수락 측 옵션은 수락 측 소유자 |
-| 같은 계정 | 양쪽 옵션을 한 번에 켤 수 있음(같은 리전·리전 간 모두)       |
+| 조건      | 내용                                                                                                                                                                                                       |
+|-----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| VPC 속성  | 양쪽 VPC 모두 DNS hostnames와 DNS resolution을 켬                                                                                                                                                          |
+| 연결 상태 | `active`일 때만 설정(연결을 만들 때는 켤 수 없음)                                                                                                                                                          |
+| 설정 주체 | 요청 측 옵션은 요청 측 소유자, 수락 측 옵션은 수락 측 소유자                                                                                                                                               |
+| 같은 계정 | 양쪽 옵션을 한 번에 켤 수 있음(공식 문서, 같은 리전·리전 간 모두). 다만 CLI 참조는 리전 간 연결의 옵션을 각 리전에서 바꾸라고 적고, 한국어 콘솔(2026-12-16)도 리전마다 자기 쪽 옵션만 보여 리전별로 저장함 |
 
 > "The owner of the requester VPC must modify the requester VPC peering options"
 > — [Enable DNS resolution for a VPC peering connection](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-dns.html) (일부 발췌)
@@ -444,7 +444,7 @@ Transit Gateway의 VPC 간 MTU는 8500바이트로, 같은 리전 피어링(9001
 | PrivateLink·Lattice·Cloud WAN·VPN 과금 구조와 특징      | 공식 문서·요금표 확인, 단가는 적지 않음       |
 | TGW·Cloud WAN에서 CIDR 겹침 허용 여부                   | 미확인(비교표에 넣지 않음)                    |
 
-🔵 작업 지시에 있던 `invalid-peering-configurations.html` 주소는 조회 시 [How VPC peering connections work](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html)의 내용으로 연결되었습니다. 제한 사항은 이 페이지 기준으로 적었습니다.
+🔵 옛 `invalid-peering-configurations.html` 주소는 조회 시 [How VPC peering connections work](https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html)의 내용으로 연결되었습니다. 제한 사항은 이 페이지 기준으로 적었습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

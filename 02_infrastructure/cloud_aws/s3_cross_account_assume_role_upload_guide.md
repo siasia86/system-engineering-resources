@@ -169,7 +169,7 @@ S3 기본 암호화에는 대칭 암호화 키(`SYMMETRIC_DEFAULT`, 용도 `ENCR
 - 키 유형: **대칭**
 - 키 사양: `SYMMETRIC_DEFAULT`
 - 키 사용: **암호화 및 해독**
-- 원본: **KMS**
+- 원본: **AWS KMS**
 - 리전 특성: **단일 리전 키**
 
 ![검토 화면에서 키 유형, 키 사양, 키 사용, 원본, 리전 특성 영역에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/kms_create_key_review.png)
@@ -314,7 +314,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 4. **Default encryption**(기본 암호화): **SSE-KMS** 선택 → **AWS KMS key**(AWS KMS 키)에서 **Enter AWS KMS key ARN**(AWS KMS 키 ARN 입력) 선택 → 2절에서 복사한 키 ARN 입력 → **Bucket Key**(버킷 키) **Enable**(활성화) 확인
 5. 나머지는 기본값 그대로 두고 **Create bucket**(버킷 만들기)
 
-- 화면에 **버킷 네임스페이스** 항목이 보이면 기본값 **글로벌 네임스페이스**를 그대로 둡니다. 이 문서는 글로벌 네임스페이스 버킷을 기준으로 합니다.
+- 화면에 **버킷 네임스페이스** 항목이 보이면 **글로벌 네임스페이스**를 고릅니다. 이 문서는 글로벌 네임스페이스 버킷을 기준으로 합니다.
 - 키를 목록에서 고르는 **Choose from your AWS KMS keys**(AWS KMS 키 중에서 선택)도 쓸 수 있지만, 키 ARN을 직접 넣으면 의도하지 않은 키를 고를 일이 없습니다.
 
 #### 화면 예시
@@ -353,7 +353,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 이미 있는 B계정 버킷에 올린다면 버킷을 만드는 대신 설정을 아래처럼 맞춥니다.
 
 1. B계정 콘솔 → **S3** → 대상 버킷 선택
-2. **Permissions**(권한) 탭 → **Object Ownership**(객체 소유권) → **Edit**(편집) → **ACLs disabled (recommended)**(ACL 비활성화됨 - 권장) 선택 → **Save changes**(변경 사항 저장)
+2. **Permissions**(권한) 탭 → **Object Ownership**(객체 소유권) → **Edit**(편집) → **ACLs disabled (recommended)**(ACL 비활성화됨(권장)) 선택 → **Save changes**(변경 사항 저장)
 3. **Permissions**(권한) 탭 → **Block public access (bucket settings)**(퍼블릭 액세스 차단 - 버킷 설정) → 네 항목이 모두 켜져 있는지 확인
 4. **Properties**(속성) 탭 → **Default encryption**(기본 암호화) → **Edit**(편집) → **SSE-KMS** 선택 → **AWS KMS 키**에서 2절 키 선택(같은 리전 키만 목록에 나오며, 목록에 없으면 키 ARN 입력) → **Bucket Key**(버킷 키) 켬 → **Save changes**(변경 사항 저장)
 
@@ -363,7 +363,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 → **2단계** **Object Ownership**(객체 소유권) 편집
 
-- **ACLs disabled (recommended)**(ACL 비활성화됨 - 권장) 선택
+- **ACLs disabled (recommended)**(ACL 비활성화됨(권장)) 선택
 - **Save changes**(변경 사항 저장)
 
 ![객체 소유권 편집 화면에서 ACL 비활성화됨(권장)과 변경 사항 저장 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/s3_object_ownership_edit.png)
@@ -381,7 +381,7 @@ SSE-KMS 업로드는 S3가 KMS에 데이터 키를 요청하므로 업로드 횟
 
 → **4단계** **Default encryption**(기본 암호화) 편집
 
-- **SSE-KMS** 선택 → **AWS KMS 키**에서 2절 키 선택(목록에 없으면 키 ARN 입력)
+- **SSE-KMS** 선택 → **AWS KMS 키**에서 2절 키 선택(목록에 없으면 키 ARN 입력). 그림은 SSE-KMS를 고르기 전 상태이며, 고르면 키를 고르는 영역이 나타납니다
 - **Bucket Key**(버킷 키): 켬
 - **Save changes**(변경 사항 저장)
 
@@ -557,7 +557,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 
 → **5단계** **Modify IAM role**(IAM 역할 수정)
 
-- **IAM role**(IAM 역할): `<A 인스턴스 Role>` 선택
+- **IAM role**(IAM 역할): 목록에서 `<A 인스턴스 Role>` 선택. 그림은 고르기 전 상태입니다
 - **Update IAM role**(IAM 역할 업데이트)
 
 ![IAM 역할 수정 화면에서 IAM 역할 선택 목록과 IAM 역할 업데이트 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/ec2_modify_iam_role.png)
@@ -738,7 +738,7 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `a-account/ec2`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/a-account/ec2/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
 
-- `s3:PutObject` 하나로 일반 업로드와 멀티파트 업로드를 처리합니다.
+- `s3:PutObject` 하나로 일반 업로드와 멀티파트 업로드를 처리합니다. 다만 실패한 멀티파트 업로드를 지우는 `s3:AbortMultipartUpload`는 주지 않으므로, 남은 조각이 쌓이지 않게 B 버킷에 미완료 멀티파트 업로드를 지우는 수명 주기 규칙(`AbortIncompleteMultipartUpload`)을 두는 것을 권합니다.
 - `s3:DeleteObject`는 주지 않습니다. A계정 서버가 침해되어도 이미 올린 파일을 지울 수 없게 하는 것이 이 구성의 핵심입니다.
 - `aws s3 sync`를 쓰면 `s3:ListBucket`(버킷 ARN)이, 업로드 뒤 `head-object`로 확인하면 `s3:GetObject`가 더 필요합니다. 날짜·시각이 들어간 새 이름으로 `aws s3 cp`만 한다면 `PutObject`로 충분합니다.
 
@@ -751,7 +751,8 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
    - `<A 인스턴스 Role>`은 [4절](#4-a계정-ec2-인스턴스-role-만들기와-연결)에서 A계정에 만들어 EC2에 연결한 Role의 이름입니다(예: `ec2-uploader-a` → `arn:aws:iam::<A계정 ID>:role/ec2-uploader-a`). 정확한 ARN은 A계정 **IAM** → **Roles**(역할) → 해당 Role의 **ARN**에서 복사합니다.
    - 4절의 Role이 아직 없으면 저장이 실패합니다. 4절을 먼저 마칩니다.
 5. **Permissions**(권한) 탭 → **Add permissions**(권한 추가) → **Create inline policy**(인라인 정책 생성) → **JSON** → 위 권한 정책 붙여넣기 → 정책 이름(예: `put-upload-objects`) → **Create policy**(정책 생성)
-6. (선택) **Summary**(요약) 영역 → **Edit**(편집) → **Maximum session duration**(최대 세션 기간)을 업로드 시간에 맞게 조정(기본 1시간, 1~12시간) → **Save changes**(변경 사항 저장)
+6. **Maximum session duration**(최대 세션 기간)은 기본 1시간 그대로 둡니다.
+   - 이 구성은 EC2 인스턴스 Role 자격증명으로 B Role을 맡는 role chaining입니다. role chaining 세션은 최대 1시간으로 제한되며, profile의 `duration_seconds`를 3600보다 크게 하면 AssumeRole이 실패합니다([Role chaining](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html#iam-term-role-chaining)). 7절 profile 방식은 CLI가 만료 전에 자격증명을 다시 받으므로 긴 업로드도 이어집니다.
 
 🔵 2단계에서 계정 ID만 넣으면 신뢰 정책이 A계정 전체(`:root`)로 만들어집니다. 4단계에서 반드시 Role ARN으로 좁힙니다.
 
@@ -773,6 +774,8 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 - **Trust relationships**(신뢰 관계) 탭
 - **Edit trust policy**(신뢰 정책 편집) → Principal을 위 신뢰 정책처럼 `arn:aws:iam::<A계정 ID>:role/<A 인스턴스 Role>`(4절에서 만든 Role)로 바꿈 → **Update policy**(정책 업데이트)
+
+🟡 그림은 탭과 단추 위치를 보이는 다른 Role(EC2 서비스용) 화면이라 Principal이 `ec2.amazonaws.com`으로 보입니다. 이 단계에서 만든 Role은 처음에 `arn:aws:iam::<A계정 ID>:root`로 보이고, 저장 뒤에는 아래 JSON처럼 보입니다.
 
 ![역할 상세 화면에서 신뢰 관계 탭과 신뢰 정책 편집 버튼에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_trust_relationships.png)
 
@@ -799,6 +802,8 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 
 - **Add permissions**(권한 추가)
 - **Create inline policy**(인라인 정책 생성)
+
+- 그림은 메뉴 위치를 보이는 다른 Role 화면이라 정책 1개와 인스턴스 프로파일 ARN이 보입니다. 이 단계에서 만든 Role은 정책이 없고 인스턴스 프로파일도 없습니다.
 
 ![역할 권한 탭에서 권한 추가 메뉴와 인라인 정책 생성 항목에 빨간 테두리](../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_create_inline_policy.png)
 
@@ -1004,6 +1009,7 @@ aws sts get-caller-identity --profile upload-b
 # "Arn": "arn:aws:sts::<B계정 ID>:assumed-role/<B 업로드 Role>/upload-<호스트 이름>"
 
 # 3. A계정 EC2: 업로드
+echo test > test.txt
 aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%Y%m%d%H%M%S).txt --profile upload-b
 
 # 4. 업로드 전용 권한이면 조회는 거부되는 것이 정상
@@ -1017,8 +1023,13 @@ B계정 콘솔에서 확인합니다.
 3. 같은 화면의 소유자(Owner)가 B계정인지 확인
 
 ```bash
-# B계정 자격증명으로 실행 (같은 확인을 CLI로)
+# B계정 자격증명으로 실행: 2번 암호화 방식과 KMS 키 확인
 aws s3api head-object --bucket <B계정 버킷> --key <업로드 경로>/test-<시각>.txt
+
+# B계정 자격증명으로 실행: 3번 소유자 확인 (head-object 응답에는 소유자가 없음)
+aws s3api list-objects-v2 --bucket <B계정 버킷> --prefix <업로드 경로>/test- \
+  --fetch-owner --query 'Contents[].[Key,Owner.ID]' --output text
+# Owner.ID가 B계정의 정규 사용자 ID(aws s3api list-buckets --query Owner.ID)와 같으면 정상
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -1154,7 +1165,7 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 
 ## 12. 확인 범위
 
-아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-14). 콘솔 절차와 명령은 9절의 Endpoint 경로를 빼고는 실제 계정에서 실행해 보지 않았습니다.
+아래 내용을 AWS 공식 문서와 대조했습니다(2026-12-14). CLI 명령은 9절의 Endpoint 경로를 빼고는 실제 계정에서 실행해 보지 않았습니다. 콘솔 화면은 화면 예시의 캡처일 기준으로 확인했습니다.
 
 | 내용                                                                                                                                 | 확인 결과                                                                        |
 |--------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
@@ -1163,7 +1174,7 @@ aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test-$(date +%s).txt
 | 2023-01-05 이후 새 객체 SSE-S3 기본 암호화                                                                                           | 공식 문서 원문 확인                                                              |
 | CLI profile `credential_source = Ec2InstanceMetadata`, 자동 갱신                                                                     | 공식 문서 원문 확인                                                              |
 | 다시 만든 Role은 신뢰 정책에서 끊김, `aws:PrincipalArn` 대안                                                                         | 공식 문서 원문 확인                                                              |
-| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로                                                                                  | 공식 문서 원문 확인                                                              |
+| Role 최대 세션 시간 1~12시간(기본 1시간), 변경 경로, role chaining은 최대 1시간                                                      | 공식 문서 원문 확인                                                              |
 | EC2 Role 연결·교체 명령과 콘솔 경로, KMS 키 정책 편집 경로                                                                           | 공식 문서 원문 확인                                                              |
 | STS Interface Endpoint 서비스 이름 `com.amazonaws.<리전>.sts`                                                                        | 공식 문서 원문 확인                                                              |
 | CLI·SDK별 `sts_regional_endpoints` 기본값                                                                                            | 공식 문서 원문 확인                                                              |
@@ -1258,6 +1269,8 @@ aws s3 cp "$SRC" "$DEST" \
   --checksum-algorithm CRC64NVME
 ```
 
+`CRC64NVME`는 AWS CLI v2 2.23.0 이상에서 지원합니다([AWS CLI v2 CHANGELOG](https://github.com/aws/aws-cli/blob/v2/CHANGELOG.rst)). 이 버전부터는 옵션을 빼도 업로드에 CRC64NVME 체크섬이 기본으로 계산됩니다.
+
 ```bash
 systemctl daemon-reload
 systemctl enable --now s3-backup.timer
@@ -1277,12 +1290,12 @@ systemctl list-timers s3-backup.timer
 
 ### 권한 회수와 교체
 
-| 상황                           | 조치                                                                            |
-|--------------------------------|---------------------------------------------------------------------------------|
-| A계정 서버가 침해됨            | B계정 Role 신뢰 정책에서 해당 Principal을 지움(즉시 새 AssumeRole 차단)         |
-| 이미 발급된 세션까지 끊어야 함 | B계정 Role의 **Revoke active sessions**(그 시각 이전 세션을 거부하는 정책 추가) |
-| 서버 교체                      | 새 인스턴스에 같은 인스턴스 Role을 연결(신뢰 정책 변경 불필요)                  |
-| A계정 Role을 다시 만듦         | B계정 신뢰 정책을 다시 저장(Role 고유 ID가 바뀜)                                |
+| 상황                           | 조치                                                                                                                                                          |
+|--------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| A계정 서버가 침해됨            | B계정 Role 신뢰 정책에서 해당 Principal을 지움(즉시 새 AssumeRole 차단)                                                                                       |
+| 이미 발급된 세션까지 끊어야 함 | B계정 Role의 **Revoke active sessions**(그 시각 이전 세션을 거부하는 정책 추가). 다시 허용한 뒤에도 EC2에 남은 옛 세션으로 실패하면 `~/.aws/cli/cache`를 지움 |
+| 서버 교체                      | 새 인스턴스에 같은 인스턴스 Role을 연결(신뢰 정책 변경 불필요)                                                                                                |
+| A계정 Role을 다시 만듦         | B계정 신뢰 정책을 다시 저장(Role 고유 ID가 바뀜)                                                                                                              |
 
 ### 기타 사항 점검
 
