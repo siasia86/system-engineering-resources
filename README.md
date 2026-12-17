@@ -274,6 +274,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | 문서                                                                                                             | 설명                                                 |
 |------------------------------------------------------------------------------------------------------------------|------------------------------------------------------|
 | [AWS 개요](02_infrastructure/cloud_aws/aws_overview.md)                                                          | 리전, 계정 구조, 요금                                |
+| [AWS 약어와 이름 규칙](02_infrastructure/cloud_aws/aws_naming_abbreviations.md)                                  | 환경 약어, 리소스 ID 접두사, 리전 약칭               |
 | [클라우드 사업자 비교](02_infrastructure/cloud_aws/cloud_provider_comparison.md)                                 | Azure, GCP, DO, Alibaba, Hetzner                     |
 | [서버리스 함수 비교](02_infrastructure/cloud_aws/serverless_functions_comparison.md)                             | Lambda, Azure Functions, Cloud Run functions         |
 | [PaaS 비교](02_infrastructure/cloud_aws/paas_comparison.md)                                                      | Cloudflare, Vercel, Netlify, Render, Railway, Heroku |
