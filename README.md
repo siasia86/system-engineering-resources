@@ -424,6 +424,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [SSH 보안](04_security/hardening/ssh_security.md)                                           | 키 인증, fail2ban                      |
 | [rsync 보안·튜닝](04_security/hardening/rsync_security_tuning_guide.md)                     | SSH 제한, daemon hardening, 성능       |
 | [TLS/SSL](04_security/hardening/tls_ssl_guide.md)                                           | 인증서, Let's Encrypt, mTLS            |
+| [암호화와 해싱 개념](04_security/hardening/encryption_hashing_concepts.md)                  | 선택 기준, HMAC·서명, 키 관리          |
 | [시크릿 관리](04_security/hardening/secret_management.md)                                   | Vault, AWS Secrets Manager             |
 | [HashiCorp Vault 개념](04_security/hardening/hashicorp_vault_concepts.md)                   | Barrier, Shamir, Secret Engine, Policy |
 | [취약점 스캔](04_security/hardening/vulnerability_scanning.md)                              | nmap, trivy, lynis                     |
@@ -753,6 +754,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-18
 
 © 2026 siasia86. Licensed under CC BY 4.0.

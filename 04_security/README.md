@@ -6,7 +6,7 @@
 
 | 디렉터리                   | 설명                                                                                                           | 문서 수 |
 |----------------------------|----------------------------------------------------------------------------------------------------------------|---------|
-| [hardening/](./hardening/) | 서버 강화 — iptables/nftables, SSH, 시크릿 관리, 로컬 보호 저장, gitleaks, AIDE, auditd, SELinux               | 27      |
+| [hardening/](./hardening/) | 서버 강화 — iptables/nftables, SSH, 시크릿 관리, 로컬 보호 저장, gitleaks, AIDE, auditd, SELinux               | 28      |
 | [cloud/](./cloud/)         | 클라우드 보안 — AWS Security, DDoS 방어, Network Firewall, Kubernetes 비밀값, AWS 키 관리(KMS·CloudHSM·ACM 등) | 11      |
 | [cve/](./cve/)             | CVE 분석 — 2026년 Linux 커널·PHP·NVIDIA GPU 드라이버 취약점 (Dirty Frag 등)                                    | 10      |
 | [web_cwe/](./web_cwe/)     | 웹 취약점 — CWE-22, CWE-78, CWE-200, CWE-434                                                                   | 4       |
@@ -18,6 +18,7 @@
 - [ssh_security.md](./hardening/ssh_security.md) — SSH 키 관리, 2FA, 포트 변경
 - [ddos_defense_architecture.md](./cloud/ddos_defense_architecture.md) — 다층 DDoS 방어 아키텍처
 - [aws_key_management/](./cloud/aws_key_management/README.md) — AWS KMS, 사용자 지정 키 저장소, CloudHSM, Payment Cryptography, ACM·Private CA 선택 기준
+- [encryption_hashing_concepts.md](./hardening/encryption_hashing_concepts.md) — 암호화·해싱·HMAC·전자서명 차이와 인프라 위치별 선택 기준
 - [secret_management.md](./hardening/secret_management.md) — Ansible Vault, AWS Secrets Manager, HashiCorp Vault, GitLab CI 변수, AWS KMS 비교
 - [local_credential_protected_storage.md](./hardening/local_credential_protected_storage.md) — PC·시험 VM 보호 저장 개요: 평문·보호 저장·키 인증·Vault 비교
 - [windows_dpapi_credential_manager.md](./hardening/windows_dpapi_credential_manager.md) — DPAPI, Export-Clixml, SecretManagement, 자격 증명 관리자
@@ -52,6 +53,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-18
 
 © 2026 siasia86. Licensed under CC BY 4.0.
