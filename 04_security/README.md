@@ -21,6 +21,8 @@
 - [encryption_hashing_concepts.md](./hardening/encryption_hashing_concepts.md) — 암호화·해싱·HMAC·전자서명 차이와 인프라 위치별 선택 기준
 - [secret_management.md](./hardening/secret_management.md) — Ansible Vault, AWS Secrets Manager, HashiCorp Vault, GitLab CI 변수, AWS KMS 비교
 - [openbao_guide.md](./hardening/openbao_guide.md) — OpenBao(Vault MPL 포크): Vault와 차이, 호환성, 설치, Storage·Seal, Vault에서 옮기기
+- [openbao_concepts.md](./hardening/openbao_concepts.md) — OpenBao 고유 개념: Storage·Seal·OCI 플러그인·Namespaces·선언형 구성
+- [openbao_install.md](./hardening/openbao_install.md) — 초보용 OpenBao 단일 서버 설치: 검증·TLS·초기화·Unseal·첫 Secret
 - [local_credential_protected_storage.md](./hardening/local_credential_protected_storage.md) — PC·시험 VM 보호 저장 개요: 평문·보호 저장·키 인증·Vault 비교
 - [windows_dpapi_credential_manager.md](./hardening/windows_dpapi_credential_manager.md) — DPAPI, Export-Clixml, SecretManagement, 자격 증명 관리자
 - [windows_autologon_lsa_secret.md](./hardening/windows_autologon_lsa_secret.md) — Windows 자동 로그인: 평문 레지스트리와 LSA secret, 확인·해제

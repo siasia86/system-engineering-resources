@@ -60,8 +60,19 @@ sources:
 
 ## 5. Storage와 Seal
 
-- Storage: Raft·PostgreSQL 모두 운영 적합. 처음 운영한다면 PostgreSQL이 Raft보다 안전하게 운영하기 쉽다고 권합니다.
+- Storage 종류: Raft, PostgreSQL, PebbleDB(v2.7.0+, 단일 서버·HA 없음), In-memory. Raft·PostgreSQL 모두 운영 적합. 처음 운영한다면 PostgreSQL이 Raft보다 안전하게 운영하기 쉽다고 권합니다.
 - Seal: 기본 Shamir. 내장 `static`·`transit`·`kmip`. 클라우드 KMS·PKCS#11 등은 v2.6.0+ KMS 플러그인.
 - Static Seal 키: 32바이트 AES-256-GCM-96 키, `env://` 또는 `file://`로 제공.
 - dev 서버: 메모리 저장, `127.0.0.1:8200`, TLS 없음. 운영 사용 금지 경고.
 
+## 6. Linux 패키지 구성 (v2.7.4 `.release/`)
+
+- `nfpm.yaml`: `/usr/bin/bao`, `/etc/openbao/openbao.hcl`·`openbao.env`(config|noreplace), `/usr/lib/systemd/system/openbao.service`. 의존 `openssl`.
+- `preinst`: 시스템 계정 `openbao` 생성(셸 `/bin/false`).
+- `postinst`: `/opt/openbao/tls`·`/opt/openbao/data` 생성, `CN=OpenBao` 자체 서명 인증서(RSA 4096, 1095일, SAN 없음) 생성, 이미 있으면 건너뜀, 권한 600/700.
+- 기본 `openbao.hcl`: `ui = true`, `storage "pebbledb"` `/opt/openbao/data`, `listener "tcp"` `0.0.0.0:8200` TLS. CHANGELOG에 따르면 제거된 `file` 대신 `pebbledb`로 바뀜.
+- `openbao.service`: `Type=notify`, `User=openbao`, `MemorySwapMax=0`, `ExecStart=/usr/bin/bao server -config=/etc/openbao/openbao.hcl`.
+- 릴리스 파일: `openbao_<ver>_linux_amd64.deb`·`.rpm`·`.tar.gz`, `checksums.txt`, `.gpgsig`, `.sigstore.json`. GPG 공개키 `openbao-gpg-pub-20240618.asc`, 지문 `66D1 5FDD 8728 7219 C8E1 5478 D200 CD70 2853 E6D0`.
+- `bao operator init` 기본값: `-key-shares=5`, `-key-threshold=3`.
+- Self-Initialization은 자동 Unseal이 필요하고, root token을 돌려주지 않고 쓴 뒤 폐기합니다.
+- 미실행: 이 노트의 설치 명령은 실제 서버에서 실행하지 않았습니다.

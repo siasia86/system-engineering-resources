@@ -59,14 +59,14 @@ HashiCorp Vault (MPL 2.0)
 
 ### 빠지거나 밖으로 옮긴 것
 
-| 구분                 | 내용                                                                                                           |
-|----------------------|----------------------------------------------------------------------------------------------------------------|
-| Storage Backend      | Raft와 PostgreSQL만 남음. Consul·etcd·S3·DynamoDB·MySQL 등은 제거. `file` 백엔드는 v2.7.0에서 제거             |
-| 클라우드 Auth        | AWS·Azure·GCP·AliCloud·OCI Auth와 Secret Engine은 본체에서 빠져 외부·커뮤니티 플러그인으로 이동                |
-| 기타 플러그인        | GitHub·Okta·CF Auth, MongoDB·MSSQL·Snowflake 등 일부 DB, Consul·Nomad·Terraform·AD Secret Engine을 밖으로 이동 |
-| 자동 Unseal          | AWS KMS·GCP CKMS·Azure Key Vault·OCI KMS·AliCloud KMS 내장 방식은 v2.7.0에서 제거되고 KMS 플러그인으로 대체    |
-| LDAP·Kerberos·RADIUS | 내장 플러그인은 v2.7.0에서 제거(외부 플러그인으로 사용)                                                        |
-| Enterprise 기능      | Replication, Seal Wrapping 등 Vault Enterprise 전용 기능은 처음부터 없음                                       |
+| 구분                 | 내용                                                                                                                      |
+|----------------------|---------------------------------------------------------------------------------------------------------------------------|
+| Storage Backend      | Raft·PostgreSQL과 단일 서버용 PebbleDB(v2.7.0+). Consul·etcd·S3·DynamoDB·MySQL 등은 제거. `file` 백엔드는 v2.7.0에서 제거 |
+| 클라우드 Auth        | AWS·Azure·GCP·AliCloud·OCI Auth와 Secret Engine은 본체에서 빠져 외부·커뮤니티 플러그인으로 이동                           |
+| 기타 플러그인        | GitHub·Okta·CF Auth, MongoDB·MSSQL·Snowflake 등 일부 DB, Consul·Nomad·Terraform·AD Secret Engine을 밖으로 이동            |
+| 자동 Unseal          | AWS KMS·GCP CKMS·Azure Key Vault·OCI KMS·AliCloud KMS 내장 방식은 v2.7.0에서 제거되고 KMS 플러그인으로 대체               |
+| LDAP·Kerberos·RADIUS | 내장 플러그인은 v2.7.0에서 제거(외부 플러그인으로 사용)                                                                   |
+| Enterprise 기능      | Replication, Seal Wrapping 등 Vault Enterprise 전용 기능은 처음부터 없음                                                  |
 
 > 클라우드 KMS 자동 Unseal은 기능이 없어진 것이 아니라 플러그인으로 바뀐 것입니다. 공식 문서는 KMS 플러그인이 기존 Seal 설정을 그대로 받는다고 설명합니다. v2.6 이하에서 올릴 때는 플러그인 등록을 먼저 준비합니다.
 
@@ -125,7 +125,7 @@ pacman -Sy openbao
 pkg install openbao
 ```
 
-Debian·Ubuntu·Amazon Linux용 패키지와 zip 바이너리는 [다운로드 페이지](https://openbao.org/downloads/)에서 받습니다.
+처음 설치한다면 [OpenBao 설치 가이드](openbao_install.md)를 따라 합니다. Debian·Ubuntu·Amazon Linux용 패키지와 zip 바이너리는 [다운로드 페이지](https://openbao.org/downloads/)에서 받습니다.
 
 ### 컨테이너 이미지
 
@@ -157,6 +157,7 @@ helm install openbao openbao/openbao --version <chart-version>
 |------------|-----------|--------------------------------------------------------------------|
 | Raft       | 예        | 내장 저장소. 외부 DB 없이 HA 구성. 노드 수·quorum·스냅숏 관리 필요 |
 | PostgreSQL | 예        | 기존 DB 운영 체계를 활용. v2.7.0부터 읽기 수평 확장                |
+| PebbleDB   | 단일 서버 | v2.7.0부터. HA 없음. Linux 패키지 기본 설정의 저장소               |
 
 공식 문서는 OpenBao를 처음 운영한다면 Raft보다 PostgreSQL이 안전하게 운영하기 쉽다고 권합니다. 이미 PostgreSQL의 백업·복제·감시 체계가 있으면 PostgreSQL을, 외부 의존 없이 독립 클러스터가 필요하면 Raft를 고릅니다.
 
@@ -247,6 +248,8 @@ bao write auth/userpass/users/<user-name> password=-
 
 ## 10. 관련 문서
 
+- OpenBao 고유 개념(Storage·Seal·플러그인·Namespaces·선언형 구성): [OpenBao 개념](openbao_concepts.md)
+- 단일 서버 따라 하는 설치: [OpenBao 설치 가이드](openbao_install.md)
 - Vault 개념(Barrier·Shamir·Secret Engine·Policy): [HashiCorp Vault 개념](hashicorp_vault_concepts.md)
 - Vault 설치·초기화·TLS: [HashiCorp Vault 설치 가이드](vault_install.md)
 - Secret Store 비교와 위협 모델: [시크릿 관리](secret_management.md)
