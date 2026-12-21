@@ -29,8 +29,9 @@ sestatus            # 상세 정보
 cat /etc/selinux/config  # 설정 파일 직접 확인
 ```
 
-- `Enforcing` → 복구 후 `touch /.autorelabel` 필수
-- `Permissive` / `Disabled` → `touch /.autorelabel` 생략 가능
+- `Enforcing` / `Permissive` → 복구 후 `touch /.autorelabel` 실행. Red Hat 공식 절차는 SELinux 모드 조건 없이 이 단계를 넣습니다.
+- `Permissive`는 레이블이 틀려도 로그인은 되지만, 틀린 레이블이 남아 나중에 `Enforcing`으로 바꾸면 문제가 됩니다.
+- `Disabled` → 레이블을 쓰지 않으므로 이번 복구에는 영향이 없습니다. 나중에 SELinux를 다시 켤 때는 전체 relabel이 필요합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -71,13 +72,13 @@ GRUB2 + systemd 사용. single mode에서도 root 패스워드를 물어볼 수 
 mount -o remount,rw /sysroot
 chroot /sysroot
 passwd root
-touch /.autorelabel    # SELinux enforcing일 때만 필요
+touch /.autorelabel    # SELinux가 켜져 있으면 실행(Red Hat 공식 절차)
 exit
 exit
 ```
 
-> **중요:** SELinux enforcing 환경이면 `touch /.autorelabel` 필수. 빠뜨리면 로그인 불가.
-> SELinux가 disabled 또는 permissive면 `touch /.autorelabel` 생략 가능.
+> **중요:** `passwd`가 새로 만든 `/etc/shadow`는 올바른 SELinux 레이블이 없습니다. SELinux enforcing에서 `touch /.autorelabel`을 빠뜨리면 새 비밀번호로 로그인할 수 없습니다.
+> permissive도 틀린 레이블이 남으므로 relabel을 권장합니다. 다음 부팅의 relabel은 디스크가 크면 오래 걸리고, 끝나면 자동으로 다시 부팅됩니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -99,13 +100,13 @@ GRUB2 + systemd. CentOS 7과 동일한 `rd.break` 방식.
 mount -o remount,rw /sysroot
 chroot /sysroot
 passwd root
-touch /.autorelabel    # SELinux enforcing일 때만 필요
+touch /.autorelabel    # SELinux가 켜져 있으면 실행(Red Hat 공식 절차)
 exit
 exit
 ```
 
-> **중요:** SELinux enforcing 환경이면 `touch /.autorelabel` 필수. 빠뜨리면 로그인 불가.
-> SELinux가 disabled 또는 permissive면 `touch /.autorelabel` 생략 가능.
+> **중요:** `passwd`가 새로 만든 `/etc/shadow`는 올바른 SELinux 레이블이 없습니다. SELinux enforcing에서 `touch /.autorelabel`을 빠뜨리면 새 비밀번호로 로그인할 수 없습니다.
+> permissive도 틀린 레이블이 남으므로 relabel을 권장합니다. 다음 부팅의 relabel은 디스크가 크면 오래 걸리고, 끝나면 자동으로 다시 부팅됩니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -143,13 +144,13 @@ reboot -f
 
 ## 요약 비교
 
-| OS             | Bootloader  | 핵심 파라미터       | SELinux relabel                        |
-|----------------|-------------|---------------------|----------------------------------------|
-| CentOS 5       | GRUB Legacy | `single`            | 불필요                                 |
-| CentOS 7       | GRUB2       | `rd.break`          | enforcing일 때만 `touch /.autorelabel` |
-| Rocky 9        | GRUB2       | `rd.break`          | enforcing일 때만 `touch /.autorelabel` |
-| Rocky 10       | GRUB2       | `rd.break`          | enforcing일 때만 `touch /.autorelabel` |
-| Ubuntu 전 버전 | GRUB2       | `rw init=/bin/bash` | 불필요                                 |
+| OS             | Bootloader  | 핵심 파라미터       | SELinux relabel                     |
+|----------------|-------------|---------------------|-------------------------------------|
+| CentOS 5       | GRUB Legacy | `single`            | 불필요                              |
+| CentOS 7       | GRUB2       | `rd.break`          | `touch /.autorelabel`(SELinux 켜짐) |
+| Rocky 9        | GRUB2       | `rd.break`          | `touch /.autorelabel`(SELinux 켜짐) |
+| Rocky 10       | GRUB2       | `rd.break`          | `touch /.autorelabel`(SELinux 켜짐) |
+| Ubuntu 전 버전 | GRUB2       | `rw init=/bin/bash` | 불필요                              |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -167,6 +168,7 @@ reboot -f
 ## 참고 자료
 
 - Red Hat Documentation - Root Password Reset (RHEL 9, Managing users and groups 장): [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_basic_system_settings/managing-users-and-groups_configuring-basic-system-settings) — ★★★☆☆
+- Red Hat Documentation - Resetting the forgotten root password on boot (RHEL 9, Configuring basic system settings): [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html-single/configuring_basic_system_settings/index) — ★★★☆☆ (확인일 2026-12-21, "Enable the SELinux relabeling process on the next system boot: `touch /.autorelabel`" 단계를 SELinux 모드 조건 없이 안내)
 - Ubuntu release cycle: [ubuntu.com/about/release-cycle](https://ubuntu.com/about/release-cycle) — ★★★☆☆
 - UAPI Group Boot Loader Specification (Type #1 항목의 `linux` 키): [uapi-group.org](https://uapi-group.org/specifications/specs/boot_loader_specification/) — ★★★☆☆ (확인일 2026-11-16)
 

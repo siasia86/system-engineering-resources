@@ -277,11 +277,6 @@ dotnet test --collect:"XPlat Code Coverage"   # 코드 커버리지
 
 ---
 
-![GitHub stars](https://img.shields.io/github/stars/siasia86/system-engineering-resources?style=social)
-![GitHub last commit](https://img.shields.io/github/last-commit/siasia86/system-engineering-resources)
-
----
-
 ## 통계
 
 ![GitHub stars](https://img.shields.io/github/stars/siasia86/system-engineering-resources?style=social)

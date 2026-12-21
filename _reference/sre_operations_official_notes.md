@@ -7,7 +7,7 @@ tags:
   - oncall
   - postmortem
   - itil
-last_checked: 2026-11-16
+last_checked: 2026-12-21
 sources:
   - https://sre.google/sre-book/table-of-contents/
   - https://sre.google/sre-book/introduction/
@@ -22,7 +22,7 @@ sources:
   - https://response.pagerduty.com/
   - https://github.com/github/gh-ost
   - https://docs.percona.com/percona-toolkit/pt-online-schema-change.html
-  - https://docs.aws.amazon.com/wellarchitected/latest/framework/a-performance-efficiency.html
+  - https://docs.aws.amazon.com/wellarchitected/latest/framework/performance-efficiency.html
   - https://github.com/github/gh-ost/blob/master/doc/testing-on-replica.md
 ---
 
@@ -166,15 +166,16 @@ spec:
 
 ### AWS Well-Architected — Performance Efficiency Pillar
 
-출처: https://docs.aws.amazon.com/wellarchitected/latest/framework/a-performance-efficiency.html
+출처: https://docs.aws.amazon.com/wellarchitected/latest/framework/performance-efficiency.html
 
-현행 Well-Architected Framework 문구입니다(2026-11-09 확인). 이전 판의 모니터링 질문은 현행 질문 목록에 별도 항목으로 없습니다.
+현행 Well-Architected Framework 질문 문구입니다(2026-12-21 확인, 질문별 페이지 `perf01`~`perf05`). 옛 출처 `a-performance-efficiency.html`은 HTTP 404라 교체했고, 질문 체계도 바뀌어 아래 목록을 새로 적었습니다.
 
-- PERF 1: How do you select appropriate cloud resources and architecture for your workload?
-- PERF 2: How do you select and use compute resources in your workload?
-- PERF 4: How do you select and configure networking resources in your workload?
-- PERF 5: How do your organizational practices and culture contribute to performance efficiency in your workload?
-- 갱신(2026-12-21): 위 출처 URL(`a-performance-efficiency.html`)은 HTTP 404를 돌려줍니다. 같은 경로의 `performance-efficiency.html`은 200이며 제목이 "Performance efficiency - AWS Well-Architected Framework"입니다. PERF 질문 문구는 새 페이지에서 다시 대조하지 않았습니다(미확인).
+- PERF01: How do you validate and manage your workload's performance requirements?
+- PERF02: How do you select and use compute resources to meet performance requirements?
+- PERF03: How do you select and manage data stores to meet performance requirements?
+- PERF04: How do you select and configure networking to meet performance requirements?
+- PERF05: How do you monitor, test, and improve workload performance over time?
+- 이전 판(2026-11-09 확인)의 PERF 1 "select appropriate cloud resources and architecture"와 PERF 5 "organizational practices and culture" 질문은 현행 목록에 없습니다.
 
 ## 4. Change Management (확인일: 2026-07-07)
 

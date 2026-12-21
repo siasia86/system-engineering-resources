@@ -389,8 +389,6 @@ docker system prune -a   # 볼륨 제외 3가지 + 미사용 네트워크 (볼�
 - docker system prune: [docs.docker.com/reference/cli/docker/system/prune](https://docs.docker.com/reference/cli/docker/system/prune/) — ★★★☆☆
 - dockerd `--default-cgroupns-mode`: [docs.docker.com/reference/cli/dockerd](https://docs.docker.com/reference/cli/dockerd/) — ★★★☆☆
 - Docker runtime metrics (cgroup v2 기본 cgroupns 모드): [docs.docker.com/engine/containers/runmetrics](https://docs.docker.com/engine/containers/runmetrics/) — ★★★☆☆ (확인일 2026-11-16)
-- geerlingguy/docker-ubuntu2204-ansible README: [github.com/geerlingguy/docker-ubuntu2204-ansible](https://github.com/geerlingguy/docker-ubuntu2204-ansible) — ★★☆☆☆ (확인일 2026-11-16)
-- MySQL EOL Notice (8.0 지원 종료 2026-04): [mysql.com/support/eol-notice.html](https://www.mysql.com/support/eol-notice.html) — ★★★☆☆
 
 ---
 
