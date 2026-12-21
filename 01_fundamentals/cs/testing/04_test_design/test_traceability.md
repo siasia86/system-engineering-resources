@@ -32,10 +32,10 @@
 ### 양방향 추적성
 
 ```text
-요구사항 ───> 위험 ───> 테스트 시나리오 ───> 테스트 케이스
-    ^                                           │
-    │                                           v
-결함 <── 실행 결과 <────────────────────────────┘
+Requirement ───> Risk ───> Scenario ───> Test case
+    ^                                        │
+    │                                        v
+Defect <── Result <──────────────────────────┘
 ```
 
 | 방향          | 확인 내용                                        |
@@ -50,12 +50,12 @@
 각 항목은 변경되어도 추적할 수 있는 고유 ID를 사용합니다.
 
 ```text
-REQ-AUTH-001  요구사항
-RSK-AUTH-001  위험
-SCN-AUTH-001  시나리오
-TC-AUTH-001   테스트 케이스
-BUG-AUTH-001  결함
-RUN-20260915  실행 결과
+REQ-AUTH-001  Requirement
+RSK-AUTH-001  Risk
+SCN-AUTH-001  Scenario
+TC-AUTH-001   Test case
+BUG-AUTH-001  Defect
+RUN-20260915  Test run result
 ```
 
 실제 ID 형식은 프로젝트 규칙에 맞추되, 동일 ID를 서로 다른 의미로 재사용하지 않습니다.

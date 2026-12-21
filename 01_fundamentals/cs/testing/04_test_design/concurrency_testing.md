@@ -45,12 +45,12 @@
 동일한 이벤트라도 순서가 바뀌면 결과가 달라지는지 확인합니다.
 
 ```text
-초기 상태
-   ├── 요청 A → 상태 X
-   └── 요청 B → 상태 Y
+Initial state
+   ├── Request A → State X
+   └── Request B → State Y
 
-검증:
-  A → B, B → A, A와 B 동시 실행의 최종 상태가 정책과 일치하는가?
+Check:
+  Do A → B, B → A, and concurrent A + B all end in a state the policy allows?
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -126,6 +126,6 @@
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-09-15
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

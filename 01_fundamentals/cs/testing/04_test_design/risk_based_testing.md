@@ -46,9 +46,9 @@
 위험은 “기능이 중요합니다”처럼 작성하지 않고, 원인과 결과가 드러나는 문장으로 구체화합니다.
 
 ```text
-[원인] 인증 토큰 갱신과 요청 처리의 순서가 어긋남
-[결함] 만료된 토큰이 정상 요청으로 처리되거나 정상 세션이 종료됨
-[영향] 사용자 접근 실패와 세션 데이터 불일치 발생
+[Cause]  Token refresh and request handling run out of order
+[Defect] Expired token is accepted, or a valid session is ended
+[Impact] User access fails and session data becomes inconsistent
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -82,19 +82,19 @@
 ### 위험에서 테스트로 변환
 
 ```text
-위험 식별
+Identify risks
    │
    v
-위험 평가와 우선순위 지정
+Assess and prioritize risks
    │
    v
-필수 테스트 케이스 선정
+Select required test cases
    │
    v
-추가 테스트·탐색 테스트·회귀 범위 결정
+Decide extra, exploratory, and regression scope
    │
    v
-잔여 위험 기록
+Record residual risks
 ```
 
 | 위험 수준 | 우선 테스트 범위                                 |
@@ -165,6 +165,6 @@
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-09-15
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

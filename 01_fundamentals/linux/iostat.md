@@ -47,7 +47,7 @@ iostat -p ALL -xz 1 5
 iostat -y -xz 1 5
 ```
 
-`r_await`·`w_await`, `aqu-sz`(이전 버전의 `avgqu-sz`), `%util` 같은 열은 확장 디바이스 통계에서 확인합니다. 측정 전 첫 번째 보고서가 부팅 이후 누적값인지 확인합니다.
+`r_await`·`w_await`, `aqu-sz`(이전 버전의 `avgqu-sz`), `%util` 같은 열은 확장 디바이스 통계에서 확인합니다. sysstat 11.5.7부터 `-x` 출력은 합친 `await` 열 대신 `r_await`·`w_await`만 표시하고 `avgqu-sz`를 `aqu-sz`로 바꾸었습니다(`-s` 짧은 출력에는 `await`가 남아 있습니다). 측정 전 첫 번째 보고서가 부팅 이후 누적값인지 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

@@ -60,22 +60,22 @@
 ## 3. 생명주기
 
 ```text
-요구사항·케이스 분석
+Analyze requirements and cases
         │
         v
-데이터 스키마·민감도 분류
+Classify schema and sensitivity
         │
         v
-생성·시드·마스킹·준비
+Generate, seed, mask, prepare
         │
         v
-테스트 실행과 증적 수집
+Run tests and collect evidence
         │
         v
-초기화·정리·폐기
+Reset, clean up, dispose
         │
         v
-유효성·잔존 데이터 점검
+Check validity and leftover data
 ```
 
 ### 단계별 관리 항목
@@ -176,6 +176,6 @@
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-09-15
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.
