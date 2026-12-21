@@ -146,7 +146,7 @@ chmod +x argocd
 sudo mv argocd /usr/local/bin/
 
 # 로그인
-argocd login <ARGOCD_SERVER> --username admin --password <PASSWORD>
+argocd login <ARGOCD_SERVER> --username admin   # 비밀번호는 프롬프트로 입력(명령행에 쓰면 셸 이력·ps에 남음)
 ```
 
 [⬆ 목차로 돌아가기](#목차)

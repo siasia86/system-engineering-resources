@@ -3,7 +3,7 @@
 
 Kubernetes 안의 서비스 사이 통신에 mTLS 암호화, 재시도·타임아웃, 트래픽 분할, 관측(지표·트레이스)을 앱 코드 수정 없이 더하는 서비스 메시 세 가지를 비교합니다. 데이터 플레인(실제 트래픽을 처리하는 프록시) 구조, 배포·라이선스 조건, 버전 지원을 정리했습니다. 도구를 고를 때 보는 문서이며 설치 가이드가 아닙니다.
 
-- 기준 버전: Istio 1.32.0 (2026-11-09), Linkerd edge-26.11.2 (2026-11-13, 안정 버전은 벤더 배포), Consul v2.1.0 (2026-10-22) (2026-11-27 확인)
+- 기준 버전: Istio 1.32.2 (2026-12-17), Linkerd edge-26.12.4 (2026-12-17, 안정 버전은 벤더 배포), Consul v2.1.1 (2026-12-01) (2026-12-21 GitHub Releases 확인)
 - 예제 시험: 클러스터 시험은 하지 않음. 각 프로젝트의 공식 문서·라이선스·릴리스 노트와 대조. 데이터 플레인 프록시인 Envoy의 단독 동작은 [Envoy](../web_server/envoy.md) 문서에서 컨테이너로 시험
 
 ## 목차
@@ -48,7 +48,7 @@ with mesh:     [app A]-[proxy] ====== mTLS ======> [proxy]-[app B]
 | 대상 환경       | Kubernetes                                                 | Kubernetes                                      | Kubernetes, VM, 여러 플랫폼(서비스 탐색 포함) |
 | 라이선스        | Apache 2.0                                                 | Apache 2.0                                      | BSL 1.1(1.17.0 이후)                          |
 | 안정 버전 배포  | 프로젝트가 배포                                            | 2024-02부터 프로젝트는 edge만, 안정 버전은 벤더 | HashiCorp(IBM)가 배포                         |
-| 최신 버전       | 1.32.0(2026-11-09)                                         | edge-26.11.2, 벤더 안정 버전 2.20               | v2.1.0(2026-10-22)                            |
+| 최신 버전       | 1.32.2(2026-12-17)                                         | edge-26.12.4, 벤더 안정 버전 2.20               | v2.1.1(2026-12-01)                            |
 | 지원 Kubernetes | 1.33~1.37(1.32 기준)                                       | 미확인                                          | 미확인                                        |
 | 버전 지원 기간  | N+2 minor 출시 뒤 6주까지(1.32는 2027-06 예상)             | 벤더 정책                                       | 미확인                                        |
 
@@ -60,10 +60,10 @@ with mesh:     [app A]-[proxy] ====== mTLS ======> [proxy]-[app B]
 
 ### 3.1 Istio: sidecar와 ambient
 
-| 모드    | 구조                                                                                             | 상태(공식 문서)                                                             |
-|---------|--------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
-| sidecar | pod마다 Envoy를 붙임                                                                             | Stable, 여러 클러스터 포함                                                  |
-| ambient | 노드마다 ztunnel이 L4(mTLS, 인증, L4 권한, 지표) 처리, L7이 필요한 namespace에만 waypoint(Envoy) | 1.22부터 단일 클러스터 운영 가능, 여러 네트워크 다중 클러스터는 1.29에 Beta |
+| 모드    | 구조                                                                                             | 상태(공식 문서)                                                                  |
+|---------|--------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| sidecar | pod마다 Envoy를 붙임                                                                             | Stable, 여러 클러스터 포함                                                       |
+| ambient | 노드마다 ztunnel이 L4(mTLS, 인증, L4 권한, 지표) 처리, L7이 필요한 namespace에만 waypoint(Envoy) | 1.22에 Beta, 1.24에 GA(단일 클러스터), 여러 네트워크 다중 클러스터는 1.29에 Beta |
 
 - ztunnel은 워크로드의 HTTP를 해석하지 않습니다. 재시도·헤더 기반 라우팅 같은 L7 기능은 waypoint가 있어야 합니다.
 
@@ -128,7 +128,7 @@ with mesh:     [app A]-[proxy] ====== mTLS ======> [proxy]-[app B]
 
 ## 참고 자료
 
-- Istio: [Announcing 1.32](https://istio.io/latest/news/releases/1.32.x/announcing-1.32/) · [Supported releases](https://istio.io/latest/docs/releases/supported-releases/) · [Ambient overview](https://istio.io/latest/docs/ambient/overview/) · [Data plane modes](https://istio.io/latest/docs/overview/dataplane-modes/) — ★★★☆☆
+- Istio: [Announcing 1.32](https://istio.io/latest/news/releases/1.32.x/announcing-1.32/) · [Supported releases](https://istio.io/latest/docs/releases/supported-releases/) · [Ambient mode GA in v1.24](https://istio.io/latest/blog/2024/ambient-reaches-ga/) · [Announcing 1.22](https://istio.io/latest/news/releases/1.22.x/announcing-1.22/) · [Ambient overview](https://istio.io/latest/docs/ambient/overview/) · [Data plane modes](https://istio.io/latest/docs/overview/dataplane-modes/) — ★★★☆☆
 - Linkerd: [Releases](https://linkerd.io/releases/) · [Overview](https://linkerd.io/2-edge/overview/) · [Buoyant pricing](https://buoyant.io/pricing) — ★★★☆☆
 - Consul: [Service mesh](https://developer.hashicorp.com/consul/docs/connect) · [LICENSE](https://github.com/hashicorp/consul/blob/main/LICENSE) · [v2.0.0 release](https://github.com/hashicorp/consul/releases/tag/v2.0.0) — ★★★☆☆
 
@@ -147,6 +147,6 @@ with mesh:     [app A]-[proxy] ====== mTLS ======> [proxy]-[app B]
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -242,6 +242,9 @@ swaks -s mail.example.com -p 587 -tls --quit-after EHLO
 swaks -s mail.example.com -p 587 -tls -a PLAIN -au alice \
   -f alice@example.com -t bob@example.com --h-Subject "submission test"
 
+# 587번 인증 없이 외부로 (STARTTLS만 하고 -a를 빼서 수신자 단계 거절 확인)
+swaks -s mail.example.com -p 587 -tls -f alice@example.com -t user@example.org
+
 # 465번 암시적 TLS
 swaks -s mail.example.com -p 465 --tlsc -a PLAIN -au alice -t bob@example.com
 

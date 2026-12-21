@@ -169,7 +169,7 @@ python3 -m venv .venv && .venv/bin/pip install pillow
 60:30:10 면적으로 칠한 합성 이미지에 `--colors 3`으로 실행하면 다음과 같이 나옵니다(Pillow 13.0.0, Python 3.14에서 확인, `Image.Quantize`는 Pillow 9.1 이상 필요).
 
 ```json
-{"palette": [{"hex": "#1E285A", "ratio": 0.6}, {"hex": "#C8B478", "ratio": 0.3}, {"hex": "#E63C28", "ratio": 0.1}],
+{"file": "sample.png", "palette": [{"hex": "#1E285A", "ratio": 0.6}, {"hex": "#C8B478", "ratio": 0.3}, {"hex": "#E63C28", "ratio": 0.1}],
  "stats": {"value_mean": 0.537, "value_stdev": 0.228, "saturation_mean": 0.603}}
 ```
 
@@ -296,6 +296,6 @@ art-consistency의 "생성마다 QA" 원칙을 숫자 기준으로 바꾼 흐름
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

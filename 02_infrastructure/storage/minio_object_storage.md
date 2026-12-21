@@ -414,9 +414,8 @@ Application
 MinIO Client(`mc`)를 사용하는 예시입니다. `minio/mc` 저장소도 archived 상태이므로 사용하는 `mc` 버전과 지원 여부를 함께 확인합니다.
 
 ```bash
-mc alias set minio https://minio.example.com \
-  <ACCESS_KEY> \
-  <SECRET_KEY>
+# 키를 생략하면 Access Key와 Secret Key를 대화형으로 입력받습니다(shell history에 남지 않음)
+mc alias set minio https://minio.example.com
 
 mc admin info minio
 mc ls minio
@@ -424,7 +423,7 @@ mc version info minio/backup
 mc retention info --default minio/backup
 ```
 
-예시 자격증명은 실제 환경에서 사용하지 않고 Secret Manager·환경별 Credential·IAM 연동으로 대체합니다.
+`mc alias set minio <URL> <ACCESS_KEY> <SECRET_KEY>`처럼 키를 명령 줄에 넣으면 shell history와 프로세스 목록에 남을 수 있습니다. 자동화에서는 표준 입력으로 키를 넘길 수 있습니다([mc alias set 도움말 원본](https://github.com/minio/mc/blob/master/cmd/alias-set.go)). 예시 자격증명은 실제 환경에서 사용하지 않고 Secret Manager·환경별 Credential·IAM 연동으로 대체합니다.
 
 ### 검증 단계
 
@@ -533,6 +532,6 @@ mc retention info --default minio/backup
 
 **작성일**: 2026-09-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -44,17 +44,17 @@ Mutation Testing은 소스 코드에 의도적인 작은 변형(Mutant)을 주�
 ### 판정 흐름
 
 ```text
-Original 코드에서 테스트 통과
+Original code: tests pass
               │
               v
-Mutant 생성 후 동일 테스트 실행
+Create mutant, run same tests
        ┌──────┴──────┐
        v             v
-테스트 실패       테스트 통과
-  Killed          Survived
-                      │
-                      v
-             테스트 누락 또는 Equivalent 검토
+  Tests fail    Tests pass
+    Killed       Survived
+                     │
+                     v
+    Review: missing test or Equivalent
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -140,6 +140,6 @@ Mutation 결과는 테스트 품질의 하나의 신호입니다. Survived 수�
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-09-15
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

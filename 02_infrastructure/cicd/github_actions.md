@@ -442,7 +442,7 @@ jobs:
         run: aws s3 ls
 ```
 
-```json
+```jsonc
 // IAM Role Trust Policy (GitHub OIDC)
 {
   "Version": "2012-10-17",

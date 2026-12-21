@@ -49,7 +49,7 @@ sudo mkdir -p $GITLAB_HOME/{config,logs,data}
 
 docker run --detach \
   --hostname gitlab.example.com \
-  --env GITLAB_OMNIBUS_CONFIG="external_url 'http://gitlab.example.com'" \
+  --env GITLAB_OMNIBUS_CONFIG="external_url 'https://gitlab.example.com'" \
   --publish 443:443 --publish 80:80 --publish 2222:22 \
   --name gitlab \
   --restart always \
@@ -64,6 +64,7 @@ docker ps --filter name=gitlab # STATUS가 (healthy)가 될 때까지 기다림
 ```
 
 - `external_url`은 사용자가 접속할 주소입니다. clone 주소와 메일 링크에 쓰이므로 처음부터 정확히 정합니다.
+- 로그인 비밀번호와 토큰이 오가므로 `https://`로 정합니다. 주소가 `https://`이고 인터넷에서 이 호스트 이름으로 접근할 수 있으면 Linux 패키지(Omnibus)가 Let's Encrypt 인증서를 자동으로 발급합니다. 내부망이면 `/etc/gitlab/ssl/`에 인증서를 직접 둡니다.
 - 호스트의 22번은 서버 관리용 sshd가 쓰므로 GitLab SSH는 2222로 공개했습니다. 이때 `gitlab_rails['gitlab_shell_ssh_port'] = 2222`를 `GITLAB_OMNIBUS_CONFIG`에 더하면 화면의 clone 주소에도 반영됩니다.
 - 이미지 태그는 `latest` 대신 버전을 고정합니다.
 
@@ -107,14 +108,14 @@ git clone ssh://git@gitlab.example.com:2222/<그룹>/<프로젝트>.git
 
 ## 6. 검증
 
-| 순서 | 확인 내용     | 명령                                                                               | 기대 결과                     |
-|------|---------------|------------------------------------------------------------------------------------|-------------------------------|
-| 1    | 컨테이너 상태 | `docker ps --filter name=gitlab`                                                   | `(healthy)`                   |
-| 2    | 서비스 상태   | `docker exec gitlab gitlab-ctl status`                                             | 모든 서비스 `run:`            |
-| 3    | 웹 응답       | `curl -s -o /dev/null -w '%{http_code}\n' http://gitlab.example.com/users/sign_in` | `200`                         |
-| 4    | SSH clone     | `ssh -T -p 2222 git@gitlab.example.com`                                            | `Welcome to GitLab, @사용자!` |
-| 5    | 점검 작업     | `gitlab-rake gitlab:check`                                                         | 실패 항목 없음                |
-| 6    | 백업          | `gitlab-backup create` 후 백업 파일 확인                                           | 백업 tar 파일 생성            |
+| 순서 | 확인 내용     | 명령                                                                                | 기대 결과                     |
+|------|---------------|-------------------------------------------------------------------------------------|-------------------------------|
+| 1    | 컨테이너 상태 | `docker ps --filter name=gitlab`                                                    | `(healthy)`                   |
+| 2    | 서비스 상태   | `docker exec gitlab gitlab-ctl status`                                              | 모든 서비스 `run:`            |
+| 3    | 웹 응답       | `curl -s -o /dev/null -w '%{http_code}\n' https://gitlab.example.com/users/sign_in` | `200`                         |
+| 4    | SSH clone     | `ssh -T -p 2222 git@gitlab.example.com`                                             | `Welcome to GitLab, @사용자!` |
+| 5    | 점검 작업     | `docker exec gitlab gitlab-rake gitlab:check`                                       | 실패 항목 없음                |
+| 6    | 백업          | `docker exec -t gitlab gitlab-backup create` 후 백업 파일 확인                      | 백업 tar 파일 생성            |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -164,6 +165,6 @@ git clone ssh://git@gitlab.example.com:2222/<그룹>/<프로젝트>.git
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

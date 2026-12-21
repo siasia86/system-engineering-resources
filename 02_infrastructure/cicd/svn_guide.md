@@ -101,8 +101,8 @@ svn co -r 150 https://svn.example.com/repos/myrepo/trunk ./myproject
 svn co --depth empty https://svn.example.com/repos/myrepo/trunk ./myproject
 svn update --set-depth infinity ./myproject/src   # 특정 하위만 확장
 
-# 인증 정보 포함
-svn co --username Secureuser123 --password SecurePassword123 \
+# 인증 정보 포함 (비밀번호는 명령줄 대신 표준 입력으로, SVN 1.10+)
+printf '%s' "${SVN_PASSWORD}" | svn co --username Secureuser123 --password-from-stdin \
     https://svn.example.com/repos/myrepo/trunk ./myproject
 ```
 
@@ -690,7 +690,7 @@ printf '%s' "${SVN_PASSWORD}" | svn up --no-auth-cache --non-interactive \
     --username Secureuser123 --password-from-stdin
 ```
 
-- `--password 값`은 shell history와 프로세스 목록(`ps`)에 비밀번호가 남습니다. SVN 1.10 이상은 `--password-from-stdin`을 씁니다. 이 문서의 다른 `--password` 예시도 같은 방법으로 바꿀 수 있습니다.
+- `--password 값`은 shell history와 프로세스 목록(`ps`)에 비밀번호가 남습니다. SVN 1.10 이상은 `--password-from-stdin`을 씁니다. 이 문서의 예시는 모두 이 방식을 씁니다.
 
 ### 리비전 롤백
 
