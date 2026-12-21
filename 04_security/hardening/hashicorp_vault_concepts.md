@@ -490,13 +490,14 @@ AWS 단일 환경에서 일반 Secret만 관리한다면 AWS Secrets Manager의 
 - [ ] Ansible·CI/CD·애플리케이션 로그에 Secret이 노출되지 않습니다.
 - [ ] RTO·RPO, 비용, 운영 담당자, 라이선스 검토가 완료됩니다.
 
-> 라이선스: Vault 1.15.0 이후 버전은 BSL 1.1(Business Source License)이며, IBM 유료 버전과 경쟁하는 호스팅·임베디드 제공을 제한하고 각 버전 공개 4년 뒤 MPL 2.0으로 전환됩니다. MPL 2.0 커뮤니티 포크로 Linux Foundation(OpenSSF) 산하 OpenBao가 있습니다.
+> 라이선스: Vault 1.15.0 이후 버전은 BSL 1.1(Business Source License)이며, IBM 유료 버전과 경쟁하는 호스팅·임베디드 제공을 제한하고 각 버전 공개 4년 뒤 MPL 2.0으로 전환됩니다. MPL 2.0 커뮤니티 포크로 Linux Foundation(OpenSSF) 산하 OpenBao가 있습니다([OpenBao 가이드](openbao_guide.md)).
 
 ## 9. 관련 문서
 
 - 설치·초기화·TLS 절차: [HashiCorp Vault 설치 가이드](vault_install.md)
 - Secret Store 비교와 위협 모델: [시크릿 관리](secret_management.md)
 - 암호화·해싱·봉투 암호화와 키 관리 원칙: [암호화와 해싱 개념](encryption_hashing_concepts.md)
+- Vault MPL 포크와 차이·이전: [OpenBao 가이드](openbao_guide.md)
 - 공식 문서 검증 노트: [_reference/hashicorp_vault_official_notes.md](../../_reference/hashicorp_vault_official_notes.md)
 
 ## 10. 용어 정리
