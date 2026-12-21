@@ -75,13 +75,13 @@
 시나리오의 각 분기와 위험을 실행 가능한 테스트 케이스로 변환합니다.
 
 ```text
-시나리오
+Scenario
   │
-  ├── 기본 흐름 ───────> 정상 케이스
-  ├── 대안 흐름 ───────> 조건별 케이스
-  ├── 오류 흐름 ───────> 오류·거부 케이스
-  ├── 복구 흐름 ───────> 재시도·취소·재개 케이스
-  └── 경계 조건 ───────> 경계·리소스·시간 케이스
+  ├── Main flow ───────────> Normal cases
+  ├── Alternate flow ──────> Conditional cases
+  ├── Error flow ──────────> Error and rejection cases
+  ├── Recovery flow ───────> Retry, cancel, resume cases
+  └── Boundary ────────────> Boundary, resource, time cases
 ```
 
 ### 변환 예시
@@ -160,6 +160,6 @@ TC-005 저장소 오류 → 실패 상태 기록 → 재처리 경로 확인
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

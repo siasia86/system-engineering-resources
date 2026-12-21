@@ -32,16 +32,16 @@
 ### 입력과 기대 결과의 관계
 
 ```text
-입력 + 사전 상태 + 실행 이벤트
+Input + pre-state + run event
               │
               v
-        시스템 실행
+         Run system
               │
               v
-실제 결과 ────────> 오라클 판정 ────────> Pass / Fail / Inconclusive
+Actual result ────> Oracle check ────────> Pass / Fail / Inconclusive
                          ^
                          │
-              기대 결과·불변 조건·참조 모델
+   Expected result / invariant / reference model
 ```
 
 ### 관찰 대상
@@ -154,6 +154,6 @@
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

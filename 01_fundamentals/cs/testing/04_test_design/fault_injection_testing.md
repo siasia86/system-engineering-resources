@@ -17,19 +17,19 @@
 장애 주입은 무작위로 시스템을 망가뜨리는 작업이 아닙니다. 정상 상태와 가설을 먼저 정의하고 통제된 범위에서 장애를 주입한 뒤, 관찰 결과와 복구 기준을 비교합니다.
 
 ```text
-정상 상태 정의
+Define steady state
       │
       v
-장애·영향·복구 가설 수립
+Hypothesize fault, impact, recovery
       │
       v
-안전 조건 확인 후 장애 주입
+Inject fault after safety checks
       │
       v
-지표·로그·알림·복구 관찰
+Observe metrics, logs, alerts, recovery
       │
       v
-가설 판정·중단·정리·후속 조치
+Judge hypothesis, stop, clean up, follow up
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -155,6 +155,6 @@ FI-002: DB 연결 실패
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.
