@@ -164,7 +164,7 @@ stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")   # 20261116T003000Z
 ```
 
 - `%b`·`%a`는 로캘(locale)에 따라 해석이 달라집니다. 영문 로그를 파싱하는 스크립트는 기본 `C` 로캘에서 실행하거나 월 이름을 직접 매핑합니다.
-- syslog 전통 형식(`Nov 16 09:30:00`)에는 연도가 없습니다. 3.14부터 `date.strptime()`, 3.15부터 `datetime.strptime()`은 연도 없이 `%d`를 쓰면 `ValueError`를 냅니다. 연도를 문자열에 덧붙여 파싱합니다.
+- syslog 전통 형식(`Nov 16 09:30:00`)에는 연도가 없습니다. 연도 없이 `%d`를 쓰면 3.13·3.14에서는 `DeprecationWarning`을 내고 윤년이 아닌 1900년으로 해석하며(2월 29일 파싱 실패), 3.15 문서는 `ValueError`를 낸다고 안내합니다. 연도를 문자열에 덧붙여 파싱합니다.
 
 ```python
 line = "Nov 16 09:30:00 web01 sshd[1234]: Accepted publickey"
@@ -364,6 +364,6 @@ for p in Path("/backup").glob("db_*.sql.gz"):
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -90,10 +90,14 @@ sudo dnf install claude-code
 ### npm 설치
 
 ```bash
-# Node.js 22 이상 필요
+# Node.js 18 이상 필요 (npm 12이면 공식 문제 해결 절차를 따름)
 node --version
 npm install -g @anthropic-ai/claude-code@latest
 ```
+
+- npm 패키지도 네이티브 설치와 같은 실행 파일을 설치하며, 설치된 `claude`는 Node를 쓰지 않습니다.
+- `sudo`로 설치하지 않습니다. 자동 업데이트가 `sudo` 없이 npm을 실행하므로 `sudo` 설치본은 스스로 갱신하지 못합니다.
+- 갱신은 `npm install -g @anthropic-ai/claude-code@latest`로 합니다. `npm update -g`는 최신 버전으로 옮기지 못할 수 있습니다.
 
 ### 설치 진단
 
@@ -269,7 +273,7 @@ claude --bare -p "테스트 실행 후 실패 요약" \
   --max-turns 10
 ```
 
-- `--bare`: 저장소나 `~/.claude`의 hook·skill·plugin·MCP·CLAUDE.md를 자동으로 읽지 않아 모든 머신에서 같은 결과를 냅니다. 구독 로그인을 쓰지 않으므로 `ANTHROPIC_API_KEY`가 필요합니다.
+- `--bare`: 저장소나 `~/.claude`의 hook·skill·사용자 명령·subagent·MCP·auto memory·CLAUDE.md를 자동으로 읽지 않아 머신마다 결과가 달라지는 요인을 줄입니다. 설정 파일의 권한 규칙은 계속 읽습니다. 구독 로그인과 `CLAUDE_CODE_OAUTH_TOKEN`을 쓰지 않으므로 `ANTHROPIC_API_KEY`(또는 `--settings`의 `apiKeyHelper`)가 필요합니다. Bedrock 등 클라우드 공급자 인증은 그대로 읽습니다.
 - 🟡 `--bare` 없이 `-p`를 실행하면 신뢰 확인 없이 프로젝트 `.claude/settings.json`의 hook과 `.mcp.json` 서버가 실행됩니다. 외부 PR 코드처럼 신뢰할 수 없는 저장소에서는 반드시 `--bare`를 씁니다.
 - `dontAsk`: 사전 허용한 도구 외에는 묻지 않고 거부합니다.
 - `--max-turns`: 반복 횟수 상한. 도달하면 오류로 종료합니다.
@@ -309,7 +313,7 @@ claude doctor
 - [ ] `claude --version`이 버전을 출력하는지
 - [ ] `claude doctor`에 설정 파일 오류나 경고가 없는지
 - [ ] `/status`의 인증 방식이 의도한 계정인지 (구독 / API 키)
-- [ ] 운영 서버의 기본 권한 모드가 `default` 또는 `plan`으로 지정되었는지
+- [ ] 운영 서버의 기본 권한 모드가 `default` 또는 `plan`으로 지정되었는지 (v2.1.283 이상은 지정하지 않으면 대화형 세션이 `auto`로 시작하므로 `permissions.defaultMode`나 `--permission-mode`로 명시)
 - [ ] `.env`·secret 경로에 `Read` deny 규칙이 있는지
 - [ ] CI 실행에 `--bare`와 `dontAsk`, 허용 도구 목록을 지정했는지
 
@@ -354,6 +358,6 @@ claude doctor
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

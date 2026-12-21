@@ -194,13 +194,14 @@ bundle exec rubocop hostlist.rb      # 프로젝트에 고정된 판으로 실�
 
 ## 7. 버전과 지원
 
-| 버전 | 상태(공식 branches 페이지, 2026-11-27) |
-|------|----------------------------------------|
-| 4.1  | preview                                |
-| 4.0  | normal maintenance(2025-12-25 출시)    |
-| 3.4  | normal maintenance                     |
-| 3.3  | legacy maintenance                     |
+| 버전 | 상태(공식 branches 페이지, 2026-11-27)  |
+|------|-----------------------------------------|
+| 4.1  | preview                                 |
+| 4.0  | normal maintenance(2025-12-25 출시)     |
+| 3.4  | normal maintenance                      |
+| 3.3  | legacy maintenance(EOL 2027-03-31 예정) |
 
+- 3.3은 legacy maintenance 단계이며 공식 branches 페이지의 예상 EOL은 2027-03-31입니다(확인일 2026-12-21). 3.2는 2026-04-01에 EOL이 되었습니다. 새 스크립트는 3.3을 대상으로 삼지 않습니다.
 - 새 버전은 대체로 매년 12월 25일에 나옵니다(4.0·3.4·3.3 출시일 기준). 운영 스크립트는 normal maintenance 버전을 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -264,6 +265,6 @@ bundle exec rubocop hostlist.rb      # 프로젝트에 고정된 판으로 실�
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

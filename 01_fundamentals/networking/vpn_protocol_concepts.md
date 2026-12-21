@@ -123,8 +123,10 @@ $ tcpdump -i eth0 -n udp port 51820
 
 12:00:01.001 IP 192.0.2.100.51820 > 203.0.113.1.51820: UDP, length 148
 12:00:01.002 IP 203.0.113.1.51820 > 192.0.2.100.51820: UDP, length 92
-12:00:01.003 IP 192.0.2.100.51820 > 203.0.113.1.51820: UDP, length 148
+12:00:01.003 IP 192.0.2.100.51820 > 203.0.113.1.51820: UDP, length 32
 ```
+
+148바이트는 Handshake Initiation, 92바이트는 Handshake Response, 32바이트는 데이터 없는 keepalive(transport data 헤더 16바이트 + 인증 태그 16바이트)입니다. 일반 데이터 패킷은 32바이트에 16바이트 단위로 패딩한 암호문 길이가 더해집니다.
 
 `192.0.2.100 ↔ 203.0.113.1 UDP` 트래픽만 보이고 내부 목적지·포트·내용은 전혀 보이지 않습니다.
 
@@ -331,6 +333,8 @@ Client NTLM Hash (16 bytes)
 | MPPE 키 파생    | 인증 키가 노출되면 세션 보호도 영향을 받음 |
 
 🟡 PPTP는 어떤 환경에서도 신규 도입하면 안 됩니다. 기존 레거시 시스템에서만 잔존합니다.
+
+🔵 Microsoft는 2024-10에 Windows Server RRAS의 PPTP·L2TP 사용 중단(deprecation)을 발표했고, "Features removed or no longer developed in Windows Server" 문서의 Windows Server 2028(Preview) 항목은 PPTP·L2TP 원격 접속 제거와 IKEv2·SSTP 전환을 안내합니다. Windows 클라이언트의 "Deprecated features" 목록에는 PPTP·L2TP 항목이 없습니다(2026-12-21 확인, preview 계획은 출시 전 바뀔 수 있음).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -919,7 +923,7 @@ Initiator ── Handshake Initiation (with MAC2) ──> Responder
 |-----------------|------------------------------|------------------|------------------|------------------|-----------------------|
 | 보안            | ❌ 취약                      | 구성에 따라 다름 | 구성에 따라 다름 | 구성에 따라 다름 | 구성에 따라 다름      |
 | 암호화 알고리즘 | RC4 (취약)                   | AES-CBC/GCM      | AES-GCM          | 설정한 cipher    | ChaCha20              |
-| PFS             | ❌                           | 설정 시 가능     | 설정 시 가능     | 구성에 따름      | 세션 재키             |
+| PFS             | ❌                           | 설정 시 가능     | 설정 시 가능     | TLS 모드 시 제공 | 세션 재키             |
 | 속도            | 환경 의존                    | 환경 의존        | 환경 의존        | 환경 의존        | 환경 의존             |
 | 오버헤드        | 구현·암호화 방식에 따라 가변 | 가변             | 가변             | 가변             | 데이터 패킷 기준 가변 |
 | NAT 통과        | 어려움                       | NAT-T 사용       | NAT-T 사용       | TCP/UDP 선택     | UDP 단일              |
@@ -931,6 +935,8 @@ Initiator ── Handshake Initiation (with MAC2) ──> Responder
 | 상태            | 폐기                         | 레거시           | 현역             | 현역             | 현역                  |
 
 > PFS(Perfect Forward Secrecy): 세션 키가 노출되더라도 과거의 다른 세션 키는 영향을 받지 않도록 매 세션마다 독립적인 키를 생성하는 특성입니다. Diffie-Hellman 임시 키 교환(Ephemeral DH)으로 구현하며, 장기 키 탈취 시 과거 통신 내용을 보호합니다.
+>
+> OpenVPN의 PFS는 TLS 모드에서 Control Channel의 TLS 핸드셰이크가 임시 DH/ECDH 키 교환을 쓸 때 성립합니다. TLS 1.3은 항상 임시 키 교환을 쓰고, TLS 1.2는 선택된 cipher suite에 따라 달라집니다. 정적 키 모드(`--secret`)에는 PFS가 없습니다(OpenVPN 매뉴얼의 TLS 모드·정적 키 모드 설명, 2026-12-21 확인).
 
 ### 포트 / 프로토콜 요약
 
@@ -1040,6 +1046,8 @@ PPTP              ── ❌ 신규 사용 금지
 - OpenVPN 2.7 변경 사항(epoch data 형식, `--secret` 기본 제거): [github.com/OpenVPN/openvpn Changes.md](https://github.com/OpenVPN/openvpn/blob/release/2.7/Changes.md) — ★★★☆☆
 - OpenVPN 지원 버전(2.7 full stable, 2.6 old stable): [community.openvpn.net Supported versions](https://community.openvpn.net/Pages/Supported%20versions) — ★★★☆☆
 - Noise Protocol: [noiseprotocol.org](https://noiseprotocol.org/noise.html) — ★★★☆☆
+- Microsoft Learn: [Features removed or no longer developed in Windows Server](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server) — ★★★☆☆ (확인일 2026-12-21)
+- Microsoft Learn: [Deprecated features in the Windows client](https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features) — ★★★☆☆ (확인일 2026-12-21)
 
 ---
 
@@ -1056,6 +1064,6 @@ PPTP              ── ❌ 신규 사용 금지
 
 **작성일**: 2026-06-29
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

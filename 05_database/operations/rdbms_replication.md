@@ -216,6 +216,8 @@ Primary                              Replica
 
 ### 설정
 
+아래 플러그인·변수 이름은 MySQL 8.0.26+ 기준입니다. 8.0.25 이하는 `rpl_semi_sync_master`(`semisync_master.so`)·`rpl_semi_sync_slave`(`semisync_slave.so`)와 `rpl_semi_sync_master_*` 변수를 씁니다. 같은 서버에 옛 이름과 새 이름 플러그인을 함께 설치할 수 없습니다.
+
 ```sql
 -- Primary
 INSTALL PLUGIN rpl_semi_sync_source SONAME 'semisync_source.so';
@@ -288,6 +290,8 @@ START REPLICA SQL_THREAD;
 ## 7. Failover
 
 ### 수동 Failover (전통 복제)
+
+**주의**: 승격 전에 옛 Primary가 다시 쓰기를 받지 않도록 막습니다(프로세스 중지, `super_read_only = ON`, 애플리케이션 연결·VIP·DNS 전환). 옛 Primary와 새 Primary가 동시에 쓰기를 받으면(split brain) 두 쪽 데이터가 갈라져 자동으로 합칠 수 없습니다. 비동기 복제에서는 옛 Primary에서 커밋됐지만 Replica에 오지 않은 트랜잭션이 사라질 수 있으므로, 옛 Primary의 binlog를 확인할 수 있으면 승격 전에 비교합니다.
 
 ```sql
 -- 1. Primary 중단 확인 후 Replica에서 실행
@@ -652,6 +656,6 @@ CHANGE REPLICATION SOURCE TO
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

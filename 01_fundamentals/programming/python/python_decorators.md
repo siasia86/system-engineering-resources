@@ -741,8 +741,9 @@ process_request()
 def func():
     pass
 
-# 실행 순서: decorator1(decorator2(decorator3(func)))
-# 안쪽부터 바깥쪽으로 적용
+# 적용 결과: decorator1(decorator2(decorator3(func)))
+# 정의할 때는 안쪽(decorator3)부터 적용되고,
+# 호출할 때는 바깥쪽(decorator1)의 wrapper가 가장 먼저 실행됨
 ```
 
 ### Tip 2: 데코레이터 체이닝
@@ -1089,16 +1090,18 @@ def expensive_function(n):
 
 # 실제: timer(cache(expensive_function))
 # cache가 안쪽, timer가 바깥쪽
-# 캐시된 결과도 타이머에 포함됨
+# 캐시 적중 호출도 측정됨(거의 0초로 기록)
 
-# 올바른 순서
+# 의도에 따라 순서 선택: 실제 계산 시간만 측정하려면
 @cache
 @timer
 def expensive_function(n):
     # cache(timer(expensive_function))
-    # 실제 계산 시간만 측정
+    # 캐시 적중 시 timer가 실행되지 않음(측정·출력 없음)
     pass
 ```
+
+순서에 정답은 없습니다. 모든 호출의 응답 시간을 보려면 `@timer`를 바깥에, 실제 계산만 측정하려면 `@cache`를 바깥에 둡니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -1148,6 +1151,6 @@ def expensive_function(n):
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

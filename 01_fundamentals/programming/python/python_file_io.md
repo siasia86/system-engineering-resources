@@ -362,6 +362,8 @@ for user in users:
     print(user)
 ```
 
+이 예제는 단순 `split(',')`이라 `"Seoul, KR"`처럼 따옴표 안에 쉼표가 있는 값을 잘못 나눕니다. 실제 CSV는 표준 라이브러리 `csv` 모듈(`csv.reader`, `csv.DictReader`)과 `open(..., newline='')`을 사용합니다.
+
 ### 예제 3: 설정 파일 읽기/쓰기
 
 ```python
@@ -370,12 +372,12 @@ from pathlib import Path
 
 def save_config(config, filename='config.json'):
     path = Path(filename)
-    path.write_text(json.dumps(config, indent=2, ensure_ascii=False))
+    path.write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding='utf-8')
 
 def load_config(filename='config.json'):
     path = Path(filename)
     if path.exists():
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding='utf-8'))
     return {}
 
 # 사용
@@ -721,6 +723,6 @@ content = data_file.read_text()
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

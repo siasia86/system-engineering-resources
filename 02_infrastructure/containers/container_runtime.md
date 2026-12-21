@@ -104,7 +104,8 @@ cgroupDriver: systemd
 ```
 
 🟡 kubeadm v1.22+는 `cgroupDriver` 미설정 시 자동으로 `systemd`로 설정합니다.
-🟡 containerd 1.x는 RuntimeConfig CRI RPC를 지원하지 않습니다. Kubernetes 공식 블로그는 containerd v1.y를 지원하는 마지막 버전이 v1.35이고 v1.36.0부터 지원을 끊는다고 밝혔습니다. kubelet을 v1.36 이상으로 올리기 전이나 같이 containerd를 v2.0 이상으로 올리고, `kubelet_cri_losing_support` 지표로 대상 노드를 미리 찾습니다([Kubernetes 블로그](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-GA/), 확인일 2026-12-14).
+
+🟡 containerd 1.x는 RuntimeConfig CRI RPC를 지원하지 않습니다. Kubernetes 공식 블로그는 containerd v1.y를 지원하는 마지막 버전이 v1.35이고 v1.36.0부터 지원을 끊는다고 밝혔습니다. kubelet을 v1.36 이상으로 올리기 전이나 같이 containerd를 v2.0 이상으로 올리고, `kubelet_cri_losing_support` 지표로 대상 노드를 미리 찾습니다([Kubernetes 블로그](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-ga/), 확인일 2026-12-14). 이 RPC를 지원하는 런타임(containerd 2.0 이상, CRI-O 1.28 이상)에서는 kubelet이 cgroup driver를 런타임에서 자동으로 알아내므로, 런타임 설정(`SystemdCgroup` 등)이 기준이 됩니다([Container Runtimes](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -275,6 +276,6 @@ sysctl net.ipv4.ip_forward
 
 **작성일**: 2026-05-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

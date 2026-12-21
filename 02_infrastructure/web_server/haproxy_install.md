@@ -237,8 +237,8 @@ frontend https_front
     mode http
     http-request redirect scheme https unless { ssl_fc }
 
-    # HSTS
-    http-response set-header Strict-Transport-Security "max-age=31536000"
+    # HSTS (2년, Mozilla 설정 생성기 기본값)
+    http-response set-header Strict-Transport-Security "max-age=63072000"
 
     default_backend web_back
 ```
@@ -281,11 +281,17 @@ backend web_back
 ### Tip 3: 소켓으로 런타임 제어
 
 ```bash
-# 서버 일시 비활성화 (배포 시)
+# 서버 일시 비활성화 (배포 시, maint 상태: 트래픽·헬스체크 모두 중단)
 echo "disable server web_back/web1" | sudo socat stdio /run/haproxy/admin.sock
 
-# 서버 재활성화
+# 서버 재활성화 (ready 상태)
 echo "enable server web_back/web1" | sudo socat stdio /run/haproxy/admin.sock
+
+# 관리 상태를 이름으로 지정: maint는 disable, ready는 enable과 같음
+# drain은 부하 분산에서만 제외하고 헬스체크와 새 지속(persistent) 연결은 허용
+echo "set server web_back/web1 state drain" | sudo socat stdio /run/haproxy/admin.sock
+echo "set server web_back/web1 state maint" | sudo socat stdio /run/haproxy/admin.sock
+echo "set server web_back/web1 state ready" | sudo socat stdio /run/haproxy/admin.sock
 
 # 현재 상태 확인
 echo "show stat" | sudo socat stdio /run/haproxy/admin.sock | cut -d',' -f1,2,18
@@ -320,6 +326,7 @@ sudo tail -50 /var/log/haproxy.log
 - HAProxy Documentation: [docs.haproxy.org](https://docs.haproxy.org/) — ★★★☆☆
 - HAProxy 3.4 Configuration Manual: [docs.haproxy.org/3.4/configuration.html](https://docs.haproxy.org/3.4/configuration.html) — ★★★☆☆
 - `option httpchk` 버전 문자열의 헤더 삽입 거부(2.8 이상): [git.haproxy.org src/tcpcheck.c](https://git.haproxy.org/?p=haproxy-3.4.git;a=blob;f=src/tcpcheck.c) — ★★★☆☆
+- HAProxy Management Guide (Runtime API `set server ... state`): [docs.haproxy.org/3.4/management.html](https://docs.haproxy.org/3.4/management.html) — ★★★☆☆
 - 관련 문서: [HAProxy 핵심 개념](./haproxy_concepts.md), [HAProxy 운영 가이드](./haproxy_operations_guide.md)
 
 ---
@@ -337,6 +344,6 @@ sudo tail -50 /var/log/haproxy.log
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

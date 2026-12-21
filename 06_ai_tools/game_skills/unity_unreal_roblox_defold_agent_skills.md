@@ -108,7 +108,7 @@ claude plugin install unity@unity-agent-plugin --scope local
 - 설치 확인: `/unity:`를 입력하면 skill이 slash 메뉴에 보이고, `/plugin`에서 `unity`가 켜져 있는지 봅니다.
 - 범위: user(모든 프로젝트), project(저장소를 쓰는 모두와 공유), local(이 저장소의 나만).
 - 갱신: 문서는 "Auto update is off by default for third-party marketplaces"라고 적었습니다. 필요하면 `/plugin marketplace update unity-agent-plugin`으로 직접 갱신합니다.
-- 공식 문서가 밝힌 한계: 단순한 uGUI 작업은 plugin이 있어도 큰 차이가 없고, Sonnet 5에서는 주로 정확도(최신 방식 선택)를 보탠다고 적었습니다.
+- 공식 문서가 밝힌 한계: 단순한 uGUI 작업은 plugin이 있어도 큰 차이가 없습니다. Sonnet 5는 plugin 없이도 Unity 기능 대부분을 만들지만 옛 방식을 기본으로 고르므로, plugin은 주로 정확성(최신 방식 선택)을 보탠다고 적었습니다("On Sonnet 5, the plugin mainly supplies correctness", [Unity's plugin for Claude Code](https://docs.unity.com/en-us/ai/unity-plugin/claude-code) Limitations, 확인일 2026-12-21).
 - 🟡 미검증: 위 명령은 공식 문서 그대로이며 실행하지 않았습니다.
 
 ### 2.2 IvanMurzak/Unity-MCP
@@ -525,6 +525,6 @@ Defold 프로젝트에 복사해 쓰는 `AGENTS.md`와 skill 13개 묶음입니�
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

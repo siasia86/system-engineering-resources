@@ -1,6 +1,6 @@
 # Kiro CLI Command Reference
 
-> 🟡 이 문서는 Kiro CLI 2.x(V2 하네스, 일부 Classic 화면 전용 기능 포함) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌었고 hooks·권한·에이전트 설정 형식과 일부 명령이 달라졌습니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택하며 변경 내용은 [Upgrade from CLI 2.x](https://kiro.dev/docs/cli/v3/)에서 확인합니다. 최신 버전은 3.8.2(2026-12-03)입니다(확인일 2026-12-08).
+> 🟡 이 문서는 Kiro CLI 2.x(V2 하네스, 일부 Classic 화면 전용 기능 포함) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌었고 hooks·권한·에이전트 설정 형식과 일부 명령이 달라졌습니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택하며 변경 내용은 [Upgrade from CLI 2.x](https://kiro.dev/docs/cli/v3/)에서 확인합니다. 최신 버전은 3.13.0(2026-12-18)입니다(확인일 2026-12-21).
 
 ## 목차
 
@@ -2480,11 +2480,13 @@ kiro-cli settings open
 | Claude Haiku 5.5                    | 0.06x (100K 토큰 초과 0.3x)        | 1M       | Active                  |
 | Claude Opus 5 / 4.8 / 4.7, Sonnet 5 | 2.2x / 2.2x / 2.2x, 1.3x           | 1M       | Active                  |
 | GPT-5.6 Sol / Terra / Luna          | 4.4x / 2.2x / 0.6x (272K 초과 2배) | 1M       | Active                  |
+| Grok 4.7                            | 2.7x (200K 초과 5.4x)              | 500K     | Active                  |
+| Amazon Ergo                         | 1.2x                               | 1M       | Experimental (Preview)  |
 | Kimi K3                             | 2.4x                               | 1M       | Active (미국 리전 전용) |
 | GLM-5                               | 0.5x                               | 200K     | Active (미국 리전 전용) |
 | MiniMax M2.1                        | 0.15x                              | 200K     | Experimental            |
 
-🟡 `claude-sonnet-4`(공식 표기 Claude Sonnet 4.0)는 2026-10-14에 지원이 종료(EOL)되어 사용 가능 목록에서 뺐습니다. 공식 문서에는 이 밖에도 엔터프라이즈 프리뷰·실험 모델과 Claude Opus 4.5·Sonnet 4.5(200K) 같은 이전 모델이 있으며, 전체 목록은 [Kiro 모델 수명 주기](https://kiro.dev/docs/models/available-models/)에서 확인합니다. Claude Opus 4.6·Sonnet 4.6·Haiku 4.5는 Active이며 공시된 EOL 날짜는 없습니다(확인일 2026-12-14).
+🟡 `claude-sonnet-4`(공식 표기 Claude Sonnet 4.0)는 2026-10-14에 지원이 종료(EOL)되어 사용 가능 목록에서 뺐습니다. 공식 문서에는 이 밖에도 엔터프라이즈 프리뷰·실험 모델과 Claude Opus 4.5·Sonnet 4.5(200K) 같은 이전 모델이 있으며, 전체 목록은 [Kiro 모델 수명 주기](https://kiro.dev/docs/models/available-models/)에서 확인합니다. Claude Opus 4.6·Sonnet 4.6·Haiku 4.5는 Active이며 공시된 EOL 날짜는 없습니다. Grok 4.7(2026-11-10 출시)과 Amazon Ergo(2026-12-01 출시, 미리보기)는 Free 플랜에서 쓸 수 없고, Kimi K3·Amazon Ergo는 AWS 서비스 약관의 출력 면책(indemnity) 대상에서 제외됩니다(확인일 2026-12-21).
 
 ### 모델 변경 방법
 
@@ -2695,7 +2697,7 @@ kiro-cli chat --delete-session <ID>   # 대화 삭제
 - Kiro CLI Documentation: [kiro.dev](https://kiro.dev/docs/cli/) — ★★★☆☆
 - Kiro CLI 2.x → V3 업그레이드(제거된 명령·변경 사항): [kiro.dev/docs/cli/v3](https://kiro.dev/docs/cli/v3/) — ★★★☆☆ (확인일 2026-12-08)
 - Kiro CLI 3.0.0 변경 이력(V3 기본, 제거된 명령): [kiro.dev/changelog/cli/3-0](https://kiro.dev/changelog/cli/3-0/) — ★★★☆☆ (확인일 2026-12-08)
-- Kiro CLI 변경 이력(최신 버전): [kiro.dev/changelog/cli](https://kiro.dev/changelog/cli/) — ★★★☆☆ (확인일 2026-12-08)
+- Kiro CLI 변경 이력(최신 버전): [kiro.dev/changelog/cli](https://kiro.dev/changelog/cli/) — ★★★☆☆ (확인일 2026-12-21)
 - Kiro CLI 명령 레퍼런스(서브커맨드·`chat` 옵션): [kiro.dev/docs/reference/cli-commands](https://kiro.dev/docs/reference/cli-commands/) — ★★★☆☆ (확인일 2026-12-08)
 - Kiro 슬래시 명령 레퍼런스: [kiro.dev/docs/reference/slash-commands](https://kiro.dev/docs/reference/slash-commands/) — ★★★☆☆ (확인일 2026-12-08)
 - Kiro CLI 설정 레퍼런스(Classic 전용 표시, `chat.agentEngine`): [kiro.dev/docs/reference/settings](https://kiro.dev/docs/reference/settings/) — ★★★☆☆ (확인일 2026-12-08)
@@ -2723,6 +2725,6 @@ kiro-cli chat --delete-session <ID>   # 대화 삭제
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

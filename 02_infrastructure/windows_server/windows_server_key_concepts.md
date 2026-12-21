@@ -985,17 +985,17 @@ Hotpatch(그 다음 2개월): 기준선 위에 메모리 패치, 재부팅 불�
 계획되지 않은 기준선: Hotpatch로 낼 수 없는 긴급 수정 시 그 달의 Hotpatch를 대체(재부팅)
 ```
 
-| 항목              | 내용                                                                            |
-|-------------------|---------------------------------------------------------------------------------|
-| 대상 (Azure)      | Azure VM·Azure Local VM: **Datacenter: Azure Edition** 지정 이미지 (2022, 2025) |
-| 대상 (온프레미스) | Azure Arc 연결 **2025 Standard·Datacenter** (Arc 포털에서 활성화)               |
-| 패치 범위         | Windows 보안 업데이트 (일반 채널과 내용 동일)                                   |
-| 미포함            | 비보안 업데이트, .NET 업데이트, 드라이버·펌웨어 등 Windows 외 업데이트          |
-| 재부팅            | 계획상 연 4회(기준선) + 계획되지 않은 기준선 + Hotpatch 미포함 업데이트         |
-| 롤백              | 자동 롤백 없음. 최신 업데이트 제거 후 마지막 정상 기준선 설치(재부팅)           |
-| 관리 도구         | Azure: 자동 VM 게스트 패치 / Arc: Azure Update Manager, Group Policy, SConfig   |
+| 항목              | 내용                                                                                                         |
+|-------------------|--------------------------------------------------------------------------------------------------------------|
+| 대상 (Azure)      | Azure VM·Azure Local VM: **Datacenter: Azure Edition** 지정 이미지 (2025. 2022는 2026-10-13 종료, 아래 참고) |
+| 대상 (온프레미스) | Azure Arc 연결 **2025 Standard·Datacenter** (Arc 포털에서 활성화)                                            |
+| 패치 범위         | Windows 보안 업데이트 (일반 채널과 내용 동일)                                                                |
+| 미포함            | 비보안 업데이트, .NET 업데이트, 드라이버·펌웨어 등 Windows 외 업데이트                                       |
+| 재부팅            | 계획상 연 4회(기준선) + 계획되지 않은 기준선 + Hotpatch 미포함 업데이트                                      |
+| 롤백              | 자동 롤백 없음. 최신 업데이트 제거 후 마지막 정상 기준선 설치(재부팅)                                        |
+| 관리 도구         | Azure: 자동 VM 게스트 패치 / Arc: Azure Update Manager, Group Policy, SConfig                                |
 
-🟡 Windows Server 2022 Datacenter: Azure Edition Core의 Hotpatch는 Lifecycle 페이지 기준 **Mainstream 지원 종료(2026-10-13)까지** 지원됩니다. 새 배포는 2025를 기준으로 계획합니다.
+🟡 Windows Server 2022 Datacenter: Azure Edition Core의 Hotpatch는 Lifecycle 페이지 기준 **Mainstream 지원 종료(2026-10-13)까지** 지원됩니다. 이 날짜가 지났으므로 2022는 Hotpatch 지원 대상에서 빠진 것으로 보고 기존 VM의 업데이트 방식을 확인합니다. Hotpatch 문서의 지원 이미지 표에는 2022 SKU가 아직 남아 있습니다(2026-12-21 확인). 새 배포는 2025를 기준으로 계획합니다.
 
 🟡 Arc 기반 Hotpatch 비용과 Azure 혜택은 [에디션 문서의 Azure·하이브리드 혜택](./windows_server_editions_licensing.md#9-azure하이브리드-혜택)을 참고합니다.
 
@@ -1245,6 +1245,6 @@ Get-ADComputer -Filter * | Select-Object Name, OperatingSystem
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -87,6 +87,8 @@ mysql -e "SHOW VARIABLES LIKE 'innodb_buffer_pool_size'"
 | `interactive_timeout` | 28800     | 600                  | 대화형 세션 타임아웃      |
 | `thread_cache_size`   | -1 (자동) | 16~64                | 스레드 재사용 캐시        |
 
+🟡 `wait_timeout`을 줄이면 애플리케이션 커넥션 풀의 유휴 연결이 서버에서 먼저 끊겨 `MySQL server has gone away`(2006)·`Lost connection`(2013) 오류가 날 수 있습니다. 풀의 최대 유휴 시간·연결 수명(예: HikariCP `maxLifetime`)을 `wait_timeout`보다 짧게 맞춘 뒤 줄입니다.
+
 ### max_connections 결정
 
 ```sql
@@ -320,6 +322,6 @@ ORDER BY VARIABLE_NAME;
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

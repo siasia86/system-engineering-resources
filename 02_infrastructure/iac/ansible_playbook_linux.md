@@ -194,25 +194,27 @@ ansible all -m ansible.builtin.copy -a "src=/tmp/test.txt dest=/tmp/test.txt"
         name: nginx
         state: present
         update_cache: true
-      when: ansible_os_family == "Debian"
+      when: ansible_facts['os_family'] == "Debian"
 
     - name: RedHat 계열
       ansible.builtin.dnf:
         name: nginx
         state: present
-      when: ansible_os_family == "RedHat"
+      when: ansible_facts['os_family'] == "RedHat"
 ```
 
-### 자주 쓰는 `ansible_*` 변수
+### 자주 쓰는 fact
 
-| 변수                           | 예시 값            | 설명             |
-|--------------------------------|--------------------|------------------|
-| `ansible_os_family`            | `Debian`, `RedHat` | OS 계열          |
-| `ansible_distribution`         | `Ubuntu`, `Rocky`  | 배포판 이름      |
-| `ansible_distribution_version` | `22.04`, `9.3`     | 버전             |
-| `ansible_hostname`             | `ubuntu22`         | 호스트명         |
-| `ansible_default_ipv4.address` | `192.0.2.151`      | 기본 IP          |
-| `ansible_memtotal_mb`          | `28610`            | 전체 메모리 (MB) |
+| fact (`ansible_facts[...]`)                | 예시 값            | 설명             |
+|--------------------------------------------|--------------------|------------------|
+| `ansible_facts['os_family']`               | `Debian`, `RedHat` | OS 계열          |
+| `ansible_facts['distribution']`            | `Ubuntu`, `Rocky`  | 배포판 이름      |
+| `ansible_facts['distribution_version']`    | `22.04`, `9.3`     | 버전             |
+| `ansible_facts['hostname']`                | `ubuntu22`         | 호스트명         |
+| `ansible_facts['default_ipv4']['address']` | `192.0.2.151`      | 기본 IP          |
+| `ansible_facts['memtotal_mb']`             | `28610`            | 전체 메모리 (MB) |
+
+🟡 같은 fact를 최상위 변수(`ansible_os_family`, `ansible_distribution` 등)로 읽는 방식은 `INJECT_FACTS_AS_VARS=True` 기본값에 기대며, ansible-core 2.20부터 이 기본값이 deprecated로 표시되고 2.24까지 `False`로 바뀔 예정입니다. 2.20 이상에서는 이렇게 읽을 때 deprecation 경고가 나옵니다. 이 문서의 예시는 `ansible_facts`에서 `ansible_` 접두사를 뺀 이름으로 읽습니다. `ansible_host`, `ansible_user` 같은 연결 변수는 fact가 아니므로 그대로 씁니다.
 
 ---
 
@@ -230,7 +232,7 @@ ansible all -m ansible.builtin.copy -a "src=/tmp/test.txt dest=/tmp/test.txt"
       ansible.builtin.apt:
         update_cache: true
         upgrade: safe
-      when: ansible_os_family == "Debian"
+      when: ansible_facts['os_family'] == "Debian"
 
     - name: 필수 패키지 설치
       ansible.builtin.package:
@@ -288,6 +290,6 @@ ansible all -m ansible.builtin.copy -a "src=/tmp/test.txt dest=/tmp/test.txt"
 
 **작성일**: 2026-05-19
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

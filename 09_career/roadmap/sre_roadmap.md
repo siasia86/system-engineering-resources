@@ -1602,7 +1602,7 @@ GitOps:
 - Kubernetes for Absolute Beginners
 - Terraform for Beginners
 
-**A Cloud Guru**
+**Pluralsight (구 A Cloud Guru, 2025-05 통합)**
 - AWS Certified CloudOps Engineer - Associate (구 SysOps Administrator)
 - Kubernetes Deep Dive
 
@@ -1612,7 +1612,7 @@ GitOps:
 - AWS Free Tier
 - Google Cloud Free Tier
 - Katacoda (Kubernetes, 2022-06 공개 서비스 종료)
-- Play with Docker
+- Play with Docker (2026-03-01부터 사용 중단 공지, 2026-12-21 확인)
 - HCP Terraform (구 Terraform Cloud)
 
 **CTF & Challenges**
@@ -2086,6 +2086,7 @@ Staff/Principal (8년+):
 - Terraform Cloud → HCP Terraform 이름 변경: [hashicorp.com](https://www.hashicorp.com/blog/introducing-the-infrastructure-cloud) — ★★★☆☆
 - Safety CLI (`check` 폐기, `scan` 대체): [github.com/pyupio/safety](https://github.com/pyupio/safety) — ★★★☆☆
 - Katacoda 종료 안내: [oreilly.com](https://www.oreilly.com/online-learning/leveraging-katacoda-technology.html) — ★★★☆☆
+- A Cloud Guru 요금제 Pluralsight 전환 안내: [pluralsight.com](https://www.pluralsight.com/resources/blog/cloud/new-pluralsight-cloud-plan-overview) — ★★★☆☆
 - Terraform azurerm `azurerm_virtual_machine`(superseded, 기능 동결): [registry.terraform.io](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/virtual_machine) — ★★★☆☆
 - 저장소 gitleaks 가이드(`detect` deprecated, `git` 모드): [gitleaks_guide.md](../../04_security/hardening/gitleaks_guide.md)
 
@@ -2104,6 +2105,6 @@ Staff/Principal (8년+):
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

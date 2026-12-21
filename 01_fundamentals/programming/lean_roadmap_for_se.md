@@ -148,7 +148,7 @@ cd se_lean
 lake build
 ```
 
-프로젝트가 생성되면 `lakefile.toml`(기본값, `lake new se_lean std.lean`으로 만들면 `lakefile.lean`), `Main.lean`, toolchain 설정을 확인합니다. CI에서는 개발자 로컬의 암묵적인 전역 설정에 의존하지 않고 저장소의 버전 설정과 lock 상태를 함께 관리합니다.
+프로젝트가 생성되면 `lakefile.toml`(기본값, `lake new se_lean std.lean`으로 만들면 `lakefile.lean`), `Main.lean`, toolchain 설정(`lean-toolchain`)을 확인합니다. 의존성의 고정 상태는 `lake-manifest.json`에 기록됩니다. CI에서는 개발자 로컬의 암묵적인 전역 설정에 의존하지 않고 저장소의 버전 설정과 lock 상태를 함께 관리합니다.
 
 ### 소스 파일 확인 명령
 
@@ -205,6 +205,8 @@ CI artifact and review
 | 증명 완결성      | `lake build`                | 남은 goal과 오류 메시지 분석   |
 | 공리 의존성      | `#print axioms theoremName` | 허용 공리 정책과 비교          |
 | 재현성           | 고정 toolchain + CI 빌드    | 로컬 전역 설정 제거            |
+
+🟡 증명을 `sorry`로 비워 두어도 Lean은 경고(`declaration uses 'sorry'`)만 내고 `lake build`는 성공합니다. 빌드 성공만으로 증명 완결을 판단하지 말고, `#print axioms` 결과에 `sorryAx`가 없는지 확인하거나 CI에서 `lake build --wfail`처럼 경고를 실패로 처리합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -279,7 +281,7 @@ Lean 프로젝트를 운영 코드에 연결할 때는 증명 성공만 확인�
 ### CI 기본 단계
 
 ```bash
-lake build
+lake build --wfail   # sorry 등 경고가 있으면 실패
 ```
 
 ### 운영 체크리스트
@@ -333,6 +335,6 @@ lake build
 
 **작성일**: 2026-09-11
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

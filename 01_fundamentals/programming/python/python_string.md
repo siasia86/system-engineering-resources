@@ -44,6 +44,11 @@ s.strip('! ')   # 'Hello, World' (지정 문자 제거)
 "hello world".title()  # 'Hello World'
 "hello world".capitalize()  # 'Hello world'
 "Hello".swapcase()    # 'hELLO'
+
+# strip()의 인자는 접두사·접미사가 아니라 "제거할 문자 집합"
+"catalog.log".rstrip('.log')        # 'cata' ('.', 'l', 'o', 'g'가 아닌 문자가 나올 때까지 제거)
+"catalog.log".removesuffix('.log')  # 'catalog' (3.9+, 정확히 일치할 때만 제거)
+"v1.2.3".removeprefix('v')          # '1.2.3'
 ```
 
 ### 분할/결합
@@ -272,6 +277,8 @@ for name, status, cpu in rows:
     print(f"{name:<12} {status:<10} {cpu:>6}")
 ```
 
+폭 지정은 글자 수 기준입니다. 터미널에서 한글은 보통 2칸을 차지하므로 한글 머리글이나 값이 섞이면 열이 어긋납니다. 정확히 맞춰야 하면 `unicodedata.east_asian_width()`로 표시 폭을 계산해 채웁니다.
+
 ### 경로 문자열 처리
 
 ```python
@@ -329,6 +336,6 @@ stem = name.rsplit('.', 1)[0]  # 'access'
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

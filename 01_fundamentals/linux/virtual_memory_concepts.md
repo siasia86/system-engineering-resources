@@ -146,13 +146,13 @@ cat /proc/meminfo | grep -E "Cached|Buffers|Dirty|Writeback"
 
 ```bash
 # dirty page 비율 한도 (free + 회수 가능 페이지 기준 %)
-cat /proc/sys/vm/dirty_ratio          # 기본 20% — 초과 시 쓰기 블록
-cat /proc/sys/vm/dirty_background_ratio  # 기본 10% — 초과 시 백그라운드 flush
+cat /proc/sys/vm/dirty_ratio          # 커널 기본 20% — 초과 시 쓰는 프로세스가 직접 flush하며 대기
+cat /proc/sys/vm/dirty_background_ratio  # 커널 기본 10% — 초과 시 백그라운드 flush
 
 # flush 주기 (100분의 1초 단위, 기본 500 = 5초)
 cat /proc/sys/vm/dirty_writeback_centisecs
 
-# 캐시 강제 해제 (긴급 시만 사용)
+# 캐시 강제 해제 (시험·디버깅 때만. 커널이 메모리 부족 때 스스로 회수함)
 sync && echo 3 > /proc/sys/vm/drop_caches
 # 1=page cache, 2=dentries/inodes, 3=전체
 ```
@@ -274,12 +274,12 @@ cat /proc/pressure/memory
 
 ### 자주 하는 실수
 
-| 실수                       | 결과                 | 올바른 방법            |
-|----------------------------|----------------------|------------------------|
-| `free` 의 `free` 컬럼만 봄 | 메모리 부족으로 오해 | `available` 컬럼 확인  |
-| `drop_caches` 남용         | 성능 저하            | 긴급 시만 사용         |
-| swap 없이 운영             | OOM 즉시 kill        | 최소 RAM 50% swap 확보 |
-| `swappiness=0` 설정        | swap 비활성화로 오해 | `10` 권장              |
+| 실수                       | 결과                 | 올바른 방법                          |
+|----------------------------|----------------------|--------------------------------------|
+| `free` 의 `free` 컬럼만 봄 | 메모리 부족으로 오해 | `available` 컬럼 확인                |
+| `drop_caches` 남용         | 성능 저하            | 시험·측정 때만 사용, OOM 대책 아님   |
+| swap 없이 운영             | OOM 즉시 kill        | 워크로드에 맞는 swap(또는 zram) 확보 |
+| `swappiness=0` 설정        | swap 비활성화로 오해 | `10` 권장                            |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -307,6 +307,6 @@ cat /proc/pressure/memory
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

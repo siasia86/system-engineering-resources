@@ -114,9 +114,10 @@ ps aux --sort=-%mem | head -11
 # 메모리 상세 (캐시/버퍼 포함)
 cat /proc/meminfo | grep -E "MemTotal|MemFree|MemAvailable|SwapTotal|SwapFree|Cached|Buffers"
 
-# cgroup 메모리 확인
-cat /sys/fs/cgroup/<service>/memory.current
-cat /sys/fs/cgroup/<service>/memory.max
+# cgroup 메모리 확인 (systemd 서비스는 system.slice 아래에 있음)
+cat /sys/fs/cgroup/system.slice/<service>.service/memory.current
+cat /sys/fs/cgroup/system.slice/<service>.service/memory.max
+systemctl show <service> -p MemoryCurrent -p MemoryMax
 ```
 
 ### 메모리 누수 의심 프로세스 추적
@@ -153,8 +154,8 @@ strace -p <pid> -e trace=read,write,openat
 # 1. 원인 프로세스 확인
 dmesg | grep -i "killed process"
 
-# 2. 즉시 메모리 확보 (캐시 해제)
-sync && echo 3 > /proc/sys/vm/drop_caches
+# 2. 현재 여유 메모리 확인 (MemAvailable 기준)
+grep -E "MemAvailable|SwapFree" /proc/meminfo
 
 # 3. 메모리 많이 쓰는 프로세스 재시작 또는 kill
 kill -9 <pid>
@@ -166,10 +167,14 @@ mkswap /swapfile
 swapon /swapfile
 ```
 
+OOM killer는 회수할 수 있는 페이지 캐시를 먼저 회수한 뒤에도 메모리가 모자랄 때 동작합니다. 그래서 OOM 상황에서 `drop_caches`로 캐시를 비워도 확보되는 메모리가 거의 없고, 이후 디스크 읽기만 늘어납니다. 메모리 확보는 원인 프로세스 정리와 swap 추가로 합니다.
+
+swap 파일은 파일시스템에 따라 `fallocate`로 만든 파일을 쓸 수 없습니다(예: Btrfs는 `btrfs filesystem mkswapfile` 사용). `swapon`이 "holes" 오류를 내면 `dd if=/dev/zero of=/swapfile bs=1M count=2048`로 만듭니다.
+
 ### 중요 프로세스 OOM kill 방지
 
 ```bash
-# 임시 (재부팅 시 초기화)
+# 임시 (해당 프로세스가 끝나거나 재시작되면 사라짐)
 echo -1000 > /proc/<pid>/oom_score_adj
 
 # 영구 (systemd 서비스)
@@ -177,6 +182,7 @@ echo -1000 > /proc/<pid>/oom_score_adj
 # [Service]
 # OOMScoreAdjust=-500
 systemctl daemon-reload
+systemctl restart <service>
 ```
 
 🟡 `-1000` 설정 시 해당 프로세스가 메모리 누수를 일으키면 시스템 전체 hang으로 이어질 수 있습니다.
@@ -225,10 +231,14 @@ echo 2 > /proc/sys/vm/overcommit_memory
 echo 80 > /proc/sys/vm/overcommit_ratio   # RAM의 80%까지만 허용
 
 # 영구 적용
-echo "vm.overcommit_memory=2" >> /etc/sysctl.conf
-echo "vm.overcommit_ratio=80" >> /etc/sysctl.conf
-sysctl -p
+cat > /etc/sysctl.d/90-overcommit.conf <<'EOF'
+vm.overcommit_memory = 2
+vm.overcommit_ratio = 80
+EOF
+sysctl -p /etc/sysctl.d/90-overcommit.conf
 ```
+
+주의: `overcommit_memory=2`에서 한도는 `swap + RAM * overcommit_ratio / 100`입니다(`/proc/meminfo`의 `CommitLimit`). swap이 작은 서버에서 낮은 ratio를 쓰면 실제 메모리가 남아 있어도 `fork`·`malloc`이 실패할 수 있으므로 `Committed_AS`와 비교한 뒤 적용합니다.
 
 ### vm.swappiness 조정
 
@@ -238,17 +248,23 @@ sysctl -p
 echo 10 > /proc/sys/vm/swappiness
 
 # 영구 적용
-echo "vm.swappiness=10" >> /etc/sysctl.conf
+echo "vm.swappiness = 10" > /etc/sysctl.d/90-swappiness.conf
+sysctl -p /etc/sysctl.d/90-swappiness.conf
 ```
 
 ### OOM 발생 시 자동 재부팅 (최후 수단)
 
 ```bash
 # sysctl 설정
-echo "kernel.panic_on_oom=1" >> /etc/sysctl.conf
-echo "kernel.panic=30" >> /etc/sysctl.conf   # 30초 후 재부팅
-sysctl -p
+cat > /etc/sysctl.d/90-panic-on-oom.conf <<'EOF'
+vm.panic_on_oom = 1
+# panic 후 30초 뒤 재부팅
+kernel.panic = 30
+EOF
+sysctl -p /etc/sysctl.d/90-panic-on-oom.conf
 ```
+
+`panic_on_oom`은 `vm.` 아래 매개변수입니다(`/proc/sys/vm/panic_on_oom`, 기본값 0). `panic_on_oom=1`은 cgroup 한도나 mempolicy·cpuset으로 제한된 OOM에서는 panic하지 않고 해당 범위의 프로세스만 kill합니다. 이런 경우에도 panic하려면 `2`를 씁니다. 파일 위치와 우선순위는 [sysctl 커널 매개변수](./sysctl_kernel_parameters.md)를 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -272,12 +288,12 @@ sudo smem -r -k | head -15
 
 ### 자주 하는 실수
 
-| 실수                            | 결과          | 올바른 방법                        |
-|---------------------------------|---------------|------------------------------------|
-| 중요 프로세스 전부 `-1000` 설정 | 시스템 hang   | 핵심 1~2개만 설정                  |
-| swap 없이 운영                  | OOM 즉시 kill | 최소 RAM의 50% swap 확보           |
-| `drop_caches` 남용              | 성능 저하     | 캐시는 커널이 관리, 긴급 시만 사용 |
-| `overcommit=1` 운영 서버 적용   | OOM 빈발      | 워크로드별 검토 (Redis는 `1` 권장) |
+| 실수                            | 결과          | 올바른 방법                          |
+|---------------------------------|---------------|--------------------------------------|
+| 중요 프로세스 전부 `-1000` 설정 | 시스템 hang   | 핵심 1~2개만 설정                    |
+| swap 없이 운영                  | OOM 즉시 kill | 워크로드에 맞는 swap(또는 zram) 확보 |
+| `drop_caches` 남용              | 성능 저하     | 캐시는 커널이 관리, OOM 대책 아님    |
+| `overcommit=1` 운영 서버 적용   | OOM 빈발      | 워크로드별 검토 (Redis는 `1` 권장)   |
 
 ### cgroup v2 메모리 관련 파일 정리
 
@@ -331,6 +347,6 @@ sudo smem -r -k | head -15
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

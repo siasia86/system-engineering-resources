@@ -232,7 +232,7 @@ kubectl describe node <node> | sed -n '/Conditions:/,/Addresses:/p'
 kubectl get pods -A --field-selector=status.phase=Failed
 ```
 
-리눅스 노드의 기본 hard eviction 임계값은 `memory.available<100Mi`, `nodefs.available<10%`, `nodefs.inodesFree<5%`, `imagefs.available<15%`입니다. kubelet 설정(`evictionHard`)으로 바꿀 수 있으므로 실제 값은 노드 설정에서 확인합니다.
+리눅스 노드의 기본 hard eviction 임계값은 `memory.available<100Mi`, `nodefs.available<10%`, `nodefs.inodesFree<5%`, `imagefs.available<15%`, `imagefs.inodesFree<5%`입니다(2026-12-21 공식 문서 확인). kubelet 설정(`evictionHard`)으로 바꿀 수 있으므로 실제 값은 노드 설정에서 확인합니다.
 
 조치 기준:
 
@@ -426,6 +426,6 @@ kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

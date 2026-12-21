@@ -1,7 +1,7 @@
 # AI 2D 게임 에셋 생성 오픈소스
 <!-- reference: _reference/ai_2d_asset_generation_official_notes.md -->
 
-텍스트나 그림을 넣으면 게임용 2D 에셋(아이템 아이콘, 맵 타일·텍스처, 픽셀 아트 스프라이트, 캐릭터 일러스트)을 만들어 주는 오픈소스 도구를 정리합니다. 3D 생성 서비스처럼 한 번에 끝나는 완성형 오픈소스는 찾지 못했고, 실제로는 실행 도구·이미지 모델·보조 도구를 조합해 씁니다. 2026-12-07에 GitHub API와 Hugging Face API로 확인한 조사 문서이며, 설치·생성해 본 결과는 아닙니다.
+텍스트나 그림을 넣으면 게임용 2D 에셋(아이템 아이콘, 맵 타일·텍스처, 픽셀 아트 스프라이트, 캐릭터 일러스트)을 만들어 주는 오픈소스 도구를 정리합니다. 3D 생성 서비스처럼 한 번에 끝나는 완성형 오픈소스는 찾지 못했고, 실제로는 실행 도구·이미지 모델·보조 도구를 조합해 씁니다. 2026-12-07에 GitHub API와 Hugging Face API로 확인한 조사 문서이며(3절 ComfyUI·InvokeAI·Krita AI Diffusion 버전은 2026-12-21 재확인), 설치·생성해 본 결과는 아닙니다.
 
 - 버전·날짜·별 수는 확인 당시 값이며 바뀝니다. 쓰기 전에 원래 페이지를 다시 확인합니다.
 - 3D 생성 연동과 Blender MCP는 [Blender MCP와 게임 아트 skill](../../06_ai_tools/game_skills/blender_mcp_and_art_skills.md)에, 손으로 만드는 이펙트는 [Blender 게임 이펙트 리소스](../blender/blender_game_vfx.md)에 있습니다.
@@ -63,9 +63,9 @@
 
 | 도구                        | 코드 라이선스 | 최신 버전·갱신      | 맞는 작업                                                          |
 |-----------------------------|---------------|---------------------|--------------------------------------------------------------------|
-| [ComfyUI][comfy]            | GPL-3.0       | v0.47.0, 2026-12-07 | 노드 그래프로 생성 과정을 저장·반복. 확장 노드가 가장 많음         |
-| [InvokeAI][invoke]          | Apache-2.0    | v7.0.0, 2026-12-07  | 레이어 캔버스에서 인페인트·아웃페인트, 노드 workflow, PSD 내보내기 |
-| [Krita AI Diffusion][krita] | GPL-3.0       | v1.53.0, 2026-12-07 | 그림판(Krita) 안에서 부분 생성·수정. 직접 그리는 작업자에게 맞음   |
+| [ComfyUI][comfy]            | GPL-3.0       | v0.49.0, 2026-12-15 | 노드 그래프로 생성 과정을 저장·반복. 확장 노드가 가장 많음         |
+| [InvokeAI][invoke]          | Apache-2.0    | v7.0.1, 2026-12-19  | 레이어 캔버스에서 인페인트·아웃페인트, 노드 workflow, PSD 내보내기 |
+| [Krita AI Diffusion][krita] | GPL-3.0       | v2.0.1, 2026-12-13  | 그림판(Krita) 안에서 부분 생성·수정. 직접 그리는 작업자에게 맞음   |
 | [Dream Textures][dream]     | GPL-3.0       | 0.4.1, 2024-08-26   | Blender 안에서 텍스처 생성, Seamless 타일, 장면 투영               |
 | [SD WebUI][a1111]           | AGPL-3.0      | 갱신 2026-03-02     | 예전 표준. 자료는 많으나 갱신이 느려짐                             |
 | [Fooocus][fooocus]          | GPL-3.0       | 갱신 2025-12-01     | 가장 단순한 화면. 사실상 정체                                      |
@@ -87,7 +87,7 @@
 | Qwen-Image       | Apache-2.0                             | 상업 사용이 자유로운 편. 그림 속 글자 표현·편집에 강함        |
 | SDXL base 1.0    | CreativeML OpenRAIL++-M                | 사용 제한 조항이 있으나 상업 사용 가능. LoRA 자료가 가장 많음 |
 | FLUX.1 dev       | FLUX.1 dev Non-Commercial License      | 이름대로 비상업 조건. 상업 게임에는 원문 확인 전 쓰지 않음    |
-| SD 3.5 Large     | Stability AI Community License         | 조건부 상업 사용. 조건은 원문 확인 필요                       |
+| SD 3.5 Large     | Stability AI Community License         | 연 매출 100만 달러 이하는 상업 사용 가능, 넘으면 별도 계약    |
 | HunyuanImage 2.1 | 자체 라이선스(GitHub 표기 NOASSERTION) | 원문 미확인                                                   |
 
 - **화풍 맞추기:** 같은 게임의 에셋은 화풍이 같아야 합니다. 기본 모델만으로는 흔들리므로 자기 그림으로 학습한 LoRA나 참고 이미지 조건을 함께 씁니다.
@@ -151,7 +151,7 @@
 
 ## 8. 미확인
 
-- FLUX.1 dev, SD 3.5 Large, HunyuanImage 라이선스 원문의 상업 사용 조건
+- FLUX.1 dev, HunyuanImage 라이선스 원문의 상업 사용 조건(SD 3.5 Large는 Stability AI Community License 원문에서 연 매출 100만 달러 기준을 2026-12-21 확인)
 - 모델별 최소 VRAM(Krita AI Diffusion의 6 GB 외)
 - 생성 결과물의 저작권 인정 여부(나라별), 학습 데이터 관련 위험
 - 유료 픽셀 아트 생성 서비스(PixelLab, Retro Diffusion 등)의 기능·약관
@@ -167,6 +167,7 @@
 - InvokeAI: [invoke-ai/InvokeAI][invoke] — ★★★☆☆
 - FLUX.1 schnell 모델 카드: [Hugging Face](https://huggingface.co/black-forest-labs/FLUX.1-schnell) — ★★★☆☆
 - Qwen-Image 모델 카드: [Hugging Face](https://huggingface.co/Qwen/Qwen-Image) — ★★★☆☆
+- Stability AI: [Community License Agreement](https://stability.ai/community-license-agreement) — ★★★☆☆ (확인일 2026-12-21)
 - rembg: [danielgatis/rembg][rembg] — ★★☆☆☆
 
 [comfy]: https://github.com/Comfy-Org/ComfyUI
@@ -203,6 +204,6 @@
 
 **작성일**: 2026-12-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

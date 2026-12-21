@@ -40,8 +40,8 @@
 # Ubuntu/Debian
 sudo apt-get install tcpdump
 
-# CentOS/RHEL
-sudo yum install tcpdump
+# RHEL 계열 (Rocky·AlmaLinux·Fedora 포함, 옛 버전은 yum)
+sudo dnf install tcpdump
 
 # 버전 확인
 tcpdump --version
@@ -492,9 +492,11 @@ tcpdump -r $PCAP_FILE -nn | awk '{print $5}' | cut -d. -f5 | cut -d: -f1 | sort 
 # 해결: sudo 사용
 sudo tcpdump
 
-# 또는 권한 부여
-sudo setcap cap_net_raw,cap_net_admin=eip /usr/sbin/tcpdump   # 주의: 실행 권한이 있는 모든 사용자가 패킷을 캡처할 수 있게 됨. 전용 그룹으로 실행 권한 제한
+# 또는 권한 부여 (경로는 command -v tcpdump로 확인. Ubuntu 24.04는 /usr/bin/tcpdump)
+sudo setcap cap_net_raw,cap_net_admin=eip "$(command -v tcpdump)"   # 주의: 실행 권한이 있는 모든 사용자가 패킷을 캡처할 수 있게 됨. 전용 그룹으로 실행 권한 제한
 ```
+
+`sudo tcpdump -w 파일`에서 "Permission denied"가 나면 캡처 권한이 아니라 파일 쓰기 문제일 수 있습니다. Debian·Ubuntu 패키지는 기본값이 `-Z tcpdump`라 장치와 첫 저장 파일을 연 뒤 `tcpdump` 사용자로 권한을 낮추므로, `-C`·`-G`로 새 파일을 만들 때 그 디렉터리에 쓰지 못하면 실패합니다(`man tcpdump`의 `-Z` 항목). Ubuntu는 AppArmor 프로파일(`/etc/apparmor.d/usr.bin.tcpdump`)도 쓰기 위치를 제한합니다. `tcpdump` 사용자가 쓸 수 있는 디렉터리를 지정하거나 `-Z root`로 권한 낮추기를 끄되, 후자는 패킷 해석 코드가 root로 실행되므로 짧은 시험에만 씁니다.
 
 ### 문제 2: "No suitable device found"
 
@@ -613,6 +615,6 @@ editcap -F pcapng capture.pcap capture.pcapng
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

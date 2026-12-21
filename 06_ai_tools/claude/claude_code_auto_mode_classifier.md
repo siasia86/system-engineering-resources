@@ -22,14 +22,14 @@ auto 모드는 Claude Code가 확인 창을 띄우는 대신 별도 분류기(cl
 
 분류기는 Claude(작업하는 모델)와 별개로 돌아가는 검토 모델입니다. Claude가 도구를 부르려 하면, 확인 창을 띄울 차례에 분류기가 대신 "이 동작이 사용자가 바란 일이고 안전한가"를 판단합니다.
 
-| 항목         | 내용                                                                                                                   |
-|--------------|------------------------------------------------------------------------------------------------------------------------|
-| 보는 것      | 사용자 메시지, 시작할 때 읽은 `CLAUDE.md` 내용, 도구 호출(파일 읽기 같은 일부 읽기 전용 조회 제외)                     |
-| 보지 않는 것 | 작업 중에 필요할 때 읽은 `CLAUDE.md`, 경로별 규칙                                                                      |
-| 모델         | 기본은 Sonnet 계열 모델. v2.1.302 이상은 환경 변수 `CLAUDE_CODE_AUTO_MODE_MODEL`로 바꿀 수 있으나 일부 모델에서는 무시 |
-| 서버 검토    | 클라이언트 대신 서버에서 검토할 수 있으며 `/status`에 `Auto mode server`로 표시. 판정이 오지 않으면 거부               |
-| Subagent     | 생성할 때, 동작마다, 마지막 보고 때 검토                                                                               |
-| 비용·지연    | 검토마다 대화 일부와 실행할 동작을 보내므로 실행 전 왕복이 하나 늘어남. Enterprise와 API·Bedrock 등 계정은 토큰에 포함 |
+| 항목         | 내용                                                                                                                               |
+|--------------|------------------------------------------------------------------------------------------------------------------------------------|
+| 보는 것      | 사용자 메시지, 시작할 때 읽은 `CLAUDE.md` 내용, 도구 호출(파일 읽기 같은 일부 읽기 전용 조회 제외)                                 |
+| 보지 않는 것 | 작업 중에 필요할 때 읽은 `CLAUDE.md`, 경로별 규칙                                                                                  |
+| 모델         | 기본은 Sonnet 5(Sonnet 4.6 세션은 Sonnet 4.6). v2.1.302 이상은 `CLAUDE_CODE_AUTO_MODE_MODEL`로 바꿀 수 있으나 일부 모델에서는 무시 |
+| 서버 검토    | 클라이언트 대신 서버에서 검토할 수 있으며 `/status`에 `Auto mode server`로 표시. 판정이 오지 않으면 거부                           |
+| Subagent     | 생성할 때, 동작마다, 마지막 보고 때 검토                                                                                           |
+| 비용·지연    | 검토마다 대화 일부와 실행할 동작을 보내므로 실행 전 왕복이 하나 늘어남. Enterprise와 API·Bedrock 등 계정은 토큰에 포함             |
 
 🔵 분류기는 프롬프트 주입이나 실수를 줄이는 장치이며 보안 경계는 아닙니다. 되돌릴 수 없는 작업은 deny·ask 규칙, 원격 branch 보호, sandbox로 함께 막습니다.
 
@@ -184,16 +184,17 @@ auto 모드에 들어가면 넓은 allow 규칙은 분류기를 건너뛰는 통
 
 ## 8. 사용 조건과 끄기
 
-| 항목      | 내용                                                                                                                          |
-|-----------|-------------------------------------------------------------------------------------------------------------------------------|
-| 요금제    | 모든 요금제. Team·Enterprise는 기본으로 켜져 있고 관리자가 끌 수 있음                                                         |
-| 모델      | Anthropic API 등에서는 Opus 4.6·Sonnet 4.6 이상, Haiku 5.5, Fable. Bedrock 등 클라우드 제공자는 Sonnet 5·Opus 4.7 이상        |
-| 미지원    | Sonnet 4.5, Opus 4.5, Haiku 4.5, Claude 3 계열                                                                                |
-| 기본 모드 | 대화형 터미널·VS Code 세션은 auto로 시작(공식 문서에 v2.1.283 기준과 v2.1.228·v2.1.233 기준이 함께 있음)                      |
-| 끄기      | 관리 설정에 `disableAutoMode: "disable"`(v2.1.293 이상). `Shift+Tab` 순환에서 빠지고 `--permission-mode auto`도 Manual로 시작 |
+| 항목      | 내용                                                                                                                                |
+|-----------|-------------------------------------------------------------------------------------------------------------------------------------|
+| 요금제    | 모든 요금제. Team·Enterprise는 기본으로 켜져 있고 관리자가 끌 수 있음                                                               |
+| 모델      | Opus 4.6·Sonnet 4.6 이상, Haiku 5.5, Fable. Bedrock 등 클라우드 제공자는 Opus·Sonnet 4.6에 v2.1.328, Haiku 5.5에 v2.1.293 이상 필요 |
+| 미지원    | Sonnet 4.5, Opus 4.5, Haiku 4.5, Claude 3 계열                                                                                      |
+| 기본 모드 | 대화형 터미널·VS Code 세션은 auto로 시작(공식 문서에 v2.1.283 기준과 v2.1.228·v2.1.233 기준이 함께 있음)                            |
+| 끄기      | 관리 설정에 `disableAutoMode: "disable"`(v2.1.293 이상). `Shift+Tab` 순환에서 빠지고 `--permission-mode auto`도 Manual로 시작       |
 
 - 쓸 수 없는 조건이면 Manual(`default`)로 시작합니다.
 - 공식 문서에는 같은 키가 최상위 `disableAutoMode`와 `permissions.disableAutoMode` 두 형태로 적혀 있습니다.
+- 분류기 모델: `ANTHROPIC_DEFAULT_SONNET_MODEL`이 있으면 그 값을 쓰되 Sonnet 5.5·Opus 5.5이면 Sonnet 5를 씁니다. Opus 5·Sonnet 5.5·Opus 5.5는 `CLAUDE_CODE_AUTO_MODE_MODEL`로도 분류기에 쓸 수 없습니다. 실제 사용 모델은 `--debug-file`로 남긴 로그의 `classifier_request_started` 줄 `model=` 값으로 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -240,7 +241,7 @@ auto 모드에 들어가면 넓은 allow 규칙은 분류기를 건너뛰는 통
 
 ## 참고 자료
 
-- Claude Code Docs: [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md) — ★★★☆☆ (확인일 2026-12-14)
+- Claude Code Docs: [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md) — ★★★☆☆ (확인일 2026-12-21)
 - Claude Code Docs: [Configure auto mode](https://code.claude.com/docs/en/auto-mode-config.md) — ★★★☆☆ (확인일 2026-12-14)
 - Claude Code Docs: [Hooks reference](https://code.claude.com/docs/en/hooks.md) — ★★★☆☆
 
@@ -259,6 +260,6 @@ auto 모드에 들어가면 넓은 allow 규칙은 분류기를 건너뛰는 통
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

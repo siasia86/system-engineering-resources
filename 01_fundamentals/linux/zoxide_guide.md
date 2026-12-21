@@ -167,7 +167,7 @@ zoxide query company project
 zoxide query -l
 ```
 
-`-l`은 학습된 전체 경로를 출력합니다. 결과가 예상과 다르면 후보 경로와 사용 빈도를 확인합니다.
+`-l`은 일치하는 경로를 모두 출력하고, 검색어가 없으면 학습된 전체 경로를 출력합니다. 결과가 예상과 다르면 `zoxide query -ls project`처럼 `-s`를 더해 후보 경로별 점수를 확인합니다.
 
 ### `zoxide add` — 경로 직접 등록
 
@@ -189,7 +189,7 @@ zoxide remove ~/old-project
 
 ### 데이터베이스 위치 확인
 
-운영체제와 설정에 따라 데이터베이스 위치가 달라질 수 있으므로 환경변수와 설정을 먼저 확인합니다.
+운영체제와 설정에 따라 데이터베이스 위치가 달라질 수 있으므로 환경변수와 설정을 먼저 확인합니다. `_ZO_DATA_DIR`을 지정하면 그 디렉터리에 `db.zo`를 둡니다. 지정하지 않은 Linux에서는 `$XDG_DATA_HOME/zoxide/db.zo`, `XDG_DATA_HOME`도 없으면 `~/.local/share/zoxide/db.zo`를 씁니다(Ubuntu 24.04의 zoxide 0.9.3에서 관찰, 2026-12-21).
 
 ```bash
 printenv _ZO_DATA_DIR
@@ -375,6 +375,6 @@ source ~/.zshrc
 
 **작성일**: 2026-08-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -139,7 +139,7 @@ claude plugins marketplace add jame581/skillsmith
 claude plugins install godot-prompter@skillsmith
 ```
 
-- 지원 agent: Claude Code와 GitHub Copilot CLI는 검증됐다고 적혀 있습니다. Codex·Antigravity·OpenCode는 설치 방법만 문서화되어 있고, Codex처럼 hook이 없는 도구는 `AGENTS.md`로 대신합니다.
+- 지원 agent: Claude Code와 GitHub Copilot CLI는 검증됐다고 적혀 있습니다. Codex·Antigravity·OpenCode는 설치 방법만 문서화되어 있습니다. README는 Codex·Antigravity에 hook 기능이 없다고 보고 SessionStart hook 대신 `AGENTS.md`로 안내를 넣습니다. 다만 Codex 공식 문서는 `hooks.json`·`config.toml`의 hook(`SessionStart` 포함)을 기본으로 켜 둔다고 설명하므로, README의 이 부분은 현재 Codex와 맞지 않습니다([Codex Hooks](https://developers.openai.com/codex/hooks), 확인일 2026-12-21).
 - 🔵 하위 agent에는 hook이 전달되지 않습니다. 그래서 프로젝트 지침 파일에 `## GodotPrompter` 절을 더하자고 한 번 제안합니다.
 - 🔵 품질 관리: `scripts/validate-skills.mjs` 검사기가 PR과 릴리스마다 돌며, Godot 3 문법이 섞이면 실패시킨다고 적었습니다.
 
@@ -422,6 +422,6 @@ Godot 편집기 안의 WebSocket 서버 plugin과 Node.js MCP 서버로 Claude D
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

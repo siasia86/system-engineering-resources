@@ -111,6 +111,14 @@ EXPLAIN ANALYZE SELECT * FROM orders WHERE user_id = 1;
 EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE user_id = 1;
 ```
 
+**주의**: `EXPLAIN ANALYZE`는 쿼리를 실제로 실행합니다. `INSERT`·`UPDATE`·`DELETE`에 쓰면 데이터가 바뀌므로 트랜잭션으로 감싸고 롤백합니다. MySQL도 8.0.18부터 `EXPLAIN ANALYZE`(실제 실행, TREE 형식 출력)를 지원하며, 8.4 문서 기준 `SELECT`·`TABLE`과 다중 테이블 `UPDATE`·`DELETE`에 쓸 수 있고 같은 주의가 적용됩니다. 아래 예시는 PostgreSQL 기준입니다(MySQL 8.4 문서는 단일 테이블 `UPDATE`를 `EXPLAIN ANALYZE` 대상으로 적지 않음).
+
+```sql
+BEGIN;
+EXPLAIN ANALYZE UPDATE orders SET status = 'done' WHERE user_id = 1;
+ROLLBACK;
+```
+
 ### 출력 해석
 
 ```
@@ -237,6 +245,8 @@ SELECT status, COUNT(*) FROM orders GROUP BY status ORDER BY COUNT(*) DESC;
 
 -- 인덱스 추가
 CREATE INDEX idx_orders_status ON orders (status);
+-- GROUP BY는 인덱스 순서로 처리되지만, ORDER BY COUNT(*)는 집계 결과 정렬이라
+-- 정렬 작업(Using filesort 등)은 남을 수 있으므로 EXPLAIN으로 다시 확인
 ```
 
 ### 패턴 4: 서브쿼리 → JOIN
@@ -273,7 +283,7 @@ EXPLAIN SELECT ...;
 
 -- 5. 통계 갱신 (실행 계획이 이상할 때)
 ANALYZE TABLE orders;          -- MySQL
-VACUUM ANALYZE orders;         -- PostgreSQL
+ANALYZE orders;                -- PostgreSQL (VACUUM ANALYZE는 정리 작업까지 함께 수행)
 ```
 
 | 체크 항목  | 기준               | 조치               |
@@ -311,6 +321,6 @@ VACUUM ANALYZE orders;         -- PostgreSQL
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

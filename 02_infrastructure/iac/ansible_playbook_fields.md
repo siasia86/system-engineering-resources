@@ -50,7 +50,7 @@ tasks:
       name: curl
       state: present
     register: result                   # 실행 결과 변수 저장
-    when: ansible_os_family == "Debian"  # 조건부 실행
+    when: ansible_facts['os_family'] == "Debian"  # 조건부 실행
     loop: "{{ packages }}"             # 반복 실행
     notify: restart nginx              # handler 호출
     ignore_errors: true                # 실패 무시
@@ -125,15 +125,15 @@ tasks:
 
 ```yaml
 # OS 계열 조건
-when: ansible_os_family == "RedHat"
+when: ansible_facts['os_family'] == "RedHat"
 
 # 변수 존재 여부
 when: my_var is defined
 
 # 복합 조건
 when:
-  - ansible_distribution == "Ubuntu"
-  - ansible_distribution_version is version('20.04', '>=')
+  - ansible_facts['distribution'] == "Ubuntu"
+  - ansible_facts['distribution_version'] is version('20.04', '>=')
 
 # 이전 task 결과 기반
 when: result.rc != 0
@@ -227,7 +227,7 @@ when: result.rc != 0
 ```yaml
 vars_files:
   - vars/common.yml
-  - "vars/{{ ansible_os_family }}.yml"   # OS별 변수 파일
+  - "vars/{{ ansible_facts['os_family'] }}.yml"   # OS별 변수 파일
 ```
 
 ### handler
@@ -333,6 +333,6 @@ ansible all -m ansible.builtin.service -a "name=nginx state=restarted"
 
 **작성일**: 2026-05-19
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

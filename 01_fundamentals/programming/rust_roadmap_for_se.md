@@ -299,7 +299,7 @@ use prometheus_client::registry::Registry;
 | 기존 C 코드 교체/확장             | **Rust** | FFI, 메모리 안전           |
 | Kubernetes operator 개발          | **Go**   | 생태계 표준                |
 | 보안 민감 시스템 도구 (sudo, ssh) | **Rust** | 메모리 버그 원천 차단      |
-| Terraform provider 개발           | **Go**   | SDK가 Go만 지원            |
+| Terraform provider 개발           | **Go**   | 공식 SDK는 Go뿐            |
 | 로그 파서/분석기 (대용량)         | **Rust** | 성능 + 메모리 효율         |
 | 내부 모니터링 에이전트            | 둘 다    | 요구 성능에 따라           |
 
@@ -335,6 +335,6 @@ use prometheus_client::registry::Registry;
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

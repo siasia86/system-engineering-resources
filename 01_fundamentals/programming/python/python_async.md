@@ -51,6 +51,7 @@ async def fetch_data(url: str) -> str:
 
 # 코루틴 함수 호출 → 코루틴 객체 (아직 실행 안 됨)
 coro = fetch_data("https://example.com")
+coro.close()  # await하지 않고 버리면 "coroutine ... was never awaited" RuntimeWarning
 
 # 실행하려면 await 또는 asyncio.run()
 async def main():
@@ -486,6 +487,6 @@ async def offload_fetch(url: str) -> str:
 
 **작성일**: 2026-08-09
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

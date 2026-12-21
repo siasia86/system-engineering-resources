@@ -72,9 +72,16 @@ pytest -m "not slow" --timeout=60
 # 전체 회귀 (배포 전)
 pytest --timeout=300
 
-# 변경 파일 경로와 일치하는 테스트 ID 조회 (--co는 수집만 하고 실행하지 않음)
-pytest --co -q | grep "$(git diff --name-only HEAD~1 | sed 's/\.py$//')"
+# 직전 commit에서 변경된 테스트 파일만 실행 (삭제된 파일 제외)
+mapfile -t changed < <(git diff --name-only --diff-filter=d HEAD~1 -- '*test_*.py')
+if [ "${#changed[@]}" -gt 0 ]; then
+    pytest "${changed[@]}"
+else
+    echo "변경된 테스트 파일 없음"
+fi
 ```
+
+변경 파일 목록이 비어 있을 때 인자 없이 `pytest`를 실행하면 전체 테스트를 수집·실행하므로, 목록이 비었는지 먼저 확인합니다. 이 방법은 테스트 파일 자체의 변경만 잡습니다. 소스 변경에 영향받는 테스트까지 고르려면 경로 규칙(`src/foo.py` → `tests/test_foo.py`)이나 커버리지 기반 선택 도구를 함께 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -127,6 +134,6 @@ def test_issue_1234_negative_balance():
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -257,6 +257,8 @@ server {
 }
 ```
 
+`Connection "upgrade"`를 고정하면 WebSocket이 아닌 요청에도 이 헤더가 붙습니다. nginx 공식 WebSocket 문서처럼 `http` 블록에 `map $http_upgrade $connection_upgrade { default upgrade; '' close; }`를 두고 `proxy_set_header Connection $connection_upgrade;`로 쓰면 일반 요청에는 `close`가 전달됩니다.
+
 ### 로드 밸런서 (upstream)
 
 ```nginx
@@ -463,6 +465,6 @@ ps aux | grep nginx
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

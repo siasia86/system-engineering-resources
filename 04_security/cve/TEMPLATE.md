@@ -92,6 +92,7 @@ apt-get changelog linux-image-$(uname -r) 2>/dev/null | grep CVE-YYYY-NNNNN
 rpm -q --changelog kernel | grep CVE-YYYY-NNNNN
 
 # 4. 관련 모듈 로드 상태 (로드됨 = 공격 경로 활성)
+#    미로드여도 blacklist가 없으면 소켓 생성 등으로 자동 로드될 수 있으므로 안전 판정 근거가 아님
 lsmod | grep -E "^algif_aead|^esp4|^esp6|^rxrpc"
 
 # 5. blacklist 적용 여부
@@ -113,7 +114,7 @@ rm -f dirty_frag_detect.py
 
 | 결과                         | 판정      | 조치                          |
 |------------------------------|-----------|-------------------------------|
-| 패치 미적용 + 모듈 로드됨    | ❌ 취약   | 즉시 패치 또는 blacklist 적용 |
+| 패치 미적용 + blacklist 없음 | ❌ 취약   | 즉시 패치 또는 blacklist 적용 |
 | 패치 미적용 + 모듈 blacklist | 🟡 완화됨 | 커널 업데이트 예정 확인       |
 | 패치 적용됨                  | ✅ 안전   | blacklist 해제 가능           |
 
@@ -134,6 +135,6 @@ rm -f dirty_frag_detect.py
 
 **작성일**: 2026-06-29
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

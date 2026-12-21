@@ -50,6 +50,8 @@ request ──> [cache key: method + host + path + query (+ Vary headers)]
 
 공유 캐시는 `Authorization` 헤더가 있는 요청에 저장된 응답을 쓰면 안 되며, 응답에 `public`·`s-maxage`·`must-revalidate`처럼 공유 캐시 저장을 허용하는 지시어가 있을 때만 예외입니다(RFC 9111 3.5).
 
+반면 `Set-Cookie` 헤더는 그 자체로 캐시 저장을 막지 않습니다. 캐시 가능한 응답이면 `Set-Cookie`가 있어도 저장되어 다른 요청에 쓰일 수 있으므로(RFC 9111 7.3), 원본이 `Cache-Control: private` 또는 `no-store`를 붙이거나 CDN·프록시 규칙에서 해당 응답을 캐시 대상에서 제외해야 합니다. 아래 `Set-Cookie` 케이스는 이 설정을 확인하는 항목입니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ## 3. 테스트 케이스
@@ -171,6 +173,6 @@ nginx에서는 `add_header X-Cache-Status $upstream_cache_status;`처럼 캐시 
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

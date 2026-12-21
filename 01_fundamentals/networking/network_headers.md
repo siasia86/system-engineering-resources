@@ -73,7 +73,7 @@
 **TCI (Tag Control Information):**
 - **PCP** (3 bits): Priority Code Point (QoS 우선순위)
 - **DEI** (1 bit): Drop Eligible Indicator
-- **VLAN ID** (12 bits): VLAN 식별자 (0-4095)
+- **VLAN ID** (12 bits): VLAN 식별자 (값 범위 0-4095, 0은 우선순위 태그 전용·4095는 예약이라 실제 VLAN은 1-4094)
 
 ### 예시 (tcpdump)
 
@@ -397,8 +397,8 @@ Answer: www.example.com, Type A, Class IN, TTL 300, Address 192.0.2.10
 # 비정상적으로 긴 도메인 이름
 suspicious-long-subdomain-with-encoded-data.example.com
 
-# 높은 쿼리 빈도
-tcpdump -i eth0 -n port 53 | awk '{print $5}' | cut -d. -f1-4 | sort | uniq -c | sort -rn
+# 높은 쿼리 빈도 (질의 1000개를 받은 뒤 IPv4 출발지별 집계)
+tcpdump -i eth0 -nn -l -c 1000 'udp dst port 53' | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn
 ```
 
 
@@ -514,11 +514,11 @@ Client                                              Server
 ```
  0                   1                   2                   3
  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-┌───────────────┬───────────────┬───┬───────────────────────────┐
-│ Content Type  │  Version (Major)  │  Version (Minor)          │
-├───────────────┴───────────────┬───┴───────────────────────────┤
-│            Length             │      Payload (continues)      │
-├───────────────────────────────┴───────────────────────────────┤
+┌───────────────┬───────────────┬───────────────┬───────────────┐
+│ Content Type  │ Version Major │ Version Minor │  Length (hi)  │
+├───────────────┼───────────────┴───────────────┴───────────────┤
+│  Length (lo)  │               Payload (continues)             │
+├───────────────┴───────────────────────────────────────────────┤
 │                         Payload                               │
 └───────────────────────────────────────────────────────────────┘
 ```
@@ -530,6 +530,8 @@ Client                                              Server
 | **Content Type** | 8 bits  | 20=ChangeCipherSpec, 21=Alert, 22=Handshake, 23=Application |
 | **Version**      | 16 bits | 레코드 버전 (TLS 1.2·1.3 모두 0x0303, 1.3은 확장으로 협상)  |
 | **Length**       | 16 bits | 페이로드 길이                                               |
+
+TLS 1.3에서도 첫 ClientHello 레코드는 호환성을 위해 0x0301을 쓸 수 있고, 수신 측은 이 필드를 무시합니다(RFC 9846 §5.1). 캡처에서 첫 레코드 버전이 0x0301이라고 TLS 1.0 연결로 판단하지 않습니다.
 
 ### TLS 버전
 
@@ -617,11 +619,11 @@ SD-WAN 어플라이언스 ←→ GRE 터널 + BGP ←→ Transit Gateway
 ```
  0                   1                   2                   3
  0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-┌───────────────────────────────┬───────────────────────────────┐
-│R│R│R│R│I│R│R│R│            Reserved                           │
-├───────────────────────────────┬───────────────────────────────┤
-│                VXLAN Network Identifier (VNI) │   Reserved    │
-└───────────────────────────────────────────────────────────────┘
+┌─┬─┬─┬─┬─┬─┬─┬─┬───────────────────────────────────────────────┐
+│R│R│R│R│I│R│R│R│                   Reserved                    │
+├─┴─┴─┴─┴─┴─┴─┴─┴───────────────────────────────┬───────────────┤
+│        VXLAN Network Identifier (VNI)         │   Reserved    │
+└───────────────────────────────────────────────┴───────────────┘
 ```
 
 ### 필드 설명
@@ -705,9 +707,11 @@ Long Header Packet {
 |-----------------------|-----------------|----------------------|
 | **전송 계층**         | TCP             | UDP                  |
 | **Handshake**         | 2-RTT (TCP+TLS) | 0-1 RTT              |
-| **Head-of-line**      | 블로킹 있음     | 블로킹 없음          |
+| **Head-of-line**      | 블로킹 있음     | 스트림 간 없음       |
 | **연결 마이그레이션** | 불가능          | 가능 (Connection ID) |
 | **암호화**            | TLS 별도        | 내장                 |
+
+QUIC은 스트림마다 순서를 따로 보장하므로 한 스트림의 패킷 손실이 다른 스트림의 전달을 막지 않습니다. 같은 스트림 안에서는 손실된 데이터가 재전송될 때까지 그 뒤의 데이터를 애플리케이션에 넘기지 못하므로 head-of-line 블로킹이 남습니다(RFC 9000 Section 2.2).
 
 ### HTTP/3 스택
 
@@ -850,7 +854,7 @@ quic
 - RFC 894: Ethernet / RFC 826: ARP / RFC 8200: IPv6 (RFC 2460 대체)
 - RFC 792: ICMP / RFC 1035: DNS / RFC 9110·9112: HTTP/1.1 (RFC 2616 대체)
 - RFC 9113: HTTP/2 (RFC 7540 대체) / RFC 9846: TLS 1.3 (RFC 8446 대체)
-- RFC 2784: GRE / RFC 7348: VXLAN / RFC 9000: QUIC
+- RFC 2784: GRE / RFC 2890: GRE Key·Sequence Number / RFC 1701: GRE 초기 형식(R·s·Recur 필드) / RFC 7348: VXLAN / RFC 9000: QUIC
 - RFC 6918: ICMP Type 30 등 폐기 / RFC 3425: DNS IQUERY 폐기 / RFC 8996: TLS 1.0·1.1 폐기
 - AWS Transit Gateway Connect (GRE): [docs.aws.amazon.com](https://docs.aws.amazon.com/vpc/latest/tgw/tgw-connect.html) — ★★★☆☆
 - AWS VPC Traffic Mirroring 패킷 형식 (VXLAN, UDP 4789): [docs.aws.amazon.com](https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-packet-formats.html) — ★★★☆☆
@@ -871,6 +875,6 @@ quic
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

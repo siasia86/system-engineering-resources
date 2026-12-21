@@ -146,10 +146,16 @@ async fn udp_client(addr: &str, msg: &[u8]) -> anyhow::Result<String> {
     socket.send_to(msg, addr).await?;
 
     let mut buf = [0u8; 1024];
-    let (len, _) = socket.recv_from(&mut buf).await?;
+    // UDP는 응답이 유실되면 영원히 기다리므로 제한 시간을 둠
+    let (len, _) = tokio::time::timeout(
+        std::time::Duration::from_secs(3),
+        socket.recv_from(&mut buf),
+    ).await??;
     Ok(String::from_utf8_lossy(&buf[..len]).to_string())
 }
 ```
+
+UDP는 전달·순서를 보장하지 않습니다. 클라이언트는 수신에 제한 시간과 재전송을 둡니다. 수신 버퍼(예제는 1024바이트)보다 긴 데이터그램은 넘는 부분이 버려집니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -172,7 +178,7 @@ serde_json = "1"
 ```rust
 use reqwest;
 
-// GET
+// GET (reqwest::get은 전체 요청 제한 시간이 없음 — 운영 코드는 아래 build_client()처럼 timeout 지정)
 async fn get_status(url: &str) -> anyhow::Result<u16> {
     let resp = reqwest::get(url).await?;
     Ok(resp.status().as_u16())
@@ -549,6 +555,6 @@ async fn proxy(listen: &str, target: &str) -> anyhow::Result<()> {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

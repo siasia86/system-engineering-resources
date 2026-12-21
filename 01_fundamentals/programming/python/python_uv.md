@@ -143,7 +143,7 @@ uv pip install --python .venv requests pyyaml
 # 또는 활성화 후 설치
 source .venv/bin/activate
 uv pip install -r requirements.txt
-python --version   # Python 3.13.18
+python --version   # Python 3.13.x (설치 시점의 최신 patch 버전)
 deactivate
 ```
 
@@ -256,6 +256,6 @@ uv tool uninstall ruff
 
 **작성일**: 2026-11-19
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

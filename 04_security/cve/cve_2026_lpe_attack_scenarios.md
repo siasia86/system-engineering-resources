@@ -54,13 +54,13 @@ root          ← highest privilege
 
 ## 3. 실효성 있는 공격 시나리오
 
-| 시나리오              | 진입점                        | CVE 역할                        | 위험도 |
-|-----------------------|-------------------------------|---------------------------------|--------|
-| 웹 취약점 → 권한 상승 | RCE로 `www-data` 쉘 획득      | `www-data` → root               | ★★★★★  |
-| 컨테이너 탈출         | 컨테이너 내부 비권한 프로세스 | 컨테이너 → 호스트 root          | ★★★★★  |
-| 공유 서버 내부자      | sudo 없는 일반 계정           | 일반 계정 → root                | ★★★★☆  |
-| 서비스 계정 탈취      | DB/앱 프로세스 취약점         | 서비스 계정 → root              | ★★★★☆  |
-| on-disk 무결성 우회   | 임의 계정                     | page cache 직접 수정 → IDS 우회 | ★★★☆☆  |
+| 시나리오              | 진입점                        | CVE 역할                                | 위험도 |
+|-----------------------|-------------------------------|-----------------------------------------|--------|
+| 웹 취약점 → 권한 상승 | RCE로 `www-data` 쉘 획득      | `www-data` → root                       | ★★★★★  |
+| 컨테이너 탈출         | 컨테이너 내부 비권한 프로세스 | 컨테이너 → 호스트 root                  | ★★★★★  |
+| 공유 서버 내부자      | sudo 없는 일반 계정           | 일반 계정 → root                        | ★★★★☆  |
+| 서비스 계정 탈취      | DB/앱 프로세스 취약점         | 서비스 계정 → root                      | ★★★★☆  |
+| on-disk 무결성 우회   | 임의 계정                     | page cache 직접 수정 → 디스크 흔적 없음 | ★★★☆☆  |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -116,9 +116,11 @@ Copy Fail(CVE-2026-31431) 발견자 Xint 블로그 원문:
 
 일반적인 권한 상승은 파일시스템에 흔적을 남깁니다. 이 CVE는 **page cache(메모리)를 직접 수정**하므로:
 
-- 디스크의 실제 파일은 변경되지 않음
-- AIDE, Tripwire 등 파일 무결성 도구 우회
-- 재부팅 시 원상복구 (흔적 제거)
+- 디스크의 실제 파일은 변경되지 않음(수정된 page가 dirty로 표시되지 않아 디스크에 기록되지 않음)
+- AIDE, Tripwire, `sha256sum` 등은 `read()`로 page cache를 읽으므로 **변조된 page가 캐시에 남아 있는 동안에는** 기준값과 다른 해시로 탐지될 수 있음
+- page가 캐시에서 밀려나거나 재부팅하면 디스크의 원본이 다시 읽혀 해시가 일치하고, 디스크 포렌식 이미지에도 흔적이 남지 않음 → 주기 검사 사이에 일어난 변조는 놓칠 수 있음
+
+> 출처: [Copy Fail FAQ](https://copy.fail/) — "Will my file integrity tool detect this?" 항목. 같은 FAQ는 IMA appraisal(enforcing, 읽을 때마다 측정)이 `execve` 시점에 잡을 수 있다고 적습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -163,7 +165,9 @@ sudo -l -U postgres 2>/dev/null
 
 ## 6. 임시 조치 후 침해 여부 확인
 
-임시 조치(모듈 blacklist)는 **추가 공격을 막는 것**입니다. Copy Fail 공개일(2026-04-22) 이후 이미 침해됐을 가능성을 별도로 확인해야 합니다.
+임시 조치(모듈 blacklist)는 **추가 공격을 막는 것**입니다. Copy Fail 공개 이후 이미 침해됐을 가능성을 별도로 확인해야 합니다.
+
+아래 확인 기간의 시작일은 CVE-2026-31431의 **CVE 등재일 2026-04-22**(CVE 레코드 `datePublished`, NVD 게시일 동일)입니다. 상세 기술·PoC 공개일(2026-04-29)보다 이르므로 보수적인 기준입니다. Dirty Frag·Fragnesia·DirtyClone을 함께 점검할 때는 대상 CVE 공개일 중 가장 이른 날짜를 시작일로 씁니다. 로그 보존 기간이 그보다 짧으면 남아 있는 가장 오래된 기록부터 봅니다.
 
 ### 비정상 프로세스 / 계정
 
@@ -171,7 +175,8 @@ sudo -l -U postgres 2>/dev/null
 # root 권한으로 실행 중인 비정상 프로세스
 ps aux | awk '$1=="root" {print}' | grep -v -E "systemd|kernel|sshd|cron|rsyslog|dbus"
 
-# 최근 생성된 SUID 파일 (권한 상승 흔적)
+# 최근 생성된 SUID 파일 (권한 상승 흔적, 보조 점검)
+# page cache만 변조하면 mtime이 바뀌지 않아 찾지 못함 -> 아래 패키지 검증을 함께 실행
 find / -perm -4000 -newer /etc/passwd 2>/dev/null
 
 # UID 0 계정 확인
@@ -220,7 +225,7 @@ sudo rpm -V openssh-server sudo bash coreutils 2>/dev/null
 ### 로그 확인 (CVE 공개일 이후)
 
 ```bash
-# 2026-04-22 이후 root 세션 (Copy Fail 공개일 기준)
+# 2026-04-22 이후 root 세션 (Copy Fail CVE 등재일 기준)
 journalctl --since "2026-04-22" | grep -i "session opened for user root"
 
 # 2026-04-22 이후 SSH 접속
@@ -232,7 +237,9 @@ journalctl --since "2026-04-22" -t sudo -t su | tail -50
 
 # /var/log/auth.log를 직접 볼 때: 시각 형식이 ISO(2026-05-13T...)인지 전통 형식(May 13 ...)인지 먼저 확인하고
 # 날짜 필터를 형식에 맞춥니다 (아래는 ISO 형식 기준)
-grep -E "sudo|su|ROOT" /var/log/auth.log | grep "2026-04\|2026-05" | tail -50
+# logrotate로 회전된 auth.log.1, auth.log.2.gz 등도 함께 봅니다 (zcat -f는 압축 안 된 파일도 그대로 출력)
+# ISO 시각은 문자열 정렬이 시간순과 같으므로 sort로 파일 간 순서를 맞춥니다
+zcat -f /var/log/auth.log* | grep -E "sudo|su|ROOT" | awk '$1 >= "2026-04-22"' | sort | tail -50
 
 # crontab 백도어 확인
 crontab -l 2>/dev/null
@@ -283,6 +290,6 @@ ls -la /etc/cron* /var/spool/cron/crontabs/ 2>/dev/null
 
 **작성일**: 2026-05-14
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

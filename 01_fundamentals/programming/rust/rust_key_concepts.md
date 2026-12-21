@@ -161,7 +161,7 @@ dyn 호환(dyn compatible, 이전 명칭 object safe) trait만 `dyn`으로 사�
 | `Box<T>`     | 단독   | ✅          | 힙 할당, 재귀 타입, trait object |
 | `Rc<T>`      | 공유   | ❌          | 단일 스레드 참조 카운팅          |
 | `Arc<T>`     | 공유   | ✅          | 멀티 스레드 참조 카운팅          |
-| `Cell<T>`    | 단독   | ❌          | Copy 타입 내부 가변성            |
+| `Cell<T>`    | 단독   | ❌          | 값 통째 교체형 내부 가변성       |
 | `RefCell<T>` | 단독   | ❌          | 런타임 빌림 검사, 내부 가변성    |
 | `Mutex<T>`   | 공유   | ✅          | 멀티 스레드 내부 가변성          |
 | `RwLock<T>`  | 공유   | ✅          | 읽기 다수 / 쓰기 단독            |
@@ -173,8 +173,8 @@ dyn 호환(dyn compatible, 이전 명칭 object safe) trait만 `dyn`으로 사�
 ```
 외부 불변성 (컴파일 타임) + 내부 가변성 (런타임 검사)
   ├── RefCell<T>  — 단일 스레드, 런타임 패닉 가능
-  ├── Cell<T>     — Copy 타입 전용, get/set
-  └── Mutex<T>    — 멀티 스레드, lock 실패 시 Err
+  ├── Cell<T>     — 참조를 주지 않음, set/replace/take (get은 Copy 타입만)
+  └── Mutex<T>    — 멀티 스레드, lock은 대기, poison 상태면 Err
 ```
 
 🟡 `RefCell<T>`은 빌림 규칙을 런타임으로 미룹니다. 위반 시 `panic!` 발생합니다.
@@ -203,7 +203,7 @@ dyn 호환(dyn compatible, 이전 명칭 object safe) trait만 `dyn`으로 사�
 | Use after free   | 런타임      | ✅ 컴파일 오류               |
 | Double free      | 런타임      | ✅ 컴파일 오류               |
 | Null dereference | 런타임      | ✅ Option<T>으로 표현        |
-| Buffer overflow  | 런타임      | ✅ 슬라이스 범위 검사        |
+| Buffer overflow  | 런타임      | ✅ 실행 중 범위 검사(panic)  |
 | Data race        | 런타임      | ✅ 컴파일 오류 (Send + Sync) |
 | Use after move   | 미지정 상태 | ✅ 컴파일 오류               |
 
@@ -269,7 +269,7 @@ for x in 0..1000 {
 }
 ```
 
-LLVM 최적화 후 두 코드는 동일한 어셈블리를 생성합니다.
+LLVM 최적화 후 두 코드는 대체로 같은 수준의 기계어가 됩니다. 항상 같은 어셈블리가 나온다는 보장은 없으므로 성능이 중요하면 벤치마크로 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -488,6 +488,6 @@ fn main() {
 
 **작성일**: 2026-07-31
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

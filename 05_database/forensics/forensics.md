@@ -101,6 +101,8 @@ bintrail up / console watch:
 
 ### Percona Audit Log 설정
 
+Percona Server 8.4에서 `audit_log` 플러그인은 폐기 예정(deprecated)이며 이후 릴리스에서 제거될 예정입니다. 새 구성은 대체 기능인 Audit Log Filter 컴포넌트(`component_audit_log_filter`)를 검토합니다. 컴포넌트는 `INSTALL COMPONENT 'file://component_audit_log_filter';`로 바이너리를 올린 뒤, 필터 테이블을 만드는 `audit_log_filter_linux_install.sql` 스크립트를 실행해야 필터 함수가 동작합니다. 아래 예시는 기존 플러그인 기준입니다.
+
 ```sql
 -- 플러그인 설치
 INSTALL PLUGIN audit_log SONAME 'audit_log.so';
@@ -184,9 +186,11 @@ bintrail query --schema shop --table orders --pk 123 --format json | jq '.query_
 ### 활성화 (MySQL)
 
 ```sql
--- 동적 설정 (재시작 불필요)
+-- 동적 설정 (재시작 불필요, 새 세션부터 적용)
 SET PERSIST binlog_rows_query_log_events = ON;
 ```
+
+🟡 원본 SQL에는 리터럴 값(개인정보, `SET PASSWORD`가 아닌 앱 쿼리에 들어간 토큰 등)이 그대로 들어가 binlog와 Replica·백업·CDC 대상에 함께 복제됩니다. binlog 크기도 늘어나므로 binlog 접근 권한과 보관 기간을 함께 검토합니다.
 
 ### 웹 콘솔에서 확인
 
@@ -203,6 +207,8 @@ SET PERSIST binlog_rows_query_log_events = ON;
 - [recovery_guide.md](./recovery_guide.md)
 - dbtrail Forensics (제거 전 마지막 버전): [docs/forensics.md @ 9a68d72](https://github.com/dbtrail/dbtrail/blob/9a68d72eca0203d8af1a43e59f6601acb57287f0/docs/forensics.md) — ★★★☆☆
 - dbtrail who-changed 제거: [PR #1030 core: retire the who-changed attribution surface](https://github.com/dbtrail/dbtrail/pull/1030) — ★★★☆☆
+- Percona Server 8.4 Audit Log 플러그인 (8.4 폐기 예정, `audit_log_policy`·`audit_log_format`): [Audit log plugin](https://docs.percona.com/percona-server/8.4/audit-log-plugin.html) — ★★★☆☆ (확인일 2026-12-21)
+- Percona Server 8.4 Audit Log Filter 컴포넌트 설치: [Install the audit log filter](https://docs.percona.com/percona-server/8.4/install-audit-log-filter.html) — ★★★☆☆ (확인일 2026-12-21)
 - Aurora MySQL Advanced Auditing: [AuroraMySQL.Auditing](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Auditing.html) — ★★★☆☆
 - RDS for MySQL MariaDB Audit Plugin: [Appendix.MySQL.Options.AuditPlugin](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Appendix.MySQL.Options.AuditPlugin.html) — ★★★☆☆
 
@@ -221,6 +227,6 @@ SET PERSIST binlog_rows_query_log_events = ON;
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

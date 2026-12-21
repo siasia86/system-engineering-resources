@@ -141,7 +141,7 @@ Microsoft Learn 공식 문서(Identify VMM ports and protocols) 기준입니다.
 | RAM         | VMM 서버 최소 4GB, 권장 16GB / SQL Server 별도 서버 시 최소 8GB, 권장 16GB |
 | 디스크      | VMM 서버 최소 4GB, 권장 10GB / VMM DB 최소 50GB, 권장 200GB                |
 | 컴퓨터 이름 | 15자 이하 (NetBIOS 제한, 초과 시 설치 실패)                                |
-| SQL Server  | VMM 2022: 2016/2017/2019/2022 지원 / VMM 2025: 2019/2022/2025 지원         |
+| SQL Server  | VMM 2022: 2016/2017/2019/2022(UR1부터) / VMM 2025: 2019/2022/2025 지원     |
 | Windows ADK | VMM 설치 전 설치 (Windows PE Add-on 별도 설치)                             |
 | 도메인      | Active Directory 도메인 가입 필수                                          |
 | 서비스 계정 | 도메인 계정 또는 gMSA 권장 (로컬 계정은 고가용성 구성 불가)                |
@@ -298,7 +298,7 @@ $credential = Get-SCRunAsAccount -Name "HyperV-Admin"
 Add-SCVMHost `
     -ComputerName "hyperv-host01.example.com" `
     -Credential $credential `
-    -VMHostGroup "All Hosts"
+    -VMHostGroup (Get-SCVMHostGroup -Name "All Hosts")
 
 # 호스트 전체 목록 확인
 Get-SCVMHost | Select-Object Name, OperatingSystem, CPUCount, MemoryAvailableMB
@@ -445,19 +445,22 @@ New-SCVirtualNetwork `
 ### 스토리지 관리
 
 ```powershell
-# 스토리지 공급자 등록 (iSCSI/FC SAN)
+# 스토리지 공급자 등록 (iSCSI/FC SAN, SMI-S CIM-XML 공급자)
+$storageAccount = Get-SCRunAsAccount -Name "Storage-Admin"
 Add-SCStorageProvider `
     -Name "SAN-Storage" `
-    -URI "https://san-storage.example.com:5989/cimom"
+    -NetworkDeviceName "https://san-storage.example.com" `
+    -TCPPort 5989 `
+    -RunAsAccount $storageAccount
 
 # 스토리지 풀 조회
 Get-SCStoragePool
 
-# 논리 디스크 생성
+# 논리 디스크 생성 (크기는 MB 단위)
 New-SCStorageLogicalUnit `
     -StoragePool (Get-SCStoragePool -Name "Pool-01") `
     -Name "LUN-web-01" `
-    -Size 100GB
+    -DiskSizeMB 102400
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -681,6 +684,6 @@ SCVMM + Azure Arc
 
 **작성일**: 2026-08-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

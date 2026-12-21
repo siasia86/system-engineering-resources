@@ -42,17 +42,19 @@ client ──(connect)──> [server / proxy]
 
 ### 구간별 timeout 대응
 
-| 구간               | nginx 지시어 (기본값)         | HAProxy 키워드            | 만료 시 일반 결과  |
-|--------------------|-------------------------------|---------------------------|--------------------|
-| 요청 헤더 수신     | `client_header_timeout` (60s) | `timeout http-request`    | 408                |
-| 요청 본문 수신     | `client_body_timeout` (60s)   | `timeout client`          | 408 또는 연결 종료 |
-| keep-alive 유휴    | `keepalive_timeout` (75s)     | `timeout http-keep-alive` | 연결 종료          |
-| 응답 송신          | `send_timeout` (60s)          | `timeout client`          | 연결 종료          |
-| upstream 연결      | `proxy_connect_timeout` (60s) | `timeout connect`         | 502 또는 재시도    |
-| upstream 응답 대기 | `proxy_read_timeout` (60s)    | `timeout server`          | 504                |
-| 서버 슬롯 대기     | 해당 없음                     | `timeout queue`           | 503                |
+| 구간               | nginx 지시어 (기본값)         | HAProxy 키워드            | 만료 시 일반 결과               |
+|--------------------|-------------------------------|---------------------------|---------------------------------|
+| 요청 헤더 수신     | `client_header_timeout` (60s) | `timeout http-request`    | 408                             |
+| 요청 본문 수신     | `client_body_timeout` (60s)   | `timeout client`          | 408 또는 연결 종료              |
+| keep-alive 유휴    | `keepalive_timeout` (75s)     | `timeout http-keep-alive` | 연결 종료                       |
+| 응답 송신          | `send_timeout` (60s)          | `timeout client`          | 연결 종료                       |
+| upstream 연결      | `proxy_connect_timeout` (60s) | `timeout connect`         | 재시도 후 nginx 504·HAProxy 503 |
+| upstream 응답 대기 | `proxy_read_timeout` (60s)    | `timeout server`          | 504                             |
+| 서버 슬롯 대기     | 해당 없음                     | `timeout queue`           | 503                             |
 
 nginx의 `client_body_timeout`·`send_timeout`·`proxy_read_timeout`은 전체 시간이 아니라 연속된 두 읽기·쓰기 사이의 간격입니다. 데이터가 조금씩 계속 오가면 전체 처리 시간은 timeout보다 길어질 수 있으므로, 전체 시간 상한이 필요하면 별도 장치로 검증합니다.
+
+upstream 연결 실패는 원인에 따라 상태 코드가 다릅니다. nginx는 연결 시간 초과를 504, 연결 거부(upstream 프로세스 중지 등)를 502로 반환합니다(`ngx_http_upstream.c`의 `ngx_http_upstream_next`). HAProxy 설명서는 연결 시간 초과(종료 상태 `sC`)에 "503 또는 504일 가능성", 연결 거부(`SC`)에 "502 또는 503일 가능성"이라고 적으므로, 실제 코드는 로그의 종료 상태와 함께 확인합니다.
 
 HAProxy는 `timeout client`·`timeout server`·`timeout connect`를 지정하지 않으면 무한 대기가 되며 경고를 출력합니다.
 
@@ -181,7 +183,8 @@ export default function () {
 
 - nginx ngx_http_core_module: [nginx.org](https://nginx.org/en/docs/http/ngx_http_core_module.html) — ★★★☆☆
 - nginx ngx_http_proxy_module: [nginx.org](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) — ★★★☆☆
-- HAProxy Configuration Manual 3.2: [docs.haproxy.org](https://docs.haproxy.org/3.2/configuration.html) — ★★★☆☆
+- HAProxy Configuration Manual 3.2: [docs.haproxy.org](https://docs.haproxy.org/3.2/configuration.html) — 8.5 Stream state at disconnection(`SC`·`sC`), 확인 2026-12-21 — ★★★☆☆
+- nginx 소스 `ngx_http_upstream.c`: [github.com/nginx/nginx](https://github.com/nginx/nginx/blob/master/src/http/ngx_http_upstream.c) — 실패 유형별 상태 코드, 확인 2026-12-21 — ★★★☆☆
 - h2load how-to: [nghttp2.org](https://nghttp2.org/documentation/h2load-howto.html) — ★★★☆☆
 - k6 Thresholds: [grafana.com/docs/k6](https://grafana.com/docs/k6/latest/using-k6/thresholds/) — ★★★☆☆
 - k6 Built-in metrics: [grafana.com/docs/k6](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/) — ★★★☆☆
@@ -204,6 +207,6 @@ export default function () {
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-10-27
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

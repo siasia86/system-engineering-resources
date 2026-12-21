@@ -154,7 +154,7 @@ def get_discount(age, is_member):
 |------------------|-----------|--------------------|
 | 일반 웹 서비스   | 70~80%    | 비즈니스 로직 중심 |
 | 라이브러리/SDK   | 90%+      | 공개 API 전체 커버 |
-| 안전 필수 시스템 | MC/DC     | DO-178C, IEC 61508 |
+| 안전 필수 시스템 | MC/DC     | DO-178C Level A 등 |
 | 인프라 스크립트  | 60~70%    | 핵심 경로 위주     |
 
 ### 커버리지가 높아도 부족한 경우
@@ -173,6 +173,8 @@ def get_discount(age, is_member):
 | Go     | `go test -cover`            |
 | C/C++  | gcov, lcov                  |
 | JS/TS  | Istanbul (nyc), c8          |
+
+> `coverage.py`는 기본으로 구문 커버리지만 측정합니다. 분기 커버리지는 `coverage run --branch`(pytest-cov는 `--cov-branch`)로 켭니다. 이 도구들의 분기 커버리지는 조건 커버리지나 MC/DC를 측정하지 않습니다.
 
 > Cobertura의 마지막 릴리스는 2.1.1(2015-02, Maven Central 기준)입니다.
 
@@ -202,6 +204,6 @@ def get_discount(age, is_member):
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

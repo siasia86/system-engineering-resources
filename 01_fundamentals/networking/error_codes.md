@@ -104,7 +104,7 @@
 
 ## 2. SMTP 응답 코드
 
-출처: RFC 5321 (https://datatracker.ietf.org/doc/html/rfc5321). 334·530·535는 RFC 4954(AUTH), 521은 RFC 7504에서 정의합니다.
+출처: RFC 5321 (https://datatracker.ietf.org/doc/html/rfc5321). 334·454·530·534·535·538은 RFC 4954(AUTH, 538은 역사적 기록용으로만 남김), 521은 RFC 7504에서 정의합니다.
 
 ### 2xx — 성공
 
@@ -133,6 +133,7 @@
 | 450  | Mailbox unavailable (일시적)            |
 | 451  | Requested action aborted: local error   |
 | 452  | Insufficient system storage             |
+| 454  | Temporary authentication failure (AUTH) |
 | 455  | Server unable to accommodate parameters |
 
 ### 5xx — 영구 오류 (재시도 불가)
@@ -145,8 +146,10 @@
 | 503  | Bad sequence of commands                    |
 | 504  | Command parameter not implemented           |
 | 521  | Host does not accept mail                   |
-| 530  | Not logged in / Authentication required     |
+| 530  | Authentication required                     |
+| 534  | Authentication mechanism is too weak        |
 | 535  | Authentication credentials invalid          |
+| 538  | Encryption required for requested auth mech |
 | 550  | Mailbox unavailable (영구적, 존재하지 않음) |
 | 551  | User not local; please try forwarding       |
 | 552  | Exceeded storage allocation                 |
@@ -341,6 +344,6 @@
 
 **작성일**: 2026-05-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

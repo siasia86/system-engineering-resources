@@ -292,7 +292,7 @@ real_ip_recursive on;
 ### 주의사항
 
 - `X-Forwarded-For`는 클라이언트가 위조 가능 → 신뢰할 수 있는 Proxy 대역만 `set_real_ip_from`에 등록
-- 여러 Proxy를 거치면 헤더에 IP가 누적됨 → 가장 왼쪽이 원래 클라이언트
+- 여러 Proxy를 거치면 헤더에 IP가 누적됨 → 원래는 가장 왼쪽이 클라이언트지만, 클라이언트가 보낸 XFF 값이 그대로 앞에 남을 수 있으므로 가장 왼쪽 값을 그대로 믿지 않음. 오른쪽부터 신뢰하는 Proxy 주소를 건너뛰고 처음 나오는 주소를 클라이언트로 봄(nginx `real_ip_recursive on`의 동작)
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -474,6 +474,7 @@ location /api/ {
 
 - `Vary: Origin` 헤더를 반드시 포함 → CDN이 Origin 헤더 값별로 별도 캐싱
 - `Access-Control-Allow-Origin: *`은 간단하지만 인증 요청에는 사용 불가
+- 위 예시처럼 `$http_origin`을 그대로 돌려주면 모든 출처를 허용하는 것과 같음. 운영에서는 `map` 등으로 허용 목록에 있는 Origin만 돌려줌
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -714,6 +715,6 @@ LIMIT 20;
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

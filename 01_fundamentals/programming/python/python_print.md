@@ -70,6 +70,14 @@ for i in range(100):
     print(f"\r진행: {i}%", end="", flush=True)
 ```
 
+표준 출력이 터미널이면 줄 단위로 비워지지만, 파이프·파일·`systemd`·`docker logs`·`nohup`처럼 터미널이 아니면 블록 단위로 버퍼링됩니다. 그래서 서비스로 실행하면 `print` 출력이 한참 뒤에 몰려 나오거나, 프로세스가 강제 종료될 때 사라질 수 있습니다. 표준 오류(`sys.stderr`)는 줄 단위로 비워집니다.
+
+```bash
+# 버퍼링 끄기 (둘 중 하나)
+python3 -u script.py
+PYTHONUNBUFFERED=1 python3 script.py   # 컨테이너 이미지에서 ENV로 자주 설정
+```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -80,6 +88,17 @@ for i in range(100):
 ```python
 print("이름", "나이", "직업", sep=",")
 print("홍길동", "30", "개발자", sep=",")
+```
+
+값에 쉼표·따옴표·줄바꿈이 들어갈 수 있으면 `print`로 이어 붙이지 말고 따옴표 처리를 해 주는 `csv` 모듈을 씁니다.
+
+```python
+import csv
+import sys
+
+writer = csv.writer(sys.stdout)
+writer.writerow(["이름", "메모"])
+writer.writerow(["홍길동", "서울, 부산"])   # "서울, 부산"처럼 따옴표로 감쌈
 ```
 
 ### 진행 상황 표시
@@ -156,6 +175,6 @@ logging.error("에러 발생")
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-03-11
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

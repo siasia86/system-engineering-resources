@@ -90,7 +90,7 @@
 
 - 인스턴스(Instance)는 같은 메시를 여러 위치에 "참조"로 놓는 것입니다. 메모리를 거의 쓰지 않아 수만 개도 가볍습니다.
 - Realize Instances를 쓰면 실제 메시로 바뀌어 각각 편집할 수 있지만 무거워집니다. 모양을 더 바꿀 필요가 없으면 인스턴스로 둡니다.
-- 컬렉션을 인스턴스로 쓰려면 `Collection Info` 노드를 Instance on Points의 Instance에 연결하고 `Pick Instance`를 켜면 컬렉션 안 객체 중 무작위로 고릅니다(매뉴얼 기준, 시험하지 않음).
+- 컬렉션을 인스턴스로 쓰려면 `Collection Info` 노드의 `Separate Children`을 켜고 Instance on Points의 Instance에 연결한 뒤 `Pick Instance`를 켭니다. 점마다 Instance Index(초기값은 점 ID, 없으면 인덱스)에 따라 컬렉션 안 객체 하나를 고릅니다(매뉴얼 기준, 시험하지 않음).
 - 회전·크기를 무작위로 하려면 `Random Value` 노드를 Instance on Points의 Rotation·Scale에 연결합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -133,7 +133,7 @@ getattr(mod.properties.inputs, ident).value = 20.0
 | Closure          | 노드 묶음을 값처럼 넘김            | 고급 재사용(5.x 기능) |
 
 - 시험: 5.3.0에서 Simulation·Repeat·For Each Element·Closure 입력 노드를 모두 만들 수 있었습니다. 존 안 동작은 시험하지 않았습니다.
-- Simulation 결과는 모디파이어 패널의 Bake로 디스크에 저장합니다. 베이크하지 않으면 1프레임부터 차례로 재생해야 결과가 맞습니다.
+- Simulation 결과는 모디파이어 패널의 Bake로 저장합니다. 저장 위치(Bake Target) 초기값은 `.blend` 안에 넣는 Packed이고, Disk로 바꾸면 폴더에 씁니다. 베이크하지 않으면 1프레임부터 차례로 재생해야 결과가 맞습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -239,6 +239,6 @@ obj.modifiers.new("GN", "NODES").node_group = ng
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

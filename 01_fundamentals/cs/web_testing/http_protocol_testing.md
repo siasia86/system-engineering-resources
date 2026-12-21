@@ -53,15 +53,15 @@ HTTP 처리는 요청 해석, 가상 호스트 선택, 메서드·경로 처리,
 
 ### 요청 해석
 
-| 케이스               | 입력                                             | 기대 결과          | 실패 판정                             |
-|----------------------|--------------------------------------------------|--------------------|---------------------------------------|
-| Host 누락 (HTTP/1.1) | `Host` 없는 HTTP/1.1 요청                        | 400                | 2xx 응답 또는 기본 가상 호스트로 처리 |
-| 긴 URI               | 서버 한도를 넘는 경로                            | 414                | 5xx 또는 연결 강제 종료만 발생        |
-| 큰 헤더              | 헤더 버퍼 한도를 넘는 Cookie                     | 400 또는 431       | 5xx, 응답 없이 대기                   |
-| 큰 본문              | 본문 크기 한도 초과 업로드                       | 413                | upstream까지 본문 전달 후 처리        |
-| 길이 헤더 충돌       | `Content-Length`와 `Transfer-Encoding` 동시 지정 | 400 또는 연결 종료 | 두 계층이 서로 다른 길이로 해석       |
+| 케이스               | 입력                                             | 기대 결과                                                                  | 실패 판정                                          |
+|----------------------|--------------------------------------------------|----------------------------------------------------------------------------|----------------------------------------------------|
+| Host 누락 (HTTP/1.1) | `Host` 없는 HTTP/1.1 요청                        | 400                                                                        | 2xx 응답 또는 기본 가상 호스트로 처리              |
+| 긴 URI               | 서버 한도를 넘는 경로                            | 414                                                                        | 5xx 또는 연결 강제 종료만 발생                     |
+| 큰 헤더              | 헤더 버퍼 한도를 넘는 Cookie                     | 400 또는 431                                                               | 5xx, 응답 없이 대기                                |
+| 큰 본문              | 본문 크기 한도 초과 업로드                       | 413                                                                        | upstream까지 본문 전달 후 처리                     |
+| 길이 헤더 충돌       | `Content-Length`와 `Transfer-Encoding` 동시 지정 | 400 거부 또는 `Transfer-Encoding` 기준 처리, 어느 쪽이든 응답 후 연결 종료 | 두 계층이 서로 다른 길이로 해석, 응답 후 연결 유지 |
 
-`Content-Length`와 `Transfer-Encoding` 충돌은 Request Smuggling의 원인이 되므로 프록시와 origin을 함께 놓고 두 계층의 해석이 같은지 확인합니다.
+`Content-Length`와 `Transfer-Encoding` 충돌은 Request Smuggling의 원인이 되므로 프록시와 origin을 함께 놓고 두 계층의 해석이 같은지 확인합니다. RFC 9112 6.1은 이런 요청을 서버가 거부하거나 `Transfer-Encoding`만으로 처리할 수 있게 하되, 어느 경우든 응답 후 연결을 닫도록 요구합니다. 요청을 전달하는 중개자는 받은 `Content-Length`를 먼저 제거해야 합니다(6.3).
 
 ### 메서드와 상태 코드
 
@@ -169,6 +169,8 @@ ALPN 결과는 `openssl s_client -connect 192.0.2.10:443 -servername www.example
 - RFC 9110 HTTP Semantics: [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc9110.html) — ★★★★☆
 - RFC 9112 HTTP/1.1: [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc9112.html) — ★★★★☆
 - RFC 9113 HTTP/2: [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc9113.html) — ★★★★☆
+- RFC 9114 HTTP/3: [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc9114.html) — ★★★★☆
+- RFC 7838 HTTP Alternative Services (`Alt-Svc`): [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc7838.html) — ★★★★☆
 - nginx ngx_http_core_module: [nginx.org](https://nginx.org/en/docs/http/ngx_http_core_module.html) — ★★★☆☆
 - curl man page: [curl.se/docs/manpage.html](https://curl.se/docs/manpage.html) — ★★★☆☆
 - curl 연결 재사용 메시지 소스(lib/url.c): [github.com/curl/curl](https://github.com/curl/curl/blob/master/lib/url.c) — ★★★☆☆
@@ -190,6 +192,6 @@ ALPN 결과는 `openssl s_client -connect 192.0.2.10:443 -servername www.example
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

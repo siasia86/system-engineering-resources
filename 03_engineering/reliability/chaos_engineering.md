@@ -142,10 +142,13 @@ abort_if:
 |--------------|-----------------|-------------|--------------------------------|
 | AWS FIS      | 관리형 서비스   | AWS         | Stop condition, IAM 통합       |
 | LitmusChaos  | CNCF Incubating | Kubernetes  | CRD 기반, Resilience Score     |
-| Chaos Monkey | Netflix OSS     | Cloud 범용  | 랜덤 인스턴스 종료 (원조)      |
+| Chaos Monkey | Netflix OSS     | Spinnaker   | 랜덤 인스턴스 종료 (원조)      |
 | Gremlin      | 상용 SaaS       | 멀티 환경   | GUI, 안전 장치, 팀 관리        |
 | tc netem     | Linux 내장      | Linux       | 네트워크 지연/손실/대역폭 제한 |
 | toxiproxy    | Shopify OSS     | Application | TCP 프록시 기반 장애 주입      |
+
+> 현재 Chaos Monkey(2.x)는 Spinnaker와 통합되어 있어 Spinnaker로 관리하는 앱에서만 인스턴스를 종료할 수 있습니다(Spinnaker가 지원하는 AWS·GCE·Azure·Kubernetes 등). 2010년대 초의 Simian Army(Latency Monkey, Conformity Monkey 등)는 더 이상 유지되지 않는 옛 도구 모음입니다.
+> — https://github.com/Netflix/chaosmonkey
 
 > LitmusChaos는 2020년 CNCF Sandbox에 채택되고 2022년 Incubating으로 승격했으며, 2026-11 기준 Incubating 단계입니다. AWS FIS는 2021년 GA로 출시되었습니다.
 > — https://www.cncf.io/projects/litmus/
@@ -228,6 +231,6 @@ After:
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -481,7 +481,7 @@ strace -p <PID>
 # 자식 프로세스도 추적
 strace -f bash -c "ls | grep test"
 
-# 새 프로세스 추적
+# 자식 프로세스까지 추적해 프로세스별 파일(trace.<PID>)로 저장
 strace -ff -o trace bash -c "ls"
 ```
 
@@ -737,13 +737,15 @@ strace -e trace=memory myapp
 # 방법 1: ltrace에서 시스템 콜도 추적
 ltrace -S myapp 2>&1 | tee combined.log
 
-# 방법 2: 별도 파일로 저장
-ltrace -o ltrace.log myapp &
-strace -o strace.log -p $(pgrep myapp)
+# 방법 2: 따로 실행해 별도 파일로 저장
+# 한 프로세스에는 ptrace 추적자가 하나만 붙으므로 ltrace가 추적 중인 프로세스에
+# strace -p로 attach하면 "Operation not permitted"로 실패함. 각각 따로 실행
+ltrace -o ltrace.log myapp
+strace -o strace.log myapp
 
-# 방법 3: 타임스탬프로 비교
-ltrace -t myapp > ltrace.log 2>&1 &
-strace -t -p $(pgrep myapp) > strace.log 2>&1
+# 방법 3: 타임스탬프를 붙여 따로 실행한 뒤 비교
+ltrace -t -o ltrace.log myapp
+strace -t -o strace.log myapp
 ```
 
 ### 실전 디버깅 워크플로
@@ -955,7 +957,7 @@ sudo strace -p <PID>
 # 2. ptrace_scope 확인
 cat /proc/sys/kernel/yama/ptrace_scope
 # 0 = 제한 없음
-# 1 = 부모-자식만 (기본값)
+# 1 = 자손 프로세스만 (기본값은 배포판마다 다름. Ubuntu는 1)
 # 2 = admin만
 # 3 = 완전 비활성화 (한 번 설정하면 재부팅 전까지 바꿀 수 없음)
 
@@ -1008,15 +1010,15 @@ strace -o strace.log myapp
 ### 문제 4: 프로그램이 멈춤
 
 **원인:**
-- 버퍼링 문제
-- 데드락
+- 출력 버퍼링: 프로그램 stdout을 파이프로 넘기면 터미널일 때와 달리 블록 단위로 버퍼링되어 출력이 늦게 보임
+- 데드락 등 프로그램 자체가 대기 중 (`-p`로 붙여 어느 시스템 콜에서 멈췄는지 확인)
 
 **해결:**
 ```bash
-# 버퍼링 비활성화
+# strace 출력만 파일로 분리하고 프로그램 stdout은 터미널에 그대로 둠
 strace -o output.log myapp
 
-# 또는 unbuffer 사용
+# 또는 unbuffer(expect 패키지)로 가상 터미널을 붙여 줄 단위 출력 유지
 unbuffer strace myapp | tee output.log
 ```
 
@@ -1105,10 +1107,12 @@ exit_group(0) = ?
 
 ```bash
 # 5초 후 추적 시작
-sleep 5 && strace -p $(pgrep myapp) -o trace.log &
+# -p는 쉼표·공백·줄바꿈으로 구분한 여러 PID를 받으므로 "$(pgrep ...)"처럼 따옴표로 감쌈
+# (따옴표가 없으면 PID가 여러 개일 때 두 번째 PID부터 실행할 명령으로 해석됨)
+sleep 5 && strace -p "$(pgrep myapp)" -o trace.log &
 
 # 10초간만 추적
-timeout 10 strace -p $(pgrep myapp)
+timeout 10 strace -p "$(pgrep myapp)"
 ```
 
 ### 2. 여러 프로세스 동시 추적
@@ -1134,7 +1138,7 @@ strace -T myapp 2>&1 | awk '{ t=$NF; gsub(/[<>]/,"",t); if (t+0 > 0.1) print }'
 
 ```bash
 # 실시간으로 파일 접근 모니터링
-strace -e trace=file -p $(pgrep myapp) 2>&1 | grep --line-buffered openat
+strace -e trace=file -p "$(pgrep myapp)" 2>&1 | grep --line-buffered openat
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -1186,11 +1190,14 @@ strace -e trace=file -p $(pgrep myapp) 2>&1 | grep --line-buffered openat
 ### 권장 사용 패턴
 
 ```bash
-# 1. 통계만 (오버헤드 최소)
+# 1. 통계만 (출력량 최소. 시스템 콜마다 ptrace 정지는 그대로 발생)
 strace -c -p <PID>
 
-# 2. 특정 시스템 콜만
+# 2. 특정 시스템 콜만 (-p attach에서는 다른 시스템 콜에서도 정지는 발생)
 strace -e trace=file -p <PID>
+
+# 2-1. 새로 실행하는 경우 --seccomp-bpf로 추적 대상 시스템 콜에서만 정지 (-f 필요, -p에는 적용 안 됨)
+strace -f --seccomp-bpf -e trace=file myapp
 
 # 3. 시간 제한
 timeout 300 strace -o /tmp/trace.log -p <PID>
@@ -1225,6 +1232,6 @@ strace -o /tmp/trace.log -s 128 -p <PID>
 
 **작성일**: 2026-01-29
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

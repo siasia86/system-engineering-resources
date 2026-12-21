@@ -247,6 +247,8 @@ foreach (var value in bc.GetConsumingEnumerable()) // CompleteAdding 시 종료
     Console.WriteLine(value);
 ```
 
+`BlockingCollection<T>`은 대기하는 동안 스레드를 막는 동기 API입니다. async 코드의 생산자-소비자에는 `System.Threading.Channels`의 `Channel<T>`(`Channel.CreateBounded<T>(100)`, `WriteAsync`·`ReadAllAsync`)를 씁니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -297,6 +299,8 @@ ImmutableList<int> immutable = builder.ToImmutable();
 | 설정, 화이트리스트 등 변경 없는 데이터 | 의도를 코드로 표현                        |
 | Snapshot 공유                          | 변경 중 다른 스레드가 일관된 뷰 접근 가능 |
 
+만든 뒤 바꾸지 않고 조회만 하는 데이터(설정, 코드 표 등)는 `System.Collections.Frozen`의 `FrozenDictionary<K,V>`·`FrozenSet<T>`(.NET 8+, `ToFrozenDictionary()`·`ToFrozenSet()`)도 고려합니다. 생성 비용이 더 드는 대신 조회가 빠르며, 변경용 `Add`·`SetItem` 같은 메서드는 없습니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -307,7 +311,7 @@ ImmutableList<int> immutable = builder.ToImmutable();
 
 | 연산        | `T[]` | `List<T>` | `LinkedList<T>` | `Dictionary<K,V>` | `SortedDictionary` | `HashSet<T>` |
 |-------------|-------|-----------|-----------------|-------------------|--------------------|--------------|
-| 인덱스 접근 | O(1)  | O(1)      | O(n)            | O(1)              | O(log n)           | —            |
+| 인덱스 접근 | O(1)  | O(1)      | O(n)            | —***              | —***               | —            |
 | 끝에 추가   | —     | O(1)*     | O(1)            | —                 | —                  | O(1)*        |
 | 중간 삽입   | —     | O(n)      | O(1)**          | —                 | —                  | —            |
 | 삭제        | —     | O(n)      | O(1)**          | O(1)*             | O(log n)           | O(1)*        |
@@ -316,6 +320,7 @@ ImmutableList<int> immutable = builder.ToImmutable();
 
 \* 해시 충돌 없는 평균 또는 분할 상환(`List<T>` 추가). 최악 O(n).
 \*\* 노드 참조가 있을 때.
+\*\*\* 정수 위치로 읽는 인덱스가 없습니다. `dict[key]`처럼 키로 찾는 비용은 "키/값 조회" 행을 봅니다.
 
 ### 실무 권장 패턴
 
@@ -334,6 +339,7 @@ IDictionary<string, int> counts = new Dictionary<string, int>();
 
 // 4. foreach 대신 span/array — 성능 민감한 내부 루프
 Span<Order> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(list); // .NET 5+
+// span을 쓰는 동안 list에 Add·Remove하면 내부 배열이 바뀌어 span이 옛 데이터를 가리킬 수 있음
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -371,6 +377,6 @@ Span<Order> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(list
 
 **작성일**: 2026-08-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

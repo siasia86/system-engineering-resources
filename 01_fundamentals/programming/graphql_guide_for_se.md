@@ -91,6 +91,10 @@ type Mutation {
   restartHost(input: RestartHostInput!): RestartHostPayload!
 }
 
+type Subscription {
+  hostEvents(hostId: ID!): HostEvent!
+}
+
 type Host {
   id: ID!
   hostname: String!
@@ -115,7 +119,16 @@ type RestartHostPayload {
   accepted: Boolean!
   requestId: ID!
 }
+
+type HostEvent {
+  eventId: ID!
+  hostId: ID!
+  status: HostStatus!
+  occurredAt: String! # ISO 8601 시각. 사용자 정의 scalar(DateTime)로 바꿀 수 있음
+}
 ```
+
+`HostConnection`·`HostEdge`·`PageInfo`는 [6. Cursor pagination](#cursor-pagination)에서 정의합니다.
 
 ### 설계 기준
 
@@ -556,6 +569,6 @@ curl --fail-with-body --silent --show-error \
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -117,13 +117,13 @@ sysctl vm.swappiness net.core.somaxconn net.ipv4.ip_local_port_range
 | 매개변수                    | 커널 기본값        | 뜻과 판단 기준                                                       |
 |-----------------------------|--------------------|----------------------------------------------------------------------|
 | `vm.swappiness`             | 60 (범위 0~200)    | 파일 캐시 대비 익명 메모리를 swap으로 보내는 경향. 낮추면 swap 덜 씀 |
-| `vm.dirty_background_ratio` | 커널 문서 미기재   | 이 비율을 넘으면 백그라운드 flush 시작                               |
-| `vm.dirty_ratio`            | 커널 문서 미기재   | 이 비율을 넘으면 쓰는 프로세스가 직접 flush하며 대기                 |
+| `vm.dirty_background_ratio` | 10                 | 이 비율을 넘으면 백그라운드 flush 시작                               |
+| `vm.dirty_ratio`            | 20                 | 이 비율을 넘으면 쓰는 프로세스가 직접 flush하며 대기                 |
 | `vm.overcommit_memory`      | 0                  | 0 추정 검사, 1 항상 허용, 2 엄격 제한(`overcommit_ratio`와 함께)     |
 | `vm.max_map_count`          | 65530              | 프로세스당 메모리 매핑 수. Elasticsearch 등은 더 큰 값 요구          |
 | `vm.min_free_kbytes`        | 메모리 크기로 계산 | 커널이 남겨 두는 여유 메모리. 너무 크면 바로 OOM                     |
 
-`vm.dirty_*`의 기본값은 커널 문서에 적혀 있지 않습니다. Ubuntu 24.04(커널 6.8)에서 `dirty_background_ratio = 10`, `dirty_ratio = 20`으로 관찰했습니다(2026-11-16). `vm.max_map_count`도 배포판이 바꿀 수 있습니다(같은 환경에서 1048576 관찰).
+`vm.dirty_*`의 기본값은 커널 문서(`admin-guide/sysctl/vm.rst`)에는 적혀 있지 않고 커널 소스 `mm/page-writeback.c`의 초기값(`dirty_background_ratio = 10`, `vm_dirty_ratio = 20`)으로 정해집니다(2026-12-21 확인). Ubuntu 24.04(커널 6.8)에서도 같은 값을 관찰했습니다(2026-11-16). `vm.max_map_count`도 배포판이 바꿀 수 있습니다(같은 환경에서 1048576 관찰).
 
 `vm.drop_caches`는 설정값이 아니라 한 번 실행하는 명령입니다. 1은 페이지 캐시, 2는 dentry·inode 등 slab, 3은 둘 다 비웁니다. 커널 문서는 성능 문제를 일으킬 수 있고 시험·디버깅 밖에서는 권하지 않는다고 설명합니다.
 
@@ -271,6 +271,6 @@ journalctl -u systemd-sysctl -b --no-pager
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

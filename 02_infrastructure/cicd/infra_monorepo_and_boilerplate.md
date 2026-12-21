@@ -115,8 +115,20 @@ templates/new-service/
 #!/bin/bash
 set -euo pipefail
 
+if [ $# -ne 2 ]; then
+  echo "Usage: $0 <service_name> <env>"
+  exit 1
+fi
+
 SERVICE_NAME=$1
 ENV=$2
+
+# sed 치환 문자(/, &)와 경로 조작(..)을 막기 위해 이름 형식을 제한
+if ! [[ "$SERVICE_NAME" =~ ^[a-z0-9][a-z0-9-]*$ && "$ENV" =~ ^(dev|qa|stg|prd)$ ]]; then
+  echo "❌ invalid service_name or env"
+  exit 1
+fi
+
 DEST="services/${ENV}-${SERVICE_NAME}"
 
 if [ -d "$DEST" ]; then
@@ -126,6 +138,7 @@ fi
 
 mkdir -p "$(dirname "$DEST")"
 cp -r templates/new-service/ "$DEST"
+rm -f "$DEST/init.sh"   # 생성 스크립트는 복사본에서 제외
 find "$DEST" -name "*.tmpl" | while read f; do
   sed -i "s/{{SERVICE_NAME}}/${SERVICE_NAME}/g
           s/{{ENV}}/${ENV}/g
@@ -506,6 +519,6 @@ ADR은 개별 결정의 "왜", Golden Path는 결정들의 "요약본"입니다.
 
 **작성일**: 2026-06-10
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

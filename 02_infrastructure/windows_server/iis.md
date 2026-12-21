@@ -52,6 +52,7 @@ Invoke-WebRequest http://localhost -UseBasicParsing | Select-Object StatusCode  
 
 ```powershell
 Import-Module IISAdministration
+Import-Module WebAdministration                        # New-WebAppPool, IIS:\ 드라이브
 New-Item -ItemType Directory -Path D:\sites\app | Out-Null
 Set-Content D:\sites\app\index.html '<h1>app</h1>'
 
@@ -59,9 +60,12 @@ New-WebAppPool -Name AppPool1                          # WebAdministration 모�
 New-IISSite -Name App -PhysicalPath D:\sites\app -BindingInformation "*:8080:"
 Set-ItemProperty IIS:\Sites\App -Name applicationPool -Value AppPool1
 
+Reset-IISServerManager -Confirm:$false                 # 다른 모듈로 바꾼 설정을 다시 읽음
 Get-IISSite                                            # 사이트 목록과 상태
 Get-IISSiteBinding -Name App                           # 바인딩
 ```
+
+- 주의: 위 예시는 IISAdministration(`*-IIS*`)과 WebAdministration(`*-Web*`, `IIS:\` 드라이브) 두 모듈을 섞어 씁니다. IISAdministration은 `applicationHost.config`를 읽어 둔 ServerManager 보기를 계속 쓰므로, 다른 모듈이나 IIS 관리자로 바꾼 내용이 바로 보이지 않을 수 있습니다. 섞어 쓸 때는 확인 전에 `Reset-IISServerManager`로 보기를 다시 읽고, 자동화 스크립트에서는 가능하면 한 모듈로 통일합니다.
 
 GUI는 IIS 관리자(`inetmgr`)를 씁니다. 같은 서버를 여러 대 맞추려면 위처럼 PowerShell 스크립트로 남겨 둡니다.
 
@@ -140,6 +144,8 @@ New-IISSiteBinding -Name App -BindingInformation "*:443:app.example.com" -Protoc
 - Microsoft Learn: [Install-WindowsFeature](https://learn.microsoft.com/en-us/powershell/module/servermanager/install-windowsfeature) — ★★★☆☆
 - Microsoft Learn: [About Sites, Applications, and Virtual Directories in IIS](https://learn.microsoft.com/en-us/iis/get-started/planning-your-iis-architecture/understanding-sites-applications-and-virtual-directories-on-iis) — ★★★☆☆
 - Microsoft Learn: [IISAdministration module](https://learn.microsoft.com/en-us/powershell/module/iisadministration/) — ★★★☆☆
+- Microsoft Learn: [Reset-IISServerManager](https://learn.microsoft.com/en-us/powershell/module/iisadministration/reset-iisservermanager) — ★★★☆☆
+- Microsoft Learn: [WebAdministration module](https://learn.microsoft.com/en-us/powershell/module/webadministration/) — ★★★☆☆
 - Microsoft Learn: [Configure Logging in IIS](https://learn.microsoft.com/en-us/iis/manage/provisioning-and-managing-iis/configure-logging-in-iis) — ★★★☆☆
 
 ---
@@ -157,6 +163,6 @@ New-IISSiteBinding -Name App -BindingInformation "*:443:app.example.com" -Protoc
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

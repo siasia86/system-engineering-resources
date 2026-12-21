@@ -135,11 +135,11 @@ Properties > Output 탭에서 해상도·프레임·형식을 정합니다.
 
 5.x에서는 먼저 매체 종류(Media Type)를 고르고, 그 안에서 형식을 고릅니다.
 
-| 매체 종류         | 형식                                                                                                |
-|-------------------|-----------------------------------------------------------------------------------------------------|
-| Image             | PNG, JPEG, OpenEXR, WebP, AVIF, TIFF, BMP, TGA, HDR, JPEG 2000, DPX, Cineon, Iris                   |
-| Multi-Layer Image | OpenEXR Multilayer (패스·레이어를 한 파일에)                                                        |
-| Video             | FFmpeg: 컨테이너 MKV(초기값)·MPEG-4·WebM·QuickTime 등, 코덱 H.264(초기값)·H.265·AV1·ProRes·DNxHD 등 |
+| 매체 종류       | 형식                                                                                                |
+|-----------------|-----------------------------------------------------------------------------------------------------|
+| Image           | PNG, JPEG, OpenEXR, WebP, AVIF, TIFF, BMP, TGA, HDR, JPEG 2000, DPX, Cineon, Iris                   |
+| Multi-Layer EXR | OpenEXR MultiLayer (패스·레이어를 한 파일에)                                                        |
+| Video           | FFmpeg: 컨테이너 MKV(초기값)·MPEG-4·WebM·QuickTime 등, 코덱 H.264(초기값)·H.265·AV1·ProRes·DNxHD 등 |
 
 - `F12`는 현재 프레임, `Ctrl+F12`는 애니메이션 전체를 렌더합니다. 결과 창에서 Image > Save As로 저장합니다.
 - 애니메이션은 영상 파일 대신 이미지 시퀀스(PNG·EXR)로 렌더하고 나중에 합치는 것을 권장합니다. 중간에 멈춰도 렌더한 프레임이 남고, 다시 시작할 때 이어서 할 수 있습니다.
@@ -160,11 +160,11 @@ Cycles는 GPU로 훨씬 빨라집니다.
 
 | 방식   | GPU                            | 조건(검색 요약)                                |
 |--------|--------------------------------|------------------------------------------------|
-| CUDA   | NVIDIA                         | -                                              |
+| CUDA   | NVIDIA                         | compute capability 5.0 이상                    |
 | OptiX  | NVIDIA (RTX에서 하드웨어 가속) | compute capability 5.0 이상, 드라이버 575 이상 |
 | HIP    | AMD                            | RDNA1 이상                                     |
 | oneAPI | Intel Arc                      | -                                              |
-| Metal  | Apple Silicon, 일부 AMD(macOS) | -                                              |
+| Metal  | Apple Silicon (macOS)          | macOS 13.0 이상(모든 기능)                     |
 
 - 시험 환경(GPU·드라이버 없음)에서는 장치 목록이 비어 있었고 `CUDA` 라이브러리 초기화 경고가 나왔습니다. 정상 동작이며 CPU 렌더는 됩니다.
 - 명령줄에서는 `blender -b scene.blend -f 1 -- --cycles-device OPTIX`처럼 고릅니다. `+CPU`를 붙이면 CPU와 함께 씁니다(`OPTIX+CPU`).
@@ -236,6 +236,6 @@ Cycles는 GPU로 훨씬 빨라집니다.
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

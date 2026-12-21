@@ -198,7 +198,7 @@ vault write auth/userpass/users/Secureuser123 \
 vault login -method=userpass username=Secureuser123
 ```
 
-🟡 예시 패스워드는 플레이스홀더입니다. 실제 패스워드를 명령행에 직접 입력하면 쉘 히스토리나 프로세스 목록에 노출될 수 있으므로 승인된 시크릿 주입 절차를 사용합니다.
+🟡 예시 패스워드는 플레이스홀더입니다. 실제 패스워드를 명령행에 직접 입력하면 쉘 히스토리나 프로세스 목록에 노출될 수 있으므로 승인된 시크릿 주입 절차를 사용합니다. `vault write`와 `vault kv put`은 값 자리에 `-`를 쓰면 표준 입력에서, `@파일`을 쓰면 파일에서 값을 읽습니다(예: `printf '%s' "$PW" | vault write auth/userpass/users/<user> password=- policies=myapp-policy`).
 
 ### 시크릿 읽기/쓰기
 
@@ -429,6 +429,6 @@ Unseal Key를 명령행 인자로 전달하지 말고 `vault operator unseal`을
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

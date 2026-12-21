@@ -95,7 +95,7 @@ Active-Active:
 | Synchronous    | 0     | 높음 (latency +) | Strong        | DynamoDB Global Tables (MRSC) |
 | Asynchronous   | > 0   | 낮음             | Eventual      | RDS Cross-Region Read Replica |
 | CDC Stream     | 초~분 | 낮음             | Eventual      | DMS, Debezium                 |
-| Backup/Restore | 시간  | 없음             | Point-in-time | S3 Cross-Region Replication   |
+| Backup/Restore | 시간  | 없음             | Point-in-time | AWS Backup 교차 리전 복사     |
 
 ### 데이터 충돌 해결 (Active-Active)
 
@@ -171,7 +171,7 @@ Health Check Failure
 | Compute (대기)         | 0~50%          | 100%          |
 | Database 복제          | 읽기 복제본    | Multi-write   |
 | Cross-region transfer  | CDC 트래픽     | 양방향 동기화 |
-| Global Accelerator/CDN | 선택           | 필수          |
+| Global Accelerator/CDN | 선택           | 선택 (권장)   |
 | 운영 복잡도 (인력)     | 낮음           | 높음          |
 
 ### 비용 절감 팁
@@ -210,7 +210,7 @@ Health Check Failure
 | Cross-region latency 과다 | 동기 복제 성능 영향   | Write forwarding 또는 비동기 전환        |
 | DR 훈련 시 실제 장애 발생 | 훈련 범위 초과        | 별도 환경 또는 canary 범위로 제한        |
 
-> Multi-Region 아키텍처 패턴(Active-Active, Active-Passive, Pilot Light)은 AWS Disaster Recovery 백서에서 분류합니다. RPO/RTO 매트릭스 기반으로 패턴을 선택합니다.
+> AWS Disaster Recovery 백서는 DR 전략을 Backup & Restore, Pilot Light, Warm Standby, Multi-site Active/Active 네 가지로 나누고, Pilot Light·Warm Standby·hot standby처럼 한 리전만 트래픽을 받는 방식을 active/passive 전략으로 묶습니다. RPO/RTO 요구사항으로 전략을 고릅니다. S3 Cross-Region Replication 같은 연속 복제는 시점 백업이 아니므로 데이터 손상·악의적 삭제까지 막으려면 시점 백업을 함께 둡니다.
 > — https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
 
 > AWS DR 전략 4단계: Backup & Restore(RPO/RTO 시간) < Pilot Light(RPO/RTO 수십 분) < Warm Standby(RPO/RTO 분) < Multi-site Active-Active(RPO/RTO 실시간에 가까움). 비용은 RPO/RTO 요구사항에 비례합니다.
@@ -219,7 +219,8 @@ Health Check Failure
 > Route 53의 Health Check + Failover Routing은 DNS 기반 Multi-Region failover의 기본 메커니즘입니다. TTL 설정이 failover 시간을 결정합니다.
 > — https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
 
-> Global Accelerator는 Anycast IP 기반으로 DNS TTL 의존 없이 즉시 failover를 제공합니다 (AWS 공식: "instant failover").
+> Global Accelerator는 Anycast 고정 IP와 엔드포인트 상태 검사로 DNS 캐시(TTL)와 무관하게 정상 엔드포인트로 트래픽을 보냅니다(AWS 표현: "fast failover"). 다만 traffic dial을 바꾸는 수동 전환은 control plane 작업입니다. AWS 백서는 failover를 data plane 작업(Route 53 health check, Amazon Application Recovery Controller의 routing control)으로 수행하라고 권하며, Route 53 weighted 가중치 변경도 control plane 작업이라 덜 탄력적이라고 설명합니다. 또한 오판(false alarm)에 의한 손실 때문에 자동 failover는 신중하게 쓰고, 수동으로 시작하되 단계는 자동화하는 방식이 흔하다고 설명합니다.
+> — https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
 > — https://aws.amazon.com/global-accelerator/
 
 ## 참고 자료
@@ -244,6 +245,6 @@ Health Check Failure
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

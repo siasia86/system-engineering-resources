@@ -121,13 +121,13 @@ pipelining = True
 ssh_args = -o ControlMaster=auto -o ControlPersist=60s
 ```
 
-| 설정                   | 설명                                     |
-|------------------------|------------------------------------------|
-| forks                  | 동시 접속 수 (기본 5, 서버 많으면 20~50) |
-| pipelining             | 모듈 파일 전송 생략으로 SSH 작업 감소    |
-| host_key_checking      | 최초 접속 시 fingerprint 확인 비활성화   |
-| callbacks_enabled      | timer 추가 시 실행 시간 표시             |
-| display_args_to_stdout | 실행 인자를 로그에 기록                  |
+| 설정                   | 설명                                                        |
+|------------------------|-------------------------------------------------------------|
+| forks                  | 동시 접속 수 (기본 5, 서버 많으면 20~50)                    |
+| pipelining             | 모듈 파일 전송 생략으로 SSH 작업 감소                       |
+| host_key_checking      | SSH 호스트 키 확인 끄기 (시험용, 운영은 True)               |
+| callbacks_enabled      | timer 추가 시 실행 시간 표시                                |
+| display_args_to_stdout | 실행 인자를 출력·로그에 기록 (비밀값 task는 `no_log: true`) |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -415,18 +415,17 @@ tasks:
     dnf:
       name: epel-release
       state: present
-    when: ansible_distribution == "Rocky"
+    when: ansible_facts['distribution'] == "Rocky"
 
-  # 반복문
+  # 목록 인수 (패키지 모듈은 loop 대신 name에 목록을 넘기면 한 번의 트랜잭션으로 설치)
   - name: 여러 패키지 설치
     dnf:
-      name: "{{ item }}"
+      name:
+        - htop
+        - tmux
+        - vim
+        - tree
       state: present
-    loop:
-      - htop
-      - tmux
-      - vim
-      - tree
 
   # 조건 + 반복 조합
   - name: 특정 서비스 활성화
@@ -437,7 +436,7 @@ tasks:
     loop:
       - nginx
       - node_exporter
-    when: ansible_distribution == "Rocky"
+    when: ansible_facts['distribution'] == "Rocky"
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -696,9 +695,10 @@ ansible-doc -s service
         filter: "ansible_os_family,ansible_distribution*,ansible_memtotal_mb"
 
     # debug 모듈 - 변수 출력
+    # fact는 ansible_facts에서 읽음 (ansible_distribution 같은 최상위 변수 주입은 2.20부터 deprecated)
     - name: OS 정보 출력
       debug:
-        msg: "{{ inventory_hostname }}: {{ ansible_distribution }} {{ ansible_distribution_version }} ({{ ansible_os_family }})"
+        msg: "{{ inventory_hostname }}: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }} ({{ ansible_facts['os_family'] }})"
 
     # command 모듈 - 명령 실행 + register로 결과 저장
     - name: 디스크 사용량 확인
@@ -774,6 +774,7 @@ ansible-doc -s service
         content: "{{ item.name }} ALL=(ALL) NOPASSWD: ALL\n"
         dest: "/etc/sudoers.d/{{ item.name }}"
         mode: "0440"
+        validate: /usr/sbin/visudo -cf %s   # 문법 오류 파일로 sudo 전체가 막히는 것을 방지
       loop: "{{ deploy_users }}"
 
     # lineinfile 모듈 - SSH 보안 설정
@@ -789,6 +790,7 @@ ansible-doc -s service
         path: /etc/ssh/sshd_config
         regexp: '^#?PasswordAuthentication'
         line: 'PasswordAuthentication no'
+        validate: /usr/sbin/sshd -t -f %s   # 설정 오류로 sshd가 못 뜨는 것을 방지
       notify: restart sshd
 
     - name: SSH 타임아웃 설정
@@ -804,6 +806,10 @@ ansible-doc -s service
         name: sshd
         state: restarted
 ```
+
+🟡 `sshd_config`는 같은 키를 처음 나온 값으로 정합니다. Ubuntu 22.04 이후처럼 파일 맨 앞에 `Include /etc/ssh/sshd_config.d/*.conf`가 있으면 그 안의 값(예: cloud-init이 만든 `PasswordAuthentication yes`)이 위 설정보다 먼저 적용됩니다. 적용 후 `sshd -T | grep -i passwordauthentication`으로 실제 값을 확인하거나 `sshd_config.d/`에 앞 번호 파일을 둡니다.
+
+🟡 Ubuntu·Debian의 서비스 이름은 `ssh`입니다. `sshd`는 별칭이라 환경에 따라 찾지 못할 수 있으므로 OS별로 이름을 나눕니다(`example_linux.yml`의 `sshd_service` 변수 참고).
 
 ### 모듈 실행 흐름 요약
 
@@ -1217,6 +1223,6 @@ playbook을 새로 쓰거나 고친 뒤 아래 순서로 확인합니다. 앞 �
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

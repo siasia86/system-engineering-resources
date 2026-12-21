@@ -169,6 +169,9 @@ shutil.copyfile('src.txt', 'dst.txt')    # 내용만 복사
 # 디렉토리 복사
 shutil.copytree('src_dir', 'dst_dir')
 shutil.copytree('src', 'dst', dirs_exist_ok=True)  # Python 3.8+
+
+# 3.14+: pathlib에서 직접 복사·이동 (Path.copy, Path.move)
+# Path('src.txt').copy('dst.txt')
 ```
 
 ### 이동/삭제
@@ -197,6 +200,8 @@ shutil.make_archive('backup', 'gztar', '/var/log')   # backup.tar.gz
 # 해제
 shutil.unpack_archive('backup.zip', '/tmp/extracted')
 ```
+
+외부에서 받은 tar 파일은 `../`나 절대 경로 항목으로 대상 디렉터리 밖에 파일을 쓸 수 있습니다. 3.12부터 `filter='data'` 인자로 이런 항목을 거부할 수 있고, 3.14부터는 tar 해제의 기본 필터가 `'data'`입니다. 3.13 이하에서는 `shutil.unpack_archive(path, dst, filter='data')`처럼 명시합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -356,6 +361,6 @@ def backup_config(config_path):
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

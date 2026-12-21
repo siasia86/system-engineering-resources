@@ -170,13 +170,13 @@ Sharding (수평 확장)
 
 ### Failover 도구
 
-| 도구             | DBMS       | 설명                              |
-|------------------|------------|-----------------------------------|
-| **MHA**          | MySQL      | Master High Availability Manager  |
-| **Orchestrator** | MySQL      | 복제 토폴로지 관리, 자동 Failover |
-| **Patroni**      | PostgreSQL | etcd/Consul 기반 HA               |
-| **ProxySQL**     | MySQL      | 쿼리 라우팅, 읽기/쓰기 분리       |
-| **PgBouncer**    | PostgreSQL | 커넥션 풀링                       |
+| 도구             | DBMS       | 설명                                                                                                                                                    |
+|------------------|------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **MHA**          | MySQL      | Master High Availability Manager                                                                                                                        |
+| **Orchestrator** | MySQL      | 복제 토폴로지 관리, 자동 Failover. 원본 저장소(openark/orchestrator)는 GitHub에서 보관(archived) 상태(2026-12-21 확인)라 새 도입 전 유지 중인 포크 확인 |
+| **Patroni**      | PostgreSQL | etcd/Consul 기반 HA                                                                                                                                     |
+| **ProxySQL**     | MySQL      | 쿼리 라우팅, 읽기/쓰기 분리                                                                                                                             |
+| **PgBouncer**    | PostgreSQL | 커넥션 풀링                                                                                                                                             |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -285,6 +285,6 @@ Sharding (수평 확장)
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

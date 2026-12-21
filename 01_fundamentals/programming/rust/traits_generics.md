@@ -107,6 +107,10 @@ struct Server {
 // Hash: HashMap 키로 사용 가능
 ```
 
+### 고아 규칙 (orphan rule)
+
+`impl 트레이트 for 타입`은 트레이트와 타입 중 적어도 하나가 현재 크레이트에 정의되어 있어야 작성할 수 있습니다. 예를 들어 표준 라이브러리의 `Vec<String>`에 표준 트레이트 `Display`를 직접 구현할 수 없으므로, `struct HostList(Vec<String>);`처럼 새 타입(newtype)으로 감싼 뒤 구현합니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -504,6 +508,6 @@ where
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

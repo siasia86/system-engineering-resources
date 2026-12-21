@@ -117,6 +117,7 @@ sources:
 
 - SKILL.md 수는 저장소 트리의 `SKILL.md` 경로 수입니다. 관리용·시험용 SKILL.md를 뺀 배포 수와 다를 때는 표에 배포 수를 적고 본문에 설명했습니다(GodotPrompter 전체 70개 중 배포 59개, GodotMaker 목록 43줄 중 SKILL.md 41개).
 - "생성 방식"은 저장소에 SKILL.md가 없고 편집기나 CLI가 사용자 프로젝트에 skill을 생성하는 구조입니다.
+- 갱신(2026-12-21): `danielwh2/sprite-stacking`은 `danielwh2/ply2d`로 이름이 바뀌었습니다. 옛 이름의 GitHub API 조회가 `danielwh2/ply2d`를 돌려주고, 라이선스는 MIT 그대로이며 skill은 `skills/sprite-stacking/`에 남아 있습니다. 저장소 설명은 "ply2d: zero-WebGL 2.5D pixel-art engine (6.9 KiB gzip), model importers, React components, engine adapters, and coding-agent skill."입니다(https://github.com/danielwh2/ply2d).
 
 ## 4. 확인 사항
 

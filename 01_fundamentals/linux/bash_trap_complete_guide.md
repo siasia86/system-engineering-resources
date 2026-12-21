@@ -391,6 +391,12 @@ process_data
 echo "Function completed"
 ```
 
+🟡 함수 안에서 설정한 RETURN trap은 함수가 끝난 뒤에도 셸 전체에 남습니다(`trap -p RETURN`으로 확인). 다른 함수는 `functrace`(`set -T`)가 없으면 이 trap을 물려받지 않지만, 이후 `source`한 파일이 끝날 때 다시 실행됩니다. 한 번만 실행하려면 trap 안에서 스스로 해제합니다.
+
+```bash
+trap 'rm -f "$temp_file"; trap - RETURN' RETURN
+```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -694,7 +700,7 @@ kill -l
 
 ```bash
 # 이것은 동작하지 않음
-trap 'echo "Cannot catch this"' KILL  # 무시됨
+trap 'echo "Cannot catch this"' KILL  # 설정은 오류 없이 등록되지만 SIGKILL을 받으면 실행되지 않음
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -843,7 +849,8 @@ set -euo pipefail
 
 trap 'echo "Error on line $LINENO"' ERR
 
-# 이제 모든 에러를 잡을 수 있음
+# 대부분의 실패를 잡을 수 있음
+# 단, if·while 조건, && / || 목록 중간, ! 뒤의 실패는 set -e와 ERR trap 모두 무시함
 ```
 
 ### set 옵션 상세 설명
@@ -1292,10 +1299,11 @@ fi
 # 임시 파일 배열로 관리
 declare -a TEMP_FILES
 
+# $(create_temp)로 호출하면 서브셸에서 실행되어 TEMP_FILES 추가가 부모 셸에 남지 않으므로,
+# 결과를 전역 변수 TEMP_LAST에 담아 현재 셸에서 호출
 create_temp() {
-    local temp_file=$(mktemp)
-    TEMP_FILES+=("$temp_file")
-    echo "$temp_file"
+    TEMP_LAST=$(mktemp)
+    TEMP_FILES+=("$TEMP_LAST")
 }
 
 cleanup() {
@@ -1307,8 +1315,8 @@ cleanup() {
 trap cleanup EXIT
 
 # 사용
-file1=$(create_temp)
-file2=$(create_temp)
+create_temp; file1=$TEMP_LAST
+create_temp; file2=$TEMP_LAST
 echo "data" > "$file1"
 ```
 
@@ -1618,6 +1626,6 @@ done
 
 **작성일**: 2026-04-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

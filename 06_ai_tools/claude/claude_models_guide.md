@@ -106,7 +106,9 @@ claude --model claude-sonnet-5-5
 
 - 별칭이 가리키는 모델은 제공자마다 다릅니다. 예를 들어 Amazon Bedrock에서는 `sonnet`이 Sonnet 4.5, Claude Platform on AWS에서는 Sonnet 4.6을 가리키고, Anthropic API 밖의 제공자에서는 `haiku`가 Haiku 4.5를 가리킵니다. 특정 모델을 고정하려면 `ANTHROPIC_DEFAULT_OPUS_MODEL`·`ANTHROPIC_DEFAULT_SONNET_MODEL` 등 환경 변수나 전체 모델 ID를 사용합니다.
 - effort 단계: Fable 모델과 Opus 5.5·Sonnet 5.5·Haiku 5.5·Opus 5·Sonnet 5·Opus 4.8·Opus 4.7은 `low`·`medium`·`high`·`xhigh`·`max`, Opus 4.6·Sonnet 4.6은 `xhigh`가 없습니다.
-- 1절 표의 기본 effort는 Claude API 기준입니다. Claude Code에서는 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5의 기본값이 `medium`입니다.
+- 1절 표의 기본 effort는 Claude API 기준입니다. Claude Code에서는 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5의 기본값이 `medium`이고, Opus 5·Sonnet 5·Opus 4.8은 `high`, Opus 4.7은 `xhigh`입니다.
+- 모델이 지원하지 않는 effort를 지정하면 그 이하에서 가장 높은 지원 단계로 실행됩니다(예: Opus 4.6에서 `xhigh`는 `high`). effort는 `CLAUDE_CODE_EFFORT_LEVEL` 환경 변수 → 세션 선택(`/effort`, `/model`) → `--effort` → 저장된 설정 → 모델 기본값 순서로 정해집니다.
+- Claude Code의 기본 모델은 Pro·Max·Team·Enterprise·Anthropic API에서 Opus 5.5이며, Fable은 어떤 플랜·제공자에서도 기본 모델이 아닙니다(관리자가 조직 기본 모델을 정하면 그 값이 우선).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -216,6 +218,6 @@ Claude Mythos는 Fable과 **같은 기반 모델**을 사이버 보안·생명�
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

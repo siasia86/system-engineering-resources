@@ -45,7 +45,7 @@ event (HTTP, queue, storage, schedule) --> [platform starts instance if none war
 | 인스턴스당 동시성 | 1                                            | 인스턴스당 최대 동시 실행 수 설정            | 최대 1,000                                                    |
 | 콜드 스타트 대책  | Provisioned Concurrency, SnapStart           | always ready 인스턴스(기본 0)                | 최소 인스턴스(미확인)                                         |
 
-- Lambda 표준 함수의 최대 시간은 공식 제한 문서 기준 1,800초(30분)입니다. 예전 자료의 900초(15분)와 다르므로 버전을 확인합니다.
+- Lambda 표준 함수의 최대 시간(Function timeout)은 공식 제한 문서([Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html), 2026-12-21 확인) 기준 1,800초(30분)입니다. 오래 유지된 예전 한도 900초(15분)를 적은 자료가 많으므로 자료의 작성 시점을 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -132,6 +132,6 @@ event (HTTP, queue, storage, schedule) --> [platform starts instance if none war
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

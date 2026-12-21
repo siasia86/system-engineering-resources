@@ -415,7 +415,7 @@ prd-app-web-01 | SUCCESS => {
 
 | 증상                          | 원인                          | 해결 방법                                                        |
 |-------------------------------|-------------------------------|------------------------------------------------------------------|
-| Host key verification failed  | SSH 호스트 키 불일치          | `host_key_checking = False` 또는 `ssh-keygen -R <host>`          |
+| Host key verification failed  | SSH 호스트 키 불일치          | 재설치 등 정당한 키 변경인지 확인한 뒤 `ssh-keygen -R <host>`    |
 | Permission denied (publickey) | SSH 키 미배포 또는 권한 문제  | `ssh-copy-id` 재실행, 키 파일 권한 600 확인                      |
 | sudo: a password is required  | passwordless sudo 미설정      | `/etc/sudoers.d/ansible` 설정 확인                               |
 | python: command not found     | Managed Node 에 Python 미설치 | `sudo dnf install python3 -y` 또는 `sudo apt install python3 -y` |
@@ -595,7 +595,7 @@ sudo chmod 2775 /opt/ansible   # setgid 로 그룹 상속
 [defaults]
 inventory = /opt/ansible/inventory/prd
 remote_user = ansible
-host_key_checking = False
+host_key_checking = True
 log_path = /var/log/ansible/ansible.log
 forks = 10
 roles_path = /opt/ansible/roles
@@ -612,6 +612,8 @@ become_ask_pass = False
 pipelining = True
 ssh_args = -o ControlMaster=auto -o ControlPersist=600s
 ```
+
+운영 inventory는 `host_key_checking = True`로 두고, 새 호스트의 host key는 콘솔 등 별도 경로로 fingerprint를 확인한 뒤 `known_hosts`에 등록합니다. 확인 없이 `False`로 두면 중간자 공격을 받은 호스트에도 그대로 접속합니다.
 
 ### 10-4. SSH 키 관리
 
@@ -778,6 +780,6 @@ git push -u origin main
 
 **작성일**: 2026-03-24
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

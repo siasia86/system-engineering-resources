@@ -127,7 +127,7 @@ skill 설치와 한국어 개선 효과 측정은 수행하지 않았습니다.
 
 ## 5. Codex에서 사용할 위치
 
-OpenAI 공식 문서는 AGENTS.md를 지속적인 작업 지침, skill을 선택해서 쓰는 재사용 절차로 설명합니다. skill은 이름·설명으로 선택된 뒤 전체 SKILL.md가 읽힙니다. [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Build skills](https://learn.chatgpt.com/docs/build-skills).
+OpenAI 공식 문서는 AGENTS.md를 지속적인 작업 지침, skill을 선택해서 쓰는 재사용 절차로 설명합니다. skill은 처음 받는 목록으로 선택된 뒤 전체 SKILL.md가 읽힙니다. Codex CLI 0.176.0부터 이 목록에는 기본으로 이름과 위치만 들어가고 설명은 빠집니다(확인일 2026-12-21). [AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md), [Build skills](https://learn.chatgpt.com/docs/build-skills).
 
 | 목적                  | 적용 위치 후보                 | 적용을 확인할 근거                   |
 |-----------------------|--------------------------------|--------------------------------------|
@@ -194,6 +194,6 @@ skill을 설치하기 전에 요청문의 문체 지시부터 시험하는 방�
 
 **작성일**: 2026-10-09
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

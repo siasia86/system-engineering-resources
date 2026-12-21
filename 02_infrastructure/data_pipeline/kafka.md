@@ -113,6 +113,9 @@ services:
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      # 단일 브로커에서 트랜잭션(10절 Exactly-once)을 쓰려면 필요 (기본값 3·2로는 내부 토픽 생성 실패)
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_LOG_DIRS: /var/lib/kafka/data
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
 
@@ -131,7 +134,13 @@ services:
 
 ```properties
 # 기본 설정 (KRaft: broker.id는 폐기 예정, node.id 사용)
+# 브로커 전용 노드 예시. controller 노드 주소는 controller.quorum.bootstrap.servers(3.9+)
+# 또는 controller.quorum.voters로 지정하고, 브로커도 controller.listener.names가 필요함
+process.roles=broker
 node.id=1
+controller.quorum.bootstrap.servers=192.0.2.11:9093,192.0.2.12:9093,192.0.2.13:9093
+controller.listener.names=CONTROLLER
+listener.security.protocol.map=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
 listeners=PLAINTEXT://0.0.0.0:9092
 advertised.listeners=PLAINTEXT://192.0.2.1:9092
 log.dirs=/var/lib/kafka/data
@@ -162,6 +171,9 @@ unclean.leader.election.enable=false
 ## 5. 주요 명령어
 
 ### Topic 관리
+
+- Apache Kafka 배포판의 스크립트 이름은 `kafka-topics.sh`이고, Confluent 이미지(`confluentinc/cp-kafka`) 안에서는 `.sh` 없이 `kafka-topics`입니다(예: `docker compose exec kafka kafka-topics --bootstrap-server kafka:29092 --list`).
+- 4절의 단일 브로커 Compose에서는 `--replication-factor`를 1로 줍니다. 브로커 수보다 큰 값은 생성 오류가 납니다.
 
 ```bash
 # Topic 생성
@@ -438,33 +450,35 @@ kafka-consumer-groups.sh --bootstrap-server localhost:9092 \
 
 ### 모니터링 지표
 
-| 지표                                     | 설명                | 임계값 기준           |
-|------------------------------------------|---------------------|-----------------------|
-| `kafka.consumer.lag`                     | Consumer 처리 지연  | 지속 증가 시 경보     |
-| `kafka.broker.BytesInPerSec`             | 초당 수신 바이트    | 용량 계획 기준        |
-| `kafka.broker.UnderReplicatedPartitions` | 복제 지연 파티션 수 | 0이어야 정상          |
-| `kafka.broker.ActiveControllerCount`     | 활성 Controller 수  | 클러스터당 1이어야 함 |
-| `kafka.broker.OfflinePartitionsCount`    | 오프라인 파티션 수  | 0이어야 정상          |
+| 지표 (JMX MBean)                                                           | 설명                | 임계값 기준       |
+|----------------------------------------------------------------------------|---------------------|-------------------|
+| `kafka.consumer:type=consumer-fetch-manager-metrics,...` `records-lag-max` | Consumer 처리 지연  | 지속 증가 시 경보 |
+| `kafka.server:type=BrokerTopicMetrics,name=BytesInPerSec`                  | 초당 수신 바이트    | 용량 계획 기준    |
+| `kafka.server:type=ReplicaManager,name=UnderReplicatedPartitions`          | 복제 지연 파티션 수 | 0이어야 정상      |
+| `kafka.controller:type=KafkaController,name=ActiveControllerCount`         | 활성 Controller 수  | 클러스터 합계 1   |
+| `kafka.controller:type=KafkaController,name=OfflinePartitionsCount`        | 오프라인 파티션 수  | 0이어야 정상      |
+
+- Consumer lag은 클라이언트 쪽 지표이므로 브로커 JMX만으로는 보이지 않습니다. 그룹별 lag은 `kafka-consumer-groups.sh --describe`나 lag exporter로 수집합니다.
+- Prometheus 이름은 JMX Exporter 규칙에 따라 바뀝니다(예: `kafka_server_replicamanager_underreplicatedpartitions`).
 
 ### Prometheus + JMX Exporter
 
+JMX Exporter는 브로커 JVM 안에서 도는 Java agent 방식을 권장합니다. agent는 JMX를 원격 포트로 열지 않고 같은 JVM 안에서 MBean을 읽어 `/metrics` HTTP로만 내보냅니다.
+
 ```yaml
-# docker-compose.yml에 추가
+# docker-compose.yml의 kafka 서비스에 추가
+# jmx_prometheus_javaagent-1.7.0.jar: github.com/prometheus/jmx_exporter 릴리스에서 받음
+# kafka.yml: 같은 저장소 examples/kafka-kraft-3_0_0.yml 등을 바탕으로 작성
 kafka:
   environment:
-    KAFKA_JMX_PORT: 9999
-    KAFKA_JMX_HOSTNAME: kafka
-
-jmx-exporter:
-  # bitnami/jmx-exporter는 2025-09 카탈로그 개편 뒤 latest만 제공하므로 판 고정 태그는 bitnamilegacy에서 받음
-  # (bitnamilegacy는 업데이트가 없는 임시 이전용 저장소)
-  image: bitnamilegacy/jmx-exporter:0.19.0
-  ports:
-    - "5556:5556"
+    KAFKA_OPTS: "-javaagent:/opt/jmx-exporter/jmx_prometheus_javaagent-1.7.0.jar=7071:/opt/jmx-exporter/kafka.yml"
   volumes:
-    - ./jmx-kafka.yml:/opt/bitnami/jmx-exporter/config.yml
-  command: ["5556", "/opt/bitnami/jmx-exporter/config.yml"]
+    - ./jmx-exporter:/opt/jmx-exporter:ro
+  ports:
+    - "7071:7071"   # Prometheus가 http://kafka:7071/metrics 수집
 ```
+
+🟡 별도 프로세스로 도는 standalone exporter는 브로커의 원격 JMX(RMI) 포트(`KAFKA_JMX_PORT`)에 접속해야 합니다. 원격 JMX 포트를 인증·TLS 없이 열면 JMX를 통해 MBean 조작이 가능하므로, 원격 JVM을 꼭 수집해야 할 때만 쓰고 JMX 인증·SSL과 네트워크 제한을 함께 적용합니다.
 
 ### 토픽 보존 정책 조정
 
@@ -544,6 +558,9 @@ except Exception as e:
     raise
 ```
 
+- 트랜잭션으로 쓴 메시지는 Consumer가 `isolation.level=read_committed`일 때만 커밋된 것만 읽습니다. 기본값 `read_uncommitted`이면 중단된 트랜잭션의 메시지도 읽습니다.
+- Exactly-once는 Kafka 안의 consume → 처리 → produce 구간에서 성립합니다. 입력 offset도 같은 트랜잭션에 넣어야 합니다(`send_offsets_to_transaction()`). 처리 중 외부 DB 쓰기나 API 호출은 이 보장 밖이므로 멱등 키 같은 별도 중복 방지가 필요합니다.
+
 ### 주의사항
 
 🟡 파티션 수는 생성 후 늘릴 수 있지만 줄일 수 없습니다. 초기 설계 시 충분한 파티션 수를 설정합니다.
@@ -565,7 +582,8 @@ except Exception as e:
 - librdkafka Configuration (partitioner, sticky.partitioning.linger.ms): [github.com/confluentinc/librdkafka](https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md) — ★★★☆☆
 - confluent-kafka-python Producer 소스 (파티셔너 콜백 무시, produce의 partition 인자): [github.com/confluentinc/confluent-kafka-python](https://github.com/confluentinc/confluent-kafka-python/blob/master/src/confluent_kafka/src/Producer.c) — ★★★☆☆
 - Confluent cp-all-in-one Compose (내부·호스트 리스너 분리 예): [github.com/confluentinc/cp-all-in-one](https://github.com/confluentinc/cp-all-in-one/blob/8.2.0-post/cp-all-in-one-community/docker-compose.yml) — ★★★☆☆
-- Bitnami 카탈로그 변경 공지 (bitnamilegacy 이전): [github.com/bitnami/containers](https://github.com/bitnami/containers/issues/83267) — ★★★☆☆
+- Prometheus JMX Exporter (Java agent 권장, standalone은 원격 JVM용, 1.7.0 기준): [prometheus.github.io/jmx_exporter](https://prometheus.github.io/jmx_exporter/) — ★★★☆☆
+- Kafka Monitoring (브로커·Controller·Consumer MBean 이름): [kafka.apache.org/documentation/#monitoring](https://kafka.apache.org/documentation/#monitoring) — ★★★☆☆
 - Java Properties 형식 (주석은 줄 첫 글자 `#`·`!`만): [docs.oracle.com](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Properties.html) — ★★★☆☆
 - Kafka: The Definitive Guide: Narkhede, Shapira, Palino. "Kafka: The Definitive Guide" — ★★★★☆
 
@@ -584,6 +602,6 @@ except Exception as e:
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

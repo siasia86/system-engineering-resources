@@ -27,7 +27,8 @@ Google Gemini 모델의 현재 라인업, 가격, 선택 기준과 API·Gemini C
 
 - Gemini 4 공통: 입력은 텍스트·이미지·영상·음성·문서(PDF, Office, OpenDocument), 출력은 텍스트입니다. 컨텍스트는 1,048,576 토큰이고, 동기 호출의 최대 출력 기본값은 65,536 토큰입니다. background 실행의 long decode는 출력 1,048,576 토큰까지 가능합니다.
 - 지식 기준일: Gemini 4 Carbon·Neon·Hydrogen과 3.8 Flash·3.5 Flash-Lite는 2026년 3월입니다.
-- 공식 권장: 새 프로젝트는 **Hydrogen** 또는 **3.5 Flash-Lite**로 시작합니다. Neon을 `high`·`xhigh`로 올려도 막히는 문제만 **Carbon**으로 올립니다.
+- 공식 권장(2026-12-21 확인): 새 프로젝트는 **Gemini Helium**(`gemini-helium`) 또는 **3.5 Flash-Lite**로 시작합니다. 이전 권장이던 Hydrogen은 모델 표와 가격표에 남아 있어 계속 쓸 수 있습니다. Neon을 `high`·`xhigh`로 올려도 막히는 문제만 **Carbon**으로 올립니다.
+- `gemini-helium`은 2026-12-21 확인 기준 공식 모델 표에 추가된 Gemini 4 계열 모델입니다. 대량 처리·병렬 subagent·일상 작업용이며 컨텍스트 1M·최대 출력 64K입니다. 가격은 Hydrogen과 같고(입력 $1.50 / 출력 $7.50 / 캐시 읽기 $0.075, 암묵 캐시만) 무료 등급이 있습니다. stable·preview 표기와 thinking 기본값은 공식 문서에 적혀 있지 않아 미확인입니다. 이 문서의 예시는 기존 `gemini-4-hydrogen`을 그대로 둡니다. `gemini-4-argon`은 2026-12-15부터 기존 프로젝트가 Carbon으로 자동 전환되고 새 프로젝트에서는 쓸 수 없습니다.
 - 이 밖에 `gemini-3.6-flash`, `gemini-3.1-flash-lite`(stable), `gemini-3.1-pro-preview`, `gemini-3-flash-preview`(preview), `gemini-2.5-flash-lite`(legacy)가 남아 있습니다. 7절의 대체 경로를 따릅니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -197,17 +198,17 @@ export GEMINI_MODEL=gemini-4-hydrogen
 
 ## 8. 전문 모델
 
-| 용도             | 시작 모델                 | 비고                                           |
-|------------------|---------------------------|------------------------------------------------|
-| 이미지 생성·편집 | `gemini-nano-banana-2.1`  | Nano Banana 계열                               |
-| 영상 생성        | `gemini-omni-1.2-flash`   | Gemini API의 Veo는 종료됨                      |
-| 실시간 음성 대화 | `gemini-4-live`           | Live API. `gemini-3.8-live`는 이전 세대        |
-| 실시간 통역      | `gemini-4-live-translate` | Live API, 70개 이상 언어                       |
-| 음성 합성(TTS)   | `gemini-3.8-flash-tts`    | 130개 언어                                     |
-| 음성 인식        | `gemini-3.5-transcribe`   | 실시간판 `gemini-3.5-transcribe-live`          |
-| 임베딩           | `gemini-embedding-2`      | 멀티모달. `gemini-embedding-001`은 텍스트 전용 |
-| 분류·점수        | `gemini-decision-1`       | Decisions API, 출력 토큰 없음                  |
-| 음악             | `lyria-3.5`               |                                                |
+| 용도             | 시작 모델                 | 비고                                                                          |
+|------------------|---------------------------|-------------------------------------------------------------------------------|
+| 이미지 생성·편집 | `gemini-nano-banana-3`    | Nano Banana 계열. `gemini-nano-banana-2.1`도 사용 가능                        |
+| 영상 생성        | `gemini-omni-1.2-flash`   | Gemini API의 Veo는 종료됨                                                     |
+| 실시간 음성 대화 | `gemini-live-1`           | Live API. `gemini-4-live`도 사용 가능, `gemini-3.8-live`의 대체 모델          |
+| 실시간 통역      | `gemini-4-live-translate` | Live API, 70개 이상 언어                                                      |
+| 음성 합성(TTS)   | `gemini-3.8-flash-tts`    | 130개 언어. 저비용판 `gemini-3.8-flash-lite-tts`                              |
+| 음성 인식        | `gemini-transcribe-1`     | 실시간판 `gemini-transcribe-live-1`. `gemini-3.5-transcribe` 계열의 대체 모델 |
+| 임베딩           | `gemini-embedding-2`      | 멀티모달. `gemini-embedding-001`은 텍스트 전용                                |
+| 분류·점수        | `gemini-decision-2`       | Decisions API, 출력 토큰 없음. `gemini-decision-1`도 사용 가능                |
+| 음악             | `lyria-4`                 | `lyria-3.5`도 사용 가능                                                       |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -216,11 +217,11 @@ export GEMINI_MODEL=gemini-4-hydrogen
 ## 참고 자료
 
 - [_reference/gemini_official_notes.md](../../_reference/gemini_official_notes.md) — 모델·가격 검증 근거 노트
-- Gemini models: [aistudio.google.com/docs/models](https://aistudio.google.com/docs/models) — ★★★☆☆ (확인일 2026-12-08)
+- Gemini models: [aistudio.google.com/docs/models](https://aistudio.google.com/docs/models) — ★★★☆☆ (확인일 2026-12-21)
 - Choosing a model: [aistudio.google.com/docs/choosing-a-model](https://aistudio.google.com/docs/choosing-a-model) — ★★★☆☆ (확인일 2026-12-08)
 - Pricing: [aistudio.google.com/docs/pricing](https://aistudio.google.com/docs/pricing) — ★★★☆☆ (확인일 2026-12-08)
 - Thinking: [aistudio.google.com/docs/thinking](https://aistudio.google.com/docs/thinking) — ★★★☆☆ (확인일 2026-12-08)
-- Deprecations: [aistudio.google.com/docs/deprecations](https://aistudio.google.com/docs/deprecations) — ★★★☆☆ (확인일 2026-12-08)
+- Deprecations: [aistudio.google.com/docs/deprecations](https://aistudio.google.com/docs/deprecations) — ★★★☆☆ (확인일 2026-12-21)
 - Gemini platform models: [docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) — ★★★☆☆ (확인일 2026-12-08)
 
 ---
@@ -238,6 +239,6 @@ export GEMINI_MODEL=gemini-4-hydrogen
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

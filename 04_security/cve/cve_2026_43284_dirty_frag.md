@@ -102,7 +102,7 @@ MSG_SPLICE_PAGES → UDP skb (SKBFL_SHARED_FRAG not set)
 
 **결론: PoC 빌드 성공, 커널 패치 미적용·비권한 user namespace 활성 — CVE-2026-43284 익스플로잇 조건 충족**
 
-> PoC 실행은 수행하지 않았습니다. 실행 시 `/usr/bin/su` page cache를 덮어씁니다. 실행 후 반드시 `echo 3 > /proc/sys/vm/drop_caches` 또는 재부팅이 필요합니다.
+> PoC 실행은 수행하지 않았습니다. 실행 시 `/usr/bin/su` page cache를 덮어씁니다. 실행 후 반드시 `echo 3 | sudo tee /proc/sys/vm/drop_caches`(root 권한 필요) 또는 재부팅이 필요합니다.
 
 **원문 테스트 완료 배포판 (github.com/V4bel/dirtyfrag):**
 
@@ -275,6 +275,6 @@ rm -f dirty_frag_detect.py
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

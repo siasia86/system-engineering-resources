@@ -63,14 +63,14 @@ Users
 
 ## 4. 도구
 
-| 도구    | 언어   | 특징                             |
-|---------|--------|----------------------------------|
-| k6      | Go/JS  | 스크립트 기반, CI 친화적         |
-| Locust  | Python | Python 스크립트, 분산 실행       |
-| JMeter  | Java   | GUI, 다양한 프로토콜             |
-| wrk     | C      | 경량, HTTP 벤치마크              |
-| Gatling | Scala  | 코드 기반, 상세 리포트           |
-| ab      | C      | Apache Bench, 간단한 HTTP 테스트 |
+| 도구    | 언어                 | 특징                                                |
+|---------|----------------------|-----------------------------------------------------|
+| k6      | Go/JS                | 스크립트 기반, CI 친화적                            |
+| Locust  | Python               | Python 스크립트, 분산 실행                          |
+| JMeter  | Java                 | GUI, 다양한 프로토콜                                |
+| wrk     | C                    | 경량, HTTP 벤치마크                                 |
+| Gatling | Scala/Java·Kotlin·JS | 코드 기반(Java·Kotlin·Scala·JS/TS DSL), 상세 리포트 |
+| ab      | C                    | Apache Bench, 간단한 HTTP 테스트                    |
 
 ### k6 예시
 
@@ -96,6 +96,8 @@ export default function () {
   sleep(1);
 }
 ```
+
+`stages`로 VU 수를 정하는 방식은 closed model입니다. 한 VU는 이전 반복이 끝나야 다음 요청을 보내므로, 대상이 느려지면 요청률도 함께 떨어져 지연이 실제보다 작게 보일 수 있습니다(coordinated omission). 목표 RPS를 고정해 측정하려면 `constant-arrival-rate`·`ramping-arrival-rate` executor(open model)를 씁니다.
 
 ### Locust 예시
 
@@ -140,6 +142,7 @@ class WebUser(HttpUser):
 ## 참고 자료
 
 - k6 docs: [grafana.com/docs/k6](https://grafana.com/docs/k6/latest/) — ★★★☆☆
+- k6 Open and closed models: [grafana.com/docs/k6](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/) — ★★★☆☆ (확인일 2026-12-21)
 - Locust docs: [docs.locust.io](https://docs.locust.io/) — ★★★☆☆
 
 ---
@@ -157,6 +160,6 @@ class WebUser(HttpUser):
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

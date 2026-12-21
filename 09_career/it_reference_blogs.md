@@ -49,6 +49,8 @@
 | Samsung SDS 인사이트 | https://www.samsungsds.com/kr/insights/index.html | 엔터프라이즈, 보안, 클라우드      | ★★☆☆☆ |
 | LG CNS 블로그        | https://blog.lgcns.com                            | 엔터프라이즈, 클라우드, AI        | ★★☆☆☆ |
 
+🟡 SK DEVOCEAN(devocean.sk.com)은 2026-12-21 확인 때 접속되지 않았습니다. 도메인은 CloudFront 이름으로 연결되지만 그 이름에 주소 기록이 없습니다. 일시 장애인지 종료인지는 확인하지 못했습니다.
+
 ### AI/아키텍처 전문
 
 | 이름                    | URL                             | 분야                                      | 평점  |
@@ -79,6 +81,8 @@
 | 베스핀글로벌           | https://blog.bespinglobal.com         | AWS/Azure/GCP 실무, MSP   | ★★☆☆☆ |
 | 안랩클라우드메이트     | https://techblog.ahnlabcloudmate.com  | 클라우드, DevOps, 인프라  | ★★☆☆☆ |
 | AWS 공식 블로그 (한국) | https://aws.amazon.com/ko/blogs/korea | AWS 서비스 실무 적용 사례 | ★★★☆☆ |
+
+🟡 베스핀글로벌 블로그(blog.bespinglobal.com)는 2026-12-21 확인 때 "서비스 점검 중" 안내 페이지만 열렸습니다(HTTP 503).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -201,6 +205,6 @@
 
 **작성일**: 2026-08-13
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

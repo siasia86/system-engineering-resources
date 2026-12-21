@@ -114,9 +114,11 @@ sudo dnf update -y
 ### 3-2. Docker 공식 저장소 추가
 
 ```bash
-sudo dnf install -y yum-utils
-sudo yum-config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
+sudo dnf -y install dnf-plugins-core
+sudo dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
 ```
+
+- Docker 공식 RHEL 설치 문서의 명령(DNF 4 문법)입니다. DNF 5를 쓰는 Fedora는 `sudo dnf config-manager addrepo --from-repofile https://download.docker.com/linux/fedora/docker-ce.repo`처럼 문법이 다르므로 [Fedora 설치 문서](https://docs.docker.com/engine/install/fedora/)를 봅니다.
 
 ### 3-3. Docker 설치
 
@@ -174,6 +176,8 @@ docker ps
 
 🟡 로그아웃 후 재로그인해야 완전히 적용됩니다.
 
+`docker` 그룹 구성원은 호스트 루트 디렉터리를 컨테이너에 붙이는 방식 등으로 사실상 root 권한을 얻습니다. 신뢰하는 관리 계정만 넣고, 일반 사용자 격리가 필요하면 rootless 모드를 검토합니다(공식 문서 "Docker daemon attack surface").
+
 ### 4-2. daemon.json 설정
 
 ```bash
@@ -205,6 +209,7 @@ sudo docker info --format '{{.LoggingDriver}}'
 > `local` 드라이버는 자동 로테이션을 지원하며 `json-file`보다 효율적입니다(공식 문서 권장).
 > daemon.json은 JSON 형식이라 `//` 주석을 넣으면 dockerd가 설정을 읽지 못합니다.
 > `json-file`은 기본값이지만 로테이션이 없어 디스크 고갈 위험이 있습니다.
+> 바꾼 로그 설정은 새로 만드는 컨테이너에만 적용됩니다. 기존 컨테이너는 다시 만들어야(`docker compose up -d --force-recreate` 등) 새 설정을 씁니다.
 
 ### 4-3. 방화벽 설정
 
@@ -289,14 +294,14 @@ docker system df
 
 ## 6. 트러블슈팅
 
-| 증상                                  | 원인                     | 해결 방법                                     |
-|---------------------------------------|--------------------------|-----------------------------------------------|
-| `permission denied` (docker 명령)     | docker 그룹 미적용       | `sudo usermod -aG docker $USER` 후 재로그인   |
-| `port is already allocated`           | 호스트 포트 충돌         | `ss -tlnp \| grep PORT` 로 점유 프로세스 확인 |
-| 컨테이너가 즉시 종료됨                | 포그라운드 프로세스 없음 | `docker logs CONTAINER` 로 오류 확인          |
-| `no space left on device`             | Docker 디스크 가득 참    | `docker system prune -a --volumes`            |
-| RHEL: 볼륨 마운트 `permission denied` | SELinux 컨텍스트 불일치  | 볼륨 경로에 `:z` 또는 `:Z` 추가               |
-| `Cannot connect to the Docker daemon` | docker 서비스 미실행     | `sudo systemctl start docker`                 |
+| 증상                                  | 원인                     | 해결 방법                                                                                  |
+|---------------------------------------|--------------------------|--------------------------------------------------------------------------------------------|
+| `permission denied` (docker 명령)     | docker 그룹 미적용       | `sudo usermod -aG docker $USER` 후 재로그인                                                |
+| `port is already allocated`           | 호스트 포트 충돌         | `ss -tlnp \| grep PORT` 로 점유 프로세스 확인                                              |
+| 컨테이너가 즉시 종료됨                | 포그라운드 프로세스 없음 | `docker logs CONTAINER` 로 오류 확인                                                       |
+| `no space left on device`             | Docker 디스크 가득 참    | `docker system df`로 확인 후 `docker system prune` (`-a`는 쓰지 않는 이미지까지 모두 삭제) |
+| RHEL: 볼륨 마운트 `permission denied` | SELinux 컨텍스트 불일치  | 볼륨 경로에 `:z` 또는 `:Z` 추가                                                            |
+| `Cannot connect to the Docker daemon` | docker 서비스 미실행     | `sudo systemctl start docker`                                                              |
 
 ### 디버깅 명령
 
@@ -318,8 +323,8 @@ docker network inspect NETWORK
 docker volume ls
 docker volume inspect VOLUME
 
-# 컨테이너 로그 파일 크기 (큰 순서)
-sudo du -sh /var/lib/docker/containers/*/*-json.log | sort -rh | head -10
+# 컨테이너 로그 파일 크기 (큰 순서, json-file은 *-json.log, local은 local-logs/ 아래)
+sudo du -sh /var/lib/docker/containers/*/*-json.log /var/lib/docker/containers/*/local-logs 2>/dev/null | sort -rh | head -10
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -363,6 +368,6 @@ Compose와 네트워크 내용은 기술별 문서로 옮겼습니다.
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

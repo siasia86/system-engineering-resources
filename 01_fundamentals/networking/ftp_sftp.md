@@ -116,7 +116,7 @@ sudo firewall-cmd --permanent --add-service=ftp --add-port=30000-30009/tcp && su
 
 ```bash
 sudo groupadd sftponly
-sudo useradd -g sftponly -s /sbin/nologin partner
+sudo useradd -m -g sftponly -s /sbin/nologin partner   # -m: Ubuntu·Debian은 기본으로 홈을 만들지 않음 (4절과 같은 서버면 다른 계정 이름 사용)
 sudo mkdir -p /srv/sftp/partner/upload
 sudo chown root:root /srv/sftp/partner && sudo chmod 755 /srv/sftp/partner   # chroot 최상위는 root 소유, 다른 사용자 쓰기 금지
 sudo chown partner:sftponly /srv/sftp/partner/upload                         # 쓰기는 하위 디렉터리에
@@ -205,6 +205,6 @@ curl의 비밀번호 인자는 쉘 이력에 남으므로 실제 계정은 `~/.n
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

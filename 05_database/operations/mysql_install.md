@@ -29,10 +29,12 @@
 |-----------------|--------------------------|-------------------------------|
 | MySQL 8.0       | 지원 종료 (2026-04-30)   | ❌ 신규 구축 금지, 8.4로 전환 |
 | MySQL 8.4       | LTS (2032-04 EOL)        | ✅ 신규 구축 권장             |
-| MySQL 9.7       | LTS (2034-04 EOL)        | ✅ 신규 구축 가능             |
+| MySQL 9.7       | LTS (2034-04 EOL 추정)   | ✅ 신규 구축 가능             |
 | MySQL 26.x 이후 | Innovation (연월 버전명) | 실험적 기능 평가용            |
 
 9.7은 순번 버전명의 마지막 LTS이며, 이후 릴리스는 `26.7`(2026년 7월)처럼 연월 버전명을 씁니다. Innovation 릴리스는 다음 Innovation 릴리스가 나올 때까지만 지원됩니다(MySQL Releases 문서, 확인일 2026-11-05).
+
+9.7의 EOL은 공식 종료일이 아니라 계산값입니다. LTS는 Oracle Lifetime Support 정책에 따라 Premier 5년과 Extended 3년을 지원하므로, 9.7.0 GA(2026-04)에 8년을 더해 추정했습니다. 실제 종료일은 Oracle Lifetime Support 정책 문서에서 확인합니다(확인일 2026-12-21).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -275,6 +277,8 @@ server_id        = 1
 bind-address     = 0.0.0.0          # 원격 접속 허용 시 (기본: 127.0.0.1)
 port             = 3306
 datadir          = /var/lib/mysql
+# socket 경로는 배포판 패키지 기본값을 그대로 둡니다
+# Ubuntu: /var/run/mysqld/mysqld.sock, Rocky(AppStream·MySQL 공식 RPM): /var/lib/mysql/mysql.sock
 socket           = /var/run/mysqld/mysqld.sock
 
 # 문자셋
@@ -282,7 +286,7 @@ character-set-server  = utf8mb4
 collation-server      = utf8mb4_unicode_ci
 
 # InnoDB
-innodb_buffer_pool_size    = 1G     # RAM의 50~70% 권장
+innodb_buffer_pool_size    = 1G     # 전용 DB 서버는 RAM의 70~80%, 다른 서비스와 함께 쓰면 더 낮게
 innodb_redo_log_capacity   = 512M   # innodb_log_file_size(폐기 예정) 대체
 innodb_flush_log_at_trx_commit = 1  # 1: 완전 내구성 (프로덕션 권장)
 innodb_flush_method        = O_DIRECT
@@ -482,10 +486,11 @@ DROP USER 'Secureuser123'@'localhost';
 
 ```bash
 # 백업 (Ubuntu: auth_socket 환경에서는 sudo 필요)
-sudo mysqldump -u root mydb > mydb_$(date +%Y%m%d).sql
+# --single-transaction: InnoDB를 잠그지 않고 일관된 시점으로 덤프, --routines --events: 기본 제외 객체 포함
+sudo mysqldump -u root --single-transaction --routines --events mydb > mydb_$(date +%Y%m%d).sql
 
 # 전체 백업
-sudo mysqldump -u root --all-databases > all_$(date +%Y%m%d).sql
+sudo mysqldump -u root --single-transaction --routines --events --all-databases > all_$(date +%Y%m%d).sql
 
 # 복원
 sudo mysql -u root mydb < mydb_20260504.sql
@@ -511,6 +516,8 @@ sudo mysqladmin -u root -p processlist   # 실행 중인 쿼리
 - MySQL Documentation: [How to Reset the Root Password](https://dev.mysql.com/doc/refman/8.4/en/resetting-permissions.html) (`--init-file`, `--skip-grant-tables`) — ★★★☆☆
 - MySQL Documentation: [MySQL Releases: Innovation and LTS](https://dev.mysql.com/doc/refman/8.4/en/mysql-releases.html) — ★★★☆☆
 - MySQL Documentation: [Installing MySQL on Linux Using the MySQL Yum Repository](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-yum-repo.html) (EL8 모듈 비활성화, validate_password 기본 정책) — ★★★☆☆
+- MySQL Documentation: [Installing MySQL on Linux Using RPM Packages from Oracle](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-rpm.html) (RPM 설치 socket `/var/lib/mysql/mysql.sock`) — ★★★☆☆
+- Oracle: [Lifetime Support Policy](https://www.oracle.com/support/lifetime-support/software.html) (LTS Premier 5년·Extended 3년) — ★★★☆☆
 - MySQL Downloads: [MySQL APT Repository](https://dev.mysql.com/downloads/repo/apt/) / [MySQL Yum Repository](https://dev.mysql.com/downloads/repo/yum/) (저장소 패키지 현재 버전) — ★★★☆☆
 - MySQL Documentation: [InnoDB Startup Options and System Variables](https://dev.mysql.com/doc/refman/8.4/en/innodb-parameters.html) (`innodb_redo_log_capacity`) — ★★★☆☆
 - MySQL Documentation: [Binary Logging Options and Variables](https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html) (`binlog_format` 폐기 예정) — ★★★☆☆
@@ -532,6 +539,6 @@ sudo mysqladmin -u root -p processlist   # 실행 중인 쿼리
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

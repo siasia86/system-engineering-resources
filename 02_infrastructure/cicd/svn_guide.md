@@ -646,6 +646,9 @@ Secureuser123 = SecurePassword123
 deploy = SecurePassword123
 ```
 
+- `passwd` 파일은 비밀번호를 평문으로 저장합니다. 파일 권한을 svnserve 실행 계정만 읽도록(`600`) 두고 저장소 백업본의 노출에도 주의합니다.
+- `svn://`는 인증 과정만 CRAM-MD5로 보호하고 데이터는 암호화하지 않습니다. 망 밖에서 접근하면 SASL 암호화, `svn+ssh://`, Apache(HTTPS) 중 하나를 씁니다.
+
 ### `/srv/svn/myrepo/conf/authz`
 
 ```ini
@@ -682,10 +685,12 @@ ls ~/.subversion/auth/
 # 인증 정보 초기화 (비밀번호 변경 후)
 svn auth --remove '*'
 
-# 캐시 없이 실행
-svn up --no-auth-cache --non-interactive \
-    --username Secureuser123 --password SecurePassword123
+# 캐시 없이 실행 (SVN 1.10+: 비밀번호를 명령줄 대신 표준 입력으로)
+printf '%s' "${SVN_PASSWORD}" | svn up --no-auth-cache --non-interactive \
+    --username Secureuser123 --password-from-stdin
 ```
+
+- `--password 값`은 shell history와 프로세스 목록(`ps`)에 비밀번호가 남습니다. SVN 1.10 이상은 `--password-from-stdin`을 씁니다. 이 문서의 다른 `--password` 예시도 같은 방법으로 바꿀 수 있습니다.
 
 ### 리비전 롤백
 
@@ -731,12 +736,12 @@ alias svndiff='svn diff | colordiff'
 ### CI/CD에서 SVN 사용
 
 ```bash
-# 비대화형 체크아웃 (Jenkins/CI 환경)
-svn checkout \
+# 비대화형 체크아웃 (Jenkins/CI 환경, SVN_PASSWORD는 CI의 비밀 변수로 주입)
+printf '%s' "${SVN_PASSWORD}" | svn checkout \
     --non-interactive \
     --no-auth-cache \
     --username Secureuser123 \
-    --password SecurePassword123 \
+    --password-from-stdin \
     https://svn.example.com/repos/myrepo/trunk \
     ./workspace
 
@@ -771,6 +776,6 @@ echo "Build revision: ${REVISION}"
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

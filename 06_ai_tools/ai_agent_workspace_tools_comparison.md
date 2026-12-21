@@ -32,21 +32,22 @@ Claude Code·Codex 같은 coding agent를 여러 개 돌리고, 원격이나 휴
 
 ## 2. 한눈에 보는 비교
 
-| 항목              | herdr                     | Orca                     | Zed(agent 기능)          | Paseo                          | T3 Code                      | opencode                     |
-|-------------------|---------------------------|--------------------------|--------------------------|--------------------------------|------------------------------|------------------------------|
-| 형태              | 터미널 다중화기(Rust)     | 데스크톱 앱              | 코드 편집기              | 데몬 + 여러 화면               | 데스크톱 앱 + 서버           | 터미널 agent + 서버          |
-| 라이선스          | Apache-2.0                | MIT                      | Apache-2.0·GPL 혼합      | Apache-2.0(제3자 부분 제외)    | MIT(상표 제외)               | MIT                          |
-| 확인한 버전       | v0.9.5                    | v1.4.298                 | v1.31.0                  | v0.20.2                        | v0.1.15                      | v2.4.6                       |
-| Windows           | 정식 지원(일부 기능 제외) | 지원                     | 지원                     | 설치 파일 있음(지원 명시 없음) | 지원(winget·scoop)           | 내려받기 빌드                |
-| Claude 실행       | CLI 그대로                | CLI 그대로 또는 SDK 채팅 | SDK(ACP) 또는 CLI 터미널 | CLI + Agent SDK                | Agent SDK로 Claude Code 구동 | Claude Code 구동 또는 API 키 |
-| 휴대폰            | 전용 앱 없음(SSH)         | iOS·Android 앱(beta)     | 없음                     | iOS·Android 앱                 | iOS·Android 앱               | 미확인                       |
-| 원격 경로         | SSH                       | SSH·`orca serve`·중계    | SSH 원격 개발            | 직접 연결·선택형 E2E 중계      | T3 Connect·LAN·Tailscale·SSH | `opencode serve`·터널        |
-| worktree 병렬     | 직접 구성                 | 핵심 기능                | 선택 기능                | 지원                           | 대화별 지원                  | 하위 agent                   |
-| agent 사이 넘기기 | socket API로 지시         | 같은 작업 병렬 비교      | 대화별 agent             | `/paseo-handoff`               | 대화 중 공급자 바꾸기        | 해당 없음(단일 agent)        |
-| 원격 수집         | 문서 언급 없음            | 있음(끌 수 있음)         | 이 조사 범위 밖          | 없음("no telemetry")           | 기본 켜짐(끌 수 있음)        | 미확인                       |
+| 항목               | herdr                     | Orca                     | Zed(agent 기능)          | Paseo                          | T3 Code                      | opencode                     |
+|--------------------|---------------------------|--------------------------|--------------------------|--------------------------------|------------------------------|------------------------------|
+| 형태               | 터미널 다중화기(Rust)     | 데스크톱 앱              | 코드 편집기              | 데몬 + 여러 화면               | 데스크톱 앱 + 서버           | 터미널 agent + 서버          |
+| 라이선스           | Apache-2.0                | MIT                      | Apache-2.0·GPL 혼합      | Apache-2.0(제3자 부분 제외)    | MIT(상표 제외)               | MIT                          |
+| 확인한 버전        | v0.9.5                    | v1.4.298                 | v1.31.0                  | v0.20.2                        | v0.1.15                      | v2.4.6                       |
+| 최신 릴리스(12-21) | v0.9.5                    | v1.4.316                 | v1.33.0                  | v0.22.1                        | v0.1.17                      | v2.6.6                       |
+| Windows            | 정식 지원(일부 기능 제외) | 지원                     | 지원                     | 설치 파일 있음(지원 명시 없음) | 지원(winget·scoop)           | 내려받기 빌드                |
+| Claude 실행        | CLI 그대로                | CLI 그대로 또는 SDK 채팅 | SDK(ACP) 또는 CLI 터미널 | CLI + Agent SDK                | Agent SDK로 Claude Code 구동 | Claude Code 구동 또는 API 키 |
+| 휴대폰             | 전용 앱 없음(SSH)         | iOS·Android 앱(beta)     | 없음                     | iOS·Android 앱                 | iOS·Android 앱               | 미확인                       |
+| 원격 경로          | SSH                       | SSH·`orca serve`·중계    | SSH 원격 개발            | 직접 연결·선택형 E2E 중계      | T3 Connect·LAN·Tailscale·SSH | `opencode serve`·터널        |
+| worktree 병렬      | 직접 구성                 | 핵심 기능                | 선택 기능                | 지원                           | 대화별 지원                  | 하위 agent                   |
+| agent 사이 넘기기  | socket API로 지시         | 같은 작업 병렬 비교      | 대화별 agent             | `/paseo-handoff`               | 대화 중 공급자 바꾸기        | 해당 없음(단일 agent)        |
+| 원격 수집          | 문서 언급 없음            | 있음(끌 수 있음)         | 이 조사 범위 밖          | 없음("no telemetry")           | 기본 켜짐(끌 수 있음)        | 미확인                       |
 
 - herdr Windows: 정식 지원입니다(공식 Windows 문서 "Native Windows support is generally available.", 확인일 2026-12-08). `herdr terminal attach`·live handoff·서명된 바이너리는 미지원이고 plugin은 preview입니다.
-- 버전 번호는 모두 2026-12-08 확인값입니다. 여섯 도구 모두 릴리스가 잦습니다.
+- "확인한 버전"은 이 문서의 기능 설명을 확인한 2026-12-08 값이고, "최신 릴리스(12-21)"는 2026-12-21에 GitHub "latest release" API로 확인한 값입니다. 새 버전의 기능 변경은 다시 확인하지 않았습니다. 여섯 도구 모두 릴리스가 잦습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -168,6 +169,6 @@ Claude Code·Codex 같은 coding agent를 여러 개 돌리고, 원격이나 휴
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

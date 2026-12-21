@@ -184,6 +184,7 @@ limits_config:
 
 - 스트림별로 다르게 두려면 `limits_config.retention_stream`에 선택자와 기간(24h 이상)을 적습니다.
 - 로그가 많으면 `object_store`를 S3 같은 객체 저장소로 바꿉니다. 이때 스키마 `from` 날짜를 새로 더해 바꾸고, 이미 있는 항목은 고치지 않습니다.
+- `auth_enabled: false`는 인증 없이 단일 테넌트(`fake`)로 동작합니다. Loki 자체에는 사용자 인증 기능이 없으므로, 3100 포트를 외부에 열 때는 인증을 붙인 reverse proxy나 gateway 뒤에 둡니다. 테넌트를 나누려면 `auth_enabled: true`로 바꾸고 프록시가 `X-Scope-OrgID` 헤더를 채우게 합니다(`auth_enabled`는 인증이 아니라 테넌트 구분 설정입니다).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -231,6 +232,7 @@ limits_config:
 ## 참고 자료
 
 - Grafana Loki Docs: [Retention](https://grafana.com/docs/loki/latest/operations/storage/retention/) · [LogQL](https://grafana.com/docs/loki/latest/query/) — ★★★☆☆
+- Grafana Loki Docs: [Authentication](https://grafana.com/docs/loki/latest/operations/authentication/) · [Multi-tenancy](https://grafana.com/docs/loki/latest/operations/multi-tenancy/) — ★★★☆☆
 - Grafana Loki Docs: [Promtail (EOL)](https://grafana.com/docs/loki/latest/send-data/promtail/) — ★★★☆☆
 - Grafana Alloy Docs: [loki components](https://grafana.com/docs/alloy/latest/reference/components/loki/) — ★★★☆☆
 - GitHub: [grafana/loki releases](https://github.com/grafana/loki/releases) — 3.7.10 확인 2026-11-23 — ★★★☆☆
@@ -250,6 +252,6 @@ limits_config:
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

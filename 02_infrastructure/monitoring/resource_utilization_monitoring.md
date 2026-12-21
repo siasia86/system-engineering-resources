@@ -179,7 +179,7 @@ LOG_FILE="/var/log/game_resource.log"
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
 
 # CPU 사용률 (mpstat 사용, 실시간 1초 측정)
-CPU_USAGE=$(mpstat 1 1 | awk '/Average/ {printf "%.1f", 100-$NF}')
+CPU_USAGE=$(LC_ALL=C mpstat 1 1 | awk '/Average/ {printf "%.1f", 100-$NF}')
 
 # 메모리 사용률 (available 기반)
 MEM_USAGE=$(free | grep Mem | awk '{printf("%.2f", (1 - $7/$2) * 100.0)}')
@@ -191,7 +191,7 @@ SWAP_USAGE=$(free | grep Swap | awk '{if($2>0) printf("%.2f", ($3/$2)*100.0); el
 DISK_USAGE=$(df -h / | awk 'NR==2 {print $5}' | cut -d'%' -f1)
 
 # I/O Wait
-IO_WAIT=$(iostat -c 1 2 | awk '/^ /{val=$4} END{printf "%.1f", val}')
+IO_WAIT=$(LC_ALL=C iostat -c 1 2 | awk '/^ /{val=$4} END{printf "%.1f", val}')
 
 # Load Average (1분)
 LOAD_AVG=$(cat /proc/loadavg | awk '{print $1}')
@@ -218,6 +218,8 @@ if (( $(echo "$IO_WAIT > 20" | bc -l) )); then
 fi
 ```
 
+- `LC_ALL=C`는 `mpstat`·`iostat` 출력을 영어와 소수점 `.`로 고정합니다. 한국어 등 다른 locale에서는 `Average` 줄이 `평균값:`으로 바뀌어 `awk` 패턴이 맞지 않습니다(ko_KR.UTF-8에서 확인).
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -227,7 +229,8 @@ fi
 ### 게임 서버 성능 지표
 ```bash
 # 동시 접속자 수
-netstat -an | grep :게임포트 | grep ESTABLISHED | wc -l
+ss -Htn state established '( sport = :게임포트 )' | wc -l
+# netstat(net-tools)는 새 배포판에 기본 설치되지 않는 경우가 많음
 
 # 게임 프로세스 상태
 systemctl status game-server
@@ -281,6 +284,10 @@ cat /proc/$(pgrep game_server)/oom_score
 # 게임 서버 프로세스를 OOM Killer 대상에서 보호
 echo -1000 | sudo tee /proc/$(pgrep game_server)/oom_score_adj
 ```
+
+- `/proc/<PID>/oom_score_adj` 값은 프로세스가 재시작되면 사라집니다. systemd 서비스라면 유닛에 `OOMScoreAdjust=`를 둡니다.
+- `-1000`은 그 프로세스를 OOM Killer 대상에서 완전히 뺍니다. 메모리가 새는 프로세스에 주면 sshd 같은 다른 프로세스가 대신 종료될 수 있으므로 `-500`처럼 낮추는 정도부터 검토합니다.
+- `pgrep`이 PID를 여러 개 돌려주면 위 경로가 깨집니다. 이름이 겹치면 `pgrep -o`(가장 오래된 프로세스) 등으로 하나를 고릅니다.
 
 ### 프로세스 File Descriptor 모니터링
 - 게임 서버는 동시 접속자 수만큼 소켓 FD를 사용하므로 고갈에 주의해야 합니다.
@@ -388,6 +395,6 @@ zabbix → 30% (10:00에 수집했다면) 또는 95% (10:03에 수집했다면)
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

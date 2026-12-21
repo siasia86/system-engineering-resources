@@ -290,8 +290,10 @@ def main() -> int:
         if prov["name"] == a.provider and prov.get("architecture") == a.arch:
             print(f"error: {a.version} {a.provider} {a.arch} already exists", file=sys.stderr)
             return 1
+    # 같은 판·provider에 기본 아키텍처가 이미 있으면 새 항목은 기본으로 표시하지 않음
+    has_default = any(pr["name"] == a.provider and pr.get("default_architecture") for pr in entry["providers"])
     entry["providers"].append({
-        "name": a.provider, "architecture": a.arch, "default_architecture": True,
+        "name": a.provider, "architecture": a.arch, "default_architecture": not has_default,
         "url": a.url, "checksum_type": "sha256", "checksum": a.sha256,
     })
     cat["versions"].sort(key=lambda v: tuple(int(x) for x in v["version"].split(".")))
@@ -400,6 +402,6 @@ images/app/1.1.0/packer-manifest.json
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

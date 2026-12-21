@@ -106,6 +106,8 @@ nginx `limit_req`의 거부 기본 코드는 503이며 `limit_req_status`로 바
 | preflight      | `OPTIONS`와 `Access-Control-Request-Method` | 허용 메서드·헤더만 응답                       | 모든 메서드 허용                    |
 | 오류 페이지    | 404·500 유발                                | 일반 안내 문구                                | 스택 트레이스, 내부 경로, 버전 노출 |
 
+CORS는 브라우저가 다른 Origin의 응답을 스크립트에 넘길지 정하는 규칙이며 서버의 접근 통제를 대신하지 않습니다. `curl`처럼 브라우저가 아닌 클라이언트는 CORS 헤더와 관계없이 응답 본문을 받으므로, 이 케이스는 응답 헤더로만 판정하고 인증·인가는 따로 검증합니다. 요청 Origin에 따라 `Access-Control-Allow-Origin` 값을 바꾸어 응답하면 `Vary: Origin`도 함께 보내야 캐시가 다른 Origin에 잘못된 값을 돌려주지 않습니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ## 4. 검증 도구
@@ -202,6 +204,6 @@ curl -sS -o /dev/null -D - -H 'Origin: https://untrusted.example.org' https://ap
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-10-27
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

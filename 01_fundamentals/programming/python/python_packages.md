@@ -786,7 +786,16 @@ from pathlib import Path
 
 def load_config():
     config_path = Path(__file__).parent / 'data' / 'config.json'
-    return config_path.read_text()
+    return config_path.read_text(encoding='utf-8')
+```
+
+`__file__` 기준 경로는 패키지가 일반 디렉터리로 설치된 경우에만 맞습니다. zip 등으로 배포되어도 동작하게 하려면 표준 라이브러리 `importlib.resources`(3.9+)를 씁니다.
+
+```python
+from importlib.resources import files
+
+def load_config():
+    return (files('mypackage') / 'data' / 'config.json').read_text(encoding='utf-8')
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -940,6 +949,6 @@ from .module import func1, func2
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

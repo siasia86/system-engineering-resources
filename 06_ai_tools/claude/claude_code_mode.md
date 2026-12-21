@@ -3,7 +3,7 @@
 
 Code Mode는 Claude가 도구를 하나씩 부르는 대신, 여러 도구 호출을 담은 JavaScript를 한 번에 써서 실행하게 하는 Claude Code의 실험 기능입니다. 이름이 비슷한 데스크톱 앱의 Code 탭, 권한 모드와는 다른 기능입니다. 이 문서는 이름 구분 → 동작 방식 → 쓰기 좋은 작업 → 요구 조건 → 켜고 끄기 → 권한과 보안 → 제한 → 문제 해결 순서로 정리합니다.
 
-- 기준: 공식 문서 [Code Mode](https://code.claude.com/docs/en/code-mode.md)(확인일 2026-12-08). Claude Code 최신 GitHub 릴리스 v2.1.339(2026-12-07 게시), npm `latest` 2.1.337
+- 기준: 공식 문서 [Code Mode](https://code.claude.com/docs/en/code-mode.md)(확인일 2026-12-21). Claude Code 최신 GitHub 릴리스 v2.1.353(2026-12-18 게시), npm `latest` 2.1.353(2026-12-21 확인)
 - 예제 시험: 미실행. Code Mode는 실험 기능이고 켜려면 사용자 설정을 바꿔야 해서 실행하지 않았습니다. 명령과 설정은 공식 문서와 대조했습니다
 
 ## 목차
@@ -80,7 +80,7 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 |------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 버전       | v2.1.323 이상(클라우드 제공자는 v2.1.331 이상). 두 배포 채널 모두                                                                                           |
 | 계정       | Claude 구독, Console 계정, 또는 Amazon Bedrock·Google Cloud Agent Platform·Microsoft Foundry                                                                |
-| 안 되는 곳 | gateway 경유, Claude for Government, HIPAA 구성·zero data retention 조직                                                                                    |
+| 안 되는 곳 | gateway 경유, Claude for Government, HIPAA 구성 조직                                                                                                        |
 | 모델       | Claude Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2                                                                                                           |
 | 화면       | 터미널의 대화형 `claude` 세션만. VS Code 패널, 데스크톱 앱, 클라우드 세션은 안 됨                                                                           |
 | 설치       | 네이티브 빌드. Windows는 Git for Windows 필요                                                                                                               |
@@ -144,7 +144,7 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 |-------------------|-------------------------------------------------------------------------------------------------------------|
 | 재개              | Code Mode 세션은 Code Mode를 켠 상태에서만 재개. 구독·Console로 실행한 세션은 클라우드 제공자에서 재개 불가 |
 | 실행 시간         | 기다리는 코드는 10분에 멈춤. 백그라운드 코드는 최대 2시간(auto·bypassPermissions로 시작해야 함)             |
-| 함께 못 쓰는 기능 | Remote Control, Claude in Chrome, computer use, connector 파일 전송(file transfers)                         |
+| 함께 못 쓰는 기능 | Remote Control, Claude in Chrome, computer use, MCP events, connector 파일 전송(file transfers)             |
 | 세션 옮기기       | 데스크톱 앱으로 옮기기, 백그라운드 세션으로 바꾸기, `/fork`로 백그라운드 사본 만들기 불가                   |
 | hook              | `PreToolUse` hook이 끝나지 않으면 호출 거절, 다른 방식으로 실패하면 호출이 계속될 수 있음                   |
 
@@ -159,15 +159,26 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 
 세션 위쪽에 `Code Mode (experimental) isn't available`이 나오면 같은 줄에 이유가 붙습니다. `/status`에도 보입니다.
 
-| 이유에 들어 있는 문구                                      | 조치                                                                                            |
-|------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| `it isn't open to your account yet`                        | v2.1.323 미만이면 업데이트. 그 이상이면 네트워크 확인 뒤 나중에 다시                            |
-| `Anthropic has turned it off for now`                      | 업데이트하거나 나중에 다시                                                                      |
-| `it isn't offered yet through a gateway or proxy`          | gateway 설정을 빼고 직접 연결(`HTTPS_PROXY`는 유지 가능)                                        |
-| `it doesn't work with an API key helper`                   | `apiKeyHelper`, `ANTHROPIC_AUTH_TOKEN`, 사용자 인증 헤더를 빼고 로그인 또는 `ANTHROPIC_API_KEY` |
-| `it only works with Opus 5.5, Sonnet 5.5 and later models` | 지원 모델의 전체 이름 지정(예 `--model claude-opus-5-5`)                                        |
-| `it doesn't work in background jobs`                       | 전경에서 `--remote-control` 없이 시작                                                           |
-| `your organization's settings don't allow it`              | 관리자에게 managed settings 확인                                                                |
+| 이유에 들어 있는 문구                                                                       | 조치                                                                                                                                                                         |
+|---------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `it isn't open to your account yet` 또는 `it isn't open to your account in this version`    | v2.1.323 미만이면 업데이트. 그 이상이면 네트워크 확인 뒤 나중에 다시                                                                                                         |
+| `Anthropic has turned it off for now`                                                       | 업데이트하거나 나중에 다시                                                                                                                                                   |
+| `it only works directly with the Anthropic API` 또는 `it only works with the Anthropic API` | gateway 없는 클라우드 제공자면 v2.1.331 이상으로 업데이트. gateway를 쓰면 다음 줄                                                                                            |
+| `it isn't offered yet through a gateway or proxy`                                           | gateway 설정을 빼고 직접 연결(`HTTPS_PROXY`는 유지 가능). 관리자가 정한 gateway가 필요하거나 Claude for Government면 Code Mode를 꺼서 줄을 없앰                              |
+| `it doesn't work with an API key helper`                                                    | `apiKeyHelper`, `ANTHROPIC_AUTH_TOKEN`, 사용자 인증 헤더를 빼고 로그인 또는 `ANTHROPIC_API_KEY`                                                                              |
+| `it only works with Opus 5.5, Sonnet 5.5 and later models`                                  | 지원 모델의 전체 이름 지정(예 `--model claude-opus-5-5`). `sonnet` 같은 별칭은 피함                                                                                          |
+| `it doesn't work in background jobs`                                                        | 전경에서 `--remote-control` 없이 시작                                                                                                                                        |
+| `it needs settings that Claude Code downloads from Anthropic`                               | 원격 측정 요구 버전(v2.1.329 이상)으로 업데이트. 버전을 유지하려면 feature flag 가져오기를 끄는 변수(`DISABLE_TELEMETRY` 등)를 해제                                          |
+| `OpenTelemetry tracing is on`                                                               | v2.1.333 이상으로 업데이트. 버전을 유지하고 trace가 필요 없으면 `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA`, `ENABLE_ENHANCED_TELEMETRY_BETA`, `ENABLE_BETA_TRACING_DETAILED` 해제 |
+| `OpenTelemetry is on`                                                                       | v2.1.329 이상으로 업데이트. 버전을 유지하고 내보내기가 필요 없으면 `CLAUDE_CODE_ENABLE_TELEMETRY`, `ENABLE_BETA_TRACING_DETAILED` 해제                                       |
+| `it doesn't yet work with the plugin`                                                       | v2.1.327 이상으로 업데이트하거나 `/plugin`에서 이유에 나온 plugin을 끔. 조직이 켠 것이면 관리자에게 요청                                                                     |
+| `it doesn't yet work with an installed mod`                                                 | v2.1.327 이상으로 업데이트하거나 `/plugin`에서 설치한 mod를 끔                                                                                                               |
+| `it can't be used together with agent teams yet`                                            | v2.1.326 이상으로 업데이트하거나 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` 해제                                                                                                 |
+| `this launch's tool options`                                                                | `--restricted` 없이 시작하고 `--tools`에 `REPL` 추가, `--disallowedTools`와 `deny` 규칙에서 `REPL` 제거                                                                      |
+| `couldn't read your organization's settings or policy`                                      | 다시 시작. Enterprise Admin Console 로그인이 끝났으면 `claude auth login`. 네트워크가 `api.anthropic.com`을 막으면 관리자에게 허용 요청                                      |
+| `couldn't save your answer`                                                                 | `~/.claude.json`에 쓰기 권한 부여                                                                                                                                            |
+| `your organization's settings don't allow it`                                               | 관리자에게 managed settings 확인                                                                                                                                             |
+| `it isn't offered yet to organizations under HIPAA`                                         | Code Mode를 꺼서 줄을 없앰                                                                                                                                                   |
 
 - 아무 줄도 없으면 버전(v2.1.323 이상)과 변수 값 `1`을 확인하고, 어딘가에 남은 `0`을 지웁니다.
 - auto 모드에서 카운트다운 질문(`Claude Code will automatically block this request in 1:59 ...`)이 나오면 시간 안에 답합니다. 시간이 지나면 그 호출은 거절됩니다.
@@ -186,7 +197,7 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 
 ## 참고 자료
 
-- Claude Code Docs: [Run tool calls from code with Code Mode](https://code.claude.com/docs/en/code-mode.md) — ★★★☆☆ (확인일 2026-12-08)
+- Claude Code Docs: [Run tool calls from code with Code Mode](https://code.claude.com/docs/en/code-mode.md) — ★★★☆☆ (확인일 2026-12-21)
 - Claude Code Docs: [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md) · [Hooks reference](https://code.claude.com/docs/en/hooks.md) — ★★★☆☆
 
 ---
@@ -204,6 +215,6 @@ CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1 claude       # 이번 실행에서 켬
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

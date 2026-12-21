@@ -11,7 +11,7 @@
   hosts: docker                        # inventory 그룹명
   become: true                         # 권한 상승 (sudo)
   become_user: root
-  gather_facts: true                   # ansible_* 변수 수집
+  gather_facts: true                   # fact 수집 (ansible_facts)
   vars:
     app_name: myapp
     app_port: 8080
@@ -28,14 +28,14 @@
     # ── OS 정보 출력 (gather_facts 결과) ──
     - name: OS 정보 출력
       ansible.builtin.debug:
-        msg: "{{ ansible_distribution }} {{ ansible_distribution_version }} / {{ ansible_default_ipv4.address | default('N/A') }}"
+        msg: "{{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }} / {{ ansible_facts['default_ipv4']['address'] | default('N/A') }}"
 
     # ── 패키지 관리 ──
     - name: apt 캐시 업데이트 (Debian)
       ansible.builtin.apt:
         update_cache: true
         upgrade: safe
-      when: ansible_os_family == "Debian"
+      when: ansible_facts['os_family'] == "Debian"
 
     - name: 패키지 설치 (OS 무관)
       ansible.builtin.package:
@@ -49,15 +49,15 @@
         name: nginx
         state: present
       when:
-        - ansible_os_family == "RedHat"
-        - ansible_distribution_major_version | int >= 8
+        - ansible_facts['os_family'] == "RedHat"
+        - ansible_facts['distribution_major_version'] | int >= 8
       tags: packages
 
     # ── 서비스 관리 ──
     - name: sshd 서비스 시작 및 자동 시작 등록
       ansible.builtin.service:
         # Ubuntu 22+는 'ssh', 나머지는 'sshd'
-        name: "{{ 'ssh' if ansible_distribution == 'Ubuntu' else 'sshd' }}"
+        name: "{{ 'ssh' if ansible_facts['distribution'] == 'Ubuntu' else 'sshd' }}"
         state: started
         enabled: true
       ignore_errors: true    # 컨테이너 환경에서 직접 실행된 sshd와 충돌 가능
@@ -87,7 +87,7 @@
         src: templates/nginx.conf.j2
         dest: /etc/nginx/nginx.conf
         mode: "0644"
-      when: ansible_os_family == "Debian"
+      when: ansible_facts['os_family'] == "Debian"
       notify: restart nginx
       ignore_errors: true              # 템플릿 파일 없어도 계속 진행
 
@@ -115,7 +115,7 @@
       ansible.builtin.user:
         name: ansible
         shell: /bin/bash
-        groups: "{{ 'sudo' if ansible_os_family == 'Debian' else 'wheel' }}"
+        groups: "{{ 'sudo' if ansible_facts['os_family'] == 'Debian' else 'wheel' }}"
         append: true
       tags: user
 
@@ -219,7 +219,7 @@
     # ── set_fact — 변수 동적 설정 ──
     - name: OS별 서비스명 변수 설정
       ansible.builtin.set_fact:
-        sshd_service: "{{ 'ssh' if ansible_distribution == 'Ubuntu' else 'sshd' }}"
+        sshd_service: "{{ 'ssh' if ansible_facts['distribution'] == 'Ubuntu' else 'sshd' }}"
         app_dir: "/opt/{{ app_name }}"
 
     - name: set_fact 결과 출력
@@ -230,10 +230,10 @@
     - name: OS 버전 검증
       ansible.builtin.assert:
         that:
-          - ansible_distribution is defined
-          - ansible_memtotal_mb > 256
+          - ansible_facts['distribution'] is defined
+          - ansible_facts['memtotal_mb'] > 256
         fail_msg: "메모리 부족 또는 OS 정보 없음"
-        success_msg: "OS 검증 통과: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+        success_msg: "OS 검증 통과: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
 
     # ── get_url — URL에서 파일 다운로드 ──
     - name: 파일 다운로드 예시
@@ -254,7 +254,7 @@
     # ── wait_for — 포트/파일 대기 ──
     - name: SSH 포트 응답 대기
       ansible.builtin.wait_for:
-        host: "{{ ansible_default_ipv4.address | default('127.0.0.1') }}"
+        host: "{{ ansible_facts['default_ipv4']['address'] | default('127.0.0.1') }}"
         port: 22
         timeout: 10
         state: started
@@ -285,14 +285,14 @@
   handlers:
     - name: restart sshd
       ansible.builtin.service:
-        name: "{{ 'ssh' if ansible_distribution == 'Ubuntu' else 'sshd' }}"
+        name: "{{ 'ssh' if ansible_facts['distribution'] == 'Ubuntu' else 'sshd' }}"
         state: restarted
 
     - name: restart nginx
       ansible.builtin.service:
         name: nginx
         state: restarted
-      when: ansible_os_family == "Debian"
+      when: ansible_facts['os_family'] == "Debian"
 
     - name: restart app
       ansible.builtin.debug:
@@ -336,5 +336,5 @@
   tasks:
     - name: OS별 변수 파일 로드
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/vars/{{ ansible_os_family | lower }}.yml"
+        file: "{{ playbook_dir }}/vars/{{ ansible_facts['os_family'] | lower }}.yml"
       ignore_errors: true    # vars 파일 없는 경우 무시

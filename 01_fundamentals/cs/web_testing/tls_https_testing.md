@@ -61,7 +61,7 @@ HTTP layer: HTTP -> HTTPS redirect, HSTS header
 | TLS 1.2 협상        | TLS 1.2까지만 지원하는 클라이언트   | 호환 정책상 허용 시 성공 | 호환 대상인데 실패 |
 | 구버전 거부         | TLS 1.0·1.1 클라이언트              | handshake 실패           | 협상 성공          |
 | 약한 암호 조합 거부 | CBC·RC4·3DES 등 정책 외 조합만 제시 | handshake 실패           | 협상 성공          |
-| 전방 비밀성         | 기본 협상                           | ECDHE 계열 키 교환       | 정적 RSA 키 교환   |
+| 전방 비밀성         | 기본 협상                           | (EC)DHE 계열 키 교환     | 정적 RSA 키 교환   |
 
 ### 인증서와 SNI
 
@@ -109,6 +109,10 @@ openssl s_client -connect 192.0.2.10:443 -servername www.example.com \
 # 특정 버전 강제
 openssl s_client -connect 192.0.2.10:443 -servername www.example.com -tls1_2 </dev/null
 openssl s_client -connect 192.0.2.10:443 -servername www.example.com -tls1_3 </dev/null
+
+# SNI 없이 연결해 기본 인증서 확인 (-noservername: SNI 확장을 보내지 않음)
+openssl s_client -connect 192.0.2.10:443 -noservername </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -ext subjectAltName
 
 # 인증서 체인 전체 출력
 openssl s_client -connect 192.0.2.10:443 -servername www.example.com -showcerts </dev/null
@@ -187,6 +191,6 @@ testssl.sh -p -S -h https://www.example.com
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -105,6 +105,8 @@ SELECT id, customer_name, amount FROM orders WHERE id = 123;
 -- 날짜 기준 RANGE 파티션 (1억 행 → 월별 분할)
 -- 날짜 범위 조건 프루닝: RANGE COLUMNS(열 직접 비교) 또는 YEAR()·TO_DAYS()·TO_SECONDS()·UNIX_TIMESTAMP() 식에서 지원
 -- (YEAR()*100+MONTH() 같은 조합 식은 범위 프루닝 대상 아님)
+-- 주의: 기존 테이블에 파티션을 거는 ALTER는 테이블 전체를 복사하며 그동안 쓰기가 막힘.
+-- PK·UNIQUE 키에 created_at이 포함돼야 하므로 운영 테이블은 점검 시간이나 온라인 스키마 변경 도구로 진행
 ALTER TABLE orders PARTITION BY RANGE COLUMNS (created_at) (
     PARTITION p202601 VALUES LESS THAN ('2026-02-01'),
     PARTITION p202602 VALUES LESS THAN ('2026-03-01'),
@@ -219,11 +221,11 @@ SELECT
 
 ### 쓰기 성능 vs 안정성
 
-| `innodb_flush_log_at_trx_commit` | 동작                             | 성능 | 안정성                |
-|----------------------------------|----------------------------------|------|-----------------------|
-| 1                                | 매 커밋마다 fsync                | 느림 | ✅ (크래시 시 0 손실) |
-| 2                                | 매 커밋마다 write, 1초마다 fsync | 중간 | 최대 1초 손실         |
-| 0                                | 1초마다 write+fsync              | 빠름 | 최대 1초 손실         |
+| `innodb_flush_log_at_trx_commit` | 동작                             | 성능 | 안정성                                                         |
+|----------------------------------|----------------------------------|------|----------------------------------------------------------------|
+| 1                                | 매 커밋마다 fsync                | 느림 | ✅ (크래시 시 0 손실)                                          |
+| 2                                | 매 커밋마다 write, 1초마다 fsync | 중간 | OS 크래시·정전 시 최대 약 1초 손실 (mysqld만 죽으면 손실 없음) |
+| 0                                | 1초마다 write+fsync              | 빠름 | mysqld 크래시에도 최대 약 1초 손실                             |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -265,7 +267,7 @@ net.core.somaxconn = 4096
 # I/O 스케줄러 (SSD)
 echo none > /sys/block/sda/queue/scheduler
 
-# 파일 디스크립터
+# 파일 디스크립터 (현재 셸에만 적용. systemd 서비스는 unit의 LimitNOFILE로 설정)
 ulimit -n 65535
 ```
 
@@ -352,6 +354,6 @@ ORDER BY SUM_TIMER_WAIT DESC LIMIT 10;
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

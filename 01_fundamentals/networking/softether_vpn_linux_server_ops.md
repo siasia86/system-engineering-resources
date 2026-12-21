@@ -458,7 +458,8 @@ up() {
     rm -f "${TMP_IN}"
 
     for i in $(seq 1 30); do
-        if vcmd AccountStatusGet "${ACCOUNT}" | grep -q 'Session Established'; then
+        # grep -q는 먼저 끝나 pipefail에서 SIGPIPE 실패가 될 수 있어 출력을 끝까지 읽음
+        if vcmd AccountStatusGet "${ACCOUNT}" | grep 'Session Established' > /dev/null; then
             break
         fi
         if [[ ${i} -eq 30 ]]; then
@@ -593,6 +594,6 @@ pgrep -a dhcpcd                             # DHCP를 썼다면 vpn_vpn0용 dhcp
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

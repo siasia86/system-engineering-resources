@@ -119,7 +119,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends c
 
 ## 5. 저장소 설정
 
-Ubuntu 24.04와 Debian 13부터 기본 저장소는 deb822 형식 파일로 설정합니다.
+Ubuntu 24.04부터 기본 저장소는 deb822 형식 파일로 설정합니다. Debian 13 릴리스 노트도 deb822 형식(`debian.sources`)을 권장하며, 옛 형식 파일은 `apt modernize-sources`로 바꿀 수 있습니다. Debian은 설치 방식에 따라 옛 형식 `sources.list`가 남아 있을 수 있으므로 두 위치를 모두 확인합니다.
 
 | 배포판        | 파일                                          |
 |---------------|-----------------------------------------------|
@@ -278,6 +278,6 @@ Debian은 버전마다 릴리스 노트에 따로 확인할 사항이 있으므�
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

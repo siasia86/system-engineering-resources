@@ -208,7 +208,7 @@ Change Failed
 > — ITIL 4: Create, Deliver and Support (Axelos, 2019)
 > — https://sre.google/sre-book/introduction/
 
-> CAB(Change Advisory Board) 모델은 ITIL v4 이전 버전의 변경 관리(Change Management)에서 쓰던 승인 방식이며, ITIL v4에서는 자동화된 Standard Change 승인을 권장합니다.
+> ITIL v4는 CAB(Change Advisory Board)를 없애지 않고, 변경 유형마다 승인 주체(change authority)를 정하도록 합니다. Standard Change는 사전 승인으로 처리하고, Normal Change도 모든 건을 중앙 CAB에 올리기보다 동료 검토·자동화된 검사처럼 위험에 맞는 승인 주체로 분산하는 방향을 권합니다.
 > — ITIL 4: Direct, Plan and Improve (Axelos, 2019)
 
 ## 참고 자료
@@ -232,6 +232,6 @@ Change Failed
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

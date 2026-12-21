@@ -145,6 +145,8 @@ ss -tlnp | grep 8080      # 127.0.0.1:8080 에서만 대기
 
 Docker는 포트를 공개할 때 iptables(nftables) 규칙을 직접 넣으므로, ufw·firewalld로 막아 둔 포트도 `-p`로 공개하면 열릴 수 있습니다. 외부에 열 필요가 없는 포트는 공개하지 않거나 `127.0.0.1:`을 붙입니다.
 
+공개한 포트를 일부 출발지에만 허용해야 하면 iptables 백엔드에서는 Docker가 만들어 두는 `DOCKER-USER` 체인에 규칙을 넣습니다. 이 체인은 Docker 자체 규칙보다 먼저 평가됩니다. 패킷이 이미 DNAT된 뒤라 목적지 포트는 컨테이너 포트로 보이므로, 호스트 포트로 거르려면 `-m conntrack --ctorigdstport <호스트포트>`를 씁니다(공식 문서 "Docker with iptables").
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -387,6 +389,6 @@ docker run --rm --network none busybox:1.37 ip -o link    # lo 만 보임
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -19,7 +19,7 @@ SoftEther VPN Server(`vpnserver`)는 단일 프로세스로 여러 VPN 프로토
 |-----------|-----------------------------------------------------|
 | 언어      | C                                                   |
 | 라이선스  | Apache 2.0                                          |
-| 최신 버전 | v4.44-9807-rtm (2025-05-07)                         |
+| 최신 버전 | v4.44-9807-rtm (빌드 2025-04-16, 2026-12-21 확인)   |
 | GitHub    | https://github.com/SoftEtherVPN/SoftEtherVPN_Stable |
 
 ### 아키텍처
@@ -80,7 +80,7 @@ cd vpnserver
 make
 ```
 
-> `make` 실행 중 라이선스 동의 프롬프트 3회 → 각각 `1` 입력
+> v4.44 배포본의 `make`는 `ReadMeFirst_License.txt` 내용을 출력한 뒤 입력 없이 바로 `vpnserver`·`vpncmd`를 만듭니다. 사용 전에 같은 디렉터리의 라이선스 문서를 읽습니다(SoftEtherVPN_Stable `src/BuildUtil/UnixBuildSoftwares.cs`의 `.install.sh` 생성 부분과 v4.44 클라이언트 배포본으로 확인, 2026-12-21).
 
 ### 설치 디렉터리 이동
 
@@ -112,7 +112,7 @@ cd vpnserver
 make
 ```
 
-> `make` 실행 중 라이선스 동의 프롬프트 3회 → 각각 `1` 입력
+> v4.44 배포본의 `make`는 `ReadMeFirst_License.txt` 내용을 출력한 뒤 입력 없이 바로 `vpnserver`·`vpncmd`를 만듭니다. 사용 전에 같은 디렉터리의 라이선스 문서를 읽습니다(SoftEtherVPN_Stable `src/BuildUtil/UnixBuildSoftwares.cs`의 `.install.sh` 생성 부분과 v4.44 클라이언트 배포본으로 확인, 2026-12-21).
 
 ### 설치 디렉터리 이동
 
@@ -210,13 +210,16 @@ Default Virtual HUB in a case of omitting the HUB on the Username: VPN
 
 ### 방화벽 포트 허용 (별도 적용 필요)
 
-| 포트     | 프로토콜 | 용도          |
-|----------|----------|---------------|
-| UDP 500  | UDP      | IKE           |
-| UDP 4500 | UDP      | NAT-T (IPsec) |
-| UDP 1701 | UDP      | Raw L2TP      |
+| 포트     | 프로토콜       | 용도                         |
+|----------|----------------|------------------------------|
+| UDP 500  | UDP            | IKE                          |
+| UDP 4500 | UDP            | NAT-T (IPsec)                |
+| UDP 1701 | UDP            | Raw L2TP                     |
+| ESP      | IP 프로토콜 50 | NAT 없는 구간의 IPsec 데이터 |
 
 > UDP 1701은 Raw L2TP(`Enable Raw L2TP Server Function: yes`)를 켤 때만 엽니다. L2TP/IPsec에서는 L2TP 패킷이 IPsec(ESP) 안에 실려 전달되므로 1701을 따로 열지 않아도 됩니다.
+>
+> 클라이언트와 서버 사이에 NAT가 있으면 ESP가 UDP 4500에 캡슐화(NAT-T, RFC 3948)되어 UDP 500/4500만으로 충분합니다. NAT가 없으면 ESP가 IP 프로토콜 50으로 직접 전달되므로 ESP도 허용합니다. SoftEther 소스(`src/Cedar/IPsec.c`)는 이 raw ESP 수신을 처리합니다.
 
 🟡 SoftEther의 L2TP/IPsec DH Group은 MODP 768/1024/1536 (2048bit 미만)입니다. 보안 민감 환경에서는 SoftEther SSL-VPN 또는 OpenVPN 사용을 권장합니다. 상세 내용은 [`_reference/softether_official_notes.md`](../../_reference/softether_official_notes.md) §6 참고.
 
@@ -282,6 +285,7 @@ iptables -A INPUT -p tcp --dport 5555 -j ACCEPT
 iptables -A INPUT -p udp --dport 500  -j ACCEPT
 iptables -A INPUT -p udp --dport 4500 -j ACCEPT
 iptables -A INPUT -p udp --dport 1701 -j ACCEPT   # Raw L2TP 사용 시만
+iptables -A INPUT -p esp -j ACCEPT                # NAT 없이 접속하는 클라이언트용 ESP
 
 # OpenVPN
 iptables -A INPUT -p udp --dport 1194 -j ACCEPT
@@ -300,7 +304,7 @@ echo 'net.ipv4.ip_forward = 1' >> /etc/sysctl.conf
 iptables -t nat -A POSTROUTING -s 192.168.30.0/24 -o eth0 -j MASQUERADE
 ```
 
-> `192.168.30.0/24`는 SecureNAT DHCP가 할당하는 기본 대역입니다. 변경한 경우 맞춰서 수정합니다.
+> `192.168.30.0/24`는 예시 대역입니다(SecureNAT DHCP의 기본 대역과 같음). SecureNAT 없이 로컬 브리지·tap 장치와 별도 DHCP로 주소를 나누어 주는 경우 그 클라이언트 대역으로 바꿉니다.
 
 ### iptables 규칙 영구 저장
 
@@ -324,6 +328,7 @@ firewall-cmd --permanent --add-port=1194/tcp
 firewall-cmd --permanent --add-port=5555/tcp
 firewall-cmd --permanent --add-port=500/udp
 firewall-cmd --permanent --add-port=4500/udp
+firewall-cmd --permanent --add-protocol=esp
 firewall-cmd --permanent --add-port=1194/udp
 firewall-cmd --reload
 ```
@@ -464,7 +469,7 @@ VPN Server> ListenerList
 
 확인 순서:
 
-1. UDP 500, 4500 방화벽 허용 여부 확인
+1. UDP 500, 4500 방화벽 허용 여부 확인 (NAT 없이 접속하면 ESP(IP 프로토콜 50)도 확인)
 2. `IPsecGet`으로 PSK 및 기본 Hub 설정 확인
 3. 사용자명 형식 확인 — `username@HubName`
 4. 클라우드 환경이면 보안 그룹(Security Group)에서 UDP 500/4500 추가
@@ -529,6 +534,8 @@ VPN Server> Flush
 - vpncmd 서버 명령 레퍼런스(IPsecEnable PSK 길이, KeepGet 등): [softether.org 6.3](https://www.softether.org/4-docs/1-manual/6._Command_Line_Management_Utility_Manual/6.3_VPN_Server_%2F%2F_VPN_Bridge_Management_Command_Reference_%28For_Entire_Server%29) — ★★★☆☆
 - Linux 설치 절차(chmod): [softether.org 7.3](https://www.softether.org/4-docs/1-manual/7._Installing_SoftEther_VPN_Server/7.3_Install_on_Linux_and_Initial_Configurations) — ★★★☆☆
 - SoftEther 소스(UDP 1701은 Raw L2TP 활성 시만 수신): [Proto_IPsec.c](https://github.com/SoftEtherVPN/SoftEtherVPN/blob/master/src/Cedar/Proto_IPsec.c) — ★★★☆☆
+- SoftEther 소스(NAT 없는 클라이언트의 raw ESP, IP 프로토콜 50 수신): [IPsec.c (Stable)](https://github.com/SoftEtherVPN/SoftEtherVPN_Stable/blob/master/src/Cedar/IPsec.c) — ★★★☆☆ (확인일 2026-12-21)
+- RFC 3948 UDP Encapsulation of IPsec ESP Packets: [rfc-editor.org/rfc/rfc3948](https://www.rfc-editor.org/rfc/rfc3948) — ★★★★★
 - SoftEther 소스(기존 포트로 리스너 생성 시 ERR_LISTENER_ALREADY_EXISTS): [Admin.c](https://github.com/SoftEtherVPN/SoftEtherVPN/blob/master/src/Cedar/Admin.c) — ★★★☆☆
 - SoftEther 소스(OpenVPN 서버 AEAD 처리·클라이언트 cipher 그대로 사용): [Interop_OpenVPN.c (Stable)](https://github.com/SoftEtherVPN/SoftEtherVPN_Stable/blob/master/src/Cedar/Interop_OpenVPN.c), [Proto_OpenVPN.c](https://github.com/SoftEtherVPN/SoftEtherVPN/blob/master/src/Cedar/Proto_OpenVPN.c) — ★★★☆☆ (확인일 2026-11-16)
 - linuxbabe.com Ubuntu 24.04 가이드: [linuxbabe.com/ubuntu/set-up-softether-vpn-server-ubuntu-24-04](https://www.linuxbabe.com/ubuntu/set-up-softether-vpn-server-ubuntu-24-04) — ★★☆☆☆
@@ -549,6 +556,6 @@ VPN Server> Flush
 
 **작성일**: 2026-08-05
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

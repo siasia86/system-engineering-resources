@@ -59,7 +59,7 @@ IDC Servers                          AWS
 | 전송 | Direct Connect (10Gbps 이상) 필수                 |
 | 버퍼 | 로컬 디스크 + Kafka 자체 내구성                   |
 
-🟡 100TB/일 = 약 1.16GB/초입니다. Direct Connect 전용 회선 최소 10Gbps 필요합니다.
+🟡 100TB/일 = 약 1.16GB/초(평균 약 9.3Gbps)입니다. IDC에서 이 양을 모두 보내면 10Gbps 회선 1개는 평균만으로 약 93%를 쓰므로 피크·재전송·회선 장애를 감당할 여유가 없습니다. IDC 비중과 피크 배율을 측정해 10Gbps 회선 여러 개(LAG·다중 연결) 또는 100Gbps 포트를 산정하고, 이중화를 위해 서로 다른 Direct Connect 위치에 회선을 나눕니다.
 
 ### 버퍼 계층 — MSK (Managed Kafka)
 
@@ -71,7 +71,7 @@ IDC Servers                          AWS
 | 저장   | 100TB × 2일 × 복제 3 = 600TB, 브로커당 약 15.2TiB (최대 16,384GiB)                      |
 | 한도   | 브로커 수는 AZ 수의 배수, 기본 한도는 클러스터당 ZooKeeper 30대·KRaft 60대, 계정당 90대 |
 
-🟡 생산자 압축을 쓰지 않은 원본 기준입니다. 압축을 적용하면 저장량과 브로커 수가 압축률만큼 줄어듭니다. 브로커 36대는 ZooKeeper 기반 클러스터의 기본 한도(30대)를 넘으므로 KRaft 기반 클러스터로 구성합니다.
+🟡 생산자 압축을 쓰지 않은 원본 기준입니다. 압축을 적용하면 저장량과 브로커 수가 압축률만큼 줄어듭니다. 브로커 36대는 ZooKeeper 기반 클러스터의 기본 한도(30대)를 넘으므로 KRaft 기반 클러스터로 구성합니다. 위 한도는 Standard 브로커의 기본 할당량이며(2026-12-21 MSK 할당량 문서 확인) Service Quotas로 증설을 요청할 수 있습니다.
 
 ### 처리 계층 — Kinesis Firehose + Glue ETL
 
@@ -106,6 +106,8 @@ Snowflake가 이 규모에서 선택되는 이유:
 - Parquet + S3 External Stage로 스토리지 비용 최소화
 - 쿼리 시에만 컴퓨팅 비용 발생 (idle 시 $0)
 - 5년 데이터 전체 스캔 쿼리에서 Athena보다 성능 우수
+
+🟡 Snowpipe는 S3 파일을 Snowflake 테이블(Snowflake 관리 저장소)로 복사해 적재합니다. 데이터를 S3 Parquet에만 두고 조회하려면 External Table(또는 Iceberg 테이블)을 쓰며, 이때 Snowpipe 대신 메타데이터 자동 갱신을 씁니다. Snowpipe로 적재하면 같은 Parquet 18PB가 Snowflake 저장소에도 생겨 저장 비용이 따로 들고(5절 금액에 없음), External Table은 저장 비용을 줄이는 대신 조회 성능이 적재 테이블보다 낮습니다. 두 방식 중 하나를 정해 2절 구성도와 6절 8단계를 맞춥니다.
 
 ### 장기 저장 — S3
 
@@ -157,14 +159,14 @@ ingest (raw)
 | S3 Standard (raw 30일분)           | 3PB, 구간 $0.025·$0.024·$0.023/GB                                                           | $69,563                        |
 | S3 Glacier Instant Retrieval (raw) | 177PB(180PB − 최근 30일 3PB) × $0.005/GB                                                    | $885,000                       |
 | S3 Standard-IA (Parquet)           | 18PB × $0.0138/GB                                                                           | $248,400                       |
-| Glue ETL                           | DPU-시간 × $0.44 (Glue 6.0 이상 $0.308)                                                     | 사용량에 따라 다름             |
+| Glue ETL                           | DPU-시간 × $0.44 (Glue 6.0 이상 $0.308, 6.0 이상 Graviton $0.277)                           | 사용량에 따라 다름             |
 | Snowflake                          | Medium WH 4크레딧/시간 × 가동 시간 + Snowpipe 적재 GB당 크레딧, 크레딧 단가는 에디션·계약별 | 사용량에 따라 다름             |
 | Direct Connect 10Gbps              | 회선 수 × 730시간 × $2.25(전용 포트) + 회선 사업자 비용, 수신 전송 $0/GB                    | 회선당 포트 $1,643 + 계약 비용 |
 | 합계 (금액을 정한 8개 항목)        |                                                                                             | **~$1,640,000/월**             |
 
 - 브로커 수: 600TB ÷ 브로커당 최대 16,384GiB(약 17.6TB) = 34.1 → AZ 3의 배수로 36대
 - OpenSearch 노드 수: 33TB × 7일 × 2(주 + 복제본 1) ÷ 0.95 ÷ 0.8 ≈ 608TB(AWS 저장 용량 산식, 33TB를 인덱스 크기로 보아 인덱싱 오버헤드 제외) ÷ 노드당 gp3 최대 12TiB(약 13.2TB) = 46.1 → 48대
-- 단가: AWS Price List API 서울(ap-northeast-2) 온디맨드 파일(MSK 2026-11-10, OpenSearch 2026-11-06, Firehose 2026-11-04, S3 2026-11-09, Glue·Direct Connect 2026-11-08 게시, 2026-11-10 확인), 세금·할인·약정 제외. 1PB = 1,000TB = 1,000,000GB(10진 근사), 월 730시간, 월 수집량은 30.4일로 계산합니다.
+- 단가: AWS Price List API 서울(ap-northeast-2) 온디맨드 파일(MSK 2026-11-10, OpenSearch 2026-11-06, Firehose 2026-11-04, S3 2026-11-09, Glue·Direct Connect 2026-11-08 게시, 2026-11-10 확인. Glue ETL 단가는 2026-12-15 게시 파일로 2026-12-21 다시 확인), 세금·할인·약정 제외. 1PB = 1,000TB = 1,000,000GB(10진 근사), 월 730시간, 월 수집량은 30.4일로 계산합니다.
 - 제외: S3 요청·조회·수명 주기 전환 요청, KMS 요청, AZ 간 전송, OpenSearch 전용 마스터 노드와 기본값을 넘는 gp3 IOPS·처리량, MSK에서 OpenSearch로 적재하는 도구
 
 🟡 금액을 정한 항목의 약 73%가 S3 장기 저장입니다. 저장 등급·보관 기간을 바꾸는 절감안(예: 접근이 드문 Parquet에 S3 Intelligent-Tiering 적용)은 감사 요구와 함께 결정합니다.
@@ -222,6 +224,6 @@ ingest (raw)
 
 **작성일**: 2026-06-18
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

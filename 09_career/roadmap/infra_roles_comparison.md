@@ -111,16 +111,16 @@ IT System Engineer는 서버/네트워크/스토리지 등 인프라를 설계·
 
 ### 2020년 이후 성장 역할
 
-🟡 검증 불가 — 출처 필요: 아래 성장 시기와 Gartner 선정 여부는 공식 출처 링크가 없어 확인할 수 없습니다.
+🟡 검증 불가 — 출처 필요: 아래 성장 시기는 공식 출처 링크가 없어 확인할 수 없습니다. Platform Engineering의 Gartner 선정은 [Gartner 보도자료(2023-10-16, Top 10 Strategic Technology Trends for 2024)](https://www.gartner.com/en/newsroom/press-releases/2023-10-16-gartner-identifies-the-top-10-strategic-technology-trends-for-2024)로 확인했습니다(2026-12-21). FinOps Foundation은 2019년 2월에 세워져 2020년 6월 Linux Foundation에 합류했습니다([FinOps Foundation About](https://www.finops.org/about/), 2026-12-21 확인).
 
-| 직군                    | 등장 배경                             | 성장 시기 | 비고                       |
-|-------------------------|---------------------------------------|-----------|----------------------------|
-| Platform Engineer       | DevOps 성숙 → 셀프서비스 플랫폼 필요  | 2022~현재 | Gartner 2024 Top 10 선정   |
-| FinOps Engineer         | 클라우드 비용 폭증 → 전문 최적화 필요 | 2021~현재 | FinOps Foundation 설립     |
-| MLOps Engineer          | ML 모델 배포/운영 자동화 필요         | 2020~현재 | AI 인프라 전담             |
-| Edge/IoT Infra Engineer | 엣지 컴퓨팅, 5G, IoT 디바이스 인프라  | 2021~현재 | 제조/통신 분야             |
-| Chaos Engineer          | 장애 주입으로 안정성 검증             | 2019~현재 | SRE 확장, Netflix 기원     |
-| GitOps Engineer         | Git 기반 인프라/배포 선언적 관리      | 2020~현재 | DevOps 세분화, ArgoCD/Flux |
+| 직군                    | 등장 배경                             | 성장 시기 | 비고                           |
+|-------------------------|---------------------------------------|-----------|--------------------------------|
+| Platform Engineer       | DevOps 성숙 → 셀프서비스 플랫폼 필요  | 2022~현재 | Gartner 2024 Top 10 선정       |
+| FinOps Engineer         | 클라우드 비용 폭증 → 전문 최적화 필요 | 2021~현재 | FinOps Foundation 2019-02 설립 |
+| MLOps Engineer          | ML 모델 배포/운영 자동화 필요         | 2020~현재 | AI 인프라 전담                 |
+| Edge/IoT Infra Engineer | 엣지 컴퓨팅, 5G, IoT 디바이스 인프라  | 2021~현재 | 제조/통신 분야                 |
+| Chaos Engineer          | 장애 주입으로 안정성 검증             | 2019~현재 | SRE 확장, Netflix 기원         |
+| GitOps Engineer         | Git 기반 인프라/배포 선언적 관리      | 2020~현재 | DevOps 세분화, ArgoCD/Flux     |
 
 ### MLOps Engineer 상세
 
@@ -293,6 +293,6 @@ ML Engineer ──→ MLOps Engineer
 
 **작성일**: 2026-07-24
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

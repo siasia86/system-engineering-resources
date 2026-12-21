@@ -316,6 +316,8 @@ Protocol: TCP/UDP
 - 처리량: 10M pps
 - 지연시간: < 1μs
 
+> XDP·nftables의 출발지 IP 차단은 Proxy가 패킷에서 실제 클라이언트 IP를 볼 때만 동작합니다. NLB의 클라이언트 IP 보존은 instance 대상 그룹과 UDP 대상 그룹에서 기본으로 켜져 있지만, IP 대상 그룹의 TCP·TLS에서는 기본으로 꺼져 있어 출발지가 NLB의 사설 IP가 됩니다([Client IP preservation](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html#client-ip-preservation)). 이 상태에서 PROXY Protocol v2 헤더의 클라이언트 IP는 HAProxy(L7)에서만 읽히므로, 패킷 단계 차단 목록에 NLB IP가 들어가면 정상 트래픽까지 막힙니다. 대상 그룹 유형과 `preserve_client_ip.enabled` 값을 먼저 확인합니다.
+
 ---
 
 ### L3/L4 레이어 (nftables)
@@ -552,6 +554,6 @@ redis-cli -h redis.xxxxx.cache.amazonaws.com SMEMBERS blocked_ips
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

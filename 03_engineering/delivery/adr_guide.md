@@ -70,6 +70,8 @@ project/
 
 ### 기본 템플릿 (MADR 기반)
 
+아래 템플릿은 Nygard 형식(Context·Decision·Consequences)에 MADR의 대안 비교를 더한 간소형입니다. MADR 4.0.0(2024-09-17) 원본은 front matter(`status`, `date`, `decision-makers`, `consulted`, `informed`)와 Context and Problem Statement, Decision Drivers, Considered Options, Decision Outcome(Consequences·Confirmation), Pros and Cons of the Options 절을 씁니다. 도구와 호환이 필요하면 원본 템플릿을 그대로 씁니다.
+
 ```markdown
 # ADR-NNN: 제목
 
@@ -399,6 +401,6 @@ AI가 기존 ADR을 참조하면 일관된 형식과 맥락을 유지할 수 있
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

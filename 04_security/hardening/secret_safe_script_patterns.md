@@ -41,7 +41,7 @@ Bash·PowerShell 스크립트가 비밀번호·토큰을 다룰 때 명령줄 �
 | `echo "$TOKEN" \| tool`을 대화형으로 입력    | `read -rs`로 입력받거나 보호 저장소에서 바로 파이프         |
 | 스크립트 안에 상수로 적기                    | 보호 저장소 이름만 적고 실행 시 조회                        |
 | `set -x`를 켠 채 비밀 처리                   | 비밀 처리 구간만 `set +x`                                   |
-| `mktemp` 후 `chmod`                          | `umask 077` 안에서 생성, 끝나면 `trap`으로 삭제             |
+| `> 파일`로 만든 뒤 `chmod`                   | `umask 077` 안에서 `mktemp`로 생성, 끝나면 `trap`으로 삭제  |
 
 - 공식 근거: Docker "Using STDIN prevents the password from ending up in the shell's history, or log-files." / GitHub Actions "Avoid passing secrets between processes from the command line, whenever possible."
 - 도구가 표준 입력·파일을 지원하지 않으면, 그 도구가 비밀 값을 어디서 읽는지(설정 파일, 전용 환경 변수) 문서를 확인하고 범위가 가장 좁은 방법을 씁니다.
@@ -79,7 +79,10 @@ trap 'rm -f "$tmp"' EXIT
 - `set -x`는 "the expanded value ... and its expanded arguments"를 출력하므로 비밀 처리 구간 앞뒤로 `set +x`·`set -x`를 둡니다.
 - 대화형 쉘에서 어쩔 수 없이 값을 입력하면 `HISTCONTROL=ignorespace`(또는 `ignoreboth`)를 켜고 명령 앞에 공백을 둡니다. 원문: "lines which begin with a space character are not saved in the history list."
 - 값을 보관하는 쪽은 [Linux 자격증명 보호 저장](linux_credential_storage.md)을 함께 봅니다.
-- 🟡 `trap`과 here-string의 동작은 이번에 공식 매뉴얼 원문을 다시 확인하지 못했습니다.
+- `> 파일`로 만든 뒤 `chmod`하면 그 사이에 umask 기준 권한(보통 0644)으로 열려 있는 순간이 생깁니다. GNU `mktemp`는 "Files are created u+rw ... minus umask restrictions"(mktemp(1))로 처음부터 소유자 전용이며, `umask 077`은 그 뒤에 만드는 다른 파일까지 같은 기준을 적용합니다.
+- `trap '...' EXIT`: Bash `help trap` 원문 "If a SIGNAL_SPEC is EXIT (0) ARG is executed on exit from the shell." `kill -9`처럼 잡을 수 없는 신호로 끝나면 실행되지 않으므로 임시 파일은 사용 직후에도 지웁니다.
+- 4)의 curl 설정 형식에서 값에 `"`나 `\`가 들어 있으면 따옴표 안에서 이스케이프 문자로 해석됩니다(curl `-K` 설명). 이런 값이면 이스케이프해서 넘기거나 `--netrc-file` 같은 파일 방식을 씁니다.
+- 🟡 here-string(`<<<`)이 임시 파일을 쓰는지는 Bash 버전에 따라 다르며 이번에 원문을 다시 확인하지 못했습니다. 비밀 값에는 위 예시처럼 파이프를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -205,6 +208,6 @@ repos:
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

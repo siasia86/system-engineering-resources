@@ -43,6 +43,10 @@ varnishd -V
 docker run -d --name varnish -p 80:80 -v $PWD/default.vcl:/etc/varnish/default.vcl:ro varnish:8
 ```
 
+컨테이너 안의 `127.0.0.1`은 컨테이너 자신이므로, 3절 VCL의 `.host = "127.0.0.1"`로는 호스트나 다른 컨테이너의 뒤쪽 서버에 닿지 않습니다. 컨테이너로 실행할 때는 같은 Docker 네트워크의 서비스 이름(예: `.host = "web";`)을 쓰거나 `--network host`로 실행합니다.
+
+공식 이미지 문서는 `--ulimit memlock=-1:-1 --tmpfs /var/lib/varnish/varnishd:exec`를 함께 주기를 권장합니다. 2026-12-21 기준 공식 이미지의 유지 태그는 `9`·`9.1`·`9.0`·`fresh`·`old`·`stable`이며 `8` 태그는 더 이상 갱신 목록에 없으므로, 새로 구성할 때는 현재 태그를 확인합니다(출처: docker-library/official-images `library/varnish`).
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -146,6 +150,6 @@ varnishadm ban 'req.url ~ ^/news'                     # 해당 URL 캐시 무효
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

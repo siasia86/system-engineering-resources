@@ -106,7 +106,7 @@ SSH 세션에서 **Create PR**을 누르면 branch push와 `gh pr create`가 원
 
 - 터미널과 달리 데스크톱 앱에서는 `Shift+Tab`이 모드를 바꾸지 않습니다. 모드 선택기나 `Ctrl+Shift+M`(macOS `Cmd+Shift+M`)을 씁니다.
 - 선택기에서 고른 모드는 폴더별로 기억되며 프로젝트 `.claude/` 설정의 `permissions.defaultMode`보다 우선합니다. `~/.claude/settings.json`이나 managed 설정의 기본 모드로는 새 세션이 시작될 수 있으므로 첫 메시지 전에 선택기를 확인합니다. Plan은 현재 세션에만 적용됩니다.
-- `dontAsk` 모드는 CLI에서만 쓸 수 있습니다.
+- `dontAsk` 모드는 `permissions.defaultMode`를 `dontAsk`로 둔 경우에만 새 Local·SSH·WSL 세션의 선택기에 나타납니다. 지정할 곳은 서버 관리 설정, 컴퓨터의 managed 설정, Local 세션이면 `~/.claude/settings.json`입니다.
 - Auto나 Bypass 모드에서는 Claude가 확인 카드 없이 다른 세션을 보관(archive)할 수 있습니다. 확인을 받으려면 Manual로 바꿉니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -196,7 +196,7 @@ PR 상태 확인은 GitHub CLI(`gh`) 설치와 인증이 필요합니다.
 | 공유      | 세션 단위                    | 한 사용자 전용, 공유 불가                           |
 
 - 직접 시작한 Local·SSH 세션은 프로젝트에 넣을 수 없습니다. 프로젝트가 내 컴퓨터나 서버에 닿는 방법은 그 컴퓨터에서 스레드를 실행하는 것 하나입니다.
-- 그 컴퓨터의 폴더가 필요한 작업은 먼저 폴더를 Remote Control로 연결하고(데스크톱 앱 **Settings > Code** 또는 **Settings > Claude Code**의 **Let your phone and claude.ai start sessions here**에서 폴더 추가, 또는 그 폴더에서 `claude remote-control` 실행, v2.1.302 이상), 프로젝트 대화의 **+** 메뉴에서 **Work locally**로 요청합니다. 이 스레드는 auto 모드로 실행되고, 프로젝트 지침은 받지만 메모리 파일은 받지 않으며, 그 컴퓨터가 켜져 연결된 동안만 진행됩니다.
+- 그 컴퓨터의 폴더가 필요한 작업은 먼저 폴더를 Remote Control로 연결하고(데스크톱 앱의 Remote Control 드롭다운을 **Continue and start new sessions** 또는 **Only start new sessions**로 두고 앱 설정의 **Folders** 목록에 폴더 추가, 또는 그 폴더에서 `claude remote-control` 실행, v2.1.302 이상), 프로젝트 대화의 **+** 메뉴에서 **Work locally**로 요청합니다. 이 스레드는 auto 모드로 실행되고, 프로젝트 지침은 받지만 메모리 파일은 받지 않으며, 그 컴퓨터가 켜져 연결된 동안만 진행됩니다.
 - 클라우드 스레드의 sandbox는 턴 사이에 멈췄다가 다시 열립니다. 다시 열지 못하면 새 clone에서 이어가므로 commit하지 않은 변경이 사라질 수 있습니다. 긴 작업은 중간 commit·push를 요청합니다.
 - claude.ai 채팅의 이전 Projects(대화와 참고 파일 묶음)와는 다른 기능입니다.
 - 개념·구성·지침과 메모리·사용량·제한은 [Claude Code의 Projects](./claude_code_projects.md)에 정리했습니다.
@@ -226,15 +226,15 @@ PR 상태 확인은 GitHub CLI(`gh`) 설치와 인증이 필요합니다.
 
 앱과 CLI는 같은 엔진과 설정 파일(`CLAUDE.md`, `~/.claude/settings.json`, MCP·hook·skill 설정)을 함께 씁니다.
 
-| 항목            | CLI                       | 데스크톱 앱                             |
-|-----------------|---------------------------|-----------------------------------------|
-| 권한 모드       | `dontAsk` 포함 전체       | Manual·Accept edits·Plan·Auto (+Bypass) |
-| 여러 세션       | 터미널 여러 개            | 사이드바                                |
-| 세션 격리       | `--worktree`              | 세션 시작 시 worktree 옵션              |
-| 파일 첨부       | 불가 (이미지 붙여넣기만)  | 이미지·PDF                              |
-| 반복 작업       | cron, CI                  | 예약 작업 (Scheduled tasks)             |
-| 스크립트·자동화 | `-p`, `--output-format`   | 불가 (대화형 전용)                      |
-| 설정 대화 상자  | `/permissions`, `/config` | 설정 파일 직접 수정 또는 Settings 화면  |
+| 항목            | CLI                       | 데스크톱 앱                                                          |
+|-----------------|---------------------------|----------------------------------------------------------------------|
+| 권한 모드       | `dontAsk` 포함 전체       | Manual·Accept edits·Plan·Auto (+Bypass, 기본값으로 지정한 `dontAsk`) |
+| 여러 세션       | 터미널 여러 개            | 사이드바                                                             |
+| 세션 격리       | `--worktree`              | 세션 시작 시 worktree 옵션                                           |
+| 파일 첨부       | 불가 (이미지 붙여넣기만)  | 이미지·PDF                                                           |
+| 반복 작업       | cron, CI                  | 예약 작업 (Scheduled tasks)                                          |
+| 스크립트·자동화 | `-p`, `--output-format`   | 불가 (대화형 전용)                                                   |
+| 설정 대화 상자  | `/permissions`, `/config` | 설정 파일 직접 수정 또는 Settings 화면                               |
 
 - 앱에서 `/permissions`처럼 터미널 대화 상자를 여는 명령은 `isn't available in this environment`로 응답합니다. 권한 규칙은 설정 파일을 직접 고칩니다.
 - 스크립트·CI 자동화는 CLI, 여러 세션 병렬 관리와 시각적 diff 검토는 앱이 적합합니다.
@@ -289,6 +289,6 @@ Windows·Linux 기준이며 macOS는 `Ctrl` 대신 `Cmd`를 씁니다. 세션 �
 
 **작성일**: 2026-10-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

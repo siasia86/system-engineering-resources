@@ -451,6 +451,8 @@ for batch_data in batch(data, 3):
 # [9]
 ```
 
+Python 3.12부터는 표준 라이브러리 `itertools.batched(data, 3)`가 같은 일을 하며, 묶음을 리스트가 아닌 튜플로 돌려줍니다(`(0, 1, 2)`, ..., `(9,)`).
+
 ### 예제 5: 윈도우 슬라이딩
 
 ```python
@@ -856,6 +858,6 @@ count = sum(1 for _ in gen)
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

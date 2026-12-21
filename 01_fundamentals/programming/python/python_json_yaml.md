@@ -74,6 +74,9 @@ json.dumps(data,
 | True/False  | true/false |
 | None        | null       |
 
+- 왕복 변환이 같은 값을 보장하지 않습니다. tuple은 list로 돌아오고, dict의 int 키는 문자열이 됩니다(`json.loads(json.dumps({1: (1, 2)}))` → `{'1': [1, 2]}`).
+- `float('nan')`·`inf`는 기본으로 `NaN`·`Infinity`로 출력되며 이는 표준 JSON이 아닙니다. 다른 시스템과 주고받을 때는 `allow_nan=False`로 막습니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -110,6 +113,9 @@ print(config['server']['port'])  # 8080
 output = yaml.dump(config, default_flow_style=False, allow_unicode=True)
 print(output)
 ```
+
+- PyYAML은 YAML 1.1 규칙을 따르므로 따옴표 없는 `yes`·`no`·`on`·`off`는 bool, `0755`는 8진수 정수로 읽힙니다. 문자열로 쓰려면 따옴표로 감쌉니다(예: 국가 코드 `'NO'`).
+- `yaml.dump()`는 기본으로 키를 정렬합니다(`sort_keys=True`). 원래 순서를 유지하려면 `sort_keys=False`를 줍니다.
 
 ### 파일 읽기/쓰기
 
@@ -243,11 +249,13 @@ def load_config(env='dev'):
     env_file = Path(f'config.{env}.yml')
     if env_file.exists():
         override = yaml.safe_load(env_file.read_text()) or {}
-        base.update(override)
+        base.update(override)   # 얕은 병합: 중첩 dict는 통째로 교체됨
     return base
 
 config = load_config('prd')
 ```
+
+`dict.update()`는 최상위 키만 병합합니다. `override`에 `database: {port: 5433}`만 있으면 `base`의 `database.host`도 사라지므로, 중첩 설정을 부분 덮어쓰려면 재귀 병합 함수를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -292,6 +300,6 @@ config = load_config('prd')
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

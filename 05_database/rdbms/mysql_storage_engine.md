@@ -172,6 +172,8 @@ Transaction A (READ):          Transaction B (WRITE):
 
 ### 주요 설정 파라미터
 
+아래 기본값은 MySQL 8.4 기준입니다. 8.0은 `innodb_io_capacity` 200, Linux `innodb_flush_method` fsync이며, 버전별 차이는 [서버 설정](../operations/rdbms_server_config.md#2-innodb)을 참고합니다.
+
 | 파라미터                         | 기본값   | 설명                                                                                 |
 |----------------------------------|----------|--------------------------------------------------------------------------------------|
 | `innodb_buffer_pool_size`        | 128MB    | 버퍼 풀 크기 (총 RAM의 70~80% 권장)                                                  |
@@ -842,6 +844,6 @@ SET GLOBAL innodb_io_capacity_max = 20000;
 
 **작성일**: 2026-07-10
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

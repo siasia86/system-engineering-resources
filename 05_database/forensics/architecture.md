@@ -69,7 +69,8 @@ MySQL                           bintrail
 ### MySQL 사용자 권한
 
 ```sql
-CREATE USER 'dbtrail'@'%' IDENTIFIED BY 'SecurePassword123';
+-- '%'는 모든 호스트를 허용하므로 실제로는 bintrail 서버 주소로 제한 (예: 'dbtrail'@'192.0.2.20')
+CREATE USER 'dbtrail'@'%' IDENTIFIED BY '<PASSWORD>';
 GRANT REPLICATION SLAVE, REPLICATION CLIENT, SELECT ON *.* TO 'dbtrail'@'%';
 ```
 
@@ -110,6 +111,8 @@ bintrail status
 | Google Cloud SQL | `--enable-bin-log`(PITR) + `binlog_row_image=full` 플래그      |
 
 복제 프로토콜로 접속하므로 binlog 파일 직접 접근이 불필요합니다. 관리형 DB에서도 동작합니다.
+
+🟡 RDS for MySQL·Aurora MySQL은 binlog 보관 시간을 따로 늘리지 않으면 binlog를 빨리 지웁니다. 스트리밍이 멈춘 동안 binlog가 지워지면 갭이 되어 그 구간은 복구할 수 없으므로, `CALL mysql.rds_set_configuration('binlog retention hours', 24);`처럼 예상 중단 시간보다 길게 보관 시간을 설정합니다(늘린 만큼 스토리지 사용량 증가).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -307,6 +310,6 @@ bintrail doctor --index-dsn "..." --retain 30d
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

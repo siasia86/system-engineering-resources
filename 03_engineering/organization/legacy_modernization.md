@@ -110,7 +110,7 @@ Facade(프록시)는 클라이언트와 레거시·신규 시스템 사이에 �
 |---------------------------|----------|--------|-----------------------|
 | Dual Write                | Eventual | 높음   | 양쪽 시스템 동시 운영 |
 | CDC (Change Data Capture) | Eventual | 중간   | DB 레벨 동기화        |
-| Event Sourcing            | Strong   | 높음   | 이벤트 기반 아키텍처  |
+| Event Sourcing            | Eventual | 높음   | 이벤트 기반 아키텍처  |
 | ETL Batch                 | Delayed  | 낮음   | 실시간 불필요         |
 
 ### Dual Write 주의사항
@@ -118,6 +118,9 @@ Facade(프록시)는 클라이언트와 레거시·신규 시스템 사이에 �
 - 양쪽 쓰기 실패 시 불일치 발생 가능
 - 보상 트랜잭션(Saga) 또는 Outbox 패턴 필수
 - 전환 완료 후 즉시 제거 (기술 부채화 방지)
+
+> Event Sourcing에서 이벤트 저장소는 기준 원본이지만, 이벤트를 재생해 만드는 읽기 모델(materialized view·projection)과 다른 시스템은 최종 일관성(eventual consistency)으로 반영됩니다. 읽기 결과가 즉시 일치해야 하는 기능에는 이 지연을 설계에 포함합니다.
+> — https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing
 
 ## 5. 단계별 분리
 
@@ -232,6 +235,6 @@ Facade(프록시)는 클라이언트와 레거시·신규 시스템 사이에 �
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -39,8 +39,8 @@
 # Ubuntu/Debian
 sudo apt-get install lsof
 
-# CentOS/RHEL
-sudo yum install lsof
+# RHEL 계열 (Rocky·AlmaLinux·Fedora 포함, 옛 버전은 yum)
+sudo dnf install lsof
 
 # 버전 확인
 lsof -v
@@ -557,6 +557,6 @@ done
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

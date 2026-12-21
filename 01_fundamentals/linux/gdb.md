@@ -41,8 +41,8 @@
 # Ubuntu/Debian
 sudo apt-get install gdb
 
-# CentOS/RHEL
-sudo yum install gdb
+# RHEL 계열 (Rocky·AlmaLinux·Fedora 포함, 옛 버전은 yum)
+sudo dnf install gdb
 
 # 버전 확인
 gdb --version
@@ -396,7 +396,14 @@ ulimit -c unlimited
 ./myapp
 # Segmentation fault (core dumped)
 
-# 코어 덤프 분석
+# 코어 파일이 어디에 생기는지 확인
+cat /proc/sys/kernel/core_pattern
+# core         -> 현재 디렉터리에 core 파일 생성
+# |/usr/share/apport/apport ... -> Ubuntu apport가 받음 (/var/crash 또는 /var/lib/apport/coredump)
+# |/usr/lib/systemd/systemd-coredump ... -> systemd-coredump가 받음
+#   coredumpctl list; coredumpctl gdb <PID>   # 저장된 덤프를 바로 gdb로 엶
+
+# 코어 덤프 분석 (core_pattern이 core일 때)
 gdb ./myapp core
 
 (gdb) backtrace
@@ -549,7 +556,7 @@ gcc -g -O0 myapp.c -o myapp
 ### 문제 3: "ptrace: Operation not permitted"
 
 ```bash
-# 원인: ptrace_scope 설정 (Ubuntu 기본값 1: 자식 프로세스만 attach 가능)
+# 원인: ptrace_scope 설정 (기본값은 배포판마다 다름. Ubuntu는 1: 자손 프로세스만 attach 가능)
 # 해결 1 (권장): CAP_SYS_PTRACE가 있는 sudo로 attach
 sudo gdb -p <PID>
 
@@ -661,6 +668,6 @@ echo "$old" | sudo tee /proc/sys/kernel/yama/ptrace_scope
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

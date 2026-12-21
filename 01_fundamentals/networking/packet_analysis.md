@@ -40,10 +40,10 @@
 |---------------------------|---------|---------------------------------------------------------|
 | **Version**               | 4 bits  | IP 버전 (IPv4 = 4)                                      |
 | **IHL**                   | 4 bits  | 헤더 길이 (Internet Header Length, 5-15, 단위: 4 bytes) |
-| **Type of Service (TOS)** | 8 bits  | 서비스 품질 (QoS)                                       |
+| **Type of Service (TOS)** | 8 bits  | 현재는 DSCP 6 bits + ECN 2 bits (RFC 2474·3168)         |
 | **Total Length**          | 16 bits | 전체 패킷 길이 (헤더 + 데이터, 최대 65,535 bytes)       |
 | **Identification**        | 16 bits | 패킷 식별자 (단편화 시 재조립용)                        |
-| **Flags**                 | 3 bits  | DF(Don't Fragment), MF(More Fragments)                  |
+| **Flags**                 | 3 bits  | 예약 비트(0), DF(Don't Fragment), MF(More Fragments)    |
 | **Fragment Offset**       | 13 bits | 단편화된 패킷의 위치                                    |
 | **Time to Live (TTL)**    | 8 bits  | 패킷 생존 시간 (홉 수, 0이 되면 폐기)                   |
 | **Protocol**              | 8 bits  | 상위 프로토콜 (6=TCP, 17=UDP, 1=ICMP)                   |
@@ -64,11 +64,14 @@ tcpdump -i eth0 src 192.168.1.100
 # 특정 목적지 IP
 tcpdump -i eth0 dst 10.0.0.1
 
-# TTL 값 확인 (16진수 출력)
+# TTL·ID·전체 길이 확인 (-v는 IP 헤더 필드를 해석해 출력)
+tcpdump -i eth0 -n -v ip
+
+# 16진수 + ASCII 출력 (TTL은 IP 헤더 9번째 byte)
 tcpdump -i eth0 -X ip
 
-# IP 단편화 패킷만
-tcpdump -i eth0 'ip[6:2] & 0x1fff != 0'
+# IP 단편화 패킷만 (MF 비트 또는 Fragment Offset이 0이 아님, 첫 조각 포함)
+tcpdump -i eth0 'ip[6:2] & 0x3fff != 0'
 
 # DF(Don't Fragment) 플래그 설정된 패킷
 tcpdump -i eth0 'ip[6] & 0x40 != 0'
@@ -179,8 +182,11 @@ Internet Protocol Version 4, Src: 192.168.1.100, Dst: 10.0.0.1
 # TCP 패킷 캡처
 tcpdump -i eth0 tcp
 
-# SYN 패킷만
+# SYN 비트가 켜진 패킷 (SYN+ACK 포함)
 tcpdump -i eth0 'tcp[tcpflags] & tcp-syn != 0'
+
+# 연결 요청 SYN만 (ACK 없음)
+tcpdump -i eth0 'tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn'
 
 # SYN+ACK 패킷
 tcpdump -i eth0 'tcp[tcpflags] & (tcp-syn|tcp-ack) == (tcp-syn|tcp-ack)'
@@ -242,7 +248,7 @@ Transmission Control Protocol, Src Port: 54321, Dst Port: 80, Seq: 1, Ack: 1
     Window: 65535
     Checksum: 0x1234 [unverified]
     Urgent Pointer: 0
-    Options: (12 bytes), Maximum segment size, No-Operation (NOP), Window scale
+    Options: (12 bytes), No-Operation (NOP), No-Operation (NOP), Timestamps
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -272,7 +278,9 @@ Transmission Control Protocol, Src Port: 54321, Dst Port: 80, Seq: 1, Ack: 1
 | **Source Port**      | 16 bits | 출발지 포트 번호                      |
 | **Destination Port** | 16 bits | 목적지 포트 번호                      |
 | **Length**           | 16 bits | UDP 헤더 + 데이터 길이 (최소 8 bytes) |
-| **Checksum**         | 16 bits | 헤더 + 데이터 오류 검사 (선택적)      |
+| **Checksum**         | 16 bits | 의사 헤더 + UDP 헤더 + 데이터 검사    |
+
+UDP Checksum은 IPv4에서만 생략(0)할 수 있고(RFC 768), IPv6에서는 필수입니다(RFC 8200 §8.1, 터널용 예외는 RFC 6936).
 
 ### TCP vs UDP 비교
 
@@ -504,7 +512,9 @@ PROXY TCP4 192.168.1.100 10.0.0.1 54321 80\r\n
 tcpdump -i eth0 -X 'tcp port 80'
 
 # Signature 확인 (0x0d0a0d0a000d0a515549540a)
-tcpdump -i eth0 -X 'tcp port 80' | grep -A 20 "0d0a 0d0a 000d"
+# -l: 파이프로 넘길 때 줄 단위로 바로 출력
+# grep은 -X의 2 byte 묶음 표기에 맞춘 것이라 Signature가 홀수 offset에서 시작하거나 줄 경계에 걸리면 놓칠 수 있음
+tcpdump -i eth0 -l -X 'tcp port 80' | grep -A 20 "0d0a 0d0a 000d"
 
 # HAProxy에서 전송되는 패킷
 tcpdump -i eth0 -X 'tcp port 80 and src 10.0.1.1'
@@ -743,7 +753,7 @@ tcpdump -i eth0 -w capture.pcap
 tcpdump -i eth0 -X
 
 # PROXY Protocol 캡처
-tcpdump -i eth0 -X 'tcp port 80' | grep -A 20 "0d0a 0d0a 000d"
+tcpdump -i eth0 -l -X 'tcp port 80' | grep -A 20 "0d0a 0d0a 000d"
 ```
 
 ### Wireshark
@@ -772,8 +782,9 @@ tcp contains 0d:0a:0d:0a:00:0d:0a:51:55:49:54:0a
 # TCP 플래그 표시
 tshark -i eth0 -Y "tcp" -T fields -e ip.src -e tcp.srcport -e tcp.flags
 
-# PROXY Protocol 파싱
-tshark -r capture.pcap -Y "tcp" -x | grep -A 5 "0d0a0d0a"
+# PROXY Protocol v2 Signature가 있는 패킷만 16진수로 출력
+# (-x 출력은 byte마다 공백으로 나뉘므로 "0d0a0d0a" 같은 문자열 grep은 맞지 않음)
+tshark -r capture.pcap -Y 'tcp contains 0d:0a:0d:0a:00:0d:0a:51:55:49:54:0a' -x
 ```
 
 ### ngrep
@@ -795,11 +806,12 @@ ngrep -x -q "" tcp port 80
 ### SYN Flood 공격 탐지
 
 ```bash
-# SYN 패킷 카운트
-tcpdump -i eth0 'tcp[tcpflags] & tcp-syn != 0' | wc -l
+# 10초 동안 받은 연결 요청 SYN(ACK 없음) 수
+# Ctrl-C는 파이프 전체를 끝내 집계가 사라지므로 timeout 또는 -c로 캡처를 끝냄
+timeout 10 tcpdump -i eth0 -nn -l 'tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn' | wc -l
 
-# 출발지 IP별 SYN 카운트
-tcpdump -i eth0 -n 'tcp[tcpflags] & tcp-syn != 0' | \
+# 출발지 IPv4별 SYN 카운트 (SYN 1000개 기준)
+tcpdump -i eth0 -nn -l -c 1000 'tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn' | \
   awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn
 ```
 
@@ -807,10 +819,12 @@ tcpdump -i eth0 -n 'tcp[tcpflags] & tcp-syn != 0' | \
 
 ```bash
 # PROXY Protocol v2 헤더 확인
-tcpdump -i eth0 -X port 80 | grep -A 10 "0d0a 0d0a 000d"
+tcpdump -i eth0 -l -X port 80 | grep -A 10 "0d0a 0d0a 000d"
 
 # Python으로 실시간 파싱
-tcpdump -i eth0 -w - port 80 | python3 parse_proxy.py
+# -w -는 pcap 형식 스트림이므로 parse_proxy.py는 pcap을 읽는 별도 스크립트여야 함
+# (위의 parse_proxy_v2()는 TCP payload byte만 받음), -U는 패킷마다 바로 내보냄
+tcpdump -i eth0 -U -w - port 80 | python3 parse_proxy.py
 ```
 
 ### TCP 연결 상태 추적
@@ -853,6 +867,6 @@ tcpdump -i eth0 'tcp[tcpflags] & tcp-rst != 0'     # RST
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

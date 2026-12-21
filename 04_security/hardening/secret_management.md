@@ -1,7 +1,7 @@
 # 시크릿 관리
 <!-- reference: _reference/aws_sts_iam_s3_kms_official_notes.md, _reference/aws_secrets_manager_official_notes.md, _reference/gitlab_ci_variables_official_notes.md, _reference/hashicorp_vault_official_notes.md -->
 
-HashiCorp Vault의 구성요소와 Secret 수명주기는 [HashiCorp Vault 개념](hashicorp_vault_concepts.md)에서 별도로 설명합니다.
+HashiCorp Vault의 구성요소와 Secret 수명주기는 [HashiCorp Vault 개념](hashicorp_vault_concepts.md)에서 별도로 설명합니다. 암호화·해싱의 차이와 키 관리 원칙은 [암호화와 해싱 개념](encryption_hashing_concepts.md)에 있습니다.
 
 ## 목차
 
@@ -141,9 +141,11 @@ export VAULT_TOKEN="${VAULT_TOKEN:?VAULT_TOKEN is required}"
 vault secrets enable -path=secret kv-v2
 
 # 시크릿 저장: 실제 값은 외부에서 주입하고 코드에 기록하지 않음
-vault kv put secret/prod/db \
+# password=- 는 값을 표준 입력에서 읽어 명령줄 인자(프로세스 목록)에 남기지 않음
+# (값 하나만 - 로 줄 수 있으며, 파일은 key=@파일 형식)
+printf '%s' "${DB_PASSWORD:?DB_PASSWORD is required}" | vault kv put secret/prod/db \
     username="${DB_USERNAME:?DB_USERNAME is required}" \
-    password="${DB_PASSWORD:?DB_PASSWORD is required}"
+    password=-
 
 # 시크릿 조회: 개발 검증용이며 운영 로그에 값을 출력하지 않음
 vault kv get secret/prod/db
@@ -156,12 +158,16 @@ vault kv delete secret/prod/db
 ```bash
 # 동적 시크릿 (DB 자격증명 자동 생성)
 vault secrets enable database
-vault write database/config/my-db \
+printf '%s' "${DB_PASSWORD:?DB_PASSWORD is required}" | vault write database/config/my-db \
     plugin_name=mysql-database-plugin \
     connection_url="{{username}}:{{password}}@tcp(db.example.com:3306)/" \
     allowed_roles="app-role" \
     username="${DB_USERNAME:?DB_USERNAME is required}" \
-    password="${DB_PASSWORD:?DB_PASSWORD is required}"
+    password=-
+
+# Vault 전용 관리 계정이면 등록 직후 비밀번호를 Vault만 아는 값으로 교체
+# (이후 사람이 이 비밀번호를 알 수 없으므로 다른 사람이 함께 쓰는 계정에는 실행하지 않음)
+vault write -f database/rotate-root/my-db
 
 # role 생성 (발급 전 필수)
 vault write database/roles/app-role \
@@ -352,13 +358,13 @@ Secret이 Git 이력이나 로그에 노출되면 먼저 자격증명을 폐기�
 - KMS Key Rotation과 애플리케이션 Secret Rotation을 별도 통제로 관리합니다.
 
 ```bash
-# git 커밋 전 시크릿 스캔 (gitleaks)
-gitleaks git --verbose .
+# git 커밋 전 시크릿 스캔 (gitleaks, --redact로 출력에서 찾은 값을 가림)
+gitleaks git --redact --verbose .
 
 # pre-commit hook 등록
 cat > .git/hooks/pre-commit << 'EOF'
 #!/bin/bash
-gitleaks git --staged --verbose
+gitleaks git --staged --redact --verbose
 EOF
 chmod +x .git/hooks/pre-commit
 ```
@@ -395,6 +401,6 @@ chmod +x .git/hooks/pre-commit
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

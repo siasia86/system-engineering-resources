@@ -30,6 +30,8 @@ Google의 오픈소스 터미널 에이전트 Gemini CLI를 Linux에 설치하�
 | Gemini 4 세대를 주로 쓰려는 경우       | 가능하나 최적화 안 됨 | Antigravity CLI                 |
 
 - 🟡 무료 Gemini API 키로 계속 쓸 수 있는지는 공지가 "paid" 키만 언급해 확인하지 못했습니다. 저장소 문서 일부(quota-and-pricing)는 아직 옛 무료 한도를 적고 있으니 따르지 않습니다.
+- README는 이 밖에 코딩 하네스가 아닌 상태 없는 API 명령 도구 Gemini API CLI(`gemini-api`, 저장소 `google-gemini/gemini-api-cli`)를 따로 안내합니다. 스크립트·CI나 다른 에이전트가 Gemini 모델·파일 분석을 직접 호출할 때 쓰는 도구이며 이 문서의 `gemini`와 다릅니다(확인일 2026-12-21).
+- 2026-12-21 확인 기준 최신 릴리스는 v0.74.1(2026-12-17)입니다. 이 문서의 옵션·설정은 v0.72.1 기준이므로 새 버전에서는 `gemini --help`와 릴리스 노트로 차이를 확인합니다.
 - `google-gemini.github.io/gemini-cli/`는 옛 내용입니다. 현재 문서는 `geminicli.com/docs/`와 GitHub 저장소의 `docs/`입니다.
 
 ### 사전 점검
@@ -370,6 +372,6 @@ prompt = """
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

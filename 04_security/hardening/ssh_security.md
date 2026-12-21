@@ -48,6 +48,8 @@ MaxAuthTries 3
 LoginGraceTime 30
 
 # 강력한 암호화 알고리즘만 허용
+# chacha20-poly1305는 Terrapin(CVE-2023-48795) 대상이므로 서버와 클라이언트 모두
+# strict kex를 지원하는 판(OpenSSH 9.6+ 또는 배포판 보안 패치)이어야 함
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
 MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
 # 양자 내성 키 교환: OpenSSH 9.0+ sntrup761x25519-sha512@openssh.com, 9.9+ mlkem768x25519-sha256(10.0부터 기본)
@@ -61,6 +63,13 @@ sudo sshd -t
 sudo systemctl reload sshd
 # Ubuntu 24.04: 유닛 이름이 ssh.service(sshd.service 없음) → sudo systemctl reload ssh
 # Ubuntu 24.04 소켓 활성화: Port·ListenAddress 변경 시 sudo systemctl daemon-reload 후 sudo systemctl restart ssh.socket
+```
+
+sshd_config는 대부분의 키워드에서 **처음 읽은 값**을 씁니다(sshd_config(5)). Ubuntu 기본 파일은 맨 위에 `Include /etc/ssh/sshd_config.d/*.conf`가 있으므로, 이 디렉터리의 파일(예: 클라우드 이미지에서 cloud-init이 만드는 `50-cloud-init.conf`의 `PasswordAuthentication`)이 본 파일의 같은 키워드보다 우선합니다. 강화 설정은 `/etc/ssh/sshd_config.d/` 안에 번호가 앞서는 파일로 두거나 기존 파일을 함께 고치고, 실제 적용 값은 `sudo sshd -T`로 확인합니다.
+
+```bash
+# 실제 적용 값 확인 (Include와 기본값까지 반영)
+sudo sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication|ciphers|macs|kexalgorithms) '
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -177,8 +186,8 @@ sshd_config는 `#`로 시작하는 줄만 주석으로 처리하므로(sshd_conf
 
 | 항목                   | 확인 명령어                                          |
 |------------------------|------------------------------------------------------|
-| 루트 로그인 비활성화   | `grep PermitRootLogin /etc/ssh/sshd_config`          |
-| 패스워드 인증 비활성화 | `grep PasswordAuthentication /etc/ssh/sshd_config`   |
+| 루트 로그인 비활성화   | `sudo sshd -T \| grep -i '^permitrootlogin '`        |
+| 패스워드 인증 비활성화 | `sudo sshd -T \| grep -i '^passwordauthentication '` |
 | 포트 변경 여부         | `ss -tlnp \| grep sshd`                              |
 | authorized_keys 권한   | `stat ~/.ssh/authorized_keys`                        |
 | fail2ban 동작 여부     | `sudo fail2ban-client status sshd`                   |
@@ -217,6 +226,6 @@ sshd_config는 `#`로 시작하는 줄만 주석으로 처리하므로(sshd_conf
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

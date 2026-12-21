@@ -97,6 +97,8 @@ ALTER TABLE orders ADD COLUMN note TEXT;
 -- 긴 트랜잭션이 테이블을 사용 중이면 MDL을 얻을 때까지 ALTER가 대기
 ```
 
+**주의**: MDL을 기다리는 ALTER는 대기열 앞에 서므로, 그 뒤에 들어온 같은 테이블의 일반 SELECT·DML까지 모두 대기합니다(`Waiting for table metadata lock`). 운영 중 DDL 전에는 오래 열린 트랜잭션을 먼저 확인하고, 세션에서 `SET SESSION lock_wait_timeout = 5;`처럼 MDL 대기 시간을 짧게 두어 실패 후 재시도합니다(기본값 31536000초 = 1년). PostgreSQL도 `ALTER TABLE`이 기다리는 동안 뒤의 쿼리가 막히므로 `SET lock_timeout = '5s';`를 함께 씁니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -121,7 +123,7 @@ SHOW ENGINE INNODB STATUS\G
 
 -- 데드락 로그 활성화
 SET GLOBAL innodb_print_all_deadlocks = 1;
--- /var/log/mysql/error.log 에서 확인
+-- 에러 로그(log_error 변수의 경로)에서 확인
 ```
 
 ### PostgreSQL 데드락 확인
@@ -205,7 +207,8 @@ SELECT pg_terminate_backend(pid); -- 연결 종료
 ```sql
 -- 인덱스 없으면 Full Table Scan → Table Lock에 가까운 효과
 UPDATE orders SET status = 'done' WHERE user_id = 1;
--- user_id 인덱스 없으면 전체 행 Lock
+-- InnoDB: user_id 인덱스 없으면 스캔한 전체 행 Lock
+-- (PostgreSQL은 조건에 맞는 행만 Lock하지만 스캔 비용은 동일)
 
 CREATE INDEX idx_orders_user_id ON orders (user_id);
 -- 인덱스 있으면 해당 행만 Lock
@@ -222,6 +225,8 @@ SELECT * FROM orders WHERE order_id = 1001 FOR UPDATE;
 ```
 
 ### Tip 3: NOWAIT / SKIP LOCKED
+
+MySQL 8.0 이상, PostgreSQL 9.5 이상(`NOWAIT`은 그 이전부터)에서 사용할 수 있습니다.
 
 ```sql
 -- Lock 획득 실패 시 즉시 오류 반환 (대기 없음)
@@ -269,6 +274,6 @@ WHERE order_id = 1 AND version = 3;
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

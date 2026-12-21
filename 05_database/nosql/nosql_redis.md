@@ -17,14 +17,14 @@ Redis는 **인메모리 데이터 구조 저장소**입니다.
 
 ### 특징
 
-| 항목        | 설명                                   |
-|-------------|----------------------------------------|
-| 저장 위치   | 메모리 (선택적 디스크 영속화)          |
-| 속도        | 초당 수십만 ops                        |
-| 자료구조    | String, List, Hash, Set, Sorted Set 등 |
-| 단일 스레드 | 명령어 원자적 실행 보장                |
-| 복제        | Master-Replica                         |
-| 클러스터    | Redis Cluster (수평 확장)              |
+| 항목        | 설명                                                                    |
+|-------------|-------------------------------------------------------------------------|
+| 저장 위치   | 메모리 (선택적 디스크 영속화)                                           |
+| 속도        | 초당 수십만 ops                                                         |
+| 자료구조    | String, List, Hash, Set, Sorted Set 등                                  |
+| 단일 스레드 | 명령 실행이 단일 스레드라 원자적 (6.0+는 네트워크 I/O 스레드 선택 가능) |
+| 복제        | Master-Replica                                                          |
+| 클러스터    | Redis Cluster (수평 확장)                                               |
 
 ### 사용 사례
 
@@ -54,7 +54,7 @@ Key → Value (문자열, 숫자, 바이너리)
 ### List
 
 ```
-Key → [v1, v2, v3, ...]  (양방향 연결 리스트)
+Key → [v1, v2, v3, ...]  (연결 리스트 구조, 3.2부터 내부 구현은 quicklist)
 LPUSH/RPUSH, LPOP/RPOP
 ```
 
@@ -145,7 +145,7 @@ ZADD leaderboard 2000 "bob"
 ZADD leaderboard 1800 "carol"
 
 ZRANGE leaderboard 0 -1 WITHSCORES    # 오름차순
-ZRANGE leaderboard 0 2 REV WITHSCORES # 내림차순 상위 3 (ZREVRANGE는 6.2부터 deprecated)
+ZRANGE leaderboard 0 2 REV WITHSCORES # 내림차순 상위 3 (REV는 6.2+, ZREVRANGE는 6.2부터 deprecated)
 ZRANK leaderboard "alice"             # 순위 (0부터)
 ZSCORE leaderboard "alice"            # 점수
 ZINCRBY leaderboard 100 "alice"       # 점수 증가
@@ -218,14 +218,8 @@ pipe.execute()  # 한 번에 전송 (네트워크 왕복 1회)
 ### Lua 스크립트 (원자적 실행)
 
 ```bash
-# 원자적 조건부 업데이트
-EVAL "
-  local val = redis.call('GET', KEYS[1])
-  if val == ARGV[1] then
-    return redis.call('SET', KEYS[1], ARGV[2])
-  end
-  return 0
-" 1 mykey oldval newval
+# 원자적 조건부 업데이트 (redis-cli 대화형 입력은 줄바꿈에서 명령이 끝나므로 한 줄로 입력)
+EVAL "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('SET', KEYS[1], ARGV[2]) end return 0" 1 mykey oldval newval
 ```
 
 ### Pub/Sub
@@ -237,6 +231,8 @@ SUBSCRIBE channel:notifications
 # 발행
 PUBLISH channel:notifications "new message"
 ```
+
+Pub/Sub 메시지는 저장되지 않습니다. 발행 시점에 연결돼 있지 않은 구독자는 메시지를 받지 못하므로, 유실되면 안 되는 이벤트는 Stream을 사용합니다.
 
 ### Stream (Redis 5.0+)
 
@@ -332,14 +328,18 @@ def release_lock(resource, token):
     r.eval(script, 1, lock_key, token)
 ```
 
+이 방식은 단일 Redis 기준입니다. 복제는 비동기라서 Master가 락 키를 Replica에 전달하기 전에 장애가 나 Failover되면 락이 사라질 수 있습니다. 작업이 TTL보다 길어지면 락이 먼저 만료되므로, 정합성이 중요한 작업은 DB 제약조건이나 펜싱 토큰(fencing token)을 함께 사용합니다.
+
 ### Rate Limiting
 
 ```python
 def is_rate_limited(user_id, limit=100, window=60):
     key = f"rate:{user_id}:{int(time.time() // window)}"
-    count = r.incr(key)
-    if count == 1:
-        r.expire(key, window)
+    # INCR과 EXPIRE를 한 번에 전송 (따로 보내면 그 사이 장애 시 만료 없는 키가 남음)
+    pipe = r.pipeline()  # 기본값 transaction=True → MULTI/EXEC로 묶임
+    pipe.incr(key)
+    pipe.expire(key, window, nx=True)  # NX 옵션은 Redis 7.0+ (이전 버전은 count == 1일 때만 EXPIRE)
+    count, _ = pipe.execute()
     return count > limit
 ```
 
@@ -384,6 +384,6 @@ rank = r.zrevrank("leaderboard:daily", user_id)
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -3,7 +3,7 @@
 
 Claude Code가 도구 호출 하나를 실행할지, 사용자에게 물을지, 막을지를 정하는 장치들을 정리합니다. 권한 모드, 권한 규칙, 보호 경로, 작업 폴더 경계, hook, sandbox, 관리 설정이 어떤 순서로 겹치는지를 이해하는 것이 목적입니다. auto 모드 분류기는 [auto 모드 분류기](claude_code_auto_mode_classifier.md), 실제 설정 순서는 [권한 설정 가이드](claude_code_permissions_guide.md)에 따로 있습니다.
 
-- 기준: 공식 문서 [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md), [Configure permissions](https://code.claude.com/docs/en/permissions.md), [Sandboxing](https://code.claude.com/docs/en/sandboxing.md), [Managed settings](https://code.claude.com/docs/en/managed-settings.md), [Security](https://code.claude.com/docs/en/security.md)(확인일 2026-12-14). Claude Code 최신 GitHub 릴리스 v2.1.346(2026-12-11 게시)
+- 기준: 공식 문서 [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md), [Configure permissions](https://code.claude.com/docs/en/permissions.md), [Sandboxing](https://code.claude.com/docs/en/sandboxing.md), [Managed settings](https://code.claude.com/docs/en/managed-settings.md), [Security](https://code.claude.com/docs/en/security.md)(확인일 2026-12-14, permission-modes는 2026-12-21 재확인). Claude Code 최신 GitHub 릴리스 v2.1.353(2026-12-18 게시)
 - 예제 시험: 설정 예시는 실행하지 않았습니다. 공식 문서와 대조만 했습니다
 
 ## 목차
@@ -62,6 +62,7 @@ PreToolUse hook ─────── deny면 막음, ask면 확인 창
 | `bypassPermissions` | Bypass       | 거의 모두(어떤 모드도 자동 승인하지 않는 동작 제외). deny는 계속 적용 | 격리된 컨테이너·VM          |
 
 - **시작 모드 결정 순서**: `--permission-mode`(또는 `--dangerously-skip-permissions`) → 설정 파일의 `permissions.defaultMode` → 내장 기본값. 프로젝트 설정 파일에 적은 `auto`·`bypassPermissions`는 무시됩니다.
+- **내장 기본값**: 터미널·VS Code 확장은 v2.1.283 이상에서 `auto`입니다. 설정 파일이 `disableAutoMode`를 `"disable"`로 두었거나 `claude -p`·SDK로 실행하면 `default`입니다. `auto`가 골라졌어도 그 세션에서 auto를 쓸 수 없으면 Manual로 시작합니다. CLI는 `default` 대신 `manual`이라는 별칭도 받습니다.
 - **`Shift+Tab` 순환**: `default` → `acceptEdits` → `plan` 순서이고, 켜 둔 경우 그 뒤에 `bypassPermissions`, 마지막에 `auto`가 옵니다. `dontAsk`는 순환에 없습니다. auto에서 처음 누르면 `default`로 갑니다.
 - **`bypassPermissions` 진입**: `--permission-mode bypassPermissions`, `--dangerously-skip-permissions`, `--allow-dangerously-skip-permissions`(순환에만 추가) 또는 `defaultMode`로 켠 세션에서만 고를 수 있습니다. 이 모드에서는 allow 규칙이 의미가 없고 deny는 계속 막습니다.
 - **plan 모드의 명령**: auto를 쓸 수 있고 `useAutoModeDuringPlan`이 켜져 있으면(기본) 계획 중의 쉘 명령도 분류기가 검토합니다. 그렇지 않으면 내장 읽기 전용 목록 밖의 명령은 확인 창을 띄웁니다.
@@ -242,7 +243,7 @@ sandbox는 Bash 명령과 그 명령이 띄운 프로그램을 운영체제 수�
 
 ## 참고 자료
 
-- Claude Code Docs: [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md) — ★★★☆☆ (확인일 2026-12-14)
+- Claude Code Docs: [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md) — ★★★☆☆ (확인일 2026-12-21)
 - Claude Code Docs: [Configure permissions](https://code.claude.com/docs/en/permissions.md) — ★★★☆☆ (확인일 2026-12-14)
 - Claude Code Docs: [Sandboxing](https://code.claude.com/docs/en/sandboxing.md) · [Sandbox reference](https://code.claude.com/docs/en/sandbox-reference.md) · [Set up sandboxing](https://code.claude.com/docs/en/sandbox-setup.md) — ★★★☆☆
 - Claude Code Docs: [Managed settings](https://code.claude.com/docs/en/managed-settings.md) · [Settings](https://code.claude.com/docs/en/settings.md) — ★★★☆☆
@@ -263,6 +264,6 @@ sandbox는 Bash 명령과 그 명령이 띄운 프로그램을 운영체제 수�
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -205,7 +205,7 @@ q                      복사 모드 종료
 C-b ]                  붙여넣기
 ```
 
-vi 스타일 이동을 사용하려면 `~/.tmux.conf`에 다음을 추가합니다.
+`mode-keys`의 기본값은 emacs이지만, 환경 변수 `VISUAL` 또는 `EDITOR`에 `vi`가 들어 있으면(`vim`, `nvim` 포함) vi가 기본값이 됩니다. 환경과 관계없이 vi 스타일 이동을 사용하려면 `~/.tmux.conf`에 다음을 추가합니다.
 
 ```tmux
 setw -g mode-keys vi
@@ -381,6 +381,6 @@ tmux source-file ~/.tmux.conf
 
 **작성일**: 2026-08-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

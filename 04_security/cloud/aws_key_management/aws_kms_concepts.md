@@ -95,7 +95,7 @@ aws kms describe-key --key-id alias/example-app
 
 - `SYMMETRIC_DEFAULT`는 256비트 AES-GCM 키입니다. AWS 서비스와 연동하는 암호화에는 대칭 암호화 키만 쓸 수 있습니다.
 - 비대칭 키는 공개 키를 내려받아 AWS 밖에서 쓸 수 있고, 개인 키는 KMS 밖으로 나오지 않습니다. ML-DSA·ML-KEM 같은 양자 내성 키와 중국 리전 전용 SM2 키도 있습니다.
-- HMAC 키는 `GenerateMac`·`VerifyMac`만 지원하며 자동 교체와 사용자 지정 키 스토어를 지원하지 않습니다.
+- HMAC 키는 `GenerateMac`·`VerifyMac`만 지원하며 자동 교체와 사용자 지정 키 저장소를 지원하지 않습니다.
 - 키 하나는 key usage를 하나만 가집니다. 암호화와 서명을 같은 키로 함께 하지 않습니다.
 - 키 자료 출처는 `AWS_KMS`(기본), `EXTERNAL`(가져온 키 자료), `AWS_CLOUDHSM`, `EXTERNAL_KEY_STORE` 중 하나입니다.
 
@@ -228,7 +228,7 @@ KMS는 데이터 키를 만들고 암호화·복호화만 할 뿐 보관하지 �
 |--------------------------------------|------------------|----------------------|
 | 고객 관리 대칭 키(`AWS_KMS` 출처)    | 선택. 기본 365일 | 가능                 |
 | 고객 관리 대칭 키(가져온 키 자료)    | 불가             | 가능                 |
-| 비대칭·HMAC·사용자 지정 키 스토어 키 | 불가             | 불가(수동 교체)      |
+| 비대칭·HMAC·사용자 지정 키 저장소 키 | 불가             | 불가(수동 교체)      |
 | AWS 관리 키                          | 매년, 변경 불가  | 해당 없음            |
 | AWS 소유 키                          | 서비스가 결정    | 해당 없음            |
 
@@ -318,7 +318,7 @@ aws kms enable-key --key-id 1234abcd-12ab-34cd-56ef-1234567890ab
 
 - 기존 단일 리전 키를 다중 리전 키로 바꿀 수 없습니다. 생성할 때 `--multi-region`으로 정합니다.
 - 자동으로 다른 리전에 복제되지 않으며, 사용자가 `replicate-key`로 복제할 리전을 고릅니다. 같은 파티션 안에서만 복제됩니다.
-- 사용자 지정 키 스토어에는 만들 수 없고, AWS 관리 키는 항상 단일 리전 키입니다.
+- 사용자 지정 키 저장소에는 만들 수 없고, AWS 관리 키는 항상 단일 리전 키입니다.
 - 기본 키를 지우려면 복제본을 먼저 모두 지워야 합니다.
 - 대부분의 AWS 서비스는 다중 리전 키도 단일 리전 키처럼 다룹니다. 예를 들어 S3 리전 간 복제는 대상 리전 키로 데이터 키를 다시 암호화합니다.
 
@@ -467,28 +467,28 @@ S3 버킷 키를 켜면 S3가 짧게 쓰는 버킷 수준 키로 객체별 데�
 
 | 요구 사항                               | 선택                     | 문서                                                                                                |
 |-----------------------------------------|--------------------------|-----------------------------------------------------------------------------------------------------|
-| 일반적인 데이터 암호화, AWS 서비스 연동 | KMS 표준 키 스토어       | 이 문서                                                                                             |
+| 일반적인 데이터 암호화, AWS 서비스 연동 | KMS 표준 키 저장소       | 이 문서                                                                                             |
 | 키 자료를 직접 만들고 만료·삭제를 통제  | KMS 가져온 키 자료(BYOK) | [Importing key material](https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html) |
-| 단일 테넌트 HSM에 키 자료를 두는 규제   | KMS CloudHSM 키 스토어   | [사용자 지정 키 스토어](aws_kms_custom_key_stores.md)                                               |
-| 키 자료를 AWS 밖에 두는 명시적 요구     | KMS 외부 키 스토어(XKS)  | [사용자 지정 키 스토어](aws_kms_custom_key_stores.md)                                               |
+| 단일 테넌트 HSM에 키 자료를 두는 규제   | KMS CloudHSM 키 저장소   | [사용자 지정 키 저장소](aws_kms_custom_key_stores.md)                                               |
+| 키 자료를 AWS 밖에 두는 명시적 요구     | KMS 외부 키 저장소(XKS)  | [사용자 지정 키 저장소](aws_kms_custom_key_stores.md)                                               |
 | 애플리케이션이 HSM을 직접 사용          | AWS CloudHSM             | [AWS CloudHSM](aws_cloudhsm.md)                                                                     |
 | 결제 업계 암호 작업                     | AWS Payment Cryptography | [AWS Payment Cryptography](aws_payment_cryptography.md)                                             |
 | 사설 인증서 발급                        | AWS Private CA           | [AWS Private CA](aws_acm_private_ca.md)                                                             |
 
-- 사용자 지정 키 스토어는 대칭 암호화 키만 지원합니다. 비대칭·HMAC 키, 자동 교체, 다중 리전 키, 가져온 키 자료는 쓸 수 없습니다.
-- CloudHSM 키 스토어와 외부 키 스토어는 처리량이 낮고 지연이 크며 SLA가 없습니다. 공식 문서는 대량 S3 작업·DynamoDB·데이터 분석처럼 요청이 많은 작업에 쓰지 말라고 안내합니다.
+- 사용자 지정 키 저장소는 대칭 암호화 키만 지원합니다. 비대칭·HMAC 키, 자동 교체, 다중 리전 키, 가져온 키 자료는 쓸 수 없습니다.
+- CloudHSM 키 저장소와 외부 키 저장소는 처리량이 낮고 지연이 크며 SLA가 없습니다. 공식 문서는 대량 S3 작업·DynamoDB·데이터 분석처럼 요청이 많은 작업에 쓰지 말라고 안내합니다.
 
 **원문 인용과 풀이**
 
 > "For most customers, the AWS KMS standard key store provides the optimal balance"
 > — [Key stores](https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html) (일부 발췌)
 
-표준 키 스토어의 HSM은 FIPS 140-3 Level 3 검증을 받았고, 같은 문서는 사용자 지정 키 스토어가 표준보다 더 안전하지는 않다고 설명합니다. 규제가 단일 테넌트 HSM이나 AWS 밖 HSM을 명시적으로 요구할 때만 검토합니다.
+표준 키 저장소의 HSM은 FIPS 140-3 Level 3 검증을 받았고, 같은 문서는 사용자 지정 키 저장소가 표준보다 더 안전하지는 않다고 설명합니다. 규제가 단일 테넌트 HSM이나 AWS 밖 HSM을 명시적으로 요구할 때만 검토합니다.
 
 > "External key stores are not recommended."
 > — [Key stores](https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html)
 
-사용자 지정 키 스토어가 꼭 필요하면 AWS 네트워크 안에서 연결되는 CloudHSM 키 스토어를 외부 키 스토어보다 먼저 검토합니다.
+사용자 지정 키 저장소가 꼭 필요하면 AWS 네트워크 안에서 연결되는 CloudHSM 키 저장소를 외부 키 저장소보다 먼저 검토합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -516,10 +516,10 @@ S3 버킷 키를 켜면 S3가 짧게 쓰는 버킷 수준 키로 객체별 데�
 | 다중 리전 키 각각 월 $1, 호출 계정 과금                   | 공식 요금표 원문 확인             |
 | 요청 단가(리전별), HMAC 요청 단가                         | 미확인(예시 계산 값만 확인)       |
 | 무료 요청 범위에서 제외되는 요청 유형                     | 미확인                            |
-| 사용자 지정 키 스토어 요금                                | 미확인(요금표 해당 항목 미대조)   |
+| 사용자 지정 키 저장소 요금                                | 미확인(요금표 해당 항목 미대조)   |
 | 비활성화한 키의 보관 요금 부과 여부                       | 미확인(요금표에 명시 없음)        |
 | S3 버킷 키 최대 99% 절감                                  | 공식 문서 원문 확인               |
-| 키 스토어 선택 기준, 사용자 지정 키 스토어 제약           | 공식 문서 원문 확인               |
+| 키 저장소 선택 기준, 사용자 지정 키 저장소 제약           | 공식 문서 원문 확인               |
 | Payment Cryptography·Private CA 기능 세부                 | 이 문서 범위 밖(각 문서에서 확인) |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -540,12 +540,12 @@ S3 버킷 키를 켜면 S3가 짧게 쓰는 버킷 수준 키로 객체별 데�
 - 다중 리전 키: [docs.aws.amazon.com](https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html) — ★★★☆☆
 - 다른 계정의 키 사용: [docs.aws.amazon.com](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html) — ★★★☆☆
 - KMS CloudTrail 기록: [docs.aws.amazon.com](https://docs.aws.amazon.com/kms/latest/developerguide/logging-using-cloudtrail.html) — ★★★☆☆
-- 키 스토어: [docs.aws.amazon.com](https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html) — ★★★☆☆
+- 키 저장소: [docs.aws.amazon.com](https://docs.aws.amazon.com/kms/latest/developerguide/key-store-overview.html) — ★★★☆☆
 - KMS API 참조(Encrypt·GenerateDataKey·EnableKeyRotation·ScheduleKeyDeletion·CancelKeyDeletion 등): [docs.aws.amazon.com](https://docs.aws.amazon.com/kms/latest/APIReference/Welcome.html) — ★★★☆☆
 - S3 버킷 키: [docs.aws.amazon.com](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-key.html) — ★★★☆☆
 - AWS KMS 요금: [aws.amazon.com](https://aws.amazon.com/kms/pricing/) — ★★★☆☆
 - [AWS CloudHSM](aws_cloudhsm.md)
-- [KMS 사용자 지정 키 스토어](aws_kms_custom_key_stores.md)
+- [KMS 사용자 지정 키 저장소](aws_kms_custom_key_stores.md)
 - [AWS Payment Cryptography](aws_payment_cryptography.md)
 - [AWS Private CA](aws_acm_private_ca.md)
 
@@ -564,6 +564,6 @@ S3 버킷 키를 켜면 S3가 짧게 쓰는 버킷 수준 키로 객체별 데�
 
 **작성일**: 2026-12-15
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

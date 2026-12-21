@@ -11,7 +11,7 @@
 
 ## 1. 개요
 
-Windows Server 2019 / Windows 10 이상에서 OpenSSH Server를 기본 제공합니다.
+Windows Server 2019 / Windows 10(빌드 1809) 이상에서 OpenSSH Server를 선택적 기능으로 제공합니다(Windows Server 2025는 기본 설치).
 Linux에서 `ssh` 명령으로 Windows에 접속하거나, Ansible WinRM 대신 SSH 연결로 사용할 수 있습니다.
 
 | 항목      | 내용                                         |
@@ -131,7 +131,8 @@ $file = "C:\ProgramData\ssh\administrators_authorized_keys"
 New-Item -Path "C:\ProgramData\ssh" -ItemType Directory -Force
 # BOM 없는 UTF-8 사용 ([System.Text.Encoding]::UTF8은 BOM을 붙여 첫 줄 키를 읽지 못하게 함)
 [System.IO.File]::WriteAllText($file, ($keys -join "`n") + "`n", (New-Object System.Text.UTF8Encoding $false))
-icacls $file /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
+# Administrators는 SID로 지정 (비영어 Windows에서도 그룹 이름 차이 없이 동작, SID 앞에 * 필요)
+icacls $file /inheritance:r /grant "*S-1-5-32-544:F" /grant "SYSTEM:F"
 
 Restart-Service sshd
 ```
@@ -214,7 +215,10 @@ PasswordAuthentication no
 PubkeyAuthentication yes
 ```
 
+🟡 이 두 줄은 파일 끝이 아니라 `Match Group administrators` 줄보다 **위**(전역 구간)에 둡니다. sshd_config(5)에 따르면 `Match` 아래 줄은 "until either another Match line or the end of the file" 그 조건에만 적용되므로, 파일 끝에 덧붙이면 Administrators 그룹 계정에만 적용되고 다른 계정은 비밀번호 인증이 그대로 남습니다. 적용 값은 `sshd.exe -T`로 확인합니다.
+
 ```powershell
+sshd.exe -t   # 문법 확인
 Restart-Service sshd
 ```
 
@@ -307,6 +311,6 @@ Get-WinEvent -LogName "OpenSSH/Operational" -MaxEvents 20 | Select TimeCreated, 
 
 **작성일**: 2026-05-18
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

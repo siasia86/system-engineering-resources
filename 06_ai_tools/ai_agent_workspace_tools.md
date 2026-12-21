@@ -99,7 +99,7 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 
 설치·기능·채팅 방식과 CLI 방식·원격·원격 수집은 [Orca 가이드](agent_workspace/orca_guide.md)에 있습니다. 현재 상태(2026-12-08 확인)는 다음과 같습니다.
 
-- 공식 사이트는 `orca.dev`(옛 `onorca.dev`)이고 버전은 v1.4.298(2026-12-08)입니다.
+- 공식 사이트는 `orca.dev`(옛 `onorca.dev`)이고 버전은 v1.4.298(2026-12-08)입니다. 2026-12-21 확인 최신 릴리스는 v1.4.316(2026-12-20)입니다.
 - agent를 채팅 화면(Chat UI)과 실제 CLI 터미널 중 골라 돌립니다.
 - 원격 실행이 SSH 호스트, 직접 관리하는 `orca serve`, worktree별 클라우드 VM(실험)으로 늘었습니다.
 - 사용 기록을 보내는 원격 수집이 있으며 설정이나 `DO_NOT_TRACK=1`로 끌 수 있습니다.
@@ -118,33 +118,33 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 | OpenCode      | Agent     | MIT           | 오픈소스 coding agent. 2026-12 기준 v2, 자세한 내용은 [opencode 가이드](agent_workspace/opencode_guide.md) |
 | cmux          | Workspace | 자체 라이선스 | Ghostty 기반 macOS 터미널. 응답 대기 알림·브라우저 분할·PR 상태 사이드바                                   |
 | Claude Squad  | Workspace | AGPL-3.0      | 한 터미널에서 여러 agent를 작업별 git workspace로 관리(`cs`)                                               |
-| container-use | Isolation | Apache-2.0    | agent마다 자기 branch의 컨테이너 환경을 주는 MCP 서버(Dagger 기반)                                         |
+| container-use | Isolation | Apache-2.0    | agent마다 자기 branch의 컨테이너 환경을 주는 MCP 서버(Dagger 기반). 저장소 보관됨(아래 상태 주의)          |
 | ccusage       | Observe   | MIT           | Claude Code·Codex·OpenCode·Amp 등의 로컬 기록으로 토큰 사용량·비용 집계                                    |
 
 `npx ccusage@latest`는 설치 없이 바로 일별 사용량을 보여 주므로, 여러 agent를 병렬로 돌리기 전 비용 기준선을 잡는 데 유용합니다.
 
 ### 상태 주의
 
-| 도구          | 상태                                                                          |
-|---------------|-------------------------------------------------------------------------------|
-| Vibe Kanban   | README에 서비스 종료("Vibe Kanban is sunsetting.")를 알림. 새로 도입하지 않음 |
-| Crystal       | Nimbalyst로 바뀌었다고 안내하며 2026-02 이후 저장소 갱신 없음                 |
-| container-use | 마지막 릴리스가 2025-08. 저장소 활동은 이어지나 도입 전 상태 확인             |
+| 도구          | 상태                                                                                                                                                      |
+|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Vibe Kanban   | README에 서비스 종료("Vibe Kanban is sunsetting.")를 알림. 새로 도입하지 않음                                                                             |
+| Crystal       | Nimbalyst로 바뀌었다고 안내하며 2026-02 이후 저장소 갱신 없음                                                                                             |
+| container-use | 2026-12-21 확인 시 저장소가 보관(archived) 상태. README: "This project is archived and no longer maintained." 마지막 릴리스는 2025-08. 새로 도입하지 않음 |
 
 [⬆ 목차로 돌아가기](#목차)
 
 ## 6. 선택 가이드
 
-| 상황                                                  | 우선 검토                    |
-|-------------------------------------------------------|------------------------------|
-| SSH로 서버에 붙어 agent를 오래 돌리고 끊김이 잦음     | herdr                        |
-| macOS에서 터미널 중심으로 여러 agent 알림을 받고 싶음 | cmux                         |
-| 같은 작업을 여러 agent·모델로 동시에 시켜 비교        | Orca                         |
-| GUI에서 diff 리뷰·PR·Linear까지 한 곳에서             | Orca                         |
-| 터미널 agent에 디버거·LSP를 붙이고 싶음               | omp                          |
-| 가볍고 확장 가능한 오픈소스 agent 기반이 필요         | pi, OpenCode                 |
-| agent마다 실행 환경까지 분리해야 함                   | container-use, 별도 컨테이너 |
-| 병렬 실행 전후 비용을 확인                            | ccusage                      |
+| 상황                                                  | 우선 검토                             |
+|-------------------------------------------------------|---------------------------------------|
+| SSH로 서버에 붙어 agent를 오래 돌리고 끊김이 잦음     | herdr                                 |
+| macOS에서 터미널 중심으로 여러 agent 알림을 받고 싶음 | cmux                                  |
+| 같은 작업을 여러 agent·모델로 동시에 시켜 비교        | Orca                                  |
+| GUI에서 diff 리뷰·PR·Linear까지 한 곳에서             | Orca                                  |
+| 터미널 agent에 디버거·LSP를 붙이고 싶음               | omp                                   |
+| 가볍고 확장 가능한 오픈소스 agent 기반이 필요         | pi, OpenCode                          |
+| agent마다 실행 환경까지 분리해야 함                   | 별도 컨테이너(container-use는 보관됨) |
+| 병렬 실행 전후 비용을 확인                            | ccusage                               |
 
 조합 예시는 다음과 같습니다.
 
@@ -177,7 +177,7 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 - OpenCode: [GitHub](https://github.com/anomalyco/opencode) — ★★★☆☆ (확인일 2026-12-08)
 - cmux: [GitHub](https://github.com/manaflow-ai/cmux) — ★★★☆☆ (확인일 2026-12-08)
 - Claude Squad: [GitHub](https://github.com/smtg-ai/claude-squad) — ★★★☆☆ (확인일 2026-12-08)
-- container-use: [GitHub](https://github.com/dagger/container-use) — ★★★☆☆ (확인일 2026-12-08)
+- container-use: [GitHub](https://github.com/dagger/container-use) — ★★★☆☆ (확인일 2026-12-21, 보관 상태 확인)
 - ccusage: [GitHub](https://github.com/ccusage/ccusage) — ★★★☆☆ (확인일 2026-12-08)
 - herdr 소개 기사: [TecMint](https://www.tecmint.com/herdr-run-ai-coding-agents-in-linux-terminal/) — ★★☆☆☆
 - omp 소개 기사: [Better Stack](https://betterstack.com/community/guides/ai/oh-my-pi-ai-coding-agent/) — ★★☆☆☆
@@ -202,6 +202,6 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

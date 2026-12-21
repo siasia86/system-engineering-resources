@@ -753,18 +753,19 @@ user.log("생성됨")     # [User] 생성됨
 ### Tip 4: isinstance() 대신 덕 타이핑
 
 ```python
-# 나쁜 예: 타입 체크
+# 나쁜 예: 타입 체크 (새 클래스가 생길 때마다 분기 추가)
 def process(obj):
     if isinstance(obj, Dog):
-        obj.bark()
-    elif isinstance(obj, Cat):
-        obj.meow()
-
-# 좋은 예: 덕 타이핑 (메서드 존재 여부만 확인)
-def process(obj):
-    if hasattr(obj, 'speak'):
         obj.speak()
+    elif isinstance(obj, Cat):
+        obj.speak()
+
+# 좋은 예: 덕 타이핑 (EAFP, 바로 호출)
+def process(obj):
+    obj.speak()  # speak()가 있으면 타입과 무관하게 동작
 ```
+
+`speak()`가 없는 객체는 `AttributeError`가 발생합니다. 처리가 필요하면 `hasattr()`로 미리 확인하기보다 호출을 `try`/`except AttributeError`로 감싸는 방식(EAFP)이 Python 관용구입니다.
 
 ### Tip 5: 부모 클래스 변경 시 영향 파악
 
@@ -1311,6 +1312,6 @@ class Child(Parent):
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

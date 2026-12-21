@@ -30,7 +30,7 @@
 
 - Cursor는 cursor.com 첫 화면에 "Cursor is now Grok Build."라는 안내가 있고, 공식 소식 "Cursor is now a part of SpaceX"(2026-08-14)를 게시했습니다. `cursor.com/pricing`은 `grok.com/pricing`으로 영구 이동(308)합니다. 이 문서는 표의 이름을 Cursor로 유지합니다.
 - Windsurf는 **Devin Desktop**으로 이름이 바뀌었습니다. 공식 페이지는 "Only the name and branding are changing."이라고 안내하고 플랜과 가격은 유지됩니다.
-- OpenAI 공식 모델 목록의 주력은 GPT-6 계열(GPT-6.2 Astra·6.2 Sol·6.1 Terra·6 Luna)입니다.
+- OpenAI 공식 모델 목록의 주력은 GPT-6 계열(GPT-6.3 Astra·6.2 Sol·6.1 Terra·6 Luna)입니다(확인일 2026-12-21). GPT-6.2 Astra는 주력 표에서 빠졌고 Codex 모델 목록에는 남아 있습니다.
 - GitHub Copilot 사용량 단위는 GitHub AI Credits(1크레딧 = $0.01)입니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -54,7 +54,7 @@ AWS가 만든 AI 개발 도구입니다. VS Code 기반 IDE(`kiro`), 터미널 C
 
 #### 지원 모델 (일부)
 
-공식 모델 페이지(2026-11-27 갱신, 2026-12-08 확인)에서 골랐습니다. 배율은 Auto(1.0x) 기준 크레딧 소모 배수입니다.
+공식 모델 페이지(2026-11-27 갱신, 2026-12-08 확인, Grok 4.7·Amazon Ergo·Sonnet 4.0 EOL은 2026-12-21 확인)에서 골랐습니다. 배율은 Auto(1.0x) 기준 크레딧 소모 배수입니다.
 
 | 모델                                  | 크레딧 배율        | 플랜                |
 |---------------------------------------|--------------------|---------------------|
@@ -63,15 +63,17 @@ AWS가 만든 AI 개발 도구입니다. VS Code 기반 IDE(`kiro`), 터미널 C
 | Claude Haiku 5.5                      | 0.06x              | Pro 이상            |
 | Claude Opus 5 / 4.8 / 4.7 / 4.6 / 4.5 | 2.2x               | Pro 이상            |
 | Claude Sonnet 5 / 4.6                 | 1.3x               | Pro 이상            |
-| Claude Sonnet 4.5 / 4.0               | 1.3x               | Free 이상           |
+| Claude Sonnet 4.5                     | 1.3x               | Free 이상           |
 | GPT-5.6 Sol / Terra / Luna            | 4.4x / 2.2x / 0.6x | Pro 이상            |
 | GPT 6.2 Astra / GPT 6 Luna            | 7.2x / 0.2x        | Enterprise 미리보기 |
 | Claude Haiku 4.5                      | 0.4x               | Pro 이상            |
+| Grok 4.7                              | 2.7x               | Pro 이상            |
+| Amazon Ergo                           | 1.2x               | Pro 이상 미리보기   |
 | DeepSeek 3.2                          | 0.25x              | Free 이상 (미국만)  |
 | Qwen3 Coder Next                      | 0.05x              | Free 이상           |
 | Auto                                  | 1.0x               | Free 이상           |
 
-🟡 GPT-5.6·GPT-6 계열은 272K 토큰, Haiku 5.5는 100K 토큰을 넘으면 더 높은 배율이 적용됩니다. GPT 6.2 Astra·GPT 6 Luna와 Claude Fable 5.2(6x)는 Kiro Enterprise 조직용 미리보기(실험적, 출시 중 제한 제공, 미국 리전만)입니다. Claude Fable 5.1(6x)은 모델 거버넌스를 켠 Enterprise 조직에 정식 제공되며 미국 리전에서만 추론합니다.
+🟡 GPT-5.6·GPT-6 계열은 272K 토큰, Haiku 5.5는 100K 토큰을 넘으면 더 높은 배율이 적용됩니다. GPT 6.2 Astra·GPT 6 Luna와 Claude Fable 5.2(6x)는 Kiro Enterprise 조직에만 제한 제공됩니다. Fable 5.2는 미국 리전에서만, GPT 6 계열은 미국 프로필에서는 미국, EU 프로필에서는 관리자가 켠 경우 전역 교차 리전 추론으로 동작합니다(확인일 2026-12-21). Claude Sonnet 4.0은 2026-10-14에 EOL되었습니다. Grok 4.7은 200K 토큰을 넘으면 5.4x이고, Amazon Ergo는 실험적(Preview) 모델입니다. Kimi K3·Amazon Ergo는 AWS 서비스 약관의 출력 면책(indemnity) 대상에서 제외됩니다. Claude Fable 5.1(6x)은 모델 거버넌스를 켠 Enterprise 조직에 정식 제공되며 미국 리전에서만 추론합니다.
 
 ### Claude Code
 
@@ -84,7 +86,7 @@ Anthropic이 만든 AI 코딩 에이전트입니다. 터미널 CLI, IDE 확장(V
 | 권한 모드       | `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`                     |
 | 확장            | Skills(`.claude/skills/`), Hooks(이벤트 30여 종), Subagents(`.claude/agents/`), Plugins, MCP |
 | 연동            | GitHub Actions, GitLab CI/CD, Slack, Chrome                                                  |
-| 클라우드 제공자 | Amazon Bedrock, Google Cloud, Microsoft Foundry (모델은 Claude 계열)                         |
+| 클라우드 제공자 | Amazon Bedrock, Claude Platform on AWS, Google Cloud, Microsoft Foundry (모델은 Claude 계열) |
 
 | 접근 방법                          | 조건                                     |
 |------------------------------------|------------------------------------------|
@@ -109,16 +111,16 @@ OpenAI가 제공하는 오픈소스(MIT) 멀티에이전트 프레임워크입�
 | Tracing           | 실행 추적·디버깅                       |
 | 기타              | 음성 에이전트, MCP, Function Calling   |
 
-#### OpenAI 주력 모델 (2026-12-08)
+#### OpenAI 주력 모델 (2026-12-21)
 
 | 모델          | 입력 가격 | 출력 가격 | 컨텍스트 |
 |---------------|-----------|-----------|----------|
-| GPT-6.2 Astra | $8/1M     | $40/1M    | 1.05M    |
+| GPT-6.3 Astra | $8/1M     | $40/1M    | 1.05M    |
 | GPT-6.2 Sol   | $2/1M     | $10/1M    | 1.05M    |
 | GPT-6.1 Terra | $1/1M     | $5/1M     | 1.05M    |
 | GPT-6 Luna    | $0.10/1M  | $0.50/1M  | 1.05M    |
 
-🟡 공식 모델 목록의 주력 표에 GPT-5.6 일반 모델은 없고, 특화 모델 항목에 GPT-5.6 Cyber만 있습니다.
+🟡 공식 모델 목록의 주력 표에 GPT-5.6 일반 모델은 없고, 특화 모델 항목에 GPT-5.6 Cyber만 있습니다. 네 모델 모두 최대 출력은 128K 토큰입니다. Codex에서는 GPT-5.6 Sol·Terra가 2026-12-02에 모델 선택 목록에서 빠졌고, 2026-12-23부터 해당 대화가 `gpt-6.2-sol`·`gpt-6.1-terra`로 전환됩니다([Codex models](https://learn.chatgpt.com/docs/models)).
 
 ### Cursor
 
@@ -282,27 +284,27 @@ UI 컴포넌트와 풀스택 앱을 프롬프트로 생성하는 웹 기반 도�
 
 ### 코딩
 
-출처: [benchlm.ai/best/coding](https://benchlm.ai/best/coding) (페이지 표기 "Last verified: December 6, 2026")
+출처: [benchlm.ai/best/coding](https://benchlm.ai/best/coding) (페이지 표기 "Updated December 20, 2026", 가중 코딩 점수)
 
 | 순위 | 모델             | 제조사    | 점수 |
 |------|------------------|-----------|------|
-| 1    | Claude Fable 5.2 | Anthropic | 92.3 |
-| 2    | Gemini 4 Carbon  | Google    | 91.8 |
-| 3    | Gemini 4 Neon    | Google    | 91.6 |
-| 4    | GPT-6.2 Astra    | OpenAI    | 88.3 |
-| 5    | Claude Opus 5.5  | Anthropic | 88.1 |
+| 1    | GPT-6.3 Astra    | OpenAI    | 96.3 |
+| 2    | Gemini 4 Neon    | Google    | 92.7 |
+| 3    | Claude Fable 5.2 | Anthropic | 92.2 |
+| 4    | Gemini 4 Carbon  | Google    | 92.2 |
+| 5    | GPT-6.2 Astra    | OpenAI    | 89.2 |
 
 ### Computer Use (GUI 에이전트)
 
-출처: [benchlm.ai/best/computer-use](https://benchlm.ai/best/computer-use) (2026-12-06 갱신)
+출처: [benchlm.ai/best/computer-use](https://benchlm.ai/best/computer-use) (페이지 표기 "Last updated: December 20, 2026")
 
 | 순위 | 모델            | 제조사    | 점수 |
 |------|-----------------|-----------|------|
-| 1    | Claude Opus 4.8 | Anthropic | 85.2 |
-| 2    | Qwen3.8 Max     | Alibaba   | 82.7 |
-| 3    | GPT-5.4         | OpenAI    | 79.2 |
-| 4    | Qwen3.8-27B     | Alibaba   | 78.9 |
-| 5    | Claude Opus 4.6 | Anthropic | 76.9 |
+| 1    | GPT-6 Astra     | OpenAI    | 92.7 |
+| 2    | Fara1.5-27B     | Microsoft | 89.3 |
+| 3    | Qwen3.8 Max     | Alibaba   | 85.5 |
+| 4    | Claude Opus 4.8 | Anthropic | 85.2 |
+| 5    | Claude Fable 5  | Anthropic | 85.0 |
 
 🟡 BenchLM은 여러 공개 벤치마크를 묶은 제3자 집계입니다. 순위는 자주 바뀌므로 도구 선택의 참고 자료로만 씁니다. Claude 모델 라인업은 [Claude 모델 가이드](claude/claude_models_guide.md)를 참고합니다.
 
@@ -390,8 +392,8 @@ UI 컴포넌트와 풀스택 앱을 프롬프트로 생성하는 웹 기반 도�
 - Aider: [github.com/Aider-AI/aider](https://github.com/Aider-AI/aider) — ★★★☆☆ (확인일 2026-12-08)
 - v0 Pricing: [v0.app/pricing](https://v0.app/pricing) — ★★★☆☆ (확인일 2026-12-08)
 - Bolt.new Pricing: [bolt.new/pricing](https://bolt.new/pricing) — ★★★☆☆ (확인일 2026-12-08)
-- BenchLM Coding: [benchlm.ai/best/coding](https://benchlm.ai/best/coding) — ★★☆☆☆ (확인일 2026-12-08)
-- BenchLM Computer Use: [benchlm.ai/best/computer-use](https://benchlm.ai/best/computer-use) — ★★☆☆☆ (확인일 2026-12-08)
+- BenchLM Coding: [benchlm.ai/best/coding](https://benchlm.ai/best/coding) — ★★☆☆☆ (확인일 2026-12-21)
+- BenchLM Computer Use: [benchlm.ai/best/computer-use](https://benchlm.ai/best/computer-use) — ★★☆☆☆ (확인일 2026-12-21)
 
 ---
 
@@ -408,6 +410,6 @@ UI 컴포넌트와 풀스택 앱을 프롬프트로 생성하는 웹 기반 도�
 
 **작성일**: 2026-07-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

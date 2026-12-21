@@ -166,6 +166,16 @@ CREATE INDEX idx_users_email ON users (email);
 | 공간      | email 평균 30바이트 × 100만 행 ≈ 인덱스 ~50MB 추가                    |
 | 중복 허용 | `CREATE INDEX`는 중복값 허용. 유니크 강제는 `CREATE UNIQUE INDEX`     |
 
+**PostgreSQL 주의**: 일반 `CREATE INDEX`는 생성이 끝날 때까지 해당 테이블의 INSERT·UPDATE·DELETE를 막습니다(읽기는 허용). 운영 중인 테이블에는 `CREATE INDEX CONCURRENTLY`를 사용합니다. 이 명령은 트랜잭션 블록 안에서 실행할 수 없고, 실패하면 `INVALID` 상태 인덱스가 남으므로 `DROP INDEX CONCURRENTLY`로 지운 뒤 다시 만듭니다.
+
+```sql
+-- PostgreSQL: 쓰기를 막지 않고 생성 (시간은 더 걸림)
+CREATE INDEX CONCURRENTLY idx_users_email ON users (email);
+
+-- 실패로 남은 INVALID 인덱스 확인
+SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;
+```
+
 ### Partial Index (PostgreSQL)
 
 ```sql
@@ -408,6 +418,7 @@ SELECT
 FROM users;
 -- status: 0.0001 (낮음, 인덱스 효과 낮음)
 -- email:  1.0000 (높음, 인덱스 효과 높음)
+-- PostgreSQL은 정수끼리 나누면 정수 나눗셈(결과 0)이므로 COUNT(DISTINCT status)::numeric / COUNT(*)처럼 형변환
 ```
 
 ### Tip 4: 불필요한 인덱스 제거
@@ -425,6 +436,8 @@ FROM pg_stat_user_indexes
 WHERE idx_scan = 0
 ORDER BY pg_relation_size(indexrelid) DESC;
 ```
+
+두 결과 모두 통계가 초기화된 시점(MySQL은 서버 재시작) 이후의 사용 기록만 반영하고, 확인한 서버의 사용만 집계합니다(Replica에서만 쓰는 인덱스는 Primary에서 0으로 보임). PK·UNIQUE 인덱스는 조회에 쓰이지 않아도 제약조건 역할을 하므로 삭제 대상에서 뺍니다. MySQL 8.0+는 `ALTER TABLE ... ALTER INDEX idx_name INVISIBLE`로 먼저 숨겨 영향을 확인한 뒤 삭제할 수 있습니다.
 
 ### Tip 5: 인덱스 힌트 (강제 지정)
 
@@ -539,6 +552,6 @@ ORDER BY pg_relation_size(indexrelid) DESC;
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

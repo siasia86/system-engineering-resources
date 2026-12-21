@@ -71,14 +71,14 @@ RISC(Reduced Instruction Set Computer)는 단순하고 균일한 명령어로 �
 
 ### 특징
 
-| 항목        | 설명                                |
-|-------------|-------------------------------------|
-| 명령어 수   | 적음 (수십~수백 개)                 |
-| 명령어 길이 | 고정 길이 (4 byte, ARM/RISC-V 기준) |
-| 실행 사이클 | 대부분 1사이클                      |
-| 메모리 접근 | Load/Store 명령어만 메모리 접근     |
-| 레지스터 수 | 많음 (대개 16~32개)                 |
-| 디코딩      | 단순 (하드와이어드)                 |
+| 항목        | 설명                                                                                       |
+|-------------|--------------------------------------------------------------------------------------------|
+| 명령어 수   | 적음 (수십~수백 개)                                                                        |
+| 명령어 길이 | 고정 길이 (4 byte, AArch64·RISC-V 기본 기준. ARM Thumb·RISC-V C 확장은 2 byte 명령어 혼용) |
+| 실행 사이클 | 대부분 1사이클                                                                             |
+| 메모리 접근 | Load/Store 명령어만 메모리 접근                                                            |
+| 레지스터 수 | 많음 (대개 16~32개)                                                                        |
+| 디코딩      | 단순 (하드와이어드)                                                                        |
 
 ### 동작 방식
 
@@ -372,11 +372,11 @@ RISC = Fast-food assembly line
 
 멀티바이트 데이터를 메모리에 저장하는 바이트 순서(byte order).
 
-| 방식               | 저장 순서                    | 대표 아키텍처                |
-|--------------------|------------------------------|------------------------------|
-| Big-Endian (BE)    | 상위 바이트 먼저 (MSB first) | SPARC, POWER (네트워크 표준) |
-| Little-Endian (LE) | 하위 바이트 먼저 (LSB first) | x86, ARM (기본), RISC-V      |
-| Bi-Endian          | 설정으로 전환 가능           | ARM, MIPS, POWER (일부)      |
+| 방식               | 저장 순서                    | 대표 아키텍처                                        |
+|--------------------|------------------------------|------------------------------------------------------|
+| Big-Endian (BE)    | 상위 바이트 먼저 (MSB first) | SPARC, IBM z, POWER(AIX) (네트워크 표준과 같은 순서) |
+| Little-Endian (LE) | 하위 바이트 먼저 (LSB first) | x86, ARM (기본), RISC-V                              |
+| Bi-Endian          | 설정으로 전환 가능           | ARM, MIPS, POWER (Linux는 주로 `ppc64le`)            |
 
 ### 메모리 배치 예시
 
@@ -403,10 +403,10 @@ Little-Endian:
 ### 확인 명령어
 
 ```bash
-# Linux - 엔디안 확인
+# Linux - 엔디언 확인
 lscpu | grep "Byte Order"
 
-# Python - 시스템 엔디안 확인
+# Python - 시스템 엔디언 확인
 python3 -c "import sys; print(sys.byteorder)"
 ```
 
@@ -514,8 +514,8 @@ cat /sys/devices/system/cpu/cpu0/cache/index*/size
 ```
 Example: A = B + C (B, C are in memory)
 
-CISC (1 instruction, multiple cycles):
-  Cycle 1:  Fetch  [ADD mem_B, mem_C, mem_A]
+CISC, VAX-style (1 instruction, multiple cycles):
+  Cycle 1:  Fetch  [ADDL3 B, C, A]
   Cycle 2:  Decode (complex, microcode lookup)
   Cycle 3:  Load B from memory
   Cycle 4:  Load C from memory
@@ -532,6 +532,10 @@ RISC (4 instructions, pipelined):
   --> 4 instructions, completes in 8 cycles
   --> but throughput: 1 instruction per cycle (after pipeline fills)
 ```
+
+CISC 예는 피연산자 3개를 모두 메모리에서 받을 수 있는 VAX의 `ADDL3` 형식입니다. x86의 `ADD`는 피연산자가 2개이고 그중 메모리 피연산자는 하나만 허용하므로, 같은 계산을 `mov eax, [B]` / `add eax, [C]` / `mov [A], eax`처럼 명령어 3개로 씁니다.
+
+위 그림은 해저드를 생략한 이상적인 경우입니다. 실제 5단계 파이프라인에서는 `ADD`가 바로 앞 `LDR R2`의 결과를 쓰므로, 포워딩이 있어도 load-use 해저드로 1사이클 stall이 생겨 9사이클이 걸립니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -602,6 +606,6 @@ CISC 탄생 --> RISC 등장 --> CISC+RISC --> ARM/RISC-V
 
 **작성일**: 2026-04-24
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

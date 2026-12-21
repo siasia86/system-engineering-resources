@@ -1,7 +1,7 @@
 # ArgoCD
 <!-- reference: _reference/argocd_official_notes.md -->
 
-- 기준 버전: Argo CD v3.6.3 (2026-11-24), Helm 차트 `argo/argo-cd` 10.20.0 (2026-11-27 확인)
+- 기준 버전: Argo CD v3.6.3 (2026-11-24), Helm 차트 `argo/argo-cd` 10.20.0 (2026-11-27 확인). 2026-12-21 기준 최신은 Argo CD v3.6.7(2026-12-15)·차트 10.20.12(GitHub releases 확인, 미시험)
 - 예제 시험: 2026-11-27 4절 매니페스트 설치(server-side)와 5·6절 자동 동기화·selfHeal, `argocd --core` 조회를 kind v0.33.0(Kubernetes v1.37.0)에서 확인. Helm 차트 설치, HA 구성, SSO·RBAC·알림, App of Apps, Image Updater는 미실행
 
 ## 목차
@@ -120,9 +120,10 @@ helm repo update
 # 차트 10.20.0 = Argo CD v3.6.3 (판 목록: helm search repo argo/argo-cd --versions)
 helm install argocd argo/argo-cd \
   --namespace argocd \
-  --version 10.20.0 \
-  --set server.service.type=LoadBalancer
+  --version 10.20.0
 ```
+
+- 차트 기본 `server.service.type`은 `ClusterIP`입니다. `LoadBalancer`로 바꾸면 UI/API가 외부에 노출될 수 있으므로 10절 주의사항대로 내부 Ingress·VPN 뒤에 둡니다.
 
 ### 초기 비밀번호 확인
 
@@ -139,8 +140,8 @@ argocd account update-password
 ### CLI 설치
 
 ```bash
-# Linux
-curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+# Linux (서버와 같은 판으로 고정)
+curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/download/v3.6.3/argocd-linux-amd64
 chmod +x argocd
 sudo mv argocd /usr/local/bin/
 
@@ -589,6 +590,6 @@ kubectl apply -n argocd --server-side --force-conflicts \
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

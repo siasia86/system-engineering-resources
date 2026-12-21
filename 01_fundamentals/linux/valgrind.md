@@ -40,8 +40,8 @@
 # Ubuntu/Debian
 sudo apt-get install valgrind
 
-# CentOS/RHEL
-sudo yum install valgrind
+# RHEL 계열 (Rocky·AlmaLinux·Fedora 포함, 옛 버전은 yum)
+sudo dnf install valgrind
 
 # 버전 확인
 valgrind --version
@@ -297,8 +297,11 @@ valgrind --trace-children=yes ./myapp
 ### 성능 옵션
 
 ```bash
-# 빠른 검사 (정확도 낮음)
+# 누수 요약만 출력 (기본값, 개별 누수 위치는 표시하지 않음)
 valgrind --leak-check=summary ./myapp
+
+# 누수 검사 생략 (메모리 접근 오류만 확인)
+valgrind --leak-check=no ./myapp
 
 # 상세 검사 (느림)
 valgrind --leak-check=full --track-origins=yes ./myapp
@@ -528,6 +531,6 @@ grep "ERROR SUMMARY" valgrind.log
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

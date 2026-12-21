@@ -264,6 +264,8 @@ New-NetFirewallRule `
     -Action Allow
 ```
 
+UDP 측정(`-u`)도 테스트 설정·결과 교환에 TCP 제어 연결을 사용하므로 UDP rule만으로는 부족하고 TCP 5201 rule도 함께 필요합니다.
+
 `RemoteAddress`는 실제 client IP 또는 제한된 관리망으로 지정합니다. `Any`로 공개하지 않습니다.
 
 현재 rule 확인:
@@ -407,6 +409,6 @@ iperf3 -c 192.0.2.10 -u -b 10M -t 60 --json > iperf3-20260828-udp.json
 
 **작성일**: 2026-08-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

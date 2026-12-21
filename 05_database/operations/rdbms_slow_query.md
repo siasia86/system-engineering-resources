@@ -30,6 +30,8 @@ slow_query_log_file = /var/log/mysql/slow.log
 log_queries_not_using_indexes = 1
 ```
 
+🟡 `SET GLOBAL long_query_time`은 이후 새로 접속한 세션부터 적용되며, 이미 열린 커넥션 풀 연결은 접속 때의 세션 값을 계속 씁니다. `log_queries_not_using_indexes`는 작은 테이블의 풀스캔까지 모두 기록해 로그가 빠르게 커지므로, 운영에서는 `log_throttle_queries_not_using_indexes`(분당 기록 수 제한)를 함께 두거나 분석 기간에만 켭니다.
+
 ### 설정 확인
 
 ```sql
@@ -251,11 +253,15 @@ cat > /etc/logrotate.d/mysql-slow << 'CONF'
     missingok
     notifempty
     postrotate
-        mysqladmin flush-logs slow
+        # 비대화식 실행이므로 자격증명은 root의 ~/.my.cnf [mysqladmin] 절이나
+        # mysql_config_editor login-path로 제공합니다 (명령줄에 비밀번호를 쓰지 않음)
+        mysqladmin --login-path=logrotate flush-logs slow
     endscript
 }
 CONF
 ```
+
+`postrotate`는 logrotate를 실행하는 root 권한으로 비대화식으로 돌아가므로, 자격증명이 없으면 `mysqladmin`이 접속에 실패하고 MySQL은 회전된 옛 파일에 계속 기록합니다. 위 예시의 `logrotate` login-path는 `RELOAD` 권한(`FLUSH LOGS` 실행에 필요)을 가진 계정으로 미리 만들어 둡니다. 설정 방법은 [mysql_login_path_credentials.md](./mysql_login_path_credentials.md)를 참고합니다.
 
 ### 알림 설정 (Zabbix/Prometheus)
 
@@ -311,6 +317,6 @@ CONF
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

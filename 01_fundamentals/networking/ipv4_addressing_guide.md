@@ -160,6 +160,13 @@ Usage:      router-to-router link
 | 루프백        | 127.0.0.0/8 (대표: 127.0.0.1)  | 자기 자신 (localhost)              |
 | 사설 IP       | 10.x / 172.16~31.x / 192.168.x | 인터넷 라우팅 불가, NAT 필요       |
 | APIPA         | 169.254.0.0/16                 | DHCP 실패 시 자동 할당             |
+| 공유 주소     | 100.64.0.0/10                  | 통신사 CGNAT용 (RFC 6598)          |
+| 문서용        | 192.0.2.0/24 등 3개 /24        | 예시 전용, 실사용 불가 (RFC 5737)  |
+| 멀티캐스트    | 224.0.0.0/4                    | 그룹 전송 (클래스 D)               |
+
+- 문서용 대역은 192.0.2.0/24(TEST-NET-1), 198.51.100.0/24(TEST-NET-2), 203.0.113.0/24(TEST-NET-3)입니다.
+- 클라우드의 인스턴스 메타데이터 주소 169.254.169.254도 링크 로컬 대역에 있습니다. SSRF로 이 주소에 닿지 않게 막습니다.
+- 100.64.0.0/10은 사설 대역(RFC 1918)이 아니지만 인터넷에서 라우팅되지 않습니다. 사내망·VPN 대역으로 쓰면 통신사 CGNAT 구간과 겹칠 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -361,6 +368,8 @@ AWS 실사용 IP   = 전체 IP - 5
 - RFC 791: Internet Protocol
 - RFC 1918: Private Address Space
 - RFC 4632: CIDR
+- RFC 5737: IPv4 Address Blocks Reserved for Documentation
+- RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space
 - Subnet Calculator: [subnet-calculator.com](https://www.subnet-calculator.com/) — ★☆☆☆☆
 - AWS VPC Subnet sizing: [docs.aws.amazon.com](https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html) — ★★★☆☆
 
@@ -379,6 +388,6 @@ AWS 실사용 IP   = 전체 IP - 5
 
 **작성일**: 2026-04-22
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

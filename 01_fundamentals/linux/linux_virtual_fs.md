@@ -290,10 +290,13 @@ cat /proc/<PID>/status | grep -E "VmRSS|VmSize|VmSwap"
 echo 10 | sudo tee /proc/sys/vm/swappiness
 
 # file descriptors 최댓값 확인/변경
+# systemd 240 이상은 부팅 때 이 값을 최댓값으로 올림(Ubuntu 24.04에서 9223372036854775807 관찰).
+# 현재 값보다 작은 수를 쓰면 오히려 한도가 낮아지므로 먼저 확인하고, 프로세스 한도는 ulimit -n·LimitNOFILE=로 조정
 cat /proc/sys/fs/file-max
-echo 1000000 | sudo tee /proc/sys/fs/file-max
+echo 1000000 | sudo tee /proc/sys/fs/file-max   # 현재 값이 이보다 작을 때만
 
 # TCP TIME_WAIT 재사용 (클라이언트 outbound 연결에만 적용)
+# 기본값 2 = loopback 연결에만 허용, 1 = 모든 outbound 연결에 허용
 echo 1 | sudo tee /proc/sys/net/ipv4/tcp_tw_reuse
 
 # 디스크 I/O 스케줄러 (NVMe는 none 권장)
@@ -398,6 +401,6 @@ inotifywait -m /sys/block/sda/queue/scheduler
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

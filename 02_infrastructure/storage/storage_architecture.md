@@ -273,13 +273,13 @@ Object Storage는 데이터를 객체(Object) 단위로 저장하며, 각 객체
 
 ### 주요 솔루션
 
-| 솔루션     | 유형            | 비고                           |
-|------------|-----------------|--------------------------------|
-| AWS S3     | 퍼블릭 클라우드 | 사실상 Object Storage API 표준 |
-| MinIO      | 오픈소스·상용   | S3 호환, 커뮤니티판 archived   |
-| Ceph RGW   | 오픈소스        | S3/Swift 호환, 분산 스토리지   |
-| Azure Blob | 퍼블릭 클라우드 | Hot/Cool/Archive 티어          |
-| GCS        | 퍼블릭 클라우드 | Multi-regional 자동 복제       |
+| 솔루션     | 유형            | 비고                                                                                                    |
+|------------|-----------------|---------------------------------------------------------------------------------------------------------|
+| AWS S3     | 퍼블릭 클라우드 | 사실상 Object Storage API 표준                                                                          |
+| MinIO      | 오픈소스·상용   | S3 호환, GitHub `minio/minio` 저장소 archived(2026-12-21 확인, [MinIO](./minio_object_storage.md) 참고) |
+| Ceph RGW   | 오픈소스        | S3/Swift 호환, 분산 스토리지                                                                            |
+| Azure Blob | 퍼블릭 클라우드 | Hot/Cool/Archive 티어                                                                                   |
+| GCS        | 퍼블릭 클라우드 | Multi-regional 자동 복제                                                                                |
 
 ### 사용 환경
 
@@ -660,6 +660,6 @@ time dd if=/mnt/nfs/testfile of=/dev/null bs=1M count=100
 
 **작성일**: 2026-07-24
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

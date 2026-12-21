@@ -322,7 +322,7 @@ TLS Inspection Configuration은 Firewall을 지나는 SSL/TLS 트래픽을 복�
 | Firewall Policy   | 무료               |
 | Rule Group        | 무료               |
 
-단가는 AWS Price List API(AWSNetworkFirewall, ap-northeast-3)로 2026-11-16에 확인했습니다. 과금 항목 구성은 AWS 요금 페이지에서 2026-12-14에 확인했습니다. 리전과 시점에 따라 단가가 다르므로 사용 전에 요금 페이지를 다시 확인합니다.
+단가는 AWS Price List API(AWSNetworkFirewall, ap-northeast-3)로 2026-11-16에 확인하고 2026-12-21에 2026-11-23 게시본으로 다시 확인했습니다(같은 값). 과금 항목 구성은 AWS 요금 페이지에서 2026-12-14에 확인했습니다. 리전과 시점에 따라 단가가 다르므로 사용 전에 요금 페이지를 다시 확인합니다.
 
 🟡 Endpoint 요금은 트래픽이 없어도 Firewall이 있는 동안 계속 발생합니다. 시험용 Firewall은 끝나면 삭제합니다.
 
@@ -412,6 +412,6 @@ TLS Inspection Configuration은 Firewall을 지나는 SSL/TLS 트래픽을 복�
 
 **작성일**: 2026-06-17
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

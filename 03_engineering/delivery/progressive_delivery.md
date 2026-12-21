@@ -183,7 +183,7 @@ ratio    = 0.0000694 / 0.001 = about 7% of monthly error budget
 
 ## 6. Argo Rollouts 자동 분석
 
-Argo Rollouts는 Deployment 대신 `Rollout` 리소스를 쓰는 Kubernetes 컨트롤러로, canary·blueGreen 전략과 지표 기반 분석을 제공합니다. 이 문서 작성 시점 최신 릴리스는 v1.10.2입니다(GitHub releases, 확인일 2026-11-16).
+Argo Rollouts는 Deployment 대신 `Rollout` 리소스를 쓰는 Kubernetes 컨트롤러로, canary·blueGreen 전략과 지표 기반 분석을 제공합니다. 2026-12-21 확인 기준 최신 릴리스는 v1.11.0(2026-12-09 공개)이며, 이 문서의 예시는 v1.10.x 시점에 작성했습니다(GitHub releases).
 
 ### 단계 정의
 
@@ -344,6 +344,6 @@ kubectl argo rollouts undo web                           # 직전 revision으로
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

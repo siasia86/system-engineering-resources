@@ -190,6 +190,8 @@ deadline 초과 시 취소·정리
 | `UNAVAILABLE`        | 일시적 서비스 불가  | 조건부 retry·backoff     |
 | `CANCELLED`          | 호출 취소           | 원인과 작업 정리 확인    |
 | `RESOURCE_EXHAUSTED` | quota·capacity 초과 | rate limit·capacity 점검 |
+| `UNAUTHENTICATED`    | 인증 정보 없음·무효 | credential·token 확인    |
+| `PERMISSION_DENIED`  | 인증 후 권한 없음   | 권한 확인, retry 금지    |
 | `INTERNAL`           | 내부 오류           | server log와 trace 연결  |
 
 ### Retry
@@ -247,6 +249,7 @@ gRPC는 `health/v1` 표준 service API를 제공합니다. 서버는 전체 serv
 - keepalive interval을 proxy·load balancer 정책보다 무작정 짧게 설정하지 않습니다.
 - 장기 streaming RPC는 shutdown signal을 받고 새 연결을 막은 뒤 진행 중 stream을 정리합니다.
 - client는 연결 종료 후 backoff를 적용해 재연결하고, 이미 처리된 message의 중복을 방지합니다.
+- gRPC는 HTTP/2 연결 하나를 오래 재사용하므로 L4(TCP) load balancer는 연결 단위로만 분산하고, 한 client의 요청이 한 backend에 몰릴 수 있습니다. 요청 단위 분산이 필요하면 L7(HTTP/2 인식) proxy나 client-side load balancing을 쓰고, server의 최대 연결 수명(`MAX_CONNECTION_AGE`) 설정으로 연결을 주기적으로 다시 분산합니다.
 
 ### 운영 상태 흐름
 
@@ -359,6 +362,6 @@ CI에는 다음 검증을 포함합니다.
 
 **작성일**: 2026-09-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

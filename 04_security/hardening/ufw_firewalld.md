@@ -61,8 +61,11 @@ sudo ufw logging on                     # 차단 기록 (/var/log/ufw.log)
 ```text
      To                         Action      From
 [ 1] 22/tcp                     ALLOW IN    Anywhere
-[ 2] 5432/tcp                   ALLOW IN    192.0.2.0/24
+[ 2] 80,443/tcp                 ALLOW IN    Anywhere
+[ 3] 5432/tcp                   ALLOW IN    192.0.2.0/24
 ```
+
+출력은 줄였습니다. IPv6가 켜져 있으면(`/etc/default/ufw`의 `IPV6=yes`, 기본값) 출발지가 특정 IPv4 대역이 아닌 규칙마다 `(v6)` 규칙이 함께 생기고 번호도 이어서 매겨지므로, `ufw delete <번호>` 전에 `ufw status numbered`로 번호를 다시 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -168,6 +171,6 @@ sudo firewall-cmd --zone=public --list-all
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -240,6 +240,8 @@ db.sessions.createIndex(
   { created_at: 1 },
   { expireAfterSeconds: 3600 }  // 1시간 후 자동 삭제
 );
+// TTL 대상 필드는 Date 타입(또는 Date 배열)이어야 하며, 삭제는 백그라운드 작업이
+// 약 60초 주기로 수행하므로 만료 직후 바로 지워지지 않을 수 있음
 
 // 텍스트 인덱스
 db.articles.createIndex({ title: "text", content: "text" });
@@ -269,7 +271,7 @@ db.orders.aggregate([
   { $group: {
     _id: "$user_id",
     total_amount: { $sum: "$amount" },
-    order_count:  { $count: {} },
+    order_count:  { $count: {} },          // 5.0+ (이전 버전: { $sum: 1 })
     avg_amount:   { $avg: "$amount" }
   }},
 
@@ -335,6 +337,8 @@ db.orders.aggregate([
 }
 ```
 
+MongoDB 5.0부터는 시계열 컬렉션(`db.createCollection("metrics", { timeseries: { timeField: "ts", metaField: "sensor_id" } })`)이 이런 묶음 저장을 내부에서 자동으로 처리하므로, 새로 설계할 때는 먼저 검토합니다.
+
 ### Outlier 패턴 (대용량 배열)
 
 ```javascript
@@ -377,6 +381,8 @@ db.users.find().readPref("secondaryPreferred")
 
 ### 트랜잭션 (4.0+)
 
+멀티 도큐먼트 트랜잭션은 Replica Set(4.0+)과 Sharded Cluster(4.2+)에서만 쓸 수 있으며, 단일 서버(standalone)에서는 실패합니다. 아래 예는 구조를 보여 주기 위한 것이며, 실제 코드는 `TransientTransactionError` 등 일시 오류를 자동 재시도하는 `session.withTransaction()` 사용을 권장합니다.
+
 ```javascript
 // Node.js 드라이버 예시 (async 함수 안에서 실행, db = client.db("bank"))
 const session = client.startSession();
@@ -387,6 +393,7 @@ try {
   await session.commitTransaction();
 } catch (e) {
   await session.abortTransaction();
+  throw e;  // 오류를 삼키지 않고 호출자에게 전달
 } finally {
   await session.endSession();
 }
@@ -433,6 +440,6 @@ db.orders.stats();
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

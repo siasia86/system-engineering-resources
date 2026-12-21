@@ -29,7 +29,7 @@ NVIDIA GPU 디스플레이 드라이버(Linux·Windows)와 vGPU 소프트웨어�
 | 등록 기관   | NVIDIA (CNA)                                                                   |
 | 공개        | 2026-09-30 (NVIDIA 공지 1.0.0, CVE 레코드 게시)                                |
 | NVD 상태    | Awaiting Analysis (NVD 자체 점수 없음, NVIDIA 점수만 표시)                     |
-| CISA KEV    | 미등재 (2026-12-07판 카탈로그 기준)                                            |
+| CISA KEV    | 미등재 (2026-12-18판 카탈로그 기준)                                            |
 | CISA SSVC   | Exploitation: none, Automatable: no, Technical Impact: total (2026-09-30 평가) |
 | PoC         | 공개 확인 안 됨                                                                |
 | Ubuntu 우선 | medium (Ubuntu CVE 추적 기준)                                                  |
@@ -183,7 +183,7 @@ nvidia-smi -q | grep -i "driver version"
 - KISA 보호나라 권고문 원문(번호·게시일): 보도로만 확인
 - 국내 클라우드 침해 사고에 쓰인 CVE와 이 3건의 관련 여부
 - CVE-2026-47511의 세부 원인(공지에 설명 없음)
-- PoC·실제 악용 여부: 2026-12-08 기준 CISA KEV 미등재, CISA SSVC 평가 "none"(2026-09-30 시점)
+- PoC·실제 악용 여부: 2026-12-21 확인 CISA KEV 미등재(2026-12-18판 카탈로그), CISA SSVC 평가 "none"(2026-09-30 시점)
 - 이 문서의 탐지·검증 명령은 실제 GPU 서버에서 실행하지 않았습니다
 
 [⬆ 목차로 돌아가기](#목차)
@@ -216,6 +216,6 @@ nvidia-smi -q | grep -i "driver version"
 
 **작성일**: 2026-12-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

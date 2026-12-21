@@ -35,6 +35,8 @@
 | PK 변경            | ✅ (재구축)    | 없음 (PK만 삭제할 때는 COPY, DML 차단)          |
 | 컬럼명 변경        | ✅             | 없음                                            |
 
+🟡 표의 "없음"은 실행 중 DML을 막지 않는다는 뜻입니다. Online DDL도 시작과 끝에 잠깐 배타적 메타데이터 잠금(MDL)을 잡으므로, 같은 테이블에 오래 열린 트랜잭션이 있으면 ALTER가 대기하고 그 뒤의 쿼리까지 막힙니다. 실행 전에 긴 트랜잭션을 확인하고 `lock_wait_timeout`을 짧게 둡니다([rdbms_lock.md](../rdbms/rdbms_lock.md) 참고).
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -72,9 +74,12 @@ CREATE INDEX CONCURRENTLY idx_orders_status ON orders (status);
 -- 컬럼 추가 (NULL 허용 시 즉시 완료)
 ALTER TABLE orders ADD COLUMN note TEXT;
 
--- NOT NULL 컬럼 추가 (기본값 있으면 즉시 완료, PostgreSQL 11+)
+-- NOT NULL 컬럼 추가 (기본값이 상수 등 휘발성 아닌 값이면 즉시 완료, PostgreSQL 11+)
+-- DEFAULT now()는 즉시 완료되지만 clock_timestamp()·random()처럼 휘발성 함수면 테이블 전체를 다시 씀
 ALTER TABLE orders ADD COLUMN priority INT NOT NULL DEFAULT 0;
 ```
+
+PostgreSQL의 `ALTER TABLE`은 짧게 끝나는 작업도 `ACCESS EXCLUSIVE` 잠금을 잡습니다. 긴 트랜잭션 뒤에서 잠금을 기다리는 동안 이후 쿼리까지 막히므로 세션에 `SET lock_timeout = '5s';`를 두고 실패하면 재시도합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -198,8 +203,8 @@ ALTER TABLE users ADD COLUMN email_new VARCHAR(200);
 
 Step 2: 애플리케이션 배포 (old/new 모두 읽기)
 
-Step 3: 데이터 마이그레이션
-UPDATE users SET email_new = email WHERE email_new IS NULL;
+Step 3: 데이터 마이그레이션 (대용량은 PK 범위로 나눠 반복 실행: 한 번에 실행하면 긴 잠금과 복제 지연 발생)
+UPDATE users SET email_new = email WHERE email_new IS NULL AND id BETWEEN 1 AND 10000;
 
 Step 4 (Contract): 구 컬럼 제거
 ALTER TABLE users DROP COLUMN email;
@@ -308,10 +313,10 @@ pt-online-schema-change \
 ### Tip 3: 마이그레이션 시간 예측
 
 ```sql
--- 테이블 행 수 확인
+-- 테이블 행 수 확인 (InnoDB의 table_rows는 통계 기반 추정값)
 SELECT table_rows, data_length/1024/1024 AS data_mb
 FROM information_schema.tables
-WHERE table_name = 'orders';
+WHERE table_schema = 'mydb' AND table_name = 'orders';
 
 -- 예상 시간 = 행 수 / (청크 크기 × 초당 처리 청크 수)
 -- 1억 건, 청크 1000, 초당 10청크 = 10,000초 ≈ 2.8시간
@@ -344,6 +349,6 @@ WHERE table_name = 'orders';
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

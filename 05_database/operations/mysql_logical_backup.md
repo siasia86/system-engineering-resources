@@ -314,6 +314,8 @@ mysqlbinlog --read-from-remote-server --host=192.0.2.10 --user=binlog_backup -p 
   --raw --stop-never --result-file=/backup/binlog/ binlog.000123
 ```
 
+🟡 주의: `mysqlbinlog`는 연결이 끊기면(DB 서버 재시작, 네트워크 장애) 다시 접속하지 않고 끝납니다. systemd 서비스(`Restart=always`) 같은 감시 도구로 실행하고, 재시작할 때는 받아 둔 마지막 binlog 파일 이름을 시작 파일로 넘깁니다. 감시 도구 아래에서는 `-p` 입력을 받을 수 없으므로 비밀번호는 권한 600 옵션 파일(`--defaults-extra-file`)로 넘깁니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -344,6 +346,7 @@ mysqlbinlog --read-from-remote-server --host=192.0.2.10 --user=binlog_backup -p 
 - MySQL 8.4 mysqldump: [dev.mysql.com/doc/refman/8.4/en/mysqldump.html](https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html) — ★★★☆☆ (확인일 2026-11-16)
 - MySQL 8.4 Point-in-Time Recovery Using Event Positions: [dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery-positions.html](https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery-positions.html) — ★★★☆☆ (확인일 2026-11-16)
 - MySQL 8.4 mysqlbinlog: [dev.mysql.com/doc/refman/8.4/en/mysqlbinlog.html](https://dev.mysql.com/doc/refman/8.4/en/mysqlbinlog.html) — ★★★☆☆ (확인일 2026-11-16)
+- MySQL 8.4 Using mysqlbinlog to Back Up Binary Log Files (`--stop-never` 연결 종료 시 재접속하지 않음): [dev.mysql.com/doc/refman/8.4/en/mysqlbinlog-backup.html](https://dev.mysql.com/doc/refman/8.4/en/mysqlbinlog-backup.html) — ★★★☆☆ (확인일 2026-12-21)
 - MySQL 8.4 Binary Logging Options (binlog_expire_logs_seconds): [dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html](https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html) — ★★★☆☆ (확인일 2026-11-16)
 - MySQL 8.4.0 Release Notes (mysqlpump 제거): [dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-0.html](https://dev.mysql.com/doc/relnotes/mysql/8.4/en/news-8-4-0.html) — ★★★☆☆ (확인일 2026-11-16)
 - MySQL Shell Instance/Schema/Table Dump Utilities: [dev.mysql.com/doc/mysql-shell/8.4/en/mysql-shell-utilities-dump-instance-schema.html](https://dev.mysql.com/doc/mysql-shell/8.4/en/mysql-shell-utilities-dump-instance-schema.html) — ★★★☆☆ (확인일 2026-11-16)
@@ -365,6 +368,6 @@ mysqlbinlog --read-from-remote-server --host=192.0.2.10 --user=binlog_backup -p 
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

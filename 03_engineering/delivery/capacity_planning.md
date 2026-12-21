@@ -28,7 +28,7 @@
 - **Headroom**: 30~50% headroom 유지 (burst 대비, 워크로드에 따라 조정)
 
 > Google SRE Workbook Ch.11 "Managing Load"에서 redundancy와 load balancing 전략을 다룹니다.
-> Google SRE Book Ch.2 예시는 업데이트 중인 작업 1개와 그 사이 장애 1개를 견디도록 N+2로 프로비저닝하고, 트래픽이 적은 리전은 비용을 줄이려고 N+1로 낮춥니다. 30~50% headroom은 업계 통용 관행이며, 공식 문서에서 특정 수치를 명시하지는 않습니다.
+> Google SRE Book Ch.2 예시는 업데이트 중인 작업 1개와 그 사이 장애 1개를 견디도록 N+2로 프로비저닝하고, 트래픽이 적은 리전은 비용을 줄이려고 N+1로 낮춥니다. 위 목록의 계절성 분해, 2~3배 stress test, 30~50% headroom은 업계 통용 관행이며, Google 문서가 특정 수치나 방법을 명시한 것은 아닙니다.
 > — https://sre.google/workbook/managing-load/
 > — https://sre.google/sre-book/production-environment/
 
@@ -161,8 +161,9 @@ Example:
 | Spot Instance     | 60~90% | Stateless worker, Batch     |
 | Right-sizing      | 20~40% | 과잉 프로비저닝된 리소스    |
 
-> AWS에 따르면 RI는 On-Demand 대비 최대 72% 절감, Spot은 최대 90% 절감이 가능합니다.
+> AWS에 따르면 RI는 On-Demand 대비 최대 72% 절감, Spot은 최대 90% 절감이 가능합니다. Savings Plans의 공식 최대 절감률은 Compute Savings Plans 66%, EC2 Instance Savings Plans 72%이며, 위 표의 절감율은 일반적인 기대 범위입니다.
 > — https://aws.amazon.com/ec2/pricing/reserved-instances/
+> — https://aws.amazon.com/savingsplans/compute-pricing/
 
 ## 7. Load Testing
 
@@ -189,11 +190,11 @@ Example:
 
 ### AWS Well-Architected 점검 질문
 
-용량 계획 리뷰 시 다음 질문을 확인합니다 (Performance Efficiency Pillar):
+용량 계획 리뷰 시 Performance Efficiency Pillar의 다음 영역을 확인합니다 (2026-12-21 확인한 pillar 구성 기준, 질문 문구는 개정마다 바뀔 수 있음):
 
-- **PERF 1**: 최적 아키텍처를 어떻게 선택하는가?
-- **PERF 2**: 컴퓨팅 솔루션을 어떻게 선택하는가?
-- **PERF 5**: 조직의 관행과 문화가 성능 효율성에 어떻게 기여하는가? (KPI, 모니터링, 부하 테스트 포함)
+- **PERF 1**: 성능 요구사항과 KPI 검증 (Validate workload performance requirements)
+- **PERF 2**: 컴퓨팅·하드웨어 선택, 구성, 확장 (Compute and hardware)
+- **PERF 5**: 성능 모니터링, 시험·평가, 개선 (Monitor, test, and improve workload performance)
 
 > AWS Well-Architected Performance Efficiency Pillar
 > — https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/
@@ -239,6 +240,6 @@ Example:
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

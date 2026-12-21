@@ -26,7 +26,7 @@
 
 | 버전        | 상태        | 권장 여부         |
 |-------------|-------------|-------------------|
-| MongoDB 6.0 | EOL 2025-07 | 🟡 비권장         |
+| MongoDB 6.0 | EOL 2025-07 | ❌ 지원 종료      |
 | MongoDB 7.0 | EOL 2027-08 | ✅ 권장           |
 | MongoDB 8.0 | EOL 2029-10 | ✅ 권장           |
 | MongoDB 9.0 | EOL 2031-10 | ✅ 신규 구축 권장 |
@@ -122,7 +122,7 @@ mongosh
 use admin
 db.createUser({
   user: "Secureuser123",
-  pwd: "SecurePassword123",
+  pwd: passwordPrompt(),   // 명령 기록에 비밀번호가 남지 않도록 입력받음
   roles: [{ role: "userAdminAnyDatabase", db: "admin" }, "readWriteAnyDatabase"]
 })
 exit
@@ -142,8 +142,8 @@ security:
 ```bash
 sudo systemctl restart mongod
 
-# 인증 접속 확인
-mongosh -u Secureuser123 -p SecurePassword123 --authenticationDatabase admin
+# 인증 접속 확인 (-p 뒤에 값을 쓰지 않으면 비밀번호를 입력받음)
+mongosh -u Secureuser123 -p --authenticationDatabase admin
 ```
 
 ### 4-3. 애플리케이션 전용 계정 생성
@@ -152,7 +152,7 @@ mongosh -u Secureuser123 -p SecurePassword123 --authenticationDatabase admin
 use mydb
 db.createUser({
   user: "appuser",
-  pwd: "SecurePassword123",
+  pwd: passwordPrompt(),
   roles: [{ role: "readWrite", db: "mydb" }]
 })
 ```
@@ -171,7 +171,7 @@ sudo vi /etc/mongod.conf
 # 네트워크
 net:
   port: 27017
-  bindIp: 127.0.0.1   # 원격 허용 시: 0.0.0.0
+  bindIp: 127.0.0.1   # 원격 허용 시 서버 사설 IP 추가 (0.0.0.0은 인증·방화벽 확인 후에만)
 
 # 스토리지
 storage:
@@ -213,11 +213,11 @@ sudo systemctl restart mongod
 # 로컬 (인증 없음)
 mongosh
 
-# 인증 접속
-mongosh -u Secureuser123 -p SecurePassword123 --authenticationDatabase admin
+# 인증 접속 (-p만 주면 비밀번호 입력 프롬프트)
+mongosh -u Secureuser123 -p --authenticationDatabase admin
 
-# 원격 접속
-mongosh "mongodb://appuser:SecurePassword123@10.0.1.10:27017/mydb"
+# 원격 접속 (URI에 비밀번호를 넣으면 셸 기록·프로세스 목록에 남으므로 생략하고 -p로 입력)
+mongosh "mongodb://10.0.1.10:27017/mydb" -u appuser -p
 ```
 
 ### CRUD
@@ -259,14 +259,14 @@ db.stats()
 ### 백업 / 복원
 
 ```bash
-# 백업
-mongodump -u Secureuser123 -p SecurePassword123 \
+# 백업 (-u만 주고 --password를 생략하면 비밀번호를 입력받음)
+mongodump -u Secureuser123 \
     --authenticationDatabase admin \
     --db mydb \
     --out /backup/$(date +%Y%m%d)
 
 # 복원
-mongorestore -u Secureuser123 -p SecurePassword123 \
+mongorestore -u Secureuser123 \
     --authenticationDatabase admin \
     --nsInclude 'mydb.*' \
     /backup/20260504
@@ -330,7 +330,7 @@ db.serverStatus().wiredTiger.cache
 sudo tail -100 /var/log/mongodb/mongod.log
 
 # 현재 연결 및 작업 확인
-mongosh --eval "db.currentOp()" -u Secureuser123 -p SecurePassword123 --authenticationDatabase admin
+mongosh --eval "db.currentOp()" -u Secureuser123 -p --authenticationDatabase admin
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -380,6 +380,6 @@ mongosh --eval "db.currentOp()" -u Secureuser123 -p SecurePassword123 --authenti
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

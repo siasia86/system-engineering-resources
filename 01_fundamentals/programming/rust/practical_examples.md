@@ -15,7 +15,6 @@ SE 업무에서 바로 사용할 수 있는 Rust 코드 예제를 모아 정리�
 ## 1. 디스크 사용량 모니터
 
 ```rust
-use std::fs;
 use std::process::Command;
 
 #[derive(Debug)]
@@ -279,6 +278,9 @@ async fn main() {
 }
 ```
 
+- 9100은 node_exporter의 기본 포트입니다. 같은 서버에서 node_exporter와 함께 띄우면 포트가 겹치므로 실제로는 다른 포트를 씁니다.
+- `node_` 접두사도 node_exporter의 지표 이름 공간이므로, 직접 만드는 지표에는 도구 고유의 접두사(예: `myapp_`)를 붙이는 것이 Prometheus 이름 규칙에 맞습니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -407,6 +409,7 @@ fn ssh_exec(host: &str, command: &str, timeout_secs: u64) -> SshResult {
             // accept-new(OpenSSH 7.6+): 처음 보는 호스트 키만 자동 등록하고
             // 바뀐 키는 거부함. no는 바뀐 키도 접속을 허용해 MITM에 취약
             "-o", "StrictHostKeyChecking=accept-new",
+            // ConnectTimeout은 접속 단계만 제한하며 원격 명령 실행 시간은 제한하지 않음
             "-o", &format!("ConnectTimeout={}", timeout_secs),
             "-o", "BatchMode=yes",
             host,
@@ -510,6 +513,6 @@ fn main() {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

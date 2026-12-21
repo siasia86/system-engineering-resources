@@ -163,7 +163,7 @@ AWS Device Farm은 AWS가 호스팅하는 실제 Android·iOS·Web 기기를 대
 
 ### Firebase Test Lab
 
-Firebase Test Lab은 클라우드에서 실제·가상 Android·iOS 기기를 선택하여 테스트하는 서비스입니다.
+Firebase Test Lab은 Google 데이터센터의 실제 Android·iOS 기기와 Android 가상 기기를 선택하여 테스트하는 서비스입니다. 공식 문서는 가상 기기를 Android에 대해서만 안내하므로 iOS는 실제 기기 기준으로 계획합니다(확인일 2026-12-21).
 
 특히 모바일 게임에서는 Game Loop 테스트를 검토할 가치가 있습니다.
 
@@ -519,6 +519,6 @@ vagrant halt client-01
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

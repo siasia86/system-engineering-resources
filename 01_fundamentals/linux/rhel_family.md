@@ -189,7 +189,7 @@ dnf needs-restarting -s          # 다시 시작해야 할 서비스
 | 5    | 설치              | `rpm -q <패키지>`                          | 버전 출력                             |
 | 6    | 자동 업데이트     | `systemctl is-enabled dnf-automatic.timer` | `enabled`                             |
 | 7    | 재부팅 필요       | `dnf needs-restarting -r; echo $?`         | `0`                                   |
-| 8    | 패키지 무결성     | `rpm -Va <패키지>`                         | 출력 없음 (설정 파일 변경은 `c` 표시) |
+| 8    | 패키지 무결성     | `rpm -V <패키지>` (전체는 `rpm -Va`)       | 출력 없음 (설정 파일 변경은 `c` 표시) |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -246,6 +246,6 @@ dnf needs-restarting -s          # 다시 시작해야 할 서비스
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

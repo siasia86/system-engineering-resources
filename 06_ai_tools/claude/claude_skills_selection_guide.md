@@ -60,13 +60,14 @@ Claude Code에서 고를 수 있는 스킬을 "기본 제공", "버전·설정�
 |---------------------------------------------------|--------------------------------------------------------------------------------------------|
 | `/doctor prompt-audit`                            | v2.1.283 이상                                                                              |
 | `/workflow-authoring`                             | 동적 workflow가 켜진 세션, v2.1.248 이상                                                   |
-| `/ship`, `/steward`                               | `/ship`을 쓸 수 있는 환경(GitHub PR 기준)                                                  |
+| `/ship`, `/steward`                               | `/ship`을 쓸 수 있는 환경(GitHub·GitLab·Bitbucket·Azure DevOps PR)                         |
 | `/claude-in-chrome`                               | Chrome 연동이 켜진 세션                                                                    |
 | `/artifact-capabilities`, `/artifact-diagramming` | artifact가 있는 일부 세션                                                                  |
 | `/design`, `/slides`, `/whiteboard`               | artifact 가능 세션, 계정의 template 허용, v2.1.265(whiteboard는 v2.1.323) 이상             |
 | `/motion`                                         | 데스크톱 앱·클라우드 세션, Team·Enterprise, v2.1.323 이상                                  |
 | `/design-sync`                                    | 게시는 v2.1.329 이상, 제3자 공급자에서 불가                                                |
 | `/claude-approvals`                               | v2.1.331 이상, 기능 플래그                                                                 |
+| `/eval-builder`                                   | Claude 구독 로그인, v2.1.346 이상, 기능 플래그 가져오기(2026-12-21 확인)                   |
 | claude.ai 계정 스킬(`pdf`·`deep-research` 등)     | claude.ai 로그인 세션. API 키 전용·제3자 공급자·bare 모드·`--safe-mode`에서는 동기화 안 됨 |
 
 - 🔵 `/init`·`/security-review`·`/schedule`은 공식 명령 표에서 **Skill** 표시 없이 일반 명령으로 나오지만, 데스크톱 앱 세션의 스킬 목록에는 보일 수 있습니다. 실제로 쓸 수 있는지는 `/` 메뉴로 확인합니다.
@@ -188,7 +189,7 @@ README는 이 스킬들이 시연·교육용이며, Claude가 실제로 보이�
 - [설정 가이드](claude_code_settings_guide.md)
 - [_reference/claude_code_official_notes.md](../../_reference/claude_code_official_notes.md)
 - Skills: [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills) — ★★★☆☆ (확인일 2026-12-08)
-- Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆ (확인일 2026-12-08)
+- Commands: [code.claude.com/docs/en/commands](https://code.claude.com/docs/en/commands) — ★★★☆☆ (확인일 2026-12-21)
 - plugin 찾기·설치: [code.claude.com/docs/en/discover-plugins](https://code.claude.com/docs/en/discover-plugins) — ★★★☆☆ (확인일 2026-12-08)
 - 공식 plugin 마켓: [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) — ★★★☆☆ (확인일 2026-12-08)
 - 공식 스킬 저장소: [anthropics/skills](https://github.com/anthropics/skills) — ★★★☆☆ (확인일 2026-12-08)
@@ -208,6 +209,6 @@ README는 이 스킬들이 시연·교육용이며, Claude가 실제로 보이�
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

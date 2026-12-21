@@ -204,6 +204,7 @@ borg prune --list \
   --keep-weekly 4 \
   --keep-monthly 12 \
   /backup/repository
+borg compact /backup/repository     # 1.2부터 prune 뒤 실제 공간 회수
 ```
 
 장점:
@@ -218,6 +219,7 @@ borg prune --list \
 - Repository Key·Passphrase를 잃으면 복구할 수 없습니다.
 - Remote Object Storage 직접 사용은 Backend 구성과 버전을 확인합니다.
 - `prune` 전 보존 정책과 복구 가능 Snapshot을 확인합니다.
+- Borg 1.2부터는 `prune`·`delete`만으로 저장소 공간이 줄지 않으므로 `borg compact`를 이어서 실행합니다(1.4.5 문서 기준).
 
 ### `Duplicity` — GnuPG·librsync 증분 백업
 
@@ -583,6 +585,6 @@ S3 Versioning·IAM·Immutable 보존
 
 **작성일**: 2026-09-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -17,10 +17,14 @@
 # 네트워크 보안
 # SYN Flood 방어
 net.ipv4.tcp_syncookies = 1
-# IP Spoofing 방어
+# IP Spoofing 방어 (1=strict, 비대칭 라우팅 환경은 2=loose)
 net.ipv4.conf.all.rp_filter = 1
+# ICMP redirect 거부: 포워딩하지 않는 호스트는 all 또는 인터페이스 값 중 하나만 1이어도
+# 적용되므로 default(새 인터페이스)도 함께 0으로 설정
 net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
 net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
 net.ipv4.conf.all.accept_source_route = 0
 net.ipv4.icmp_echo_ignore_broadcasts = 1
 
@@ -39,6 +43,8 @@ fs.suid_dumpable = 0
 ```
 
 sysctl.d·sysctl.conf는 첫 비공백 문자가 `#`·`;`인 줄만 주석으로 처리하므로, 설명 주석은 값 뒤가 아니라 윗줄에 둡니다.
+
+`default` 값은 설정 이후에 생기는 인터페이스에만 적용됩니다. 이미 올라와 있는 인터페이스는 `sysctl -a 2>/dev/null | grep -E '\.(accept|send)_redirects'`로 인터페이스별 값을 확인하고, 1로 남아 있으면 `net.ipv4.conf.<인터페이스>.accept_redirects = 0`처럼 따로 지정합니다.
 
 ```bash
 # 즉시 적용 (/etc/sysctl.d/ 하위 파일은 --system으로 적용)
@@ -236,6 +242,6 @@ sudo journalctl -k | grep apparmor | grep DENIED
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -193,7 +193,8 @@ sudo semanage fcontext -a -t httpd_sys_content_t "/srv/www(/.*)?"
 sudo semanage fcontext -a -t httpd_sys_rw_content_t "/srv/www/uploads(/.*)?"
 sudo restorecon -Rv /srv/www
 
-# 기존 경로와 같은 규칙을 그대로 적용 (동등 경로)
+# 위 두 규칙 대신: 기존 경로와 같은 규칙을 그대로 적용 (동등 경로)
+# 동등 경로를 쓰면 /var/www의 규칙(쓰기 타입 경로 포함)이 /srv/www 아래에 그대로 적용됨
 sudo semanage fcontext -a -e /var/www /srv/www
 
 # 직접 추가한 규칙만 보기
@@ -388,6 +389,6 @@ sudo semodule -r myapp_local
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

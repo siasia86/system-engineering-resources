@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- REV-02 전체 폴더 반복 검토와 정정 (2026-12-21, 사용자 직접 요청 "32 repo 의 전체 폴더를 금일 17:00 (claude 리셋 시간) 까지 수정할 부분 모두 수정, 내용 검증, 추가 내용 보완 등 작업을 진행, subagent 사용할것" → "17:00 까지 반복해서 작업"): 폴더 묶음마다 하위 에이전트가 1차 정독·정정, 2차 이후 앞 차례 정정의 공식 출처 대조와 남은 문서 정독을 되풀이함. 공식 문서·RFC·법령 원문·`gh api` 릴리스 정보·로컬 실행(`man`, Python·Go·Rust·C 컴파일과 실행, `sysctl`)으로 확인한 것만 고치고 확인하지 못한 것은 미확인으로 표시하거나 바꾸지 않음. 뒤 차례가 앞 차례의 잘못을 바로잡은 예: 없는 sysctl 이름 `kernel.panic_on_oom`→`vm.panic_on_oom`, Elasticsearch 템플릿 우선순위 권장 200→500 초과, Python `__cached__` 설명, MySQL `EXPLAIN ANALYZE` 지원 문장, docker prune 주석, Hotpatch 2022 문장. 표 정렬 스크립트가 `\|`를 칸 구분자로 잘라 손상한 표 행 7개는 복원함. 바뀐 문서의 마지막 업데이트 날짜 갱신. 문서 이동·삭제·지침 변경은 하지 않음(공개 범위 판단이 필요한 2건은 제안으로 남김). 되돌리기는 이 commit revert
 - SEC-20261218-CRYPTO 암호화와 해싱 개념 문서 추가 (2026-12-18, 사용자 직접 요청 "인프라 관점에서의 암호화, 해싱에 대한 문서" → "작성 진행"): [암호화와 해싱 개념](../04_security/hardening/encryption_hashing_concepts.md) 새 문서. 암호화·해싱·HMAC·전자서명·인코딩 구분, 비밀번호 저장, 인프라 위치별 적용과 한계, 선택 기준, 키 관리, 확인 명령을 정리하고 제품별 설정은 기존 문서로 연결. 해시·HMAC·서명·`gpg` 명령은 실행해 확인했고 NIST IR 8547 본문의 알고리즘별 기한은 미확인. `04_security/README.md` 문서 수 27→28, 루트 README 행 추가
 - INFRA-20261217-REGION AWS 리전 코드와 약칭 전체 목록 추가 (2026-12-17, "인프라 간단한 작업" 세션 배정, 사용자 지시 "32 repo에 문서 리전 전체 따로 문서 생성 요청"): [AWS 리전 코드와 약칭](../02_infrastructure/cloud_aws/aws_region_codes.md) 새 문서. AWS CLI 2.34.30 botocore `endpoints.json`에서 상용 34·중국 2·GovCloud 2, 모두 38개를 추출하고 공식 문서 AWS Regions의 상용 34개와 대조(일치, `sa-east-1` 표기만 공식 문서 따름). 옵트인 필요 여부(17개 필요), 긴·짧은 약칭 규칙, 짧은 형식 겹침 4종, 목록 갱신 명령. 격리 리전과 유럽 주권 클라우드는 제외. [약어 문서](../02_infrastructure/cloud_aws/aws_naming_abbreviations.md) 4절에 링크 1줄, 루트·02 README 목록 갱신(cloud_aws 20→21). 되돌리기는 이 commit revert
 - INFRA-20261217-ABBR AWS 약어와 이름 규칙 문서 추가 (2026-12-17, "인프라 간단한 작업" 세션 배정, 사용자 지시 "관련 약어를 32 repo에 문서로 만들 수 있도록 요청 진행"): [AWS 약어와 이름 규칙](../02_infrastructure/cloud_aws/aws_naming_abbreviations.md) 새 문서. 환경 약어 10개와 규모별 조합, AWS CLI 예시 출력으로 확인한 리소스 ID 접두사 26개, 리전 약칭(짧은 형식의 겹침 주의), 이름 구성과 글자·길이 규칙, VPC 피어링 이름 형식 비교. 배정 초안의 출처 중 태그 백서 두 페이지는 백서 첫 페이지로 넘어가 현재 페이지로 바꾸었고, 403인 Trend Micro 글과 이름 형식 근거가 없는 Gruntwork 페이지는 빼고 AWS Builder Center 글로 `-to-` 예를 확인. 루트·02 README 목록 갱신(cloud_aws 19→20). 되돌리기는 이 commit revert
@@ -1304,6 +1305,6 @@
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

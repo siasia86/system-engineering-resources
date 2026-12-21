@@ -63,6 +63,8 @@ adb devices
 
 🟡 "unauthorized" 상태 시 기기 화면에서 USB 디버깅 허용을 승인합니다.
 
+🟡 USB 디버깅이 켜진 기기는 승인된 PC에서 앱 설치·데이터 조회가 가능합니다. 작업이 끝나면 USB 디버깅을 끄고, 공용 PC를 승인했다면 개발자 옵션의 "USB 디버깅 권한 승인 취소"로 승인 기록을 지웁니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -105,6 +107,7 @@ adb shell dumpsys dropbox --print | grep -A 20 "crash"
 adb shell dumpsys dropbox --print | grep -A 20 "anr"
 
 # ANR 트레이스 파일 목록 (네이티브 크래시 tombstone은 /data/tombstones/)
+# 일반 판매 기기는 shell 권한으로 두 폴더를 읽지 못할 수 있음 → adb bugreport ZIP의 FS/data/anr/·FS/data/tombstones/에서 확인
 adb shell ls /data/anr/ 2>/dev/null
 ```
 
@@ -190,6 +193,8 @@ adb bugreport bugreport_$(date +%Y%m%d).zip
 설정 → 개발자 옵션 → 버그 보고서 가져오기
 ```
 
+🟡 버그 리포트와 logcat에는 계정 이름, 기기 식별자, 위치, 앱이 남긴 토큰·URL 같은 개인 정보가 들어 있을 수 있습니다. 게임사·포럼에 올리기 전에 내용을 확인하고 필요한 구간만 잘라 보냅니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -200,6 +205,7 @@ adb bugreport bugreport_$(date +%Y%m%d).zip
 - ADB Command Reference: [developer.android.com/tools/adb](https://developer.android.com/tools/adb) — ★★★☆☆
 - Samsung Knox Whitepaper: [docs.samsungknox.com/admin/fundamentals/whitepaper](https://docs.samsungknox.com/admin/fundamentals/whitepaper/) — ★★★☆☆
 - Ubuntu adb 패키지: [packages.ubuntu.com/noble/adb](https://packages.ubuntu.com/noble/adb) — ★★★☆☆
+- Android Developers — 버그 리포트 캡처·ZIP 구조(`FS` 폴더에 기기 파일 복사): [developer.android.com/studio/debug/bug-report](https://developer.android.com/studio/debug/bug-report) — ★★★☆☆ (확인일 2026-12-21)
 - AOSP Debugging Native Crashes: [source.android.com/docs/core/tests/debug](https://source.android.com/docs/core/tests/debug) — ★★★☆☆
 - Android Developers — `Settings.Global`(`ADB_ENABLED`·`DEVELOPMENT_SETTINGS_ENABLED`, 앱에서 읽기 가능): [developer.android.com](https://developer.android.com/reference/android/provider/Settings.Global) — ★★★☆☆
 
@@ -220,6 +226,6 @@ adb bugreport bugreport_$(date +%Y%m%d).zip
 
 **작성일**: 2026-07-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

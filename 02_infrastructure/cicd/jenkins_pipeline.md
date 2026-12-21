@@ -659,7 +659,8 @@ pipeline {
         AWS_REGION     = 'ap-northeast-1'
         AWS_ACCOUNT_ID = '123456789012'
         ECR_REPO       = 'my-app'
-        IMAGE_TAG      = "${env.BRANCH_NAME}-${env.BUILD_NUMBER}"
+        // feature/x 같은 브랜치 이름의 '/'는 Docker 태그에 쓸 수 없으므로 바꿈
+        IMAGE_TAG      = "${env.BRANCH_NAME.replaceAll('[^A-Za-z0-9_.-]', '-')}-${env.BUILD_NUMBER}"
         ECR_URI        = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPO}"
     }
 
@@ -676,13 +677,20 @@ pipeline {
             steps {
                 // BuildKit은 이미지에 inline cache 메타데이터가 있어야 --cache-from이 효과를 냅니다.
                 // BUILDKIT_INLINE_CACHE=1로 빌드·push한 이미지를 다음 빌드의 캐시 원본으로 씁니다.
-                sh "docker build --build-arg BUILDKIT_INLINE_CACHE=1 --cache-from ${ECR_URI}:latest -t ${ECR_URI}:${IMAGE_TAG} -t ${ECR_URI}:latest ."
+                sh "docker build --build-arg BUILDKIT_INLINE_CACHE=1 --cache-from ${ECR_URI}:latest -t ${ECR_URI}:${IMAGE_TAG} ."
             }
         }
 
         stage('Push') {
             steps {
-                sh "docker push ${ECR_URI}:${IMAGE_TAG} && docker push ${ECR_URI}:latest"
+                sh "docker push ${ECR_URI}:${IMAGE_TAG}"
+            }
+        }
+
+        stage('Push latest') {
+            when { branch 'main' }   // latest는 main 이미지만 가리키게 함
+            steps {
+                sh "docker tag ${ECR_URI}:${IMAGE_TAG} ${ECR_URI}:latest && docker push ${ECR_URI}:latest"
             }
         }
 
@@ -704,6 +712,10 @@ pipeline {
 }
 ```
 
+- 모든 브랜치가 `latest`를 push하면 feature 브랜치 이미지가 운영 태그를 덮어쓰고, ECS가 scale-out·재시작할 때 그 이미지를 받습니다. 위 예는 `latest` push를 main으로 제한합니다.
+- `--force-new-deployment`는 task definition을 바꾸지 않고 다시 배포합니다. task definition이 `latest`를 가리킬 때만 새 이미지가 반영되므로, 되돌리기와 추적이 필요한 운영에서는 `IMAGE_TAG`로 새 task definition revision을 등록해 배포합니다.
+- ECR 저장소에 태그 불변성(`IMMUTABLE`)을 켜면 `latest`를 다시 push할 수 없습니다. 이때는 빌드별 태그로만 배포하거나, 특정 태그만 변경을 허용하는 제외 필터 설정(`IMMUTABLE_WITH_EXCLUSION`)을 검토합니다.
+
 ### 태그 전략
 
 | 태그 패턴                   | 용도                    |
@@ -716,8 +728,11 @@ pipeline {
 ```groovy
 // Git 태그 기반 이미지 태그
 def gitTag = sh(script: 'git describe --tags --exact-match 2>/dev/null || echo ""', returnStdout: true).trim()
-def imageTag = gitTag ?: "${env.BRANCH_NAME}-${env.BUILD_NUMBER}"
+// 브랜치 이름의 '/' 등 Docker 태그에 쓸 수 없는 문자는 '-'로 바꿈 (Git 태그도 같은 규칙으로 정리)
+def imageTag = (gitTag ?: "${env.BRANCH_NAME}-${env.BUILD_NUMBER}").replaceAll('[^A-Za-z0-9_.-]', '-')
 ```
+
+Git 태그로 빌드하려면 checkout에서 태그를 가져와야 합니다. shallow clone이나 태그를 받지 않는 checkout 설정에서는 `git describe`가 빈 값을 돌려주어 브랜치 기반 태그로 대체됩니다.
 
 ### 멀티스테이지 빌드 캐시 활용
 
@@ -858,6 +873,6 @@ stage('Integration Test') {
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

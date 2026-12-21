@@ -68,7 +68,7 @@ fi
 | `~/.bashrc` 로드    | ✅                        | ❌                                  |
 | `/etc/profile` 로드 | ✅ (login shell)          | ❌ (login shell이면 읽음)           |
 | job control         | ✅ (`Ctrl+Z`, `fg`, `bg`) | ❌                                  |
-| alias 사용          | ✅                        | ❌ (별도 source 필요)               |
+| alias 사용          | ✅                        | ❌ (`shopt -s expand_aliases` 필요) |
 | `$-` 의 `i` 플래그  | 포함                      | 미포함                              |
 
 ### 쉘 종류 조합
@@ -218,11 +218,17 @@ PATH=/usr/local/bin:/usr/bin:/bin
 # bash -i 로 interactive 강제 (출력 주의)
 bash -i -c 'your_alias_command'
 
-# 권장: alias 대신 함수 사용
-# ~/.bashrc
+# 스크립트에서 alias를 쓰려면 정의를 읽기 전에 alias 확장을 켬
+# (non-interactive bash는 source로 alias를 정의해도 기본으로 확장하지 않음)
+shopt -s expand_aliases
+source ~/my_aliases.sh
+
+# 권장: alias 대신 함수 사용 (별도 파일에 두고 source)
+# ~/my_funcs.sh
 my_func() { ls -la "$@"; }
 # 스크립트에서
-source ~/.bashrc && my_func /var/log
+source ~/my_funcs.sh && my_func /var/log
+# Debian·Ubuntu 기본 ~/.bashrc는 non-interactive면 앞부분에서 return하므로 그 뒤에 정의한 함수는 읽히지 않음
 ```
 
 ### SSH 원격 명령 실행 시 환경변수
@@ -337,6 +343,6 @@ sudo rm /etc/profile.d/my_setting.sh
 
 **작성일**: 2026-04-28
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

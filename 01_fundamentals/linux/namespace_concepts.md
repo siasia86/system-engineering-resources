@@ -136,7 +136,7 @@ Container:          └── eth0 (172.17.0.2) <- container side
 ip link show | grep veth
 
 # 컨테이너 네트워크 namespace에 직접 진입
-nsenter -t <pid> --net ip addr
+sudo nsenter -t <pid> --net ip addr
 ```
 
 컨테이너끼리 통신은 docker0 브리지를 통해 이루어집니다. `--network host` 옵션을 주면 net namespace를 공유하여 호스트 네트워크를 직접 사용합니다.
@@ -355,7 +355,7 @@ VM 안에서도 `/proc/<pid>/ns`는 존재합니다. 단 관리 주체와 의미
 
 ```bash
 # Docker: 호스트에서 컨테이너 net namespace 진입
-nsenter -t <container_pid> --net ip addr
+sudo nsenter -t <container_pid> --net ip addr
 # → 컨테이너 네트워크 인터페이스 확인 가능
 
 # VM: 호스트에서 VM namespace 진입 불가
@@ -439,7 +439,9 @@ sudo ip netns add test_ns
 
 # namespace 안에서 명령 실행
 sudo ip netns exec test_ns ip addr
-sudo ip netns exec test_ns ping 127.0.0.1
+# 새 namespace의 lo는 DOWN 상태라 먼저 올려야 127.0.0.1 ping이 됨
+sudo ip netns exec test_ns ip link set lo up
+sudo ip netns exec test_ns ping -c 3 127.0.0.1
 
 # veth pair로 호스트와 연결
 sudo ip link add veth0 type veth peer name veth1
@@ -450,7 +452,7 @@ sudo ip link set veth0 up
 sudo ip netns exec test_ns ip link set veth1 up
 
 # 통신 확인
-sudo ip netns exec test_ns ping 10.0.0.1
+sudo ip netns exec test_ns ping -c 3 10.0.0.1
 
 # 정리
 sudo ip netns del test_ns
@@ -558,6 +560,6 @@ sudo sysctl --system
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

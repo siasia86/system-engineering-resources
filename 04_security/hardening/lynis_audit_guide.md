@@ -55,9 +55,10 @@ Lynis는 Linux·macOS·BSD 등 UNIX 계열 시스템에서 직접 실행하는 �
 ### CISOfy 저장소 (Debian/Ubuntu)
 
 ```bash
+sudo install -d -m 0755 /etc/apt/keyrings
 curl -fsSL https://packages.cisofy.com/keys/cisofy-software-public.key \
-  | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/cisofy-software-public.gpg
-echo "deb [arch=amd64,arm64 signed-by=/etc/apt/trusted.gpg.d/cisofy-software-public.gpg] https://packages.cisofy.com/community/lynis/deb/ stable main" \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/cisofy-software-public.gpg
+echo "deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/cisofy-software-public.gpg] https://packages.cisofy.com/community/lynis/deb/ stable main" \
   | sudo tee /etc/apt/sources.list.d/cisofy-lynis.list
 sudo apt update
 sudo apt install lynis
@@ -65,6 +66,8 @@ sudo apt install lynis
 # 배포판 패키지가 대신 설치되지 않았는지 확인
 apt-cache policy lynis
 ```
+
+키는 `/etc/apt/trusted.gpg.d/`가 아니라 `/etc/apt/keyrings/`에 둡니다. `trusted.gpg.d`의 키는 `signed-by`가 없는 모든 저장소의 서명 확인에 쓰이므로, 외부 저장소 키는 운영자 관리용 권장 위치(`/etc/apt/keyrings`)에 두고 `signed-by`로 이 저장소에만 연결합니다(sources.list(5)). 같은 man 페이지는 `/usr/share/keyrings`를 패키지가 관리하는 키링 위치로 둡니다. 배포처 설치 안내가 `/usr/share/keyrings`를 쓰는 경우(이 폴더의 Trivy·Vault 문서 등)도 `signed-by`로 해당 저장소에만 연결하므로 범위 제한 효과는 같습니다.
 
 배포판 저장소의 옛 버전이 계속 선택되면 `/etc/apt/preferences.d/`에 pin 설정을 두어 CISOfy 저장소를 우선합니다.
 
@@ -460,6 +463,6 @@ diff <(items reports/web01-2026-11-01.dat) <(items reports/web01-2026-11-08.dat)
 
 **작성일**: 2026-11-05
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

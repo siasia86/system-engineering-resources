@@ -42,7 +42,7 @@ fn read_bytes(path: &str) -> io::Result<Vec<u8>> {
 
 ```rust
 use std::fs::{self, File, OpenOptions};
-use std::io::Write;
+use std::io::{self, Write};
 
 // 전체 덮어쓰기
 fn write_all(path: &str, content: &str) -> io::Result<()> {
@@ -70,6 +70,7 @@ fn atomic_write(path: &str, content: &str) -> io::Result<()> {
 
 ```rust
 use std::fs;
+use std::io;
 use std::path::Path;
 
 fn find_log_files(dir: &str) -> io::Result<Vec<String>> {
@@ -105,6 +106,7 @@ fn find_recursive(dir: &Path, ext: &str) -> io::Result<Vec<String>> {
 
 ```rust
 use std::fs;
+use std::io;
 use std::os::unix::fs::MetadataExt;
 
 fn file_info(path: &str) -> io::Result<()> {
@@ -156,6 +158,7 @@ fn path_operations() {
 ### 외부 명령 실행
 
 ```rust
+use std::io;
 use std::process::Command;
 
 // 단순 실행
@@ -198,6 +201,7 @@ fn get_disk_usage() -> io::Result<String> {
 ### 파이프 연결
 
 ```rust
+use std::io;
 use std::process::{Command, Stdio};
 
 fn grep_logs(pattern: &str, logfile: &str) -> io::Result<String> {
@@ -318,6 +322,7 @@ fn main() {
 
 ```rust
 use std::fs;
+use std::io;
 use std::thread;
 use std::time::Duration;
 
@@ -362,6 +367,9 @@ fn cpu_usage_percent() -> io::Result<f64> {
 ### 메모리 정보
 
 ```rust
+use std::fs;
+use std::io;
+
 fn memory_info() -> io::Result<(u64, u64)> {
     let content = fs::read_to_string("/proc/meminfo")?;
     let mut total = 0u64;
@@ -388,6 +396,9 @@ fn parse_meminfo_value(line: &str) -> u64 {
 ### 디스크 I/O (diskstats)
 
 ```rust
+use std::fs;
+use std::io;
+
 fn disk_io_stats(device: &str) -> io::Result<(u64, u64)> {
     let content = fs::read_to_string("/proc/diskstats")?;
     for line in content.lines() {
@@ -418,6 +429,7 @@ libc = "0.2"
 ```rust
 use libc::{statvfs, c_char};
 use std::ffi::CString;
+use std::io;
 use std::mem;
 
 fn disk_free(path: &str) -> io::Result<(u64, u64)> {
@@ -467,6 +479,7 @@ fn restart_service(pid: i32) -> nix::Result<()> {
 
 ```rust
 use std::fs;
+use std::io;
 use std::path::Path;
 
 fn rotate_log(log_path: &str, max_files: u32) -> io::Result<()> {
@@ -494,6 +507,8 @@ fn rotate_log(log_path: &str, max_files: u32) -> io::Result<()> {
 
 ```rust
 use std::fs;
+use std::io;
+use std::path::Path;
 use std::process;
 
 fn write_pid(pid_file: &str) -> io::Result<()> {
@@ -523,6 +538,8 @@ fn ensure_single_instance(pid_file: &str) -> io::Result<()> {
     write_pid(pid_file)
 }
 ```
+
+위 방식은 "있는지 확인 → 쓰기" 사이에 다른 프로세스가 끼어들 수 있고, PID가 재사용되면 다른 프로세스를 실행 중으로 잘못 판단할 수 있습니다. 확실히 하나만 실행해야 하면 PID 파일에 `flock(2)` 같은 파일 잠금을 잡아 두는 방식이나 systemd 서비스 관리에 맡기는 방식을 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -569,6 +586,6 @@ fn ensure_single_instance(pid_file: &str) -> io::Result<()> {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

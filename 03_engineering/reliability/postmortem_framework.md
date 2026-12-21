@@ -32,15 +32,15 @@
 | 학습 목적          | 처벌이 아닌 개선을 위한 과정                      |
 | 투명성             | Postmortem은 조직 전체에 공유                     |
 
-> Blameless 문화는 의료/항공 산업의 "Just Culture" 개념에서 유래했습니다. Google SRE Book Ch.15에서 이를 소프트웨어 엔지니어링에 적용했습니다.
+> Google SRE Book Ch.15는 blameless 문화가 실수가 치명적일 수 있는 의료·항공(avionics) 산업에서 유래했다고 설명하고, 이를 소프트웨어 운영에 적용합니다.
 > — https://sre.google/sre-book/postmortem-culture/
 
 ### Google 원칙 (SRE Book Ch.15)
 
-- 모든 SEV-1/SEV-2 장애에 대해 Postmortem 작성 필수
-- Action items는 버그 트래커에 등록, 담당자/기한 명시
-- Postmortem 리뷰 미팅 필수 (작성만으로는 불충분)
-- "Blameless" 하지만 "Accountable" — 개선 책임은 존재
+- 작성 기준(트리거)을 사고 전에 정해 둠. SRE Book이 드는 흔한 트리거: 기준을 넘은 사용자 가시 중단·저하, 종류와 관계없는 데이터 손실, 온콜 엔지니어의 개입(릴리스 롤백, 트래픽 우회 등), 기준을 넘은 해결 시간, 모니터링 실패(대개 사람이 장애를 발견한 경우)
+- 리뷰를 거쳐야 완성됨 ("An unreviewed postmortem might as well never have existed.")
+- Action items는 담당자와 추적 번호를 두고 끝까지 추적 (Workbook Ch.10)
+- 이 문서의 추가 기준: SEV-1/SEV-2는 모두 작성, "Blameless" 하지만 "Accountable" — 개선 책임은 존재
 
 > "Postmortems are expected after any significant undesirable event." — Google SRE Book Ch.15
 > — https://sre.google/sre-book/postmortem-culture/
@@ -242,6 +242,6 @@ Root Cause: Tooling gap — static analysis not covering new library
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

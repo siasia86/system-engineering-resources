@@ -133,8 +133,9 @@ sudo apt install nodejs npm
 ```bash
 #!/bin/bash
 
-# 미정의 변수 경고
-echo $UNDEFINED_VAR   # ← 경고 표시
+# 미정의 변수 경고 (shellcheck SC2154, 소문자가 섞인 이름만 대상)
+echo "$undefined_var"   # ← 경고 표시
+echo "$UNDEFINED_VAR"   # ← 모두 대문자면 환경 변수로 보고 경고하지 않음
 
 # 함수 정의 추적
 deploy_app() {
@@ -390,6 +391,6 @@ vim.lsp.enable({ 'terraformls', 'bashls', 'yamlls', 'pyright', 'ansiblels' })
 
 **작성일**: 2026-04-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

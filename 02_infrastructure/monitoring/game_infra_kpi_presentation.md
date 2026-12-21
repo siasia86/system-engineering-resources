@@ -65,7 +65,7 @@ systemctl status game-server.service
 | 번호 | 항목               | 설명                                                                              |
 |------|--------------------|-----------------------------------------------------------------------------------|
 | (1)  | `enabled`          | 서버(OS) 부팅 시 자동 시작되도록 설정된 상태입니다 (`systemctl enable` 으로 설정) |
-| (2)  | `preset: enabled`  | 배포판(OS)의 기본 정책에 의해 활성화된 상태를 의미합니다                          |
+| (2)  | `preset: enabled`  | 배포판(OS) preset 정책의 기본값이 enabled라는 뜻입니다 (현재 상태는 (1)이 표시)   |
 | (3)  | `active (running)` | 현재 서비스가 정상적으로 실행 중인 상태입니다                                     |
 
 > 주요 Active 상태값: `active (running)` 실행 중 / `inactive (dead)` 중지됨 / `failed` 실행 실패
@@ -113,6 +113,7 @@ ps -eo lstart,pid,cmd |  grep -i zabbix_server
 > - Load Average ≤ 코어 수: 정상 범위입니다
 > - Load Average > 코어 수: 과부하 상태이며, 프로세스가 대기 중임을 의미합니다
 > - 예) 4코어 서버에서 load average 4.0 = 100% 사용, 8.0 = 200% (대기 발생)
+> - Linux의 Load Average는 실행 대기(R)뿐 아니라 디스크 I/O 등을 기다리는 D 상태 프로세스도 포함하므로, 값이 높으면 CPU 사용률과 iowait를 함께 확인합니다
 
 ### uptime  + w
 ![uptime, w 출력 예시](../../98_image/game-infra-kpi-presentation/uptime_cmd.png)
@@ -539,12 +540,13 @@ ss -ntp | grep -i "game-server" | wc -l
 
 netstat -ntp | grep -i  "game-server" | wc -l
 
-# 시스템의 최대 연결 수 설정값을 확인합니다.
+# listen 대기열(backlog) 상한을 확인합니다 (최대 연결 수가 아니라 accept 전 대기 연결 수의 상한입니다).
 cat /proc/sys/net/core/somaxconn
 sysctl -a | grep -i max_syn
 
 # 파일 디스크립터 사용량을 확인합니다 (동접 증가 시 fd 부족에 주의하셔야 합니다)
-ls /proc/$(pgrep game-server)/fd | wc -l
+# (pgrep이 PID를 여러 개 돌려줄 수 있으므로 PID마다 셉니다. -x는 이름이 정확히 같은 프로세스만 고릅니다)
+for pid in $(pgrep -x game-server); do echo "$pid $(ls /proc/$pid/fd | wc -l)"; done
 cat /proc/sys/fs/file-max
 ```
 
@@ -606,6 +608,8 @@ sysctl -p
 # gameuser  hard  nofile  1000000
 ```
 
+🟡 `ip_local_port_range`는 서버가 밖으로 맺는 연결의 출발 포트 범위이며 들어오는 동접 수와는 관계가 없습니다. 범위를 1024부터 넓히면 게임 서버·DB 같은 서비스 포트(예: 7777, 3306)를 임시 포트가 먼저 차지해 서비스 시작이 실패할 수 있으므로, 사용 중인 서비스 포트를 `net.ipv4.ip_local_reserved_ports`로 예약하거나 범위를 서비스 포트 위로 잡습니다. `/etc/security/limits.conf`는 PAM 로그인 세션에만 적용되고 systemd 서비스에는 적용되지 않으므로, 서비스는 아래처럼 unit의 `LimitNOFILE`로 설정합니다.
+
 #### ubuntu-24.04 mysql systemd
 ```bash
 # /etc/security/limits.conf 에서 조절했는데 수치가 반영되지 않는 경우
@@ -662,16 +666,16 @@ CCU 증가에 대응하기 위해 Auto Scaling을 구성할 때, CPU/Memory 외�
 
 **사전 정의 메트릭:**
 
-| 메트릭                       | 서비스    | 설명                                           |
-|------------------------------|-----------|------------------------------------------------|
-| CPU Utilization              | EC2, ECS  | 가장 일반적인 기준입니다                       |
-| Network In/Out               | EC2       | 네트워크 트래픽 기반입니다                     |
-| ALB Request Count Per Target | ALB + EC2 | 인스턴스당 요청 수 기반입니다                  |
-| Target Response Time         | ALB       | 응답 시간 기반입니다 (지연 증가 시 스케일아웃) |
-| SQS Queue Depth              | SQS + EC2 | 대기열 메시지 수 기반입니다                    |
-| ECS Service Average Memory   | ECS       | ECS 서비스 메모리 사용률입니다                 |
-| DynamoDB Read/Write Capacity | DynamoDB  | 프로비저닝된 용량 기반입니다                   |
-| RDS Connections              | Aurora    | Read Replica 수를 조절합니다                   |
+| 메트릭                       | 서비스    | 설명                                            |
+|------------------------------|-----------|-------------------------------------------------|
+| CPU Utilization              | EC2, ECS  | 가장 일반적인 기준입니다                        |
+| Network In/Out               | EC2       | 네트워크 트래픽 기반입니다                      |
+| ALB Request Count Per Target | ALB + EC2 | 인스턴스당 요청 수 기반입니다                   |
+| Target Response Time         | ALB       | 사전 정의 아님, 사용자 지정 지표로 지정합니다   |
+| SQS Queue Depth              | SQS + EC2 | 사전 정의 아님, 인스턴스당 backlog로 계산합니다 |
+| ECS Service Average Memory   | ECS       | ECS 서비스 메모리 사용률입니다                  |
+| DynamoDB Read/Write Capacity | DynamoDB  | 프로비저닝된 용량 기반입니다                    |
+| RDS Connections              | Aurora    | Read Replica 수를 조절합니다                    |
 
 **커스텀 메트릭 (CloudWatch Custom Metric):**
 
@@ -785,7 +789,8 @@ nload eth0
 # 리소스 사용량 상위 프로세스를 확인합니다.
 top -b -n 1 | head -20
 # 특정 프로세스의 리소스 사용량을 추적합니다.
-pidstat -p $(pgrep game-server) 1 5
+# (pgrep -d,는 여러 PID를 쉼표로 이어 pidstat -p에 넘깁니다)
+pidstat -p $(pgrep -d, -x game-server) 1 5
 ```
 
 #### Windows
@@ -932,13 +937,15 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720,4722,4725,4726} -Max
 
 ```bash
 # 동일 IP에서 대량으로 연결을 시도하는 경우를 확인합니다.
-ss -tn | awk '{print $5}' | cut -d: -f1 | sort | uniq -c | sort -rn | head -10
+# (-H로 머리줄을 빼고, 끝의 :포트와 IPv6의 [ ]를 지웁니다. cut -d: -f1은 IPv6 주소를 잘라 버립니다)
+# (dual-stack 소켓의 IPv4 접속은 ::ffff:192.0.2.1처럼 보이므로 ::ffff:를 지워 IPv4 주소와 합쳐 셉니다)
+ss -Htn | awk '{print $5}' | sed -E 's/:[0-9]+$//; s/^\[(.*)\]$/\1/; s/^::ffff://' | sort | uniq -c | sort -rn | head -10
 
 # SYN Flood 공격이 의심될 경우 SYN Cookie를 활성화합니다.
 sysctl -w net.ipv4.tcp_syncookies=1
 
-# 의심되는 IP를 긴급 차단합니다.
-iptables -A INPUT -s <의심되는 IP> -j DROP
+# 의심되는 IP를 긴급 차단합니다 (-A는 체인 끝에 붙어 앞선 ACCEPT 규칙에 먼저 걸리므로 -I로 맨 앞에 넣습니다).
+iptables -I INPUT -s <의심되는 IP> -j DROP
 
 # 연결 추적(conntrack) 테이블의 사용 현황을 확인합니다 (테이블 포화 여부 점검)
 cat /proc/sys/net/netfilter/nf_conntrack_count
@@ -1045,6 +1052,6 @@ cat /proc/sys/net/netfilter/nf_conntrack_max
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

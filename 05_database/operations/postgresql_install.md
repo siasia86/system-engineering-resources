@@ -31,9 +31,10 @@
 | PostgreSQL 15 | 2027-11 | 15.20       | ✅ 안정적                     |
 | PostgreSQL 16 | 2028-11 | 16.16       | ✅ 안정적, 운영 권장          |
 | PostgreSQL 17 | 2029-11 | 17.12       | ✅ 신규 구축 권장             |
-| PostgreSQL 18 | 2030-11 | 18.7        | ✅ 최신, 신규 구축 가능       |
+| PostgreSQL 18 | 2030-11 | 18.7        | ✅ 신규 구축 권장             |
+| PostgreSQL 19 | 2031-11 | 19.0        | 🟡 최신, 첫 마이너 후 검토    |
 
-🟡 2026-11-16 기준입니다. PostgreSQL 14는 2026-11-12 14.25를 마지막으로 지원이 끝났습니다. PostgreSQL 19는 이후 2026-11-19에 정식 출시되었으며 위 표에는 아직 반영하지 않았습니다.
+🟡 2026-12-21에 [Versioning Policy](https://www.postgresql.org/support/versioning/)에서 확인한 값입니다. PostgreSQL 14는 2026-11-12 14.25를 마지막으로 지원이 끝났습니다. PostgreSQL 19는 2026-11-19에 출시되었으며, 이 문서의 설치 예시는 18 기준입니다. 19는 확장·드라이버 호환을 확인한 뒤 도입합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -263,6 +264,8 @@ ALTER USER postgres WITH ENCRYPTED PASSWORD '<PASSWORD>';
 \q
 ```
 
+🟡 SQL 문에 비밀번호를 직접 쓰면 psql 기록 파일(`~/.psql_history`)과, `log_statement` 설정에 따라 서버 로그에 평문으로 남을 수 있습니다. psql에서는 `\password postgres`로 입력하면 해시된 값만 서버로 전송됩니다.
+
 ### 4-3. 애플리케이션 전용 계정 및 DB 생성
 
 ```sql
@@ -308,7 +311,7 @@ max_connections  = 200
 # 메모리
 shared_buffers          = 2GB   # RAM의 25% 권장
 effective_cache_size    = 6GB   # RAM의 75% 권장
-work_mem                = 64MB  # 정렬/해시 작업당 메모리
+work_mem                = 64MB  # 정렬/해시 작업당 메모리 (쿼리 하나가 여러 배 사용, 연결 수와 곱해짐)
 maintenance_work_mem    = 512MB # VACUUM, CREATE INDEX 등
 
 # WAL / 내구성
@@ -641,6 +644,6 @@ sudo -u postgres psql -c "SELECT pid, usename, datname, state, query FROM pg_sta
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

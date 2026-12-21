@@ -119,6 +119,8 @@ git config --global --list
 | `core.quotePath`     | `true`   | `false` | 한글 파일명을 8진수 대신 그대로 출력       |
 | `init.defaultBranch` | `master` | `main`  | 신규 저장소 기본 브랜치명                  |
 
+`init.defaultBranch`를 설정하지 않으면 Git 2.x의 `git init`은 `master`로 시작하고 이름이 바뀔 수 있다는 안내(hint)를 출력합니다. Git 프로젝트의 BreakingChanges 문서는 Git 3.0부터 새 저장소의 기본 브랜치명을 `main`으로 바꿀 예정이라고 밝히고 있습니다(2026-12-21 기준 최신 릴리스는 2.56.1). 버전에 따른 차이를 없애려면 위처럼 명시적으로 설정합니다.
+
 `merge.ff`와 `pull.rebase`의 동작은 [9. merge와 rebase](#9-merge와-rebase)에서 설명합니다.
 
 ### alias 설정
@@ -1001,6 +1003,6 @@ sudo chown -R $(whoami):$(whoami) /path/to/repo
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

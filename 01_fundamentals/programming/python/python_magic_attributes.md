@@ -115,8 +115,11 @@ print(greet.__doc__)  # 인사말을 반환합니다...
 # mypackage/subpackage/module.py
 print(__package__)  # mypackage.subpackage
 
-# 최상위 모듈
+# 최상위 모듈 (import된 경우)
 print(__package__)  # '' (빈 문자열)
+
+# python top.py처럼 직접 실행한 __main__ 모듈
+print(__package__)  # None
 ```
 
 ### `__cached__`
@@ -124,10 +127,13 @@ print(__package__)  # '' (빈 문자열)
 컴파일된 `.pyc` 파일의 경로를 나타냅니다. Python 3.13에서 폐기 예고되었고 3.15부터는 설정되지 않으므로 `__spec__.cached`를 사용합니다.
 
 ```python
+# my_module.py (다른 코드가 import my_module로 불러온 경우)
 print(__cached__)        # 3.14까지
 print(__spec__.cached)   # 3.15 이후에도 사용 가능
 # __pycache__/my_module.cpython-311.pyc
 ```
+
+`python my_module.py`처럼 직접 실행한 `__main__` 모듈은 `__spec__`과 `__cached__`가 모두 `None`이므로(`python -c`로 실행한 코드에는 `__cached__` 이름 자체가 없음), 위 코드는 import된 모듈 안에서만 의미 있는 값을 냅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -519,6 +525,6 @@ export PYTHONPYCACHEPREFIX=/tmp/pycache
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

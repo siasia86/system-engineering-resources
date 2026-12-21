@@ -174,43 +174,45 @@ claude plugin install spritecast@spritecast
 
 위·옆·앞·뒤 네 방향 픽셀 아트를 깎아 층(slice) 스트립을 만들고, 돌릴 수 있는 가짜 3D 스프라이트와 HTML 뷰어를 만드는 skill입니다.
 
-| 항목      | 내용                                                                        |
-|-----------|-----------------------------------------------------------------------------|
-| 저장소    | [`danielwh2/sprite-stacking`](https://github.com/danielwh2/sprite-stacking) |
-| 갱신      | 생성 2026-11-20, 마지막 push 2026-11-28                                     |
-| 라이선스  | MIT                                                                         |
-| 요구 사항 | Python 3, Pillow, NumPy                                                     |
-| 엔진 대상 | 웹 Canvas, Godot, Unity, Phaser                                             |
+- 🔵 저장소 이름 변경(2026-12-21 확인): `danielwh2/sprite-stacking`은 `danielwh2/ply2d`로 이름이 바뀌어 옛 주소가 새 저장소로 넘어갑니다. 저장소는 WebGL 없이 2D canvas에 그리는 2.5D 픽셀 아트 엔진(`ply2d`)이 되었고, skill은 `skills/sprite-stacking/`에 그대로 남아 있습니다(README: "The original standalone skill stays intact under `skills/sprite-stacking/`").
+
+| 항목      | 내용                                                                                         |
+|-----------|----------------------------------------------------------------------------------------------|
+| 저장소    | [`danielwh2/ply2d`](https://github.com/danielwh2/ply2d)(옛 이름 `danielwh2/sprite-stacking`) |
+| 갱신      | 생성 2026-11-20, 마지막 push 2026-12-17(2026-12-21 확인)                                     |
+| 라이선스  | MIT                                                                                          |
+| 요구 사항 | Python 3, Pillow, NumPy(네 방향 slicer)                                                      |
+| 엔진 대상 | 웹 Canvas, Godot, Unity, Phaser                                                              |
 
 **원문 인용과 풀이**
 
-> "An agent skill that turns four pixel art views into fake-3D sprites you can spin."
-> — [sprite-stacking README](https://github.com/danielwh2/sprite-stacking)
+> "Turns four orthographic views (top, side, front, back) into a visual-hull carved slice strip, checks it, and renders a crisp turntable for web Canvas, Godot, Unity or Phaser."
+> — [sprite-stacking SKILL.md](https://github.com/danielwh2/ply2d/blob/main/skills/sprite-stacking/SKILL.md)
 
-네 방향 그림으로 돌릴 수 있는 가짜 3D 스프라이트를 만든다는 정의입니다. 층을 쌓아 그리는 "sprite stacking" 기법을 씁니다.
+네 방향 정투영 그림으로 층 스트립을 깎고, 확인한 뒤 돌릴 수 있는 가짜 3D로 그린다는 정의입니다. 층을 쌓아 그리는 "sprite stacking" 기법을 씁니다.
 
-> "a voxel survives only where all four views cover it."
-> — [sprite-stacking README](https://github.com/danielwh2/sprite-stacking)
+> "The slicer keeps a voxel only where every view covers it"
+> — [sprite-stacking SKILL.md](https://github.com/danielwh2/ply2d/blob/main/skills/sprite-stacking/SKILL.md)
 
 깎기 원리입니다. 네 방향 그림이 모두 덮는 자리의 복셀만 남깁니다. 결정적 계산이므로 같은 입력에서 늘 같은 결과가 나옵니다.
 
 > "Sprite stacking is a long-standing indie game technique, not invented here."
-> — [sprite-stacking README](https://github.com/danielwh2/sprite-stacking)
+> — [ply2d README](https://github.com/danielwh2/ply2d)
 
-기법 자체는 오래된 인디 게임 기법이고, 이 skill은 네 방향 깎기와 agent 작업 흐름을 더했다는 선행 사례 고지입니다.
+기법 자체는 오래된 인디 게임 기법이고, 이 저장소는 런타임·가져오기 도구·엔진 어댑터와 agent 작업 흐름을 더했다는 선행 사례 고지입니다.
 
 > "Never ship a stack you have not rendered and looked at."
-> — [sprite-stacking SKILL.md](https://github.com/danielwh2/sprite-stacking/blob/main/skills/sprite-stacking/SKILL.md)
+> — [sprite-stacking SKILL.md](https://github.com/danielwh2/ply2d/blob/main/skills/sprite-stacking/SKILL.md)
 
 검증 규칙입니다. 렌더해서 직접 보지 않은 결과는 내보내지 않습니다.
 
 ```bash
-npx skills add danielwh2/sprite-stacking
+npx skills add danielwh2/ply2d
 python3 skills/sprite-stacking/scripts/views_to_slices.py views.png slices.png \
   --slices 36 --preview check.png --html viewer.html
 ```
 
-- 이미지 생성기가 없으면 agent가 Python으로 네 방향 그림을 직접 그립니다("No image generator? The agent draws the views itself in a short Python script.").
+- 이미지 생성기가 없으면 agent가 Python/PIL 스크립트로 네 방향 그림을 직접 그리는 방법을 SKILL.md가 안내합니다("Draw the four views yourself as pixel art in a short Python/PIL script").
 - 기존 프로젝트에서는 기존 렌더러를 먼저 읽고 두 번째 캔버스를 만들지 말라고 SKILL.md가 규정합니다.
 - 🔵 유료 API가 필요 없습니다. 이미지 생성 도구를 함께 쓰면 그 도구의 비용과 약관이 적용됩니다.
 
@@ -360,7 +362,7 @@ npx @el4cteo/blender-skills
 ## 참고 자료
 
 - 2D: [sprite-gen](https://github.com/aldegad/sprite-gen), [codixel](https://github.com/mankidev/codixel), [spritecast](https://github.com/Sunghwan0112/spritecast) — ★★☆☆☆ (확인일 2026-12-08)
-- 가짜 3D·VFX: [sprite-stacking](https://github.com/danielwh2/sprite-stacking), [effekseer-vfx-skill](https://github.com/kanaworksai-hue/effekseer-vfx-skill) — ★★☆☆☆ (확인일 2026-12-08)
+- 가짜 3D·VFX: [sprite-stacking(현 ply2d)](https://github.com/danielwh2/ply2d)(확인일 2026-12-21), [effekseer-vfx-skill](https://github.com/kanaworksai-hue/effekseer-vfx-skill) — ★★☆☆☆ (확인일 2026-12-08)
 - 3D: [blender-skills](https://github.com/EL4CTEO/blender-skills) — ★★☆☆☆ (확인일 2026-12-08)
 - Effekseer: [effekseer.github.io](https://effekseer.github.io/en/) — ★★★☆☆
 - [Blender Python 스크립팅](../../08_art/blender/blender_python_scripting.md)
@@ -382,6 +384,6 @@ npx @el4cteo/blender-skills
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

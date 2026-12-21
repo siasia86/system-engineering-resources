@@ -26,12 +26,12 @@ Aside는 웹사이트에 로그인한 상태와 브라우저 문맥을 이용해
 
 ## 2. 플랫폼과 시작 방법
 
-| 항목         | 확인 내용                                                                        |
-|--------------|----------------------------------------------------------------------------------|
-| macOS        | ARM64·x64 다운로드 제공; 시작 도움말은 macOS 15.0 이상 명시                      |
-| Windows      | ARM64·x64 다운로드 제공; 시작 도움말은 Windows 10 22H2 이상 또는 Windows 11 명시 |
-| Linux·모바일 | 다운로드 페이지에 없음("an AI browser for macOS and Windows")                    |
-| 버전         | 변경 이력 상단 v1.0.1125.1(2026-12-08 확인); 설치 파일 버전 미확인               |
+| 항목         | 확인 내용                                                                                            |
+|--------------|------------------------------------------------------------------------------------------------------|
+| macOS        | ARM64·x64 다운로드 제공; 시작 도움말은 macOS 15.0 이상 명시                                          |
+| Windows      | ARM64·x64 다운로드 제공; 시작 도움말은 Windows 10 22H2 이상 또는 Windows 11 명시                     |
+| Linux·모바일 | 다운로드 페이지에 없음("an AI browser for macOS and Windows")                                        |
+| 버전         | 변경 이력 상단 v1.0.1125.1(2026-12-08 확인), 2026-12-21 확인 시 v2.0.2651.161; 설치 파일 버전 미확인 |
 
 출처: [다운로드](https://aside.com/download), [시작 도움말](https://docs.aside.com/help/get-started), [변경 이력](https://docs.aside.com/changelog/native). 변경 이력 v1.0.1022.1에 "Windows ARM64 is now officially supported."가 기록되어 있습니다. 변경 이력에는 항목별 날짜가 없습니다(확인일 2026-12-08).
 
@@ -204,7 +204,7 @@ aside mcp
 - [권한 설정](https://docs.aside.com/help/security) — ★★★☆☆ (확인일 2026-12-08)
 - [개인정보 정책](https://aside.com/policy/privacy) — ★★★☆☆
 - [CLI·MCP·REPL](https://docs.aside.com/help/developers) — ★★★☆☆
-- [브라우저 변경 이력](https://docs.aside.com/changelog/native) — ★★★☆☆ (확인일 2026-12-08)
+- [브라우저 변경 이력](https://docs.aside.com/changelog/native) — ★★★☆☆ (확인일 2026-12-21)
 - [제작사 공개 벤치마크](https://github.com/at-inc/aside-benchmarks) — ★★★☆☆
 - [공식 참조 노트](../_reference/aside_browser_official_notes.md).
 
@@ -223,6 +223,6 @@ aside mcp
 
 **작성일**: 2026-10-13
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

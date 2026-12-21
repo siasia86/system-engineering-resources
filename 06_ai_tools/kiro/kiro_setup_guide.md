@@ -15,7 +15,7 @@
 Kiro CLI의 커스터마이징은 `~/.kiro/` (글로벌) 또는 `.kiro/` (프로젝트 로컬) 디렉터리 아래
 4가지 구성 요소로 이루어집니다.
 
-> 🟡 이 문서의 agent JSON·hooks·`toolsSettings` 형식은 Kiro CLI 2.x(V2 하네스) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌어 hooks는 PascalCase 배열 또는 `.kiro/hooks/*.json`, 도구 권한은 `permissions`(permissions.yaml)로 관리하며 `/upgrade-agent`로 변환합니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택합니다(최신 버전 3.8.2, 확인일 2026-12-08).
+> 🟡 이 문서의 agent JSON·hooks·`toolsSettings` 형식은 Kiro CLI 2.x(V2 하네스) 기준입니다. 3.0.0(2026-11-03)부터 대화형 실행의 기본 하네스가 V3로 바뀌어 hooks는 PascalCase 배열 또는 `.kiro/hooks/*.json`, 도구 권한은 `permissions`(permissions.yaml)로 관리하며 `/upgrade-agent`로 변환합니다. 2.x 동작은 실행마다 `kiro-cli --v2`로, 기본값으로는 `kiro-cli settings chat.agentEngine v2`로 선택합니다(최신 버전 3.13.0(2026-12-18), 확인일 2026-12-21).
 
 | 구성 요소 | 위치                | 역할                           |
 |-----------|---------------------|--------------------------------|
@@ -735,6 +735,6 @@ Task arrives
 
 **작성일**: 2026-06-09
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

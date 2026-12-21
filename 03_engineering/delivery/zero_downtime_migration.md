@@ -56,15 +56,20 @@ Phase 3: Contract
 
 ### 안전한 DDL 작업
 
-| 작업                  | MySQL (InnoDB)          | PostgreSQL                        |
-|-----------------------|-------------------------|-----------------------------------|
-| ADD COLUMN (nullable) | ✅ INSTANT (8.0.12+)    | ✅ Instant (no rewrite)           |
-| ADD COLUMN (default)  | ✅ INSTANT (8.0.12+)    | ✅ Instant (11+, virtual default) |
-| DROP COLUMN           | ✅ INSTANT (8.0.29+)    | ✅ Instant (mark only)            |
-| ADD INDEX             | ✅ INPLACE, LOCK=NONE   | ✅ CREATE INDEX CONCURRENTLY      |
-| RENAME COLUMN         | ✅ INSTANT (8.0.28+)    | ✅ Instant                        |
-| CHANGE COLUMN TYPE    | ❌ Table rebuild (위험) | ❌ ACCESS EXCLUSIVE lock (위험)   |
-| DROP INDEX            | ✅ INPLACE (메타데이터) | ✅ Instant                        |
+| 작업                  | MySQL (InnoDB)          | PostgreSQL                       |
+|-----------------------|-------------------------|----------------------------------|
+| ADD COLUMN (nullable) | ✅ INSTANT (8.0.12+)    | ✅ Instant (no rewrite)          |
+| ADD COLUMN (default)  | ✅ INSTANT (8.0.12+)    | ✅ Instant (11+, 비휘발 default) |
+| DROP COLUMN           | ✅ INSTANT (8.0.29+)    | ✅ Instant (mark only)           |
+| ADD INDEX             | ✅ INPLACE, LOCK=NONE   | ✅ CREATE INDEX CONCURRENTLY     |
+| RENAME COLUMN         | ✅ INSTANT (8.0.28+)    | ✅ Instant                       |
+| CHANGE COLUMN TYPE    | ❌ Table rebuild (위험) | ❌ ACCESS EXCLUSIVE lock (위험)  |
+| DROP INDEX            | ✅ INPLACE (메타데이터) | ✅ DROP INDEX CONCURRENTLY       |
+
+- PostgreSQL의 ADD COLUMN default가 즉시 끝나는 것은 상수처럼 비휘발(non-volatile) 값일 때뿐입니다. `clock_timestamp()` 같은 휘발성 default, stored generated column, identity column은 테이블 전체를 다시 씁니다.
+- PostgreSQL의 일반 `DROP INDEX`는 테이블에 ACCESS EXCLUSIVE 잠금을 잡으므로 운영 중에는 `DROP INDEX CONCURRENTLY`를 씁니다. MySQL의 INSTANT ADD COLUMN은 8.0.29 전에는 마지막 열에만 추가할 수 있습니다.
+- RENAME COLUMN은 DB에서는 즉시 끝나도 이전 이름을 쓰는 코드가 곧바로 실패합니다. 두 버전이 공존하는 배포에서는 새 컬럼 추가 → 듀얼 쓰기 → 이전 컬럼 제거로 나눕니다.
+- 즉시 끝나는 DDL도 메타데이터 잠금(MySQL)·ACCESS EXCLUSIVE 잠금(PostgreSQL)을 잠깐 잡습니다. 긴 트랜잭션이 잠금을 쥐고 있으면 DDL과 그 뒤의 일반 쿼리까지 대기열에 쌓이므로, `lock_wait_timeout`(MySQL)·`lock_timeout`(PostgreSQL)을 짧게 두고 실패하면 재시도합니다.
 
 ### 위험한 작업 → 안전한 대안
 
@@ -72,8 +77,17 @@ Phase 3: Contract
 |----------------------------|-------------------------------------------------|
 | ALTER COLUMN TYPE          | 새 컬럼 추가 → 듀얼 쓰기 → 이전 컬럼 제거       |
 | RENAME TABLE               | 새 테이블 생성 → 트리거/CDC → 이전 테이블 제거  |
-| ADD NOT NULL (기존 데이터) | ADD NULLABLE → Backfill → ADD CONSTRAINT        |
+| ADD NOT NULL (기존 데이터) | ADD NULLABLE → Backfill → 제약 추가(아래 참고)  |
 | Large table ADD INDEX      | CREATE INDEX CONCURRENTLY (PG) / pt-osc (MySQL) |
+
+PostgreSQL에서 기존 컬럼에 NOT NULL을 걸 때는 전체 검사 동안 쓰기를 막지 않도록 다음 순서를 씁니다. `SET NOT NULL`은 유효한 `CHECK (... IS NOT NULL)` 제약이 있으면 테이블 전체 검사를 건너뜁니다(PostgreSQL 12+).
+
+```sql
+ALTER TABLE orders ADD CONSTRAINT orders_status_not_null CHECK (status IS NOT NULL) NOT VALID;
+ALTER TABLE orders VALIDATE CONSTRAINT orders_status_not_null;  -- weaker lock, allows writes
+ALTER TABLE orders ALTER COLUMN status SET NOT NULL;            -- scan skipped
+ALTER TABLE orders DROP CONSTRAINT orders_status_not_null;
+```
 
 ## 4. 데이터 마이그레이션
 
@@ -186,7 +200,7 @@ rollback_action:
 |-------------------------|---------------------------------|---------------------------|
 | gh-ost (GitHub)         | MySQL Online DDL                | Trigger-free, binlog 기반 |
 | pt-online-schema-change | MySQL Online DDL                | Trigger 기반, 검증됨      |
-| PG logical replication  | PostgreSQL 이관                 | DDL 수동 복제 필요        |
+| PG logical replication  | PostgreSQL 이관                 | DDL·시퀀스 값 미복제      |
 | AWS DMS                 | Cross-engine/cross-account 이관 | Full load + CDC           |
 | Debezium                | CDC (Kafka Connect)             | 다양한 DB 지원            |
 | Flyway / Liquibase      | 스키마 버전 관리                | CI/CD 연동                |
@@ -263,6 +277,6 @@ rollback_action:
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

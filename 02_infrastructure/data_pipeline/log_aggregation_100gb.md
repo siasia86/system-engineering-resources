@@ -109,6 +109,8 @@ ingest (raw JSON)
 
 수집한 원본 JSON은 OpenSearch(30일 검색·조회)와 S3 Standard(90일)에 각각 적재하고, S3 객체는 90일 후 Glacier Instant로 전환해 5년까지 감사 원본(Parquet)으로 보관합니다.
 
+🟡 Logstash의 S3 출력 플러그인은 `json_lines`·`line` 같은 텍스트 codec으로 쓰며 Parquet를 직접 만들지 않습니다. Parquet로 보관하려면 Amazon Data Firehose의 레코드 형식 변환(JSON → Parquet, Glue Data Catalog 스키마 필요)을 거치거나, JSON을 S3에 적재한 뒤 Glue ETL·Athena CTAS로 변환하는 단계를 둡니다. 변환 단계를 두면 그 비용(5절 표에 없음)이 추가됩니다.
+
 ### 용량 추산
 
 | 구간         | 압축률 | 일일  | 연간  | 5년   |
@@ -182,6 +184,6 @@ OpenSearch는 30일만 보관하므로 연간·5년 누적 대신 상주 용량�
 
 **작성일**: 2026-06-18
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

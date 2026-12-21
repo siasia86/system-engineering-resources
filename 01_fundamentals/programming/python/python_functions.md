@@ -316,9 +316,9 @@ import time
 
 def timer(func):
     def wrapper(*args, **kwargs):
-        start = time.time()
+        start = time.perf_counter()  # 소요 시간은 단조 시계로 측정
         result = func(*args, **kwargs)
-        end = time.time()
+        end = time.perf_counter()
         print(f"{func.__name__} 실행 시간: {end - start:.4f}초")
         return result
     return wrapper
@@ -807,6 +807,6 @@ print(greet.__name__)  # greet
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

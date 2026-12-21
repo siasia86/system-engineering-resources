@@ -37,9 +37,13 @@ echo "[2] nginx stable 레포 추가"
 if ls /etc/apt/sources.list.d/nginx*.list > /dev/null 2>&1; then
   echo "    nginx 레포 이미 존재 — 스킵"
 else
+  # 키는 이 저장소에만 쓰이도록 signed-by로 묶음 (trusted.gpg.d에 두면 모든 저장소에 적용됨)
   curl -sSL https://nginx.org/keys/nginx_signing.key \
-    | gpg --dearmor -o /etc/apt/trusted.gpg.d/nginx.gpg
-  echo "deb https://nginx.org/packages/ubuntu $(lsb_release -cs) nginx" \
+    | gpg --dearmor -o /usr/share/keyrings/nginx-archive-keyring.gpg
+  # 지문을 nginx.org 안내 값(https://nginx.org/en/linux_packages.html)과 대조
+  gpg --dry-run --quiet --no-keyring --import --import-options import-show \
+    /usr/share/keyrings/nginx-archive-keyring.gpg
+  echo "deb [signed-by=/usr/share/keyrings/nginx-archive-keyring.gpg] https://nginx.org/packages/ubuntu $(lsb_release -cs) nginx" \
     > /etc/apt/sources.list.d/nginx-stable.list
 fi
 apt-get update -qq

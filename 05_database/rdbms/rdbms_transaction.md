@@ -39,6 +39,8 @@ START TRANSACTION;
 COMMIT;
 ```
 
+PostgreSQL은 트랜잭션 안에서 문장 하나가 오류를 내면 트랜잭션 전체가 중단(aborted) 상태가 되어 이후 문장이 모두 거부됩니다. `ROLLBACK` 또는 오류 전에 만든 SAVEPOINT로 `ROLLBACK TO SAVEPOINT`를 해야 계속할 수 있습니다. MySQL InnoDB는 대부분의 문장 오류에서 그 문장만 롤백하고 트랜잭션은 유지합니다(데드락은 트랜잭션 전체를 롤백, Lock 대기 시간 초과는 기본적으로 해당 문장만 롤백).
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -84,6 +86,8 @@ SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
 SHOW transaction_isolation;
 SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 ```
+
+PostgreSQL은 READ UNCOMMITTED를 지정해도 READ COMMITTED로 동작하므로 Dirty Read가 발생하지 않습니다. PostgreSQL의 REPEATABLE READ·SERIALIZABLE에서는 동시 수정 충돌 시 `could not serialize access` 오류(SQLSTATE `40001`)로 트랜잭션이 실패할 수 있으므로, 애플리케이션이 트랜잭션 전체를 재시도하도록 작성해야 합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -152,13 +156,16 @@ T2: LOCK B → LOCK A 대기
 
 ### 탐지 및 해결
 
+InnoDB와 PostgreSQL은 데드락을 자동으로 탐지해 한 트랜잭션을 롤백합니다(InnoDB: 오류 1213, PostgreSQL: SQLSTATE `40P01`). 롤백된 쪽은 애플리케이션에서 트랜잭션 전체를 다시 실행해야 합니다.
+
 ```sql
 -- MySQL: 데드락 로그 확인
 SHOW ENGINE INNODB STATUS\G
 -- LATEST DETECTED DEADLOCK 섹션 확인
 
--- PostgreSQL: 데드락 로그
--- postgresql.conf: log_lock_waits = on, deadlock_timeout = 1s
+-- PostgreSQL: 데드락은 기본으로 서버 로그에 ERROR로 기록됨
+-- 긴 Lock 대기까지 기록: postgresql.conf의 log_lock_waits = on, deadlock_timeout = 1s
+-- (log_lock_waits 기본값: 18 이하 off, 19부터 on)
 SELECT * FROM pg_locks WHERE NOT granted;
 ```
 
@@ -267,6 +274,6 @@ SELECT * FROM inventory WHERE product_id = 1 FOR SHARE;
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

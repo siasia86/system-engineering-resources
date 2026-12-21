@@ -69,7 +69,7 @@ GitLab Events API에는 인스턴스 전체 사용자의 이벤트를 한 번에
 sudo gitlab-rails console
 
 # Rails console 내
-user = User.find_by_username('root')
+user = User.find_by_username('grafana-bot')   # 대상 프로젝트만 볼 수 있는 전용 계정
 token = user.personal_access_tokens.create(
   name: 'grafana-readonly',
   scopes: ['read_api', 'read_user'],
@@ -77,6 +77,8 @@ token = user.personal_access_tokens.create(
 )
 puts token.token
 ```
+
+🟡 `root` 같은 관리자 계정에 토큰을 만들면 `read_api` 범위라도 인스턴스의 모든 프로젝트를 읽을 수 있습니다. Grafana 데이터 소스에 저장되는 토큰이므로 필요한 그룹·프로젝트에만 Reporter 이상 권한을 준 전용 계정에 발급합니다.
 
 ### API 동작 확인
 
@@ -333,6 +335,6 @@ Dashboard → Add → Row
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -44,13 +44,13 @@ interface FastEthernet0/1
 
 ### 특징
 
-| 항목      | 설명                              |
-|-----------|-----------------------------------|
-| VLAN 수   | 1개                               |
-| 태그 처리 | 수신: 태그 추가 / 송신: 태그 제거 |
-| 연결 대상 | PC, 서버, 프린터 등 엔드 디바이스 |
-| DTP 협상  | 비활성                            |
-| 보안      | 단일 VLAN이므로 상대적으로 안전   |
+| 항목      | 설명                                                              |
+|-----------|-------------------------------------------------------------------|
+| VLAN 수   | 1개                                                               |
+| 태그 처리 | 수신: 태그 추가 / 송신: 태그 제거                                 |
+| 연결 대상 | PC, 서버, 프린터 등 엔드 디바이스                                 |
+| DTP 협상  | 비트렁크로 고정 (DTP 프레임 송신 차단은 `switchport nonegotiate`) |
+| 보안      | 단일 VLAN이므로 상대적으로 안전                                   |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -434,14 +434,14 @@ ISL은 현재 거의 사용하지 않으며, 신규 환경에서는 802.1Q만 �
 
 ## 8. 모드 비교 요약
 
-| 항목            | Access          | Trunk                | Dynamic              |
-|-----------------|:---------------:|:--------------------:|:--------------------:|
-| VLAN 수         | 1개             | 여러 개              | 협상 결과에 따름     |
-| 태그            | Untagged        | Tagged (802.1Q)      | 협상 결과에 따름     |
-| 연결 대상       | 엔드 디바이스   | 스위치/라우터        | 자동 판단            |
-| DTP             | 비활성          | 기본 활성            | 활성                 |
-| 보안            | 🟢              | 🟡 Native VLAN 주의  | 🔴 DTP 악용 가능     |
-| 운영 환경 권장  | ✅              | ✅                   | ❌                   |
+| 항목           | Access                               | Trunk               | Dynamic          |
+|----------------|--------------------------------------|---------------------|------------------|
+| VLAN 수        | 1개                                  | 여러 개             | 협상 결과에 따름 |
+| 태그           | Untagged                             | Tagged (802.1Q)     | 협상 결과에 따름 |
+| 연결 대상      | 엔드 디바이스                        | 스위치/라우터       | 자동 판단        |
+| DTP            | 비트렁크 협상 (`nonegotiate`로 차단) | 기본 활성           | 활성             |
+| 보안           | 🟢                                   | 🟡 Native VLAN 주의 | 🔴 DTP 악용 가능 |
+| 운영 환경 권장 | ✅                                   | ✅                  | ❌               |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -594,6 +594,7 @@ interface range FastEthernet0/20-24
 ## 참고 자료
 
 - Cisco IOS Configuration Guide: [VLAN Configuration](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/vlan/b_179_vlan_9300_cg.html) — ★★★☆☆
+- Cisco Catalyst 2960 Configuration Guide: [Configuring VLANs](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/12-2_55_se/configuration/guide/scg_2960/swvlan.html) (Layer 2 Interface Modes 표: access도 비트렁크로 협상, `switchport nonegotiate`가 DTP 프레임 생성을 막음) — ★★★☆☆
 - Cisco Learning Network: [VLAN1 and VLAN Hopping Attack](https://learningnetwork.cisco.com/s/blogs/a0D3i000002SKPREA4/vlan1-and-vlan-hopping-attack) — ★★☆☆☆
 - IEEE 802.1Q: Virtual Bridged Local Area Networks
 - RFC 5517: Cisco Systems' Private VLANs
@@ -613,6 +614,6 @@ interface range FastEthernet0/20-24
 
 **작성일**: 2026-04-24
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

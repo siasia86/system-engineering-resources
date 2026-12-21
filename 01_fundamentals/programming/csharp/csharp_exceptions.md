@@ -260,7 +260,22 @@ catch
 }
 ```
 
-🟡 `await Task.WhenAll()` 은 `AggregateException`을 unwrap하여 **첫 번째 예외만** 던집니다. 모든 예외를 얻으려면 각 Task의 `.Exception.InnerExceptions` 프로퍼티를 순회합니다. `await` 없이 `.Wait()`을 사용하면 `AggregateException`이 그대로 전파됩니다.
+`Task.WhenAll()`이 반환한 Task를 변수에 두면 그 Task의 `.Exception.InnerExceptions`에서 모든 예외를 한 번에 읽을 수 있습니다.
+
+```csharp
+var whenAll = Task.WhenAll(tasks);
+try
+{
+    await whenAll;
+}
+catch
+{
+    foreach (var ex in whenAll.Exception!.InnerExceptions)
+        Console.WriteLine(ex.Message);
+}
+```
+
+🟡 `await Task.WhenAll()` 은 `AggregateException`을 unwrap하여 **첫 번째 예외만** 던집니다. 모든 예외를 얻으려면 `WhenAll`이 반환한 Task나 각 Task의 `.Exception.InnerExceptions` 프로퍼티를 순회합니다. 취소만 된 경우에는 `.Exception`이 `null`이므로 `IsFaulted`를 먼저 확인합니다. `await` 없이 `.Wait()`을 사용하면 `AggregateException`이 그대로 전파됩니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -291,7 +306,8 @@ catch (HttpRequestException ex)
 ### Fire-and-forget 예외 처리
 
 ```csharp
-// ❌ async void: 예외를 잡을 방법 없음
+// ❌ async void: 호출자가 예외를 잡을 방법 없음
+// 동기화 컨텍스트가 없는 콘솔·ASP.NET Core에서는 스레드 풀에서 다시 던져져 프로세스가 종료됨
 async void FireAndForget()
 {
     await Task.Delay(100);
@@ -427,6 +443,6 @@ catch (Exception ex)
 
 **작성일**: 2026-08-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

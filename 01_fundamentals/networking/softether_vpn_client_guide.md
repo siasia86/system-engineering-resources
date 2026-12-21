@@ -20,7 +20,7 @@ SoftEther VPN은 멀티 프로토콜을 지원하는 오픈소스 VPN 소프트�
 |-----------|-----------------------------------------------------|
 | 언어      | C                                                   |
 | 라이선스  | Apache 2.0                                          |
-| 최신 버전 | v4.44-9807-rtm (2026-08 기준)                       |
+| 최신 버전 | v4.44-9807-rtm (빌드 2025-04-16, 2026-12-21 확인)   |
 | GitHub    | https://github.com/SoftEtherVPN/SoftEtherVPN_Stable |
 
 ### 동작 원리
@@ -98,7 +98,7 @@ cd vpnclient
 make
 ```
 
-> `make` 실행 중 라이선스 동의 프롬프트 3회 → 각각 `1` 입력
+> v4.44 배포본의 `make`는 `ReadMeFirst_License.txt` 내용을 출력한 뒤 입력 없이 바로 `vpnclient`·`vpncmd`를 만듭니다. 사용 전에 같은 디렉터리의 라이선스 문서를 읽습니다(로컬 v4.44 Build 9807 `Makefile`·`.install.sh` 확인, 2026-12-21).
 
 ### 설치 디렉터리 이동
 
@@ -125,7 +125,7 @@ cd vpnclient
 make
 ```
 
-> `make` 실행 중 라이선스 동의 프롬프트 3회 → 각각 `1` 입력
+> v4.44 배포본의 `make`는 `ReadMeFirst_License.txt` 내용을 출력한 뒤 입력 없이 바로 `vpnclient`·`vpncmd`를 만듭니다. 사용 전에 같은 디렉터리의 라이선스 문서를 읽습니다(로컬 v4.44 Build 9807 `Makefile`·`.install.sh` 확인, 2026-12-21).
 
 ### 설치 디렉터리 이동
 
@@ -583,9 +583,9 @@ VPN Client> AccountConnect my_vpn
 # 4. 연결 상태 확인
 VPN Client> AccountStatusGet my_vpn
 
-# 5. vpncmd 종료 후 IP 할당
+# 5. vpncmd 종료 후 IP 할당 (Ubuntu 24.04는 dhcpcd, 5절 참고)
 exit
-dhclient vpn_vpn0
+dhcpcd vpn_vpn0            # Rocky Linux 8·9는 dhclient vpn_vpn0
 ip addr show vpn_vpn0
 ```
 
@@ -600,10 +600,13 @@ VPN Client> AccountStatusGet myconn
 # 2. 재연결 설정 확인 — 무한 재시도 설정 (999 = 무한)
 VPN Client> AccountRetrySet myconn /NUM:999 /INTERVAL:15
 
-# 3. Keep-Alive 활성화
+# 3. 인터넷 연결 유지(Keep Alive) 기능 활성화
 VPN Client> KeepEnable
-VPN Client> KeepSet /HOST:8.8.8.8:80 /PROTOCOL:tcp /INTERVAL:50
+# 기본값 그대로 지정한 예 (keepalive.softether.org:80, udp, 50초)
+VPN Client> KeepSet /HOST:keepalive.softether.org:80 /PROTOCOL:udp /INTERVAL:50
 ```
+
+🔵 Keep Alive 기능은 지정한 호스트로 임의 내용의 패킷을 주기적으로 보내 NAT·회선의 유휴 끊김을 막는 기능이며 VPN 세션 자체의 재연결 설정과는 별개입니다. 대상을 바꿀 때는 해당 패킷을 받아도 되는 자체 관리 호스트를 지정하고, 공용 DNS처럼 이 용도로 제공되지 않는 제3자 서버는 대상으로 쓰지 않습니다.
 
 ### 방화벽이 443을 차단하는 경우
 
@@ -747,6 +750,6 @@ ip addr show tun0
 
 **작성일**: 2026-05-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

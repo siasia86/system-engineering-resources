@@ -108,12 +108,13 @@ ff00::/8    → Multicast          (IPv4 브로드캐스트 대체)
 
 인터넷에서 직접 라우팅 가능한 공인 주소.
 
-| 대역            | 용도                                     |
-|-----------------|------------------------------------------|
-| `2001:db8::/32` | 문서/예시용 예약 (RFC 3849), 실사용 불가 |
-| `2001:4860::`   | Google                                   |
-| `2400:cb00::`   | Cloudflare (아시아)                      |
-| `2001:e60::`    | KT (한국, KORNET)                        |
+| 대역            | 용도                                             |
+|-----------------|--------------------------------------------------|
+| `2001:db8::/32` | 문서/예시용 예약 (RFC 3849), 실사용 불가         |
+| `3fff::/20`     | 문서/예시용 추가 예약 (RFC 9637), 큰 대역 예시용 |
+| `2001:4860::`   | Google                                           |
+| `2400:cb00::`   | Cloudflare (APNIC 할당, 등록 국가 US)            |
+| `2001:e60::`    | KT (한국, KORNET)                                |
 
 ### 고유 로컬 주소 (fc00::/7)
 
@@ -282,6 +283,7 @@ print(f"First:       {subnets[0]}")
 
 - RFC 4291: IPv6 Addressing Architecture
 - RFC 3849: IPv6 Address Prefix Reserved for Documentation
+- RFC 9637: Expanding the IPv6 Documentation Space (`3fff::/20`)
 - RFC 4193: Unique Local IPv6 Unicast Addresses
 - RFC 4862: IPv6 SLAAC
 - RFC 8504: IPv6 Node Requirements (IPsec SHOULD)
@@ -303,6 +305,6 @@ print(f"First:       {subnets[0]}")
 
 **작성일**: 2026-04-22
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

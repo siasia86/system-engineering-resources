@@ -48,6 +48,7 @@ ansible_winrm_scheme=http
 ```ini
 [defaults]
 inventory = inventory_windows.ini
+# SSH 연결 시험용. 운영은 True로 두고 host key를 known_hosts에 등록
 host_key_checking = False
 
 [privilege_escalation]
@@ -320,6 +321,6 @@ C:\ProgramData\ssh\administrators_authorized_keys
 
 **작성일**: 2026-05-19
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

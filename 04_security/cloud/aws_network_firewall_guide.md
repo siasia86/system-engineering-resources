@@ -848,7 +848,7 @@ pass tcp 192.168.10.0/24 any -> 10.0.0.0/16 443 (sid:1002; rev:1;)
 pass icmp 192.168.10.0/24 any -> 10.0.0.0/16 any (sid:1003; rev:1;)
 ```
 
-Strict order와 Drop established 기본 동작을 쓰면 UDP·ICMP는 모두 차단되므로 필요한 경우 위처럼 명시적으로 허용합니다.
+Strict order와 Drop established 기본 동작을 쓰면 UDP·ICMP 같은 비연결형 프로토콜은 pass 규칙에 맞지 않는 한 모두 차단되므로(공식 문서: "For connectionless protocols, such as UDP and ICMP, the drop established action drops all packets") 필요한 경우 위처럼 명시적으로 허용합니다.
 
 ### 로깅 설정을 한 번에 바꿀 때 오류
 
@@ -1081,6 +1081,6 @@ aws network-firewall delete-rule-group \
 
 **작성일**: 2026-05-12
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

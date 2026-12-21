@@ -227,7 +227,9 @@ fn main() {
     let (sender, receiver) = channel::bounded(100); // 버퍼 100개
 
     // 프로듀서
-    let s = sender.clone();
+    // clone이 아니라 원본을 넘겨야 프로듀서가 끝날 때 송신자가 모두 사라져 채널이 닫힘
+    // (원본을 main에 남겨 두면 컨슈머는 recv_timeout 5초가 지나서야 끝남)
+    let s = sender;
     thread::spawn(move || {
         for i in 0..1000 {
             s.send(format!("log line {}", i)).unwrap();
@@ -380,6 +382,11 @@ async fn main() {
 }
 ```
 
+### 주의: async 안에서 스레드를 막는 코드
+
+- `std::thread::sleep`, 동기 파일·네트워크 I/O, 오래 걸리는 계산을 async 함수 안에서 그대로 호출하면 그 작업자 스레드의 다른 태스크가 모두 멈춥니다. 대기는 `tokio::time::sleep`, 막는 작업은 `tokio::task::spawn_blocking`으로 넘깁니다.
+- `std::sync::Mutex`의 잠금(guard)을 쥔 채 `.await`하면 그 Future는 `Send`가 아니게 되어 `tokio::spawn`에 넘길 때 컴파일 오류가 납니다. `.await` 전에 잠금을 놓거나, 잠금을 쥔 채 기다려야 하면 `tokio::sync::Mutex`를 씁니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -525,6 +532,6 @@ async fn main() {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

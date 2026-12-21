@@ -16,7 +16,7 @@ Claude Code·Codex 같은 coding agent로 게임을 만들 때 쓰는 skill과 M
 
 ## 1. 게임 제작 skill이란
 
-skill은 agent가 필요할 때 읽는 지침 묶음입니다. 폴더 하나에 `SKILL.md`(이름·설명·본문)와 참조 문서·스크립트가 들어 있고, agent는 설명을 보고 지금 일에 맞는 skill을 골라 읽습니다. skill의 일반 구조와 호출 방식은 [Claude Code 확장 가이드](../claude/claude_code_extensions_guide.md)와 [Claude 스킬 고르기](../claude/claude_skills_selection_guide.md)에 있습니다.
+skill은 agent가 필요할 때 읽는 지침 묶음입니다. 폴더 하나에 `SKILL.md`(이름·설명·본문)와 참조 문서·스크립트가 들어 있고, agent는 설명을 보고 지금 일에 맞는 skill을 골라 읽습니다. 다만 Codex CLI는 0.176.0부터 처음 skill 목록에 설명을 넣지 않고 이름과 위치만 주므로, Codex에서는 skill 이름이 작업을 드러내거나 skill을 직접 지정해야 합니다([Build skills](https://learn.chatgpt.com/docs/build-skills), 2026-12-21 확인). skill의 일반 구조와 호출 방식은 [Claude Code 확장 가이드](../claude/claude_code_extensions_guide.md)와 [Claude 스킬 고르기](../claude/claude_skills_selection_guide.md)에 있습니다.
 
 게임 제작 skill이 따로 필요한 이유는 다음과 같습니다.
 
@@ -181,6 +181,6 @@ MCP 일반 구조와 보안 점검은 [MCP 프로토콜 가이드](../mcp_protoc
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

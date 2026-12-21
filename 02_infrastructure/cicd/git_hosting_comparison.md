@@ -79,6 +79,8 @@ git remote set-url --push origin git@new.example.com:team/app.git
 git push --mirror
 ```
 
+🟡 `--mirror`로 복제하면 `refs/pull/*`(GitHub)·`refs/merge-requests/*`(GitLab) 같은 서비스 전용 참조도 함께 받습니다. 새 서비스가 이런 숨은 참조의 push를 거부하면 `git push --mirror`가 일부 실패하므로, 그때는 `git push origin 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'`처럼 브랜치·태그만 지정해 보냅니다. `--mirror` push는 새 원격에만 있는 참조를 지우므로 비어 있는 새 저장소에만 씁니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -127,6 +129,6 @@ git push --mirror
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

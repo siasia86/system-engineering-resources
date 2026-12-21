@@ -208,6 +208,16 @@ if root then
 end
 ```
 
+`vim.fs.root()`는 Neovim 0.10부터 제공됩니다. 0.9 이하(예: Ubuntu 24.04 기본 패키지 0.9.5)에서는 다음처럼 project root를 찾습니다.
+
+```lua
+local marker = vim.fs.find({ "pyproject.toml", ".git" }, {
+  upward = true,
+  path = vim.fs.dirname(vim.api.nvim_buf_get_name(0)),
+})[1]
+local root = marker and vim.fs.dirname(marker)
+```
+
 ### LSP·diagnostic 명령
 
 LSP client가 연결된 buffer에서 다음 명령을 실행할 수 있습니다.
@@ -391,6 +401,6 @@ Neovim의 기본 모달 조작은 Vim과 공유되므로, 두 환경을 병행�
 
 **작성일**: 2026-08-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

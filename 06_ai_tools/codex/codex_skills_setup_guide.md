@@ -29,7 +29,7 @@ Codex 설치·인증은 [CLI Linux 가이드](codex_cli_linux_guide.md), 기능�
 | MCP         | 외부 시스템의 도구나 데이터 필요 | 공식 문서 검색, 이슈 조회        |
 | Plugin      | skill과 연결 구성을 함께 배포    | 팀용 skill 묶음과 MCP 연결       |
 
-이 구분은 [공식 Customization 안내](https://learn.chatgpt.com/docs/customization/overview)를 기준으로 합니다. skill의 설명은 작업 선택에 쓰이며, 실제 파일·네트워크 접근은 실행 환경의 권한 설정을 따릅니다.
+이 구분은 [공식 Customization 안내](https://learn.chatgpt.com/docs/customization/overview)를 기준으로 합니다. skill의 이름과 설명은 작업 선택에 쓰이며(설명의 기본 포함 여부는 3절 참고), 실제 파일·네트워크 접근은 실행 환경의 권한 설정을 따릅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -103,6 +103,8 @@ description: SE Markdown 문서의 내부 링크, 목차, 검사 누락을 검�
 ```
 
 `name`과 `description`은 필수입니다. `description`에는 적용할 요청과 제외할 요청을 쓰고, 본문에는 입력·수행 절차·완료 기준을 적습니다. 자세한 배경 자료는 `references/`, 복사할 템플릿은 `assets/`, 반복 계산이나 파일 처리는 필요할 때 `scripts/`에 둡니다. [공식 skill 작성 안내](https://developers.openai.com/plugins/build/skills)
+
+Codex CLI 0.176.0부터 모델에 처음 주는 skill 목록에는 기본으로 이름과 위치만 들어가고 `description`은 빠집니다. 작업 내용이 `description`에만 있으면 암묵적 호출로 선택되지 않을 수 있으므로, skill을 명시적으로 부르거나 작업을 드러내는 이름(예: `release` 대신 `write-release-notes`)을 씁니다. 설명을 다시 목록에 넣으려면 `~/.codex/config.toml`의 `[features]`에 `omit_skill_descriptions = false`를 두고 Codex를 재시작합니다. [공식 Skill descriptions in Codex CLI 안내](https://learn.chatgpt.com/docs/build-skills)(확인일 2026-12-21)
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -259,6 +261,6 @@ Karpathy skills의 `CLAUDE.md` 기반 지침, gstack의 Codex host 설치, 다�
 
 **작성일**: 2026-10-03
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

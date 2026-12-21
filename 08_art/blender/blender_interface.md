@@ -169,7 +169,7 @@ Blender 화면은 작업 공간(Workspace) 탭 아래에 여러 편집기(Editor
 | Save & Load             | Save Versions          | 1             | 2~3 (`.blend1`, `.blend2` 백업)       |
 
 - 한국어 화면을 쓰면 메뉴 이름이 튜토리얼·검색 결과와 달라 찾기 어렵습니다. 처음에는 영문 화면을 권장합니다.
-- 선택 마우스(왼쪽·오른쪽)는 `Input > Keymap`에서 바꿉니다. 초기값은 왼쪽 클릭 선택입니다. 바꾸면 단축키 일부가 달라집니다([단축키](./blender_shortcuts.md) 참고).
+- 선택 마우스(왼쪽·오른쪽)는 Preferences의 `Keymap` 항목에서 `Select Mouse`로 바꿉니다. 초기값은 왼쪽 클릭 선택입니다. 바꾸면 단축키 일부가 달라집니다([단축키](./blender_shortcuts.md) 참고).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -218,6 +218,6 @@ Blender 화면은 작업 공간(Workspace) 탭 아래에 여러 편집기(Editor
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

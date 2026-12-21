@@ -378,7 +378,7 @@ Linux에서 microcode와 CPU 취약점 mitigation 상태를 확인합니다.
 
 ```bash
 grep -m1 'microcode' /proc/cpuinfo        # x86: 로드된 microcode 버전
-lscpu | grep -i 'Microcode version'       # util-linux 2.42 이상만 표시
+lscpu | grep -i 'microcode'               # util-linux 2.42 이상에서 요약에 표시
 grep -H . /sys/devices/system/cpu/vulnerabilities/*
 ```
 
@@ -472,6 +472,6 @@ Get-Counter '\System\Processor Queue Length'
 
 **작성일**: 2026-08-21
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

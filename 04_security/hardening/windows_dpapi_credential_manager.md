@@ -119,10 +119,15 @@ $cred = Get-Secret -Name TestDbPassword  # SecureString으로 반환
 
 ```cmd
 cmdkey /list
-cmdkey /generic:test-api /user:svc_test          :: /pass를 생략하면 입력을 요청
-cmdkey /add:fileserver01 /user:DOMAIN\svc_test   :: Windows 자격 증명(SMB 등)
+rem /pass 뒤에 값을 붙이지 않으면 비밀번호 입력을 요청
+cmdkey /generic:test-api /user:svc_test /pass
+rem Windows 자격 증명(SMB 등)
+cmdkey /add:fileserver01 /user:DOMAIN\svc_test /pass
 cmdkey /delete:test-api
 ```
+
+- cmd에서 `::`·`rem`은 줄 맨 앞에서만 주석입니다. 명령 뒤에 붙이면 인자로 넘어가므로 주석은 따로 줄을 씁니다.
+- 공식 설명: `/pass:<password>`는 "If `<password>` isn't supplied, it will be requested." 반면 `/pass` 자체를 빼면 비밀번호 없이 사용자 이름만 저장되고, 공식 예시대로 그 대상에 접근할 때마다 비밀번호를 묻습니다.
 
 | 종류                      | 누가 읽나                              | Credential Guard |
 |---------------------------|----------------------------------------|------------------|
@@ -131,7 +136,7 @@ cmdkey /delete:test-api
 | 인증서 기반               | 스마트 카드 등                         | -                |
 
 - 공식 원문: "Generic credentials, such as user names and passwords that you use to sign in websites, aren't protected since the applications require your clear-text password."
-- `cmdkey /pass:<값>`처럼 값을 명령줄에 쓰면 명령 기록과 프로세스 감사 로그(이벤트 4688 명령줄 기록)에 남을 수 있습니다. `/pass`를 생략해 입력을 받습니다.
+- `cmdkey /pass:<값>`처럼 값을 명령줄에 쓰면 명령 기록과 프로세스 감사 로그(이벤트 4688 명령줄 기록)에 남을 수 있습니다. 값 없이 `/pass`만 써서 입력을 받습니다.
 - Credential Guard가 켜진 PC(Windows 11 22H2 이상 기본)에서는 백업한 Windows 자격 증명을 복원할 수 없고, TPM을 초기화하면 저장된 Windows 자격 증명이 지워집니다.
 - 🟡 자격 증명 관리자의 저장 파일 위치와 "DPAPI로 보호된다"는 공식 문장은 찾지 못했습니다. 사용자 단위로 운영체제가 보호한다고만 이해합니다.
 - 앱(WinRT)용 Credential Locker(`PasswordVault`)는 Microsoft 계정으로 로밍되며 앱당 20개까지 저장합니다.
@@ -189,6 +194,6 @@ cmdkey /delete:test-api
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

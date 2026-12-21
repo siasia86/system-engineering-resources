@@ -30,15 +30,15 @@ Kiro는 AWS가 제공하는 AI 코딩 어시스턴트로, Amazon Q Developer와�
 
 ## 2. 개인 플랜
 
-kiro.dev에서 개인 신용카드로 직접 가입합니다.
+kiro.dev에서 개인 신용카드로 직접 가입합니다. 아래 가격·크레딧은 2026-12-21에 [kiro.dev/pricing](https://kiro.dev/pricing/)에서 확인한 값이며, 가격은 자주 바뀌므로 도입 전에 공식 페이지를 다시 확인합니다.
 
-| 플랜    | 가격 (월) | 크레딧/월 | 주요 특징                     |
-|---------|-----------|-----------|-------------------------------|
-| Free    | $0        | 50        | Sonnet 4.5, 오픈웨이트 모델만 |
-| Pro     | $20       | 1,000     | 프리미엄 모델 전체 접근       |
-| Pro+    | $40       | 2,000     | 동일 + 크레딧 2배             |
-| Pro Max | $100      | 5,000     | 동일 + 크레딧 5배             |
-| Power   | $200      | 10,000    | 동일 + 크레딧 10배            |
+| 플랜    | 가격 (월) | 크레딧/월 | 주요 특징                                       |
+|---------|-----------|-----------|-------------------------------------------------|
+| Free    | $0        | 50        | Sonnet 4.5·Haiku 4.5·오픈웨이트 모델(제한 있음) |
+| Pro     | $20       | 1,000     | 프리미엄 모델 전체 접근                         |
+| Pro+    | $40       | 2,000     | 동일 + 크레딧 2배                               |
+| Pro Max | $100      | 5,000     | 동일 + 크레딧 5배                               |
+| Power   | $200      | 10,000    | 동일 + 크레딧 10배                              |
 
 - 추가 크레딧: $0.04 / credit (한도 초과 시 $5~$100 add-on 팩 구매, 구매일부터 12개월 사용)
 - Free에서 Pro로 처음 업그레이드하면 그달 남은 기간 무료 + 12개월 안에 쓸 trial 크레딧 500 지급 (2026-11-01 이전 업그레이드는 기존 $20 할인 유지)
@@ -83,7 +83,7 @@ kiro.dev에서 개인 신용카드로 직접 가입합니다.
 
 ## 4. 모델별 크레딧 소비
 
-크레딧 소비는 Auto(1.0x)를 기준으로 배율이 적용됩니다.
+크레딧 소비는 Auto(1.0x)를 기준으로 배율이 적용됩니다. 아래 표는 2026-12-21에 [kiro.dev/docs/models](https://kiro.dev/docs/models/)에서 확인한 모델 중 일부만 옮긴 것이며, 전체 목록과 최신 배율은 공식 문서를 확인합니다.
 
 | 모델              | 배율  | 컨텍스트 | 리전   | Pro (1,000cr) 소진 기준 |
 |-------------------|-------|----------|--------|-------------------------|
@@ -140,9 +140,9 @@ GPT-5.6은 272K 토큰까지 표의 배율이 적용되고, 272K 토큰을 넘�
 ### 팀 도입 절차 (Teams 플랜 기준)
 
 ```
-1. kiro.dev 접속 → Teams 플랜 선택
+1. AWS 관리 콘솔의 Kiro 콘솔 접속 (팀 구독은 kiro.dev가 아니라 AWS 콘솔에서 관리)
 2. Kiro 프로필 생성 (us-east-1 또는 eu-central-1) 후 IAM Identity Center 인스턴스 연동
-3. 팀원 계정 구독 등록 (SAML/SCIM)
+3. 팀원 사용자·그룹을 구독 등급 또는 credit pool에 등록 (SAML/SCIM)
 4. 조직 관리 대시보드에서 사용량 모니터링
 ```
 
@@ -157,6 +157,7 @@ GPT-5.6은 272K 토큰까지 표의 배율이 적용되고, 272K 토큰을 넘�
 - Kiro Pricing: [kiro.dev/pricing](https://kiro.dev/pricing/) — ★★★☆☆
 - Kiro Models: [kiro.dev/docs/models](https://kiro.dev/docs/models/) — ★★★☆☆
 - Kiro Data Protection: [kiro.dev/docs/privacy-and-security/data-protection](https://kiro.dev/docs/privacy-and-security/data-protection/) — ★★★☆☆
+- Kiro Enterprise Concepts (Kiro 콘솔·프로필·구독): [kiro.dev/docs/enterprise/concepts](https://kiro.dev/docs/enterprise/concepts/) — ★★★☆☆ (확인일 2026-12-21)
 - Kiro Enterprise Supported Regions: [kiro.dev/docs/enterprise/supported-regions](https://kiro.dev/docs/enterprise/supported-regions/) — ★★★☆☆
 - Kiro Enterprise Billing: [kiro.dev/docs/enterprise/billing](https://kiro.dev/docs/enterprise/billing/) — ★★★☆☆
 - Kiro Upgrading from Q CLI (Q Developer Pro FAQ): [kiro.dev/docs/upgrade-guides/migrating-from-q](https://kiro.dev/docs/upgrade-guides/migrating-from-q/) — ★★★☆☆
@@ -178,6 +179,6 @@ GPT-5.6은 272K 토큰까지 표의 배율이 적용되고, 272K 토큰을 넘�
 
 **작성일**: 2026-08-05
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

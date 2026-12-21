@@ -45,7 +45,7 @@
 | SEV-5 | Cosmetic | UI 결함, 오타, 성능 미미한 저하    | 백로그    | 불필요        |
 
 > PagerDuty의 5-level severity model을 기반으로 합니다. 조직마다 3~5단계로 조정합니다.
-> — https://response.pagerduty.com/before/severity_levels/
+> — https://docs.pagerduty.com/ops-guides/incident-response-guide/severity-levels (옛 주소 response.pagerduty.com에서 이전)
 
 ### 등급 판단 기준
 
@@ -307,6 +307,6 @@ CTO / CEO
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

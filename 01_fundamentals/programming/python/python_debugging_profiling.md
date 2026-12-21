@@ -125,7 +125,7 @@ sudo python3 -m pdb -p 12345        # 대상과 같은 Python 판(3.14+) 필요
 ```
 
 - 시스템 호출이나 I/O에서 막혀 있는 프로세스는 다음 바이트코드를 실행하거나 시그널을 받은 뒤에야 응답합니다.
-- 한 프로세스에는 추적기(tracer)가 하나만 붙습니다. `strace`나 `gdb`가 이미 붙어 있으면 실패합니다.
+- 리눅스에서는 `ptrace`로 붙는 대신 `process_vm_writev()`로 대상 메모리에 씁니다. 그래서 `strace`가 이미 붙어 있어도 연결되지만, 접근 권한은 `ptrace`와 같은 기준으로 검사합니다(Python 3.14에서 `strace`를 붙인 프로세스에 `pdb -p` 연결 확인).
 - 리눅스에서 Yama `ptrace_scope` 설정이 다른 프로세스 추적을 막을 수 있습니다. 현재 값은 `cat /proc/sys/kernel/yama/ptrace_scope`로 확인합니다.
 - 컨테이너에서는 seccomp 정책이 `ptrace`를 막을 수 있습니다.
 
@@ -330,6 +330,6 @@ python3 -X tracemalloc=10 app.py
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

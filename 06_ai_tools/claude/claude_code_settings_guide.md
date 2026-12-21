@@ -206,7 +206,7 @@ allow는 확인 창 없이 실행을 허용합니다. 공유 파일의 allow는 
 |-----------|---------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
 | git 조회  | `Bash(git status*)`, `Bash(git log *)`, `Bash(git diff *)`, `Bash(git show *)`, `Bash(git rev-parse *)`, `Bash(git ls-files *)` | 읽기 전용 git은 대부분 이미 확인 없이 실행됨 |
 | git 받기  | `Bash(git fetch *)`                                                                                                             | 원격 추적 ref를 바꾸므로 읽기 전용은 아님    |
-| 문서 검사 | `Bash(sia-md-style-check *)`, `Bash(sia-md-heading-check *)`, `Bash(sia-md-link-check *)`                                       | 저장소가 정한 검사 명령으로 바꿔 씀          |
+| 문서 검사 | `Bash(npx markdownlint-cli2 *)`, `Bash(lychee *)`                                                                               | 저장소가 정한 검사 명령으로 바꿔 씀          |
 | CI 조회   | `Bash(gh run list *)`, `Bash(gh run view *)`                                                                                    | 네트워크 조회                                |
 
 - `ls`·`cat`·`grep`·`find`·`diff`·`wc`와 읽기 전용 git은 내장 목록으로 이미 확인 없이 실행됩니다. 이 목록은 바꿀 수 없으며, 막으려면 ask·deny를 추가합니다.
@@ -350,6 +350,6 @@ hook은 종료 코드와 표준 출력으로 결과를 알립니다. 보호용 h
 
 **작성일**: 2026-11-19
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

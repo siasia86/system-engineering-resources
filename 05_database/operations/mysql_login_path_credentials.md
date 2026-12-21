@@ -19,7 +19,7 @@ MySQL 클라이언트에 비밀번호를 넘길 때 명령줄·환경 변수·�
 | 방법                        | 남는 곳                                | 판단                                      |
 |-----------------------------|----------------------------------------|-------------------------------------------|
 | `-p비밀번호` 명령줄 인자    | `ps` 출력, 쉘 기록, 터미널 제목 표시줄 | 쓰지 않음                                 |
-| `MYSQL_PWD` 환경 변수       | 같은 사용자·root가 읽는 프로세스 환경  | 쓰지 않음(8.4부터 deprecated)             |
+| `MYSQL_PWD` 환경 변수       | 같은 사용자·root가 읽는 프로세스 환경  | 쓰지 않음(8.0부터 deprecated)             |
 | `-p`만 주고 입력 받기       | 남지 않음                              | 사람이 직접 접속할 때 권장                |
 | login path(`.mylogin.cnf`)  | 사용자 홈의 난독화 파일                | 스크립트·반복 접속에 권장                 |
 | 옵션 파일(`~/.my.cnf`, 600) | 사용자 홈의 평문 파일                  | 권한을 지킬 수 있으면 사용 가능           |
@@ -27,7 +27,7 @@ MySQL 클라이언트에 비밀번호를 넘길 때 명령줄·환경 변수·�
 
 - 공식 지침 원문: "the safest methods are to have the client program prompt for the password or to specify the password in a properly protected option file".
 - `-p비밀번호`: "convenient but insecure ... visible to system status programs such as ps". 프로그램이 값을 지우기 전 짧은 시간에도 보입니다. 백업 스크립트의 같은 주의는 [MySQL 논리 백업](mysql_logical_backup.md)에도 있습니다.
-- `MYSQL_PWD`: "must be considered extremely insecure and should not be used". MySQL 8.4부터 deprecated이며 다음 버전에서 제거될 수 있습니다.
+- `MYSQL_PWD`: "must be considered extremely insecure and should not be used". MySQL 8.0부터 deprecated이며("deprecated as of MySQL 8.0") 이후 버전에서 제거될 수 있습니다.
 - `CREATE USER ... IDENTIFIED BY '...'` 같은 문은 `~/.mysql_history`와 쉘 기록에 남을 수 있습니다. 비밀번호를 바꾸는 문은 기록이 남지 않는 방법으로 실행하고 기록 파일을 점검합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -221,6 +221,6 @@ MariaDB는 login path를 지원하지 않습니다("MariaDB and MariaDB Enterpri
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

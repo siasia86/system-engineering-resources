@@ -418,10 +418,12 @@ for char in text:
 
 ### 6-4. 파일 인코딩 일괄 변환 스크립트
 
+🟡 `file`은 EUC-KR 파일을 보통 `charset=iso-8859-1`로 보고합니다(Ubuntu 24.04 `file` 5.45에서 확인). 그래서 아래 조건은 실제 Latin-1 파일도 함께 변환하며, 원본을 덮어쓰므로 다시 실행하면 이미 바꾼 파일은 건너뛰지만 잘못 바꾼 파일은 되돌릴 수 없습니다. 실행 전에 디렉터리를 백업하고 결과를 몇 개 열어 확인합니다.
+
 ```bash
 #!/bin/bash
-# EUC-KR → UTF-8 일괄 변환
-find . -name "*.txt" -type f | while read f; do
+# EUC-KR → UTF-8 일괄 변환 (실행 전 백업)
+find . -name "*.txt" -type f | while IFS= read -r f; do
     encoding=$(file -bi "$f" | grep -oP 'charset=\K[^ ]+')
     if [ "$encoding" = "euc-kr" ] || [ "$encoding" = "iso-8859-1" ]; then
         iconv -f euc-kr -t utf-8 "$f" > "${f}.tmp" && mv "${f}.tmp" "$f"
@@ -484,6 +486,6 @@ done
 
 **작성일**: 2026-04-03
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

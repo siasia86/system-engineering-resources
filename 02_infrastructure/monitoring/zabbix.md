@@ -162,10 +162,15 @@ EPEL을 쓰는 RHEL 계열은 EPEL의 Zabbix 패키지가 섞이지 않도록 `/
 `/etc/zabbix/zabbix_agent2.conf`에서 세 값을 바꿉니다. 설치 직후 기본값은 `Server=127.0.0.1`, `ServerActive=127.0.0.1`, `Hostname=Zabbix server`입니다.
 
 ```text
-Server=zabbix.example.com          # passive: 이 주소에서 오는 요청만 받음
-ServerActive=zabbix.example.com    # active: 이 서버로 값을 보냄
-Hostname=web01                     # 웹 화면에 등록할 호스트 이름과 같게
+# passive: 이 주소에서 오는 요청만 받음
+Server=zabbix.example.com
+# active: 이 서버로 값을 보냄
+ServerActive=zabbix.example.com
+# 웹 화면에 등록할 호스트 이름과 같게
+Hostname=web01
 ```
+
+- 설정 파일의 주석은 줄 맨 앞의 `#`만 인정됩니다. 값 뒤에 붙인 `# ...`는 값의 일부로 읽히므로 주석은 따로 줄을 씁니다.
 
 ```bash
 sudo systemctl enable --now zabbix-agent2
@@ -277,6 +282,6 @@ curl -s -H 'Content-Type: application/json-rpc' -H "Authorization: Bearer $ZBX_T
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

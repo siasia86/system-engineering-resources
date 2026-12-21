@@ -37,6 +37,8 @@
 
 ### 50GB 데이터 백업 기준
 
+이 절과 복원 시간 비교의 수치는 측정 환경과 출처가 적혀 있지 않은 대략적인 경향입니다(미확인). 실제 값은 데이터 종류·CPU·회선에 따라 크게 달라지므로 직접 측정해 비교합니다.
+
 | 도구           | CPU 사용률 | 메모리 사용량 | 디스크 I/O | 네트워크 효율    |
 |----------------|------------|---------------|------------|------------------|
 | **AWS CLI**    | 5-10%      | 50MB          | 낮음       | 보통 (압축 없음) |
@@ -76,7 +78,7 @@
 | **Duplicity**      | ❌        | ✅   | 180GB       | $4.50   |
 | **rsync + tar.gz** | ❌        | ✅   | 500GB       | $12.50  |
 
-*S3 Standard 기준 $0.025/GB*
+*S3 Standard 서울 리전 첫 50TB 기준 $0.025/GB(2026-12-21 AWS Price List API 기준)*
 
 #### 네트워크 비용 (월)
 
@@ -84,7 +86,7 @@
 |---------------|-------------|----------------|------------------|
 | **모든 도구** | $0 (무료)   | $0.126/GB      | $176 (1.5TB)     |
 
-*인터넷 송신은 계정 전체(모든 서비스·리전 합산) 월 100GB 무료, 이후 서울 리전 첫 10TB까지 $0.126/GB. 복원 비용은 무료분을 뺀 1,400GB × $0.126 ≈ $176이며, 같은 달 다른 송신이 있으면 무료분이 줄어듭니다.*
+*인터넷 송신은 계정 전체(모든 서비스·리전 합산) 월 100GB 무료, 이후 서울 리전 첫 10TB까지 $0.126/GB(2026-12-21 AWS Price List API 기준). 복원 비용은 무료분을 뺀 1,400GB × $0.126 ≈ $176이며, 같은 달 다른 송신이 있으면 무료분이 줄어듭니다.*
 
 #### 운영 비용
 
@@ -277,7 +279,7 @@ CPU: ████████░░ 15%
 - ❌ **높은 메모리** (300-600MB)
 - ❌ **느린 속도**
 - ❌ **복잡한 복원**
-- ❌ **개발 활발하지 않음**
+- **릴리스 주기**: 개발은 이어지고 있습니다. 2026-08~10에 3.2.0~3.2.2를 냈습니다(GitLab 릴리스 목록, 2026-12-21 확인). 기능 추가 속도는 Restic·BorgBackup보다 느리므로 쓰기 전에 최근 릴리스를 확인합니다.
 
 #### 적합한 경우
 ```bash
@@ -558,8 +560,9 @@ BorgBackup (lz4): 20GB/일
 ### 3. Lifecycle 정책
 ```bash
 # S3 Lifecycle
-# 30일 후 Glacier ($0.0045/GB)
+# 30일 후 Glacier Flexible Retrieval ($0.0045/GB, 서울 리전)
 # 120일 후 Deep Archive ($0.002/GB, 서울 리전)
+#   단가는 2026-12-21 AWS Price List API 기준
 #   Glacier Flexible Retrieval 최소 보관 90일을 채운 뒤 전환 (30 + 90)
 
 # 1.5TB 기준:
@@ -983,7 +986,7 @@ rclone sync /data remote: --buffer-size 256M
 - [AWS CLI S3 설정](https://docs.aws.amazon.com/cli/latest/topic/s3-config.html) — ★★★☆☆
 - [Duplicity 공식 사이트](https://duplicity.us/) — ★★★☆☆
 - [Restic Tuning parameters (압축·GOMAXPROCS)](https://restic.readthedocs.io/en/latest/047_tuning_parameters.html) — ★★★☆☆ (확인일 2026-11-16)
-- [AWS Price List API (S3·Glacier Deep Archive·Data Transfer, ap-northeast-2)](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json) — ★★★☆☆ (확인일 2026-11-16)
+- [AWS Price List API (S3·Glacier Deep Archive·Data Transfer, ap-northeast-2)](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json) — ★★★☆☆ (확인일 2026-12-21)
 
 ### 커뮤니티
 - [Restic Forum](https://forum.restic.net/) — ★★☆☆☆
@@ -1010,6 +1013,6 @@ rclone sync /data remote: --buffer-size 256M
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -54,7 +54,7 @@
 
 ## 3. Sysinternals Autologon으로 설정
 
-Sysinternals Autologon(v3.10)은 Windows 기본 자동 로그인을 설정하면서 비밀번호를 LSA secret에 둡니다.
+Sysinternals Autologon(v3.11, 2026-12-09 게시, 2026-12-21 확인)은 Windows 기본 자동 로그인을 설정하면서 비밀번호를 LSA secret에 둡니다.
 
 1. Microsoft Learn의 Sysinternals 페이지에서 Autologon을 받고 서명을 확인합니다.
 2. 관리자 권한으로 실행하고 사용자 이름, 도메인(로컬 계정은 컴퓨터 이름), 비밀번호를 화면에 입력한 뒤 **Enable**을 누릅니다.
@@ -176,6 +176,6 @@ Remove-ItemProperty $k -Name AutoLogonCount  -ErrorAction SilentlyContinue
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

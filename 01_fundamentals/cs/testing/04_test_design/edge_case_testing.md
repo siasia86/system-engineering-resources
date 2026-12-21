@@ -163,7 +163,10 @@ def test_validate_score(value, expected):
 
 ```bash
 # 디스크 풀 시뮬레이션 (/tmp가 tmpfs이면 디스크가 아닌 메모리를 채우므로 대상 파일시스템 경로로 바꿈)
-dd if=/dev/zero of=/tmp/fill_disk bs=1M count=10240
+# fallocate는 블록만 예약하므로 빠름 (크기는 남은 용량에 맞게 조정)
+fallocate -l 10G /tmp/fill_disk
+# fallocate를 지원하지 않는 파일시스템이면 dd로 실제 기록 (1 MiB x 10240 = 10 GiB)
+# dd if=/dev/zero of=/tmp/fill_disk bs=1M count=10240
 
 # 네트워크 지연 주입 (100ms + 25% 패킷 손실)
 tc qdisc add dev eth0 root netem delay 100ms loss 25%
@@ -236,6 +239,6 @@ if l.strip().startswith('└') and l.strip().endswith('┘'):
 
 **작성일**: 2026-06-19
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

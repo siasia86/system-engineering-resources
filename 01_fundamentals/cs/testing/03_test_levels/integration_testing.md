@@ -181,6 +181,8 @@ pytest tests/unit/ -m "not integration"
 pytest tests/integration/ -m integration
 ```
 
+`integration` 같은 사용자 정의 marker는 `pytest.ini`·`pyproject.toml`의 `markers` 설정에 등록합니다. 등록하지 않으면 `PytestUnknownMarkWarning`이 나고, `--strict-markers`를 쓰면 오류로 처리됩니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ## 참고 자료
@@ -205,6 +207,6 @@ pytest tests/integration/ -m integration
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

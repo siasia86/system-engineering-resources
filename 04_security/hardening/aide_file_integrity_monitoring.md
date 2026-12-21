@@ -41,7 +41,7 @@ AIDE로 "무엇이 바뀌었는지"를 찾고, [auditd 규칙](./auditd_rules_an
 
 ### 버전 정보
 
-2026-11-16 확인 시 AIDE 공식 GitHub Releases의 최신 버전은 v0.19.5입니다. v0.19에서 설정 이름 일부가 바뀌었으므로(3절) 배포판 패키지 버전을 먼저 확인합니다.
+2026-12-21 확인 시 AIDE 공식 GitHub Releases의 최신 버전은 v0.19.6(2026-12-13 공개, 버그 수정·문서 보완)입니다. v0.19에서 설정 이름 일부가 바뀌었으므로(3절) 배포판 패키지 버전을 먼저 확인합니다.
 
 ```bash
 aide --version        # 판, 기본 설정 파일, 기본 database_in/out 경로 표시
@@ -348,13 +348,15 @@ journalctl -u aide-check.service -n 50
 승인된 변경 뒤에는 기준 DB를 갱신해야 다음 점검에서 같은 변경이 반복 보고되지 않습니다.
 
 ```bash
-# 1. 현재 변경 내용을 확인하면서 새 DB 생성
-sudo aide --update > /tmp/aide-update-$(date +%F).txt
+# 1. 현재 변경 내용을 확인하면서 새 DB 생성 (변경 목록은 누구나 읽는 /tmp가 아닌 root 전용 위치에 저장)
+sudo sh -c 'umask 077; aide --update > /root/aide-update-$(date +%F).txt'
 # 2. 결과 파일을 검토해 승인된 변경만 있는지 확인
 # 3. 이전 DB를 보관하고 새 DB로 교체
 sudo cp -a /var/lib/aide/aide.db.gz /var/lib/aide/aide.db.gz.$(date +%F)
 sudo mv /var/lib/aide/aide.db.new.gz /var/lib/aide/aide.db.gz
 ```
+
+위 파일 이름은 RHEL 계열 기준입니다. Debian·Ubuntu 패키지 설정은 `database_in=file:/var/lib/aide/aide.db`, `database_out=file:/var/lib/aide/aide.db.new`이고 `gzip_dbout=yes`라서, 내용은 압축되지만 이름에 `.gz`가 붙지 않습니다. 이 경우 `aide.db.new`를 `aide.db`로 교체하며, 8절의 해시 기록도 `aide.db`를 대상으로 합니다.
 
 🟡 검토 없이 `--update`와 교체를 자동으로 이어 붙이면, 공격자가 만든 변경도 기준 DB에 흡수됩니다. 자동 갱신은 배포 파이프라인처럼 변경 내용이 기록되는 경로에서만 쓰고, 그 경우에도 갱신 전 결과를 보관합니다.
 
@@ -414,12 +416,13 @@ aide 실행 파일과 설정 파일(`/etc/aide.conf` 또는 `/etc/aide/`)도 감
 
 ## 참고 자료
 
-- AIDE 공식 저장소·Releases(최신 v0.19.5 확인): [github.com/aide/aide](https://github.com/aide/aide/releases) (확인일 2026-11-16) — ★★★☆☆
+- AIDE 공식 저장소·Releases(최신 v0.19.6 확인): [github.com/aide/aide](https://github.com/aide/aide/releases) (확인일 2026-12-21) — ★★★☆☆
 - aide(1) man page(명령·종료 코드): [github.com/aide/aide](https://github.com/aide/aide/blob/master/doc/aide.1) (확인일 2026-11-16) — ★★★☆☆
 - aide.conf(5) man page(설정·규칙·기본 그룹): [github.com/aide/aide](https://github.com/aide/aide/blob/master/doc/aide.conf.5) (확인일 2026-11-16) — ★★★☆☆
 - AIDE Manual: [aide.github.io](https://aide.github.io/doc/) (확인일 2026-11-16) — ★★★☆☆
 - Ubuntu aideinit(8): [manpages.ubuntu.com](https://manpages.ubuntu.com/manpages/noble/man8/aideinit.8.html) (확인일 2026-11-16) — ★★★☆☆
 - Debian aide 패키지 dailyaidecheck.timer: [sources.debian.org](https://sources.debian.org/src/aide/0.19.2-3/debian/aide-common.dailyaidecheck.timer) (확인일 2026-11-16) — ★★★☆☆
+- Debian aide 패키지 기본 aide.conf(debian/latest 브랜치): [salsa.debian.org](https://salsa.debian.org/debian/aide/-/blob/debian/latest/debian/aide.conf) (확인일 2026-12-21) — ★★★☆☆
 - Red Hat RHEL 9 Security Hardening, Checking integrity with AIDE: [docs.redhat.com](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/checking-integrity-with-aide_security-hardening) (확인일 2026-11-16) — ★★★☆☆
 
 ---
@@ -437,6 +440,6 @@ aide 실행 파일과 설정 파일(`/etc/aide.conf` 또는 `/etc/aide/`)도 감
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

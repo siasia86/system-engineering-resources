@@ -371,6 +371,10 @@ print(p1 < p2)   # True
 print(p1 == p2)  # False
 ```
 
+- `__eq__`만 정의하고 `__hash__`를 정의하지 않으면 인스턴스는 해시 불가가 되어 set 원소나 dict 키로 쓸 수 없습니다(`TypeError: unhashable type`).
+- 다른 타입과 비교될 수 있으면 `if not isinstance(other, Person): return NotImplemented`로 시작합니다. 위 코드는 `p1 == 1`에서 `AttributeError`가 납니다.
+- `__eq__`와 `__lt__`만 정의하고 `functools.total_ordering` 데코레이터를 붙이면 나머지 비교 연산자가 자동으로 채워집니다.
+
 ### 산술 연산자
 
 ```python
@@ -747,6 +751,8 @@ class PositiveNumber:
         self.name = name
     
     def __get__(self, obj, objtype=None):
+        if obj is None:  # Product.price처럼 클래스에서 접근하면 obj는 None
+            return self
         return obj.__dict__.get(self.name, 0)
     
     def __set__(self, obj, value):
@@ -790,6 +796,6 @@ p = Product("노트북", 1000000, 10)
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

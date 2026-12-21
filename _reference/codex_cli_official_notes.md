@@ -40,6 +40,7 @@ sources:
 ## 1. 버전 상태
 
 - GitHub 최신 안정판: `rust-v0.174.0`(2026-12-04 게시). 그 뒤 `0.176.0-alpha.*` 사전 릴리스가 이어지고 있습니다(GitHub 릴리스, 확인일 2026-12-08).
+- 갱신(2026-12-21): 사전 릴리스를 뺀 GitHub 최신 안정판은 `rust-v0.179.0`(2026-12-17 게시)이며, 그 앞은 `rust-v0.178.0`(2026-12-15), `rust-v0.177.4`(2026-12-12)입니다(https://github.com/openai/codex/releases).
 - 공식 설치 경로: macOS/Linux standalone installer, Windows PowerShell installer, npm, Homebrew.
 - Linux·WSL2 샌드박스 의존성: `bubblewrap` 패키지의 `bwrap` 실행 파일. Windows PowerShell에서는 Windows 전용 샌드박스를 사용합니다.
 - 이 노트는 공식 문서와 GitHub 릴리스를 대조한 기록입니다. 실제 모델 호출·OAuth 로그인·skill·plugin 설치·배포는 실행하지 않았습니다.
@@ -136,6 +137,8 @@ API key와 `~/.codex/auth.json`은 자격증명으로 취급하며 commit·채�
 
 - 작성 형식: skill 폴더의 `SKILL.md`에 필수 `name`·`description`과 작업 절차를 작성합니다. 상세 배경은 `references/`, 템플릿은 `assets/`, 필요한 실행 코드는 `scripts/`에 둡니다.
 - 호출: Codex CLI·IDE에서는 `/skills`로 확인하거나 `$skill-name`으로 명시적으로 선택합니다. 암묵적 선택은 `description`에 의존하므로 적용할 요청과 제외할 요청을 구체적으로 작성합니다.
+- 갱신(2026-12-21): Build skills 문서는 "Starting in version 0.176.0, Codex CLI omits skill descriptions from the model's initial skill list by default."라고 적습니다. 0.176.0부터 처음 목록에는 이름과 위치만 들어가므로 작업이 description에만 나오면 skill을 명시하거나 작업을 나타내는 이름을 붙이라고 안내합니다. 설명을 다시 넣으려면 `~/.codex/config.toml`의 `[features]`에 `omit_skill_descriptions = false`를 두고 재시작합니다(https://learn.chatgpt.com/docs/build-skills).
+- 갱신(2026-12-21): Hooks 문서(https://developers.openai.com/codex/hooks, https://learn.chatgpt.com/docs/hooks로 이동)는 hooks가 기본으로 켜져 있고 `[features] hooks = false`로 끈다고 적습니다(`codex_hooks`는 deprecated alias). `hooks.json` 위치는 `/etc/codex/hooks.json`, `$CODEX_HOME/hooks.json`, 신뢰한 project의 `.codex/hooks.json`이며 `config.toml`의 `[hooks]`에도 선언할 수 있습니다. 관리되지 않는 hook은 검토·신뢰한 뒤 실행되고, CLI의 `/hooks`에서 검토·신뢰·비활성화합니다. 이벤트는 `PreToolUse`·`PermissionRequest`·`PostToolUse`·`PreCompact`·`PostCompact`·`UserPromptSubmit`·`SubagentStop`·`Stop`·`PreModelRequest`·`PostModelRequest`·`Interrupt`·`SessionStart`·`SubagentStart`·`SessionEnd`입니다.
 - 로컬 위치: repository `.agents/skills/`, 사용자 `$HOME/.agents/skills/`, admin `/etc/codex/skills/`, Codex 기본 제공 system skill. repository는 현재 디렉토리부터 Git root까지 탐색합니다. 동일한 `name`은 자동 병합하지 않습니다.
 - 설치 도구 경로: 공식 Build skills 문서의 사용자 위치는 `~/.agents/skills/`이며, Vercel skills CLI의 agent 경로 표도 Codex 전역 경로를 `~/.agents/skills/`로 안내합니다(확인일 2026-12-08). 다른 설치 도구는 목적지가 다를 수 있으므로 설치 목적지와 Codex의 실제 발견 결과를 각각 확인합니다.
 - 선택 메타데이터: `agents/openai.yaml`에서 표시 이름·기본 요청·도구 의존성을 설정합니다. `policy.allow_implicit_invocation: false`는 암묵적 선택을 막으며 명시적 호출은 유지합니다.

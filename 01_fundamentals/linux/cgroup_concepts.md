@@ -725,7 +725,7 @@ dmesg | grep "Out of memory"
 # 종료 코드 확인
 docker inspect <container_id> | grep ExitCode
 
-# 255: systemd 실패 (cgroupv2 환경)
+# 255: PID 1 systemd가 치명적 오류로 종료한 경우가 많음 (docker logs로 확인)
 # 137: OOM kill (메모리 부족)
 # 1:   일반 오류
 
@@ -741,8 +741,8 @@ docker stats <container_id>
 
 # cgroup 직접 확인
 cat /sys/fs/cgroup/system.slice/docker-<id>.scope/memory.events
-# oom: OOM 발생 횟수
-# oom_kill: OOM kill 발생 횟수
+# oom: 메모리 사용량이 상한에 도달해 할당이 실패하려 한 횟수
+# oom_kill: OOM killer로 종료된 이 cgroup 소속 프로세스 수
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -770,7 +770,7 @@ systemctl show <service> -p ControlGroup
 
 🟡 `/sys/fs/cgroup` 파일을 직접 수정하면 재부팅 시 초기화됩니다. 영구 설정은 systemd unit 파일 또는 `/etc/cgconfig.conf`를 사용합니다.
 
-🟡 cgroupv2 환경에서 `--privileged` 없이 systemd 컨테이너를 실행하면 Exit 255로 즉시 종료됩니다.
+🟡 cgroupv2 환경에서 `--privileged` 없이 systemd 컨테이너를 실행하면 cgroup 쓰기 권한 부족 등으로 systemd가 초기화에 실패할 수 있습니다. 컨테이너 안의 systemd는 PID 1로서 치명적 오류를 만나면 멈추지 않고 종료하므로 보통 종료 코드 255가 남습니다. 종료 코드만으로 원인을 단정하지 말고 `docker logs <container>`로 systemd 오류 메시지를 확인합니다. Docker 버전·cgroup namespace 설정·이미지에 따라 `--privileged` 없이 기동되기도 합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -850,8 +850,8 @@ cgroupv2 환경(Ubuntu 22.04 컨테이너)에서 실제 검증한 결과입니�
 docker exec -it <container> bash
 
 # PID 1 확인
-ps -p 1 -o pid,comm=
-# 출력: 1 systemd
+ps -p 1 -o pid=,comm=
+# 출력: 1 systemd (각 열 이름 뒤에 =를 붙여 머리글 줄을 생략)
 
 # systemd 상태
 systemctl is-system-running
@@ -942,6 +942,6 @@ rm -f /tmp/testfile
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

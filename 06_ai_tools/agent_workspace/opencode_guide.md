@@ -15,14 +15,14 @@ opencode는 모델 공급자를 가리지 않는 오픈소스 터미널 coding a
 
 ## 1. 개요와 기본 정보
 
-| 항목          | 내용                                                                                                                                |
-|---------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| 공식 저장소   | [`anomalyco/opencode`](https://github.com/anomalyco/opencode)(옛 `sst/opencode`), 문서 [opencode.ai/docs](https://opencode.ai/docs) |
-| 라이선스      | MIT                                                                                                                                 |
-| 확인한 버전   | v2.4.6(2026-12-08, GitHub "Latest"). 현재 문서는 v2 기준                                                                            |
-| 지원 운영체제 | CLI와 데스크톱 앱이 macOS·Windows(x64·ARM64)·Linux(.deb·.rpm·AppImage, x64·ARM64)용으로 나옴                                        |
-| 모델 공급자   | models.dev 목록 기준 OpenAI·Anthropic·Google·xAI·Bedrock·Azure·Vertex·OpenRouter·Ollama·LM Studio·vLLM 등                           |
-| 확인일        | 2026-12-08                                                                                                                          |
+| 항목          | 내용                                                                                                                                        |
+|---------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| 공식 저장소   | [`anomalyco/opencode`](https://github.com/anomalyco/opencode)(옛 `sst/opencode`), 문서 [opencode.ai/docs](https://opencode.ai/docs)         |
+| 라이선스      | MIT                                                                                                                                         |
+| 확인한 버전   | v2.4.6(2026-12-08, GitHub "Latest"). 현재 문서는 v2 기준. 2026-12-21 확인 최신 릴리스는 v2.6.6(2026-12-20)이며 그 변경은 다시 확인하지 않음 |
+| 지원 운영체제 | CLI와 데스크톱 앱이 macOS·Windows(x64·ARM64)·Linux(.deb·.rpm·AppImage, x64·ARM64)용으로 나옴                                                |
+| 모델 공급자   | models.dev 목록 기준 OpenAI·Anthropic·Google·xAI·Bedrock·Azure·Vertex·OpenRouter·Ollama·LM Studio·vLLM 등                                   |
+| 확인일        | 2026-12-08                                                                                                                                  |
 
 - 🔵 v2부터 설치 경로(`/v2/install`, `opencode-v2`)가 v1과 다릅니다. v1 기준 글의 설치 명령은 그대로 쓰지 않습니다.
 
@@ -132,6 +132,6 @@ opencode에서 Claude 모델을 쓰는 길은 바뀌어 왔습니다.
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

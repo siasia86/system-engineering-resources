@@ -197,7 +197,7 @@ active
 ### 자격증명과 내부 정보
 
 - 비밀번호·토큰·키는 문서에 쓰지 않습니다. 저장 위치(비밀 관리 도구의 경로)만 적습니다.
-- 공개 문서의 예시 주소는 문서용으로 예약된 값을 씁니다. 도메인은 `example.com`([RFC 2606](https://www.rfc-editor.org/rfc/rfc2606)), IPv4는 `192.0.2.0/24`·`198.51.100.0/24`·`203.0.113.0/24`([RFC 5737](https://www.rfc-editor.org/rfc/rfc5737))입니다.
+- 공개 문서의 예시 주소는 문서용으로 예약된 값을 씁니다. 도메인은 `example.com`([RFC 2606](https://www.rfc-editor.org/rfc/rfc2606)), IPv4는 `192.0.2.0/24`·`198.51.100.0/24`·`203.0.113.0/24`([RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)), IPv6는 `2001:db8::/32`([RFC 3849](https://www.rfc-editor.org/rfc/rfc3849))와 `3fff::/20`([RFC 9637](https://www.rfc-editor.org/rfc/rfc9637))입니다.
 
 ### 파괴적 명령
 
@@ -257,6 +257,7 @@ find /var/log/app -name '*.log' -mtime +7 -delete
 - Diátaxis: [Start here](https://diataxis.fr/start-here/) — ★★☆☆☆ (확인일 2026-11-16)
 - IETF: [RFC 2606 Reserved Top Level DNS Names](https://www.rfc-editor.org/rfc/rfc2606) — ★★★★☆ (확인일 2026-11-16)
 - IETF: [RFC 5737 IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737) — ★★★★☆ (확인일 2026-11-16)
+- IETF: [RFC 3849 IPv6 Address Prefix Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc3849), [RFC 9637 Expanding the IPv6 Documentation Space](https://www.rfc-editor.org/rfc/rfc9637) — ★★★★☆ (확인일 2026-12-21)
 - Google SRE Book: [Postmortem Culture](https://sre.google/sre-book/postmortem-culture/) — ★★★★☆ (확인일 2026-11-16)
 - 관련 문서: [ADR 가이드](../03_engineering/delivery/adr_guide.md), [변경 관리](../03_engineering/delivery/change_management.md), [포스트모템 프레임워크](../03_engineering/reliability/postmortem_framework.md)
 
@@ -275,6 +276,6 @@ find /var/log/app -name '*.log' -mtime +7 -delete
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

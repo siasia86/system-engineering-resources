@@ -72,7 +72,14 @@ iptables -D INPUT 3   # 3번째 규칙 삭제
 
 # 체인 초기화
 iptables -F INPUT
-iptables -F   # 전체 초기화
+iptables -F   # 전체 초기화 (기본 정책이 DROP이면 규칙만 지워져 원격 접속이 끊길 수 있음)
+```
+
+`iptables` 명령으로 넣은 규칙은 재부팅하면 사라집니다. 저장은 `iptables-save`로 하고, 부팅 때 불러오는 방법은 배포판마다 다릅니다(Debian 계열 `iptables-persistent`의 `/etc/iptables/rules.v4`, RHEL 계열 `iptables-services`의 `/etc/sysconfig/iptables`). 최근 배포판의 `iptables`는 nftables 위에서 동작하는 `iptables-nft`인 경우가 많으며 `iptables -V` 출력의 `(nf_tables)`·`(legacy)`로 구분합니다. 두 방식의 규칙을 섞어 쓰지 않습니다.
+
+```bash
+iptables -V
+iptables-save > /etc/iptables/rules.v4   # Debian 계열 예
 ```
 
 ### NAT 설정
@@ -129,8 +136,11 @@ nft add rule inet filter input ct state established,related accept
 # 규칙 삭제
 nft delete rule inet filter input handle <handle_id>
 
-# 영구 저장
-nft list ruleset > /etc/nftables.conf
+# 영구 저장 (다시 불러올 때 규칙이 중복되지 않도록 맨 앞에 flush ruleset)
+# 파일 위치: Debian 계열 /etc/nftables.conf, RHEL 계열 /etc/sysconfig/nftables.conf
+echo 'flush ruleset' > /etc/nftables.conf
+nft list ruleset >> /etc/nftables.conf
+nft -c -f /etc/nftables.conf   # 적용하지 않고 문법만 검사
 systemctl enable nftables
 ```
 
@@ -178,6 +188,9 @@ tc qdisc add dev ifb0 root tbf rate 10mbit burst 16kb latency 400ms
 ### 네트워크 장애 시뮬레이션 (netem)
 
 ```bash
+# 아래 예는 각각 독립 예시. root qdisc가 이미 있으면 add가 "File exists"로 실패하므로
+# 값을 바꿀 때는 add 대신 change 또는 replace를 씀
+
 # 100ms 지연 추가
 tc qdisc add dev eth0 root netem delay 100ms
 
@@ -249,7 +262,8 @@ dmesg | grep "nf_conntrack: table full"
 
 # 한도 증가
 echo 1000000 > /proc/sys/net/netfilter/nf_conntrack_max
-echo "net.netfilter.nf_conntrack_max=1000000" >> /etc/sysctl.conf
+echo "net.netfilter.nf_conntrack_max = 1000000" > /etc/sysctl.d/90-conntrack.conf
+# nf_conntrack 모듈이 sysctl 적용보다 늦게 적재되면 부팅 때 값이 빠질 수 있음 (sysctl 문서 9절)
 
 # 타임아웃 단축 (기본 432000초 = 5일)
 # 주의: 60초 넘게 패킷이 없는 연결은 conntrack 항목이 지워져 NAT·상태 기반 방화벽에서 끊길 수 있음
@@ -284,6 +298,6 @@ echo 60 > /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_established
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

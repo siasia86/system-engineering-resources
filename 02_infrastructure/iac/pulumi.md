@@ -3,7 +3,7 @@
 
 Python·TypeScript·Go·C#·Java·YAML 같은 일반 언어로 인프라를 정의하는 IaC 도구입니다. Terraform처럼 상태(state)를 두고 미리 보기(preview) → 적용(up)으로 바꾸지만, 반복·조건·함수를 언어 그대로 씁니다. 이 문서만으로 설치 → 로컬 파일 backend → 첫 프로젝트 → 비밀값 → 주요 명령 → 상태 파일 확인 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 버전: Pulumi CLI v3.278.0 (2026-11-25), random provider 4.21.6 (2026-11-27 확인)
+- 기준 버전: Pulumi CLI v3.278.0 (2026-11-25), random provider 4.21.6 (2026-11-27 확인). 2026-12-21 기준 최신 CLI는 v3.282.0(2026-12-20, GitHub releases 확인, 미시험)
 - 예제 시험: 2026-11-27 2~7절을 Debian 13 컨테이너에서 로컬 파일 backend로 실행해 패스프레이즈 없음·틀림 오류, `config set --secret`, preview·up·output, 상태 파일 안의 비밀값 암호화, 두 번째 stack, export, refresh, 속성 변경 시 교체(replace) 미리 보기, destroy·stack rm, 로그인 안 한 상태의 오류, `--expect-no-changes`를 확인. Pulumi Cloud, S3·Azure Blob·GCS·PostgreSQL backend, 클라우드 provider(AWS 등) 배포, Python·TypeScript 언어 프로젝트는 미실행
 
 ## 목차
@@ -203,7 +203,8 @@ config:
 └── backups/demo/dev/dev.<n>.json   # 백업
 ```
 
-- 상태 디렉터리 전체를 백업합니다. 여러 사람이 같은 파일 backend를 쓰면 동시에 실행하지 않도록 주의합니다.
+- 상태 디렉터리 전체를 백업합니다.
+- 자체(DIY) backend는 파일 기반 잠금이 기본으로 켜져 있어, 작업 중인 stack은 `.pulumi/locks/` 아래 잠금 파일로 표시되고 같은 stack의 동시 실행은 `the stack is currently locked by <n> lock(s)` 오류로 막힙니다. 비정상 종료로 잠금이 남으면 잠금을 가진 프로세스가 더 이상 실행 중이 아닌지 확인한 뒤 `pulumi cancel`로 그 stack의 잠금 파일을 지웁니다. 단순 파일 잠금이므로 팀에서는 실행 순서를 CI 등 한 곳으로 모으는 편이 안전합니다.
 - 상태를 손으로 고쳐야 할 때는 파일을 직접 고치지 말고 `pulumi stack export` → 수정 → `pulumi stack import`, 또는 `pulumi state delete` 같은 명령을 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -280,6 +281,6 @@ config:
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -1,5 +1,7 @@
 # TLS/SSL 가이드
 
+암호화·해싱·전자서명의 차이와 키 관리 원칙은 [암호화와 해싱 개념](encryption_hashing_concepts.md)에 있습니다.
+
 ## 목차
 
 | 섹션                                                                                                            |
@@ -257,6 +259,6 @@ git clone --depth 1 https://github.com/testssl/testssl.sh.git
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

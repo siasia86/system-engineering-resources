@@ -69,9 +69,12 @@ apt-get update
 apt-get install -y curl gnupg2 git lsb-release ca-certificates
 
 # 1. nginx 공식 stable 레포 추가
+# 키는 이 저장소에만 쓰이도록 signed-by로 묶음 (trusted.gpg.d에 두면 모든 저장소에 적용됨)
 curl -sSL https://nginx.org/keys/nginx_signing.key \
-  | gpg --dearmor -o /etc/apt/trusted.gpg.d/nginx.gpg
-echo "deb https://nginx.org/packages/ubuntu $(lsb_release -cs) nginx" \
+  | gpg --dearmor -o /usr/share/keyrings/nginx-archive-keyring.gpg
+gpg --dry-run --quiet --no-keyring --import --import-options import-show \
+  /usr/share/keyrings/nginx-archive-keyring.gpg   # 지문을 nginx.org 안내 값과 대조
+echo "deb [signed-by=/usr/share/keyrings/nginx-archive-keyring.gpg] https://nginx.org/packages/ubuntu $(lsb_release -cs) nginx" \
   > /etc/apt/sources.list.d/nginx-stable.list
 apt-get update
 
@@ -192,6 +195,6 @@ nginx -t
 
 **작성일**: 2026-05-20
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

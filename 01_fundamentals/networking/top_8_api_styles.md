@@ -169,6 +169,15 @@ message User {
   int64 id = 1;
   string name = 2;
 }
+
+message WatchUserRequest {
+  int64 user_id = 1;
+}
+
+message UserEvent {
+  int64 user_id = 1;
+  string type = 2;
+}
 ```
 
 ### 장점과 주의사항
@@ -471,6 +480,6 @@ Developer tooling: JSON-RPC over stdio or HTTP
 
 **작성일**: 2026-08-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

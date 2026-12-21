@@ -72,7 +72,7 @@ PostgreSQL은 클라이언트 연결마다 백엔드 프로세스를 하나씩 �
 | 세션 수준 advisory lock                      | 지원 안 함                                  |
 
 - 세션 변수는 `SET LOCAL`(트랜잭션 범위)로 바꾸거나, 롤·DB 수준 기본값(`ALTER ROLE ... SET`)으로 옮깁니다.
-- PgBouncer 1.26.0부터 `search_path`와 `default_transaction_read_only`를 기본으로 추적합니다(릴리스 소식 기준). 그 밖의 시작 파라미터 처리는 `track_extra_parameters`, `ignore_startup_parameters` 문서를 확인합니다.
+- PgBouncer 1.26.0부터 PostgreSQL이 보고하는 파라미터를 기본으로 추적하므로 `search_path`(PostgreSQL 18+ 서버)와 `default_transaction_read_only`(PostgreSQL 14+ 서버)가 추적됩니다(changelog 기준). 서버가 17 이하이면 `search_path`는 여전히 추적되지 않습니다. 그 밖의 시작 파라미터 처리는 `track_extra_parameters`, `ignore_startup_parameters` 문서를 확인합니다.
 - `LISTEN/NOTIFY`가 필요한 컴포넌트는 별도 `session` 모드 DB 항목이나 PostgreSQL 직접 연결로 분리합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -345,7 +345,7 @@ WAIT_CLOSE appdb;  -- 옛 연결이 모두 닫힐 때까지 대기
 ## 참고 자료
 
 - [postgresql_install.md](./postgresql_install.md) — PostgreSQL 설치와 pg_hba.conf
-- [rdbms_server_config.md](./rdbms_server_config.md) — postgresql.conf 설정
+- [postgresql_install.md](./postgresql_install.md#5-기본-설정-postgresqlconf) — postgresql.conf 기본 설정
 - [rdbms_replication.md](./rdbms_replication.md) — 복제와 Failover
 - PgBouncer 홈 (릴리스 소식): [pgbouncer.org](https://www.pgbouncer.org/) — ★★★☆☆ (확인일 2026-11-16)
 - PgBouncer Configuration: [pgbouncer.org/config.html](https://www.pgbouncer.org/config.html) — ★★★☆☆ (확인일 2026-11-16)
@@ -368,6 +368,6 @@ WAIT_CLOSE appdb;  -- 옛 연결이 모두 닫힐 때까지 대기
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

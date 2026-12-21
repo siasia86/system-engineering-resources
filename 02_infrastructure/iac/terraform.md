@@ -88,12 +88,12 @@ Terraform은 HashiCorp의 IaC(Infrastructure as Code) 도구. 1.5.x까지는 MPL
 ```hcl
 # Provider 설정
 terraform {
-  required_version = ">= 1.10.0"  # 아래 use_lockfile·ephemeral 변수는 1.10+ 필요
+  required_version = ">= 1.11.0"  # use_lockfile GA·write-only 인수는 1.11+ (ephemeral 변수는 1.10+)
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"  # 5.x에서 올릴 때는 provider의 v6 업그레이드 가이드 확인
     }
   }
 
@@ -103,8 +103,8 @@ terraform {
     key          = "prod/terraform.tfstate"
     region       = "ap-northeast-1"
     encrypt      = true
-    use_lockfile = true  # v1.10+: S3 네이티브 락 (DynamoDB 불필요)
-    # dynamodb_table = "terraform-lock"  # v1.10 이전 방식
+    use_lockfile = true  # S3 네이티브 락 (1.10 실험, 1.11 GA, DynamoDB 불필요)
+    # dynamodb_table = "terraform-lock"  # 이전 방식, 1.11부터 deprecated
   }
 }
 
@@ -274,7 +274,7 @@ terraform apply
 terraform apply tfplan          # 저장된 plan 적용
 terraform apply -auto-approve   # 확인 없이 적용 (CI/CD용)
 
-# 특정 리소스만 적용
+# 특정 리소스만 적용 (장애 복구 같은 예외용, 의존 리소스가 어긋날 수 있어 평소 운영에 쓰지 않음)
 terraform apply -target=aws_instance.web
 
 # 삭제
@@ -343,7 +343,7 @@ terraform apply -replace=aws_instance.web
 
 ### Remote Backend (S3 + DynamoDB)
 
-팀 협업 시 State를 S3에 저장하고 DynamoDB로 잠금(Lock)을 관리합니다.
+팀 협업 시 State를 S3에 저장하고 잠금(Lock)을 겁니다. Terraform 1.11부터는 S3 네이티브 잠금(`use_lockfile = true`)이 GA이고 DynamoDB 잠금 인수(`dynamodb_table` 등)는 deprecated입니다. DynamoDB 테이블은 기존 구성을 옮기는 동안 두 방식을 함께 쓸 때만 남깁니다.
 
 ```hcl
 # S3 버킷 및 DynamoDB 테이블 생성 (bootstrap)
@@ -452,7 +452,7 @@ output "web_server_ip" {
 ```hcl
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "5.1.2"
+  version = "~> 6.0"  # v6 모듈은 AWS provider 6.x 필요
 
   name = "main-vpc"
   cidr = "10.0.0.0/16"
@@ -624,6 +624,8 @@ variable "db_password_once" {
 }
 ```
 
+🟡 방법 2의 data source로 읽은 시크릿 값도 state에 평문으로 남습니다. state에 남기지 않으려면 `ephemeral "aws_secretsmanager_secret_version"`으로 읽어 write-only 인수(예: `aws_db_instance`의 `password_wo`, Terraform 1.11+)에 넘기거나, RDS라면 `manage_master_user_password = true`로 비밀번호를 Secrets Manager가 만들고 관리하게 합니다.
+
 🟡 `sensitive = true`는 암호화가 아닙니다. 값은 state와 plan 파일에 그대로 남으므로 원격 backend의 저장 시 암호화(S3 `encrypt = true` 등)와 state 접근 권한 제한을 함께 적용합니다.
 
 ### .gitignore
@@ -632,7 +634,11 @@ variable "db_password_once" {
 .terraform/
 *.tfstate
 *.tfstate.backup
+# 비밀값이 들어갈 수 있는 변수 파일은 기본 제외
 *.tfvars
+*.tfvars.json
+# 비밀값 없는 환경별 값만 커밋할 때는 아래 예외를 켬 (11. Tips 구조)
+# !envs/*/terraform.tfvars
 crash.log
 override.tf
 # .terraform.lock.hcl  # 팀 협업 시 커밋 권장 (제외하지 않음)
@@ -691,6 +697,8 @@ infra/
     └── main.tf
 ```
 
+`envs/*/terraform.tfvars`에는 비밀값이 없는 환경별 값(인스턴스 크기, CIDR 등)만 두고 커밋합니다. 10장 `.gitignore`의 `*.tfvars`와 함께 쓰려면 `!envs/*/terraform.tfvars` 예외를 켭니다. 비밀번호·토큰은 tfvars에 넣지 않고 Secrets Manager나 `TF_VAR_<이름>` 환경 변수로 넘깁니다.
+
 ### 자주 쓰는 패턴
 
 ```bash
@@ -742,6 +750,6 @@ terraform show -json
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

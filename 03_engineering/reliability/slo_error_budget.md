@@ -65,7 +65,7 @@ SLI (measurement) ──> SLO (target) ──> SLA (contract)
 
 - 사용자가 체감하는 지표를 선택합니다
 - 내부 시스템 지표(CPU, 메모리)는 SLI가 아닙니다
-- SLI는 비율(ratio)로 표현합니다 (0~100%)
+- SLI는 비율(ratio)로 표현합니다 (0~100%). 처리량처럼 비율이 아닌 지표는 "기준 처리량을 만족한 시간 구간 / 전체 시간 구간"처럼 비율로 바꿔 SLO에 씁니다
 - 서비스당 SLI는 3~5개 이하로 유지합니다
 
 ## 4. SLO 설정
@@ -233,6 +233,7 @@ spec:
       name: success-rate
     spec:
       ratioMetric:
+        counter: true  # 쿼리가 누적 증가하는 counter 값을 반환함
         good:
           metricSource:
             type: prometheus
@@ -321,6 +322,6 @@ spec:
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

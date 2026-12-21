@@ -120,6 +120,7 @@ sudo sysctl --system
 ```bash
 sudo apt install containerd -y
 # Kubernetes 1.36부터 containerd 1.x는 지원되지 않음(1.35가 마지막): containerd --version이 2.0 이상인지 확인
+# 배포판 패키지가 1.x이면 Docker 저장소의 containerd.io 패키지나 containerd GitHub release로 2.x를 설치
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml
 # SystemdCgroup = true 설정
@@ -301,10 +302,12 @@ kubectl create configmap app-config \
     --from-literal=DB_HOST=10.0.1.10 \
     --from-literal=DB_PORT=5432
 
-# Secret
+# Secret (--from-literal 값은 셸 기록에 남으므로 운영에서는 --from-file 권장)
 kubectl create secret generic app-secret \
-    --from-literal=DB_PASSWORD=SecurePassword123
+    --from-literal=DB_PASSWORD='<PASSWORD>'
 ```
+
+Secret 값은 base64로 인코딩만 되어 있을 뿐 암호화되지 않습니다. 읽기 권한(RBAC)을 좁히고, 필요하면 etcd 저장 암호화(encryption at rest)나 외부 비밀 관리 도구를 함께 씁니다.
 
 ### Tip 3: Rolling Update / Rollback
 
@@ -374,6 +377,7 @@ sudo journalctl -u kubelet -f
 - kubeadm: [Options for Highly Available Topology](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/ha-topology/) — ★★★☆☆
 - k3s Requirements: [docs.k3s.io/installation/requirements](https://docs.k3s.io/installation/requirements) — ★★★☆☆
 - Kubernetes Releases (지원 버전): [kubernetes.io/releases](https://kubernetes.io/releases/) — ★★★☆☆
+- Kubernetes v1.34 블로그(containerd 1.x 지원 일정, `kubelet_cri_losing_support` 지표): [Kubernetes v1.34: Autoconfiguration for Node Cgroup Driver Goes GA](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-ga/) — ★★★☆☆
 - KEP-4033 (containerd 1.x 지원은 1.35까지, 1.36에서 제거): [github.com/kubernetes/enhancements](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4033-group-driver-detection-over-cri) — ★★★☆☆
 
 ---
@@ -391,6 +395,6 @@ sudo journalctl -u kubelet -f
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

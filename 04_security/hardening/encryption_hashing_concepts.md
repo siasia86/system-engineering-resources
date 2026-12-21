@@ -222,6 +222,8 @@ ETag를 항상 MD5로 보고 비교하면 안 됩니다. SSE-KMS·SSE-C 객체�
 - **교체 시점**: 유출이 의심될 때, 정한 사용 기간이 지났을 때, 운영 모드의 사용 한도에 가까워졌을 때입니다.
 - **LUKS 헤더 백업도 비밀입니다.** 백업 당시의 비밀번호로 열 수 있으므로, 비밀번호를 바꾼 뒤에도 옛 헤더 백업이 남아 있으면 옛 비밀번호가 통합니다.
 
+키 보관 서비스별 구성은 [AWS KMS 개념](../cloud/aws_key_management/aws_kms_concepts.md), [AWS CloudHSM](../cloud/aws_key_management/aws_cloudhsm.md), [HashiCorp Vault 개념](hashicorp_vault_concepts.md), [시크릿 관리](secret_management.md)에 있습니다.
+
 ### 양자 내성 전환
 
 RSA와 타원 곡선 같은 공개 키 방식은 충분히 큰 양자 컴퓨터가 나오면 깨질 수 있습니다. 지금 수집한 통신을 나중에 푸는 공격이 가능하므로, 오래 비밀로 지킬 데이터는 키 교환부터 살핍니다.
@@ -376,6 +378,6 @@ TLS 버전과 인증서 확인 명령은 [TLS/SSL 가이드](tls_ssl_guide.md#2-
 
 **작성일**: 2026-12-18
 
-**마지막 업데이트**: 2026-12-18
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

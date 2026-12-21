@@ -417,6 +417,8 @@ fn parse_config(path: &str) -> HashMap<String, String> {
 ### 로그 파일 처리 (참조로 효율적 파싱)
 
 ```rust
+use std::fs;
+
 fn extract_errors(log_content: &str) -> Vec<&str> {
     log_content.lines()
         .filter(|line| line.contains("ERROR") || line.contains("FATAL"))
@@ -501,6 +503,6 @@ fn find_by_hostname<'a>(servers: &'a [Server], name: &str) -> Option<&'a Server>
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

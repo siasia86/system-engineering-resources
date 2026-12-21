@@ -188,6 +188,8 @@ def test_db(mock_connect):
     # ...
 ```
 
+`patch()` 대상은 정의된 곳이 아니라 "사용되는 곳"의 이름입니다. `module.py`가 `from requests import get`으로 가져왔다면 `requests.get`이 아니라 `module.get`을 패치해야 테스트 대상 코드에 적용됩니다.
+
 ### side_effect
 
 ```python
@@ -214,7 +216,7 @@ pytest --cov=src --cov-report=term-missing
 
 # HTML 리포트
 pytest --cov=src --cov-report=html
-open htmlcov/index.html
+xdg-open htmlcov/index.html   # Linux 데스크톱 (macOS: open)
 ```
 
 ### 출력 예시
@@ -338,6 +340,6 @@ pytest -m integration
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

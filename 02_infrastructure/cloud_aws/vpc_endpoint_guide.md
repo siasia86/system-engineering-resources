@@ -284,7 +284,7 @@ aws ec2 describe-vpc-endpoints \
 
 ### STS 리전 주소
 
-private DNS는 리전 주소 `sts.<리전>.amazonaws.com`을 Endpoint 사설 IP로 풉니다. AWS CLI v2와 Boto3는 기본으로 리전 주소를 쓰지만, AWS CLI v1과 일부 SDK는 전역 주소 `sts.amazonaws.com`을 쓸 수 있습니다. 도구별 설정은 [AssumeRole 가이드 9절](archive/s3_cross_account_assume_role_upload_guide.md#리전-sts-주소-쓰기)에 있습니다.
+private DNS는 리전 주소 `sts.<리전>.amazonaws.com`을 Endpoint 사설 IP로 풉니다. AWS SDK·도구 참조 가이드의 `sts_regional_endpoints` 설정 표(확인일 2026-12-21) 기준으로, AWS CLI v2와 SDK for Java 2.x·JavaScript 3.x·Go V2·.NET 4.x 등 새 메이저 판은 이 설정 없이 항상 리전 주소를 쓰고, Boto3·.NET 3.x·PHP 3.x·Ruby 3.x는 설정 기본값이 `regional`입니다. AWS CLI v1, SDK for Java 1.x·JavaScript 2.x·Go 1.x(V1)는 기본값이 `legacy`라 전역 주소 `sts.amazonaws.com`을 쓰므로, `sts_regional_endpoints = regional`(또는 `AWS_STS_REGIONAL_ENDPOINTS=regional`)로 바꿔야 Endpoint를 거칩니다. 리전을 설정하지 않으면 여러 도구가 전역 주소로 되돌아가므로 리전도 함께 지정합니다([AWS STS Regional endpoints](https://docs.aws.amazon.com/sdkref/latest/guide/feature-sts-regionalized-endpoints.html)). 도구별 설정은 [AssumeRole 가이드 9절](archive/s3_cross_account_assume_role_upload_guide.md#리전-sts-주소-쓰기)에 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -587,6 +587,6 @@ aws ec2 delete-security-group --group-id sg-zzzzzzzz --region <리전>
 
 **작성일**: 2026-12-16
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

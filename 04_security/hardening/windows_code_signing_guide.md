@@ -230,7 +230,7 @@ Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert |
 
 # 서명 (지문과 타임스탬프 주소는 실제 값으로)
 signtool sign /sha1 0123456789ABCDEF0123456789ABCDEF01234567 `
-    /fd SHA256 /tr http://timestamp.example-ca.com /td SHA256 `
+    /fd SHA256 /tr http://timestamp.ca.example /td SHA256 `
     /d "My Game" /du https://www.example.com `
     .\build\MyGame.exe .\build\Launcher.exe .\build\GameCore.dll
 ```
@@ -473,6 +473,6 @@ jobs:
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

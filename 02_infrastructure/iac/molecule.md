@@ -76,7 +76,7 @@ molecule/
 ## 4. 설치
 
 ```bash
-pip install molecule molecule-plugins[docker] molecule-plugins[vagrant]
+pip install molecule "molecule-plugins[docker,vagrant]"
 ```
 
 ```bash
@@ -372,7 +372,7 @@ jobs:
         role: [ssh_setup, nginx, zabbix_agent]
     steps:
       - uses: actions/checkout@v7
-      - run: pip install molecule molecule-plugins[docker]
+      - run: pip install molecule "molecule-plugins[docker]"
       - run: cd roles/${{ matrix.role }} && molecule test
 ```
 
@@ -410,6 +410,6 @@ jobs:
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

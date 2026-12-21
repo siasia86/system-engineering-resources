@@ -81,7 +81,10 @@ parser.add_argument('-v', '--verbose', action='store_true')   # 플래그
 parser.add_argument('--no-cache', action='store_false', dest='cache')
 parser.add_argument('-d', '--debug', action='count', default=0)  # -ddd → 3
 parser.add_argument('--version', action='version', version='1.0.0')
+parser.add_argument('--color', action=argparse.BooleanOptionalAction, default=True)  # --color / --no-color (3.9+)
 ```
+
+`type=bool`은 쓰지 않습니다. `bool('False')`도 빈 문자열이 아니라 `True`가 되므로 `--flag False`가 참으로 해석됩니다. 켜고 끄는 옵션은 `store_true`나 `BooleanOptionalAction`을 씁니다.
 
 ### default / required
 
@@ -295,6 +298,6 @@ $ python sysadmin.py disk -t 80
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

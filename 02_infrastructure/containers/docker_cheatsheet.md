@@ -75,7 +75,7 @@ docker network connect mynet <컨테이너>          # 컨테이너를 네트워
 docker stop $(docker ps -aq)                     # 모든 컨테이너 중지
 docker rm $(docker ps -aq)                       # 모든 컨테이너 삭제
 docker volume rm $(docker volume ls -q)          # 모든 볼륨 삭제(데이터 복구 불가, 주의)
-docker system prune -a -f                        # 미사용 이미지/컨테이너/네트워크 전체 정리
+docker system prune -a -f                        # 중지된 컨테이너, 미사용 네트워크·이미지 전체, 빌드 캐시 전체 삭제(익명 볼륨은 --volumes 필요)
 docker system df                                 # 디스크 사용량 확인
 ```
 
@@ -120,6 +120,6 @@ Compose·네트워크·systemd 관련 내용은 기술별 문서로 옮겼습니
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

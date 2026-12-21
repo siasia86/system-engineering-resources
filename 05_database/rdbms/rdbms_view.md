@@ -46,6 +46,8 @@ FROM table_name
 WHERE condition;
 
 -- 수정 (재정의)
+-- PostgreSQL은 기존 컬럼의 이름·타입·순서를 바꿀 수 없고 끝에 컬럼 추가만 가능
+-- (바꾸려면 DROP VIEW 후 재생성, 의존 객체 확인 필요)
 CREATE OR REPLACE VIEW view_name AS
 SELECT ...;
 
@@ -69,6 +71,7 @@ SELECT * FROM active_users WHERE created_at >= '2026-01-01';
 ### 예시: 민감 정보 마스킹 View
 
 ```sql
+-- MySQL 문법 (SUBSTRING_INDEX는 MySQL 함수, PostgreSQL은 split_part(email, '@', 2))
 CREATE VIEW users_public AS
 SELECT
     user_id,
@@ -77,6 +80,8 @@ SELECT
     created_at
 FROM users;
 ```
+
+보안용 View는 기반 테이블 권한을 회수하고 View에만 `SELECT` 권한을 주어야 효과가 있습니다. View는 기본적으로 정의자(소유자) 권한으로 기반 테이블에 접근합니다(MySQL `SQL SECURITY DEFINER` 기본값, PostgreSQL은 View 소유자 권한이며 15+에서 `WITH (security_invoker = true)`로 호출자 권한 선택 가능). PostgreSQL에서 소유자 권한으로 실행되는 View는 기반 테이블의 행 수준 보안(RLS)이 소유자 기준으로 적용되므로 함께 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -152,6 +157,7 @@ FOR EACH ROW EXECUTE FUNCTION order_summary_view_insert();
 
 일반 View와 달리 **쿼리 결과를 실제 디스크에 저장**합니다.
 조회 성능이 중요하고 데이터 실시간성이 덜 중요한 경우에 사용합니다.
+PostgreSQL·Oracle은 지원하고 MySQL은 지원하지 않으므로, MySQL에서는 집계 테이블과 배치·이벤트 갱신으로 대신합니다.
 
 ### 일반 View vs Materialized View
 
@@ -339,6 +345,6 @@ CREATE UNIQUE INDEX ON dashboard_stats (date);
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

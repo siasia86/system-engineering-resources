@@ -53,6 +53,17 @@ sudo nvme smart-log /dev/nvme0
 
 세부 명령어의 인수와 지원 여부는 `nvme help COMMAND`와 공식 `Documentation/`을 확인합니다.
 
+`smart-log`에서 먼저 보는 항목입니다(NVMe Base Specification의 SMART / Health Information 로그).
+
+| 항목                  | 뜻과 판단                                                     |
+|-----------------------|---------------------------------------------------------------|
+| `critical_warning`    | 0이 아니면 경고 상태(예비 공간 부족, 온도, 읽기 전용 전환 등) |
+| `available_spare`     | 남은 예비 블록 비율. `available_spare_threshold` 아래면 위험  |
+| `percentage_used`     | 제조사 기준 수명 사용 추정치. 100을 넘을 수 있음              |
+| `media_errors`        | 복구하지 못한 데이터 무결성 오류 수. 늘어나면 교체 검토       |
+| `num_err_log_entries` | 오류 로그 항목 수. `nvme error-log`로 내용 확인               |
+| `temperature`         | 현재 온도. 경고·임계 온도 초과 시간도 함께 기록됨             |
+
 [⬆ 목차로 돌아가기](#목차)
 
 ## 5. 주의사항
@@ -93,6 +104,6 @@ sudo nvme smart-log /dev/nvme0
 
 **작성일**: 2026-08-18
 
-**마지막 업데이트**: 2026-08-18
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

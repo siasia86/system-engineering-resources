@@ -34,7 +34,7 @@ Gemini 모델을 코드·CI·내부 도구에서 호출할 때 Gemini API와 Gem
 
 ## 2. SDK 설치와 키
 
-공식 SDK는 Google Gen AI SDK입니다. 최신 버전은 Python `google-genai`와 JavaScript `@google/genai` 모두 3.8.0(2026-12-08)입니다.
+공식 SDK는 Google Gen AI SDK입니다. 최신 버전은 Python `google-genai`와 JavaScript `@google/genai` 모두 3.12.0(2026-12-18)입니다(PyPI·npm 확인일 2026-12-21).
 
 ```bash
 pip install google-genai              # Python
@@ -305,6 +305,6 @@ gcloud auth application-default login     # 로컬 개발. 서버는 서비스 �
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -92,7 +92,7 @@ rpm -qa | grep -i mysql-community-server
 | 8.4.x      | percona-xtrabackup-84 |
 | 9.7.x      | percona-xtrabackup-97 |
 
-MySQL 9.7용 XtraBackup 9.7은 9.7.1-rc1(2026-07-15)에 이어 9.7.2-2(2026-11-04)가 나왔고 설치 저장소는 `pxb-97-lts`입니다. XtraBackup 8.0은 2026-06에 지원이 끝났으므로(MySQL 8.0도 2026-04-30 종료) 8.4로 옮깁니다(확인일 2026-11-09).
+MySQL 9.7용 XtraBackup 9.7은 9.7.1-rc1(2026-07-15)에 이어 9.7.2-2(2026-11-04), 9.7.2-3(2026-11-26)이 나왔고 설치 저장소는 `pxb-97-lts`입니다(9.7 릴리스 노트, 확인일 2026-12-21). XtraBackup 8.0은 2026-06에 지원이 끝났으므로(MySQL 8.0도 2026-04-30 종료) 8.4로 옮깁니다(확인일 2026-11-09).
 
 ### 2.3 설치 (RHEL 계열)
 
@@ -1078,6 +1078,10 @@ chmod 600 /etc/xtrabackup/my.cnf
 #### 백업 파일 암호화
 
 ```bash
+# 키 파일 생성 (편집기를 쓰면 줄 끝 문자가 들어가 키가 무효가 되므로 echo -n 사용)
+echo -n "$(openssl rand -base64 24)" > /etc/xtrabackup/encryption.key
+chmod 600 /etc/xtrabackup/encryption.key
+
 # 백업 시 암호화
 xtrabackup --backup \
     --encrypt=AES256 \
@@ -1088,7 +1092,10 @@ xtrabackup --backup \
 xtrabackup --decrypt=AES256 \
     --encrypt-key-file=/etc/xtrabackup/encryption.key \
     --target-dir=/backup/encrypted
+# 복호화 후에도 *.xbcrypt 파일은 남으므로 --remove-original을 붙이거나 직접 지웁니다
 ```
+
+키 파일을 잃으면 백업을 복원할 수 없으므로 백업과 다른 위치에 따로 보관합니다.
 
 ### 9.2 백업 검증
 
@@ -1186,7 +1193,7 @@ EOF
 #### 압축 백업
 
 ```bash
-# 압축 백업 (50-70% 용량 절감)
+# 압축 백업 (기본 ZSTD, 절감률은 데이터에 따라 다르므로 직접 측정)
 xtrabackup --backup \
     --compress \
     --compress-threads=4 \
@@ -2297,6 +2304,7 @@ cat ${RESULTS_FILE}
 - Percona XtraBackup 8.4: [Create an incremental backup](https://docs.percona.com/percona-xtrabackup/8.4/create-incremental-backup.html) — ★★★☆☆
 - Percona XtraBackup 8.4: [Install from APT repository](https://docs.percona.com/percona-xtrabackup/8.4/apt-repo.html) (`pxb-84-lts`) — ★★★☆☆
 - Percona XtraBackup 8.0: [Install from APT repository](https://docs.percona.com/percona-xtrabackup/8.0/apt-repo.html) (8.0 지원 종료 안내) — ★★★☆☆
+- Percona XtraBackup 8.4: [Encrypt backups](https://docs.percona.com/percona-xtrabackup/8.4/encrypt-backups.html) (`openssl rand -base64 24`, `echo -n` 키 파일, 복호화 후 `.xbcrypt` 잔존) — ★★★☆☆ (확인일 2026-12-21)
 - Percona XtraBackup 9.7: [Release notes](https://docs.percona.com/percona-xtrabackup/9.7/release-notes/release-notes.html) — ★★★☆☆
 - MySQL 8.4: [What Is New in MySQL 8.4 since MySQL 8.0](https://dev.mysql.com/doc/refman/8.4/en/mysql-nutshell.html) (제거된 복제 문장) — ★★★☆☆
 - Percona XtraBackup 8.4: [Point-in-time recovery](https://docs.percona.com/percona-xtrabackup/8.4/point-in-time-recovery.html) (`xtrabackup_binlog_info`, 여러 binlog를 한 번에 적용) — ★★★☆☆
@@ -2323,6 +2331,6 @@ cat ${RESULTS_FILE}
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

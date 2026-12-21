@@ -186,7 +186,8 @@ setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
 # tcp_fin_timeout = FIN_WAIT_2 상태의 orphan 연결 유지 시간 (기본 60초)
 sysctl -w net.ipv4.tcp_fin_timeout=30
 
-# TIME_WAIT 소켓 재사용 허용 (outgoing 연결만, 서버 측 비권장)
+# TIME_WAIT 소켓 재사용 허용 (outgoing 연결만, tcp_timestamps=1 필요)
+# 값: 0 끔, 1 전체, 2 loopback만 (현재 커널 기본값 2)
 sysctl -w net.ipv4.tcp_tw_reuse=1
 
 # tcp_tw_recycle: 커널 4.12에서 제거됨 (NAT 환경 버그로 인해)
@@ -268,6 +269,8 @@ finally:
 | `-p` | 프로세스 ID/이름 표시                              |
 | `-r` | 라우팅 테이블 확인                                 |
 
+`netstat`은 `net-tools` 패키지에 있으며 최근 배포판은 기본 설치에서 빠지는 경우가 많습니다. 같은 일을 `iproute2`의 `ss`(소켓), `ip route`(라우팅)로 할 수 있습니다.
+
 ### Linux
 ```bash
 # 모든 TCP 연결 상태 확인
@@ -320,14 +323,20 @@ sysctl -w net.ipv4.tcp_synack_retries=2
 공격자 ---> 대량 연결 ---> Server (TIME_WAIT 상태 누적)
 ```
 
+TIME_WAIT는 먼저 연결을 닫은 쪽(능동 종료 측)에 남습니다. 서버의 listen 포트로 들어온 연결은 ephemeral 포트를 쓰지 않으므로, 서버 쪽 TIME_WAIT가 쌓여도 포트 고갈보다는 메모리·소켓 수가 문제입니다. `tcp_tw_reuse`와 `ip_local_port_range`는 서버가 다른 곳으로 나가는 연결(예: 프록시 → 백엔드)에만 효과가 있습니다.
+
 **방어:**
 ```bash
-# TIME_WAIT 재사용
-sysctl -w net.ipv4.tcp_tw_reuse=1
+# 동시에 유지할 TIME_WAIT 소켓 상한 (넘으면 즉시 정리하고 커널 로그에 경고)
+# 커널 문서: 단순 DoS 방지용 상한이므로 낮추지 말고, 필요하면 메모리를 고려해 늘림
+sysctl net.ipv4.tcp_max_tw_buckets
 
-# 로컬 포트 범위 확대
+# 나가는 연결(프록시 → 백엔드 등)의 포트 고갈 완화
+sysctl -w net.ipv4.tcp_tw_reuse=1
 sysctl -w net.ipv4.ip_local_port_range="10000 65535"
 ```
+
+들어오는 대량 연결 자체는 방화벽·로드 밸런서의 연결 수·속도 제한으로 줄입니다. `ip_local_port_range`를 넓힐 때는 그 범위의 포트를 listen하는 서비스와 겹치지 않는지 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -355,6 +364,6 @@ sysctl -w net.ipv4.ip_local_port_range="10000 65535"
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

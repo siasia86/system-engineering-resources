@@ -194,28 +194,27 @@ echo '*.vault_pass' >> .gitignore
   env:
     ANSIBLE_VAULT_PASSWORD: ${{ secrets.VAULT_PASSWORD }}
   run: |
-    echo "$ANSIBLE_VAULT_PASSWORD" > /tmp/.vault_pass
-    chmod 600 /tmp/.vault_pass
+    umask 077                                   # 파일을 만들 때부터 소유자만 읽게 함
+    VAULT_FILE="$(mktemp)"
+    trap 'rm -f "$VAULT_FILE"' EXIT             # 실패해도 지움 (run은 bash -e로 실행됨)
+    printf '%s' "$ANSIBLE_VAULT_PASSWORD" > "$VAULT_FILE"
     ansible-playbook -i inventory/ site.yml \
-      --vault-password-file /tmp/.vault_pass
-    rm -f /tmp/.vault_pass
+      --vault-password-file "$VAULT_FILE"
 ```
 
 ### Jenkins
 
 ```groovy
-withCredentials([string(credentialsId: 'ansible-vault-pass', variable: 'VAULT_PASS')]) {
+// Secret file 자격증명: Jenkins가 작업 공간 옆 @tmp 아래 임시 파일로 만들고 블록이 끝나면 지움
+withCredentials([file(credentialsId: 'ansible-vault-pass-file', variable: 'VAULT_FILE')]) {
     sh '''
-        set +x
-        echo "$VAULT_PASS" > /tmp/.vault_pass
-        chmod 600 /tmp/.vault_pass
-        set -x
         ansible-playbook -i inventory/ site.yml \
-          --vault-password-file /tmp/.vault_pass
-        rm -f /tmp/.vault_pass
+          --vault-password-file "$VAULT_FILE"
     '''
 }
 ```
+
+🟡 공유 agent에서 `/tmp/.vault_pass` 같은 고정 경로를 쓰면 동시에 도는 빌드가 서로 덮어쓰고, `sh` 단계는 오류에서 바로 멈추므로 `rm`이 실행되지 않아 비밀번호 파일이 남습니다. Secret text를 꼭 파일로 써야 하면 `umask 077`, `mktemp`, `trap 'rm -f ...' EXIT`를 함께 씁니다.
 
 ### 스크립트로 비밀번호 제공 (AWS Secrets Manager 연동)
 
@@ -331,6 +330,6 @@ ansible localhost -m debug -a "var=vault_db_password" \
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

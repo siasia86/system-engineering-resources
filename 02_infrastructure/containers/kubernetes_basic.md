@@ -542,11 +542,14 @@ spec:
 
 ### Access Mode
 
-| 모드 | 설명                          | 지원 스토리지    |
-|------|-------------------------------|------------------|
-| RWO  | ReadWriteOnce (단일 노드 R/W) | EBS, 로컬 디스크 |
-| ROX  | ReadOnlyMany (다중 노드 R)    | NFS, EFS         |
-| RWX  | ReadWriteMany (다중 노드 R/W) | NFS, EFS, CephFS |
+| 모드 | 설명                            | 지원 스토리지       |
+|------|---------------------------------|---------------------|
+| RWO  | ReadWriteOnce (단일 노드 R/W)   | EBS, 로컬 디스크    |
+| ROX  | ReadOnlyMany (다중 노드 R)      | NFS, EFS            |
+| RWX  | ReadWriteMany (다중 노드 R/W)   | NFS, EFS, CephFS    |
+| RWOP | ReadWriteOncePod (단일 Pod R/W) | CSI 볼륨 (v1.29 GA) |
+
+RWO는 "노드 하나"에 붙는다는 뜻이라 같은 노드의 여러 Pod가 함께 쓸 수 있습니다. Pod 하나만 쓰게 하려면 RWOP를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -725,6 +728,8 @@ spec:
 | livenessProbe  | 컨테이너 재시작             | 데드락, 무한루프 감지 |
 | readinessProbe | Service 엔드포인트에서 제외 | 배포 중 트래픽 차단   |
 
+livenessProbe가 DB 같은 외부 의존 서비스까지 확인하면, 의존 서비스가 잠깐 멈췄을 때 모든 Pod가 함께 재시작되어 장애가 커집니다. liveness는 프로세스 자체의 응답만 보고, 의존 서비스 확인은 readinessProbe에 둡니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -809,6 +814,6 @@ kubectl debug -it my-pod --image=busybox --target=my-app
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

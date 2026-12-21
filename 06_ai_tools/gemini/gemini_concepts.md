@@ -18,15 +18,16 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 
 ## 1. 모델과 제품의 구분
 
-| 구분     | 역할                                         | 예시                                                    |
-|----------|----------------------------------------------|---------------------------------------------------------|
-| 모델     | 입력을 이해하고 답을 생성                    | Gemini 4 Hydrogen, Gemini 4 Neon, Gemini 3.5 Flash-Lite |
-| API      | 프로그램이 모델을 호출하는 통로              | Gemini API(Interactions API, generateContent)           |
-| 플랫폼   | 인증·결제·한도·감사를 묶어 관리              | Google AI Studio, Gemini platform(구 Vertex AI)         |
-| 에이전트 | 모델에 도구(파일·쉘·검색)를 붙여 작업을 진행 | Antigravity CLI, Gemini CLI, Jules                      |
-| 앱       | 사람이 대화창에서 직접 사용                  | Gemini 앱(gemini.google.com), Workspace의 Gemini        |
+| 구분     | 역할                                         | 예시                                                |
+|----------|----------------------------------------------|-----------------------------------------------------|
+| 모델     | 입력을 이해하고 답을 생성                    | Gemini Helium, Gemini 4 Neon, Gemini 3.5 Flash-Lite |
+| API      | 프로그램이 모델을 호출하는 통로              | Gemini API(Interactions API, generateContent)       |
+| 플랫폼   | 인증·결제·한도·감사를 묶어 관리              | Google AI Studio, Gemini platform(구 Vertex AI)     |
+| 에이전트 | 모델에 도구(파일·쉘·검색)를 붙여 작업을 진행 | Antigravity CLI, Gemini CLI, Jules                  |
+| 앱       | 사람이 대화창에서 직접 사용                  | Gemini 앱(gemini.google.com), Workspace의 Gemini    |
 
 - 모델 이름은 세대 숫자와 이름(Carbon·Neon·Hydrogen·Argon)이나 등급(Pro·Flash·Flash-Lite)을 붙입니다. 같은 모델을 여러 제품이 함께 씁니다.
+- 2026-12-21 확인 기준 공식 모델 문서는 새 프로젝트의 시작 모델로 **Gemini Helium**(`gemini-helium`) 또는 **3.5 Flash-Lite**를 권장합니다. Helium은 모델 ID에 세대 숫자가 없습니다([모델 가이드](gemini_models_guide.md) 1절).
 - 제품을 바꾸면 같은 모델이라도 과금 주체, 데이터 보관, 사용 한도가 바뀝니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -146,7 +147,7 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 ## 8. 추천 학습 순서
 
 1. 이 문서로 제품과 데이터 정책을 구분합니다.
-2. [모델 가이드](gemini_models_guide.md)에서 Hydrogen·Neon·Carbon·Flash-Lite의 차이와 가격을 봅니다.
+2. [모델 가이드](gemini_models_guide.md)에서 Helium·Hydrogen·Neon·Carbon·Flash-Lite의 차이와 가격을 봅니다.
 3. [API 가이드](gemini_api_guide.md)로 AI Studio 키를 만들고 Interactions API를 한 번 호출합니다.
 4. 조직에 Code Assist 라이선스가 있으면 [Gemini CLI Linux 가이드](gemini_cli_linux_guide.md)로 터미널 에이전트를 설정합니다.
 5. 운영 단계에서는 Gemini platform 전환, 지출 상한, 키 관리를 점검합니다.
@@ -159,6 +160,7 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 
 - [_reference/gemini_official_notes.md](../../_reference/gemini_official_notes.md) — 제품·정책 검증 근거 노트
 - Gemini API docs: [aistudio.google.com/docs](https://aistudio.google.com/docs) — ★★★☆☆ (확인일 2026-12-08)
+- Gemini models: [aistudio.google.com/docs/models](https://aistudio.google.com/docs/models) — ★★★☆☆ (확인일 2026-12-21)
 - Gemini API terms: [aistudio.google.com/docs/terms](https://aistudio.google.com/docs/terms) — ★★★☆☆ (확인일 2026-12-08)
 - Gemini platform overview: [docs.cloud.google.com/gemini-enterprise-agent-platform/overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview) — ★★★☆☆ (확인일 2026-12-08)
 - Gemini CLI → Antigravity CLI 전환 공지: [developers.googleblog.com](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) — ★★★☆☆ (확인일 2026-12-08)
@@ -181,6 +183,6 @@ Gemini는 Google의 생성형 AI 모델 계열이자, 그 모델을 쓰는 여�
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

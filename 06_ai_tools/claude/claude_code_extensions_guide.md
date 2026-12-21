@@ -40,7 +40,7 @@ Codex 등 다른 도구와 같이 쓰는 저장소는 공통 규칙을 `AGENTS.m
 @AGENTS.md
 
 ## Claude Code 전용
-- 문서 수정 후 `sia-md-style-check`와 `sia-md-link-check`를 실행합니다.
+- 문서 수정 후 `npx markdownlint-cli2`와 `lychee --offline`을 실행합니다.
 ```
 
 - `@path/to/file` 형식으로 다른 파일을 import하면 세션 시작 시 함께 로드됩니다.
@@ -113,14 +113,13 @@ Codex 등 다른 도구와 같이 쓰는 저장소는 공통 규칙을 `AGENTS.m
 name: md-check
 description: Markdown 문서를 수정한 뒤 style·heading·link 검사를 실행합니다. 문서 변경 후 커밋 전에 사용합니다.
 disable-model-invocation: true
-allowed-tools: Bash(sia-md-style-check *) Bash(sia-md-heading-check *) Bash(sia-md-link-check *)
+allowed-tools: Bash(npx markdownlint-cli2 *) Bash(lychee *)
 ---
 
 변경된 Markdown 파일을 대상으로 다음을 실행하고 결과를 요약합니다.
 
-1. `sia-md-style-check <파일>`
-2. `sia-md-heading-check <파일>`
-3. `sia-md-link-check <파일>`
+1. `npx markdownlint-cli2 <파일>` (style·heading)
+2. `lychee --offline <파일>` (link)
 ```
 
 | 필드                       | 의미                                               |
@@ -143,16 +142,19 @@ Claude Code Skills는 [Agent Skills](https://agentskills.io) 공개 표준을 �
 
 Hooks는 특정 이벤트에서 쉘 명령 등을 실행합니다. 설정 파일의 `hooks` 키에 이벤트별로 정의합니다.
 
-| 이벤트             | 시점                     | 활용 예                       |
-|--------------------|--------------------------|-------------------------------|
-| `SessionStart`     | 세션 시작·재개           | 환경 정보 주입                |
-| `UserPromptSubmit` | 프롬프트 제출 직후       | 금지어·민감정보 검사          |
-| `PreToolUse`       | 도구 실행 전 (차단 가능) | 위험 명령·보호 파일 수정 차단 |
-| `PostToolUse`      | 도구 실행 성공 후        | 편집 파일 자동 포맷·검사      |
-| `Notification`     | 알림 발생 시             | 데스크톱·메신저 알림          |
-| `Stop`             | 응답 완료 시             | 작업 종료 후 검증 실행        |
-| `PreCompact`       | 컨텍스트 요약 전         | 중요 상태 저장                |
-| `SessionEnd`       | 세션 종료                | 정리 작업                     |
+| 이벤트               | 시점                     | 활용 예                       |
+|----------------------|--------------------------|-------------------------------|
+| `SessionStart`       | 세션 시작·재개           | 환경 정보 주입                |
+| `UserPromptSubmit`   | 프롬프트 제출 직후       | 금지어·민감정보 검사          |
+| `PreToolUse`         | 도구 실행 전 (차단 가능) | 위험 명령·보호 파일 수정 차단 |
+| `PostToolUse`        | 도구 실행 성공 후        | 편집 파일 자동 포맷·검사      |
+| `PostToolUseFailure` | 도구 실행 실패 후        | 실패 원인 기록                |
+| `PermissionRequest`  | 권한 결정이 필요할 때    | 정해진 요청 자동 허용·거부    |
+| `SubagentStop`       | subagent 종료            | 하위 작업 결과 검증           |
+| `Notification`       | 알림 발생 시             | 데스크톱·메신저 알림          |
+| `Stop`               | 응답 완료 시             | 작업 종료 후 검증 실행        |
+| `PreCompact`         | 컨텍스트 요약 전         | 중요 상태 저장                |
+| `SessionEnd`         | 세션 종료                | 정리 작업                     |
 
 ```json
 {
@@ -166,13 +168,14 @@ Hooks는 특정 이벤트에서 쉘 명령 등을 실행합니다. 설정 파일
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "jq -r '.tool_input.file_path' | xargs sia-md-style-check" }]
+        "hooks": [{ "type": "command", "command": "jq -r '.tool_input.file_path' | xargs npx markdownlint-cli2" }]
       }
     ]
   }
 }
 ```
 
+- 위 표는 자주 쓰는 이벤트만 골랐습니다. 공식 hooks 문서에는 `InstructionsLoaded`, `PostCompact`, `StopFailure`, `WorktreeCreate` 등을 포함해 35종 정도가 있으며(확인일 2026-12-21), 버전마다 늘어나므로 공식 목록에서 확인합니다.
 - hook은 이벤트 정보를 표준 입력 JSON으로 받습니다.
 - 종료 코드 `2`는 작업을 차단하며, 표준 오류에 쓴 이유가 Claude나 사용자에게 전달됩니다.
 - 유형: `command`(쉘), `http`(URL로 POST), `mcp_tool`, `prompt`(LLM 단일 평가), `agent`(실험적).
@@ -307,6 +310,6 @@ claude plugin install commit-commands@claude-plugins-official
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

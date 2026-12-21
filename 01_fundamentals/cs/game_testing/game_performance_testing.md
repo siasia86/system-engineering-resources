@@ -129,6 +129,7 @@ k6의 부하 유형 기준은 `_reference/load_testing_official_notes.md`를 참
   - 편집기에 포함된 core 패키지라 Package Manager에서 버전을 따로 고를 수 없습니다.
 - [게임 테스트 케이스 설계](game_test_case_design.md)
 - [게임 상태 테스트](game_state_testing.md)
+- [성능 테스트](../testing/03_test_levels/performance_testing.md)
 
 ---
 
@@ -145,6 +146,6 @@ k6의 부하 유형 기준은 `_reference/load_testing_official_notes.md`를 참
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

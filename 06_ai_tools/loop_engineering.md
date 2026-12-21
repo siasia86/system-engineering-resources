@@ -105,7 +105,7 @@ exit 1
 | 효과    | 이름·설명으로 발견하고, 선택한 Skill의 본문을 필요할 때 읽어 재사용      |
 | 없을 때 | 재사용할 절차가 없으면 같은 작업 규칙을 반복 설명해야 할 수 있음         |
 
-Codex는 시작 시 Skill 메타데이터를 읽고, 명시적 호출 또는 작업과 설명의 일치로 선택한 Skill의 `SKILL.md` 본문을 읽습니다. 설치한 모든 Skill의 본문을 매 실행마다 읽는다는 뜻은 아닙니다. [공식 Skills 설명](https://learn.chatgpt.com/docs/build-skills)
+Codex는 시작 시 Skill 목록을 받고, 명시적 호출 또는 작업과의 일치로 선택한 Skill의 `SKILL.md` 본문을 읽습니다. 설치한 모든 Skill의 본문을 매 실행마다 읽는다는 뜻은 아닙니다. Codex CLI 0.176.0부터 이 목록에는 기본으로 이름과 위치만 들어가므로, 자동 선택을 기대하는 Skill은 작업이 드러나는 이름을 붙입니다(확인일 2026-12-21). [공식 Skills 설명](https://learn.chatgpt.com/docs/build-skills)
 
 ### 2.4 Plugins / Connectors — 외부 도구 연결
 
@@ -261,7 +261,7 @@ Automations 탭:
 
 `/goal`은 완료 조건을 설정하고 후속 턴을 진행합니다. 별도 evaluator는 대화에 나타난 증거로 조건을 판단하며 독립적으로 파일을 읽거나 명령을 실행하지 않습니다. 조건에 검사 방법과 턴·시간 상한을 포함하고 실제 결과물 검토를 별도로 수행합니다. [공식 Goals 설명](https://code.claude.com/docs/en/goal)
 
-`/loop`는 주기에 따른 재호출 기능입니다. 공식 문서 기준 반복 예약은 생성 후 30일에 만료되고(v2.1.330 이전 버전에서 만든 예약은 7일), Claude Code가 실행 중이고 유휴 상태일 때만 실행되며 재개 시 복원에도 제약이 있습니다(확인일 2026-12-08). 세션과 무관한 지속 예약은 cloud scheduled task, Desktop scheduled task, GitHub Actions를 확인합니다. hooks·목표 유지·주기 실행을 같은 기능으로 묶지 않습니다. [공식 Scheduled tasks 설명](https://code.claude.com/docs/en/scheduled-tasks)
+`/loop`는 주기에 따른 재호출 기능입니다. 공식 문서 기준 반복 예약은 생성 후 30일에 만료되고(v2.1.330 이전 버전에서 만든 예약은 7일), Claude Code가 실행 중이고 유휴 상태일 때만 실행되며 재개 시 복원에도 제약이 있습니다(확인일 2026-12-21). 세션과 무관한 지속 예약은 cloud scheduled task, Desktop scheduled task, GitHub Actions를 확인합니다. hooks·목표 유지·주기 실행을 같은 기능으로 묶지 않습니다. [공식 Scheduled tasks 설명](https://code.claude.com/docs/en/scheduled-tasks)
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -456,6 +456,6 @@ Inner loop: observe -> act -> inspect feedback -> next action
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

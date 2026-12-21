@@ -104,7 +104,8 @@ async function main() {
   server.close();
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// 직접 실행할 때만 main() 호출 (테스트에서 import할 때는 실행하지 않음)
+if (import.meta.main) {
   await main();
 }
 ```
@@ -125,6 +126,7 @@ health: 200 ok
 - `execFile`은 쉘을 거치지 않습니다. `exec`(쉘 경유)에는 입력값을 넣지 않습니다.
 - `fetch`는 기본 제한 시간이 없으므로 `AbortSignal.timeout(ms)`을 줍니다.
 - 비동기 함수(`await`)가 기본입니다. 결과를 기다리지 않으면 순서가 뒤섞입니다.
+- `import.meta.main`은 Node.js 24.2.0·22.18.0부터 있으며 안정성 단계는 1.0(초기 개발)입니다. ``import.meta.url === `file://${process.argv[1]}` `` 비교는 경로에 공백·한글이 있으면 URL 인코딩(`%20`) 때문에 거짓이 되어 `main()`이 오류 없이 실행되지 않습니다. 이전 버전을 지원해야 하면 `node:url`의 `pathToFileURL(process.argv[1]).href`와 비교합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -261,6 +263,6 @@ npm ci                      # CI·서버: lock 파일 그대로 설치
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -68,6 +68,8 @@ PUT /products
 }
 ```
 
+`number_of_shards`와 이미 만든 필드의 타입은 인덱스 생성 후 바꿀 수 없습니다. 바꾸려면 새 인덱스를 만들고 `_reindex`(샤드 수는 `_split`·`_shrink`도 가능)로 옮긴 뒤 alias를 전환합니다. `number_of_replicas`는 언제든 변경할 수 있습니다.
+
 ### 주요 필드 타입
 
 | 타입                | 설명                 | 사용 사례      |
@@ -128,9 +130,11 @@ POST /products/_update/1
 # 문서 삭제
 DELETE /products/_doc/1
 
-# 인덱스 삭제
+# 인덱스 삭제 (모든 문서가 즉시 삭제되며 되돌릴 수 없음, 스냅샷 확인 후 실행)
 DELETE /products
 ```
+
+8.0부터 `action.destructive_requires_name` 기본값이 `true`라서 `DELETE /*`·`DELETE /logs-*`처럼 와일드카드로 인덱스를 지우는 요청은 거부됩니다. 이 설정을 끄지 않습니다.
 
 ### Bulk API
 
@@ -369,10 +373,12 @@ PUT /products/_settings
 
 ### Tip 2: 인덱스 템플릿 (로그 인덱스)
 
+Elasticsearch에는 `logs-*-*`·`metrics-*-*` 패턴의 기본 템플릿(priority 100, data stream 생성)이 들어 있습니다. `logs-*` 패턴을 쓰면 `logs-app-2026`처럼 하이픈이 두 개 이상인 이름은 기본 템플릿이 우선 적용됩니다. Fleet 통합 템플릿도 비슷한 패턴에 priority를 200까지 쓰므로, 공식 문서는 `applogs-*`처럼 겹치지 않는 패턴을 쓰거나, 겹치게 써야 하면 `"priority": 501`처럼 500보다 큰 값을 주도록 안내합니다. Elastic Agent·Fleet을 쓰는 클러스터에서는 기본 템플릿을 덮어쓰지 않도록 100보다 낮은 priority와 겹치지 않는 패턴을 씁니다. 아래 예시는 겹치지 않는 `applogs-*` 패턴을 씁니다.
+
 ```http
-PUT /_index_template/logs_template
+PUT /_index_template/applogs_template
 {
-  "index_patterns": ["logs-*"],
+  "index_patterns": ["applogs-*"],
   "template": {
     "settings": { "number_of_shards": 1 },
     "mappings": {
@@ -446,6 +452,6 @@ PUT /korean_index
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

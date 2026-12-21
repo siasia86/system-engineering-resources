@@ -212,6 +212,26 @@ except subprocess.CalledProcessError as e:
     print(f"stderr: {e.stderr}")
 ```
 
+`check=True`가 잡아 주는 것은 명령이 실행된 뒤 0이 아닌 코드로 끝난 경우뿐입니다. 실행 전·도중의 실패는 다른 예외로 나옵니다.
+
+| 상황                 | 예외                            | 부모 클래스                  |
+|----------------------|---------------------------------|------------------------------|
+| 종료 코드가 0이 아님 | `subprocess.CalledProcessError` | `subprocess.SubprocessError` |
+| `timeout` 초과       | `subprocess.TimeoutExpired`     | `subprocess.SubprocessError` |
+| 명령 파일 없음       | `FileNotFoundError`             | `OSError`                    |
+| 실행 권한 없음       | `PermissionError`               | `OSError`                    |
+
+```python
+try:
+    subprocess.run(['some_cmd'], check=True, timeout=30)
+except FileNotFoundError:
+    print("명령을 찾을 수 없음 (PATH 확인)")
+except subprocess.TimeoutExpired:
+    print("제한 시간 초과")
+except subprocess.CalledProcessError as e:
+    print(f"실패: 종료 코드 {e.returncode}")
+```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -319,6 +339,6 @@ def search_log(log_file, pattern, lines=10):
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

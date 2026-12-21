@@ -496,6 +496,7 @@ AWS 단일 환경에서 일반 Secret만 관리한다면 AWS Secrets Manager의 
 
 - 설치·초기화·TLS 절차: [HashiCorp Vault 설치 가이드](vault_install.md)
 - Secret Store 비교와 위협 모델: [시크릿 관리](secret_management.md)
+- 암호화·해싱·봉투 암호화와 키 관리 원칙: [암호화와 해싱 개념](encryption_hashing_concepts.md)
 - 공식 문서 검증 노트: [_reference/hashicorp_vault_official_notes.md](../../_reference/hashicorp_vault_official_notes.md)
 
 ## 10. 용어 정리
@@ -561,6 +562,6 @@ AWS 단일 환경에서 일반 Secret만 관리한다면 AWS Secrets Manager의 
 
 **작성일**: 2026-08-20
 
-**마지막 업데이트**: 2026-12-15
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -3,7 +3,7 @@
 
 Kubernetes 클러스터 안에서 Git·OCI·Helm 저장소를 주기적으로 읽어 클러스터 상태를 맞추는 GitOps 도구입니다. 여러 컨트롤러와 CRD(GitRepository, Kustomization, HelmRelease 등)로 이루어져 있고, 화면 없이 `kubectl`·`flux` 명령으로 다룹니다. 이 문서만으로 CLI 설치 → 클러스터에 설치 → Git 소스와 Kustomization 배포 → HelmRelease → 드리프트 복구 확인 → 검증까지 따라 할 수 있게 썼고, 마지막에 Argo CD와 비교합니다.
 
-- 기준 버전: Flux v2.10.1 (2026-11-20, source-controller v1.10.2, kustomize-controller v1.10.2, helm-controller v1.7.2, notification-controller v1.10.1) (2026-11-27 확인)
+- 기준 버전: Flux v2.10.1 (2026-11-20, source-controller v1.10.2, kustomize-controller v1.10.2, helm-controller v1.7.2, notification-controller v1.10.1) (2026-11-27 확인). 2026-12-21 기준 최신은 v2.10.2(2026-12-10, GitHub releases 확인, 미시험)
 - 예제 시험: 2026-11-27 2~7절을 kind v0.33.0(Kubernetes v1.37.0) 단일 노드 클러스터에서 실행해 사전 점검, `flux install`, 공개 저장소(podinfo)의 Git 소스·Kustomization·HelmRelease 배포, 삭제·수정한 리소스 복구, suspend·resume, 잘못된 경로 오류, `flux uninstall` 뒤 워크로드 유지를 확인. `flux bootstrap`(Git 호스팅 토큰 필요), 이미지 자동 갱신, 알림(Provider·Alert), SOPS 복호화, 여러 클러스터 구성은 미실행
 
 ## 목차
@@ -309,6 +309,6 @@ flux bootstrap github \
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

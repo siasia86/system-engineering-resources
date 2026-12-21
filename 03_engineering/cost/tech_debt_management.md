@@ -47,13 +47,13 @@
 
 ### 정량적 지표
 
-| 지표                       | 측정 방법                | 도구                   |
-|----------------------------|--------------------------|------------------------|
-| Code Coverage              | 테스트 라인 커버리지 %   | SonarQube, Codecov     |
-| Cyclomatic Complexity      | 분기 수 기반 복잡도      | SonarQube, CodeClimate |
-| Dependency Age             | 최신 버전 대비 경과 기간 | Renovate, Dependabot   |
-| MTTR (Mean Time to Repair) | 변경 후 복구까지 시간    | DORA metrics           |
-| Lead Time for Changes      | 커밋~배포 시간           | DORA metrics           |
+| 지표                       | 측정 방법                | 도구                 |
+|----------------------------|--------------------------|----------------------|
+| Code Coverage              | 테스트 라인 커버리지 %   | SonarQube, Codecov   |
+| Cyclomatic Complexity      | 분기 수 기반 복잡도      | SonarQube, Qlty      |
+| Dependency Age             | 최신 버전 대비 경과 기간 | Renovate, Dependabot |
+| MTTR (Mean Time to Repair) | 변경 후 복구까지 시간    | DORA metrics         |
+| Lead Time for Changes      | 커밋~배포 시간           | DORA metrics         |
 
 > DORA 4 Key Metrics(Deployment Frequency, Lead Time, Change Failure Rate, MTTR)는 "Accelerate" 연구(2018)에서 정립되었습니다. 현재 DORA는 MTTR을 Failed deployment recovery time으로 바꾸고 Deployment rework rate를 더한 5개 지표를 사용합니다.
 > — https://dora.dev/guides/dora-metrics-four-keys/
@@ -137,16 +137,17 @@
 
 ## 7. 도구
 
-| 도구                   | 유형        | 특징                           |
-|------------------------|-------------|--------------------------------|
-| SonarQube              | 코드 품질   | 복잡도, 중복, 커버리지, 취약점 |
-| CodeClimate            | 코드 품질   | Maintainability Index, GPA     |
-| Renovate               | 의존성 관리 | 자동 PR 생성, 그룹핑           |
-| Dependabot             | 의존성 관리 | GitHub 네이티브, 보안 알림     |
-| Backstage TechInsights | 스코어카드  | 팀별 표준 준수 점수            |
+| 도구                           | 유형        | 특징                            |
+|--------------------------------|-------------|---------------------------------|
+| SonarQube                      | 코드 품질   | 복잡도, 중복, 커버리지, 취약점  |
+| Qlty (구 Code Climate Quality) | 코드 품질   | 유지보수성 등급, 코드 스멜 검사 |
+| Renovate                       | 의존성 관리 | 자동 PR 생성, 그룹핑            |
+| Dependabot                     | 의존성 관리 | GitHub 네이티브, 보안 알림      |
+| Backstage TechInsights         | 스코어카드  | 팀별 표준 준수 점수             |
 
-> SonarQube의 "Technical Debt" 메트릭은 수정에 필요한 예상 시간(effort)으로 측정됩니다. Backstage는 Spotify가 개발한 CNCF Incubating 프로젝트입니다.
-> — https://docs.sonarsource.com/sonarqube/latest/user-guide/metric-definitions/
+> SonarQube의 "Technical Debt" 메트릭은 유지보수성 이슈를 고치는 데 필요한 예상 시간(분 단위 effort)의 합이며, 유지보수성 등급(A~E)은 코드 크기 대비 기술 부채 비율로 정합니다. Code Climate Quality의 기능은 Qlty로 옮겨졌고 옛 Code Climate 문서 주소는 Qlty 문서로 연결되며, Qlty 이전 안내가 제공됩니다(확인일 2026-12-21). Backstage는 Spotify가 개발한 CNCF Incubating 프로젝트입니다.
+> — https://docs.sonarsource.com/sonarqube-server/user-guide/code-metrics/metrics-definition
+> — https://docs.qlty.sh/migration/guide
 > — https://www.cncf.io/projects/backstage/
 
 ## 8. 안티패턴
@@ -195,6 +196,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -83,8 +83,9 @@ sudo systemctl status elasticsearch --no-pager | head -5
 
 # HTTPS + 인증 (8.x부터 기본)
 curl -s --cacert /etc/elasticsearch/certs/http_ca.crt \
-    -u elastic:SecurePassword123 \
+    -u elastic \
     https://localhost:9200
+# -u에 사용자만 주면 curl이 비밀번호를 입력받음 (명령줄에 쓰면 셸 기록·ps에 남음)
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -161,7 +162,9 @@ cluster.name: my-cluster
 node.name: node-1
 
 # 네트워크
-network.host: 0.0.0.0        # 원격 접속 허용 시
+# 기본값은 루프백(localhost)만 허용. 원격 접속이 필요할 때만 서버 사설 IP를 지정하고,
+# 0.0.0.0은 방화벽으로 접근 대상을 제한하고 TLS·인증이 켜진 것을 확인한 뒤에만 씁니다
+network.host: 0.0.0.0
 http.port: 9200
 
 # 경로
@@ -205,30 +208,38 @@ sudo systemctl restart elasticsearch
 # 환경 변수 설정 (편의)
 ES_URL="https://localhost:9200"
 ES_CERT="/etc/elasticsearch/certs/http_ca.crt"
-ES_AUTH="elastic:SecurePassword123"
+ES_NETRC="$HOME/.es_netrc"
+
+# 비밀번호는 권한 600 netrc 파일에 두고 --netrc-file로 읽음
+# (-u user:password로 넘기면 실행 중인 명령의 인자로 ps 등 프로세스 목록에 보일 수 있음)
+read -rs -p "elastic password: " ES_PW; echo
+( umask 077; printf 'machine localhost login elastic password %s\n' "$ES_PW" > "$ES_NETRC" )
+unset ES_PW
+# 비밀번호에 공백이 있으면 netrc 대신 -u elastic만 주고 curl이 묻는 비밀번호를 입력
+# 작업이 끝나면 rm -f "$ES_NETRC"
 ```
 
 ### 인덱스 관리
 
 ```bash
 # 인덱스 목록
-curl -s --cacert $ES_CERT -u $ES_AUTH "$ES_URL/_cat/indices?v"
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" "$ES_URL/_cat/indices?v"
 
 # 인덱스 생성
-curl -s --cacert $ES_CERT -u $ES_AUTH -X PUT "$ES_URL/myindex" \
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" -X PUT "$ES_URL/myindex" \
     -H 'Content-Type: application/json' -d '{
   "settings": { "number_of_shards": 1, "number_of_replicas": 0 }
 }'
 
 # 인덱스 삭제
-curl -s --cacert $ES_CERT -u $ES_AUTH -X DELETE "$ES_URL/myindex"
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" -X DELETE "$ES_URL/myindex"
 ```
 
 ### 문서 CRUD
 
 ```bash
 # 문서 색인
-curl -s --cacert $ES_CERT -u $ES_AUTH -X POST "$ES_URL/myindex/_doc" \
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" -X POST "$ES_URL/myindex/_doc" \
     -H 'Content-Type: application/json' -d '{
   "title": "test document",
   "content": "hello elasticsearch",
@@ -236,10 +247,10 @@ curl -s --cacert $ES_CERT -u $ES_AUTH -X POST "$ES_URL/myindex/_doc" \
 }'
 
 # 검색
-curl -s --cacert $ES_CERT -u $ES_AUTH "$ES_URL/myindex/_search?q=hello&pretty"
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" "$ES_URL/myindex/_search?q=hello&pretty"
 
 # 쿼리 DSL 검색
-curl -s --cacert $ES_CERT -u $ES_AUTH -X GET "$ES_URL/myindex/_search" \
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" -X GET "$ES_URL/myindex/_search" \
     -H 'Content-Type: application/json' -d '{
   "query": {
     "match": { "content": "hello" }
@@ -250,8 +261,8 @@ curl -s --cacert $ES_CERT -u $ES_AUTH -X GET "$ES_URL/myindex/_search" \
 ### 클러스터 상태
 
 ```bash
-curl -s --cacert $ES_CERT -u $ES_AUTH "$ES_URL/_cluster/health?pretty"
-curl -s --cacert $ES_CERT -u $ES_AUTH "$ES_URL/_cat/nodes?v"
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" "$ES_URL/_cluster/health?pretty"
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" "$ES_URL/_cat/nodes?v"
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -260,6 +271,15 @@ curl -s --cacert $ES_CERT -u $ES_AUTH "$ES_URL/_cat/nodes?v"
 
 ## 7. ELK 스택 (Docker Compose)
 
+```bash
+# compose.yaml과 같은 폴더에 .env 작성 (서로 다른 값 사용, 저장소에 올리지 않음)
+cat > .env <<'EOF'
+ELASTIC_PASSWORD=<PASSWORD>
+KIBANA_PASSWORD=<KIBANA_PASSWORD>
+EOF
+chmod 600 .env
+```
+
 ```yaml
 # compose.yaml
 services:
@@ -267,7 +287,8 @@ services:
     image: docker.elastic.co/elasticsearch/elasticsearch:9.5.6
     environment:
       - discovery.type=single-node
-      - ELASTIC_PASSWORD=SecurePassword123
+      # 비밀번호는 같은 폴더의 .env(권한 600, 저장소 제외)에 둠
+      - ELASTIC_PASSWORD=${ELASTIC_PASSWORD}
       # 명시 설정 시 보안 자동 구성(TLS 인증서 생성)을 건너뛰므로 HTTP는 평문입니다 (로컬 실습용)
       - xpack.security.enabled=true
       - ES_JAVA_OPTS=-Xms1g -Xmx1g
@@ -286,7 +307,7 @@ services:
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
       - ELASTICSEARCH_USERNAME=kibana_system
-      - ELASTICSEARCH_PASSWORD=SecurePassword123
+      - ELASTICSEARCH_PASSWORD=${KIBANA_PASSWORD}
     ports:
       - "5601:5601"
     depends_on:
@@ -301,11 +322,17 @@ volumes:
 docker compose up -d
 
 # kibana_system 패스워드는 ELASTIC_PASSWORD로 설정되지 않으므로 Elasticsearch 기동 후 따로 지정합니다
-curl -s -u elastic:SecurePassword123 -X POST "http://127.0.0.1:9200/_security/user/kibana_system/_password" \
-    -H 'Content-Type: application/json' -d '{"password":"SecurePassword123"}'
+# 비밀번호가 curl 인자(프로세스 목록)에 남지 않도록 netrc 파일과 표준 입력으로 넘깁니다
+set -a; . ./.env; set +a
+( umask 077; printf 'machine 127.0.0.1 login elastic password %s\n' "$ELASTIC_PASSWORD" > ./.es_netrc )
+printf '{"password":"%s"}' "$KIBANA_PASSWORD" | \
+    curl -s --netrc-file ./.es_netrc -X POST "http://127.0.0.1:9200/_security/user/kibana_system/_password" \
+    -H 'Content-Type: application/json' --data-binary @-
+rm -f ./.es_netrc
 docker compose restart kibana
 
-# Kibana: http://SERVER_IP:5601 (elastic / SecurePassword123)
+# Kibana: http://SERVER_IP:5601 (elastic / .env의 ELASTIC_PASSWORD)
+# 5601은 모든 인터페이스에 열리고 HTTP 평문이므로 실습 외에는 "127.0.0.1:5601:5601"로 제한
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -320,7 +347,7 @@ docker compose restart kibana
 
 ```bash
 # ILM 정책 생성 (30일 후 삭제)
-curl -s --cacert $ES_CERT -u $ES_AUTH -X PUT "$ES_URL/_ilm/policy/logs-policy" \
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" -X PUT "$ES_URL/_ilm/policy/logs-policy" \
     -H 'Content-Type: application/json' -d '{
   "policy": {
     "phases": {
@@ -344,7 +371,7 @@ curl -s --cacert $ES_CERT -u $ES_AUTH -X PUT "$ES_URL/_ilm/policy/logs-policy" \
 ### Tip 3: 슬로우 로그 활성화
 
 ```bash
-curl -s --cacert $ES_CERT -u $ES_AUTH -X PUT "$ES_URL/myindex/_settings" \
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" -X PUT "$ES_URL/myindex/_settings" \
     -H 'Content-Type: application/json' -d '{
   "index.search.slowlog.threshold.query.warn": "5s",
   "index.indexing.slowlog.threshold.index.warn": "2s"
@@ -371,7 +398,7 @@ sudo journalctl -u elasticsearch -f
 sudo tail -100 /var/log/elasticsearch/my-cluster.log
 
 # 클러스터 상태
-curl -s --cacert $ES_CERT -u $ES_AUTH "$ES_URL/_cluster/health?pretty"
+curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" "$ES_URL/_cluster/health?pretty"
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -422,6 +449,6 @@ curl -s --cacert $ES_CERT -u $ES_AUTH "$ES_URL/_cluster/health?pretty"
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

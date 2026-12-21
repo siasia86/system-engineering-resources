@@ -2,7 +2,7 @@
 
 GitHub 작업을 터미널에서 수행하는 공식 CLI 도구입니다. PR, Issue, Repo, Release, Workflow 등을 브라우저 없이 관리합니다. 로컬 Git 명령은 [Git 실무 가이드](git_guide.md)에서 다루고, 이 문서는 GitHub 서버 쪽 작업을 다룹니다.
 
-🟡 2026-11-09 기준 GitHub 최신 릴리스는 v2.103.3(2026-10-26)입니다. 명령 옵션은 로컬 gh 2.45.0의 `--help`로 대조했으며, 이후 버전에서 추가된 옵션에는 필요한 버전을 표시합니다.
+🟡 2026-11-09 기준 GitHub 최신 릴리스는 v2.103.3(2026-10-26)이었고, 2026-12-21 기준 최신은 v2.108.0(2026-12-16)입니다(GitHub releases 확인). 명령 옵션은 로컬 gh 2.45.0의 `--help`로 대조했으며, 이후 버전에서 추가된 옵션에는 필요한 버전을 표시합니다.
 
 ## 목차
 
@@ -827,8 +827,8 @@ Account permissions:
 ### gh에서 Fine-grained PAT 사용
 
 ```bash
-# Fine-grained PAT으로 로그인
-echo "github_pat_xxxx" | gh auth login --with-token
+# Fine-grained PAT으로 로그인 (토큰을 명령줄에 쓰지 않고 권한 600 파일에서 읽음)
+gh auth login --with-token < ~/.github_token
 
 # 인증 상태 확인 (Token type 표시)
 gh auth status
@@ -1015,6 +1015,6 @@ gh auth login
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

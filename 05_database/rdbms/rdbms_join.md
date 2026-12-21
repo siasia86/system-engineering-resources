@@ -61,16 +61,30 @@ LEFT JOIN orders o ON u.user_id = o.user_id
 WHERE o.order_id IS NULL;
 ```
 
+**주의**: 오른쪽 테이블 조건을 `WHERE`에 두면 NULL 행이 걸러져 결과가 INNER JOIN과 같아집니다. 오른쪽 테이블을 거르는 조건은 `ON`에 둡니다.
+
+```sql
+-- 나쁜 예: 주문이 없는 사용자가 결과에서 빠짐
+SELECT u.user_id, o.order_id
+FROM users u LEFT JOIN orders o ON u.user_id = o.user_id
+WHERE o.status = 'completed';
+
+-- 좋은 예: 모든 사용자 + 완료된 주문만 연결
+SELECT u.user_id, o.order_id
+FROM users u LEFT JOIN orders o ON u.user_id = o.user_id AND o.status = 'completed';
+```
+
 ### FULL OUTER JOIN (MySQL은 미지원 → UNION으로 대체)
 
 ```sql
 -- PostgreSQL
 SELECT * FROM a FULL OUTER JOIN b ON a.id = b.id;
 
--- MySQL (UNION으로 구현)
+-- MySQL (UNION ALL로 구현: 두 번째 쿼리가 A에 없는 B 행만 더하므로 중복 없음)
+-- UNION을 쓰면 원래 데이터에 있던 동일한 행까지 하나로 합쳐짐
 SELECT a.*, b.*
 FROM a LEFT JOIN b ON a.id = b.id
-UNION
+UNION ALL
 SELECT a.*, b.*
 FROM a RIGHT JOIN b ON a.id = b.id
 WHERE a.id IS NULL;
@@ -134,7 +148,8 @@ for each row in outer_table:
 ```
 
 - 이미 정렬된 데이터(인덱스)에 효율적
-- 복잡도: O(N log N + M log M)
+- 복잡도: O(N log N + M log M) (이미 정렬돼 있으면 O(N + M))
+- PostgreSQL·Oracle 등 지원, MySQL은 Merge Join 알고리즘을 제공하지 않음(Nested Loop 계열과 Hash Join 사용)
 
 ### 비교
 
@@ -312,6 +327,6 @@ SELECT * FROM category_tree ORDER BY depth, id;
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

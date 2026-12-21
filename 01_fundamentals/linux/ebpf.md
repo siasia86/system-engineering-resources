@@ -101,6 +101,8 @@ User Space                    Kernel Space
 
 고수준 추적 언어입니다. 자세한 내용은 [bpftrace.md](bpftrace.md) 참고.
 
+🟡 이 문서의 bpftrace·BCC·bpftool 명령은 eBPF 프로그램을 커널에 올리거나 조회하므로 root 권한(`sudo`)이 필요합니다. 설치 명령도 `sudo apt install ...`로 실행합니다.
+
 ```bash
 # 시스템 콜 빈도
 bpftrace -e 'tracepoint:syscalls:sys_enter_* { @[probe] = count(); }'
@@ -195,19 +197,25 @@ capable-bpfcc
 
 ### 커널 버전 요구사항
 
-| 기능            | 최소 커널 버전 |
-|-----------------|----------------|
-| eBPF 기본       | 3.18           |
-| kprobe          | 4.1            |
-| tracepoint      | 4.7            |
-| XDP             | 4.8            |
-| BTF (타입 정보) | 4.18           |
-| CO-RE (이식성)  | 5.2            |
+| 기능            | 최소 커널 버전                                                                           |
+|-----------------|------------------------------------------------------------------------------------------|
+| eBPF 기본       | 3.18                                                                                     |
+| kprobe          | 4.1                                                                                      |
+| tracepoint      | 4.7                                                                                      |
+| XDP             | 4.8                                                                                      |
+| BTF (타입 정보) | 4.18                                                                                     |
+| CO-RE (이식성)  | 버전 대신 BTF 내장 커널 필요 (`CONFIG_DEBUG_INFO_BTF=y`, `/sys/kernel/btf/vmlinux` 있음) |
+
+CO-RE는 커널 버전 번호가 아니라 커널 BTF 유무로 판단합니다. 최신 커널이라도 배포판이 BTF를 켜지 않고 빌드했으면 쓸 수 없습니다(Ubuntu 24.04 커널 6.8은 켜져 있음, 2026-12-21 확인).
 
 ```bash
 # 현재 커널 eBPF 지원 확인
 uname -r
 bpftool feature probe
+
+# CO-RE용 커널 BTF 확인
+ls -l /sys/kernel/btf/vmlinux
+grep CONFIG_DEBUG_INFO_BTF= /boot/config-$(uname -r)
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -235,6 +243,6 @@ bpftool feature probe
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

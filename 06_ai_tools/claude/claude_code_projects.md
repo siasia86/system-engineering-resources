@@ -157,11 +157,11 @@ Overview 창 **Threads** 탭의 상태:
 | 지침·메모리 | 지침과 메모리          | 지침만, 메모리 파일은 읽지 않음                                 |
 | 실행 조건   | 노트북을 닫아도 계속   | 그 컴퓨터가 켜져 있고 Remote Control이 연결된 동안              |
 
-1. 폴더 연결(그 컴퓨터에 Claude Code v2.1.302 이상): 데스크톱 앱 **Settings > Code** 또는 **Settings > Claude Code**의 **Let your phone and claude.ai start sessions here**를 켜고 폴더를 추가하거나, 터미널에서 그 폴더에 `claude remote-control`을 실행해 둡니다(git 저장소는 `--spawn worktree`로 스레드마다 worktree).
+1. 폴더 연결(그 컴퓨터에 Claude Code v2.1.302 이상): 데스크톱 앱의 Remote Control 드롭다운을 **Continue and start new sessions** 또는 **Only start new sessions**로 두고 앱 설정의 **Folders** 목록에 폴더를 추가하거나(앱이 열려 있는 동안만 실행, 드롭다운이 없으면 터미널 방식 사용), 터미널에서 그 폴더에 `claude remote-control`을 실행해 둡니다(git 저장소는 `--spawn worktree`로 스레드마다 worktree).
 2. 프로젝트 대화의 **+** 메뉴에서 **Work locally**(데스크톱 앱은 **Work in a local folder**)를 고르고 작업을 적습니다.
 3. **Allow Claude to work in a folder on your computer** 카드에서 폴더를 고르고 **Allow once**. 한 폴더에서 두 스레드가 동시에 일하면 서로 변경을 덮어쓸 수 있으니 git 저장소는 **Worktree**를 켭니다.
 
-- 이 스레드는 auto 모드로 돌아 그 폴더에서 묻지 않고 명령·편집을 합니다. 다른 모드로 돌리려면 `claude remote-control --settings <파일>`에 `disableAutoMode: "disable"`과 `permissions.defaultMode`를 둡니다.
+- 이 스레드는 auto 모드로 돌아 그 폴더에서 묻지 않고 명령·편집을 합니다. 다른 모드로 돌리려면 `disableAutoMode: "disable"`을 둔 파일로 `claude remote-control --settings <파일>`을 시작하고, 그 파일이나 그 컴퓨터의 설정에서 `permissions.defaultMode`(`default`, `plan`, `dontAsk` 등)를 고릅니다. auto 모드를 쓸 수 없거나 꺼져 있으면 스레드는 auto 없이 돌고, 확인 요청은 스레드에서 답을 기다립니다.
 - 계정에 **Require trusted devices**가 켜져 있으면 내 컴퓨터 세션의 작업을 프로젝트로 가져올 때 직접 옮겨야 합니다. 이 설정에서 **Work locally**를 쓸 수 있는지는 미확인입니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -240,6 +240,6 @@ Overview 창 **Threads** 탭의 상태:
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

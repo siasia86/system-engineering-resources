@@ -66,7 +66,7 @@ splice() → rxrpc socket → shared frag pages
 | ~6.18  | ~ 6.18.28    | **6.18.29+** | 영향 없음 (Red Hat 판정) | 20.04~25.10 | AL2 (core·5.4·5.10) |
 | 6.19.x | 6.19 ~ 7.0.5 | **7.0.6+**   | —                        | 26.04 LTS   | —                   |
 
-> kernel.org CVE 기록은 5.3부터 영향, 6.6.140·6.12.88·6.18.29·7.0.6에서 수정으로 기재합니다(NVD CPE는 6.18.29 미만 전체로 기재). 발견자 README는 시작점을 `2dc334f1a63a`(2023년 6월, MSG_SPLICE_PAGES 전환)로 기재합니다. Red Hat은 RHEL 6~10을 영향 없음으로, Amazon Linux는 AL2 5.15 Extra와 AL2023을 영향 없음으로 판정했습니다.
+> kernel.org CVE 기록은 5.3부터 영향, 6.1.194·6.6.140·6.12.88·6.18.29·7.0.6에서 수정으로 기재합니다(NVD CPE는 6.18.29 미만 전체로 기재). 발견자 README는 시작점을 `2dc334f1a63a`(2023년 6월, MSG_SPLICE_PAGES 전환)로 기재합니다. Red Hat은 RHEL 6~10을 영향 없음으로, Amazon Linux는 AL2 5.15 Extra와 AL2023을 영향 없음으로 판정했습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -94,7 +94,7 @@ splice() → rxrpc socket → shared frag pages
 
 **결론: rxrpc 모듈 로드됨 — 즉시 blacklist 등록 및 언로드 필요**
 
-> PoC 실행은 수행하지 않았습니다. 실행 시 `/usr/bin/su` page cache를 덮어씁니다. 실행 후 반드시 `echo 3 > /proc/sys/vm/drop_caches` 또는 재부팅이 필요합니다.
+> PoC 실행은 수행하지 않았습니다. 실행 시 `/usr/bin/su` page cache를 덮어씁니다. 실행 후 반드시 `echo 3 | sudo tee /proc/sys/vm/drop_caches`(root 권한 필요) 또는 재부팅이 필요합니다.
 
 **원문 테스트 완료 배포판 (github.com/V4bel/dirtyfrag):**
 
@@ -247,6 +247,6 @@ rm -f dirty_frag_detect.py
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

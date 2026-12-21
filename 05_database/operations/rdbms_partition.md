@@ -212,6 +212,10 @@ CREATE INDEX ON orders (user_id);
 CREATE INDEX ON orders (created_at);
 ```
 
+- 어느 파티션 범위에도 맞지 않는 행을 넣으면 `no partition of relation ... found for row` 오류가 납니다. PostgreSQL 11+는 `CREATE TABLE orders_default PARTITION OF orders DEFAULT;`로 기본 파티션을 둘 수 있습니다.
+- 파티션 테이블의 PK·UNIQUE 제약에는 파티션 키 컬럼이 포함되어야 합니다(MySQL도 같은 제약).
+- 부모 테이블에 대한 `CREATE INDEX`는 `CONCURRENTLY`를 쓸 수 없습니다. 운영 중에는 부모에 `CREATE INDEX ... ON ONLY orders`로 빈 인덱스를 만들고, 각 파티션에 `CREATE INDEX CONCURRENTLY` 후 `ALTER INDEX ... ATTACH PARTITION`으로 연결합니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -276,7 +280,12 @@ DROP TABLE orders_2023;
 -- 또는 분리 후 삭제
 ALTER TABLE orders DETACH PARTITION orders_2023;
 DROP TABLE orders_2023;
+
+-- PostgreSQL 14+: 부모 테이블 쿼리를 오래 막지 않고 분리 (트랜잭션 블록 밖에서 실행)
+ALTER TABLE orders DETACH PARTITION orders_2023 CONCURRENTLY;
 ```
+
+**주의**: `DROP PARTITION`·`DROP TABLE`은 해당 파티션 데이터를 즉시 지우며 되돌릴 수 없습니다. 실행 전 백업 또는 보관용 export를 확인합니다. PostgreSQL의 `DROP TABLE`·일반 `DETACH PARTITION`은 부모 테이블에 강한 잠금을 잡으므로 긴 트랜잭션이 있으면 대기하며 뒤의 쿼리까지 막을 수 있어, `lock_timeout`을 함께 설정합니다.
 
 ### 파티션 분할/병합
 
@@ -381,6 +390,6 @@ ON orders (order_id, created_at);  -- created_at(파티션 키) 포함
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -37,6 +37,8 @@ bool flag = true;
 | 참조 형식(ref type) | `class`, `interface`, `delegate`, 배열   | 힙        | 참조 복사   |
 | `string`            | 참조 형식이지만 불변(immutable)          | 힙        | 값처럼 동작 |
 
+값 형식의 "스택"은 지역 변수일 때의 전형적인 경우입니다. 클래스의 필드나 배열 요소인 값 형식은 그 객체 안(힙)에 인라인으로 저장되고, boxing되거나 람다·async 메서드에 캡처되면 힙에 놓입니다. 할당 위치보다 "변수가 값을 직접 담는가, 참조를 담는가"가 본질적인 차이입니다.
+
 ```csharp
 // 값 형식: 복사 시 독립
 int a = 10;
@@ -243,15 +245,16 @@ int[] combined = [..arr, ..list]; // [1, 2, 3, 4, 5, 6]
 ### primary constructor (C# 12)
 
 ```csharp
-// 기존
-class Service
+// 기존 (두 방식을 한 파일에 두려고 클래스 이름을 달리함)
+class ClassicService
 {
     private readonly ILogger _logger;
-    public Service(ILogger logger) => _logger = logger;
+    public ClassicService(ILogger logger) => _logger = logger;
+    public void Log(string msg) => _logger.LogInformation(msg);
 }
 
 // primary constructor
-class Service(ILogger logger)
+class PrimaryService(ILogger logger)
 {
     public void Log(string msg) => logger.LogInformation(msg);
 }
@@ -300,9 +303,9 @@ public class Config
     {
         get;
         set => field = value?.Trim() ?? throw new ArgumentNullException(nameof(value));
-    }
+    } = "localhost"; // 초기값이 없으면 nullable 활성 프로젝트에서 CS8618 경고
 
-    // 유효성 검사 + 알림 패턴
+    // 유효성 검사 패턴
     public int Port
     {
         get => field;
@@ -366,6 +369,6 @@ public class Config
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

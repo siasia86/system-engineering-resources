@@ -157,7 +157,7 @@ sudo tune2fs -m 1 /dev/sdb1    # 1%로 변경 (데이터 디스크)
 # 저널 모드 확인
 sudo tune2fs -l /dev/sdb1 | grep "Default mount options"
 
-# 기능 활성화
+# 기능 활성화 (언마운트 후 e2fsck -f를 먼저 실행. 최근 mkfs.ext4는 metadata_csum이 기본)
 sudo tune2fs -O metadata_csum /dev/sdb1
 ```
 
@@ -219,7 +219,8 @@ sudo xfs_growfs /mnt/data
 # 조각 모음 (온라인)
 sudo xfs_fsr /mnt/data
 
-# 복구
+# 복구 (언마운트 상태에서. 먼저 -n으로 검사만)
+sudo xfs_repair -n /dev/sdb1
 sudo xfs_repair /dev/sdb1
 ```
 
@@ -409,7 +410,11 @@ sudo mount -o remount,ro /mnt/data
 # 언마운트
 sudo umount /mnt/data
 
-# fstab 전체 마운트 (테스트)
+# fstab 문법·장치 검사 (오류가 있으면 재부팅 시 emergency 모드로 갈 수 있음)
+sudo findmnt --verify
+
+# fstab 수정 후 systemd가 만든 mount 유닛 갱신, 이어서 전체 마운트 (테스트)
+sudo systemctl daemon-reload
 sudo mount -a
 
 # 현재 마운트 목록
@@ -641,6 +646,6 @@ sudo xfs_db -r -c frag /dev/sdb1
 
 **작성일**: 2026-07-17
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

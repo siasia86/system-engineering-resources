@@ -135,12 +135,12 @@ systemd-ask-password -n | sudo systemd-creds encrypt --name=db-password -p - -
 # /etc/systemd/system/myapp.service.d/credentials.conf
 [Service]
 SetCredentialEncrypted=db-password: \
-        k6iUCUh0RJCQyvL8k8q1UyAAAAABAAAADAAAABAAAAC1lFmbWAqWZ8dCCQkAAAAAgAAAA...
+        <base64-output-of-systemd-creds-encrypt>
 ExecStart=/usr/local/bin/myapp --password-file=%d/db-password
 ```
 
-- 출력 값은 예시이며 실제로는 `systemd-creds encrypt`가 만든 Base64 문자열을 그대로 붙입니다. `SetCredentialEncrypted=`는 누구나 읽을 수 있는 unit 파일에 둬도 안전하다고 공식 문서가 설명합니다.
-- 암호화 키(`--with-key`)는 기본 `auto`로, TPM2가 있으면 TPM2를, 아니면 root만 읽는 `/var/lib/systemd/credential.secret` host key를 씁니다.
+- `<base64-output-of-systemd-creds-encrypt>` 자리에 위 명령이 출력한 Base64 문자열을 그대로 붙입니다. `SetCredentialEncrypted=`는 누구나 읽을 수 있는 unit 파일에 둬도 안전하다고 공식 문서가 설명합니다.
+- 암호화 키(`--with-key`)는 기본 `auto`입니다. TPM2 장치가 있고 컨테이너가 아니면 TPM2 키를, `/var/lib/systemd/`가 영구 저장소에 있으면 root만 읽는 `/var/lib/systemd/credential.secret` host key를 쓰며, 둘 다 해당하면 **둘 다**에 묶입니다(systemd-creds(1)). 그래서 같은 값을 다른 서버나 재설치한 OS에서는 복호화할 수 없습니다.
 - 환경 변수와 달리 "the credential data is not propagated down the process tree". 자식 프로세스로 퍼지지 않고 스왑되지 않는 메모리에 둡니다.
 - 🟡 systemd v262부터 TPM2로 암호화한 credential을 TPM2 SRK에도 묶습니다. 이전 버전에서 만든 값과 호환이 달라질 수 있으므로 버전을 올릴 때 다시 암호화해 확인합니다.
 - 프로그램이 파일 경로로 값을 받지 못하면 래퍼 스크립트에서 파일을 읽어 표준 입력으로 넘깁니다. 환경 변수로 바꾸면 이 방식의 장점이 사라집니다.
@@ -232,6 +232,6 @@ keyctl unlink "$id" @u
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -90,7 +90,8 @@
 ### 원문
 
 > "Any organization that designs a system will produce a design whose structure is a copy of the organization's communication structure."
-> — Conway, Melvin. "How Do Committees Invent?" Datamation, 1968
+> — Conway, Melvin. "How Do Committees Invent?" Datamation, 1968 (위 문장은 Conway가 자기 웹사이트에 정리한 논지 요약이며, 논문 원문 문장은 "organizations which design systems ... are constrained to produce designs which are copies of the communication structures of these organizations"입니다)
+> — https://www.melconway.com/Home/Conways_Law.html
 
 ### Inverse Conway Maneuver
 
@@ -130,7 +131,7 @@
 ### Two-pizza Rule
 
 - Amazon 기원: 팀이 피자 2판으로 식사할 수 있는 크기
-- 실질적 의미: 5~8명, 독립적 의사결정 + 빠른 커뮤니케이션
+- 실질적 의미: 정확한 인원 규칙은 아니며, 이 문서는 "Team Topologies"의 팀 정의(5~9명의 안정된 그룹)를 기준으로 씀. 독립적 의사결정 + 빠른 커뮤니케이션
 
 ## 7. 적용 가이드
 
@@ -194,6 +195,7 @@
 
 - Skelton, M. & Pais, M. "Team Topologies" (2019) — ★★★★☆
 - teamtopologies.com: [teamtopologies.com](https://teamtopologies.com/) — ★★★☆☆
+- Team Interaction Modeling(팀을 5~9명의 안정된 그룹으로 설명): [teamtopologies.com](https://teamtopologies.com/key-concepts-content/team-interaction-modeling-with-team-topologies) — ★★★☆☆ (확인일 2026-12-21)
 - Conway, M. "How Do Committees Invent?" (1968) — ★★★★☆
 
 ---
@@ -211,6 +213,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

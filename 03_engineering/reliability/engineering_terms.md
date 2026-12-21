@@ -149,7 +149,7 @@
 > MTTR/MTBF/MTTA 등 신뢰성 지표는 ITIL 4 같은 서비스 관리 프레임워크에서 다룹니다. DORA(DevOps Research and Assessment)는 MTBF·MTTA를 정의하지 않으며, 복구 지표로 MTTR 대신 Failed deployment recovery time을 사용합니다.
 > — https://dora.dev/guides/dora-metrics-four-keys/
 
-> MTBF(Mean Time Between Failures), MTTR(Mean Time To Repair), MTTA(Mean Time To Acknowledge)는 ITIL v4 서비스 관리 프레임워크에서 정의하는 핵심 신뢰성 지표입니다.
+> MTBF(Mean Time Between Failures)와 MTTR은 ITIL 같은 서비스 관리 문헌의 가용성 지표이고, MTTA(Mean Time To Acknowledge)는 주로 온콜·인시던트 관리 도구에서 쓰는 지표입니다. MTTR의 R은 문서마다 Repair·Recovery·Restore·Resolve로 다르게 쓰여 측정 구간도 달라지므로, 팀에서 시작·끝 시점(감지·확인·복구·종결 중 어디인지)을 정의해 두고 씁니다.
 > — ITIL 4 Foundation (Axelos, 2019)
 
 > 가용성 계산: Availability = MTBF / (MTBF + MTTR). "Five Nines"(99.999%)는 연간 다운타임 약 5분 16초를 의미합니다.
@@ -178,6 +178,6 @@
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

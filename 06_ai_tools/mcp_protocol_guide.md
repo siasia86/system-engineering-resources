@@ -252,7 +252,7 @@ MCP 사양 밖이지만 함께 봐야 할 위험이 있습니다.
 
 ## 7. 점검과 디버깅
 
-공식 점검 도구는 MCP Inspector입니다. 하나의 패키지(`@modelcontextprotocol/inspector`)로 웹 UI, CLI, TUI 세 가지 클라이언트를 제공하며, 같은 패키지에 실험 기능인 연결 클라이언트 `mcpdo`도 들어 있습니다. 공식 문서 기준 Node.js 22.23.4 이상, 24.22.1 이상, 또는 26.12.1 이상이 필요합니다. npm 최신 버전은 2.19.0입니다(확인일 2026-12-14).
+공식 점검 도구는 MCP Inspector입니다. 하나의 패키지(`@modelcontextprotocol/inspector`)로 웹 UI, CLI, TUI 세 가지 클라이언트를 제공하며, 같은 패키지에 실험 기능인 연결 클라이언트 `mcpdo`도 들어 있습니다. 공식 문서 기준 Node.js 22.23.4 이상, 24.22.1 이상, 또는 26.12.1 이상이 필요합니다. npm 최신 버전은 2.20.0(2026-12-18)입니다(확인일 2026-12-21).
 
 ```bash
 # 로컬 stdio 서버를 웹 UI로 점검
@@ -330,6 +330,6 @@ npx @modelcontextprotocol/inspector --server-url https://mcp.example.com/mcp --t
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

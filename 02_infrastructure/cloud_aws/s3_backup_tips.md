@@ -88,7 +88,8 @@ aws ec2 create-vpc-endpoint \
   --route-table-ids <RTB-ID>
 
 # 비용 비교 (1TB 전송/월)
-# NAT Gateway: 약 $59 (서울 처리 비용 $0.059/GB, 시간당 요금 별도, 같은 리전 S3 전송 요금은 없음)
+# NAT Gateway: 약 $59 (서울 처리 비용 $0.059/GB, 시간당 $0.059 별도, 같은 리전 S3 전송 요금은 없음)
+#   (AWS Price List API AmazonEC2 ap-northeast-2, 2026-12-19 게시본, 2026-12-21 확인)
 # Gateway Endpoint: $0
 ```
 
@@ -117,7 +118,7 @@ aws s3api put-bucket-accelerate-configuration \
 aws s3 cp file.tar.zst s3://my-backup-bucket/backup/ --endpoint-url https://s3-accelerate.amazonaws.com
 ```
 
-🟡 같은 리전이면 Gateway Endpoint가 더 빠르고 무료입니다. Acceleration은 리전 간(Cross-region) 전송에만 사용합니다.
+🟡 같은 리전의 VPC 안에서 올리면 Gateway Endpoint가 더 빠르고 무료입니다. Transfer Acceleration은 클라이언트와 버킷 사이 거리가 먼 전송(대륙 간 정기 대량 전송, 전 세계에서 한 버킷으로 올리는 경우, 인터넷 대역폭을 다 쓰지 못하는 경우)을 위한 기능입니다([AWS 문서](https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html), 확인일 2026-12-21).
 
 ---
 
@@ -464,12 +465,12 @@ UPLOAD_EXTENSIONS = [".tar.zst"]
 
 ### 공통 주의사항
 
-| 항목                | 내용                                             |
-|---------------------|--------------------------------------------------|
-| 백업 중 업로드 금지 | .bak/.sql 작성 완료 후 업로드 (stability wait)   |
-| 파일 잠금 체크      | 프로세스가 사용 중인 파일 skip                   |
-| 대용량 단일 파일    | 단일 PUT 5GB, 객체 최대 50TB, Multipart 필수     |
-| 복원 테스트         | 월 1회 다운로드 → 실제 복원 → 데이터 정합성 확인 |
+| 항목                | 내용                                                                                   |
+|---------------------|----------------------------------------------------------------------------------------|
+| 백업 중 업로드 금지 | .bak/.sql 작성 완료 후 업로드 (stability wait)                                         |
+| 파일 잠금 체크      | 프로세스가 사용 중인 파일 skip                                                         |
+| 대용량 단일 파일    | 단일 PUT 5GB, 객체 최대 48.8 TiB(2026-12-21 S3 사용 설명서), 5GB 초과는 Multipart 필수 |
+| 복원 테스트         | 월 1회 다운로드 → 실제 복원 → 데이터 정합성 확인                                       |
 
 ### 무결성 검증 방법 (DB별)
 
@@ -547,13 +548,13 @@ aws ec2 stop-instances --instance-ids i-verify-server
 
 #### 사무실 PC 방식 주의점
 
-| 항목          | 내용                                   |
-|---------------|----------------------------------------|
-| S3 전송 비용  | $0.126/GB (서울 리전, 인터넷 경유)     |
-| 손익 분기     | 50GB 이상이면 EC2가 저렴               |
-| 다운로드 시간 | 100Mbps 회선 → 50GB에 ~70분            |
-| 자격 증명     | SSO 임시 토큰 또는 STS AssumeRole 권장 |
-| 적합 상황     | 백업 < 50GB, 수동 월 1회 검증 OK       |
+| 항목          | 내용                                                                                                                                                         |
+|---------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| S3 전송 비용  | $0.126/GB (서울 리전 인터넷 송신 첫 10TB, 2026-12-21 AWS Price List API 기준)                                                                                |
+| 손익 분기     | 월 약 63GB($8 ÷ $0.126) 이상이면 EC2가 저렴. 단가는 계정 전체 무료 송신 한도(global free tier)를 넘은 부분에 붙으므로, 한도가 남아 있으면 분기점은 더 올라감 |
+| 다운로드 시간 | 100Mbps 회선 → 50GB에 ~70분                                                                                                                                  |
+| 자격 증명     | SSO 임시 토큰 또는 STS AssumeRole 권장                                                                                                                       |
+| 적합 상황     | 백업 < 약 60GB, 수동 월 1회 검증 OK                                                                                                                          |
 
 🟡 `RESTORE VERIFYONLY`는 Live 서버에서 실행해도 부하가 낮습니다 (디스크 읽기만). 정밀 검증(`DBCC CHECKDB`)만 별도 서버에서 실행하면 충분합니다.
 
@@ -604,6 +605,6 @@ aws ec2 stop-instances --instance-ids i-verify-server
 
 **작성일**: 2026-07-01
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

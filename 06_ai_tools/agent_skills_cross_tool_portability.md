@@ -212,7 +212,7 @@ MCP 서버를 들이기 전 일반 점검은 [MCP 서버 도입 체크리스트]
 - Agent Skills: [Specification](https://agentskills.io/specification) — ★★★☆☆ (확인일 2026-12-08)
 - Claude Code: [Extend Claude with skills](https://code.claude.com/docs/en/skills) — ★★★☆☆ (확인일 2026-12-14)
 - OpenAI: [Build skills (Codex)](https://learn.chatgpt.com/docs/build-skills) — ★★★☆☆ (확인일 2026-12-14)
-- Gemini CLI: [Agent Skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md), [Creating skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/creating-skills.md) — ★★★☆☆ (확인일 2026-12-14, 최신 버전 v0.73.0)
+- Gemini CLI: [Agent Skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md), [Creating skills](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/creating-skills.md) — ★★★☆☆ (확인일 2026-12-21, 2026-12-21 기준 최신 릴리스 v0.74.1)
 - MCP: [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview), [Client support matrix](https://modelcontextprotocol.io/extensions/client-matrix), [ext-skills 저장소](https://github.com/modelcontextprotocol/ext-skills) — ★★★☆☆ (확인일 2026-12-09)
 - skillsovermcp: [skillsovermcp.com](https://skillsovermcp.com/) — ★★☆☆☆ (확인일 2026-12-09, 제3자 서비스)
 - [Agent Skills 규격 노트](../_reference/agent_skills_spec_official_notes.md), [Claude Code 공식 노트](../_reference/claude_code_official_notes.md), [Codex CLI 공식 노트](../_reference/codex_cli_official_notes.md)
@@ -232,6 +232,6 @@ MCP 서버를 들이기 전 일반 점검은 [MCP 서버 도입 체크리스트]
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

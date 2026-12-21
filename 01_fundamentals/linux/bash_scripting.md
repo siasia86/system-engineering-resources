@@ -197,10 +197,10 @@ done
 [[ -n "$src" && -n "$dest" ]] || usage
 [[ -d "$src" ]] || { echo "not a directory: $src" >&2; exit 1; }
 
-tmp=$(mktemp)
+mkdir -p "$dest"
+tmp=$(mktemp "$dest/.backup.XXXXXX")   # 같은 파일시스템에 만들어 mv가 이름 바꾸기로 끝나게 함
 trap 'rm -f "$tmp"' EXIT
 
-mkdir -p "$dest"
 name="$(basename "$src")_$(date +%Y%m%d_%H%M%S).tar.gz"
 tar -czf "$tmp" -C "$(dirname "$src")" "$(basename "$src")"
 mv "$tmp" "$dest/$name"
@@ -215,7 +215,7 @@ find "$dest" -name "$(basename "$src")_*.tar.gz" -mtime +"$keep" -print -delete
 ./backup.sh; echo $?                         # usage 출력 → 2
 ```
 
-압축이 끝난 뒤에만 최종 이름으로 옮기므로(`mv`), 중간에 실패해도 반쯤 만든 백업 파일이 남지 않습니다.
+압축이 끝난 뒤에만 최종 이름으로 옮기므로(`mv`), 중간에 실패해도 반쯤 만든 백업 파일이 남지 않습니다. 임시 파일을 `/tmp`가 아니라 대상 디렉터리에 만드는 이유는, 파일시스템이 다르면 `mv`가 복사 후 삭제로 동작해 옮기는 도중 중단될 때 일부만 기록된 파일이 남을 수 있기 때문입니다. `mktemp`로 만든 파일은 권한이 `0600`이라 백업 파일도 소유자만 읽을 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -308,6 +308,6 @@ shellcheck -f gcc bad.sh               # 파일:행:열: 등급: 설명 [SC번�
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

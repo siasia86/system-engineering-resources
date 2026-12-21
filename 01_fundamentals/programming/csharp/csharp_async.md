@@ -95,7 +95,7 @@ public ValueTask<string> GetFromCacheAsync(string key)
 }
 ```
 
-🟡 `ValueTask`는 한 번만 await해야 하며, 여러 번 await하거나 동시에 await하면 안 됩니다. 일반적으로 `Task`를 기본으로 사용하고 성능 측정 후 교체합니다.
+🟡 `ValueTask`는 한 번만 await해야 하며, 여러 번 await하거나 동시에 await하면 안 됩니다. 완료 전에 `.Result`·`.GetAwaiter().GetResult()`를 읽어서도 안 됩니다. 여러 번 기다리거나 `Task.WhenAll`에 넘겨야 하면 `.AsTask()`로 한 번 변환해 `Task`로 씁니다. 일반적으로 `Task`를 기본으로 사용하고 성능 측정 후 교체합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -129,7 +129,7 @@ public async Task<string> LibraryMethodAsync()
 }
 ```
 
-🟡 ASP.NET Core와 콘솔 앱은 기본 동기화 컨텍스트가 없어 `ConfigureAwait(false)` 효과가 없습니다. 라이브러리 코드에서의 사용이 주된 목적입니다.
+🟡 ASP.NET Core와 콘솔 앱은 기본 동기화 컨텍스트가 없어 `ConfigureAwait(false)`가 사실상 효과가 없습니다. 다만 사용자 정의 `SynchronizationContext`나 기본값이 아닌 `TaskScheduler`가 설정된 상태라면 `ConfigureAwait(false)`는 그곳으로 돌아가지 않게 합니다. 어떤 환경에서 호출될지 모르는 라이브러리 코드에서 쓰는 것이 주된 목적입니다.
 
 ### async 스트림 (C# 8+)
 
@@ -252,6 +252,8 @@ async Task GoodMethod()
 
 - Microsoft Learn async/await: [learn.microsoft.com/dotnet/csharp/asynchronous-programming](https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/) — ★★★☆☆
 - async return types: [learn.microsoft.com/dotnet/csharp/asynchronous-programming/async-return-types](https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/async-return-types) — ★★★☆☆
+- ValueTask\<TResult\> (사용 제약과 AsTask): [learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask-1](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.valuetask-1) — ★★★☆☆ (확인일 2026-12-21)
+- ConfigureAwait FAQ (.NET Blog): [devblogs.microsoft.com/dotnet/configureawait-faq](https://devblogs.microsoft.com/dotnet/configureawait-faq/) — ★★★☆☆ (확인일 2026-12-21)
 - Task.WhenAll: [learn.microsoft.com/dotnet/api/system.threading.tasks.task.whenall](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.whenall) — ★★★☆☆
 - Async/Await Best Practices (컨텍스트 데드락 원인): [learn.microsoft.com/archive/msdn-magazine](https://learn.microsoft.com/en-us/archive/msdn-magazine/2013/march/async-await-best-practices-in-asynchronous-programming) — ★★★☆☆
 - ASP.NET Core Best Practices (블로킹 호출과 스레드 풀 고갈): [learn.microsoft.com/aspnet/core/fundamentals/best-practices](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/best-practices) — ★★★☆☆
@@ -276,6 +278,6 @@ async Task GoodMethod()
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

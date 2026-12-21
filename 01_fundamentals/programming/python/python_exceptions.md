@@ -114,6 +114,8 @@ except (ValueError, TypeError) as e:
     print(f"입력 오류: {e}")
 ```
 
+3.14부터는 `as`를 쓰지 않을 때 괄호 없이 `except ValueError, TypeError:`로도 쓸 수 있습니다(PEP 758). 3.13 이하에서는 `SyntaxError`이므로 여러 버전을 지원하는 코드는 괄호를 유지합니다.
+
 ### 계층적 처리
 
 ```python
@@ -418,7 +420,7 @@ def api_call_with_retry(url, max_retries=3):
                 print(f"재시도 {attempt + 1}/{max_retries} ({wait_time}초 후)")
                 time.sleep(wait_time)
             else:
-                raise Exception(f"최대 재시도 횟수 초과: {e}")
+                raise RuntimeError(f"최대 재시도 횟수 초과: {e}") from e
 ```
 
 ### 예제 3: 입력 검증
@@ -560,18 +562,20 @@ except SpecificError as e:
     logging.error(f"오류: {e}")
 ```
 
-### Tip 3: 예외를 제어 흐름으로 사용하지 않기
+### Tip 3: 단순한 기본값 조회는 전용 메서드 활용
 
 ```python
-# 나쁜 예
+# 동작은 맞지만 길다
 try:
     return my_dict[key]
 except KeyError:
     return default_value
 
-# 좋은 예
+# 기본값만 돌려줄 때는 더 짧고 의도가 분명함
 return my_dict.get(key, default_value)
 ```
+
+`try`/`except`로 먼저 시도하고 실패를 처리하는 방식은 Python 공식 용어집이 EAFP(Easier to Ask for Forgiveness than Permission)라고 부르는 일반적인 Python 스타일이며 잘못된 방식이 아닙니다. 미리 `if key in my_dict:`로 확인하는(LBYL) 방식은 확인과 조회 사이에 다른 스레드가 값을 지우면 실패할 수 있습니다. 위 예처럼 기본값만 필요할 때는 `dict.get()`처럼 그 목적의 메서드가 더 간결합니다.
 
 ### Tip 4: 예외 메시지는 명확하게
 
@@ -591,6 +595,7 @@ def calculate_discount(price, discount):
     assert 0 <= discount <= 1, "할인율은 0-1 사이여야 합니다"
     return price * (1 - discount)
 
+# python -O(또는 PYTHONOPTIMIZE) 실행 시 assert 문은 제거되어 검사하지 않음
 # 프로덕션에서는 예외 사용
 def calculate_discount(price, discount):
     if not 0 <= discount <= 1:
@@ -778,6 +783,7 @@ raise ValueError("로그인 실패: 잘못된 인증 정보")
 
 - Python Documentation: [Exceptions](https://docs.python.org/3/tutorial/errors.html) — ★★★☆☆
 - Python Documentation: [Built-in Exceptions](https://docs.python.org/3/library/exceptions.html) — ★★★☆☆
+- Python Documentation: [Glossary — EAFP](https://docs.python.org/3/glossary.html#term-EAFP) — ★★★☆☆ (확인일 2026-12-21)
 - PEP 765: [Disallow return/break/continue that exit a finally block](https://peps.python.org/pep-0765/) — ★★★★☆
 
 ---
@@ -795,6 +801,6 @@ raise ValueError("로그인 실패: 잘못된 인증 정보")
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

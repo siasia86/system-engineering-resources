@@ -782,8 +782,11 @@ ulimit -n 4096
 
 **해결:**
 ```bash
-# 분리 저장
-ltrace myapp > ltrace.out 2> ltrace.err
+# 분리 저장 (ltrace 출력은 stderr로 나가므로 stdout은 프로그램 출력)
+ltrace myapp > app.out 2> ltrace.log
+
+# 또는 ltrace 출력만 파일로
+ltrace -o ltrace.log myapp
 
 # 또는 합쳐서
 ltrace myapp 2>&1 | tee ltrace.log
@@ -891,7 +894,7 @@ timeout 60 ltrace -o /tmp/trace.log -p <PID>
 # 2. 특정 함수만
 ltrace -e 'malloc+free' -p <PID>
 
-# 3. 통계만 (오버헤드 최소)
+# 3. 통계만 (출력량 최소. 추적 대상 함수마다 중단점 정지는 그대로 발생)
 ltrace -c -p <PID>
 ```
 
@@ -918,6 +921,6 @@ ltrace -c -p <PID>
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

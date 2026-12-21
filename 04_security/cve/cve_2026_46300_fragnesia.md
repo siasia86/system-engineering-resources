@@ -76,7 +76,7 @@ CVE-2026-43503   skbuff clone (DirtyClone)   — JFrog + @v4bel   (2026-05-23)
 
 **주요 특징:**
 - Race condition 불필요 — 결정론적 익스플로잇
-- 디스크 파일 무변경 → AIDE/Tripwire 등 파일 무결성 도구 우회
+- 디스크 파일 무변경 → 캐시에서 밀려나거나 재부팅한 뒤에는 AIDE/Tripwire 등 파일 무결성 도구로 찾을 수 없음(변조된 page가 캐시에 있는 동안에는 `read()`가 page cache를 읽으므로 해시 불일치로 탐지 가능, [Copy Fail FAQ](https://copy.fail/) 기준 동일 원리)
 - 재부팅 시 page cache 초기화 → 익스플로잇 흔적 소멸
 - AppArmor 비특권 user namespace 제한은 **부분적** 완화만 제공
 
@@ -203,10 +203,11 @@ uname -r
 lsmod | grep -E "^esp4|^esp6|^rxrpc"
 # 출력 없으면 정상
 
-# 비정상 SUID 파일 확인 (익스플로잇 흔적)
+# 최근 바뀐 SUID 파일 확인 (보조 점검)
+# page cache만 변조하면 디스크 파일의 mtime이 바뀌지 않으므로 이 검사로는 찾지 못함
 find / -perm -4000 -newer /etc/passwd 2>/dev/null
 
-# 핵심 바이너리 무결성 확인
+# 핵심 바이너리 무결성 확인 (패키지에 기록된 해시와 비교, page cache 변조도 읽기 결과로 드러남)
 sudo dpkg --verify sudo bash util-linux 2>/dev/null        # Ubuntu/Debian (/usr/bin/su = util-linux)
 sudo rpm -V sudo bash coreutils util-linux 2>/dev/null     # RHEL/CentOS
 
@@ -253,6 +254,6 @@ curl -s "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-46300" 
 
 **작성일**: 2026-05-18
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

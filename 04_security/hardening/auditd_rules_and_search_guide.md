@@ -115,12 +115,18 @@ sudo auditctl -l | grep 'never,task'
 ### 기본 설정 줄
 
 ```text
--D                          # 기존 규칙 모두 삭제
--b 8192                     # backlog 크기
+## 기존 규칙 모두 삭제
+-D
+## backlog 크기
+-b 8192
 --backlog_wait_time 60000
--f 1                        # 실패 모드 1 = printk
---loginuid-immutable        # 로그인 후 auid 변경 금지
+## 실패 모드 1 = printk
+-f 1
+## 로그인 후 auid 변경 금지
+--loginuid-immutable
 ```
+
+규칙 파일에서 주석은 `#`으로 시작하는 줄만 인정됩니다(auditctl(8) `-R`). 각 줄은 auditctl 인자로 그대로 넘어가므로 규칙 뒤에 `#` 주석을 붙이지 말고 따로 한 줄로 둡니다.
 
 ### 파일 감시 규칙
 
@@ -287,7 +293,7 @@ sudo ausearch -m USER_LOGIN -sv no -ts this-week -i
 # 날짜 범위 지정 (날짜 형식은 로캘을 따름, 확인: date '+%x')
 sudo ausearch -k module-load -ts 11/15/2026 00:00:00 -te 11/16/2026 00:00:00 -i
 
-# 회전된 로그 포함 전체에서 검색
+# cron 작업처럼 표준 입력이 터미널이 아닐 때: auditd.conf의 로그 위치를 입력으로 지정
 sudo ausearch -k cron --input-logs -i
 ```
 
@@ -421,6 +427,6 @@ RHEL 7 이후 계열의 `auditd.service`는 `RefuseManualStop=yes`로 설정되�
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -160,7 +160,9 @@ ALTER TABLE orders ADD COLUMN username VARCHAR(100);
 -- users 테이블에 order_count 컬럼 추가
 ALTER TABLE users ADD COLUMN order_count INT DEFAULT 0;
 
--- 주문 생성 시 트리거로 갱신
+-- 주문 생성 시 트리거로 갱신 (MySQL 문법)
+-- 주문 삭제·취소 시 감소하는 DELETE/UPDATE 트리거도 함께 두어야 값이 어긋나지 않음
+-- 같은 사용자 주문이 동시에 많으면 users 한 행에 Lock이 몰리므로 주기적 재계산 배치도 검토
 CREATE TRIGGER after_order_insert
 AFTER INSERT ON orders
 FOR EACH ROW
@@ -220,6 +222,6 @@ FOR EACH ROW
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

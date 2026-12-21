@@ -142,6 +142,8 @@ dotnet list package --outdated
 dotnet restore
 ```
 
+.NET 10 SDK부터 명사를 앞에 두는 별칭 `dotnet package add`·`dotnet package list`·`dotnet package remove`, `dotnet reference add`·`list`·`remove`가 추가되었습니다. 기존 `dotnet add package` 형식도 그대로 동작하며, 공식 문서는 스크립트·문서에 새 형식을 권장합니다.
+
 ### packages.lock.json
 
 ```bash
@@ -187,6 +189,9 @@ dotnet publish -c Release -r linux-x64 \
 dotnet publish -c Release -r linux-x64 \
   -p:PublishAot=true
 ```
+
+- .NET 8 SDK부터 `TargetFramework`가 `net8.0` 이상이면 `dotnet publish`의 기본 구성은 Release입니다. 위 예시의 `-c Release`는 이전 대상과 같은 결과를 내도록 명시한 것입니다.
+- Native AOT는 빌드 머신에 네이티브 도구 체인이 필요합니다(Ubuntu `clang`, RHEL·Fedora `clang`, Windows는 Visual Studio의 C++ 데스크톱 개발 워크로드). Linux에서 만든 AOT 실행 파일은 빌드한 배포판과 같거나 새로운 판에서만 실행됩니다. 동적 어셈블리 로드·`System.Reflection.Emit`는 쓸 수 없으므로 게시 중 나오는 AOT·trim 경고를 확인합니다.
 
 ### 런타임 식별자 (RID)
 
@@ -266,6 +271,9 @@ dotnet test --collect:"XPlat Code Coverage"   # 코드 커버리지
 - dotnet command options: [learn.microsoft.com/dotnet/core/tools/dotnet](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet) — ★★★☆☆
 - dotnet new sln SLNX default (.NET 10): [learn.microsoft.com/dotnet/core/compatibility/sdk/10.0/dotnet-new-sln-slnx-default](https://learn.microsoft.com/en-us/dotnet/core/compatibility/sdk/10.0/dotnet-new-sln-slnx-default) — ★★★☆☆
 - Testing in .NET: [learn.microsoft.com/dotnet/core/testing](https://learn.microsoft.com/en-us/dotnet/core/testing/) — ★★★☆☆
+- What's new in the SDK for .NET 10 (명사 우선 명령 별칭): [learn.microsoft.com/dotnet/core/whats-new/dotnet-10/sdk](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/sdk) — ★★★☆☆ (확인일 2026-12-21)
+- 'dotnet publish' uses Release configuration (.NET 8): [learn.microsoft.com/dotnet/core/compatibility/sdk/8.0/dotnet-publish-config](https://learn.microsoft.com/en-us/dotnet/core/compatibility/sdk/8.0/dotnet-publish-config) — ★★★☆☆
+- Native AOT deployment overview: [learn.microsoft.com/dotnet/core/deploying/native-aot](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/) — ★★★☆☆ (확인일 2026-12-21)
 
 ---
 
@@ -287,6 +295,6 @@ dotnet test --collect:"XPlat Code Coverage"   # 코드 커버리지
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

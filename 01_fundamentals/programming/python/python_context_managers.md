@@ -76,6 +76,7 @@ with open("input.txt", "r") as infile, open("output.txt", "w") as outfile:
 import threading
 
 lock = threading.Lock()
+shared_resource = 0
 
 with lock:
     # 임계 영역
@@ -158,11 +159,11 @@ import time
 
 class Timer:
     def __enter__(self):
-        self.start = time.time()
+        self.start = time.perf_counter()
         return self
     
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.end = time.time()
+        self.end = time.perf_counter()
         self.elapsed = self.end - self.start
         print(f"실행 시간: {self.elapsed:.4f}초")
         return False
@@ -203,9 +204,9 @@ import time
 
 @contextmanager
 def timer(name):
-    start = time.time()
+    start = time.perf_counter()
     yield
-    elapsed = time.time() - start
+    elapsed = time.perf_counter() - start
     print(f"{name}: {elapsed:.4f}초")
 
 with timer("작업"):
@@ -289,15 +290,20 @@ with open("input.txt") as infile, open("output.txt", "w") as outfile:
 ### 조건부 컨텍스트
 
 ```python
+import threading
 from contextlib import nullcontext
 
+_lock = threading.Lock()  # 락은 모든 호출이 공유하도록 함수 밖에서 한 번만 생성
+
 def process(use_lock=True):
-    lock = threading.Lock() if use_lock else nullcontext()
+    lock = _lock if use_lock else nullcontext()
     
     with lock:
         # 작업 수행
         pass
 ```
+
+함수 안에서 `threading.Lock()`을 매번 새로 만들면 호출마다 다른 락이 되어 서로를 막지 못합니다.
 
 ### ExitStack으로 동적 관리
 
@@ -470,12 +476,12 @@ import os
 def monitor_performance(name):
     process = psutil.Process(os.getpid())
     
-    start_time = time.time()
+    start_time = time.perf_counter()
     start_memory = process.memory_info().rss / 1024 / 1024
     
     yield
     
-    end_time = time.time()
+    end_time = time.perf_counter()
     end_memory = process.memory_info().rss / 1024 / 1024
     
     print(f"\n=== {name} 성능 ===")
@@ -529,7 +535,7 @@ from contextlib import contextmanager
 @contextmanager
 def log_context(name, level=logging.INFO):
     logging.log(level, f"{name} 시작")
-    start = time.time()
+    start = time.perf_counter()
     
     try:
         yield
@@ -537,7 +543,7 @@ def log_context(name, level=logging.INFO):
         logging.error(f"{name} 실패: {e}")
         raise
     else:
-        elapsed = time.time() - start
+        elapsed = time.perf_counter() - start
         logging.log(level, f"{name} 완료 ({elapsed:.4f}초)")
 
 with log_context("데이터 처리"):
@@ -691,10 +697,11 @@ import threading
 from contextlib import nullcontext
 
 shared_resource = 0
+_lock = threading.Lock()  # 공유 락
 
 def process(use_lock=True):
     global shared_resource
-    lock = threading.Lock() if use_lock else nullcontext()
+    lock = _lock if use_lock else nullcontext()
     
     with lock:
         # 락 필요 여부에 관계없이 동일한 코드
@@ -865,6 +872,6 @@ class GoodContext:
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

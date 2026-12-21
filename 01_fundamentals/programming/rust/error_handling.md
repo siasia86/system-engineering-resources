@@ -450,7 +450,7 @@ fn health_check(addr: &str, retries: u32) -> Result<()> {
             Err(e) => bail!("Health check failed after {} attempts: {}", retries, e),
         }
     }
-    unreachable!()
+    bail!("retries must be at least 1") // retries == 0이면 반복문이 한 번도 돌지 않음
 }
 ```
 
@@ -473,7 +473,7 @@ fn process_logs(dir: &str) -> Vec<(String, String)> {
 
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.extension().map_or(false, |ext| ext == "log") {
+        if path.extension().is_some_and(|ext| ext == "log") {
             if let Err(e) = process_single_log(&path) {
                 errors.push((path.display().to_string(), e.to_string()));
             }
@@ -571,6 +571,6 @@ fn main() {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -68,22 +68,22 @@ C# 핵심 개념부터 .NET 생태계까지 다루는 학습 자료입니다.
 
 ## 주요 개념
 
-| 개념             | 한 줄 설명                                                       |
-|------------------|------------------------------------------------------------------|
-| 값 형식          | struct/enum — 스택 할당, 복사 시 독립적                          |
-| 참조 형식        | class/interface/배열 — 힙 할당, 참조 복사                        |
-| record           | C# 9+, 불변 데이터 모델링, 값 기반 동등성                        |
-| nullable         | `T?` — 값 형식은 C# 2+, 참조 형식은 C# 8+ (NRT)                  |
-| async/await      | C# 5+, Task 기반 비동기 모델, 스레드 블로킹 없이 대기            |
-| LINQ             | C# 3+, 컬렉션/DB/XML을 동일 문법으로 쿼리                        |
-| pattern matching | C# 7+~14 지속 확장, is/switch 식 패턴                            |
-| 컬렉션           | List/Dictionary/HashSet — 용도별 선택, Concurrent/Immutable 계열 |
-| 예외 처리        | try/catch/when, 커스텀 예외, AggregateException                  |
+| 개념             | 한 줄 설명                                                                                                                 |
+|------------------|----------------------------------------------------------------------------------------------------------------------------|
+| 값 형식          | struct/enum — 값 직접 보관(스택 또는 포함 객체), 복사 시 독립적                                                            |
+| 참조 형식        | class/interface/배열 — 힙 할당, 참조 복사                                                                                  |
+| record           | C# 9+, 값 기반 동등성. 위치 속성은 record class·readonly record struct에서 불변(init), record struct(C# 10+)에서 변경 가능 |
+| nullable         | `T?` — 값 형식은 C# 2+, 참조 형식은 C# 8+ (NRT)                                                                            |
+| async/await      | C# 5+, Task 기반 비동기 모델, 스레드 블로킹 없이 대기                                                                      |
+| LINQ             | C# 3+, 컬렉션/DB/XML을 동일 문법으로 쿼리                                                                                  |
+| pattern matching | C# 7+~14 지속 확장, is/switch 식 패턴                                                                                      |
+| 컬렉션           | List/Dictionary/HashSet — 용도별 선택, Concurrent/Immutable 계열                                                           |
+| 예외 처리        | try/catch/when, 커스텀 예외, AggregateException                                                                            |
 
 ---
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-08-08
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

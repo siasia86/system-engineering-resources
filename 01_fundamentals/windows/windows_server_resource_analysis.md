@@ -102,14 +102,14 @@ Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name, CPU, I
 
 ### 주요 카운터
 
-| 카운터                             | 설명               | 정상     | 경고      | 위험      |
-|------------------------------------|--------------------|----------|-----------|-----------|
-| `\Memory\Available MBytes`         | 사용 가능 메모리   | > 2GB    | 1~2GB     | < 1GB     |
-| `\Memory\% Committed Bytes In Use` | 커밋 사용률        | < 80%    | 80~90%    | > 90%     |
-| `\Memory\Pages/sec`                | 페이지 폴트        | < 500    | 500~1000  | > 1000    |
-| `\Memory\Pool Nonpaged Bytes`      | 비페이징 풀        | 안정     | 증가 추세 | leak 의심 |
-| `\Memory\Cache Bytes`              | 파일 캐시          | 모니터링 | —         | —         |
-| `\Paging File(*)\% Usage`          | 페이지 파일 사용률 | < 25%    | 25~50%    | > 50%     |
+| 카운터                             | 설명                                            | 정상     | 경고      | 위험      |
+|------------------------------------|-------------------------------------------------|----------|-----------|-----------|
+| `\Memory\Available MBytes`         | 사용 가능 메모리                                | > 2GB    | 1~2GB     | < 1GB     |
+| `\Memory\% Committed Bytes In Use` | 커밋 사용률                                     | < 80%    | 80~90%    | > 90%     |
+| `\Memory\Pages/sec`                | 하드 페이지 폴트로 디스크에서 읽고 쓴 페이지 수 | < 500    | 500~1000  | > 1000    |
+| `\Memory\Pool Nonpaged Bytes`      | 비페이징 풀                                     | 안정     | 증가 추세 | leak 의심 |
+| `\Memory\Cache Bytes`              | 파일 캐시                                       | 모니터링 | —         | —         |
+| `\Paging File(*)\% Usage`          | 페이지 파일 사용률                              | < 25%    | 25~50%    | > 50%     |
 
 ### Hyper-V 메모리
 
@@ -170,20 +170,24 @@ Get-Counter '\Memory\Pool Nonpaged Bytes' -SampleInterval 60 -MaxSamples 60
 
 ### CSV 클러스터 카운터
 
-| 카운터                                                  | 설명             | 정상       | 위험                     |
-|---------------------------------------------------------|------------------|------------|--------------------------|
-| `\Cluster CSV File System(*)\IO Read Latency`           | CSV 읽기 latency | < 10ms     | > 25ms                   |
-| `\Cluster CSV File System(*)\IO Write Latency`          | CSV 쓰기 latency | < 10ms     | > 25ms                   |
-| `\Cluster CSV File System(*)\Redirected Read Bytes/sec` | 리디렉션 읽기    | 0에 가까움 | 높으면 CSV 소유자 불일치 |
+| 카운터                                                  | 설명             | 정상       | 위험                      |
+|---------------------------------------------------------|------------------|------------|---------------------------|
+| `\Cluster CSV File System(*)\IO Read Latency`           | CSV 읽기 latency | < 10ms     | > 25ms                    |
+| `\Cluster CSV File System(*)\IO Write Latency`          | CSV 쓰기 latency | < 10ms     | > 25ms                    |
+| `\Cluster CSV File System(*)\Redirected Read Bytes/sec` | 리디렉션 읽기    | 0에 가까움 | 높으면 리디렉션 원인 확인 |
+
+NTFS CSV는 소유자(coordinator)가 아닌 노드도 정상 상태에서 디스크에 직접 I/O(Direct I/O)를 합니다. 리디렉션 I/O는 ReFS로 포맷한 SAN CSV, 노드의 저장소 경로 끊김, 호환되지 않는 필터 드라이버 등에서 생기며, 노드별 상태(Direct·File System Redirected·Block Redirected)와 사유는 `Get-ClusterSharedVolumeState`로 확인합니다(예: 사용자가 요청한 리디렉션은 `FileSystemRedirectedIOReason`이 `UserRequest`).
 
 ### VM별 I/O (noisy neighbor 식별)
 
-| 카운터                                               | 설명             |
-|------------------------------------------------------|------------------|
-| `\Hyper-V Virtual Storage Device(*)\Read Bytes/sec`  | VM별 읽기 처리량 |
-| `\Hyper-V Virtual Storage Device(*)\Write Bytes/sec` | VM별 쓰기 처리량 |
-| `\Hyper-V Virtual Storage Device(*)\Latency`         | VM별 I/O latency |
-| `\Hyper-V Virtual Storage Device(*)\Queue Length`    | VM별 큐 깊이     |
+| 카운터                                               | 설명                            |
+|------------------------------------------------------|---------------------------------|
+| `\Hyper-V Virtual Storage Device(*)\Read Bytes/sec`  | VM별 읽기 처리량                |
+| `\Hyper-V Virtual Storage Device(*)\Write Bytes/sec` | VM별 쓰기 처리량                |
+| `\Hyper-V Virtual Storage Device(*)\Latency`         | VM별 평균 I/O latency (초 단위) |
+| `\Hyper-V Virtual Storage Device(*)\Queue Length`    | VM별 큐 깊이                    |
+
+Microsoft 문서는 `Latency` 카운터에서 가져오는 VHD 평균 latency 지표(`vhd.latency.average`, Azure Monitor `Vhd Latency Average`)의 단위를 초로 적습니다. `PhysicalDisk`의 `Avg. Disk sec/Transfer`처럼 0.010이 10ms이므로, 아래 예제는 1000을 곱해 밀리초로 표시합니다.
 
 ### 분석 명령어
 
@@ -218,12 +222,12 @@ Format-Table -AutoSize
 
 ### 판단 기준
 
-| 증상                      | 원인 추정                         | 대응                         |
-|---------------------------|-----------------------------------|------------------------------|
-| Latency 높음 + Queue 높음 | 디스크 포화                       | VHD 분리 또는 Storage QoS    |
-| 특정 VM만 latency 높음    | noisy neighbor                    | 해당 VM I/O 제한             |
-| CSV Redirected 높음       | CSV 소유자 노드가 아닌 곳에서 I/O | VM 이동 또는 CSV 소유자 변경 |
-| IOPS 높은데 latency 낮음  | 정상 부하 (디스크 여유 있음)      | 모니터링 유지                |
+| 증상                      | 원인 추정                           | 대응                                 |
+|---------------------------|-------------------------------------|--------------------------------------|
+| Latency 높음 + Queue 높음 | 디스크 포화                         | VHD 분리 또는 Storage QoS            |
+| 특정 VM만 latency 높음    | noisy neighbor                      | 해당 VM I/O 제한                     |
+| CSV Redirected 높음       | 리디렉션 모드 (ReFS·경로 끊김·필터) | 리디렉션 사유 확인 후 경로·필터 조치 |
+| IOPS 높은데 latency 낮음  | 정상 부하 (디스크 여유 있음)        | 모니터링 유지                        |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -233,12 +237,14 @@ Format-Table -AutoSize
 
 ### 주요 카운터
 
-| 카운터                                          | 설명      | 정상           | 위험          |
-|-------------------------------------------------|-----------|----------------|---------------|
-| `\Network Interface(*)\Bytes Total/sec`         | 총 대역폭 | < 70% NIC 속도 | > 80%         |
-| `\Network Interface(*)\Output Queue Length`     | 송신 큐   | 0~2            | > 2 (지속)    |
-| `\Network Interface(*)\Packets Outbound Errors` | 송신 오류 | 0              | > 0 증가 추세 |
-| `\Network Interface(*)\Packets Received Errors` | 수신 오류 | 0              | > 0 증가 추세 |
+| 카운터                                          | 설명                                | 정상           | 위험          |
+|-------------------------------------------------|-------------------------------------|----------------|---------------|
+| `\Network Interface(*)\Bytes Total/sec`         | 총 대역폭                           | < 70% NIC 속도 | > 80%         |
+| `\Network Interface(*)\Output Queue Length`     | 송신 큐 (NDIS가 큐를 관리해 보통 0) | 0              | > 2 (지속)    |
+| `\Network Interface(*)\Packets Outbound Errors` | 송신 오류                           | 0              | > 0 증가 추세 |
+| `\Network Interface(*)\Packets Received Errors` | 수신 오류                           | 0              | > 0 증가 추세 |
+
+`Bytes Total/sec`는 바이트 단위이고 `Current Bandwidth`와 NIC 링크 속도는 비트 단위이므로, 사용률은 `Bytes Total/sec × 8 / Current Bandwidth`로 계산합니다. `Output Queue Length`는 Microsoft 문서상 2를 넘으면 지연이 생기지만, NDIS가 요청을 큐에 넣으므로 보통 0이어야 하는 카운터입니다. 0으로 보인다고 송신 병목이 없다고 단정하지 말고 처리량·오류·폐기(`Packets Outbound Discarded`) 카운터를 함께 봅니다.
 
 ### Hyper-V 네트워크
 
@@ -279,12 +285,11 @@ Format-Table -AutoSize
 
 ### 판단 기준
 
-| 증상                       | 원인 추정              | 대응                      |
-|----------------------------|------------------------|---------------------------|
-| Bytes Total > 80% NIC 속도 | 대역폭 포화            | NIC 본딩 또는 트래픽 분리 |
-| Output Queue > 2 (지속)    | 송신 병목              | NIC 속도 업그레이드       |
-| Errors 증가                | 케이블/스위치/드라이버 | 물리 계층 점검            |
-| iSCSI Disconnected         | 스토리지 네트워크 단절 | iSCSI NIC/스위치 확인     |
+| 증상                       | 원인 추정              | 대응                              |
+|----------------------------|------------------------|-----------------------------------|
+| Bytes Total > 80% NIC 속도 | 대역폭 포화            | NIC 팀(SET) 구성 또는 트래픽 분리 |
+| Errors 증가                | 케이블/스위치/드라이버 | 물리 계층 점검                    |
+| iSCSI Disconnected         | 스토리지 네트워크 단절 | iSCSI NIC/스위치 확인             |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -352,7 +357,7 @@ Select Name, Count | Sort-Object Count -Descending | Format-Table -AutoSize
 | System                       | 디스크 오류, NIC 장애 | 7, 11, 15, 51, 153 |
 | Hyper-V-StorageVSP-Admin     | VM I/O latency 경고   | 9                  |
 | Storage-Storport/Operational | 물리 디스크 오류      | 505, 524, 534, 549 |
-| Hyper-V-Worker-Admin         | VM 상태 이상          | 3086, 18500        |
+| Hyper-V-Worker-Admin         | VM 시작·상태 변화     | 3086, 18500        |
 | Hyper-V-VMMS-Operational     | VM 관리 작업          | —                  |
 
 ### 분석 명령어
@@ -387,16 +392,19 @@ Format-Table -AutoSize
 
 ### Event ID 해석
 
-| Event ID | Provider   | 의미                                  |
-|----------|------------|---------------------------------------|
-| 7        | disk       | 불량 블록 감지                        |
-| 11       | disk       | 디바이스 오류 (컨트롤러 리셋)         |
-| 15       | disk       | 디바이스 준비 안 됨                   |
-| 51       | disk       | 페이징 오류                           |
-| 153      | disk       | 디스크가 요청에 늦게 응답             |
-| 9        | StorageVSP | VM VHD I/O latency 초과 (밀리초 표시) |
-| 549      | Storport   | SCSI 오류 (sense code 포함)           |
-| 505      | Storport   | 디바이스 열거                         |
+| Event ID      | Provider       | 의미                                                      |
+|---------------|----------------|-----------------------------------------------------------|
+| 7             | disk           | 불량 블록 감지                                            |
+| 11            | disk           | 드라이버가 컨트롤러 오류 감지                             |
+| 15            | disk           | 디바이스 준비 안 됨                                       |
+| 51            | disk           | 페이징 오류                                               |
+| 153           | disk           | I/O 재시도 (응답 지연·시간 초과 등)                       |
+| 9             | StorageVSP     | VM VHD I/O latency 초과 (밀리초 표시)                     |
+| 18500         | Hyper-V-Worker | VM 시작 성공 (정보 이벤트, 재시작 시점 확인용)            |
+| 549           | Storport       | 오류 (sense code 포함, 커뮤니티 사례 기준)                |
+| 505, 524, 534 | Storport       | 미확인 (공식 설명 문서를 찾지 못함, 메시지 본문으로 판단) |
+
+Storport Operational 채널의 Event ID별 의미는 Microsoft 공식 목록을 찾지 못했습니다(2026-12-21 확인). 위 Storport 의미는 이벤트 메시지와 커뮤니티 사례에 근거하므로, 실제 판단은 이벤트의 `Message`와 디바이스(Port·Path·Target·LUN) 필드, 같은 시각의 System 로그 disk 이벤트를 함께 봅니다. Hyper-V-Worker 3086의 의미도 공식 문서로 확인하지 못했습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -449,6 +457,8 @@ Get-Counter -Counter $counters -SampleInterval 10 -MaxSamples 30 |
 Export-Counter -Path $path -FileFormat CSV
 Write-Host "Saved: $path"
 ```
+
+🟡 `Export-Counter`는 Windows PowerShell 5.1(`powershell.exe`)에만 있고 PowerShell 7(`pwsh`)에서는 제거되었습니다. PowerShell 7에서는 `powershell.exe`로 실행하거나, 아래 logman·`typeperf -f CSV`로 수집하거나, `CounterSamples`를 펼쳐 `Export-Csv`로 저장합니다. 이 절과 9절의 `Export-Counter` 예제도 같습니다.
 
 ### 장기 수집 설정 (logman)
 
@@ -618,6 +628,12 @@ Export-Csv -Path "$dir\csv_volume.csv" -NoTypeInformation -Encoding UTF8
 - Get-Counter Reference: [learn.microsoft.com](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter) — ★★★☆☆
 - Storage QoS Overview: [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/storage/storage-qos/storage-qos-overview) — ★★★☆☆
 - Sysinternals Suite: [learn.microsoft.com](https://learn.microsoft.com/en-us/sysinternals/) — ★★★☆☆
+- Network subsystem performance counters (Output Queue Length): [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/networking/technologies/network-subsystem/net-sub-performance-counters) — 확인 2026-12-21 — ★★★☆☆
+- Use Cluster Shared Volumes in a failover cluster (NTFS Direct I/O, ReFS 리디렉션): [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/failover-clustering/failover-cluster-csvs) — 확인 2026-12-21 — ★★★☆☆
+- Understanding the state of your Cluster Shared Volumes: [techcommunity.microsoft.com](https://techcommunity.microsoft.com/blog/failoverclustering/understanding-the-state-of-your-cluster-shared-volumes/371889) — `Get-ClusterSharedVolumeState`, 확인 2026-12-21 — ★★☆☆☆
+- Performance history for virtual hard disks (`vhd.latency.average` 단위·원본 카운터): [learn.microsoft.com](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/performance-history-for-vhds) — 확인 2026-12-21 — ★★★☆☆
+- Azure Monitor supported metrics, Microsoft.AzureStackHCI/clusters (`Hyper-V Virtual Storage Device\Latency`, Seconds): [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-metrics/microsoft-azurestackhci-clusters-metrics) — 확인 2026-12-21 — ★★★☆☆
+- Virtual Machine Start Operation (Hyper-V-Worker 18500, 이전 버전 문서): [learn.microsoft.com](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/dd581853(v=ws.10)) — 확인 2026-12-21 — ★★☆☆☆
 - [_reference/windows_server_2022_monitoring_notes.md](../../_reference/windows_server_2022_monitoring_notes.md)
 
 [⬆ 목차로 돌아가기](#목차)
@@ -637,6 +653,6 @@ Export-Csv -Path "$dir\csv_volume.csv" -NoTypeInformation -Encoding UTF8
 
 **작성일**: 2026-07-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

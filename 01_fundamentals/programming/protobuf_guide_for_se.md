@@ -87,8 +87,31 @@ message Host {
 - 첫 선언은 `syntax` 또는 지원하는 Editions 선언으로 고정합니다.
 - 필드 번호는 메시지가 외부로 사용된 뒤 변경하거나 재사용하지 않습니다.
 - 삭제한 필드의 번호와 이름은 `reserved`로 남겨 재사용을 막습니다.
-- 자주 설정되는 필드는 작은 field number를 사용해 wire format 비용을 줄일 수 있습니다.
+- 자주 설정되는 필드는 작은 field number를 사용해 wire format 비용을 줄일 수 있습니다. 1~15는 tag가 1바이트, 16~2047은 2바이트입니다.
+- field number는 1부터 536,870,911까지 쓸 수 있지만 19000~19999는 Protocol Buffers 구현이 예약해 두었으므로 쓰지 않습니다.
 - `repeated`, `optional`, `map`, `oneof`는 데이터 존재 여부와 호환성 요구사항을 먼저 정한 뒤 선택합니다.
+
+### 기본값과 필드 존재 여부
+
+proto3에서 `optional`이 없는 스칼라 필드(implicit presence)는 값이 기본값(`0`, `""`, `false`, 첫 enum 값)이면 직렬화되지 않습니다. 받는 쪽에서는 "보내지 않음"과 "기본값을 보냄"을 구분할 수 없습니다.
+
+```protobuf
+enum HostState {
+  HOST_STATE_UNSPECIFIED = 0;  // proto3 enum의 첫 값은 반드시 0
+  HOST_STATE_ACTIVE = 1;
+  HOST_STATE_RETIRED = 2;
+}
+
+message HostUpdate {
+  string host_id = 1;
+  int32 cpu_count = 2;           // 0이면 "변경 없음"인지 "0개"인지 구분 불가
+  optional int32 memory_gb = 3;  // has_memory_gb()로 설정 여부 확인 가능
+  HostState state = 4;
+}
+```
+
+- 0이 의미 있는 값이거나 부분 갱신(patch)처럼 "설정 안 함"을 구분해야 하는 필드는 `optional`이나 wrapper 타입을 씁니다.
+- enum의 0번 값은 `*_UNSPECIFIED`처럼 "알 수 없음"으로 두고 실제 상태에 쓰지 않습니다. 기본값과 실제 상태가 섞이지 않게 하기 위함입니다.
 
 ### 이름과 package
 
@@ -117,6 +140,7 @@ message Host {
 | 새 field 추가   | 구형 parser가 unknown field를 건너뛰는지 확인  |
 | field 삭제      | 번호와 이름을 `reserved`로 유지                |
 | field 번호 변경 | 삭제 후 신규 field 생성과 같으므로 금지        |
+| field 이름 변경 | binary는 영향 없음, JSON 매핑·생성 코드는 깨짐 |
 | field type 변경 | wire-compatible 조건과 실제 parser를 별도 검증 |
 | enum 값 추가    | 구형 client의 unknown enum 처리 확인           |
 | package 변경    | 생성 코드 namespace와 wire 계약 영향 검토      |
@@ -301,6 +325,6 @@ CI에는 다음 검증을 포함합니다.
 
 **작성일**: 2026-09-11
 
-**마지막 업데이트**: 2026-09-11
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

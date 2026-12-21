@@ -5,7 +5,7 @@ rsync를 서버 간 백업·배포에 사용할 때 필요한 전송 방식 선�
 
 이 문서는 rsync 자체가 백업 일관성·스냅샷·암호화를 모두 제공한다고 가정하지 않습니다. 데이터베이스는 별도 백업 도구 또는 스냅샷으로 일관된 시점을 확보한 뒤 rsync로 전송합니다.
 
-대상 버전: 4·5절의 `auth digest`·`insecure links`·`rsync-ssl` stunnel 인증서 검증 강화는 rsync 3.5.0(2026-08-13) 이상을 전제로 합니다. 3.5.0은 경로 처리·daemon 프로토콜 보안 문제 33건을 수정했으며, 이전 버전에서는 해당 설정이 무시되거나 동작이 다릅니다.
+대상 버전: 4·5절의 `auth digest`·`insecure links`·`rsync-ssl` stunnel 인증서 검증 강화는 rsync 3.5.0(2026-08-13) 이상을 전제로 합니다. 3.5.0은 경로 처리·daemon 프로토콜 보안 문제 33건을 수정했으며, 이전 버전에서는 해당 설정이 무시되거나 동작이 다릅니다. 이후 3.5.1(2026-09-21)은 3.5.0의 경로 처리 회귀와 `rrsync` 제한 루트 경로를, 3.5.2(2026-11-04)는 대상 파일이 이미 있을 때의 `rrsync` 업로드 실패와 CVE-2026-119741 등을 고쳤으므로(rsync NEWS, 2026-12-21 확인) 3절의 `rrsync` 구성은 최신 3.5.x를 씁니다. CVE-2026-119741은 NVD·cve.org에 게시된 기록이 있으며(2026-12-21 확인), 3.5.2 이전 sender의 `hash_search()`(match.c)에서 악의적인 receiver가 strong checksum 계산을 반복시켜 CPU를 소모시키는 서비스 거부 문제입니다. 공개 daemon module에서 인증 없이 pull하는 경우가 해당하므로 익명 module을 운영하면 3.5.2 이상으로 올립니다.
 
 ## 목차
 
@@ -165,6 +165,7 @@ address = 192.0.2.1
     strict modes = yes
     auth digest = sha256
     munge symlinks = yes
+    exclude = /rsyncd-munged/
     insecure links = no
     refuse options = delete
 ```
@@ -176,7 +177,7 @@ address = 192.0.2.1
 - 수신 전용 module은 `write only = yes`로 다운로드를 차단합니다.
 - `use chroot = yes`를 유지하고, chroot 실패 시 경고만 남기고 계속하는 기본값(rsync 3.2.7부터 미설정)에 의존하지 않습니다.
 - `hosts allow/deny`, daemon `address`, host firewall을 모두 적용합니다.
-- plain chroot module은 chroot 자체가 탈출을 막으므로 `munge symlinks` 기본값이 `no`입니다. 예시는 수신 symlink를 저장소에서 사용할 수 없는 형태로 유지하도록 `yes`를 명시하며, module 안에 `/rsyncd-munged/` 경로가 없어야 합니다.
+- plain chroot module은 chroot 자체가 탈출을 막으므로 `munge symlinks` 기본값이 `no`입니다. 예시는 수신 symlink를 저장소에서 사용할 수 없는 형태로 유지하도록 `yes`를 명시하며, module 안에 `/rsyncd-munged/` 경로가 없어야 합니다. chroot 안 경로가 `/`인 module에서 `munge symlinks`를 켜면 rsyncd.conf(5)는 사용자가 그 디렉터리를 만들지 못하도록 `exclude`에 `/rsyncd-munged/`를 넣으라고 안내하므로 예시에 함께 둡니다.
 - `insecure links = no`를 유지하여 daemon의 symlink race 방어를 사용합니다. `yes`는 symlink escape·TOCTOU 방어를 비활성화하므로 사용하지 않습니다.
 - `refuse options = delete`는 write-only 보관 module에서 client 삭제 옵션을 제한하는 방어층입니다.
 - `auth digest`와 `insecure links`는 rsync 3.5.0(2026-08-13)에서 추가된 매개변수입니다. 이전 버전 daemon은 `IGNORING unknown parameter`를 로그에 남기고 무시하므로 daemon 쪽 `rsync --version`을 먼저 확인합니다.
@@ -185,10 +186,12 @@ address = 192.0.2.1
 
 ```bash
 sudo install -o root -g root -m 0600 /dev/null /etc/rsyncd.secrets
-printf '%s\n' 'rsync-in:SecurePassword123' | sudo tee /etc/rsyncd.secrets >/dev/null
+read -rsp 'rsync-in password: ' pw; echo   # 화면·쉘 기록에 남기지 않고 입력
+printf 'rsync-in:%s\n' "$pw" | sudo tee /etc/rsyncd.secrets >/dev/null
+unset pw
 ```
 
-`SecurePassword123`은 문서용 placeholder입니다. 운영 비밀값은 명령행·Git·일반 로그에 남기지 않고 별도 시크릿 관리 절차로 주입합니다. `strict modes = yes`에서는 other 읽기·쓰기 권한과 root daemon의 소유권 조건을 확인합니다. `auth digest = sha256`은 SHA-256 이상을 요구하므로 rsync `3.2.0` 미만 client와 호환되지 않으며, 양단의 `rsync --version` 출력에서 지원 알고리즘을 확인합니다.
+비밀값은 명령행·Git·일반 로그에 남기지 않습니다. 위처럼 입력받거나 별도 시크릿 관리 절차로 주입하며, 추측하기 어려운 긴 무작위 값을 씁니다(rsyncd.conf(5)도 약한 digest를 대비해 높은 엔트로피의 공유 비밀을 권합니다). `strict modes = yes`에서는 other 읽기·쓰기 권한과 root daemon의 소유권 조건을 확인합니다. `auth digest = sha256`은 SHA-256 이상을 요구하므로 rsync `3.2.0` 미만 client와 호환되지 않으며, 양단의 `rsync --version` 출력에서 지원 알고리즘을 확인합니다.
 
 daemon 인증은 전송 암호화가 아닙니다. TCP `873` 경로가 신뢰할 수 없는 네트워크를 통과하면 SSH tunnel 또는 인증서 검증 TLS를 사용합니다.
 
@@ -476,6 +479,6 @@ SSH 키 교체는 기존 키를 먼저 삭제하지 않습니다. 새 제한 키
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

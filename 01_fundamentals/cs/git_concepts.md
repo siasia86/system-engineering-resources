@@ -127,7 +127,7 @@ Detached HEAD (분리된 상태):
 모든 HEAD 이동 이력을 `.git/logs/`에 기록합니다. `git reset --hard` 후 복구에 사용합니다.
 
 ```bash
-git reflog           # HEAD 이동 이력 (기본 90일 보존)
+git reflog           # HEAD 이동 이력 (gc 기준 기본 90일, 도달 불가 항목은 30일)
 git checkout HEAD@{3}  # 3번째 이전 HEAD 위치로 이동
 ```
 
@@ -456,6 +456,10 @@ git gc --prune=now --aggressive
 
 🟡 이력 재작성 후에는 모든 팀원이 `git clone`을 새로 해야 합니다.
 
+Git 공식 문서는 `git filter-branch` 대신 별도 도구인 `git filter-repo`를 권장합니다(예: `git filter-repo --path-glob '*.pem' --invert-paths`). BFG는 기본적으로 현재 HEAD 커밋의 파일을 보호하므로 먼저 최신 커밋에서 파일을 지운 뒤 실행합니다.
+
+🟡 이미 push된 시크릿은 이력에서 지워도 다른 clone·fork·캐시에 남아 있을 수 있습니다. 이력 정리와 별개로 해당 키·비밀번호를 먼저 폐기하고 새로 발급합니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -485,6 +489,6 @@ git gc --prune=now --aggressive
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

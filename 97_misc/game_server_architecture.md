@@ -75,9 +75,11 @@ Hybrid             — 위 방식을 혼합
 |----------|----------|-----------------------------------|
 | Valorant | 128 tick | FPS 중 높은 수준                  |
 | CS2      | Subtick  | CS2 전용 방식, 64/128 개념과 다름 |
-| PUBG     | 30 tick  | 배틀로얄 기준 일반적              |
-| Fortnite | 30 tick  | 배틀로얄 기준 일반적              |
-| LoL      | 30 tick  | MOBA 장르 기준 충분               |
+| PUBG     | 미확인   | 공식 수치 확인 못 함              |
+| Fortnite | 미확인   | 공식 수치 확인 못 함              |
+| LoL      | 미확인   | 공식 수치 확인 못 함              |
+
+Valorant 128 tick은 Riot Games 기술 블로그로 확인했습니다. CS2의 sub-tick은 Valve가 CS2 발표 때 쓴 용어이며 이번 검토에서 공식 페이지 원문은 확인하지 못했습니다. PUBG·Fortnite·LoL은 30 tick으로 흔히 알려져 있으나 공식 출처를 찾지 못했고, PUBG는 2018년 PC 업데이트에서 60Hz로 올렸다는 보도도 있어 미확인으로 둡니다(확인일 2026-12-21).
 
 > 틱레이트가 높을수록 서버가 초당 더 자주 상태를 동기화합니다. 빠른 교전이 많은 FPS에서 중요하며, 높을수록 서버 부하와 비용이 증가합니다.
 
@@ -92,6 +94,8 @@ Hybrid             — 위 방식을 혼합
 | CS2         | FPS          | Valve + 커뮤니티 병행 |
 | Overwatch 2 | FPS          | Blizzard 운영         |
 | FIFA Online | 스포츠       | EA 서버               |
+
+LoL·Valorant(AWS), PUBG(Azure), Fortnite(AWS)는 참고 자료의 발표로 확인했습니다. CS2·Overwatch 2·FIFA Online 행은 공식 출처를 확인하지 못했습니다. FIFA Online 4는 2023년 EA SPORTS FC Online으로 이름이 바뀌었고 국내 서비스는 Nexon이 운영합니다(미확인, 확인일 2026-12-21).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -323,6 +327,8 @@ COD 시리즈, Halo 시리즈 등에서 구현된 기술입니다.
 | EA         | AWS + Azure     | FIFA Online, Apex Legends |
 | Rockstar   | 자체 서버       | GTA Online                |
 
+Riot Games(AWS), KRAFTON(PUBG, Azure), Epic Games(AWS)는 참고 자료의 발표로 확인했습니다. Blizzard·EA·Rockstar 행은 공식 출처를 확인하지 못한 일반 통념이며, 게임사는 여러 클라우드와 자체 데이터센터를 함께 쓰는 경우가 많으므로 참고로만 봅니다(확인일 2026-12-21). PUBG Corp는 현재 KRAFTON에 통합되었습니다.
+
 ### 게임 서버 전용 클라우드 서비스
 
 | 서비스               | 제공사         | 특징                                                            |
@@ -381,6 +387,6 @@ Player Client
 
 **작성일**: 2026-08-21
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

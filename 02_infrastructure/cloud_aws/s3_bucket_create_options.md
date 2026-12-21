@@ -139,7 +139,7 @@ bucket = "${var.purpose}-${data.aws_caller_identity.current.account_id}-${var.re
 | 복잡도               | 낮음 (단순)                     | 높음 (ACL + Policy 혼재)       |
 | AWS 권장             | ✅ 권장                         | 🟡 레거시 방식                 |
 
-🟡 2023년 이후 생성 버킷은 ACL 비활성화가 기본값입니다. 특별한 이유가 없으면 비활성화를 유지합니다.
+🟡 2023년 4월부터 새로 만드는 범용 버킷은 객체 소유권 기본값이 버킷 소유자 강제(`BucketOwnerEnforced`, ACL 비활성화)이고 퍼블릭 액세스 차단 4개 항목이 모두 켜져 있습니다([Controlling ownership of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html)). 특별한 이유가 없으면 비활성화를 유지합니다.
 
 ---
 
@@ -375,6 +375,6 @@ SSE-KMS 버킷에 Cross-account로 접근할 때 권한이 누락되기 쉬운 �
 
 **작성일**: 2026-08-12
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

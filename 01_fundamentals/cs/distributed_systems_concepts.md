@@ -332,8 +332,8 @@ etcdctl --endpoints=https://192.0.2.11:2379 member list -w table
 - Daniel J. Abadi: [Consistency Tradeoffs in Modern Distributed Database System Design (IEEE Computer, 2012)](https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf) — ★★★★☆ (확인일 2026-11-16)
 - Diego Ongaro, John Ousterhout: [In Search of an Understandable Consensus Algorithm (Extended Version)](https://raft.github.io/raft.pdf) — ★★★★☆ (확인일 2026-11-16)
 - Raft: [The Raft Consensus Algorithm](https://raft.github.io/) — ★★★☆☆ (확인일 2026-11-16)
-- etcd Documentation v3.5: [Frequently Asked Questions](https://etcd.io/docs/v3.5/faq/) — ★★★☆☆ (확인일 2026-11-16)
-- etcd Documentation v3.5: [Tuning](https://etcd.io/docs/v3.5/tuning/) — ★★★☆☆ (확인일 2026-11-16)
+- etcd Documentation v3.6: [Frequently Asked Questions](https://etcd.io/docs/v3.6/faq/) — ★★★☆☆ (확인일 2026-12-21)
+- etcd Documentation v3.6: [Tuning](https://etcd.io/docs/v3.6/tuning/) — ★★★☆☆ (확인일 2026-12-21)
 - Jepsen: [Consistency Models](https://jepsen.io/consistency) — ★★★☆☆ (확인일 2026-11-16)
 - Jepsen: [Linearizability](https://jepsen.io/consistency/models/linearizable) — ★★★☆☆ (확인일 2026-11-16)
 
@@ -352,6 +352,6 @@ etcdctl --endpoints=https://192.0.2.11:2379 member list -w table
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

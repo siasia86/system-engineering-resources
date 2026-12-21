@@ -236,6 +236,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7   # job마다 새 runner이므로 checkout부터 다시 함
+      - run: npm ci
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:
@@ -464,6 +466,10 @@ jobs:
 }
 ```
 
+- `sub`를 `repo:myorg/myrepo:*`로 두면 그 저장소의 모든 branch·PR·environment가 Role을 맡을 수 있습니다. 운영 Role은 `repo:myorg/myrepo:ref:refs/heads/main`이나 `repo:myorg/myrepo:environment:prod`처럼 좁힙니다. `sub` 조건 없이 `aud`만 검사하면 다른 저장소의 워크플로도 Role을 맡을 수 있습니다.
+- environment를 쓰는 job은 토큰의 `sub`가 `repo:<org>/<repo>:environment:<이름>` 형식이 되므로 branch 기준 조건과 맞지 않습니다. `pull_request` 이벤트는 `repo:<org>/<repo>:pull_request`, 태그는 `repo:<org>/<repo>:ref:refs/tags/<태그>` 형식입니다.
+- 위 형식은 이전(이름 기반) 형식입니다. GitHub.com에서 2026-07-15 이후 만든 저장소와 이후 이름 변경·이전된 저장소, 그리고 opt-in한 저장소는 소유자·저장소 ID가 들어간 불변 형식(`repo:<org>@<owner_id>/<repo>@<repo_id>:ref:refs/heads/main`)을 씁니다. 이때 `repo:myorg/myrepo:*` 조건은 일치하지 않으므로 저장소가 쓰는 형식에 맞춰 신뢰 정책을 작성합니다(GHES는 해당 없음).
+
 ### ECR + ECS 배포
 
 ```yaml
@@ -510,6 +516,8 @@ jobs:
             --service $ECS_SERVICE \
             --force-new-deployment
 ```
+
+🟡 `--force-new-deployment`는 현재 task definition을 그대로 다시 배포합니다. task definition이 이전 이미지 태그를 가리키면 새로 push한 이미지는 반영되지 않습니다. 새 태그를 배포하려면 `aws-actions/amazon-ecs-render-task-definition`으로 이미지를 바꾼 task definition을 만들고 `aws-actions/amazon-ecs-deploy-task-definition`으로 등록·배포합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -633,6 +641,20 @@ steps:
 
 🟡 AWS 자격증명은 장기 키(Access Key) 대신 OIDC를 사용합니다.
 
+🟡 `run:`에 `${{ github.event.pull_request.title }}`·`${{ github.head_ref }}`처럼 사용자가 정할 수 있는 값을 직접 넣으면 셸 명령 주입이 됩니다. 값은 `env:`로 넘기고 셸에서 `"$TITLE"`처럼 따옴표로 씁니다.
+
+🟡 `pull_request_target`은 base 저장소 권한과 시크릿으로 실행됩니다. 이 트리거에서 fork PR의 코드를 checkout해 빌드·실행하지 않습니다.
+
+🟡 제3자 Action은 태그가 옮겨질 수 있으므로 운영 워크플로에서는 전체 commit SHA로 고정합니다(예: `uses: owner/action@<40자 SHA> # v1.2.3`). Dependabot으로 갱신할 수 있습니다.
+
+🟡 같은 branch에 배포가 겹치지 않게 `concurrency`를 둡니다.
+
+```yaml
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false   # 배포는 진행 중인 실행을 취소하지 않음, PR 검증은 true가 흔함
+```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -644,6 +666,7 @@ steps:
 - AWS GitHub Actions: [github.com/aws-actions](https://github.com/aws-actions) — ★★★☆☆
 - GitHub Actions 요금: [docs.github.com/billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) — ★★★☆☆
 - Node.js 릴리스 일정: [nodejs.org/en/about/previous-releases](https://nodejs.org/en/about/previous-releases) — ★★★☆☆
+- OpenID Connect reference (`sub` 형식, 불변 subject claim): [docs.github.com/actions/reference/security/oidc](https://docs.github.com/en/actions/reference/security/oidc) — ★★★☆☆
 
 ---
 
@@ -660,6 +683,6 @@ steps:
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

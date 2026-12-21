@@ -419,8 +419,8 @@ cat /proc/sys/kernel/msgmnb    # 큐 최대 크기
 
 # Linux 3.16+는 shmmax·shmall 기본값이 ULONG_MAX - 2^24로 사실상 무제한이라 보통 조정 불필요
 # 오래된 커널에서만 필요 시 조정 (현대 커널에서 값을 지정하면 오히려 한도가 낮아짐)
-echo "kernel.shmmax=68719476736" >> /etc/sysctl.conf  # 64GB
-sysctl -p
+echo "kernel.shmmax=68719476736" | sudo tee /etc/sysctl.d/90-ipc.conf  # 64GB
+sudo sysctl --system
 ```
 
 ### strace로 IPC 호출 추적
@@ -495,6 +495,6 @@ Network
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

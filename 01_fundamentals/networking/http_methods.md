@@ -221,7 +221,10 @@ Access-Control-Request-Headers: Content-Type
 | PATCH   | ✗    | △          | ✗         | ✓    |
 | DELETE  | ✗    | ✓          | ✗         | △    |
 | HEAD    | ✓    | ✓          | ✓         | ✗    |
-| OPTIONS | ✓    | ✓          | ✗         | ✗    |
+| OPTIONS | ✓    | ✓          | ✗         | △    |
+
+- RFC 9110 §9.2 기준으로 안전한 메서드는 GET·HEAD·OPTIONS·TRACE이고, 멱등 메서드는 안전한 메서드와 PUT·DELETE입니다. 캐시 가능으로 정의된 메서드는 GET·HEAD·POST이며, POST 응답은 명시적인 freshness 정보가 있을 때만 캐시됩니다(△).
+- GET·DELETE 요청의 body는 정의된 의미가 없어 일부 구현이 요청을 거부하거나 연결을 끊을 수 있습니다. OPTIONS 요청에 body를 넣으면 Content-Type을 반드시 보내야 하며 그 용도는 정의되어 있지 않습니다(△).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -275,12 +278,12 @@ Content-Type: application/json
 
 ## 6. 멱등성 (Idempotent)
 
-**정의**: 같은 요청을 여러 번 보내도 결과가 동일한 성질
+**정의**: 같은 요청을 여러 번 보내도 서버에 의도한 효과가 한 번 보낸 것과 같은 성질입니다(RFC 9110 §9.2.2). 응답은 달라질 수 있습니다(아래 DELETE 예처럼 204 뒤 404).
 
 ### 멱등성이 있는 메서드
 
 ```http
-# GET - 항상 같은 데이터 반환
+# GET - 서버 상태를 바꾸지 않음 (다른 요청이 바꾸면 응답 데이터는 달라질 수 있음)
 GET /api/products/123
 → 1번 호출: {id: 123, name: "노트북"}
 → 100번 호출: {id: 123, name: "노트북"} (동일)
@@ -326,6 +329,7 @@ Content-Type: application/json
 ```
 - 같은 Key로 재요청 시 기존 결과 반환
 - 네트워크 오류 시 안전한 재시도 가능
+- `Idempotency-Key` 헤더는 IETF httpapi WG의 Internet-Draft(draft-ietf-httpapi-idempotency-key-header) 단계이며 RFC가 아닙니다(2026-12-21 확인). 지원 여부와 Key 보존 기간은 API 제공자 문서를 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -808,6 +812,8 @@ location / {
 - XST(Cross-Site Tracing) 공격 방지
 - 민감한 헤더 정보 노출 방지
 
+`limit_except`에서 GET을 허용하면 HEAD도 함께 허용되고, 목록 밖 메서드는 `deny all`로 403을 받습니다. nginx는 이 설정이 없어도 TRACE 요청을 405로 거부하므로, 이 설정은 다른 메서드까지 제한할 때 씁니다. 앞단 프록시·애플리케이션 서버가 TRACE를 처리하지 않는지도 함께 확인합니다.
+
 ### 8. 인증 토큰 관리
 ```http
 # Bearer 토큰 사용
@@ -897,7 +903,7 @@ Response: 500 Internal Server Error
 | PATCH   | 부분 수정   | △      | ✗    | ✓    | 200, 204       |
 | DELETE  | 삭제        | ✓      | ✗    | △    | 204, 404       |
 | HEAD    | 메타데이터  | ✓      | ✓    | ✗    | 200            |
-| OPTIONS | 메서드 확인 | ✓      | ✓    | ✗    | 200            |
+| OPTIONS | 메서드 확인 | ✓      | ✓    | △    | 200            |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -924,6 +930,6 @@ Response: 500 Internal Server Error
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

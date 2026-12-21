@@ -41,7 +41,7 @@ Blender 작업 파일은 `.blend`이고, 다른 프로그램·게임 엔진·3D 
 | STL      | `.stl`                   | 3각형 메시만                          | 3D 프린팅                                |
 | PLY      | `.ply`                   | 메시·정점 색                          | 3D 스캔, 점군                            |
 
-- 5.3.0의 OBJ·STL·PLY·USD·Alembic 입출력은 내장 기능(`wm.*_export`)이고, glTF와 FBX는 함께 배포되는 애드온(`io_scene_gltf2`, `io_scene_fbx`)입니다. 시험 환경(`bpy` 모듈)에서는 두 애드온을 켠 뒤에 쓸 수 있었습니다.
+- 5.3.0의 OBJ·STL·PLY·USD·Alembic 입출력은 내장 기능(`wm.*_export`)이고, glTF와 FBX 내보내기는 함께 배포되는 애드온(`io_scene_gltf2`, `io_scene_fbx`)입니다. FBX 가져오기는 내장 연산자(`wm.fbx_import`)가 `File > Import > FBX`에 있고, 애드온의 가져오기는 `FBX (.fbx) (Legacy)`로 남아 있습니다. 시험 환경(`bpy` 모듈)에서는 두 애드온을 켠 뒤에 쓸 수 있었습니다.
 - 처음 고를 때: 웹·Godot·범용은 glTF, Unity·Unreal은 FBX 또는 glTF, 3D 프린터는 STL, 영상 합성 파이프라인은 USD·Alembic.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -82,7 +82,7 @@ Blender 작업 파일은 `.blend`이고, 다른 프로그램·게임 엔진·3D 
 | OBJ  | Apply Modifiers 켬, Materials 켬, UV·Normals 켬, 3각형 변환 끔, Forward -Z, Up Y, Scale 1.0                                                             |
 | FBX  | Apply Modifiers 켬, Apply Unit 켬, Apply Scalings "All Local", Forward -Z, Up Y, Scale 1.0, Bake Animation 켬, Add Leaf Bones 켬, 텍스처 포함(Embed) 끔 |
 | glTF | Apply Modifiers 끔, +Y Up 켬, Animation 켬, 이미지 형식 Automatic, Draco 압축 끔, 선택만 끔                                                             |
-| USD  | Materials 켬, Animation 끔, 평가 모드 Render, 축 변환 끔, 텍스처 새로 쓰기                                                                              |
+| USD  | Materials 켬, Animation 끔, 평가 모드 Render, 축 변환 끔, Export Textures `New Path`(USD 파일 옆 `textures` 폴더)                                       |
 
 - FBX의 Apply Scalings 기본값 표시 이름은 연산자 값 `FBX_SCALE_NONE`("All Local")입니다.
 - FBX는 Add Leaf Bones가 켜져 있으면 뼈 끝마다 `_end` 뼈가 추가됩니다. 게임 엔진에서 뼈 수가 늘어나는 것이 싫으면 끕니다.
@@ -183,6 +183,6 @@ Blender 작업 파일은 `.blend`이고, 다른 프로그램·게임 엔진·3D 
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

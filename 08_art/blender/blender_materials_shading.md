@@ -85,7 +85,7 @@
 - 텍스처가 모델에 제대로 붙으려면 UV 맵이 필요합니다. 기본 도형은 UV가 있지만 직접 만든 모양은 UV를 펼쳐야 합니다(Edit 모드 `U`).
 - Normal Map 노드 입력은 Strength와 Color 두 개입니다. 노멀 맵 이미지를 Normal 입력에 바로 연결하면 틀린 결과가 나옵니다.
 - 시험: 기본 정육면체 재질에 생성 이미지(Color Grid)를 Image Texture로 Base Color에 연결해 EEVEE와 Cycles로 렌더했고, 두 엔진 모두 성공했습니다.
-- Node Wrangler 애드온의 `Ctrl+Shift+T`(Principled 텍스처 한꺼번에 연결)는 애드온 기능이라 이 문서에서 시험하지 않았습니다.
+- Node Wrangler는 Blender에 함께 들어 있는 기본 동봉(core) 애드온입니다(5.3.0 소스 `scripts/addons_core/node_wrangler`). 기본으로 꺼져 있으므로 Preferences > Add-ons에서 켠 뒤, Principled BSDF 노드를 선택하고 `Ctrl+Shift+T`(Add Principled Texture Setup)로 여러 텍스처를 한꺼번에 연결합니다. 단축키는 5.3.0 소스의 키맵 정의로 확인했고 화면 조작은 시험하지 않았습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -237,6 +237,6 @@ Principled BSDF 입력만으로 만드는 출발점 값입니다. 실제 모습�
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

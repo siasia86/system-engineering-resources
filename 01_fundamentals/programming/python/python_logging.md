@@ -679,15 +679,20 @@ module2.function2()  # 2026-03-03 14:06:45 - module2 - INFO - module2 실행
 import logging
 import os
 
-# 환경 변수로 레벨 설정
-log_level = os.getenv("LOG_LEVEL", "INFO")
+# 환경 변수로 레벨 설정 (잘못된 값이면 INFO 사용)
+# getLevelNamesMapping()은 Python 3.11 이상
+# 3.10 이하: levels = {n: getattr(logging, n) for n in ("CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG")}
+levels = logging.getLevelNamesMapping()
+log_level = os.getenv("LOG_LEVEL", "INFO").upper()
 
 logging.basicConfig(
-    level=getattr(logging, log_level),
+    level=levels.get(log_level, logging.INFO),
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
 logger = logging.getLogger(__name__)
+if log_level not in levels:
+    logger.warning("알 수 없는 LOG_LEVEL=%r, INFO 사용", log_level)
 logger.debug("디버그 정보")  # 개발 환경에서만
 logger.info("일반 정보")
 ```
@@ -928,6 +933,6 @@ logger.error("에러 발생")
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

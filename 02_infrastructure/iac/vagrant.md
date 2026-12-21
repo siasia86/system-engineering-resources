@@ -68,6 +68,8 @@ Docker 대비 독립적인 OS 환경을 제공하므로 systemd, 커널 모듈, 
 | Provisioner   | VM 생성 후 자동 설정 도구 (shell, Ansible 등) |
 | Synced Folder | 호스트-게스트 간 공유 디렉터리                |
 
+🟡 공개 box를 내려받던 HCP Vagrant Registry(옛 Vagrant Cloud)는 2026-12-31에 운영을 마칩니다. 이 문서의 `ubuntu/jammy64`·`bento/...` 같은 이름으로 내려받는 방식은 그 뒤 동작하지 않을 수 있으므로 box를 직접 호스팅하는 방법은 [VM 이미지 버전 관리](./vm_image_versioning.md)를 봅니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -336,6 +338,8 @@ ansible_winrm_port=5985
 ansible_winrm_scheme=http
 ```
 
+🟡 위 inventory는 격리된 시험 VM용입니다(box 기본 계정 `vagrant`/`vagrant`, HTTP 5985의 NTLM). 시험망 밖에서는 HTTPS(5986)를 쓰고 비밀번호는 [Ansible Vault](./ansible_vault.md) 등으로 inventory 밖에 둡니다.
+
 ### 역할 분담
 
 | 대상                          | 도구              | 실행 위치        |
@@ -357,7 +361,7 @@ ansible_winrm_scheme=http
 ## 참고 자료
 
 - Vagrant Documentation: [developer.hashicorp.com/vagrant/docs](https://developer.hashicorp.com/vagrant/docs) — ★★★☆☆
-- Vagrant Cloud (Box 검색): [portal.cloud.hashicorp.com/vagrant/discover](https://portal.cloud.hashicorp.com/vagrant/discover) — ★★★☆☆
+- Vagrant Cloud (Box 검색, 2026-12-31 운영 종료 예정): [portal.cloud.hashicorp.com/vagrant/discover](https://portal.cloud.hashicorp.com/vagrant/discover) — ★★★☆☆
 - Vagrant snapshot 명령: [developer.hashicorp.com/vagrant/docs/cli/snapshot](https://developer.hashicorp.com/vagrant/docs/cli/snapshot) — ★★★☆☆
 - Vagrant Ansible Provisioner (병렬 실행 예시): [developer.hashicorp.com/vagrant/docs/provisioning/ansible](https://developer.hashicorp.com/vagrant/docs/provisioning/ansible) — ★★★☆☆
 - Amazon Linux 2 FAQ (2026-06-30 지원 종료): [aws.amazon.com/amazon-linux-2/faqs](https://aws.amazon.com/amazon-linux-2/faqs/) — ★★★☆☆
@@ -377,6 +381,6 @@ ansible_winrm_scheme=http
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -261,12 +261,9 @@ echo $?   # 0 = 성공, 1 이상 = 오류
 자식이 종료됐지만 부모가 `wait()`를 호출하지 않은 상태입니다. 프로세스 테이블에 항목이 남아있습니다.
 
 ```bash
-# Zombie 확인
-ps aux | grep Z
-# Z 상태 = Zombie
-
-# 프로세스 테이블 확인
-ps -eo pid,ppid,stat,comm | grep Z
+# Zombie 확인 (STAT 열이 Z로 시작하는 줄만. grep Z는 명령 이름의 Z까지 잡음)
+ps -eo pid,ppid,stat,comm | awk 'NR == 1 || $3 ~ /^Z/'
+# Z 상태 = Zombie, PPID = 수거하지 않는 부모
 ```
 
 ```
@@ -277,7 +274,7 @@ ps -eo pid,ppid,stat,comm | grep Z
                      PID entry remains
 ```
 
-**해결:** 부모가 `wait()`를 호출하거나, 부모를 종료하면 init(PID 1)이 자동으로 수거합니다.
+**해결:** 부모가 `wait()`를 호출하거나, 부모를 종료하면 init(PID 1)이 자동으로 수거합니다. Zombie는 이미 종료된 상태라 `kill -9`로도 없어지지 않으므로 부모 프로세스를 봅니다. 부모가 운영 서비스라면 종료 전에 영향을 확인하고, Zombie 몇 개는 PID 외 자원을 쓰지 않으므로 계속 늘어나는지부터 확인합니다.
 
 ### Orphan 프로세스
 
@@ -287,6 +284,8 @@ ps -eo pid,ppid,stat,comm | grep Z
 # Orphan 확인 (PPID가 1인 프로세스)
 ps -eo pid,ppid,comm | awk '$2 == 1'
 ```
+
+systemd 환경에서는 대부분의 데몬이 처음부터 PID 1의 자식이므로 PPID 1만으로 고아라고 판단하지 않습니다. 사용자 세션의 `systemd --user`처럼 subreaper가 있으면 고아의 새 부모는 PID 1이 아니라 그 프로세스입니다.
 
 | 상태   | 원인                 | 결과                      |
 |--------|----------------------|---------------------------|
@@ -365,7 +364,7 @@ pstree -p $$
 ulimit -u 1000
 ```
 
-🟡 fork bomb: `:(){ :|:& };:` — 재귀적으로 fork를 반복하여 시스템 자원을 고갈시킵니다. `ulimit -u`로 방지합니다.
+🟡 fork bomb: `:(){ :|:& };:` — 재귀적으로 fork를 반복하여 시스템 자원을 고갈시킵니다. `ulimit -u`로 방지합니다. `ulimit -u`(RLIMIT_NPROC)는 사용자 단위 한도이며 root(CAP_SYS_ADMIN·CAP_SYS_RESOURCE)에는 적용되지 않으므로, systemd 서비스는 `TasksMax=`(cgroup `pids.max`)로도 제한합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -393,6 +392,6 @@ ulimit -u 1000
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

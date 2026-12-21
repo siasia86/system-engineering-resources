@@ -191,7 +191,7 @@ fn parse_nginx_log(line: &str) -> Option<(String, String, String)> {
     })
 }
 
-// 컴파일 한 번만 (모듈 레벨 또는 lazy_static)
+// 컴파일 한 번만 (모듈 레벨 static + std::sync::LazyLock, Rust 1.80+; 예전 코드의 lazy_static·once_cell 대체)
 use std::sync::LazyLock;
 
 static LOG_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -287,6 +287,7 @@ serde = { version = "1", features = ["derive"] }
 ```toml
 [features]
 # serde_json·serde_yaml·toml은 optional = true 의존성 (edition 2024는 암묵적 feature가 없어 dep: 표기)
+# serde_yaml은 유지보수가 끝났으므로 새 프로젝트는 유지 중인 YAML 크레이트를 확인해 고름
 default = ["json"]
 json = ["dep:serde_json"]
 yaml = ["dep:serde_yaml"]
@@ -359,6 +360,6 @@ cargo audit --deny warnings
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

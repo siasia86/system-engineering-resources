@@ -242,7 +242,8 @@ frontend fe_web
     bind :443 ssl crt /etc/haproxy/certs/ alpn h2,http/1.1
     http-request redirect scheme https code 301 unless { ssl_fc }
     http-request set-header X-Forwarded-Proto https if { ssl_fc }
-    http-response set-header Strict-Transport-Security "max-age=31536000"
+    # HSTS (2년, Mozilla 설정 생성기 기본값)
+    http-response set-header Strict-Transport-Security "max-age=63072000"
     option forwardfor
     default_backend be_app
 ```
@@ -368,7 +369,7 @@ api "show sess"          # 현재 세션 목록 (많으면 주의)
 | 요청 속도 제한·관리 경로 차단이 있나     | frontend 규칙 검토                                             |
 | 버전 노출을 막았나                       | `stats hide-version`, 오류 페이지                              |
 
-- 🔵 2026-02-12 공지된 QUIC 파싱 취약점(CVE-2026-26081은 3.0 이상, CVE-2026-26080은 3.2 이상)은 조작된 패킷으로 프로세스가 중단될 수 있습니다. 수정판은 3.0.12, 3.1.14, 3.2.12, 3.3.3 이상입니다.
+- 🔵 2026-02-12 공지된 QUIC 파싱 취약점(CVE-2026-26081은 3.0 이상, CVE-2026-26080은 3.2 이상)은 조작된 패킷으로 프로세스가 중단될 수 있습니다. 수정판은 3.1.14, 3.2.12, 3.3.3 이상입니다(CVE-2026-26080은 3.2.12, 3.3.3). 3.0 분기의 CVE-2026-26081 수정판은 CVE 레코드(2026-07-20 공개)가 3.0.12, [HAProxy Technologies 공지](https://www.haproxy.com/blog/cves-2026-quic-denial-of-service)가 3.0.16으로 달라 미확인이므로 3.0.16 이상을 기준으로 둡니다(2026-12-21 확인). 바로 갱신할 수 없을 때 공지의 임시 조치는 QUIC 기능을 끄는 것입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -417,6 +418,6 @@ api "show sess"          # 현재 세션 목록 (많으면 주의)
 
 **작성일**: 2026-11-06
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

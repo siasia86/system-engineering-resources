@@ -28,7 +28,7 @@ Accept: application/json
 
 HTTP/1.1 200 OK                    <- 상태 줄: 판, 상태 코드, 설명
 Content-Type: application/json
-Content-Length: 27
+Content-Length: 25
 
 {"id":1,"name":"example"}         <- 본문
 ```
@@ -162,14 +162,14 @@ server {
 
 ## 7. 트러블슈팅
 
-| 증상                                                   | 원인                                           | 해결 방법                                              |
-|--------------------------------------------------------|------------------------------------------------|--------------------------------------------------------|
-| curl 종료 코드 60, `self-signed certificate`           | 신뢰하지 않는 CA, 중간 인증서 누락             | 공인 인증서 사용, `fullchain` 지정, 시험은 `--cacert`  |
-| `SSL: no alternative certificate subject name matches` | 인증서 SAN에 접속 이름 없음                    | 이름을 포함해 재발급, SNI 이름 확인                    |
-| HTTP/2가 아니라 1.1로 접속됨                           | `http2 on` 없음, 클라이언트 미지원, TLS 없음   | 설정 확인, `curl -v`의 `ALPN` 줄 확인                  |
-| 리디렉션이 반복됨                                      | 프록시 뒤 앱이 HTTP로 들어온 줄 알고 다시 보냄 | `X-Forwarded-Proto`·`Forwarded`를 앱이 신뢰하도록 설정 |
-| HSTS를 끄고 싶은데 브라우저가 계속 HTTPS로 감          | 브라우저가 `max-age` 동안 기억                 | `max-age=0`을 HTTPS로 보내 지움, 처음부터 짧게 시작    |
-| 502 Bad Gateway                                        | 리버스 프록시 뒤 서버가 응답하지 않음          | 뒤 서버 상태·포트, 프록시 오류 로그                    |
+| 증상                                                   | 원인                                            | 해결 방법                                              |
+|--------------------------------------------------------|-------------------------------------------------|--------------------------------------------------------|
+| curl 종료 코드 60, `self-signed certificate`           | 신뢰하지 않는 CA, 중간 인증서 누락              | 공인 인증서 사용, `fullchain` 지정, 시험은 `--cacert`  |
+| `SSL: no alternative certificate subject name matches` | 인증서 SAN에 접속 이름 없음                     | 이름을 포함해 재발급, SNI 이름 확인                    |
+| HTTP/2가 아니라 1.1로 접속됨                           | `http2 on` 없음, 클라이언트 미지원, TLS 없음    | 설정 확인, `curl -v`의 `ALPN` 줄 확인                  |
+| 리디렉션이 반복됨                                      | 프록시 뒤 앱이 HTTP로 들어온 줄 알고 다시 보냄  | `X-Forwarded-Proto`·`Forwarded`를 앱이 신뢰하도록 설정 |
+| HSTS를 끄고 싶은데 브라우저가 계속 HTTPS로 감          | 브라우저가 `max-age` 동안 기억                  | `max-age=0`을 HTTPS로 보내 지움, 처음부터 짧게 시작    |
+| 502 Bad Gateway                                        | 뒤 서버 연결 거부·잘못된 응답 (시간 초과는 504) | 뒤 서버 상태·포트, 프록시 오류 로그                    |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -206,6 +206,6 @@ server {
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

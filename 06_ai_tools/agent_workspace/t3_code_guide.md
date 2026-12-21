@@ -17,15 +17,15 @@ T3 Code는 Claude Code·Codex 등 여러 coding agent를 한 앱에서 대화(th
 
 저장소 설명은 "The best way to control Claude Code, Codex and more from any computer or phone"입니다. agent는 내 컴퓨터(호스트)에서 돌고, 데스크톱 앱·휴대폰 앱은 그 호스트를 조작합니다.
 
-| 항목          | 내용                                                                                                      |
-|---------------|-----------------------------------------------------------------------------------------------------------|
-| 공식 저장소   | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code), 사이트 [t3.codes](https://t3.codes)            |
-| 라이선스      | MIT(소스 코드만 해당, 상표는 제외)                                                                        |
-| 확인한 버전   | v0.1.15(2026-12-08). nightly 버전이 따로 나옴                                                             |
-| 지원 운영체제 | macOS·Windows·Linux(Arch·Debian/Ubuntu·Nix), WSL                                                          |
-| 지원 agent    | README 기준 Claude Code·Codex·OpenCode·Grok Build·Antigravity·Kiro·Pi·Muse Code·fx와 ACP를 지원하는 agent |
-| 원격 수집     | 기본으로 사용 이벤트를 보냄. "Prompts, responses, file contents, and credentials are never included"      |
-| 확인일        | 2026-12-08                                                                                                |
+| 항목          | 내용                                                                                                                              |
+|---------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| 공식 저장소   | [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code), 사이트 [t3.codes](https://t3.codes)                                    |
+| 라이선스      | MIT(소스 코드만 해당, 상표는 제외)                                                                                                |
+| 확인한 버전   | v0.1.15(2026-12-08). nightly 버전이 따로 나옴. 2026-12-21 확인 최신 릴리스는 v0.1.17(2026-12-19)이며 그 변경은 다시 확인하지 않음 |
+| 지원 운영체제 | macOS·Windows·Linux(Arch·Debian/Ubuntu·Nix), WSL                                                                                  |
+| 지원 agent    | README 기준 Claude Code·Codex·OpenCode·Grok Build·Antigravity·Kiro·Pi·Muse Code·fx와 ACP를 지원하는 agent                         |
+| 원격 수집     | 기본으로 사용 이벤트를 보냄. "Prompts, responses, file contents, and credentials are never included"                              |
+| 확인일        | 2026-12-08                                                                                                                        |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -138,6 +138,6 @@ irm https://t3.codes/install.ps1 | iex
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

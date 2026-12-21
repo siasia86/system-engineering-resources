@@ -399,7 +399,7 @@ sudo apache2ctl configtest && sudo systemctl reload apache2
 ### 리버스 프록시
 
 ```bash
-sudo a2enmod proxy proxy_http
+sudo a2enmod proxy proxy_http headers    # RequestHeader는 mod_headers 필요
 ```
 
 ```apache
@@ -411,9 +411,11 @@ sudo a2enmod proxy proxy_http
     ProxyPassReverse / http://127.0.0.1:3000/
 
     RequestHeader set X-Forwarded-Proto "http"
-    RequestHeader set X-Real-IP %{REMOTE_ADDR}s
+    RequestHeader set X-Real-IP "expr=%{REMOTE_ADDR}"
 </VirtualHost>
 ```
+
+`mod_proxy_http`는 `X-Forwarded-For`·`X-Forwarded-Host`·`X-Forwarded-Server`를 자동으로 붙입니다. `RequestHeader`의 `%{VAR}s` 형식은 mod_ssl 환경 변수 전용이라 클라이언트 주소에는 `expr=%{REMOTE_ADDR}`(Apache 2.4.10+)를 씁니다.
 
 ### URL 리다이렉트 / Rewrite
 
@@ -467,7 +469,8 @@ sudo certbot renew --dry-run
     SSLCipherSuite        ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305
     SSLHonorCipherOrder   off
 
-    Header always set Strict-Transport-Security "max-age=31536000"
+    # HSTS (2년, Mozilla 설정 생성기 기본값)
+    Header always set Strict-Transport-Security "max-age=63072000"
 
     DocumentRoot /var/www/example.com
 </VirtualHost>
@@ -601,6 +604,6 @@ apache2ctl status 2>/dev/null || curl -s http://localhost/server-status?auto
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

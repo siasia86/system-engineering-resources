@@ -39,10 +39,7 @@
 # Ubuntu/Debian
 sudo apt-get install iotop
 
-# CentOS/RHEL
-sudo yum install iotop
-
-# Fedora
+# RHEL 계열 (Rocky·AlmaLinux·Fedora 포함, 옛 버전은 yum)
 sudo dnf install iotop
 
 # 버전 확인
@@ -137,7 +134,7 @@ sudo iotop -d 0.5
 ### 특정 프로세스
 
 ```bash
-# 특정 PID만
+# 특정 PID만 (-p 값은 스레드 ID로 비교하므로 다중 스레드 프로세스는 주 스레드만 보임)
 sudo iotop -p 1234
 
 # 여러 PID
@@ -186,13 +183,16 @@ sudo iotop -o -a
 ### 예제 2: 특정 프로세스 모니터링
 
 ```bash
-# MySQL I/O 모니터링
-sudo iotop -p $(pgrep mysqld)
+# 여러 프로세스 (nginx master·worker를 한 화면에)
+# -p는 값을 하나만 받고 여러 개는 -p를 반복하므로, pgrep 구분자를 ' -p '로 지정
+# (pgrep 결과가 없으면 -p에 값이 없어 iotop이 오류로 끝남)
+sudo iotop -b -n 1 -p $(pgrep -d ' -p ' -x nginx)
 
-# 여러 프로세스
-for pid in $(pgrep nginx); do
-    sudo iotop -p $pid -b -n 1
-done
+# MySQL I/O 모니터링
+# -p 값은 스레드 ID와 비교하므로 주 PID만 주면 주 스레드만 보임.
+# mysqld처럼 다중 스레드 프로세스는 /proc/<PID>/task의 스레드 ID를 모두 넘김
+args=(); for t in /proc/$(pgrep -o -x mysqld)/task/*; do args+=(-p "${t##*/}"); done
+sudo iotop "${args[@]}"
 ```
 
 ### 예제 3: 로그 기록
@@ -296,7 +296,9 @@ sudo iotop -b -n 3600 -d 1 > iotop_$(date +%Y%m%d_%H%M).log
 
 ```bash
 # MySQL I/O 패턴 분석
-sudo iotop -p $(pgrep mysqld) -b -k -n 600 -d 1 > mysql_io.log
+# 모든 스레드를 -p로 넘김 (7절 예제 2 참고). 실행 중 새로 생긴 스레드는 포함되지 않음
+args=(); for t in /proc/$(pgrep -o -x mysqld)/task/*; do args+=(-p "${t##*/}"); done
+sudo iotop "${args[@]}" -b -k -n 600 -d 1 > mysql_io.log
 
 # 분석 (단위 K/s)
 awk '/mysqld/ {read+=$4; write+=$6; count++} END {print "Avg Read:", read/count, "K/s", "Avg Write:", write/count, "K/s"}' mysql_io.log
@@ -306,7 +308,7 @@ awk '/mysqld/ {read+=$4; write+=$6; count++} END {print "Avg Read:", read/count,
 
 ```bash
 # rsync I/O 모니터링
-sudo iotop -p $(pgrep rsync) -o
+sudo iotop -o -p $(pgrep -d ' -p ' -x rsync)   # rsync는 보통 프로세스가 여러 개
 
 # 백업 스크립트에 통합
 #!/bin/bash
@@ -461,7 +463,7 @@ while true; do
     LOG_FILE="$LOG_DIR/iotop_$TIMESTAMP.log"
     
     echo "Starting monitoring: $LOG_FILE"
-    sudo iotop -b -n $DURATION -d 1 > $LOG_FILE
+    sudo iotop -b -k -n $DURATION -d 1 > $LOG_FILE    # -k: 리포트 계산을 위해 단위를 K/s로 고정
     
     # 7일 이상 된 로그 삭제
     find $LOG_DIR -name "iotop_*.log" -mtime +7 -delete
@@ -474,7 +476,7 @@ done
 #!/bin/bash
 # iotop_report.sh
 
-LOG_FILE=$1
+LOG_FILE=$1    # iotop -b -k 로 기록한 로그 (값이 K/s 단위여야 합산·정렬이 맞음)
 
 echo "=== I/O Report ==="
 echo ""
@@ -485,8 +487,8 @@ awk '/Total DISK/ {next} NR>1 {print $12, $4, $6}' $LOG_FILE | \
 echo ""
 echo "Total I/O:"
 awk '/Total DISK READ/ {read+=$4; write+=$10; count++} 
-     END {print "Avg Read:", read/count, "MB/s"; 
-          print "Avg Write:", write/count, "MB/s"}' $LOG_FILE
+     END {print "Avg Read:", read/count, "K/s"; 
+          print "Avg Write:", write/count, "K/s"}' $LOG_FILE
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -553,6 +555,6 @@ awk '/Total DISK READ/ {read+=$4; write+=$10; count++}
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

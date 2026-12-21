@@ -92,6 +92,27 @@ if not has_license:
     print("면허 없음")
 ```
 
+### match 문 (Python 3.10+)
+
+값의 형태에 따라 분기하는 구조적 패턴 매칭입니다(PEP 634).
+
+```python
+def handle(command):
+    match command.split():
+        case ["start", service]:
+            return f"{service} 시작"
+        case ["stop", service] | ["kill", service]:
+            return f"{service} 중지"
+        case ["status"]:
+            return "상태 확인"
+        case _:                      # 나머지 모든 경우
+            return "알 수 없는 명령"
+
+print(handle("start nginx"))  # nginx 시작
+```
+
+`case 이름:`처럼 점 없는 단순 이름은 비교가 아니라 "아무 값이나 받아 그 이름에 저장"하는 패턴입니다. 상수와 비교하려면 `case Status.OK:`처럼 점이 있는 이름이나 리터럴을 씁니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -384,6 +405,10 @@ ages = [30, 25, 28]
 
 for name, age in zip(names, ages):
     print(f"{name}: {age}세")
+
+# zip은 가장 짧은 쪽에 맞춰 조용히 멈춤 → 길이가 같아야 하면 strict=True (3.10+)
+for name, age in zip(names, ages, strict=True):  # 길이가 다르면 ValueError
+    print(f"{name}: {age}세")
 ```
 
 ### Tip 3: any/all 활용
@@ -478,6 +503,6 @@ def find_product():
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

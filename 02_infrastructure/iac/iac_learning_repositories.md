@@ -96,7 +96,7 @@ Kubernetes는 CRI 호환 컨테이너 런타임을 사용하므로 Docker Engine
 | 5        | [khuedoan/homelab](https://github.com/khuedoan/homelab)                                                   | Ansible, Docker, K3s, Terraform, GitOps, Secret 관리     | 2026-09-17 | 보완 운영 사례  |
 | 6        | [lisenet/kubernetes-homelab](https://github.com/lisenet/kubernetes-homelab)                               | kubeadm, Ansible, Docker, Helm, Terraform                | 2026-09-16 | 보완 운영 사례  |
 
-표의 최근 갱신은 GitHub API의 `repository.updated_at` 값이며, 코드 품질이나 최신 호환성을 의미하지 않습니다.
+표의 최근 갱신은 GitHub API의 `repository.updated_at` 값이며, 코드 품질이나 최신 호환성을 의미하지 않습니다. `updated_at`은 Star·설명 변경 같은 저장소 메타데이터 변화로도 바뀌므로 코드가 마지막으로 바뀐 시점은 `pushed_at`이나 기본 브랜치의 마지막 commit으로 확인합니다. 예를 들어 2026-12-21 확인 시 `sethvargo/vault-on-gke`는 보관(archived) 상태이고 `pushed_at`이 2023-05-29, `Artemmkin/infrastructure-as-code-tutorial`은 `pushed_at`이 2022-11-19입니다.
 
 ### 도구 지원 범위
 
@@ -113,14 +113,14 @@ Kubernetes는 CRI 호환 컨테이너 런타임을 사용하므로 Docker Engine
 
 ### 라이선스와 재현성
 
-| 저장소                            | 라이선스     | 기본 브랜치 | 재현성 주의사항                              |
-|-----------------------------------|--------------|-------------|----------------------------------------------|
-| `DevOps-Core-Course`              | 확인 필요    | `master`    | Fork 후 학습자 파일을 별도 관리              |
-| `infra-automation-lab`            | MIT          | `main`      | AWS Provider와 자격증명 필요                 |
-| `vault-on-gke`                    | Apache-2.0   | `master`    | GKE 비용과 오래된 Terraform 요구사항 확인    |
-| `infrastructure-as-code-tutorial` | Apache-2.0   | `master`    | README에서 2018년 작성 및 유지보수 주의 명시 |
-| `khuedoan/homelab`                | GPL-3.0      | `master`    | README에서 Alpha 상태 명시                   |
-| `kubernetes-homelab`              | BSD-3-Clause | `master`    | 환경별 버전·네트워크 차이 확인               |
+| 저장소                            | 라이선스     | 기본 브랜치 | 재현성 주의사항                                             |
+|-----------------------------------|--------------|-------------|-------------------------------------------------------------|
+| `DevOps-Core-Course`              | 확인 필요    | `master`    | Fork 후 학습자 파일을 별도 관리                             |
+| `infra-automation-lab`            | MIT          | `main`      | AWS Provider와 자격증명 필요                                |
+| `vault-on-gke`                    | Apache-2.0   | `master`    | 보관(archived)됨, GKE 비용과 오래된 Terraform 요구사항 확인 |
+| `infrastructure-as-code-tutorial` | Apache-2.0   | `master`    | README에서 2018년 작성 및 유지보수 주의 명시                |
+| `khuedoan/homelab`                | GPL-3.0      | `master`    | README에서 Alpha 상태 명시                                  |
+| `kubernetes-homelab`              | BSD-3-Clause | `master`    | 환경별 버전·네트워크 차이 확인                              |
 
 학습 환경을 재현할 때는 저장소의 기본 브랜치를 그대로 사용하지 말고 검증한 Commit SHA와 도구 버전을 기록합니다.
 
@@ -221,6 +221,8 @@ HashiCorp Vault와 Terraform·Kubernetes의 연동을 별도로 학습할 때 �
 - TLS 설정
 
 GKE 사용에 따른 클라우드 비용이 발생할 수 있습니다. 전체 도구 체인보다 Vault와 Kubernetes를 연결하는 예제로 사용합니다.
+
+🟡 이 저장소는 2026-12-21 확인 시 GitHub에서 보관(archived, 읽기 전용) 상태이며 마지막 push는 2023-05-29입니다. 이슈·수정이 더 이상 반영되지 않으므로 Provider·GKE·Vault 버전이 현재와 맞지 않을 수 있습니다. 구조 참고용으로 읽고, 실행할 때는 Vault 공식 Helm chart와 현재 Terraform Provider 문서로 버전을 다시 맞춥니다.
 
 ### 2.4 `Artemmkin/infrastructure-as-code-tutorial`
 
@@ -643,6 +645,6 @@ kubectl get nodes \
 
 **작성일**: 2026-09-17
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

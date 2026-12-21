@@ -208,6 +208,8 @@ sudo nft delete element inet filter blocklist { 192.0.2.1 }
 sudo nft list set inet filter blocklist
 ```
 
+> `flush ruleset`은 이 파일의 테이블뿐 아니라 Docker, libvirt, fail2ban 등이 만든 테이블까지 모두 지웁니다. 이런 서비스가 있는 서버에서는 `flush ruleset` 대신 `table inet filter { ... }` 정의 앞에 `table inet filter`와 `delete table inet filter` 두 줄을 두어 자기 테이블만 다시 만들거나(`nft -c -f`로 문법 확인), 적용 후 해당 서비스를 다시 시작해 규칙을 복구합니다. 위 룰셋의 `blocklist`와 `meter`는 `ip saddr`만 다루므로 IPv6 출발지는 제한되지 않습니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -259,6 +261,6 @@ iptables-translate -A INPUT -p tcp --dport 22 -j ACCEPT
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

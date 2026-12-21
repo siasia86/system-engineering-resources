@@ -38,8 +38,8 @@
 # Ubuntu/Debian
 sudo apt-get install linux-tools-common linux-tools-generic
 
-# CentOS/RHEL
-sudo yum install perf
+# RHEL 계열 (Rocky·AlmaLinux·Fedora 포함, 옛 버전은 yum)
+sudo dnf install perf
 
 # 현재 커널 버전용
 sudo apt-get install linux-tools-$(uname -r)
@@ -340,7 +340,8 @@ cat /proc/sys/kernel/perf_event_paranoid
 echo -1 | sudo tee /proc/sys/kernel/perf_event_paranoid
 
 # 영구 변경 (주의: -1은 모든 사용자에게 커널 프로파일링·추적을 허용하므로 개발·시험 호스트에서만)
-echo "kernel.perf_event_paranoid = -1" | sudo tee -a /etc/sysctl.conf
+echo "kernel.perf_event_paranoid = -1" | sudo tee /etc/sysctl.d/90-perf.conf
+sudo sysctl -p /etc/sysctl.d/90-perf.conf
 ```
 
 ### 문제 2: "No such file or directory"
@@ -492,6 +493,6 @@ diff before.txt after.txt
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

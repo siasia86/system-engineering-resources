@@ -31,7 +31,7 @@ Paseo의 구조는 README의 한 문장으로 요약됩니다. "Paseo runs a loc
 |----------------|-------------------------------------------------------------------------------------------------------------------|
 | 공식 저장소    | [`getpaseo/paseo`](https://github.com/getpaseo/paseo), 사이트 [paseo.sh](https://paseo.sh)                        |
 | 라이선스       | Apache-2.0(제3자 구성 요소 제외). GitHub에는 NOASSERTION으로 표시됨                                               |
-| 확인한 버전    | v0.20.2(2026-12-08)                                                                                               |
+| 확인한 버전    | v0.20.2(2026-12-08). 2026-12-21 확인 최신 릴리스는 v0.22.1(2026-12-19)이며 그 변경은 다시 확인하지 않음           |
 | 배포 파일      | Windows(x64·arm64) 설치 파일, macOS dmg·zip, Linux deb·rpm·AppImage·tar.gz, Android apk, iOS 앱                   |
 | 지원 agent     | README 기준 Claude Code·Codex·Copilot·OpenCode·Pi·Antigravity·Muse Code·fx·Hoplite. Cursor·Gemini CLI도 실행 가능 |
 | 계정·원격 수집 | "Paseo collects no telemetry, requires no account"                                                                |
@@ -144,6 +144,6 @@ npx skills add getpaseo/paseo
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

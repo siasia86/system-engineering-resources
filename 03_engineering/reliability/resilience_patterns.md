@@ -139,13 +139,13 @@ SRE Book은 계층마다 재시도하면 시도 수가 곱해진다고 경고합
 
 요청당 시도 횟수를 제한해도, 장애 중에는 모든 요청이 최대 횟수만큼 재시도해 부하가 곱절이 됩니다. 이를 막기 위해 클라이언트·서버 단위로 재시도 총량을 제한합니다.
 
-| 방식                 | 내용                                                                                                                    | 출처                  |
-|----------------------|-------------------------------------------------------------------------------------------------------------------------|-----------------------|
-| 요청당 상한          | 요청 하나는 최대 3번 시도 후 호출자에게 오류 전달                                                                       | SRE Book Ch.21        |
-| 클라이언트별 비율    | 재시도 비율이 전체 요청의 10% 미만일 때만 재시도                                                                        | SRE Book Ch.21        |
-| Token bucket         | 토큰이 남아 있을 때만 재시도, 토큰이 떨어지면 정해진 속도로만 재시도                                                    | AWS Builders' Library |
-| gRPC retryThrottling | 서버별 토큰 수(`maxTokens`), 성공 시 `tokenRatio`만큼 증가·실패 시 1 감소, 토큰이 `maxTokens`의 절반 아래면 재시도 중지 | gRPC Retry 문서       |
-| Envoy retry_budget   | 동시 재시도를 활성·대기 요청 합의 일정 비율로 제한 (`budget_percent` 기본 20%, `min_retry_concurrency` 기본 3)          | Envoy API 문서        |
+| 방식                 | 내용                                                                                                                      | 출처                  |
+|----------------------|---------------------------------------------------------------------------------------------------------------------------|-----------------------|
+| 요청당 상한          | 요청 하나는 최대 3번 시도 후 호출자에게 오류 전달                                                                         | SRE Book Ch.21        |
+| 클라이언트별 비율    | 재시도 비율이 전체 요청의 10% 미만일 때만 재시도                                                                          | SRE Book Ch.21        |
+| Token bucket         | 토큰이 남아 있을 때만 재시도, 토큰이 떨어지면 정해진 속도로만 재시도                                                      | AWS Builders' Library |
+| gRPC retryThrottling | 서버별 토큰 수(`maxTokens`), 성공 시 `tokenRatio`만큼 증가·실패 시 1 감소, 토큰이 `maxTokens`의 절반 이하이면 재시도 중지 | gRPC Retry 문서       |
+| Envoy retry_budget   | 동시 재시도를 활성·대기 요청 합의 일정 비율로 제한 (`budget_percent` 기본 20%, `min_retry_concurrency` 기본 3)            | Envoy API 문서        |
 
 ### 클라이언트 측 적응형 throttling
 
@@ -373,6 +373,7 @@ clusters:
 - Martin Fowler: [CircuitBreaker](https://martinfowler.com/bliki/CircuitBreaker.html) — ★★☆☆☆ (확인일 2026-11-16)
 - Azure Architecture Center: [Bulkhead pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead) — ★★★☆☆ (확인일 2026-11-16)
 - gRPC: [Retry](https://grpc.io/docs/guides/retry/), [Deadlines](https://grpc.io/docs/guides/deadlines/) — ★★★☆☆ (확인일 2026-11-16)
+- gRPC proposal: [A6 Client Retries](https://github.com/grpc/proposal/blob/master/A6-client-retries.md) (backoff ±0.2 jitter, `retryThrottling` 기준 `maxTokens / 2` 이하) — ★★★☆☆ (확인일 2026-12-21)
 - Envoy: [Circuit breaking](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking), [circuit_breaker.proto](https://www.envoyproxy.io/docs/envoy/latest/api-v3/config/cluster/v3/circuit_breaker.proto), [Outlier detection](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/outlier) — ★★★☆☆ (확인일 2026-11-16)
 
 ---
@@ -390,6 +391,6 @@ clusters:
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

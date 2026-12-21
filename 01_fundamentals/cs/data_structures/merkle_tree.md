@@ -78,7 +78,7 @@ Merkle Root    = Node(left_subtree, right_subtree)
 |-------------------|-------------------------------------------------|
 | 리프 순서         | 입력 정렬 여부와 인덱스 기준                    |
 | 리프 인코딩       | 길이·타입·구분자·문자 인코딩                    |
-| 노드 결합 순서    | `left || right` 순서 유지 여부                  |
+| 노드 결합 순서    | `left \|\| right` 순서 유지 여부                |
 | 홀수 리프 처리    | 마지막 노드 복제, 승격 또는 불균형 subtree 처리 |
 | domain separation | 리프·내부 노드 접두사 사용 여부                 |
 | 해시 알고리즘     | SHA-256, SHA-512, BLAKE 계열 등                 |
@@ -387,6 +387,6 @@ git diff-tree --no-commit-id --name-status -r 'HEAD^1' HEAD
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-09-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

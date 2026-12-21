@@ -63,6 +63,8 @@
 | Locked    | login_fail [>=3] | Suspended | 계정 잠금      |
 | Suspended | admin_unlock     | Locked    | 카운트 초기화  |
 
+이 예시의 `Locked`는 로그인하지 않은 상태(미인증)이고, 계정 잠금은 `Suspended`입니다. 가드의 횟수는 이번 실패를 포함한 누적 실패 횟수이므로 세 번째 실패에서 `Suspended`로 전이합니다(TC2).
+
 [⬆ 목차로 돌아가기](#목차)
 
 ## 4. 테스트 설계
@@ -100,6 +102,8 @@ TC5: Locked 상태에서 logout 시도 → 무시 또는 에러
 ## 5. 예시
 
 ### 예시 1: TCP 연결 상태
+
+능동 연결(active open)과 능동 종료(active close)를 수행하는 쪽의 경로입니다. 수동 종료 쪽은 `CLOSE_WAIT → LAST_ACK → CLOSED`를 거칩니다(RFC 9293).
 
 ```
 CLOSED → SYN_SENT → ESTABLISHED → FIN_WAIT_1 → FIN_WAIT_2 → TIME_WAIT → CLOSED
@@ -148,6 +152,6 @@ CLOSED → SYN_SENT → ESTABLISHED → FIN_WAIT_1 → FIN_WAIT_2 → TIME_WAIT 
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

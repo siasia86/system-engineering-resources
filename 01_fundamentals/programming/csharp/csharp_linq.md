@@ -153,7 +153,17 @@ var joined = users.Join(
     o => o.UserId,
     (u, o) => new { u.Name, o.Item }
 );
+
+// LeftJoin (.NET 10+) — 짝이 없는 왼쪽 요소도 남김 (o는 null일 수 있음)
+var left = users.LeftJoin(
+    orders,
+    u => u.Id,
+    o => o.UserId,
+    (u, o) => new { u.Name, Item = o?.Item ?? "(없음)" }
+);
 ```
+
+`Join`은 내부 조인입니다. .NET 9 이하에서 왼쪽 외부 조인은 `GroupJoin` 뒤 `SelectMany(... .DefaultIfEmpty())`로 씁니다. .NET 10부터 `LeftJoin`·`RightJoin`이 추가되었습니다.
 
 ### 단일 요소 조회
 
@@ -203,6 +213,8 @@ var snapshot = numbers.Where(n => n > 3).ToList();
 numbers.Add(10); // snapshot에 반영되지 않음
 ```
 
+지연 실행 쿼리는 열거할 때마다 다시 실행됩니다. 같은 `IEnumerable<T>`에 `Count()`와 `foreach`를 차례로 쓰면 원본을 두 번 순회하고, `IQueryable`이면 DB 쿼리도 두 번 나갑니다. 여러 번 쓸 결과는 `ToList()`로 한 번 구체화합니다.
+
 🟡 EF Core `IQueryable`에서는 지연 실행이 DB 쿼리 최적화에 활용됩니다. `ToList()` 호출 전까지 SQL이 생성되지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -249,6 +261,7 @@ var combined = names.Zip(ages, (name, age) => $"{name}({age})");
 
 - Microsoft Learn LINQ: [learn.microsoft.com/dotnet/csharp/linq](https://learn.microsoft.com/en-us/dotnet/csharp/linq/) — ★★★☆☆
 - Standard Query Operators: [learn.microsoft.com/dotnet/csharp/linq/standard-query-operators](https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/) — ★★★☆☆
+- Enumerable.LeftJoin (.NET 10+): [learn.microsoft.com/dotnet/api/system.linq.enumerable.leftjoin](https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.leftjoin) — ★★★☆☆ (확인일 2026-12-21)
 
 ---
 
@@ -270,6 +283,6 @@ var combined = names.Zip(ages, (name, age) => $"{name}({age})");
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

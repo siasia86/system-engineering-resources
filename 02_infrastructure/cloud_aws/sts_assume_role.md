@@ -185,7 +185,7 @@ Session Policy를 사용하면 역할 권한보다 좁게 제한할 수 있습�
 | 역할 위임          | AssumeRole                | 최대 12시간 (role chaining 시 1시간) | EC2 → 다른 계정 S3 접근   |
 | 웹 자격증명 연동   | AssumeRoleWithWebIdentity | 역할 설정 기준 최대 12시간           | OIDC(GitHub Actions, EKS) |
 | SAML 연동          | AssumeRoleWithSAML        | 역할 설정 기준 최대 12시간           | 기업 AD/SSO 연동          |
-| 임시 보안 자격증명 | GetSessionToken           | IAM 사용자 36시간 / 계정 1시간       | MFA 조건 API의 단기 접근  |
+| 임시 보안 자격증명 | GetSessionToken           | IAM 사용자 36시간 / root 1시간       | MFA 조건 API의 단기 접근  |
 
 ---
 
@@ -470,6 +470,6 @@ aws sts get-caller-identity
 
 **작성일**: 2026-08-12
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

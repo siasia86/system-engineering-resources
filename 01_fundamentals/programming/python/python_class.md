@@ -345,6 +345,8 @@ class Date:
         return f"{self.year}-{self.month:02d}-{self.day:02d}"
     
     def __eq__(self, other):
+        if not isinstance(other, Date):
+            return NotImplemented  # 다른 타입과 비교하면 AttributeError 대신 False
         return (self.year == other.year and 
                 self.month == other.month and 
                 self.day == other.day)
@@ -357,7 +359,10 @@ date3 = Date.today()
 print(date1)  # 2026-03-11
 print(date2)  # 2026-03-11
 print(date1 == date2)  # True
+print(date1 == "2026-03-11")  # False
 ```
+
+`__eq__`만 정의하면 `__hash__`가 `None`이 되어 이 객체를 set·dict 키로 쓸 수 없습니다. 필요하면 `__hash__`도 함께 정의하거나 `@dataclass(frozen=True)`를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -743,6 +748,6 @@ class Dog:
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

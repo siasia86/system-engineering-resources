@@ -98,9 +98,9 @@ Linux 커널 관련 sysctl(ip-sysctl 문서 기준):
 |-------------------------------|---------------------------------------------|
 | `net.ipv4.ip_no_pmtu_disc`    | PMTUD 끄기. 기본 0(사용)                    |
 | `net.ipv4.route.min_pmtu`     | PMTU 하한. 기본 552                         |
-| `net.ipv4.route.mtu_expires`  | 캐시한 PMTU 정보를 유지하는 초              |
+| `net.ipv4.route.mtu_expires`  | 캐시한 PMTU 정보를 유지하는 초. 기본 600    |
 | `net.ipv4.tcp_mtu_probing`    | 0 끔, 1 블랙홀을 감지하면 사용, 2 항상 사용 |
-| `net.ipv4.tcp_base_mss`       | MTU probing 시작 시 탐색 하한으로 쓰는 MSS  |
+| `net.ipv4.tcp_base_mss`       | MTU probing 시작 MSS(search_low). 기본 1024 |
 | `net.ipv4.tcp_probe_interval` | 재탐색 간격. 기본 10분(RFC 4821)            |
 
 `tcp_mtu_probing`은 RFC 4821의 PLPMTUD(Packetization Layer PMTUD) 구현으로, ICMP에 의존하지 않고 TCP가 직접 크기를 시험해 보는 방식입니다. 현재 값은 `sysctl net.ipv4.tcp_mtu_probing`으로 확인합니다.
@@ -296,6 +296,6 @@ sudo iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --cl
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

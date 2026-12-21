@@ -230,7 +230,7 @@ vrrp_instance VI_WEB {
 | `track_script`         | 이 인스턴스가 감시할 스크립트                                           |
 
 - `weight`를 음수로 쓰면 HAProxy가 죽어도 FAULT가 아니라 priority만 내려갑니다. 위 예에서 `weight -60`이면 lb1이 150 → 90이 되어 lb2(100)가 MASTER가 됩니다. 기본값(0, FAULT 전환)이 동작을 이해하기 쉽습니다.
-- `authentication` 블록은 VRRPv2 규격(RFC 3768)에서 2004년에 빠졌고, man 문서는 unicast가 아니면 쓰지 말라고 안내합니다. 광고 위조 방지는 v2.4 계열의 `auth_hmac`이 있으나 Ubuntu 24.04 패키지(2.2.8) man 문서에는 없습니다.
+- `authentication` 블록은 VRRPv2 규격(RFC 3768)에서 2004년에 빠졌고, man 문서는 unicast가 아니면 쓰지 말라고 안내합니다. 광고 위조 방지용 `auth_hmac` 블록은 v2.4.0 태그의 man 문서부터 있고(v2.3.4 태그에는 없음, 2026-12-21 확인) Ubuntu 24.04 패키지(2.2.8)에서는 쓸 수 없습니다. 모든 노드가 같은 키를 공유해야 하며, 재전송 방지를 시간 방식으로 쓰면 노드 시각을 NTP로 맞춰야 합니다.
 
 ```bash
 # 설정 검사 후 시작
@@ -415,6 +415,6 @@ diff <(ssh lb1 'sudo cat /etc/haproxy/haproxy.cfg /etc/haproxy/conf.d/*.cfg') \
 
 **작성일**: 2026-11-06
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

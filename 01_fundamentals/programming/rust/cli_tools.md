@@ -291,8 +291,7 @@ fn main() {
 ### tracing (구조적 로깅, 비동기 대응)
 
 ```rust
-use tracing::{info, warn, instrument};
-use tracing_subscriber;
+use tracing::{info, instrument};
 
 #[instrument]
 async fn check_server(host: &str, port: u16) -> bool {
@@ -486,6 +485,6 @@ fn run() -> Result<()> {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

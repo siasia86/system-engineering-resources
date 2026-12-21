@@ -146,8 +146,9 @@
 | NAT Gateway 대체   | VPC Endpoint, NAT Instance      | 30~60%      |
 | 데이터 전송 최적화 | 같은 AZ 배치, CloudFront 활용   | 20~50%      |
 
-> AWS 데이터 전송 요금: 같은 AZ 내 전송은 무료, AZ 간 $0.01/GB, 리전 간 $0.02/GB입니다. VPC Endpoint 사용 시 NAT Gateway 처리 비용($0.045/GB)을 절감합니다.
+> AWS 데이터 전송 요금(us-east-1 예시): 같은 AZ 안에서 사설 IP로 주고받는 전송은 무료이며, 퍼블릭·Elastic IP를 거치면 같은 AZ라도 과금됩니다. AZ 간 전송은 보내는 쪽과 받는 쪽에 각각 $0.01/GB, 리전 간 전송은 약 $0.02/GB부터이며 리전 쌍마다 다릅니다. VPC Endpoint 사용 시 NAT Gateway 처리 비용($0.045/GB)을 절감합니다. 요금은 리전과 시점에 따라 바뀌므로 적용 전 요금 페이지에서 확인합니다.
 > — https://aws.amazon.com/ec2/pricing/on-demand/#Data_Transfer
+> — https://aws.amazon.com/blogs/architecture/overview-of-data-transfer-costs-for-common-architectures/
 
 ## 7. 거버넌스
 
@@ -226,6 +227,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

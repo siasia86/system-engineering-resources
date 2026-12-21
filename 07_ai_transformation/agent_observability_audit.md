@@ -205,8 +205,8 @@ AX 환경에서는 표준 속성에 더해 작업 ID·저장소·branch를 사�
 ## 참고 자료
 
 - OpenTelemetry: [semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) — 문서 상태 Development — ★★★☆☆ (확인일 2026-11-16)
-- OpenTelemetry: [GenAI agent spans](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md), [Execute tool](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md), [Client inference](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md) — ★★★☆☆ (확인일 2026-11-16)
-- OpenTelemetry: [GenAI metrics](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-metrics.md), [GenAI token metrics](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-token-metrics.md), [GenAI spans(내용 기록 설정)](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md), [MCP](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/mcp.md) — ★★★☆☆ (확인일 2026-11-16)
+- OpenTelemetry: [Invoke agent](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/invoke-agent.md), [Execute tool](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md), [Client inference](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md) — ★★★☆☆ (확인일 2026-12-21)
+- OpenTelemetry: [GenAI 지표 목록(registry/metrics)](https://github.com/open-telemetry/semantic-conventions-genai/tree/main/docs/gen-ai/registry/metrics), [토큰 집계·내용 기록 설정(docs/README)](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md), [MCP](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/mcp/README.md) — ★★★☆☆ (확인일 2026-12-21, 저장소 재구성으로 옛 `gen-ai-*.md` 주소는 404)
 - OpenTelemetry: [Document status](https://opentelemetry.io/docs/specs/otel/document-status/) — ★★★☆☆ (확인일 2026-11-16)
 - [에이전트 평가 설계](agent_evaluation_design.md), [MCP 서버 도입·운영 점검](mcp_server_adoption_checklist.md), [에이전트 보안 위협 점검](agent_security_risks.md)
 
@@ -227,6 +227,6 @@ AX 환경에서는 표준 속성에 더해 작업 ID·저장소·branch를 사�
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -109,6 +109,7 @@ sources:
 ### container-use
 
 - 설명: coding agent에 컨테이너 기반 개발 환경을 주는 MCP 서버이자 CLI입니다. 각 agent가 자기 git branch의 새 컨테이너에서 일하며 명령 기록과 로그를 봅니다. Dagger 기반입니다. 마지막 릴리스는 2025-08이며 저장소 갱신은 2026-09입니다.
+- 갱신(2026-12-21): GitHub API에서 `dagger/container-use`가 보관(`archived: true`, 읽기 전용) 상태입니다. 마지막 push는 2026-12-07이며 최신 릴리스는 그대로 v0.4.2(2025-08-19)입니다(https://github.com/dagger/container-use).
 
 ### ccusage
 

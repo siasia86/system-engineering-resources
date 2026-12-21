@@ -369,9 +369,14 @@ fn test_version() {
 ```rust
 #[tokio::test]
 async fn test_async_health_check() {
-    let result = check_server("127.0.0.1:80").await;
-    // 로컬에서 실행 시 포트에 따라 결과 다름
-    assert!(result.is_ok() || result.is_err());
+    // 임의 포트(0)에 리스너를 열어 결과가 실행 환경에 좌우되지 않게 함
+    // (is_ok() || is_err()처럼 항상 참인 assert는 아무것도 검증하지 않음)
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap().to_string();
+    // check_server: TCP 연결에 성공하면 Ok를 돌려주는 검사 함수라고 가정
+    // (listener가 살아 있는 동안 accept 전이라도 커널이 연결을 받아 줌)
+    let result = check_server(&addr).await;
+    assert!(result.is_ok());
 }
 
 #[tokio::test]
@@ -439,6 +444,6 @@ async fn test_timeout() {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

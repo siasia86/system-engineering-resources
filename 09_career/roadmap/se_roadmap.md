@@ -187,21 +187,23 @@ sudo apt-get remove package
 sudo apt-cache search keyword
 ```
 
-**CentOS/RHEL (yum/dnf)**
+**RHEL/Rocky Linux/AlmaLinux (dnf)**
 ```bash
-sudo yum update
-sudo yum install package
-sudo yum remove package
-sudo yum search keyword
+sudo dnf upgrade
+sudo dnf install package
+sudo dnf remove package
+sudo dnf search keyword
 ```
+
+- RHEL 8 이후의 `yum`은 `dnf`를 가리키는 별칭이라 같은 결과를 냅니다. CentOS Linux는 2024-06-30에 지원이 끝났으므로 새 서버는 RHEL 호환 배포판(Rocky Linux, AlmaLinux)이나 CentOS Stream을 씁니다.
 
 #### 로그 관리
 
 ```bash
 # 주요 로그 위치
 /var/log/syslog          # 시스템 로그 (Ubuntu)
-/var/log/messages        # 시스템 로그 (CentOS)
-/var/log/auth.log        # 인증 로그
+/var/log/messages        # 시스템 로그 (RHEL 계열)
+/var/log/auth.log        # 인증 로그 (Ubuntu, RHEL 계열은 /var/log/secure)
 /var/log/apache2/        # Apache 로그
 /var/log/nginx/          # Nginx 로그
 
@@ -949,7 +951,7 @@ resource "aws_instance" "web" {
 
 **운영체제**
 - [ ] Ubuntu/Debian
-- [ ] CentOS/RHEL
+- [ ] RHEL 계열(RHEL, Rocky Linux, AlmaLinux)
 - [ ] Linux 커널 기초
 
 **네트워킹**
@@ -1036,10 +1038,9 @@ resource "aws_instance" "web" {
 - AWS Free Tier 실습
 
 **유료**
-- Linux Academy / A Cloud Guru
+- Pluralsight (Linux Academy·A Cloud Guru 강의 통합, A Cloud Guru 요금제는 2025-05까지 Pluralsight로 전환)
 - Udemy - Linux Administration
 - Coursera - System Administration
-- Pluralsight
 
 ### 책
 
@@ -1313,6 +1314,8 @@ SE → IT Manager
 - Ubuntu Server nginx 설정(기본 문서 루트 `/var/www/html`): [ubuntu.com/server/docs](https://ubuntu.com/server/docs/how-to/web-services/configure-nginx/) — ★★★☆☆ (확인일 2026-11-16)
 - Linux kernel IP sysctl(`ip_local_port_range`·`ip_local_reserved_ports`): [docs.kernel.org](https://docs.kernel.org/networking/ip-sysctl.html) — ★★★☆☆ (확인일 2026-11-16)
 - AWS CLI 설치: [docs.aws.amazon.com](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) — ★★★☆☆ (확인일 2026-11-16)
+- CentOS Linux 지원 종료(CentOS Linux 7, 2024-06-30): [centos.org](https://www.centos.org/centos-linux-eol/) — ★★★☆☆
+- A Cloud Guru 요금제 Pluralsight 전환 안내: [pluralsight.com](https://www.pluralsight.com/resources/blog/cloud/new-pluralsight-cloud-plan-overview) — ★★★☆☆
 
 ---
 
@@ -1329,6 +1332,6 @@ SE → IT Manager
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

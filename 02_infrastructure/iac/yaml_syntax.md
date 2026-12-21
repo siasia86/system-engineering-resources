@@ -536,8 +536,8 @@ steps:
     name: curl
     state: present
   when:
-    - ansible_os_family == "RedHat"
-    - ansible_distribution_major_version | int >= 8
+    - ansible_facts['os_family'] == "RedHat"
+    - ansible_facts['distribution_major_version'] | int >= 8
     - curl_minimal_check.stdout is defined
     - "'yes' not in curl_minimal_check.stdout"
 ```
@@ -545,14 +545,14 @@ steps:
 `when` 리스트는 AND 조건입니다. OR 조건은 `or` 키워드를 사용합니다.
 
 ```yaml
-when: ansible_distribution == "Ubuntu" or ansible_distribution == "Debian"
+when: ansible_facts['distribution'] == "Ubuntu" or ansible_facts['distribution'] == "Debian"
 ```
 
 ### Ansible — 변수 타입 변환
 
 ```yaml
 # 문자열 → 정수 변환 (비교 시 필수)
-when: ansible_distribution_major_version | int >= 22
+when: ansible_facts['distribution_major_version'] | int >= 22
 
 # 기본값 지정 (변수 미정의 시)
 msg: "{{ my_var | default('없음') }}"
@@ -613,6 +613,6 @@ volumes:
 
 **작성일**: 2026-05-26
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

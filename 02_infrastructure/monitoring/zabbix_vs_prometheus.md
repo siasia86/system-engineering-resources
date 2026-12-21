@@ -19,7 +19,7 @@
 | 라이선스    | AGPLv3 (7.0+, 6.4까지 GPLv2)     | Apache 2.0                      |
 | 개발        | Zabbix SIA (라트비아)            | CNCF Graduated Project          |
 | 초기 릴리스 | 2001                             | 2012 (SoundCloud)               |
-| 최신 버전   | 8.0 LTS (2026-11-05)             | v3.16.0 (LTS: 3.13)             |
+| 최신 버전   | 8.0 LTS (2026-11-05 출시)        | v3.17.0 (LTS: 3.13), 2026-12-21 |
 | 주 언어     | C, PHP, Go (Agent 2)             | Go                              |
 | 데이터 모델 | 호스트 → 아이템 → 트리거         | 시계열 (metric + labels)        |
 | 수집 방식   | Pull(Passive)·Push(Active) Agent | Pull (Server → Target /metrics) |
@@ -86,7 +86,7 @@
 | 에이전트          | Zabbix Agent / Agent 2 (Go)      | Exporter (node, mysqld, etc.)     |
 | 에이전트리스      | SNMP, IPMI, SSH, HTTP Agent      | Blackbox Exporter (probe)         |
 | 서비스 디스커버리 | LLD (Low-Level Discovery)        | kubernetes_sd, consul_sd, file_sd |
-| 수집 주기         | 최소 1초 (기본 60초)             | 최소 1초 (기본 15초)              |
+| 수집 주기         | 최소 1초 (기본 60초)             | 기본 1분 (예제 설정은 15초)       |
 | 커스텀 메트릭     | UserParameter, Trapper item      | Custom Exporter, /metrics 노출    |
 | 로그 수집         | ✅ (Log item, Logrt)             | ❌ (Loki 별도 사용)               |
 | SNMP              | ✅ 내장 (SNMPv1/v2c/v3)          | ❌ (snmp_exporter 별도)           |
@@ -108,7 +108,7 @@
 | 스토리지 유형  | RDBMS (PostgreSQL, MySQL)      | 로컬 TSDB (커스텀 엔진)                       |
 | 장기 보존      | DB에 직접 저장 (파티셔닝 권장) | Remote Write (Thanos, Mimir, VictoriaMetrics) |
 | 보존 기간 설정 | Housekeeping (일/주/월/연)     | `--storage.tsdb.retention.time`               |
-| 압축           | DB 레벨                        | Gorilla 압축 (1.37 bytes/sample)              |
+| 압축           | DB 레벨                        | Gorilla 방식 압축 (샘플당 평균 약 1~2바이트)  |
 | HA             | DB Replication + Server HA     | Thanos/Cortex 사용                            |
 | 백업           | pg_dump / mysqldump            | snapshot API / 디스크 복사                    |
 
@@ -127,23 +127,23 @@
 
 ## 6. 시각화
 
-| 항목          | Zabbix                    | Prometheus                   |
-|---------------|---------------------------|------------------------------|
-| 내장 대시보드 | ✅ (Zabbix Frontend)      | ❌ (기본 Expression Browser) |
-| 그래프        | 내장 (simple/stacked/pie) | Grafana 연동 필수            |
-| 맵/토폴로지   | ✅ Network Map            | ❌                           |
-| SLA 보고서    | ✅ 내장                   | ❌ (별도 구현)               |
-| 커스터마이징  | 제한적 (위젯 기반)        | Grafana에서 자유도 높음      |
+| 항목          | Zabbix                    | Prometheus                                      |
+|---------------|---------------------------|-------------------------------------------------|
+| 내장 대시보드 | ✅ (Zabbix Frontend)      | ❌ (기본 Expression Browser)                    |
+| 그래프        | 내장 (simple/stacked/pie) | 내장 Graph 탭은 임시 조회용, 대시보드는 Grafana |
+| 맵/토폴로지   | ✅ Network Map            | ❌                                              |
+| SLA 보고서    | ✅ 내장                   | ❌ (별도 구현)                                  |
+| 커스터마이징  | 제한적 (위젯 기반)        | Grafana에서 자유도 높음                         |
 
 ## 7. 확장성
 
-| 항목          | Zabbix                        | Prometheus                       |
-|---------------|-------------------------------|----------------------------------|
-| 수직 확장     | DB 스펙 증설                  | 메모리/디스크 증설               |
-| 수평 확장     | Zabbix Proxy (원격 사이트별)  | Federation, Thanos, Mimir        |
-| 모니터링 대상 | 공식: 단일 서버 10만+ 메트릭  | 단일 인스턴스 수백만 시계열 가능 |
-| 멀티 테넌시   | ❌ (User Group으로 접근 제어) | ✅ (Thanos/Mimir label 기반)     |
-| K8s 네이티브  | 🟡 (Helm chart 있지만 비주류) | ✅ (kube-prometheus-stack 표준)  |
+| 항목          | Zabbix                                                                | Prometheus                       |
+|---------------|-----------------------------------------------------------------------|----------------------------------|
+| 수직 확장     | DB 스펙 증설                                                          | 메모리/디스크 증설               |
+| 수평 확장     | Zabbix Proxy (원격 사이트별)                                          | Federation, Thanos, Mimir        |
+| 모니터링 대상 | 공식 크기 예시: 10만 메트릭(16코어·64GiB), 100만 메트릭(32코어·96GiB) | 단일 인스턴스 수백만 시계열 가능 |
+| 멀티 테넌시   | ❌ (User Group으로 접근 제어)                                         | ✅ (Thanos/Mimir label 기반)     |
+| K8s 네이티브  | 🟡 (Helm chart 있지만 비주류)                                         | ✅ (kube-prometheus-stack 표준)  |
 
 ## 8. 운영 복잡도
 
@@ -227,6 +227,7 @@
 - Zabbix Documentation: [zabbix.com/documentation](https://www.zabbix.com/documentation/current/) — ★★★☆☆
 - Prometheus Documentation: [prometheus.io/docs](https://prometheus.io/docs/introduction/overview/) — ★★★☆☆
 - CNCF Landscape: [landscape.cncf.io](https://landscape.cncf.io/) — ★★☆☆☆
+- Zabbix Requirements (설치 크기별 메트릭 수·CPU·메모리 예시): [zabbix.com/documentation](https://www.zabbix.com/documentation/current/en/manual/installation/requirements) — ★★★☆☆
 - Zabbix License: [zabbix.com/license](https://www.zabbix.com/license) — ★★★☆☆
 - Zabbix agent (passive·active checks): [zabbix.com/documentation](https://www.zabbix.com/documentation/current/en/manual/config/items/itemtypes/zabbix_agent) — ★★★☆☆
 - Prometheus Download (버전 확인): [prometheus.io/download](https://prometheus.io/download/) — ★★★☆☆
@@ -246,6 +247,6 @@
 
 **작성일**: 2026-07-03
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

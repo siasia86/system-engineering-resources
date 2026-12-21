@@ -74,6 +74,8 @@ ssh admin@192.0.2.10 'sudo ps auxwwf' > case01_ps_$(date +%Y%m%dT%H%M%S).txt
 sha256sum case01_ps_*.txt >> case01_hashes.txt
 ```
 
+이 방식은 원격 `sudo`가 비밀번호를 묻지 않는 계정일 때만 그대로 동작합니다. 비밀번호를 물으면 터미널이 없어 실패하고, `ssh -t`를 붙이면 입력 안내와 줄바꿈 변환이 결과 파일에 섞여 바이너리 보존(5절)이 깨질 수 있습니다. 이런 경우 root 권한 셸로 접속하거나 관리 접속 경로의 정책에 맞는 수집 계정을 씁니다.
+
 가능하면 신뢰할 수 있는 매체에 담은 정적 빌드 도구(busybox 등)를 함께 써서 서버의 명령 결과와 비교합니다. 결과가 다르면 바이너리 변조나 루트킷을 의심합니다.
 
 ### 클라우드·가상 서버
@@ -138,7 +140,7 @@ getent group sudo wheel
 ```bash
 # 모든 사용자의 authorized_keys 위치·변경 시각
 for h in /root $(awk -F: '$6 ~ /^\/home/ {print $6}' /etc/passwd); do
-  ls -la --time-style=full-iso "$h/.ssh/" 2>/dev/null
+  sudo ls -la --time-style=full-iso "$h/.ssh/" 2>/dev/null
 done
 
 # sshd 설정에서 키 파일 위치를 바꿨는지 확인
@@ -165,14 +167,14 @@ lastlog | grep -v 'Never'  # 계정별 마지막 로그인
 
 ### 의심 프로세스 기준
 
-| 징후                                      | 확인 방법                                         |
-|-------------------------------------------|---------------------------------------------------|
-| 실행 파일이 삭제된 채 실행 중             | `ls -l /proc/*/exe 2>/dev/null \| grep deleted`   |
-| `/tmp`, `/dev/shm`, `/var/tmp`에서 실행   | `ls -l /proc/<PID>/exe`                           |
-| 이름은 커널 스레드 같지만 부모가 1이나 쉘 | `ps -o pid,ppid,user,cmd -p <PID>`                |
-| 웹 서버·DB 계정이 쉘을 띄움               | `ps auxwwf`에서 트리 확인                         |
-| 알 수 없는 프로세스가 외부로 연결         | `ss -tunap`                                       |
-| CPU를 계속 높게 쓰는 모르는 프로세스      | `top -c`, `ps -eo pid,user,pcpu,cmd --sort=-pcpu` |
+| 징후                                      | 확인 방법                                            |
+|-------------------------------------------|------------------------------------------------------|
+| 실행 파일이 삭제된 채 실행 중             | `sudo ls -l /proc/*/exe 2>/dev/null \| grep deleted` |
+| `/tmp`, `/dev/shm`, `/var/tmp`에서 실행   | `ls -l /proc/<PID>/exe`                              |
+| 이름은 커널 스레드 같지만 부모가 1이나 쉘 | `ps -o pid,ppid,user,cmd -p <PID>`                   |
+| 웹 서버·DB 계정이 쉘을 띄움               | `ps auxwwf`에서 트리 확인                            |
+| 알 수 없는 프로세스가 외부로 연결         | `ss -tunap`                                          |
+| CPU를 계속 높게 쓰는 모르는 프로세스      | `top -c`, `ps -eo pid,user,pcpu,cmd --sort=-pcpu`    |
 
 ### 프로세스 하나 자세히 보기
 
@@ -189,7 +191,8 @@ sudo sha256sum /proc/$PID/exe   # 삭제된 실행 파일도 해시 가능
 실행 파일이 삭제된 경우에도 프로세스가 살아 있으면 `/proc/<PID>/exe`로 내용을 복사해 보존할 수 있습니다. 프로세스를 먼저 종료하면 이 기회가 사라지므로, 종료는 보존 뒤에 결정합니다.
 
 ```bash
-# 보존: 점검 PC로 바로 전송
+# 보존: 점검 PC에서 실행해 바로 전송 (PID는 점검 PC 셸에도 지정, 큰따옴표라 점검 PC에서 펼쳐짐)
+PID=1234
 ssh admin@192.0.2.10 "sudo cat /proc/$PID/exe" > case01_pid${PID}_exe.bin
 ```
 
@@ -396,6 +399,6 @@ sudo journalctl --since "3 days ago" -o short-iso | cut -c1-13 | uniq -c
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

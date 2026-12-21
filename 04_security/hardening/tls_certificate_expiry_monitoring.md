@@ -195,7 +195,7 @@ CRIT	203.0.113.12:443	down.example.com	-	-	연결 또는 handshake 실패
 
 ### Prometheus blackbox_exporter
 
-blackbox_exporter(v0.29.1 기준)는 HTTP·TCP 탐침으로 접속해 인증서 정보를 지표로 내보냅니다.
+blackbox_exporter(v0.29.1 기준)는 HTTP·TCP 탐침으로 접속해 인증서 정보를 지표로 내보냅니다. 2026-12-21 확인 기준 최신 릴리스는 v0.30.0(2026-12-05)이며, 이 절의 설정·지표는 v0.30.0에서 다시 확인하지 않았습니다.
 
 | 지표                                            | 의미                                                         |
 |-------------------------------------------------|--------------------------------------------------------------|
@@ -288,7 +288,7 @@ zabbix_get -s <agent 주소> -k 'web.certificate.get[app.example.com,443]'
 
 ### Kubernetes cert-manager
 
-cert-manager(v1.21.3 기준)는 Certificate 리소스마다 다음 지표를 내보냅니다.
+cert-manager(v1.21.3 기준)는 Certificate 리소스마다 다음 지표를 내보냅니다. 2026-12-21 확인 기준 최신 릴리스는 v1.22.0(2026-12-17)이며, 아래 지표 이름은 v1.22.0에서 다시 확인하지 않았습니다.
 
 | 지표                                                   | 의미               |
 |--------------------------------------------------------|--------------------|
@@ -418,6 +418,6 @@ LIVE=$(openssl s_client -connect 127.0.0.1:443 -servername app.example.com </dev
 
 **작성일**: 2026-11-05
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

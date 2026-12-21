@@ -87,6 +87,8 @@ CALL procedure_name(10, 'test', NULL);
 | `OUT`   | 출력 전용          | ✅    | ✅         |
 | `INOUT` | 입력 + 출력        | ✅    | ✅         |
 
+PostgreSQL의 `CREATE PROCEDURE`는 11부터 지원하며, Procedure의 `OUT` 파라미터는 14부터 쓸 수 있습니다(13 이하는 `INOUT` 사용). Procedure 안의 `COMMIT`/`ROLLBACK`은 `CALL`이 명시적 트랜잭션 블록(`BEGIN ... CALL ...`) 밖에서 실행될 때만 허용됩니다.
+
 ### 삭제
 
 ```sql
@@ -194,6 +196,8 @@ DELIMITER ;
 ### MySQL HANDLER
 
 ```sql
+-- CONTINUE: 처리 후 다음 문장부터 계속 실행
+-- 주의: ROLLBACK 뒤 계속 실행되는 문장은 트랜잭션 밖(autocommit)에서 실행될 수 있음
 DECLARE CONTINUE HANDLER FOR SQLEXCEPTION
 BEGIN
     ROLLBACK;
@@ -218,6 +222,8 @@ EXCEPTION
         RAISE EXCEPTION 'Unexpected error: %', SQLERRM;
 END;
 ```
+
+PL/pgSQL의 `EXCEPTION` 절이 있는 블록은 진입할 때마다 서브트랜잭션을 만들므로, 많은 행을 도는 루프 안에서 쓰면 비용이 커집니다. 오류가 잡히면 그 블록 안에서 바꾼 데이터는 롤백됩니다.
 
 ### 트랜잭션과 예외 처리 패턴
 
@@ -254,7 +260,7 @@ DELIMITER ;
 |---------------|----------------------------------|-----------------------------------|
 | 반환값        | 반드시 1개 반환 (`RETURN`)       | 없음 (OUT 파라미터 사용)          |
 | 호출 방식     | SELECT 절, 표현식 내 사용 가능   | `CALL` 명령어로만 호출            |
-| 트랜잭션 제어 | 불가 (MySQL 기준)                | COMMIT/ROLLBACK 가능              |
+| 트랜잭션 제어 | 불가 (MySQL·PostgreSQL)          | COMMIT/ROLLBACK 가능              |
 | 사용 목적     | 값 계산, 변환                    | 비즈니스 로직, 배치 처리          |
 | 예시          | `SELECT get_tax(price) FROM ...` | `CALL process_monthly_billing();` |
 
@@ -306,10 +312,13 @@ EXECUTE stmt;
 SELECT * FROM orders WHERE status = p_status;
 ```
 
+**주의**: 동적 SQL에 입력값을 `CONCAT`으로 이어 붙이면 SQL Injection에 노출됩니다. 값은 `?` 자리표시자와 `EXECUTE stmt USING @v`로 넘기고, 테이블·컬럼 이름처럼 자리표시자를 쓸 수 없는 부분은 허용 목록으로 검사합니다(PostgreSQL은 `format('%I', ...)`·`quote_ident()` 사용).
+
 ### Tip 4: 불필요한 COMMIT 최소화
 
 루프 내 매 행마다 COMMIT하면 I/O 오버헤드가 큽니다.
 배치 단위(예: 1000건)로 COMMIT하는 것이 효율적입니다.
+MySQL에서는 루프 전에 `START TRANSACTION`(COMMIT 뒤에도 다시 시작) 또는 `SET autocommit = 0`을 두어야 하며, 그렇지 않으면 문장마다 자동 커밋됩니다.
 
 ```sql
 SET batch_count = 0;
@@ -415,6 +424,6 @@ DELIMITER ;
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

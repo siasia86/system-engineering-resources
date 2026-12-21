@@ -215,7 +215,7 @@ COMMITTED = r175  (last commit of the specific file)
 URL@REV 형식으로 이름이 변경된 파일의 이력을 추적합니다.
 
 ```bash
-# 현재 이름이 new_name.py이지만, r100 당시 이름으로 이력 추적
+# HEAD의 new_name.py를 기준으로 r1~r100 이력을 거슬러 추적(이전 이름 포함)
 svn log new_name.py@HEAD -r 1:100
 ```
 
@@ -335,11 +335,13 @@ Developer A                    Developer B
     │                               │ ──> FAILED (A holds lock)
     │ edit file                     │
     │ svn ci                        │
-    │ svn unlock design.psd         │
+    │ (commit releases the lock)    │
     │                               │ svn update
     │                               │ svn lock design.psd
     │                               │ ──> lock acquired
 ```
+
+`svn commit`은 기본적으로 커밋한 파일의 잠금을 함께 해제합니다(유지하려면 `--no-unlock`). 커밋하지 않고 잠금만 풀 때 `svn unlock`을 씁니다.
 
 ### 잠금 모델 선택 기준
 
@@ -357,19 +359,19 @@ Developer A                    Developer B
 
 ### 아키텍처 비교
 
-| 항목           | SVN 1.15                   | Git 2.x                      |
-|----------------|----------------------------|------------------------------|
-| 모델           | 중앙집중형 (CVCS)          | 분산형 (DVCS)                |
-| 저장소         | 서버에만 존재              | 모든 클라이언트에 전체 이력  |
-| 리비전 식별    | 전역 순번 (r205)           | SHA-1/SHA-256 해시           |
-| 브랜치 생성    | 디렉터리 복사 (cheap copy) | 포인터 이동 (O(1), 즉시)     |
-| 오프라인 커밋  | 불가                       | 가능 (push는 나중에)         |
-| 부분 체크아웃  | 지원 (depth 옵션)          | sparse checkout (별도 설정)  |
-| 경로별 권한    | 기본 지원 (authz)          | 기본 미지원 (별도 도구 필요) |
-| 이진 파일 잠금 | 기본 지원                  | `git lfs lock` (LFS 내장)    |
-| 학습 곡선      | 낮음                       | 높음                         |
-| 대형 파일 처리 | 보통                       | Git LFS 필요                 |
-| 이력 재작성    | 어려움 (서버 관리자 필요)  | 용이 (rebase, amend 등)      |
+| 항목           | SVN 1.15                   | Git 2.x                            |
+|----------------|----------------------------|------------------------------------|
+| 모델           | 중앙집중형 (CVCS)          | 분산형 (DVCS)                      |
+| 저장소         | 서버에만 존재              | 모든 클라이언트에 전체 이력        |
+| 리비전 식별    | 전역 순번 (r205)           | SHA-1/SHA-256 해시                 |
+| 브랜치 생성    | 디렉터리 복사 (cheap copy) | 포인터 이동 (O(1), 즉시)           |
+| 오프라인 커밋  | 불가                       | 가능 (push는 나중에)               |
+| 부분 체크아웃  | 지원 (depth 옵션)          | sparse checkout (별도 설정)        |
+| 경로별 권한    | 기본 지원 (authz)          | 기본 미지원 (별도 도구 필요)       |
+| 이진 파일 잠금 | 기본 지원                  | `git lfs lock` (Git LFS 확장 필요) |
+| 학습 곡선      | 낮음                       | 높음                               |
+| 대형 파일 처리 | 보통                       | Git LFS 필요                       |
+| 이력 재작성    | 어려움 (서버 관리자 필요)  | 용이 (rebase, amend 등)            |
 
 ### SVN이 여전히 유리한 환경
 
@@ -412,7 +414,7 @@ git svn clone https://svn.example.com/repos/myrepo \
 
 ```bash
 #!/bin/bash
-# pre-commit hook: enforce terraform validate on .tf files
+# pre-commit hook: detect .tf changes (does not block the commit)
 # /srv/svn/myrepo/hooks/pre-commit
 REPOS="$1"
 TXN="$2"
@@ -424,6 +426,8 @@ if [ -n "$changed" ]; then
 fi
 exit 0
 ```
+
+🟡 SVN은 훅이 0이 아닌 값으로 끝나야 커밋을 거부하고, 그때만 stderr 내용을 클라이언트에 돌려줍니다. 위 예처럼 `exit 0`으로 끝나면 커밋은 진행되고 메시지도 사용자에게 보이지 않습니다. 검사를 강제하려면 실패 시 `exit 1`로 끝냅니다. 또 `pre-revprop-change` 훅이 없으면 리비전 속성(로그 메시지 등) 변경은 기본적으로 거부됩니다.
 
 훅 종류:
 
@@ -441,9 +445,11 @@ exit 0
 Daily incremental dump + Weekly full dump + hotcopy
 
 Every day 02:00   : svnadmin dump /srv/svn/myrepo -r (LAST+1):YOUNGEST --incremental
-Every Sunday      : svnadmin hotcopy /srv/svn/myrepo /backup/weekly/
+Every Sunday      : svnadmin hotcopy /srv/svn/myrepo /backup/weekly/myrepo_YYYYMMDD
 Monthly           : full dump to offsite (S3, tape)
 ```
+
+`svnadmin hotcopy`는 대상 디렉터리가 없거나 비어 있어야 합니다. 지난주 사본이 있는 같은 경로에 다시 실행하면 `'...' exists and is non-empty` 오류로 실패하므로, 위처럼 날짜별 대상 경로(`myrepo_$(date +%Y%m%d)`)를 쓰거나 기존 사본을 갱신하는 `svnadmin hotcopy --incremental`(1.8 이상, FSFS 저장소만, 원본과 같은 UUID의 사본)을 씁니다.
 
 ```bash
 # crontab example: incremental backup at 2 AM daily
@@ -482,6 +488,7 @@ echo "$YOUNGEST" > "$STATE"
 
 - SVN Book: [svnbook.red-bean.com](https://svnbook.red-bean.com/) — ★★★★☆
 - SVN Book, Repository Maintenance (`svnadmin dump --incremental` 범위 덤프): [svn.reposadmin.maint](https://svnbook.red-bean.com/en/1.7/svn.reposadmin.maint.html) — ★★★★☆ (확인일 2026-11-16)
+- SVN Book 1.8, `svnadmin hotcopy` (`--incremental`): [svn.ref.svnadmin.c.hotcopy](https://svnbook.red-bean.com/en/1.8/svn.ref.svnadmin.c.hotcopy.html) — ★★★★☆ (확인일 2026-12-21)
 - Apache Subversion: [subversion.apache.org](https://subversion.apache.org/) — ★★★☆☆
 - Apache Subversion 1.15 Release Notes: [subversion.apache.org](https://subversion.apache.org/docs/release-notes/1.15.html) — ★★★☆☆
 - Git LFS: [git-lfs-lock(1)](https://github.com/git-lfs/git-lfs/blob/main/docs/man/git-lfs-lock.adoc) — ★★★☆☆
@@ -503,6 +510,6 @@ echo "$YOUNGEST" > "$STATE"
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

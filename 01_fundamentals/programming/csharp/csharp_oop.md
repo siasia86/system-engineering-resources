@@ -75,6 +75,8 @@ class OrderService(IRepository repo, ILogger<OrderService> logger)
 }
 ```
 
+클래스의 primary constructor 파라미터는 record와 달리 public 프로퍼티가 되지 않고, readonly 필드도 아니어서 클래스 안에서 다시 대입할 수 있습니다. 바뀌면 안 되는 값은 `private readonly ILogger _logger = logger;`처럼 readonly 필드에 옮겨 씁니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -158,6 +160,8 @@ public class Circle : IShape, ISerializable
     public string Serialize() => $"{{\"radius\":{Radius}}}";
 }
 ```
+
+기본 구현 멤버는 구현 클래스의 멤버가 되지 않습니다. `Circle c = new(1); c.Describe();`는 컴파일 오류(CS1061)이고, `IShape s = c; s.Describe();`처럼 인터페이스 형식으로 호출합니다.
 
 ### 인터페이스 vs 추상 클래스 선택 기준
 
@@ -319,6 +323,6 @@ public T Max<T>(T a, T b) where T : IComparable<T>
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

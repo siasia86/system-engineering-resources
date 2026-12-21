@@ -17,15 +17,15 @@
 
 Zed의 Agent Panel은 agent에 지시하고, 문맥을 넣고, 변경을 검토하고, 대화(thread)를 관리하는 곳입니다. 여기서 Zed 자체 agent와 외부 agent(Claude Code·Codex 등)를 함께 씁니다.
 
-| 항목          | 내용                                                                                                                    |
-|---------------|-------------------------------------------------------------------------------------------------------------------------|
-| 공식 저장소   | [`zed-industries/zed`](https://github.com/zed-industries/zed), 문서 [zed.dev/docs/ai](https://zed.dev/docs/ai/overview) |
-| 라이선스      | 저장소 최상위에 Apache-2.0과 GPL 라이선스 파일이 함께 있음(GitHub 표시는 NOASSERTION)                                   |
-| 확인한 버전   | v1.31.0(2026-12-02). 미리보기 버전 v1.32.0-pre가 따로 있음                                                              |
-| 지원 운영체제 | macOS 12 이상, Windows 10 1903+·11 22H2+(64비트), Linux x86_64·aarch64(Vulkan 1.3)                                      |
-| 외부 agent    | 외부 agent 문서 기준 Claude·Codex·OpenCode·Copilot·Cursor·Pi Coding Agent 등("This list is curated, not exhaustive.")   |
-| 휴대폰        | 공식 휴대폰 접속 기능을 찾지 못함                                                                                       |
-| 확인일        | 2026-12-08                                                                                                              |
+| 항목          | 내용                                                                                                                                                                   |
+|---------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 공식 저장소   | [`zed-industries/zed`](https://github.com/zed-industries/zed), 문서 [zed.dev/docs/ai](https://zed.dev/docs/ai/overview)                                                |
+| 라이선스      | 저장소 최상위에 Apache-2.0과 GPL 라이선스 파일이 함께 있음(GitHub 표시는 NOASSERTION)                                                                                  |
+| 확인한 버전   | v1.31.0(2026-12-02). 미리보기 버전 v1.32.0-pre가 따로 있음. 2026-12-21 확인 최신 릴리스는 v1.33.0(2026-12-16), 미리보기는 v1.34.0-pre이며 그 변경은 다시 확인하지 않음 |
+| 지원 운영체제 | macOS 12 이상, Windows 10 1903+·11 22H2+(64비트), Linux x86_64·aarch64(Vulkan 1.3)                                                                                     |
+| 외부 agent    | 외부 agent 문서 기준 Claude·Codex·OpenCode·Copilot·Cursor·Pi Coding Agent 등("This list is curated, not exhaustive.")                                                  |
+| 휴대폰        | 공식 휴대폰 접속 기능을 찾지 못함                                                                                                                                      |
+| 확인일        | 2026-12-08                                                                                                                                                             |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -147,6 +147,6 @@ Zed에서 Claude Code를 쓰는 길은 두 가지입니다.
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

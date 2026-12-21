@@ -149,7 +149,7 @@ rsync -avz -e ssh ./site/ app:/srv/site/         # 바뀐 부분만 전송
 printf 'put ./app.conf /tmp/app.conf\nls -l /tmp/app.conf\n' | sftp -b - app   # 일괄 실행
 ```
 
-여러 파일·큰 디렉터리는 중단 뒤 이어받기가 되는 `rsync`가 편합니다. SFTP 전용 계정과 chroot는 [FTP와 SFTP](./ftp_sftp.md)에 있습니다.
+여러 파일·큰 디렉터리는 다시 실행하면 이미 같은 파일을 건너뛰는 `rsync`가 편합니다. 큰 파일을 중간부터 이어받으려면 `--partial`(또는 `-P`)을 함께 씁니다. SFTP 전용 계정과 chroot는 [FTP와 SFTP](./ftp_sftp.md)에 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -214,6 +214,6 @@ printf 'put ./app.conf /tmp/app.conf\nls -l /tmp/app.conf\n' | sftp -b - app   #
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

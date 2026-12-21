@@ -422,13 +422,13 @@ Low Priority + Low Demand
 
 #### 온라인 플랫폼
 - **Udemy**: 실무 중심 강의
-- **A Cloud Guru**: 클라우드 전문
+- **Pluralsight**: 클라우드 전문 (구 A Cloud Guru, 2025-05 통합)
 - **Coursera**: 체계적 학습
 - **YouTube**: 무료 튜토리얼
 
 #### 실습 환경
 - **Katacoda**: 브라우저 기반 실습 (2022-06 공개 서비스 종료, O'Reilly 플랫폼 전용)
-- **Play with Docker/Kubernetes**: 무료 실습
+- **Play with Docker/Kubernetes**: 2026-03-01부터 사용 중단 공지(사이트 공지, 2026-12-21 확인). 대신 Docker Docs의 실습 가이드(labs)를 안내함
 - **AWS Free Tier**: 클라우드 실습
 - **Minikube/Kind**: 로컬 K8s 환경
 
@@ -931,6 +931,7 @@ Security (선택, 고가치)
 - TIOBE Index: [tiobe.com](https://www.tiobe.com/tiobe-index/) — ★★☆☆☆
 - exa README (유지보수 종료, eza 안내): [github.com/ogham/exa](https://github.com/ogham/exa) — ★★★☆☆
 - Katacoda 종료 안내: [oreilly.com](https://www.oreilly.com/online-learning/leveraging-katacoda-technology.html) — ★★★☆☆
+- A Cloud Guru 요금제 Pluralsight 전환 안내: [pluralsight.com](https://www.pluralsight.com/resources/blog/cloud/new-pluralsight-cloud-plan-overview) — ★★★☆☆
 - AWS Certified Advanced Networking - Specialty (시험 종료 안내): [aws.amazon.com](https://aws.amazon.com/certification/certified-advanced-networking-specialty/) — ★★★☆☆
 
 ---
@@ -948,6 +949,6 @@ Security (선택, 고가치)
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

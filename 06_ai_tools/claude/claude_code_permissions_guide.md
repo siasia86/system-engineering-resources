@@ -56,6 +56,7 @@ claude --permission-mode plan
 ```
 
 - 프로젝트 설정 파일에 `auto`나 `bypassPermissions`를 적으면 무시됩니다. 저장소가 스스로 확인을 끄지 못하게 하기 위한 것입니다.
+- 아무 것도 정하지 않으면 터미널·VS Code 확장은 v2.1.283 이상에서 `auto`로 시작합니다(auto를 쓸 수 없는 세션은 Manual). 항상 확인 창을 보려면 위처럼 `"defaultMode": "default"`를 명시합니다. `claude -p`·SDK는 지정하지 않으면 `default`입니다.
 - 세션 중에는 `Shift+Tab`으로 바꾸고, 상태 표시줄의 `⏸ manual mode on`, `⏵⏵ auto mode on` 같은 문구로 현재 모드를 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -307,7 +308,7 @@ claude -p "테스트를 실행하고 실패 원인을 요약해 줘" \
 
 ## 참고 자료
 
-- Claude Code Docs: [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md) — ★★★☆☆ (확인일 2026-12-14)
+- Claude Code Docs: [Choose a permission mode](https://code.claude.com/docs/en/permission-modes.md) — ★★★☆☆ (확인일 2026-12-21)
 - Claude Code Docs: [Configure auto mode](https://code.claude.com/docs/en/auto-mode-config.md) — ★★★☆☆ (확인일 2026-12-14)
 - Claude Code Docs: [Configure permissions](https://code.claude.com/docs/en/permissions.md) — ★★★☆☆
 - Claude Code Docs: [Set up sandboxing](https://code.claude.com/docs/en/sandbox-setup.md) · [Sandbox reference](https://code.claude.com/docs/en/sandbox-reference.md) — ★★★☆☆
@@ -328,6 +329,6 @@ claude -p "테스트를 실행하고 실패 원인을 요약해 줘" \
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

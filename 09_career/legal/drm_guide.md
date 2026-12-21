@@ -25,13 +25,13 @@ DRM(Digital Rights Management)은 디지털 콘텐츠의 **무단 복제, 배포
 
 ### DRM 적용 분야
 
-| 분야       | 예시                                 |
-|------------|--------------------------------------|
-| 스트리밍   | Netflix Widevine, Apple FairPlay     |
-| 전자책     | Amazon Kindle, Adobe ADEPT           |
-| 게임       | Steam, Denuvo                        |
-| 소프트웨어 | 라이선스 키, 하드웨어 바인딩         |
-| 음악/영상  | iTunes Store 음악(과거 FairPlay DRM) |
+| 분야       | 예시                                                 |
+|------------|------------------------------------------------------|
+| 스트리밍   | Google Widevine, Apple FairPlay, Microsoft PlayReady |
+| 전자책     | Amazon Kindle, Adobe ADEPT                           |
+| 게임       | Steam, Denuvo                                        |
+| 소프트웨어 | 라이선스 키, 하드웨어 바인딩                         |
+| 음악/영상  | iTunes Store 음악(과거 FairPlay DRM)                 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -212,6 +212,6 @@ def verify_license(license_key: str) -> bool:
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -109,7 +109,7 @@ CDN / WAF / Load Balancer
 
 ```text
 API RPS = 활성 사용자 수 × 사용자 1명당 분당 요청 수 ÷ 60
-피크 RPS = 피크 CCU × 행동별 요청 비율을 반영한 가중 요청량
+피크 RPS = 피크 CCU × 행동별 비율을 반영한 사용자 1명당 초당 가중 요청 수
 연결 수 = 활성 사용자 수 × 사용자당 동시 연결 수
 ```
 
@@ -311,13 +311,13 @@ Test run ID       : [예: preopen-YYYYMMDD-01]
 Environment       : [dev / qa / stg]
 Build / image     : [artifact digest 또는 build ID]
 Start / end       : [UTC 또는 KST를 명시]
-Target CCU       : [값]
-Target RPS       : [값]
-Load generator   : [도구·버전·worker 수]
-Scenario set     : [LT-01, LT-02, ...]
-Approver         : [담당자]
-Stop authority   : [담당자]
-Result           : [PASS / FAIL / BLOCKED]
+Target CCU        : [값]
+Target RPS        : [값]
+Load generator    : [도구·버전·worker 수]
+Scenario set      : [LT-01, LT-02, ...]
+Approver          : [담당자]
+Stop authority    : [담당자]
+Result            : [PASS / FAIL / BLOCKED]
 ```
 
 ### 롤백과 정리
@@ -411,6 +411,6 @@ Result           : [PASS / FAIL / BLOCKED]
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-09-15
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -26,19 +26,19 @@ Windows Server에서 연결 장애를 계층별로 좁히는 명령을 정리합
 [7] Packet capture     -> where is the packet dropped?
 ```
 
-| 목적                | 기존 명령                        | PowerShell cmdlet                | Linux 대응              |
-|---------------------|----------------------------------|----------------------------------|-------------------------|
-| 주소·게이트웨이·DNS | `ipconfig /all`                  | `Get-NetIPConfiguration`         | `ip addr`, `resolvectl` |
-| 어댑터 상태         | `netsh interface show interface` | `Get-NetAdapter`                 | `ip link`               |
-| 라우팅 표           | `route print`                    | `Get-NetRoute`                   | `ip route`              |
-| ARP / NDP 표        | `arp -a`                         | `Get-NetNeighbor`                | `ip neigh`              |
-| DNS 질의            | `nslookup`                       | `Resolve-DnsName`                | `dig`                   |
-| DNS 캐시            | `ipconfig /displaydns`           | `Get-DnsClientCache`             | `resolvectl statistics` |
-| 포트 연결 시험      | `telnet host port`               | `Test-NetConnection -Port`       | `nc -zv`                |
-| 경로 추적           | `tracert`, `pathping`            | `Test-NetConnection -TraceRoute` | `traceroute`, `mtr`     |
-| TCP 연결·리슨 목록  | `netstat -ano`                   | `Get-NetTCPConnection`           | `ss -tanp`              |
-| UDP 리슨 목록       | `netstat -ano -p udp`            | `Get-NetUDPEndpoint`             | `ss -uanp`              |
-| 패킷 캡처           | `netsh trace`                    | `pktmon`(실행 파일)              | `tcpdump`               |
+| 목적                | 기존 명령                        | PowerShell cmdlet                | Linux 대응                            |
+|---------------------|----------------------------------|----------------------------------|---------------------------------------|
+| 주소·게이트웨이·DNS | `ipconfig /all`                  | `Get-NetIPConfiguration`         | `ip addr`, `resolvectl`               |
+| 어댑터 상태         | `netsh interface show interface` | `Get-NetAdapter`                 | `ip link`                             |
+| 라우팅 표           | `route print`                    | `Get-NetRoute`                   | `ip route`                            |
+| ARP / NDP 표        | `arp -a`                         | `Get-NetNeighbor`                | `ip neigh`                            |
+| DNS 질의            | `nslookup`                       | `Resolve-DnsName`                | `dig`                                 |
+| DNS 캐시            | `ipconfig /displaydns`           | `Get-DnsClientCache`             | `resolvectl show-cache`(systemd 254+) |
+| 포트 연결 시험      | `telnet host port`               | `Test-NetConnection -Port`       | `nc -zv`                              |
+| 경로 추적           | `tracert`, `pathping`            | `Test-NetConnection -TraceRoute` | `traceroute`, `mtr`                   |
+| TCP 연결·리슨 목록  | `netstat -ano`                   | `Get-NetTCPConnection`           | `ss -tanp`                            |
+| UDP 리슨 목록       | `netstat -ano -p udp`            | `Get-NetUDPEndpoint`             | `ss -uanp`                            |
+| 패킷 캡처           | `netsh trace`                    | `pktmon`(실행 파일)              | `tcpdump`                             |
 
 PowerShell cmdlet은 객체를 돌려주므로 `Where-Object`, `Select-Object`, `Group-Object`로 걸러 내고 집계하기 쉽습니다.
 
@@ -330,6 +330,7 @@ pcapng 변환 시에는 드롭 정보와 구성 요소 정보가 빠집니다. �
 - [pktmon etl2pcap — Microsoft Learn](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pktmon-etl2pcap) — ★★★☆☆ (확인일 2026-11-16)
 - [The default dynamic port range for TCP/IP has changed — Microsoft Learn](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/default-dynamic-port-range-tcpip-chang) — ★★★☆☆ (확인일 2026-11-16)
 - [NetSecurity module (Get-NetFirewallRule 등) — Microsoft Learn](https://learn.microsoft.com/en-us/powershell/module/netsecurity/) — ★★★☆☆ (확인일 2026-11-16)
+- [systemd NEWS — CHANGES WITH 254 (`resolvectl show-cache`)](https://github.com/systemd/systemd/blob/main/NEWS) — ★★★☆☆ (확인일 2026-12-21)
 
 ---
 
@@ -346,6 +347,6 @@ pcapng 변환 시에는 드롭 정보와 구성 요소 정보가 빠집니다. �
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

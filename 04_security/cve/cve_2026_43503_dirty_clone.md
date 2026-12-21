@@ -184,20 +184,26 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
 **미적용 시 — 방법 B. unprivileged userns 비활성화**
 
 ```bash
+# 바꾸기 전 값을 기록 (해제 때 이 값으로 되돌림)
+sysctl -n kernel.unprivileged_userns_clone | sudo tee /var/tmp/userns_clone.before
+
 # CAP_NET_ADMIN 비권한 획득 차단
 sudo sysctl -w kernel.unprivileged_userns_clone=0
 echo "kernel.unprivileged_userns_clone=0" | sudo tee /etc/sysctl.d/99-no-userns.conf
-# Fedora 등 위 sysctl이 없는 배포판: user.max_user_namespaces=0 (JFrog 권고)
+# Fedora 등 위 sysctl이 없는 배포판: user.max_user_namespaces=0 (JFrog 권고, 아래 주의 참고)
 ```
 
 🟡 이 방법은 비권한 userns에 의존하는 애플리케이션(Chrome sandbox, Flatpak 등)에 영향을 줄 수 있습니다.
+
+🟡 `user.max_user_namespaces`는 현재 user namespace의 **모든 사용자**가 만들 수 있는 user namespace 수의 상한입니다(커널 문서 `admin-guide/sysctl/user.rst`). 0으로 두면 비권한 사용자뿐 아니라 root도 user namespace를 만들 수 없으므로, rootless Podman·Docker `userns-remap`, systemd `PrivateUsers=`처럼 user namespace를 쓰는 컨테이너 런타임·서비스가 실패할 수 있습니다. 적용 전 값을 `sysctl -n user.max_user_namespaces`로 기록하고, 이런 워크로드가 없는 호스트에만 적용합니다.
 
 **패치 후 완화 해제:**
 
 ```bash
 sudo rm /etc/modprobe.d/dirtyfrag.conf
-# 또는
-sudo rm /etc/sysctl.d/99-no-userns.conf && sudo sysctl -w kernel.unprivileged_userns_clone=1
+# 또는: 기록해 둔 이전 값으로 되돌림 (1로 고정하지 않음)
+sudo rm /etc/sysctl.d/99-no-userns.conf
+sudo sysctl -w kernel.unprivileged_userns_clone="$(cat /var/tmp/userns_clone.before)"
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -253,6 +259,6 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
 
 **작성일**: 2026-06-29
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

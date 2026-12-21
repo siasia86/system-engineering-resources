@@ -28,12 +28,12 @@
 
 두 버전은 한 Windows에 함께 설치됩니다. 새 스크립트는 PowerShell 7 기준으로 쓰고, 오래된 모듈이 5.1에서만 동작할 때만 5.1을 씁니다.
 
-| 지원 구분 | 내용                                                     |
-|-----------|----------------------------------------------------------|
-| LTS       | .NET LTS에 맞춘 버전(7.4, 7.6). 보안·서비스 수정만 받음  |
-| Stable    | LTS 사이의 버전(7.5, 7.7). 다음 LTS 뒤 약 6개월까지 지원 |
+| 지원 구분 | 내용                                                          |
+|-----------|---------------------------------------------------------------|
+| LTS       | .NET LTS에 맞춘 버전(7.4, 7.6). 보안·서비스 수정만 받음       |
+| Stable    | LTS 사이의 버전(7.5, 7.7). 다음 LTS 출시 뒤 약 6개월까지 지원 |
 
-운영 서버에는 LTS 버전을 권장합니다.
+운영 서버에는 LTS 버전을 권장합니다. 지원 종료일은 기반 .NET 버전의 지원 정책을 따르며, 공식 수명 주기 표 기준 7.4 LTS와 7.5 Stable은 2026-11-10에 지원이 끝났고 7.6 LTS는 2028-11-14까지 지원됩니다(2026-12-21 확인). 7.4·7.5를 쓰는 서버는 7.6으로 올립니다. Microsoft는 각 버전의 최신 패치(예: 7.6.x의 마지막 릴리스)만 지원하므로 같은 계열 안에서도 패치 업데이트를 적용합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -62,7 +62,7 @@ pwsh -Version
 ### 2-3. 저장소 없이 (GitHub release)
 
 ```bash
-VER=7.7.0
+VER=7.7.0   # 문서 시험 버전. 설치 전 releases 페이지에서 최신 패치(2026-12-21 기준 7.7.1)를 확인해 바꿈
 curl -fsSLO "https://github.com/PowerShell/PowerShell/releases/download/v${VER}/powershell_${VER}-1.deb_amd64.deb"
 sudo apt-get install -y "./powershell_${VER}-1.deb_amd64.deb"
 ```
@@ -97,7 +97,7 @@ foreach ($p in $ports) { "port $p" }
 | `-gt` `-lt` | 큼·작음     | `-match`            | 정규식              |
 | `-contains` | 배열에 포함 | `-and` `-or` `-not` | 논리                |
 
-`>`·`<`는 비교가 아니라 리다이렉션이므로 비교에는 `-gt`·`-lt`를 씁니다.
+`>`는 비교가 아니라 출력 리다이렉션이고 `<`는 예약된 연산자라 구문 오류가 나므로, 비교에는 `-gt`·`-lt`를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -225,15 +225,15 @@ SSH 원격은 대상의 `sshd_config`에 PowerShell 서브시스템(Linux `Subsy
 
 ## 9. 트러블슈팅
 
-| 증상                                                       | 원인                                  | 해결 방법                                                        |
-|------------------------------------------------------------|---------------------------------------|------------------------------------------------------------------|
-| `... cannot be loaded because running scripts is disabled` | Windows 실행 정책                     | `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`, 또는 서명 |
-| `The term 'Get-Service' is not recognized` (Linux)         | Windows 전용 cmdlet                   | `systemctl` 등 Linux 명령 사용                                   |
-| 오류가 났는데 스크립트가 계속 진행                         | 종료되지 않는 오류, 기본값 `Continue` | `$ErrorActionPreference = 'Stop'` 또는 `-ErrorAction Stop`       |
-| 비교가 파일을 만듦 (`$a > 5`)                              | `>`는 리다이렉션                      | `-gt` 사용                                                       |
-| 결과를 파이프로 넘겼더니 이상함                            | `Format-*` 뒤에 파이프                | `Format-*`는 마지막에만                                          |
-| 5.1에서 되던 스크립트가 7에서 실패                         | 7에 없는 모듈·.NET Framework 의존     | 모듈의 7 지원 확인, 꼭 필요하면 `powershell.exe`로 실행          |
-| 같은 스크립트가 서버마다 다르게 동작                       | 프로필이 다름                         | `-NoProfile`로 실행                                              |
+| 증상                                                       | 원인                                                               | 해결 방법                                                        |
+|------------------------------------------------------------|--------------------------------------------------------------------|------------------------------------------------------------------|
+| `... cannot be loaded because running scripts is disabled` | Windows 실행 정책                                                  | `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`, 또는 서명 |
+| `The term 'Get-Service' is not recognized` (Linux)         | Windows 전용 cmdlet                                                | `systemctl` 등 Linux 명령 사용                                   |
+| 오류가 났는데 스크립트가 계속 진행                         | 종료되지 않는 오류, 기본값 `Continue`                              | `$ErrorActionPreference = 'Stop'` 또는 `-ErrorAction Stop`       |
+| 비교가 파일을 만듦 (`$a > 5`)                              | `>`는 리다이렉션                                                   | `-gt` 사용                                                       |
+| 결과를 파이프로 넘겼더니 이상함                            | `Format-*` 뒤에 파이프                                             | `Format-*`는 마지막에만                                          |
+| 5.1에서 되던 스크립트가 7에서 실패                         | 7에서 제거된 cmdlet(`Export-Counter` 등)·모듈, .NET Framework 의존 | 모듈의 7 지원 확인, 꼭 필요하면 `powershell.exe`로 실행          |
+| 같은 스크립트가 서버마다 다르게 동작                       | 프로필이 다름                                                      | `-NoProfile`로 실행                                              |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -253,6 +253,7 @@ SSH 원격은 대상의 `sshd_config`에 PowerShell 서브시스템(Linux `Subsy
 - Microsoft Learn: [PowerShell Support Lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle) — ★★★☆☆
 - Microsoft Learn: [Install PowerShell on Windows](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows) · [on Ubuntu](https://learn.microsoft.com/en-us/powershell/scripting/install/install-ubuntu) — ★★★☆☆
 - Microsoft Learn: [about_Profiles](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles) · [about_Preference_Variables](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_preference_variables) — ★★★☆☆
+- Microsoft Learn: [Differences between Windows PowerShell 5.1 and PowerShell 7.x](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell) — 제거된 cmdlet 목록, 확인 2026-12-21 — ★★★☆☆
 - Microsoft Learn: [PowerShell remoting over SSH](https://learn.microsoft.com/en-us/powershell/scripting/security/remoting/ssh-remoting-in-powershell) — ★★★☆☆
 - GitHub: [PowerShell releases](https://github.com/PowerShell/PowerShell/releases) — 7.7.0 확인 2026-11-23 — ★★★☆☆
 
@@ -271,6 +272,6 @@ SSH 원격은 대상의 `sshd_config`에 PowerShell 서브시스템(Linux `Subsy
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

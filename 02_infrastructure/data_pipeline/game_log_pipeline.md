@@ -49,12 +49,14 @@ Flink/Spark 로직 버그 발생 시 원본에서 재처리할 수 있습니다.
 
 ### 수집 — 게임 서버 → Kafka
 
-| 항목     | 내용                                              |
-|----------|---------------------------------------------------|
-| 프로토콜 | Kafka Producer SDK (Java/C++/Go)                  |
-| 포맷     | JSON (수집) → Parquet (저장)                      |
-| 파티션   | 이벤트 타입별 토픽 분리 (login, purchase, battle) |
-| 내구성   | acks=all, replication.factor=3                    |
+| 항목     | 내용                                                  |
+|----------|-------------------------------------------------------|
+| 프로토콜 | Kafka Producer SDK (Java/C++/Go)                      |
+| 포맷     | JSON (수집) → Parquet (저장)                          |
+| 파티션   | 이벤트 타입별 토픽 분리 (login, purchase, battle)     |
+| 내구성   | acks=all, replication.factor=3, min.insync.replicas=2 |
+
+`acks=all`은 그 시점의 ISR(동기화된 복제본) 전체의 기록을 기다리므로, ISR이 리더 1개로 줄면 리더만 기록해도 성공으로 응답합니다. 토픽이나 브로커에 `min.insync.replicas=2`를 함께 두어야 최소 2개 복제본에 기록된 경우에만 성공합니다.
 
 ### 버퍼 — Kafka (MSK)
 
@@ -90,7 +92,7 @@ Flink와 Spark는 용도가 다르며 병행 운영이 일반적입니다.
 | 지연        | 밀리초~초                               | 최소 100밀리초 (기본 모드)   |
 | 주 용도     | 실시간 알람, 세션 추적                  | 배치 ETL, 복잡한 집계        |
 | 상태 관리   | RocksDB 기반 강력한 상태 관리           | 제한적                       |
-| SQL 친화도  | 낮음                                    | 높음 (Spark SQL)             |
+| SQL 친화도  | 중간 (Flink SQL·Table API)              | 높음 (Spark SQL)             |
 | AWS 관리형  | Amazon Managed Service for Apache Flink | EMR / AWS Glue               |
 | 운영 복잡도 | 높음                                    | 낮음                         |
 
@@ -108,14 +110,14 @@ Spark 적합:
 
 ## 4. Snowflake vs Athena
 
-| 기준        | Snowflake                       | Athena                     |
-|-------------|---------------------------------|----------------------------|
-| 쿼리 성능   | 빠름 (클러스터링, 캐시, 컴파일) | S3 스캔 속도에 종속        |
-| 비용 구조   | 컴퓨팅 시간 과금 (idle시 $0)    | 스캔 데이터량 $5/TB        |
-| 동시 사용자 | Multi-cluster로 자동 확장       | 제한적                     |
-| 관리        | 관리형 SaaS (DBA 최소화)        | 서버리스                   |
-| 데이터 적재 | Snowpipe (S3 → Snowflake 자동)  | S3 직접 참조 (적재 불필요) |
-| 적합 규모   | TB~PB, 정기 분석                | GB~TB, 임시 쿼리           |
+| 기준        | Snowflake                       | Athena                                  |
+|-------------|---------------------------------|-----------------------------------------|
+| 쿼리 성능   | 빠름 (클러스터링, 캐시, 컴파일) | S3 스캔 속도에 종속                     |
+| 비용 구조   | 컴퓨팅 시간 과금 (idle시 $0)    | 스캔 데이터량 $5/TB (2026-11 서울 기준) |
+| 동시 사용자 | Multi-cluster로 자동 확장       | 제한적                                  |
+| 관리        | 관리형 SaaS (DBA 최소화)        | 서버리스                                |
+| 데이터 적재 | Snowpipe (S3 → Snowflake 자동)  | S3 직접 참조 (적재 불필요)              |
+| 적합 규모   | TB~PB, 정기 분석                | GB~TB, 임시 쿼리                        |
 
 **선택 기준:**
 
@@ -193,6 +195,6 @@ Parquet:     Standard 90일 → Standard-IA → Glacier Instant (5년)
 
 **작성일**: 2026-06-18
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

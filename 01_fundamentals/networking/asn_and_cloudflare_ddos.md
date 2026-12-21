@@ -121,9 +121,11 @@ BGP(Border Gateway Protocol)로 다른 네트워크와 라우팅 정보를 교�
 | ASN 필요  | ❌                                                  |
 | 보호 범위 | HTTP/HTTPS                                          |
 | 원본 IP   | Cloudflare 뒤에 숨김                                |
-| 비용      | Free / Pro($20/월) / Business($200/월) / Enterprise |
+| 비용      | Free / Pro($25/월) / Business($250/월) / Enterprise |
 | 설정      | DNS를 Cloudflare로 변경                             |
 | 적합 대상 | 웹사이트, API 서버                                  |
+
+> 요금은 Cloudflare Pro·Business 플랜 페이지의 표시 가격입니다(2026-12-21 확인). 연간 결제 할인 여부와 금액은 계약 전에 플랜 페이지에서 다시 확인합니다.
 
 ### 4-2. Spectrum
 
@@ -193,12 +195,12 @@ L3/L4 전체 트래픽 보호. 자체 /24 이상 IP 대역(BYOIP)을 쓰거나 /
 
 ASN이 있으면 Cloudflare 외에도 직접 제어 가능한 방법이 생깁니다.
 
-| 방법                 | 설명                                                                            |
-|----------------------|---------------------------------------------------------------------------------|
-| BGP Blackhole (RTBH) | 공격받는 IP를 upstream에서 null route. 빠르지만 해당 IP 서비스 중단             |
-| BGP 경로 전환        | 공격 트래픽이 오는 ISP 경로를 빼고 다른 ISP로 우회                              |
-| BGP Flowspec         | upstream 라우터에서 특정 패턴 트래픽 필터링                                     |
-| Scrubbing 서비스     | Cloudflare Magic Transit, Akamai Prolexic, AWS Shield Advanced 등에 prefix 위임 |
+| 방법                 | 설명                                                                                                                                                                                                    |
+|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| BGP Blackhole (RTBH) | 공격받는 IP를 upstream에서 null route. 빠르지만 해당 IP 서비스 중단                                                                                                                                     |
+| BGP 경로 전환        | 공격 트래픽이 오는 ISP 경로를 빼고 다른 ISP로 우회                                                                                                                                                      |
+| BGP Flowspec         | upstream 라우터에서 특정 패턴 트래픽 필터링                                                                                                                                                             |
+| Scrubbing 서비스     | Cloudflare Magic Transit, Akamai Prolexic 등에 prefix를 위임해 정화 후 전달. AWS Shield Advanced는 prefix 위임이 아니라 AWS 리소스(Elastic IP, CloudFront, Route 53, Global Accelerator, ELB) 단위 보호 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -244,10 +246,12 @@ ASN이 있으면 Cloudflare 외에도 직접 제어 가능한 방법이 생깁�
 | Cloudflare Magic Transit      | ✅         | ❌      | ❌       | ~수천$                   | 전체 IP 대역 보호                     |
 | AWS Shield Standard           | ✅         | ❌      | ❌       | 무료 (AWS 사용 시)       | AWS 인프라 자동 적용                  |
 | AWS Shield Advanced           | ✅         | ✅      | ❌       | $3,000                   | DRT 전담팀 지원, 비용 보호            |
-| Akamai Prolexic               | ✅         | ✅      | ✅       | Enterprise 협의          | 대규모 Scrubbing, 금융권 다수 사용    |
+| Akamai Prolexic               | ✅         | ✅      | △        | Enterprise 협의          | 대규모 Scrubbing, 금융권 다수 사용    |
 | Akamai App & API Protector    | ❌         | ✅      | ❌       | Enterprise 협의          | WAF + Bot 관리 통합                   |
 | Azure DDoS Protection         | ✅         | ❌      | ❌       | ~$2,944 (기본 플랜 기준) | Azure 리소스 자동 보호                |
 | 국내 ISP 클린존 (KT/SKB/LGU+) | ✅         | △       | ❌       | 약 50만 ~ 200만          | IDC 회선 부가서비스, 별도 장비 불필요 |
+
+> Akamai Prolexic Routed(GRE)는 광고 가능한 IPv4 /24(IPv6 /48) 이상 주소 블록과 BGP로 경로를 광고할 수 있는 능력, GRE를 지원하는 장비를 요구합니다. 그보다 작거나 흩어진 주소, 클라우드 원본은 IP anycast 방식의 Prolexic IP Protect를 안내합니다. Akamai 제품 페이지에는 자체 ASN 필수 여부가 적혀 있지 않으므로(2026-12-21 확인) 계약 전에 Akamai에 확인합니다.
 
 ### 선택 기준
 
@@ -331,13 +335,14 @@ Router A ----X---- Router B
 - Cloudflare DDoS Protection: <https://www.cloudflare.com/ddos/>
 - Cloudflare Spectrum: <https://www.cloudflare.com/products/cloudflare-spectrum/>
 - Cloudflare Magic Transit: <https://www.cloudflare.com/magic-transit/>
-- Cloudflare 요금제 비교: <https://www.cloudflare.com/plans/>
+- Cloudflare 요금제 비교: <https://www.cloudflare.com/plans/> (Pro: <https://www.cloudflare.com/plans/pro/>, Business: <https://www.cloudflare.com/plans/business/>)
 
 ### DDoS 방어 서비스
 
 - AWS Shield: <https://aws.amazon.com/shield/>
 - Azure DDoS Protection: <https://azure.microsoft.com/en-us/products/ddos-protection>
 - Akamai Prolexic: <https://www.akamai.com/products/prolexic>
+- Akamai Prolexic 솔루션(Routed GRE 요구 사항, IP Protect): <https://www.akamai.com/products/prolexic-solutions>
 
 ### DDoS 대응 일반
 
@@ -377,6 +382,6 @@ Router A ----X---- Router B
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

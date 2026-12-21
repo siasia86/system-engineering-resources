@@ -256,17 +256,17 @@ grep -c -E 'vmx|svm' /proc/cpuinfo       # 0보다 크면 노출됨
 
 ## 10. 트러블슈팅
 
-| 증상                                            | 원인                                 | 해결 방법                                              |
-|-------------------------------------------------|--------------------------------------|--------------------------------------------------------|
-| 설치 목록에 Hyper-V가 없음                      | Windows Home, 또는 CPU 미지원        | 에디션 확인, `systeminfo` 요구 사항 확인               |
-| 펌웨어에서 가상화가 꺼져 있다는 설치 오류       | BIOS·UEFI에서 가상화 꺼짐            | 펌웨어 설정에서 Intel VT·AMD SVM 켜기                  |
-| Linux VM이 부팅 중 `Secure Boot` 오류로 멈춤    | 보안 부팅 템플릿이 Microsoft Windows | `MicrosoftUEFICertificateAuthority` 템플릿 (5절)       |
-| VM에서 외부 통신 안 됨                          | 스위치 종류가 Private·Internal       | External 또는 Default Switch, Internal이면 NAT 구성    |
-| External 스위치 생성 후 호스트 네트워크 끊김    | `-AllowManagementOS` 없이 만듦       | `Set-VMSwitch -Name External -AllowManagementOS $true` |
-| 호스트에서 VM IP가 보이지 않음                  | 게스트에 KVP 데몬 없음               | `linux-cloud-tools-virtual`·`hyperv-daemons` 설치      |
-| VM 안 Docker macvlan 컨테이너에 외부 접속 안 됨 | MAC 스푸핑 꺼짐                      | 8-1                                                    |
-| VM 안에서 KVM·kind·Docker Desktop이 가상화 오류 | 중첩 가상화 꺼짐                     | 8-2                                                    |
-| 디스크 공간이 계속 줄어듦                       | 체크포인트 `.avhdx`가 쌓임           | 쓰지 않는 체크포인트 삭제 (7절)                        |
+| 증상                                            | 원인                                             | 해결 방법                                              |
+|-------------------------------------------------|--------------------------------------------------|--------------------------------------------------------|
+| 설치 목록에 Hyper-V가 없음                      | Windows Home, 또는 CPU 미지원                    | 에디션 확인, `systeminfo` 요구 사항 확인               |
+| 펌웨어에서 가상화가 꺼져 있다는 설치 오류       | BIOS·UEFI에서 가상화 꺼짐                        | 펌웨어 설정에서 Intel VT·AMD SVM 켜기                  |
+| Linux VM이 부팅 중 `Secure Boot` 오류로 멈춤    | 보안 부팅 템플릿이 Microsoft Windows             | `MicrosoftUEFICertificateAuthority` 템플릿 (5절)       |
+| VM에서 외부 통신 안 됨                          | 스위치 종류가 Private·Internal                   | External 또는 Default Switch, Internal이면 NAT 구성    |
+| External 스위치 생성 후 호스트 네트워크 끊김    | 관리 OS 공유가 꺼짐(`-AllowManagementOS $false`) | `Set-VMSwitch -Name External -AllowManagementOS $true` |
+| 호스트에서 VM IP가 보이지 않음                  | 게스트에 KVP 데몬 없음                           | `linux-cloud-tools-virtual`·`hyperv-daemons` 설치      |
+| VM 안 Docker macvlan 컨테이너에 외부 접속 안 됨 | MAC 스푸핑 꺼짐                                  | 8-1                                                    |
+| VM 안에서 KVM·kind·Docker Desktop이 가상화 오류 | 중첩 가상화 꺼짐                                 | 8-2                                                    |
+| 디스크 공간이 계속 줄어듦                       | 체크포인트 `.avhdx`가 쌓임                       | 쓰지 않는 체크포인트 삭제 (7절)                        |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -311,6 +311,6 @@ grep -c -E 'vmx|svm' /proc/cpuinfo       # 0보다 크면 노출됨
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-05
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

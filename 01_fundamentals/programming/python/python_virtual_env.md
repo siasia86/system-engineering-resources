@@ -33,6 +33,9 @@ which python    # /path/to/.venv/bin/python
 python --version
 ```
 
+- Debian·Ubuntu는 `venv`(ensurepip)가 별도 패키지라 `python3 -m venv`가 `ensurepip is not available` 오류로 실패할 수 있습니다. 이때는 `python3-venv`(또는 `python3.X-venv`) 패키지를 설치합니다.
+- 가상환경 밖의 시스템 Python에서 `pip install`은 PEP 668 배포판(Ubuntu 23.04+·Debian 12+ 등)에서 `externally-managed-environment` 오류로 거부됩니다. 2절의 `pip` 명령은 가상환경을 활성화한 상태를 전제로 합니다.
+
 ### 가상환경 삭제
 
 ```bash
@@ -151,10 +154,10 @@ curl https://pyenv.run | bash
 
 # .bashrc에 추가
 export PYENV_ROOT="$HOME/.pyenv"
-export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init - bash)"   # 셸 이름을 지정하면 시작 시간이 줄어듦 (zsh는 pyenv init - zsh)
 
-# Python 버전 설치
+# Python 버전 설치 (설치 가능한 정확한 버전은 pyenv install --list로 확인)
 pyenv install 3.15.2
 pyenv install 3.14.10
 
@@ -324,6 +327,6 @@ uv pip freeze > requirements.txt
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.
