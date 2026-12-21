@@ -3,7 +3,7 @@
 
 처음 OpenBao를 설치하는 사람이 Linux 서버 한 대에 설치하고, 첫 Secret을 넣고 읽을 때까지 따라 하는 문서입니다. 개념은 [OpenBao 개념](openbao_concepts.md), Vault와의 차이는 [OpenBao 가이드](openbao_guide.md)를 봅니다.
 
-> 이 문서의 명령은 공식 문서와 v2.7.4 패키지 원본(설정 파일·systemd unit·설치 스크립트)을 대조해 썼고, 실제 서버에서 실행해 확인하지는 않았습니다(확인일 2026-12-21). 처음에는 버려도 되는 시험 VM에서 따라 합니다.
+> 이 문서의 명령은 공식 문서와 v2.7.4 패키지 원본(설정 파일·systemd unit·설치 스크립트)을 대조해 썼습니다(확인일 2026-12-21). 같은 순서(검증 → 패키지 설치 → SAN 인증서 → 서비스 시작)를 자동화한 설치 스크립트로 Rocky Linux 10.2와 Ubuntu 26.04 시험 VM에 설치해 서비스 기동과 `bao status`(Initialized false·Sealed true)까지 확인했습니다. 7절 이후(초기화·Unseal·Secret)와 SAN 없는 기본 인증서의 접속 실패는 실행해 확인하지 않았습니다. 처음에는 버려도 되는 시험 VM에서 따라 합니다.
 
 ## 목차
 
@@ -58,8 +58,13 @@
 | 보관 장소 | Unseal Key와 root token을 나눠 보관할 장소(비밀번호 관리자 등)            |
 
 ```bash
-# 도구 확인 (없으면 apt/dnf로 설치)
+# 도구 확인
 which curl sha256sum gpg openssl
+
+# 없을 때 (Rocky 10 최소 설치에는 gpg·openssl이 없었음)
+sudo dnf install -y curl gnupg2 openssl                  # Rocky/RHEL
+sudo apt install -y ca-certificates curl gpg openssl     # Ubuntu/Debian
+
 uname -m        # x86_64 이어야 이 문서의 amd64 파일과 맞음
 ```
 
