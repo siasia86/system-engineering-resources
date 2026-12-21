@@ -175,7 +175,7 @@
 > TCO(Total Cost of Ownership) 평가 시 라이선스 비용만이 아닌 운영, 교육, 마이그레이션, 종속성 비용을 포함해야 합니다.
 > — AWS Well-Architected Framework, Cost Optimization Pillar: https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/
 
-> 보안 평가 시 SOC 2 Type II 보고서와 ISO 27001 인증을 기본 요구사항으로 설정합니다.
+> 보안 평가에서는 SOC 2 Type II 보고서나 ISO 27001 인증서 제출을 요구하는 경우가 많습니다. 어느 것을 필수로 둘지는 조직의 규정 준수 요구에 따라 정합니다. 아래 링크는 SOC 2 기준을 정하는 AICPA의 안내입니다.
 > — https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2
 
 > Vendor Lock-in 평가: 데이터 이식성(export 가능 여부), API 표준 준수(OpenAPI 등), 계약 조건(exit clause)을 확인합니다.
@@ -201,6 +201,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

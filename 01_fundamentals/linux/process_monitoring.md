@@ -85,7 +85,7 @@ top -p 1234               # 특정 PID만
 `top` 머리 부분 읽는 법:
 
 ```text
-top - 10:00:00 up 31 days,  load average: 0.57, 0.38, 0.25
+top - 10:00:00 up 31 days,  2:03,  1 user,  load average: 0.57, 0.38, 0.25
 Tasks: 300 total,   1 running, 299 sleeping,   0 stopped,   0 zombie
 %Cpu(s):  2.0 us,  1.0 sy,  0.0 ni, 96.5 id,  0.5 wa,  0.0 hi,  0.0 si,  0.0 st
 MiB Mem :   7939.2 total,   1738.4 free,   3970.6 used,   2602.5 buff/cache
@@ -249,6 +249,6 @@ CPU 사용을 시간 간격으로 기록하려면 `pidstat 1 5`(sysstat)를, 시
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

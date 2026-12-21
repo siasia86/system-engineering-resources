@@ -23,7 +23,7 @@ RDBMS와 NoSQL 운영. 쿼리 최적화, 복제, 백업, 장애 복구를 다룹
 - [postgresql_vacuum.md](./operations/postgresql_vacuum.md) — autovacuum 튜닝, XID 랩어라운드
 - [pgbouncer_connection_pooling.md](./operations/pgbouncer_connection_pooling.md) — 풀 모드, 인증, 무중단 작업
 - [nosql_redis.md](./nosql/nosql_redis.md) — Redis 자료구조, Cluster, Sentinel
-- [recovery_guide.md](./forensics/recovery_guide.md) — 장애 유형별 복구 절차
+- [recovery_guide.md](./forensics/recovery_guide.md) — dbtrail 시나리오별 복구: 행 단위·CASCADE 복구, 테이블 재구성, Time-Travel SQL
 
 ## 추천 학습 순서
 
@@ -44,6 +44,6 @@ SQL 기본 문법. [01_fundamentals/linux/](../01_fundamentals/linux/) 파일시
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

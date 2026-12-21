@@ -20,17 +20,17 @@ Blender 화면은 작업 공간(Workspace) 탭 아래에 여러 편집기(Editor
 
 ```text
 +------------------------------------------------------------------+
-| Top Bar: 메뉴(File Edit Render ...) | 작업 공간 탭 | 장면·뷰 레이어 |
+| Top Bar: menus (File Edit ...) | Workspaces | Scene, View Layer  |
 +---------------------------------------------+--------------------+
-|                                                           | Outliner         |
-|                                                           | (장면 객체 목록) |
-| 3D Viewport                        +--------------------+ |                  |
-| (주 작업 영역)                                            | Properties       |
-|                                                           | (선택 대상 속성) |
+|                                             | Outliner           |
+|                                             | (scene objects)    |
+| 3D Viewport                                 +--------------------+
+| (main work area)                            | Properties         |
+|                                             | (active data)      |
 +---------------------------------------------+                    |
-| Timeline (Dope Sheet) |  |
+| Timeline (Dope Sheet)                       |                    |
 +---------------------------------------------+--------------------+
-| Status Bar: 마우스·키 안내, 장면 통계, 경고 |
+| Status Bar: mouse/key hints, scene statistics, warnings          |
 +------------------------------------------------------------------+
 ```
 

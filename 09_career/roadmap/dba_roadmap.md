@@ -246,13 +246,15 @@ Sharding (수평 확장)
 
 ## 8. 자격증
 
-| 자격증                                    | 발급 기관 | 난이도 | 추천 대상         |
-|-------------------------------------------|-----------|--------|-------------------|
-| **MySQL Database Administrator**          | Oracle    | ★★★☆☆  | MySQL DBA 입문    |
-| **Oracle Database Administrator**         | Oracle    | ★★★★☆  | 엔터프라이즈 환경 |
-| **AWS Database Specialty** (2024-04 폐지) | AWS       | ★★★★☆  | 클라우드 DBA      |
-| **MongoDB Associate DBA**                 | MongoDB   | ★★★☆☆  | NoSQL DBA         |
-| **EDB Advanced for PostgreSQL**           | EDB       | ★★★☆☆  | PostgreSQL 전문화 |
+| 자격증                                    | 발급 기관 | 난이도 | 추천 대상           |
+|-------------------------------------------|-----------|--------|---------------------|
+| **MySQL Database Administrator**          | Oracle    | ★★★☆☆  | MySQL DBA 입문      |
+| **Oracle Database Administrator**         | Oracle    | ★★★★☆  | 엔터프라이즈 환경   |
+| **AWS Database Specialty** (2024-04 폐지) | AWS       | ★★★★☆  | 클라우드 DBA        |
+| **MongoDB Associate DBA**                 | MongoDB   | ★★★☆☆  | NoSQL DBA           |
+| **MongoDB Associate Atlas Administrator** | MongoDB   | ★★★☆☆  | MongoDB Atlas 운영  |
+| **MongoDB Associate Data Modeler**        | MongoDB   | ★★★☆☆  | MongoDB 스키마 설계 |
+| **EDB Advanced for PostgreSQL**           | EDB       | ★★★☆☆  | PostgreSQL 전문화   |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -268,6 +270,8 @@ Sharding (수평 확장)
 - AWS Database Blog: [aws.amazon.com/blogs/database](https://aws.amazon.com/blogs/database/) — ★★☆☆☆
 - MySQL 8.4 Statement Summary Tables: [dev.mysql.com](https://dev.mysql.com/doc/refman/8.4/en/performance-schema-statement-summary-tables.html) — ★★★☆☆
 - AWS Certification retirements and launches (Database – Specialty 폐지): [aws.amazon.com](https://aws.amazon.com/blogs/training-and-certification/aws-certification-retirements-and-launches) — ★★★☆☆
+- MongoDB 자격증 경로 개편(Associate Data Modeler·Database Administrator·Atlas Administrator 세 과정): [mongodb.com](https://www.mongodb.com/company/blog/news/introducing-a-more-connected-flexible-path-to-certifications) — ★★★☆☆ (확인일 2026-12-21)
+- MongoDB Associate Data Modeler 신설 안내: [mongodb.com](https://www.mongodb.com/company/blog/news/new-data-modeling-learning-path-certification) — ★★★☆☆ (확인일 2026-12-21)
 - EDB Certification Exams Catalog: [enterprisedb.com](https://www.enterprisedb.com/training/certification-exams) — ★★★☆☆
 
 ---

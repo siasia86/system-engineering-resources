@@ -236,10 +236,10 @@ hotfix/1.1 ───────────────────────
 ```
 Before:
   main:    A <- B <- C
-  feature:         ^ <- D <- E
+  feature:      ^(B) <- D <- E
 
 After git merge main (from feature):       <- ort 전략 (3-way merge, Git 2.34+ 기본)
-  feature: A <- B <- C <- D <- E <- M  (M: merge commit, parent=C,E)
+  feature: A <- B <- D <- E <- M  (M: merge commit, parents E and C)
 
 After git rebase main (from feature):
   feature: A <- B <- C <- D' <- E'     (D',E': 새 SHA, C 위에 재적용)

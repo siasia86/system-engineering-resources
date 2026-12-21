@@ -47,6 +47,8 @@ API 호출은 계정 사용량을 소비합니다. 실습에는 비민감 예시
 
 필수 요청 필드는 `state`, `model`, `questions`입니다. 아래 예시는 `request.json`을 만들고 Noul 질문 하나를 전송합니다. [API reference](https://docs.typesafe.ai/api).
 
+공식 모델 표의 현재 모델은 `jev-1.16.0`, `jev-1.14.0`, `jev-1.13.0`이며, Jev 1.16은 장기 지원(LTSafe, 2026-12-16 출시부터 24개월) 모델입니다. 아래 예시는 `jev-1.14.0`을 고정한 그대로 두었으므로 새 모델로 바꿀 때는 임계값을 자기 데이터로 다시 확인합니다([Models](https://docs.typesafe.ai/models), 확인일 2026-12-21).
+
 ```bash
 cat > request.json <<'JSON'
 {
@@ -219,6 +221,6 @@ SDK의 로그는 요청·응답 본문을 가리지 않으므로 운영 로그 �
 
 **작성일**: 2026-10-01
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -16,7 +16,7 @@
 
 ### MIT License
 
-> 1980년대 후반 MIT에서 X Window System 배포를 위해 작성. 현재 가장 널리 사용되는 오픈소스 라이선스.
+> 1980년대 후반 MIT에서 X Window System 등의 배포에 쓰기 시작한 것으로 알려짐(정확한 기원은 미확인, 아래 OSI 원문 페이지에는 연혁 설명이 없음). 현재 가장 널리 사용되는 오픈소스 라이선스 중 하나.
 > — [OSI](https://opensource.org/licenses/MIT)
 
 가장 자유로운 라이선스. 출처 표시만 하면 상업적 사용, 수정, 배포 모두 허용.
@@ -56,8 +56,11 @@ Apache License 2.0
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 
-Grant of Patent License: each Contributor grants a perpetual,
-worldwide, patent license to make, use, sell the Work.
+3. Grant of Patent License. ... each Contributor hereby grants to
+You a perpetual, worldwide, non-exclusive, no-charge, royalty-free,
+irrevocable (except as stated in this section) patent license to
+make, have made, use, offer to sell, sell, import, and otherwise
+transfer the Work, ...
 ```
 
 > 상업적 사용 ✅ / 수정 ✅ / 배포 ✅ / 특허 ✅ / 출처 표시 의무 ✅ → [비교표](#3-라이선스-비교)
@@ -72,8 +75,10 @@ worldwide, patent license to make, use, sell the Work.
 수정 배포 시 동일 라이선스(GPL) 적용 의무. Copyleft.
 원문: [gnu.org/licenses/gpl-3.0](https://www.gnu.org/licenses/gpl-3.0.html)
 
+아래 블록은 원문이 아니라 주요 의무를 영어로 줄인 요약입니다.
+
 ```
-GNU General Public License v3.0
+GNU General Public License v3.0 (summary, not the license text)
 
 You may copy, distribute and modify the software as long as you
 track changes/dates in source files. Any modifications must also
@@ -88,19 +93,21 @@ Linux 커널은 GPL v2를 사용합니다. GPL v2 코드를 포함한 소프트�
 
 2009년 Microsoft의 Hyper-V Linux Integration Services(LIS) 드라이버가 GPL v2 Linux 커널 코드를 포함한 채 바이너리로만 배포됐다는 GPL 위반 의혹이 제기됐습니다.
 
-Microsoft는 이후 약 20,000줄의 Hyper-V 드라이버 코드를 Linux 커널에 공식 기여했으며, 이는 Microsoft가 Linux 커널에 코드를 기여한 첫 사례입니다.
+Microsoft는 2009년 7월 Hyper-V 드라이버 코드를 GPL v2로 Linux 커널 staging 트리에 기여했습니다. Microsoft 개발자가 작성한 첫 6개 commit(헤더, 가상 버스, 블록·네트워크·저장소 드라이버)의 추가 줄 수는 합계 19,680줄로 약 20,000줄이며, Linux 2.6.32에 포함됐습니다. Microsoft가 Linux 커널에 코드를 기여한 첫 사례로 널리 소개되지만, 이 문서에서는 "첫 사례"를 1차 자료로 확인하지 못했습니다.
 
 ```
 GPL v2 쟁점 흐름:
 Hyper-V LIS (GPL v2 코드 포함)
     → 바이너리만 배포 (소스 미공개)
     → GPL v2 위반 의혹
-    → 20,000줄 소스코드 Linux 커널에 공개 기여
+    → 약 20,000줄 소스코드 Linux 커널에 공개 기여
 ```
 
 🟡 이 사례는 GPL v2 기반이며, 현재 섹션의 GPL v3와 조항 구성이 다를 수 있습니다.
 
 > — [Linux Kernel Mailing List, 2009](https://lkml.org/lkml/2009/7/20/264)
+>
+> 줄 수 근거: torvalds/linux의 첫 commit [565e7dc81d9f](https://github.com/torvalds/linux/commit/565e7dc81d9f) "Staging: hv: add the Hyper-V api header files"(작성자 Hank Janssen, 2009-07-13)부터 [bef4a34a281e](https://github.com/torvalds/linux/commit/bef4a34a281e) "Staging: hv: add the Hyper-V virtual storage driver"까지 6개 commit의 추가 줄 수(3,953 + 1,052 + 7,108 + 1,654 + 3,533 + 2,380). 2026-12-21 GitHub API로 확인.
 
 #### Tivoization 방지 조항 (GPL v2 → v3 핵심 변경)
 
@@ -118,8 +125,8 @@ GPL v3 대응:
 소스코드 공개 ✅  +  설치 정보(서명 키 등) 제공 ✅  →  GPL v3 준수
 ```
 
-GPL v3는 이를 막기 위해 **설치 정보 제공 의무**를 추가했습니다.
-소스코드뿐 아니라 수정된 소프트웨어를 실제로 설치·실행할 수 있는 정보(서명 키 등)도 함께 제공해야 합니다.
+GPL v3는 이를 막기 위해 **설치 정보(Installation Information) 제공 의무**를 추가했습니다(제6조).
+목적 코드를 사용자 제품(User Product, 가정용 기기 등)에 담아 배포할 때는 소스코드뿐 아니라 수정된 소프트웨어를 실제로 설치·실행할 수 있는 정보(서명 키 등)도 함께 제공해야 합니다. 배포자와 제3자 누구도 수정된 목적 코드를 그 제품에 설치할 수 없는 경우(예: ROM에 고정)라면 이 의무가 적용되지 않습니다.
 
 > — [FSF: Why Upgrade to GPL v3](https://www.gnu.org/licenses/rms-why-gplv3.html)
 
@@ -143,7 +150,7 @@ modification, are permitted provided that the following conditions are met:
 ```
 
 - **2-Clause**: 출처 표시 + 보증 부인
-- **3-Clause**: 2-Clause + 프로젝트 이름 광고 금지
+- **3-Clause**: 2-Clause + 허락 없이 저작권자·기여자 이름을 파생 제품 홍보·보증에 쓰는 것 금지
 
 #### 광고 조항 이슈 (4-Clause → 3-Clause)
 
@@ -298,8 +305,10 @@ LICEOF
 ```bash
 # 1. 저장소 생성 시: Add a license 선택
 # 2. 기존 저장소: 루트에 LICENSE 파일 추가
-# 3. GitHub이 자동 인식하는 파일명
-#    LICENSE, LICENSE.md, LICENSE.txt, COPYING
+# 3. GitHub이 자동 인식하는 파일명 예시 (인식은 licensee 라이브러리가 담당)
+#    LICENSE, LICENSE.md, LICENSE.txt, LICENCE, COPYING, COPYING.md, LICENSE-MIT 등
+#    대소문자를 구분하지 않으며, 이름별 우선순위는 licensee의
+#    lib/licensee/project_files/license_file.rb (FILENAME_REGEXES)에 정의됨
 
 # 라이선스 배지 추가 (README.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -539,7 +548,7 @@ GitHub CLA Assistant 등 도구로 자동화 가능.
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.
 

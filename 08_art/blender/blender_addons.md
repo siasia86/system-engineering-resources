@@ -103,14 +103,14 @@ blender --command extension build --output-dir ..    # created: "../simple_tools
 | manifest 키           | 내용                                       |
 |-----------------------|--------------------------------------------|
 | `id`                  | 모듈 이름이 됨. 영문 소문자·숫자·밑줄      |
-| `version`             | 버전(의미 있는 버전 형식)                  |
+| `version`             | 버전(시맨틱 버전 형식)                     |
 | `type`                | `add-on`, `theme`, `asset-library` 중 하나 |
 | `blender_version_min` | 지원하는 가장 낮은 버전                    |
 | `license`             | `SPDX:` 접두사를 붙인 라이선스 식별자      |
 | `permissions` (선택)  | 파일·네트워크·클립보드 등 쓰는 권한과 이유 |
 | `wheels` (선택)       | 함께 묶을 Python 패키지 wheel 파일         |
 
-- `unregister()`는 `register()`의 반대 순서로 지웁니다. 켜고 끄기를 반복해도 메뉴가 중복되지 않습니다.
+- `unregister()`는 `register()`에서 한 일을 반대 순서로 되돌립니다. 메뉴 함수를 `remove`로 빼므로 켜고 끄기를 반복해도 메뉴가 중복되지 않습니다.
 - `permissions`·`wheels`는 이 문서에서 시험하지 않았습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -259,6 +259,6 @@ blender -b --addons bl_ext.user_default.simple_tools scene.blend -f 1
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

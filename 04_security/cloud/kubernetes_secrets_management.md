@@ -79,6 +79,18 @@ git add db-sealed.yaml                     # 암호문만 커밋
 kubectl apply -f db-sealed.yaml            # 컨트롤러가 Secret db 생성
 ```
 
+`--from-literal`에 실제 값을 쓰면 명령 전체가 셸 history에 남습니다. 값을 파일로 넘기면 history에는 파일 경로만 남습니다. `--from-file=키=경로`는 파일 내용을 그 키의 값으로 쓰며, 파일 끝 줄바꿈도 값에 들어가므로 `printf '%s'`로 줄바꿈 없이 씁니다([kubectl create secret generic](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/kubectl_create_secret_generic/), [Managing Secrets using kubectl](https://kubernetes.io/docs/tasks/configmap-secret/managing-secret-using-kubectl/), 확인일 2026-12-21).
+
+```bash
+umask 077                                  # 새 파일 권한 600
+read -rs -p 'DB password: ' PW; echo       # 입력값을 화면·history에 남기지 않음
+printf '%s' "$PW" > pw.txt; unset PW
+chmod 600 pw.txt
+kubectl -n app create secret generic db \
+  --from-file=password=pw.txt --dry-run=client -o yaml > db.yaml
+rm -f pw.txt                               # 평문 파일 삭제
+```
+
 - 시험에서 적용 뒤 Secret `db`가 만들어졌고 원래 값으로 복원됐으며, SealedSecret 상태는 `Synced=True`였습니다.
 - 클러스터에 접속하지 않고 봉인하려면 공개 인증서를 받아 둡니다: `kubeseal --fetch-cert > pub.pem`, `kubeseal --cert pub.pem ...`.
 - 값 하나만 봉인: `kubeseal --raw --namespace app --name db --from-file=값파일`.
@@ -281,6 +293,6 @@ Secrets Store CSI Driver는 외부 저장소의 비밀값을 pod에 볼륨(파�
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

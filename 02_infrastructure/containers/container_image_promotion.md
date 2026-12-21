@@ -317,7 +317,7 @@ registry garbage-collect --delete-untagged /etc/distribution/config.yml
 ## 함께 보기
 
 - [이미지 버전 관리와 단계별 승격](../cicd/image_versioning_and_promotion.md) — 원칙
-- [VM 이미지 버전 관리](../iac/vm_image_versioning.md) — 같은 원칙의 VM버전
+- [VM 이미지 버전 관리](../iac/vm_image_versioning.md) — 같은 원칙의 VM 버전
 - [이미지 관리 도구 비교](../cicd/image_management_tools_comparison.md) — Harbor, 클라우드 레지스트리
 - [Dockerfile 작성과 빌드](./dockerfile_best_practices.md) — 기반 이미지 digest 고정
 - [Nexus Repository](../cicd/nexus.md) · [Kubernetes 비밀값 관리](../../04_security/cloud/kubernetes_secrets_management.md)
@@ -347,6 +347,6 @@ registry garbage-collect --delete-untagged /etc/distribution/config.yml
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

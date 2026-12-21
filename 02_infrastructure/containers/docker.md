@@ -253,17 +253,17 @@ stat -fc %T /sys/fs/cgroup
 
 ### cgroup 네임스페이스 모드
 
-| 모드      | 설명                                       | dockerd 기본값   |
-|-----------|--------------------------------------------|------------------|
-| `host`    | 컨테이너 런타임의 cgroup 네임스페이스 사용 | cgroup v1 호스트 |
-| `private` | 컨테이너 전용 독립 cgroup 네임스페이스     | cgroup v2 호스트 |
+| 모드      | 설명                                     | dockerd 기본값   |
+|-----------|------------------------------------------|------------------|
+| `host`    | Docker 호스트의 cgroup 네임스페이스 사용 | cgroup v1 호스트 |
+| `private` | 컨테이너 전용 독립 cgroup 네임스페이스   | cgroup v2 호스트 |
 
 기본값은 dockerd의 `default-cgroupns-mode` 설정을 따르며, 공식 문서 기준 cgroup v2에서는 `private`, v1에서는 `host`입니다.
 
 ```
 host mode:
-  container A ── shares runtime cgroup namespace
-  container B ── shares runtime cgroup namespace
+  container A ── joins the host cgroup namespace
+  container B ── joins the host cgroup namespace
 
 private mode:
   container A ── own cgroup namespace
@@ -407,6 +407,6 @@ docker system prune -a   # 볼륨 제외 3가지 + 미사용 네트워크 (볼�
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

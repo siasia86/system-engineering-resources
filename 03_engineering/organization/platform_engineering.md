@@ -122,13 +122,13 @@ CNCF WP에서의 정의: "a bundle often described as a golden path" — 빌드,
 
 ### CNCF Platform Maturity (5 Level)
 
-| 레벨 | 이름        | 역량                                                      |
-|------|-------------|-----------------------------------------------------------|
-| L1   | Provisional | 개별 역량 온디맨드 프로비저닝 (compute, DB, identity)     |
-| L2   | Managed     | 서비스 공간 프로비저닝 (파이프라인, 아티팩트, 텔레메트리) |
-| L3   | Scalable    | 서드파티 소프트웨어 + 의존성 자동 프로비저닝              |
-| L4   | Optimizing  | 템플릿 기반 전체 환경 프로비저닝 (web dev, MLOps)         |
-| L5   | Innovating  | 자동 계측 + 기능/성능/비용 관측                           |
+| 레벨 | 이름        | 역량                                                            |
+|------|-------------|-----------------------------------------------------------------|
+| L1   | Provisional | 개별 역량 온디맨드 프로비저닝 (compute, DB, identity)           |
+| L2   | Managed     | 서비스 공간 프로비저닝 (파이프라인, 아티팩트, 텔레메트리)       |
+| L3   | Scalable    | 서드파티 소프트웨어 관리자가 DB 등 의존성을 온디맨드 프로비저닝 |
+| L4   | Optimizing  | 템플릿 기반 전체 환경 프로비저닝 (web dev, MLOps)               |
+| L5   | Innovating  | 배포된 서비스의 기능/성능/비용 관측                             |
 
 > 위 5단계 역량은 CNCF Platforms White Paper의 "Platform maturity" 항목을 정리한 것이며, 단계 이름은 이 문서의 편의 표기입니다. 별도의 CNCF Platform Engineering Maturity Model은 Provisional, Operationalized, Scalable, Optimizing 4단계와 Investment, Adoption, Interfaces, Operations, Measurement 5개 측면으로 평가합니다.
 > — https://tag-app-delivery.cncf.io/whitepapers/platform-eng-maturity-model/
@@ -197,6 +197,6 @@ CNCF WP에서의 정의: "a bundle often described as a golden path" — 빌드,
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

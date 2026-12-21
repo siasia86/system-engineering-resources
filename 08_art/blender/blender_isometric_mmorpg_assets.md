@@ -138,15 +138,16 @@
 
 ## 6. 다듬기와 맵 배치
 
-| 도구                                 | 라이선스           | 갱신       | 별     | 용도                                                |
-|--------------------------------------|--------------------|------------|--------|-----------------------------------------------------|
-| [diivi/aseprite-mcp][asemcp]         | MIT                | 2026-11-29 | 1,137  | agent가 Aseprite API로 픽셀 정리·팔레트·프레임 편집 |
-| [MalloyTheDev/aseprite-mcp][asemcp2] | MIT                | 2026-12-06 | 47     | Aseprite를 화면 없이 실행하고 그린 결과를 측정      |
-| [mapeditor/tiled][tiled]             | GitHub 표기 불명확 | 2026-12-04 | 13,128 | 맵 편집기. 아이소메트릭·엇갈림(staggered) 맵        |
-| [chrisgliddon/tiled-mcp][tiledmcp]   | MIT                | 2026-03-01 | 6      | agent가 Tiled를 조작(시험 단계로 봄)                |
+| 도구                                 | 라이선스                                            | 갱신       | 별     | 용도                                                |
+|--------------------------------------|-----------------------------------------------------|------------|--------|-----------------------------------------------------|
+| [diivi/aseprite-mcp][asemcp]         | MIT                                                 | 2026-11-29 | 1,137  | agent가 Aseprite API로 픽셀 정리·팔레트·프레임 편집 |
+| [MalloyTheDev/aseprite-mcp][asemcp2] | MIT                                                 | 2026-12-06 | 47     | Aseprite를 화면 없이 실행하고 그린 결과를 측정      |
+| [mapeditor/tiled][tiled]             | GPL-2.0-or-later(편집기), BSD-2-Clause(libtiled 등) | 2026-12-04 | 13,128 | 맵 편집기. 아이소메트릭·엇갈림(staggered) 맵        |
+| [chrisgliddon/tiled-mcp][tiledmcp]   | MIT                                                 | 2026-03-01 | 6      | agent가 Tiled를 조작(시험 단계로 봄)                |
 
+- Tiled는 GitHub 라이선스 표기가 "Other"로 나오며, 저장소의 `COPYING` 파일이 디렉터리별 라이선스를 나눠 적습니다(편집기·플러그인은 GPL, 소스 머리말 기준 버전 2 이상, 2026-12-21 확인).
 - Aseprite MCP는 무료지만 Aseprite 자체는 유료 도구입니다.
-- Tiled MCP 저장소들은 별 10개 미만입니다. 맵 생성 규칙(타일 연결, 높이 단차)은 스크립트로 직접 두고 MCP는 보조로 씁니다.
+- Tiled MCP 저장소는 별 10개 미만입니다. 맵 생성 규칙(타일 연결, 높이 단차)은 스크립트로 직접 두고 MCP는 보조로 씁니다.
 - 쿼터뷰 맵에서는 그리기 순서가 중요합니다. 화면 위쪽(먼) 칸부터 아래쪽(가까운) 칸 순서로 그리고, 큰 건물은 여러 칸으로 나누거나 엔진의 정렬 기준점을 바닥 접점에 둡니다.
 - Godot의 TileMap, Unity의 Isometric Tilemap처럼 엔진 자체 아이소메트릭 타일 기능도 있습니다. 이번 조사에서 엔진 공식 문서와는 대조하지 않았습니다.
 
@@ -156,14 +157,15 @@
 
 ## 7. AI 생성의 자리
 
-| LoRA(Hugging Face)                         | 기본 모델       | 표기 라이선스 | 판단                                              |
-|--------------------------------------------|-----------------|---------------|---------------------------------------------------|
-| [ISOMETRIC-REDMOND-FLUXKLEIN9B][redklein]  | FLUX.2 klein 9B | Apache-2.0    | 기본 모델 라이선스를 따로 확인                    |
-| [ISOMETRIC-REDMOND-ZIMAGE][redz]           | Z-Image Turbo   | Apache-2.0    | 같음                                              |
-| [SDXL-LoRA-slider.isometric-view][sdxliso] | SDXL            | MIT           | SDXL은 OpenRAIL++(상업 사용 가능, 사용 제한 조항) |
-| [Flux-Isometric-3D-LoRA][fluxiso]          | FLUX.1 dev      | OpenRAIL-M    | 기본 모델이 비상업 라이선스라 상업 게임에 부적합  |
+| LoRA(Hugging Face)                         | 기본 모델       | 표기 라이선스 | 판단                                                                            |
+|--------------------------------------------|-----------------|---------------|---------------------------------------------------------------------------------|
+| [ISOMETRIC-REDMOND-FLUXKLEIN9B][redklein]  | FLUX.2 klein 9B | Apache-2.0    | 기본 모델 라이선스를 따로 확인                                                  |
+| [ISOMETRIC-REDMOND-ZIMAGE][redz]           | Z-Image Turbo   | Apache-2.0    | 같음                                                                            |
+| [SDXL-LoRA-slider.isometric-view][sdxliso] | SDXL            | MIT           | SDXL은 OpenRAIL++(상업 사용 가능, 사용 제한 조항)                               |
+| [Flux-Isometric-3D-LoRA][fluxiso]          | FLUX.1 dev      | OpenRAIL-M    | 기본 모델 사용 자체가 비상업 한정이라 상업 게임 제작에는 BFL 상업 라이선스 필요 |
 
 - LoRA 라이선스 표기와 기본 모델 라이선스는 별개입니다. 결과물 사용 조건은 둘 다 확인합니다.
+- FLUX.1 [dev] Non-Commercial License v1.1.1은 모델과 파생 모델의 사용·배포를 비상업 목적(수익 활동·최종 사용자 영향·운영 환경 제외)으로 한정합니다(§1(c), §2(b)). 생성 결과물(Outputs)은 §2(d)에서 상업 목적을 포함해 사용할 수 있다고 하지만, 경쟁 모델 학습 금지 같은 예외가 있고 §4(a)는 모델이 만든 데이터의 상업 목적 사용도 금지 항목에 적습니다. 상업 게임 제작 과정에서 모델을 돌리는 일은 비상업 목적에 해당하지 않으므로 상업 라이선스를 받거나 다른 기본 모델을 씁니다([라이선스 원문](https://github.com/black-forest-labs/flux/blob/main/model_licenses/LICENSE-FLUX1-dev), 2026-12-21 확인).
 - 생성은 배경 원화, 건물·지형 콘셉트, 아이콘에 맞습니다. 8방향 캐릭터 시트는 방향·프레임마다 모양이 흔들려 3D 렌더가 낫습니다.
 - 3D 가이드를 렌더하고 AI가 화풍을 덧그리는 중간형은 [게임 에셋 제작 agent skill](../../06_ai_tools/game_skills/game_asset_agent_skills.md)의 spritecast를 참고합니다.
 - 쿼터뷰 8방향 캐릭터·타일셋을 한 번에 만드는 도구는 PixelLab, Ludo.ai 같은 유료 서비스였고, 같은 수준의 오픈소스는 찾지 못했습니다(검색 발췌, 기능·약관 미확인).
@@ -251,6 +253,6 @@
 
 **작성일**: 2026-12-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

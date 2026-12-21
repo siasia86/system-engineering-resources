@@ -37,7 +37,7 @@ S = [x**2 for x in range(5)]
 
 ### 역사
 
-- **1970~1990년대**: SETL·NPL·Miranda·Haskell 등에서 List Comprehension 개념 도입·대중화
+- **1960년대 말~1990년대**: SETL(1960년대 말)·NPL(1977)·Miranda(1985)·Haskell 등에서 List Comprehension 개념 도입·대중화
 - **2000년**: Python 2.0에서 리스트 컴프리헨션 추가 (PEP 202)
 - **2004년**: Python 2.4에서 제너레이터 표현식 추가 (PEP 289)
 - **2008년**: Python 3.0에서 딕셔너리/세트 컴프리헨션 추가 (PEP 274, PEP 3100)
@@ -208,7 +208,7 @@ print(lengths)  # {4, 5, 6}
 # 고유 문자 추출
 text = "hello world"
 unique_chars = {c for c in text if c.isalpha()}
-print(unique_chars)  # {'h', 'e', 'l', 'o', 'w', 'r', 'd'}
+print(unique_chars)  # {'h', 'e', 'l', 'o', 'w', 'r', 'd'} (출력 순서는 실행마다 다를 수 있음)
 
 # 배수 찾기
 multiples = {x for x in range(1, 51) if x % 3 == 0 or x % 5 == 0}
@@ -351,7 +351,7 @@ images = [f for f in files if f.endswith(('.png', '.jpg'))]
 
 # 확장자 추출
 extensions = {f.split('.')[-1] for f in files}
-print(extensions)  # {'txt', 'png', 'csv', 'jpg'}
+print(extensions)  # {'txt', 'png', 'csv', 'jpg'} (순서 보장 없음)
 ```
 
 ### 예제 3: 통계 계산
@@ -384,7 +384,7 @@ text = "Python is powerful and Python is easy"
 # 단어 빈도
 words = text.lower().split()
 freq = {word: words.count(word) for word in set(words)}
-print(freq)  # {'python': 2, 'is': 2, 'powerful': 1, 'and': 1, 'easy': 1}
+print(freq)  # {'python': 2, 'is': 2, 'powerful': 1, 'and': 1, 'easy': 1} (set 순회라 키 순서는 실행마다 다를 수 있음)
 
 # 길이별 그룹화
 by_length = {length: [w for w in words if len(w) == length] 
@@ -587,6 +587,6 @@ result = [process_row(row) for row in matrix if sum(row) > 10]
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

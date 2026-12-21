@@ -123,6 +123,8 @@ sudo nft -f /etc/nftables.conf
 sudo sh -c 'echo "flush ruleset" > /etc/nftables.conf; nft list ruleset >> /etc/nftables.conf'
 ```
 
+`nft list ruleset`은 커널의 전체 규칙을 출력하므로(nft(8)) Docker·libvirt 등이 실행 중에 만든 테이블(iptables-nft로 만든 규칙 포함)도 함께 저장됩니다. 저장한 파일에서 직접 관리하는 테이블만 남기고, 맨 앞의 `flush ruleset`은 다시 적용할 때 이런 도구의 규칙까지 지우므로 해당 서비스를 재시작해 규칙을 다시 만들게 합니다.
+
 ### 기본 구조
 
 ```nft

@@ -174,6 +174,7 @@ spec:
 - PERF 2: How do you select and use compute resources in your workload?
 - PERF 4: How do you select and configure networking resources in your workload?
 - PERF 5: How do your organizational practices and culture contribute to performance efficiency in your workload?
+- 갱신(2026-12-21): 위 출처 URL(`a-performance-efficiency.html`)은 HTTP 404를 돌려줍니다. 같은 경로의 `performance-efficiency.html`은 200이며 제목이 "Performance efficiency - AWS Well-Architected Framework"입니다. PERF 질문 문구는 새 페이지에서 다시 대조하지 않았습니다(미확인).
 
 ## 4. Change Management (확인일: 2026-07-07)
 

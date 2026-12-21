@@ -26,6 +26,7 @@ sources:
 
 - crane v0.22.1(2026-09-04), skopeo v1.25.2(2026-11-16), cosign v3.1.6(2026-11-25), syft v1.57.2(2026-11-16), distribution(registry) v3.1.2(2026-09-24), oras v1.4.0(2026-11-17).
 - 내려받은 crane·cosign·syft는 각 릴리스의 checksums 파일과 sha256 일치.
+- 갱신(2026-12-21): GitHub API에서 `containers/skopeo` 조회가 `podman-container-tools/skopeo`(보관 아님)를 돌려줍니다. 저장소가 `podman-container-tools` 조직으로 옮겨졌으며 위 sources의 옛 URL은 새 위치로 연결됩니다(https://github.com/podman-container-tools/skopeo).
 
 ## 2. 복사 도구
 

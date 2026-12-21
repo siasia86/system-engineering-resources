@@ -25,7 +25,7 @@ herdr는 coding agent가 도는 터미널을 백그라운드 서버에 맡기고
 | 형태          | Rust 단일 바이너리, 기존 터미널 안에서 실행("one rust binary, no electron")                  |
 | 지원 운영체제 | macOS·Linux·Windows(정식 지원, 아래 참고)                                                    |
 | 지원 agent    | Claude Code·Codex·Cursor·OpenCode·Grok 등 터미널에서 도는 agent                              |
-| 확인일        | 2026-12-08                                                                                   |
+| 확인일        | 2026-12-08(GitHub 라이선스·릴리스는 2026-12-21 재확인, 변동 없음)                            |
 
 - 🔵 Windows: 정식 지원입니다. 공식 Windows 문서(제목 "Windows support", 주소는 `/docs/windows-beta/`)가 "Native Windows support is generally available."이라고 적었습니다(확인일 2026-12-08). 같은 문서는 plugin을 preview("best-effort on Windows")로, `herdr terminal attach`·live server handoff·Unix 파일 기술자 넘기기·로컬 pane의 클립보드 이미지 연결·서명된 바이너리(SmartScreen 회피)를 미지원으로 적었습니다.
 
@@ -131,6 +131,6 @@ herdr는 agent CLI를 그대로 터미널에서 돌립니다. agent의 로그인
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

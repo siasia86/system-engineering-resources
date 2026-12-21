@@ -24,10 +24,12 @@ sources:
 
 검증: 1차 varnish-cache.org 문서와 저장소, 2차 `varnish:8` 컨테이너에서 nginx 앞단 캐시를 띄워 두 번째 요청 적중(cache_hit 1)을 확인했습니다.
 
+- 갱신(2026-12-21): GitHub API에서 `varnishcache/varnish-cache`가 보관(`archived: true`) 상태이며 마지막 push는 2026-02-16입니다. README는 "IMPORTANT - THIS REPOSITORY HAS MOVED"와 새 위치 https://code.vinyl-cache.org/vinyl-cache/vinyl-cache 를 안내하고, 기본 branch가 `master`에서 `main`으로 바뀌며 GitHub의 마지막 사용 가능 판은 `last` 태그라고 적습니다(https://vinyl-cache.org/organization/moving.html). 새 위치의 판·태그는 확인하지 않았습니다(미확인).
+
 ---
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-11-23
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -58,31 +58,28 @@ task: ansible playbook 수정
 ## 3. 동작 흐름
 
 ```
-Agent Start                           
-    │                                 
-    v                                 
-┌─────────────────────────┐           
-│ [ -f .kiro-lock ] ?     │           
-└─────────────────────────┘           
-    │              │                  
-   Yes            No                  
-    │              │                  
-    v              v                  
-┌──────────┐  ┌──────────────────────┐
-│ Show     │  │ Create .kiro-lock    │
-│ content  │  │ (user/host/session)  │
-│ + STOP   │  └──────────────────────┘
-└──────────┘           │              
-                       v              
-               ┌──────────────┐       
-               │ Do work      │       
-               └──────────────┘       
-                       │              
-                       v              
-               ┌──────────────┐       
-               │ rm .kiro-lock│       
-               └──────────────┘       
+Agent Start                     
+    │                           
+    v                           
+┌─────────────────────────────┐ 
+│ Create .kiro-lock           │ 
+│ (set -o noclobber, atomic)  │ 
+└─────────────────────────────┘ 
+    │                   │       
+ Exists              Created    
+    │                   │       
+    v                   v       
+┌──────────┐    ┌──────────────┐
+│ Show     │    │ Do work      │
+│ content  │    └──────────────┘
+│ + STOP   │            │       
+└──────────┘            v       
+                ┌──────────────┐
+                │ rm .kiro-lock│
+                └──────────────┘
 ```
+
+확인과 생성을 따로 실행하면 두 agent가 동시에 "lock 없음"을 확인한 뒤 둘 다 lock을 만들 수 있습니다. `set -o noclobber` 상태의 `>` 리디렉션은 파일이 이미 있으면 실패하므로 확인과 생성이 한 번의 동작으로 처리됩니다.
 
 ### 확인 명령어
 
@@ -92,8 +89,17 @@ if [ -f .kiro-lock ]; then
     cat .kiro-lock 2>/dev/null || echo "lock 파일 읽기 권한 없음"
 fi
 
-# lock 획득
-printf "user: $(whoami)\nhost: $(hostname)\nstarted: $(date -Iseconds)\nsession: $(date +%s)\ntask: <작업 요약>\n" > .kiro-lock
+# lock 획득 (noclobber: 이미 있으면 덮어쓰지 않고 실패)
+if ( set -o noclobber
+     printf 'user: %s\nhost: %s\nstarted: %s\nsession: %s\ntask: %s\n' \
+         "$(whoami)" "$(hostname)" "$(date -Iseconds)" "$(date +%s)" "<작업 요약>" \
+         > .kiro-lock
+   ) 2>/dev/null; then
+    echo "lock 획득"
+else
+    echo "다른 agent가 lock 보유 중: 작업 중단" >&2
+    cat .kiro-lock 2>/dev/null || echo "lock 파일 읽기 권한 없음" >&2
+fi
 
 # lock 해제
 rm -f .kiro-lock
@@ -189,6 +195,6 @@ python mutex.py --agent Agent_01 --release --changes "Added validate_input()"
 
 **작성일**: 2026-06-09
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -331,14 +331,14 @@ codex --sandbox workspace-write --ask-for-approval on-request
 codex --sandbox read-only --ask-for-approval on-request
 ```
 
-사용자 입력을 받을 수 없는 CI에서는 승인 요청 없이 지정한 샌드박스 안에서만 실행하도록 설정합니다.
+사용자 입력을 받을 수 없는 CI에서는 `codex exec`에 작업에 필요한 최소 샌드박스만 지정합니다.
 
 ```bash
-codex exec --sandbox read-only -c approval_policy=never "변경 없이 저장소의 위험 요소를 점검해"
-codex exec --sandbox workspace-write -c approval_policy=never "테스트 실패의 최소 수정안을 적용해"
+codex exec --sandbox read-only "변경 없이 저장소의 위험 요소를 점검해"
+codex exec --sandbox workspace-write "테스트 실패의 최소 수정안을 적용해"
 ```
 
-`approval_policy=never`는 승인 프롬프트를 생략하며 샌드박스를 해제하지 않습니다. 샌드박스 밖의 권한이 필요한 작업은 거부될 수 있습니다. `codex exec`의 승인 정책은 `-c approval_policy=...`로 명시합니다. [공식 승인 정책 설명](https://learn.chatgpt.com/docs/agent-approvals-security#run-without-approval-prompts)
+`codex exec`는 기본으로 `read-only` 샌드박스에서 실행합니다. `--full-auto`는 더 이상 지원되지 않으므로 기존 스크립트는 `--sandbox workspace-write`로 바꾸거나, 승인 요청을 자동 검토로 넘기는 `--approve-for-me`(`workspace-write` 샌드박스 사용)를 씁니다. 승인 프롬프트를 끄는 옵션은 `--ask-for-approval never`(`-a never`)이며 샌드박스를 해제하지 않으므로 샌드박스 밖의 권한이 필요한 작업은 거부될 수 있습니다(2026-12-21 확인). [공식 비대화형 실행 설명](https://learn.chatgpt.com/docs/non-interactive-mode#permissions-and-safety), [공식 승인 정책 설명](https://learn.chatgpt.com/docs/agent-approvals-security#run-without-approval-prompts)
 
 🟡 `--sandbox danger-full-access`는 명령의 파일시스템·네트워크 샌드박스 제한을 제거합니다. 이 모드를 사용해야 한다면 격리된 runner, 최소 권한 토큰, 변경 검토 단계를 함께 둡니다.
 
@@ -547,7 +547,7 @@ skill 저장 위치·작성 예제·설치 도구·호출 검증·비활성화�
 - 저장소 공통 규칙은 루트 `AGENTS.md`에 둡니다.
 - 반복 작업은 `/skills`로 목록을 확인하고 `$skill-name`으로 명시적으로 호출합니다.
 - Codex에는 `skill-creator`, `skill-installer` 같은 시스템 Skills가 기본 제공됩니다. 추가 Skills는 별도로 설치하거나 저장소에 배치합니다.
-- 시작 시에는 Skills의 이름·설명 등 메타데이터를 읽고, 명시적으로 호출하거나 작업과 설명이 맞아 선택한 Skill의 `SKILL.md` 본문을 읽습니다. 모든 Skill의 본문을 매번 읽는 것은 아닙니다. [공식 Skills 안내](https://learn.chatgpt.com/docs/build-skills)
+- 시작 시에는 Skills 목록만 읽고, 명시적으로 호출하거나 작업에 맞아 선택한 Skill의 `SKILL.md` 본문을 읽습니다. 모든 Skill의 본문을 매번 읽는 것은 아닙니다. Codex CLI 0.176.0부터 처음 목록에는 기본으로 이름과 위치만 들어가고 description은 빠지므로, 작업이 description에만 드러나는 skill은 명시적으로 호출하거나 이름에 작업을 담습니다. description을 다시 넣으려면 `~/.codex/config.toml`의 `[features]`에 `omit_skill_descriptions = false`를 둡니다(확인일 2026-12-21). [공식 Skills 안내](https://learn.chatgpt.com/docs/build-skills)
 - Codex 공식 Skills 문서에 따라 repository·user·admin·system 위치에서 skills를 찾습니다. 실제 검색 경로와 활성화 상태는 설치 버전·client·관리 정책에 따라 `/skills`와 `config.toml`에서 확인합니다.
 - 일반적인 local 경로는 repository의 `.agents/skills/`, 사용자 `$HOME/.agents/skills/`, admin `/etc/codex/skills/`입니다. `~/.kiro/skills/`는 Codex의 자동 검색 경로로 가정하지 않고, 필요한 경우 skill을 명시적으로 등록·호출합니다.
 
@@ -635,6 +635,6 @@ codex --help
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

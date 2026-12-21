@@ -86,7 +86,7 @@ OWASP LLM Top 10(2026판)의 LLM02 Sensitive Information Disclosure와 LLM03 Exc
 ```
 
 - 한계: Read·Edit deny 규칙은 내장 파일 도구와 Claude Code가 분석할 수 있는 Bash 명령(`cat`, `head`, `tail`, `sed`, `tee` 등)에 적용됩니다. 공식 문서는 우회 예로 "A subprocess that reads or writes files indirectly, like a Python or Node script that opens files itself"를 들고, 운영체제 수준 제한이 필요하면 샌드박스를 켜고 샌드박스 밖 재시도(unsandboxed retry)를 끄라고 안내합니다.
-- 샌드박스는 v2.1.341부터 `~/.ssh`(공개 키·`known_hosts` 제외), `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.gnupg` 같은 흔한 자격증명 위치를 샌드박스 안 명령에서 기본으로 숨깁니다. 다만 npm·GitHub CLI·Git HTTPS·Docker·Kubernetes 자격증명과 환경 변수는 숨기지 않으며("Environment variables ... aren't covered"), 이 목록은 Read 도구와 샌드박스 밖에서 실행되는 명령에는 적용되지 않습니다. 추가로 막을 파일·변수는 `sandbox.credentials`(`files`, `envVars`)에 `deny`로 등록합니다.
+- 샌드박스는 v2.1.341부터 `~/.ssh`(`known_hosts`·`allowed_signers`·공개 키 `*.pub` 최대 100개 제외), `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.gnupg` 같은 흔한 자격증명 위치를 샌드박스 안 명령에서 기본으로 숨깁니다. 다만 npm·GitHub CLI·Git HTTPS·Docker·Kubernetes 자격증명과 환경 변수는 숨기지 않으며("Environment variables ... aren't covered"), 이 목록은 Read 도구와 샌드박스 밖에서 실행되는 명령에는 적용되지 않습니다. 추가로 막을 파일·변수는 `sandbox.credentials`(`files`, `envVars`)에 `deny`로 등록합니다.
 - 공식 문서는 Bash 샌드박스가 보안 경계가 아니라고 밝힙니다("Bash sandboxing isn't a security boundary"). Claude Code 자체가 닿는 범위를 제한하려면 컨테이너·VM에서 실행합니다.
 - `.claudeignore`는 효과가 없습니다("it has no effect"). 그 항목은 `Read` deny 규칙으로 옮깁니다.
 - Claude Code 자체 인증 정보는 macOS Keychain(Keychain 쓰기가 거부되면 `~/.claude/.credentials.json`), Linux에서는 권한 `0600` 파일(`~/.claude/.credentials.json`)에 둡니다. 짧은 수명 토큰은 `apiKeyHelper` 스크립트로 받을 수 있습니다.

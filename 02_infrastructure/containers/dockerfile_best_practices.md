@@ -263,7 +263,9 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
 # 환경변수로 노출
 RUN --mount=type=secret,id=api_token,env=API_TOKEN ./fetch-private-deps.sh
 
-# SSH 에이전트 소켓 사용
+# SSH 에이전트 소켓 사용 (이미지에 git·ssh 클라이언트와 서버 호스트 키가 있어야 함)
+# 호스트 키는 미리 확인한 known_hosts 파일을 넣음 (ssh-keyscan 결과를 검증 없이 믿지 않음)
+COPY known_hosts /root/.ssh/known_hosts
 RUN --mount=type=ssh git clone git@git.example.com:team/private-lib.git
 ```
 
@@ -381,6 +383,6 @@ Dockerfile 변경을 검토할 때 아래 항목을 차례로 확인합니다.
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

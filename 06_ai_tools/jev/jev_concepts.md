@@ -56,7 +56,7 @@ Jev 자체는 대화나 파일 편집을 수행하지 않습니다. 코딩 에�
 
 `network`, `application`, `storage`, `unknown`을 정의하면 코드가 선택 ID를 처리할 수 있습니다. `unknown`의 의미에는 정보 부족과 어느 선택지에도 해당하지 않는 경우를 명시합니다.
 
-이 밖에 이미지 안에서 대상의 위치를 상자 좌표로 답하는 Box 유형이 있으며 Jev 1.14가 필요합니다. 이 문서는 텍스트 판단에 쓰는 Choice·Score·Noul만 다룹니다. [Box](https://docs.typesafe.ai/primitives/box).
+이 밖에 이미지 안에서 대상의 위치를 상자 좌표로 답하는 Box 유형이 있으며 Jev 1.14 이상이 필요합니다. 이미지와 Box는 공식 문서가 운영용 준비 전 단계(Dreamer-ready)로 표시하며, 해당 요청마다 `TypeSafe-Danger-Zone-Images: true` 헤더를 보내야 합니다(확인일 2026-12-21). 이 문서는 텍스트 판단에 쓰는 Choice·Score·Noul만 다룹니다. [Box](https://docs.typesafe.ai/primitives/box), [Images](https://docs.typesafe.ai/images).
 
 ### 3.2 Score
 
@@ -142,6 +142,6 @@ Ticket -> Input validation -> Jev evaluation -> Routing policy -> Queue
 
 **작성일**: 2026-10-01
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -70,6 +70,9 @@ sshd_config는 대부분의 키워드에서 **처음 읽은 값**을 씁니다(s
 ```bash
 # 실제 적용 값 확인 (Include와 기본값까지 반영)
 sudo sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication|ciphers|macs|kexalgorithms) '
+
+# Match 블록까지 반영한 값 확인: -C로 접속 조건을 주지 않으면 Match 블록은 평가되지 않음(sshd(8))
+sudo sshd -T -C user=alice,host=client.example.com,addr=192.0.2.10 | grep -i '^passwordauthentication '
 ```
 
 [⬆ 목차로 돌아가기](#목차)

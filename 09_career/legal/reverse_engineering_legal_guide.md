@@ -109,12 +109,23 @@ AI 에이전트 기반 리버스 엔지니어링 도구(예: [morluto/rea](https
 
 미국 저작권청은 3년마다 §1201 예외를 갱신합니다. 가장 최근 개정은 2024-10-28(89 FR 85446)입니다.
 
-🟡 2026-12-21 확인 기준으로 열 번째 3년 주기 절차(2027 주기)가 진행 중입니다. 저작권청은 2026-10-28 규칙 제정 예고에서 기존 예외 43건 갱신 청원 가운데 1건(의료기기 수리)을 뺀 나머지를 다시 채택하겠다고 밝혔고, 갱신된 예외는 2027년 10월부터 2030년 10월까지 적용됩니다. 또 2026-12-12 제정된 법률(Pub. L. 119-163 §211)이 §1201(a)(1)(C)·(D)를 고쳐 이 절차에서 의회도서관장(Librarian of Congress)을 빼고 저작권청장(Register of Copyrights)이 예외를 정하게 했습니다. 확정 내용은 [copyright.gov 1201](https://www.copyright.gov/1201/2027/)에서 확인합니다.
+🟡 2026-12-21 확인 기준으로 열 번째 3년 주기 절차(2027 주기)가 진행 중이며 결과는 아직 확정되지 않았습니다.
+
+- 저작권청은 2026-10-28 규칙 제정 예고(91 FR 67788)에서 갱신 청원 43건을 검토했고, 기존 예외 가운데 1건(의료기기 수리)을 뺀 나머지의 재채택을 권고할 예정이라고 밝혔습니다. 의료기기 수리 예외는 의미 있는 반대가 있어 새 청원과 같은 절차로 다시 검토합니다.
+- 저작권청 안내에 따르면 갱신된 예외는 3년 더(2027년 10월~2030년 10월) 유지됩니다.
+- 2026-12-12 제정된 Pub. L. 119-163 §211은 하원 통과본 H.R. 10204(Legislative Branch Agencies Clarification Act)를 법률로 제정했습니다. 이 법은 §1201(a)(1)(C)·(D)의 "Librarian (of Congress)"를 "Register of Copyrights"로 바꿔, 의회도서관장 대신 저작권청장이 예외를 정하게 했습니다.
+- 출처(2026-12-21 확인): [copyright.gov 1201 2027 주기](https://www.copyright.gov/1201/2027/), [Federal Register 91 FR 67788](https://www.federalregister.gov/documents/2026/10/28/2026-21939/exemptions-to-permit-circumvention-of-access-controls-on-copyrighted-works), [H.R. 1520 법률 정보(congress.gov)](https://www.congress.gov/bill/119th-congress/house-bill/1520), [H.R. 10204 하원 통과본(govinfo)](https://www.govinfo.gov/content/pkg/BILLS-119hr10204eh/html/BILLS-119hr10204eh.htm). law.cornell.edu 등 2차 조문 사이트는 이 개정을 아직 반영하지 않았을 수 있습니다.
 
 - (b)(18) **선의의 보안 연구**: 적법하게 취득한 기기, 또는 소유자·운영자의 허가를 받은 시스템에서 보안 결함을 시험·조사·수정하기 위한 우회를 허용합니다. 사람과 공공에 피해가 없도록 설계된 환경이어야 하고, 얻은 정보는 주로 보안·안전 향상에 써야 합니다.
 - 같은 조항은 이 예외가 **컴퓨터사기남용법(CFAA) 등 다른 법률의 책임까지 면제하지 않는다**고 명시합니다.
 
-🟡 EU는 소프트웨어 지침(Directive 2009/24/EC) 제6조에서 상호운용성 목적의 디컴파일을 조건부로 허용하는 것으로 알려져 있습니다. 이번 작성 시에는 EUR-Lex 원문을 받지 못해 원문과 대조하지 않았습니다. EU 대상 분석 시 원문을 직접 확인합니다.
+EU 소프트웨어 지침(Directive 2009/24/EC) 제6조(Decompilation)는 독립적으로 만든 프로그램의 상호운용성(interoperability)에 필요한 정보를 얻는 데 코드의 복제·번역이 꼭 필요하면 권리자 허락 없이 디컴파일할 수 있게 합니다(2026-12-21, EU 출판국 원문 대조).
+
+- 조건(제6조 1항): 사용권을 가진 사람(또는 그를 대신해 허락받은 사람)이 하고, 그 정보를 이미 쉽게 얻을 수 없었으며, 상호운용성에 필요한 부분으로 한정해야 합니다.
+- 제한(제6조 2항): 얻은 정보를 상호운용성 외 목적에 쓰거나, 상호운용성에 필요한 경우 외에 남에게 주거나, 표현이 실질적으로 비슷한 프로그램의 개발·생산·판매나 다른 저작권 침해에 쓸 수 없습니다.
+- 제6조 3항은 권리자의 정당한 이익을 부당하게 해치거나 프로그램의 통상적 이용과 충돌하는 방식으로 해석할 수 없다고 정합니다.
+- 제8조는 제6조와 제5조 2항(백업 사본)·3항(동작 관찰·연구·시험)에 어긋나는 계약 조항을 무효(null and void)로 봅니다.
+- 각 회원국은 이 지침을 국내법으로 옮겨 적용하므로, EU 대상 분석 시 해당 국가 법률도 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -195,6 +206,7 @@ AI 에이전트 기반 리버스 엔지니어링 도구(예: [morluto/rea](https
 - 정보통신망법: [law.go.kr](https://www.law.go.kr/법령/정보통신망%20이용촉진%20및%20정보보호%20등에%20관한%20법률) — ★★★☆☆
 - 17 U.S. Code §1201: [law.cornell.edu](https://www.law.cornell.edu/uscode/text/17/1201) — ★★☆☆☆
 - 37 CFR §201.40: [ecfr.gov](https://www.ecfr.gov/current/title-37/chapter-II/subchapter-A/part-201/section-201.40) — ★★★☆☆
+- Directive 2009/24/EC: [EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009L0024) — ★★★☆☆ (확인일 2026-12-21, EU 출판국 `publications.europa.eu/resource/celex/32009L0024` 본문으로 대조)
 - rea DISCLAIMER: [github.com/morluto/rea](https://github.com/morluto/rea/blob/main/DISCLAIMER.md) — ★★★☆☆
 - [DRM 가이드](drm_guide.md), [IP 귀속 가이드](ip_ownership_guide.md), [라이선스 가이드](../../license_guide.md)
 

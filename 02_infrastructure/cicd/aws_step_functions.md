@@ -650,10 +650,9 @@ aws stepfunctions describe-execution \
 
 ### Lambda Mock 연동
 
-Step Functions Local에서 Lambda를 Mock으로 대체합니다.
+Step Functions Local에서 Lambda를 Mock으로 대체합니다. 아래 내용을 `MockConfigFile.json`으로 저장합니다(JSON은 주석을 허용하지 않음).
 
 ```json
-// MockConfigFile.json
 {
   "StateMachines": {
     "TestMachine": {
@@ -733,6 +732,6 @@ aws stepfunctions validate-state-machine-definition \
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

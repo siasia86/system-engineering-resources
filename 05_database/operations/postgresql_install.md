@@ -616,17 +616,17 @@ sudo -u postgres psql -c "SELECT pid, usename, datname, state, query FROM pg_sta
 
 ## 참고 자료
 
-- PostgreSQL Documentation: [Installation](https://www.postgresql.org/docs/current/installation.html) — ★★★☆☆
-- PostgreSQL Documentation: [Client Authentication](https://www.postgresql.org/docs/current/client-authentication.html) — ★★★☆☆
+- PostgreSQL Documentation: [Installation](https://www.postgresql.org/docs/18/installation.html) — ★★★☆☆
+- PostgreSQL Documentation: [Client Authentication](https://www.postgresql.org/docs/18/client-authentication.html) — ★★★☆☆
 - PostgreSQL 18 Documentation: [Password Authentication](https://www.postgresql.org/docs/18/auth-password.html) (MD5 비밀번호 deprecated) — ★★★☆☆ (확인일 2026-11-16)
-- PostgreSQL Documentation: [Server Configuration](https://www.postgresql.org/docs/current/runtime-config.html) — ★★★☆☆
+- PostgreSQL Documentation: [Server Configuration](https://www.postgresql.org/docs/18/runtime-config.html) — ★★★☆☆
 - PostgreSQL: [Versioning Policy](https://www.postgresql.org/support/versioning/) (현재 마이너·지원 종료일) — ★★★☆☆
-- PostgreSQL Documentation: [initdb](https://www.postgresql.org/docs/current/app-initdb.html) (`--locale-provider` 기본값 `libc`) — ★★★☆☆
-- PostgreSQL Documentation: [Locale Support](https://www.postgresql.org/docs/current/locale.html) (libc·ICU·builtin provider) — ★★★☆☆
-- PostgreSQL Documentation: [Lock Management](https://www.postgresql.org/docs/current/runtime-config-locks.html) (`max_locks_per_transaction`) — ★★★☆☆
+- PostgreSQL Documentation: [initdb](https://www.postgresql.org/docs/18/app-initdb.html) (`--locale-provider` 기본값 `libc`) — ★★★☆☆
+- PostgreSQL Documentation: [Locale Support](https://www.postgresql.org/docs/18/locale.html) (libc·ICU·builtin provider) — ★★★☆☆
+- PostgreSQL Documentation: [Lock Management](https://www.postgresql.org/docs/18/runtime-config-locks.html) (`max_locks_per_transaction`) — ★★★☆☆
 - PostgreSQL: [Red Hat family Linux downloads](https://www.postgresql.org/download/linux/redhat/) (EL8만 모듈 비활성화) — ★★★☆☆
 - PostgreSQL 17 Release Notes: [E.12. Release 17](https://www.postgresql.org/docs/17/release-17.html) (builtin collation provider 추가) — ★★★☆☆
-- PostgreSQL Documentation: [CREATE DATABASE](https://www.postgresql.org/docs/current/sql-createdatabase.html) (`BUILTIN_LOCALE`) — ★★★☆☆
+- PostgreSQL Documentation: [CREATE DATABASE](https://www.postgresql.org/docs/18/sql-createdatabase.html) (`BUILTIN_LOCALE`) — ★★★☆☆
 - [rdbms_replication.md](./rdbms_replication.md)
 
 ---

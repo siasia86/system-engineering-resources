@@ -142,6 +142,8 @@ with DAG(
 
 ### TaskFlow API (Airflow 2.0+, 권장)
 
+🔵 TaskFlow API는 Airflow 2.0에서 도입되었고, 아래 `airflow.sdk` import 경로는 Airflow 3.0 이상 기준입니다.
+
 ```python
 from airflow.sdk import dag, task
 from datetime import datetime
@@ -176,16 +178,16 @@ my_pipeline()
 
 ### 주요 내장 Operator
 
-| Operator                  | 용도               | 패키지                       |
-|---------------------------|--------------------|------------------------------|
-| `BashOperator`            | 쉘 명령 실행       | airflow.providers.standard   |
-| `PythonOperator`          | Python 함수 실행   | airflow.providers.standard   |
-| `EmailOperator`           | 이메일 발송        | airflow.providers.smtp       |
-| `HttpOperator`            | HTTP 요청          | airflow.providers.http       |
-| `S3ToRedshiftOperator`    | S3 → Redshift 로드 | airflow.providers.amazon     |
-| `SQLExecuteQueryOperator` | SQL 쿼리 실행      | airflow.providers.common.sql |
-| `KubernetesPodOperator`   | K8s Pod 실행       | airflow.providers.cncf       |
-| `SparkSubmitOperator`     | Spark Job 제출     | airflow.providers.apache     |
+| Operator                  | 용도               | 패키지                            |
+|---------------------------|--------------------|-----------------------------------|
+| `BashOperator`            | 쉘 명령 실행       | airflow.providers.standard        |
+| `PythonOperator`          | Python 함수 실행   | airflow.providers.standard        |
+| `EmailOperator`           | 이메일 발송        | airflow.providers.smtp            |
+| `HttpOperator`            | HTTP 요청          | airflow.providers.http            |
+| `S3ToRedshiftOperator`    | S3 → Redshift 로드 | airflow.providers.amazon          |
+| `SQLExecuteQueryOperator` | SQL 쿼리 실행      | airflow.providers.common.sql      |
+| `KubernetesPodOperator`   | K8s Pod 실행       | airflow.providers.cncf.kubernetes |
+| `SparkSubmitOperator`     | Spark Job 제출     | airflow.providers.apache.spark    |
 
 🟡 Airflow 3.0부터 Bash·Python Operator와 FileSensor는 `apache-airflow-providers-standard`로 옮겨졌습니다. `airflow.operators.*` 경로는 폐기 예정(deprecated)이며, `PostgresOperator`는 postgres provider 6.0.0에서 제거되어 `SQLExecuteQueryOperator`로 대체합니다.
 
@@ -653,7 +655,7 @@ aws secretsmanager create-secret   --name "airflow/connections/my_postgres"   --
 # HashiCorp Vault
 # airflow.cfg
 # backend = airflow.providers.hashicorp.secrets.vault.VaultBackend
-# backend_kwargs = {"connections_path": "airflow/connections", "variables_path": "airflow/variables", "url": "http://vault:8200", "token": "..."}
+# backend_kwargs = {"connections_path": "airflow/connections", "variables_path": "airflow/variables", "url": "https://vault.example.com:8200", "token": "..."}
 ```
 
 ### Secret Backend 조회 순서
@@ -844,6 +846,6 @@ airflow tasks states-for-dag-run my_dag manual__2026-04-27T00:00:00+00:00
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

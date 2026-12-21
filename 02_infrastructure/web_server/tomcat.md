@@ -3,7 +3,7 @@
 
 Java 웹 애플리케이션(WAR)을 실행하는 서블릿 컨테이너입니다. 앞단에는 보통 Nginx·Apache·HAProxy 같은 웹 서버나 로드 밸런서를 두고 Tomcat은 애플리케이션을 실행합니다. 이 문서만으로 버전 고르기 → 설치·실행 → 앱 배포 → 운영 설정 → 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준 버전: Tomcat 11.0.29, 10.1.62, 9.0.124 (2026-11-23 확인)
+- 기준 버전: Tomcat 11.0.30, 10.1.63, 9.0.125 (2026-12-21 tomcat.apache.org 확인)
 - 예제 시험: 2026-11-23, `tomcat:11-jre21` 컨테이너(Server 11.0.29, JVM 21.0.13)에서 3·4절과 6절 1~3번을 실행해 확인
 
 ## 목차
@@ -20,9 +20,9 @@ Java 웹 애플리케이션(WAR)을 실행하는 서블릿 컨테이너입니다
 
 | 계열 | 최신 버전 | 고르는 기준                      |
 |------|-----------|----------------------------------|
-| 11.0 | 11.0.29   | 새 프로젝트 (Jakarta EE 11 계열) |
-| 10.1 | 10.1.62   | Jakarta EE 10 기준으로 만든 앱   |
-| 9.0  | 9.0.124   | `javax.*` 패키지를 쓰는 옛 앱    |
+| 11.0 | 11.0.30   | 새 프로젝트 (Jakarta EE 11 계열) |
+| 10.1 | 10.1.63   | Jakarta EE 10 기준으로 만든 앱   |
+| 9.0  | 9.0.125   | `javax.*` 패키지를 쓰는 옛 앱    |
 
 Tomcat 10부터 패키지 이름이 `javax.*`에서 `jakarta.*`로 바뀌었습니다. `javax.*`로 만든 앱을 10 이상에 올리면 실행되지 않으므로, 앱이 어느 쪽인지 먼저 확인합니다. 계열별로 필요한 Java 버전은 공식 Which Version 표를 확인합니다.
 
@@ -38,7 +38,7 @@ docker run -d --name tomcat -p 8080:8080 tomcat:11-jre21
 
 # 직접 설치 (Java 설치 후 공식 배포 파일)
 sudo apt-get install -y openjdk-21-jre-headless
-VER=11.0.29
+VER=11.0.30
 curl -fsSLO "https://dlcdn.apache.org/tomcat/tomcat-11/v${VER}/bin/apache-tomcat-${VER}.tar.gz"
 curl -fsSLO "https://dlcdn.apache.org/tomcat/tomcat-11/v${VER}/bin/apache-tomcat-${VER}.tar.gz.sha512"
 sha512sum -c "apache-tomcat-${VER}.tar.gz.sha512"
@@ -163,6 +163,6 @@ COPY myapp.war /usr/local/tomcat/webapps/ROOT.war
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

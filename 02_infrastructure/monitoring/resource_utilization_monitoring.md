@@ -278,25 +278,26 @@ sudo sysctl -p /etc/sysctl.d/99-tuning.conf
 dmesg | grep -i oom
 journalctl -k | grep -i "out of memory"
 
-# 특정 프로세스의 OOM 점수 확인 (낮을수록 kill 대상에서 제외)
-cat /proc/$(pgrep game_server)/oom_score
+# 특정 프로세스의 OOM 점수 확인 (높을수록 먼저 종료 대상이 됨)
+# (pgrep이 PID를 여러 개 돌려줄 수 있으므로 PID마다 처리합니다. -x는 이름이 정확히 같은 프로세스만 고릅니다)
+for pid in $(pgrep -x game_server); do echo "$pid $(cat /proc/$pid/oom_score)"; done
 
 # 게임 서버 프로세스를 OOM Killer 대상에서 보호
-echo -1000 | sudo tee /proc/$(pgrep game_server)/oom_score_adj
+for pid in $(pgrep -x game_server); do echo -1000 | sudo tee /proc/$pid/oom_score_adj; done
 ```
 
 - `/proc/<PID>/oom_score_adj` 값은 프로세스가 재시작되면 사라집니다. systemd 서비스라면 유닛에 `OOMScoreAdjust=`를 둡니다.
 - `-1000`은 그 프로세스를 OOM Killer 대상에서 완전히 뺍니다. 메모리가 새는 프로세스에 주면 sshd 같은 다른 프로세스가 대신 종료될 수 있으므로 `-500`처럼 낮추는 정도부터 검토합니다.
-- `pgrep`이 PID를 여러 개 돌려주면 위 경로가 깨집니다. 이름이 겹치면 `pgrep -o`(가장 오래된 프로세스) 등으로 하나를 고릅니다.
+- `/proc/$(pgrep 이름)/...` 형태는 `pgrep`이 PID를 여러 개 돌려주면 경로가 깨집니다. 위처럼 PID마다 반복하거나, 하나만 다루려면 `pgrep -o`(가장 오래된 프로세스) 등으로 고릅니다.
 
 ### 프로세스 File Descriptor 모니터링
 - 게임 서버는 동시 접속자 수만큼 소켓 FD를 사용하므로 고갈에 주의해야 합니다.
 ```bash
-# 게임 서버 프로세스의 FD 사용 현황
-ls /proc/$(pgrep game_server)/fd | wc -l
+# 게임 서버 프로세스의 FD 사용 현황 (PID마다)
+for pid in $(pgrep -x game_server); do echo "$pid $(ls /proc/$pid/fd | wc -l)"; done
 
 # 프로세스별 FD 제한 확인
-cat /proc/$(pgrep game_server)/limits | grep "open files"
+for pid in $(pgrep -x game_server); do echo "$pid $(grep 'open files' /proc/$pid/limits)"; done
 
 # 시스템 전체 FD 사용 현황
 cat /proc/sys/fs/file-nr

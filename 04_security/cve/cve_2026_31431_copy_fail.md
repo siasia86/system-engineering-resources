@@ -37,16 +37,18 @@
 
 ## 2. 취약점 상세
 
-> 출처: [NVD CVE-2026-31431](https://nvd.nist.gov/vuln/detail/CVE-2026-31431) / [커널 패치 커밋](https://git.kernel.org/stable/c/a664bf3d603dc3bdcf9ae47cc21e0daec706d7a5) / [Copy Fail PoC](https://copy.fail/)
+> 출처: [NVD CVE-2026-31431](https://nvd.nist.gov/vuln/detail/CVE-2026-31431) / [커널 패치 커밋](https://git.kernel.org/stable/c/a664bf3d603dc3bdcf9ae47cc21e0daec706d7a5) / [Copy Fail PoC](https://copy.fail/) / [Xint 분석 글](https://xint.io/blog/copy-fail-linux-distributions) (확인일 2026-12-21)
 
-`algif_aead`에서 in-place 복호화 시 `skb_cloned()` 체크만 수행하고 `skb_has_frag_list()` / `skb_has_shared_frag()` 는 체크하지 않습니다. `splice()`로 UDP 소켓에 연결된 shared frag 페이지를 AEAD 복호화 경로에 전달하면 **page cache를 직접 덮어쓸 수 있어 권한 상승**이 가능합니다.
+2017년 `algif_aead`에 추가된 in-place 최적화(`72548b093ee3`)는 복호화 때 tag 영역 페이지를 복사하지 않고 `sg_chain()`으로 참조 연결한 뒤 `req->src = req->dst`로 설정합니다. 사용자가 읽을 수 있는 파일을 `splice()`로 pipe를 거쳐 AF_ALG 소켓에 넣으면 그 파일의 page cache 페이지가 쓰기 가능한 출력 scatterlist에 들어갑니다. 이때 `authencesn` 템플릿이 출력 경계 뒤(`dst[assoclen + cryptlen]`)에 4바이트 scratch 값을 쓰면서 **읽기 전용 파일의 page cache를 4바이트씩 덮어쓸 수 있어 권한 상승**이 가능합니다. 인증 실패로 `recvmsg()`가 오류를 돌려도 쓰기는 남고, 디스크 파일은 바뀌지 않아 디스크 기준 무결성 검사로는 드러나지 않습니다(Xint 분석 글). 수정 커밋은 `algif_aead`를 out-of-place 동작으로 되돌립니다.
 
 ```
-splice() → UDP socket → shared frag pages
-                              ↓
-                    algif_aead decrypt (in-place)
-                              ↓
-                    page cache overwrite → privilege escalation
+page cache pages -> splice() -> AF_ALG (TX)
+                                |
+                                v
+                      algif_aead decrypt (in-place)
+                                |
+                                v
+                      page cache overwrite -> privilege escalation
 ```
 
 - **패치 커밋**: `a664bf3d603d` (mainline, v7.0-rc7)
@@ -138,16 +140,26 @@ lsmod | grep "^algif_aead"   # 3번째 열(Used by)이 0보다 크면 AF_ALG 소
 
 **Step 2. 언로드 및 blacklist 등록**
 
+`/etc/modprobe.d/`의 `install` 지시는 모듈로 빌드된 경우(`=m`)에만 효과가 있습니다. 커널에 내장된 경우(`=y`)에는 `rmmod`와 blacklist가 아무 효과가 없으므로 먼저 빌드 방식을 확인합니다.
+
+```bash
+grep CONFIG_CRYPTO_USER_API_AEAD /boot/config-$(uname -r)
+# =m → 아래 명령으로 언로드·차단
+# =y → 내장. blacklist 효과 없음 (아래 참고)
+```
+
 ```bash
 sudo rmmod algif_aead 2>/dev/null || true
 echo "install algif_aead /bin/false" | sudo tee /etc/modprobe.d/disable-algif-aead.conf
 ```
 
+내장(`=y`)인 경우에는 패치된 커널로 업데이트하는 것이 우선입니다. 그 전까지는 커널 부팅 인자 `initcall_blacklist=algif_aead_init`으로 해당 초기화 함수를 실행하지 않게 하거나(재부팅 필요, [kernel-parameters](https://docs.kernel.org/admin-guide/kernel-parameters.html); 이 인자는 `CONFIG_KALLSYMS`가 켜진 커널에서만 동작하며 꺼져 있으면 경고만 남기고 무시됩니다, `init/main.c`), seccomp 등으로 AF_ALG 소켓 생성을 막습니다(Xint 분석 글). 적용 방법은 배포판 보안 공지를 함께 확인합니다.
+
 **Step 3. 결과 확인**
 
 ```bash
 lsmod | grep "^algif_aead"
-# 출력 없으면 정상
+# 출력 없으면 정상 (=m인 경우만 의미 있음. =y 내장은 lsmod에 나오지 않음)
 ```
 
 ### 배포판별 보안 공지
@@ -217,6 +229,6 @@ for v in sorted(linux,key=lambda x:x['dateAdded'],reverse=True)[:5]:
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

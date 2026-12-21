@@ -14,7 +14,7 @@
 ## 주요 문서
 
 - [ai_agent_sandbox_concepts.md](./hardening/ai_agent_sandbox_concepts.md) — 샌드박스·ACL·실행 승인과 원격 운영 안전장치
-- [linux_hardening.md](./hardening/linux_hardening.md) — CIS 벤치마크 기반 강화
+- [linux_hardening.md](./hardening/linux_hardening.md) — sysctl, 불필요 서비스 제거, 파일 권한·umask, auditd, PAM, SELinux·AppArmor
 - [ssh_security.md](./hardening/ssh_security.md) — SSH 키 관리, 2FA, 포트 변경
 - [ddos_defense_architecture.md](./cloud/ddos_defense_architecture.md) — 다층 DDoS 방어 아키텍처
 - [aws_key_management/](./cloud/aws_key_management/README.md) — AWS KMS, 사용자 지정 키 저장소, CloudHSM, Payment Cryptography, ACM·Private CA 선택 기준
@@ -53,6 +53,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-18
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

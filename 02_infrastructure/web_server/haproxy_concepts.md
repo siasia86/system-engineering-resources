@@ -304,7 +304,7 @@ client --> [frontend maxconn] --> [backend] --> [server maxconn] --> server
 설정을 바꾸면 프로세스를 재시작하지 않고 reload합니다.
 
 1. master가 `SIGUSR2`(systemd `reload`)나 master CLI `reload` 명령을 받습니다.
-2. master가 설정을 다시 읽고 새 worker를 띄웁니다. listen socket은 master가 새 worker에 넘겨주므로 포트를 다시 bind하는 틈이 없습니다.
+2. master가 설정을 다시 읽고 새 worker를 띄웁니다. listen socket은 master가 새 worker에 넘겨주므로(`-x sockpair@` 자동 사용) 포트를 다시 bind하는 틈이 없습니다. master-worker 모드에서는 stats socket의 `expose-fd listeners`가 필요하지 않고, 이 설정은 master-worker 없이 이전 프로세스에서 socket을 받을 때 씁니다.
 3. 이전 worker는 새 연결을 받지 않고 처리 중인 연결이 끝나면 종료합니다.
 
 | 방법                       | 결과 확인                                    |
@@ -314,7 +314,7 @@ client --> [frontend maxconn] --> [backend] --> [server maxconn] --> server
 
 - 설정 문법이 틀리면 새 worker를 띄우지 않고 이전 worker가 계속 동작합니다. reload 실패가 곧 중단은 아니지만, 바뀐 설정이 적용되지 않은 상태가 남습니다.
 - 연결이 오래 유지되는 서비스(WebSocket, DB 프록시)는 이전 worker가 오래 남습니다. 메모리 사용이 reload 횟수만큼 늘 수 있으므로 `hard-stop-after`로 상한을 둡니다.
-- 3.0부터 `stats-file`로 저장해 둔 통계 카운터를 시작 시 다시 읽을 수 있고, 3.3부터는 `shm-stats-file`(공유 메모리, GUID가 있는 객체)로 reload 뒤에도 카운터를 이어서 유지할 수 있습니다.
+- 3.0부터 `stats-file`로 저장해 둔 통계 카운터를 시작 시 다시 읽을 수 있고, 3.3에서 실험 기능(`EXPERIMENTAL`)으로 들어온 `shm-stats-file`(공유 메모리, GUID가 있는 객체)로 reload 뒤에도 카운터를 이어서 유지할 수 있습니다. 3.4 설명서에서는 실험 표시가 빠졌습니다. 정상 종료하면 공유 메모리가 해제되어 카운터가 초기화됩니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -347,6 +347,7 @@ client --> [frontend maxconn] --> [backend] --> [server maxconn] --> server
 - HAProxy 3.4 Starter Guide: [docs.haproxy.org/3.4/intro.html](https://docs.haproxy.org/3.4/intro.html) — ★★★☆☆
 - HAProxy 3.4 Configuration Manual: [docs.haproxy.org/3.4/configuration.html](https://docs.haproxy.org/3.4/configuration.html) — ★★★☆☆
 - HAProxy 3.4 Management Guide: [docs.haproxy.org/3.4/management.html](https://docs.haproxy.org/3.4/management.html) — ★★★☆☆
+- HAProxy 3.3 Configuration Manual(`shm-stats-file` 실험 표시 확인, 2026-12-21): [docs.haproxy.org/3.3/configuration.html](https://docs.haproxy.org/3.3/configuration.html) — ★★★☆☆
 - HAProxy 3.0 Configuration Manual(`stats-file` 도입 확인): [docs.haproxy.org/3.0/configuration.html](https://docs.haproxy.org/3.0/configuration.html) — ★★★☆☆
 - 확인 기록: [웹 서버 참조 노트 3절](../../_reference/web_server_official_notes.md#3-haproxy)
 - 관련 문서: [HAProxy 설치 가이드](./haproxy_install.md), [HAProxy 운영 가이드](./haproxy_operations_guide.md), [HAProxy + Keepalived 이중화](./haproxy_keepalived_ha.md), [로드 밸런서 테스트](../../01_fundamentals/cs/web_testing/load_balancer_testing.md)
@@ -366,6 +367,6 @@ client --> [frontend maxconn] --> [backend] --> [server maxconn] --> server
 
 **작성일**: 2026-11-06
 
-**마지막 업데이트**: 2026-11-09
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

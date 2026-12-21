@@ -288,7 +288,19 @@ aws cloudhsmv2 initialize-cluster \
   --trust-anchor file://customerRootCA.crt
 ```
 
-운영 클러스터의 루트 CA 키는 신뢰할 수 있는 난수원으로, 오프라인 HSM 같은 안전한 곳에서 만들도록 공식 문서가 권장합니다. 활성화 전에는 발급 인증서(`customerRootCA.crt` 또는 체인 파일)를 클라이언트의 기본 위치에 복사합니다. `cluster activate`를 실행하면 unactivated admin이 새 비밀번호를 정하고 admin이 됩니다.
+운영 클러스터의 루트 CA 키는 신뢰할 수 있는 난수원으로, 오프라인 HSM 같은 안전한 곳에서 만들도록 공식 문서가 권장합니다. 중간 CA 체인으로 서명했다면 `--trust-anchor`에 `customerRootCA.crt` 대신 체인 파일(`chainCA.crt`)을 넘깁니다.
+
+활성화 전에는 발급 인증서(`customerRootCA.crt` 또는 `chainCA.crt`)를 클러스터에 접속하는 모든 EC2 클라이언트의 기본 위치(Linux `/opt/cloudhsm/etc/`)에 복사하고, `/opt/cloudhsm/etc/cloudhsm-cli.cfg`의 인증서 파일 이름이 복사한 파일과 같은지 확인합니다. `cluster activate`를 실행하면 `unactivated-admin` 역할의 admin이 새 비밀번호를 정하고 `admin` 역할이 됩니다.
+
+```bash
+/opt/cloudhsm/bin/cloudhsm-cli interactive
+aws-cloudhsm > user list          # admin의 role이 unactivated-admin인지 확인
+aws-cloudhsm > cluster activate   # 초기 admin 비밀번호 입력·확인
+aws-cloudhsm > user list          # role이 admin으로 바뀌었는지 확인
+aws-cloudhsm > quit
+```
+
+정한 비밀번호는 비밀번호 기록지에 적어 안전한 곳과 오프사이트에 보관하도록 공식 문서가 권장합니다([클러스터 활성화](https://docs.aws.amazon.com/cloudhsm/latest/userguide/activate-cluster.html), 확인일 2026-12-21).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -296,13 +308,16 @@ aws cloudhsmv2 initialize-cluster \
 
 ## 10. 비용
 
-| 항목                  | 요금                                               |
-|-----------------------|----------------------------------------------------|
-| 선불 비용             | 없음                                               |
-| HSM                   | HSM마다 시간당 요금(부분 시간 포함), 리전별로 다름 |
-| HSM이 없는 클러스터   | 과금 안 함                                         |
-| 자동 백업 보관        | 과금 안 함                                         |
-| KMS 키 저장소로 쓸 때 | CloudHSM 요금 + KMS 키·요청 요금                   |
+| 항목                     | 요금                                               |
+|--------------------------|----------------------------------------------------|
+| 선불 비용                | 없음                                               |
+| HSM                      | HSM마다 시간당 요금(부분 시간 포함), 리전별로 다름 |
+| HSM이 없는 클러스터      | 과금 안 함                                         |
+| 자동 백업 보관           | 과금 안 함                                         |
+| KMS 키 저장소로 쓸 때    | CloudHSM 요금 + KMS 키·요청 요금                   |
+| HSM 네트워크 데이터 전송 | 별도 과금                                          |
+
+요금표·FAQ 확인일: 2026-12-21.
 
 **원문 인용과 풀이**
 
@@ -319,7 +334,7 @@ HSM을 만든 때부터 지울 때까지 HSM 대수만큼 시간당 요금이 �
 > "nor are you billed for our automatic storage of encrypted backups"
 > — [AWS CloudHSM FAQs](https://aws.amazon.com/cloudhsm/faqs/) (일부 발췌)
 
-HSM이 0대인 클러스터와 자동 백업 보관에는 요금이 없습니다. 월말에만 코드 서명을 하는 식의 작업은 필요할 때 HSM을 만들고 끝나면 지워 비용을 줄일 수 있다고 모범 사례 문서가 안내합니다. 새 HSM에는 최신 백업이 복원됩니다.
+HSM이 0대인 클러스터와 자동 백업 보관에는 요금이 없습니다. 같은 FAQ 답은 HSM과 주고받는 네트워크 데이터 전송 요금은 따로 붙는다고 덧붙입니다. 월말에만 코드 서명을 하는 식의 작업은 필요할 때 HSM을 만들고 끝나면 지워 비용을 줄일 수 있다고 모범 사례 문서가 안내합니다. 새 HSM에는 최신 백업이 복원됩니다.
 
 > "If using AWS CloudHSM, standard AWS CloudHSM charges apply."
 > — [AWS KMS pricing](https://aws.amazon.com/kms/pricing/)
@@ -372,7 +387,7 @@ KMS 사용자 지정 키 저장소로 쓰면 KMS 키 요금(키당 월 $1, 시�
 
 ## 13. 확인 범위
 
-아래 AWS 공식 문서에서 이 문서의 내용과 인용문을 대조했습니다(마지막 대조 2026-12-15). CLI 명령과 초기화 절차는 실제 계정에서 실행해 보지 않았습니다.
+아래 AWS 공식 문서에서 이 문서의 내용과 인용문을 대조했습니다(마지막 대조 2026-12-15, 9·10절은 2026-12-21). CLI 명령과 초기화 절차는 실제 계정에서 실행해 보지 않았습니다.
 
 | 내용                                                  | 확인 결과                       |
 |-------------------------------------------------------|---------------------------------|
@@ -440,6 +455,6 @@ KMS 사용자 지정 키 저장소로 쓰면 KMS 키 요금(키당 월 $1, 시�
 
 **작성일**: 2026-12-15
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

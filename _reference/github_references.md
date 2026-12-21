@@ -98,6 +98,8 @@ gstack은 README에 Codex host 설치를 안내합니다. `/codex`를 통한 외
 
 [openai/skills](https://github.com/openai/skills)는 27,853 stars이며, 2026-10-03 README에 deprecated 안내와 `openai/plugins` 후속 링크가 있습니다. 과거 자료의 출처를 확인할 때 참고하고, 새 OpenAI plugin 예제는 후속 저장소에서 확인합니다.
 
+- 갱신(2026-12-21): GitHub API에서 `VoltAgent/awesome-agent-skills` 조회가 `VoltAgent/claude-code-skills`(보관 아님)를 돌려줍니다. 저장소 이름이 바뀌었으며 위 표의 옛 URL은 새 이름으로 연결됩니다(https://github.com/VoltAgent/claude-code-skills). 표의 stars 값은 갱신하지 않았습니다.
+
 ### 1.4. Windows에서 확인할 범위
 
 gstack README는 Windows 11의 Git Bash 또는 WSL 사용과 Bun·Node.js를 안내합니다. Windows의 일부 기능에는 PowerShell·C++ build 도구 등 추가 조건이 있으며, macOS용 브라우저 연동과 Windows의 브라우저 실행 방식도 다릅니다.

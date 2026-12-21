@@ -31,17 +31,17 @@ Jenkins: CI/CD 파이프라인 및 빌드 자동화 도구
 
 ## 2. 상세 비교
 
-| 항목      | Ansible                     | Jenkins                                  |
-|-----------|-----------------------------|------------------------------------------|
-| 주요 목적 | 인프라 자동화, 서버 설정    | CI/CD 파이프라인, 빌드 자동화            |
-| 실행 방식 | Push (명령 실행)            | Pull (트리거 기반)                       |
-| 에이전트  | 불필요 (SSH 사용)           | 필요 (Jenkins Agent)                     |
-| 설정 언어 | YAML                        | Groovy (Pipeline)                        |
-| 학습 곡선 | 쉬움                        | 중간                                     |
-| GUI       | 기본 CLI (AWX·AAP는 Web UI) | 있음 (Web UI)                            |
-| 상태 관리 | 멱등성 보장                 | 파이프라인 상태 관리                     |
-| Git 연동  | 수동                        | 자동 (Webhook, Polling)                  |
-| 히스토리  | 제한적                      | 완전한 빌드 히스토리(Full Build History) |
+| 항목      | Ansible                                            | Jenkins                                  |
+|-----------|----------------------------------------------------|------------------------------------------|
+| 주요 목적 | 인프라 자동화, 서버 설정                           | CI/CD 파이프라인, 빌드 자동화            |
+| 실행 방식 | Push (명령 실행)                                   | Pull (트리거 기반)                       |
+| 에이전트  | 불필요 (SSH 사용)                                  | Agent 권장 (built-in 노드 빌드는 비권장) |
+| 설정 언어 | YAML                                               | Groovy (Pipeline)                        |
+| 학습 곡선 | 쉬움                                               | 중간                                     |
+| GUI       | 기본 CLI (AWX·AAP는 Web UI)                        | 있음 (Web UI)                            |
+| 상태 관리 | 대부분 모듈이 멱등 (`command`·`shell`은 직접 보장) | 파이프라인 상태 관리                     |
+| Git 연동  | 수동                                               | 자동 (Webhook, Polling)                  |
+| 히스토리  | 제한적                                             | 완전한 빌드 히스토리(Full Build History) |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -76,9 +76,14 @@ Jenkins: CI/CD 파이프라인 및 빌드 자동화 도구
         src: backup.py
         dest: /opt/backup.py
     
+    - name: Copy requirements
+      copy:
+        src: requirements.txt
+        dest: /opt/requirements.txt
+    
     - name: Install packages
       pip:
-        requirements: requirements.txt
+        requirements: /opt/requirements.txt
     
     - name: Start service
       systemd:
@@ -337,13 +342,13 @@ pipeline {
     
     - name: Copy backup script
       copy:
-        src: ../../backup.py
+        src: "{{ playbook_dir }}/../backup.py"   # ansible/ 위 프로젝트 루트의 파일
         dest: "{{ install_dir }}/backup.py"
         mode: '0755'
     
     - name: Copy requirements
       copy:
-        src: ../../requirements.txt
+        src: "{{ playbook_dir }}/../requirements.txt"
         dest: "{{ install_dir }}/requirements.txt"
     
     - name: Create virtual environment
@@ -632,7 +637,7 @@ pipeline {
 - 서버 설정 및 배포 도구
 - SSH 기반, 에이전트 불필요
 - YAML로 작성
-- 멱등성 보장
+- 대부분 모듈이 멱등 (`command`·`shell`은 `creates` 등으로 직접 보장)
 - "어떻게 배포할 것인가"
 
 **Jenkins:**
@@ -677,6 +682,6 @@ pipeline {
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

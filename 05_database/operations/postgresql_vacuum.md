@@ -1,7 +1,7 @@
 # PostgreSQL VACUUM과 autovacuum 운영
 <!-- reference: _reference/postgresql_official_notes.md -->
 
-PostgreSQL의 MVCC 구조에서 생기는 죽은 튜플(dead tuple)과 테이블 비대(bloat), 트랜잭션 ID 랩어라운드(wraparound)를 관리하는 VACUUM과 autovacuum을 다룹니다. 기준 버전은 PostgreSQL 18 문서(18.7, 2026-11-16 확인)입니다.
+PostgreSQL의 MVCC 구조에서 생기는 죽은 튜플(dead tuple)과 테이블 비대(bloat), 트랜잭션 ID 랩어라운드(wraparound)를 관리하는 VACUUM과 autovacuum을 다룹니다. 기준 버전은 PostgreSQL 18 문서(18.7, 2026-12-21 확인)입니다. PostgreSQL 19(19.0)가 2026-11-19에 출시되어 공식 문서의 `current` 경로는 19를 가리키므로, 참고 자료는 18 문서 경로로 적었습니다.
 
 ## 목차
 
@@ -338,10 +338,11 @@ idle_in_transaction_session_timeout = '10min'
 - [rdbms_tuning.md](./rdbms_tuning.md) — 튜닝 종합
 - [rdbms_transaction.md](../rdbms/rdbms_transaction.md) — 트랜잭션과 MVCC
 - [rdbms_lock.md](../rdbms/rdbms_lock.md) — 잠금
-- PostgreSQL Routine Vacuuming: [postgresql.org/docs/current/routine-vacuuming.html](https://www.postgresql.org/docs/current/routine-vacuuming.html) — ★★★☆☆ (확인일 2026-11-16)
-- PostgreSQL Automatic Vacuuming 설정: [postgresql.org/docs/current/runtime-config-autovacuum.html](https://www.postgresql.org/docs/current/runtime-config-autovacuum.html) — ★★★☆☆ (확인일 2026-11-16)
-- PostgreSQL VACUUM: [postgresql.org/docs/current/sql-vacuum.html](https://www.postgresql.org/docs/current/sql-vacuum.html) — ★★★☆☆ (확인일 2026-11-16)
-- PostgreSQL Progress Reporting: [postgresql.org/docs/current/progress-reporting.html](https://www.postgresql.org/docs/current/progress-reporting.html) — ★★★☆☆ (확인일 2026-11-16)
+- PostgreSQL 18 Routine Vacuuming: [postgresql.org/docs/18/routine-vacuuming.html](https://www.postgresql.org/docs/18/routine-vacuuming.html) — ★★★☆☆ (확인일 2026-12-21)
+- PostgreSQL 18 Automatic Vacuuming 설정: [postgresql.org/docs/18/runtime-config-autovacuum.html](https://www.postgresql.org/docs/18/runtime-config-autovacuum.html) — ★★★☆☆ (확인일 2026-12-21)
+- PostgreSQL 18 VACUUM: [postgresql.org/docs/18/sql-vacuum.html](https://www.postgresql.org/docs/18/sql-vacuum.html) — ★★★☆☆ (확인일 2026-11-16)
+- PostgreSQL 18 Progress Reporting: [postgresql.org/docs/18/progress-reporting.html](https://www.postgresql.org/docs/18/progress-reporting.html) — ★★★☆☆ (확인일 2026-11-16)
+- PostgreSQL Versioning Policy: [postgresql.org/support/versioning/](https://www.postgresql.org/support/versioning/) — ★★★☆☆ (확인일 2026-12-21)
 
 ---
 
@@ -358,6 +359,6 @@ idle_in_transaction_session_timeout = '10min'
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

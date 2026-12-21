@@ -137,13 +137,13 @@
 
 ## 7. 확장성
 
-| 항목          | Zabbix                                                                | Prometheus                       |
-|---------------|-----------------------------------------------------------------------|----------------------------------|
-| 수직 확장     | DB 스펙 증설                                                          | 메모리/디스크 증설               |
-| 수평 확장     | Zabbix Proxy (원격 사이트별)                                          | Federation, Thanos, Mimir        |
-| 모니터링 대상 | 공식 크기 예시: 10만 메트릭(16코어·64GiB), 100만 메트릭(32코어·96GiB) | 단일 인스턴스 수백만 시계열 가능 |
-| 멀티 테넌시   | ❌ (User Group으로 접근 제어)                                         | ✅ (Thanos/Mimir label 기반)     |
-| K8s 네이티브  | 🟡 (Helm chart 있지만 비주류)                                         | ✅ (kube-prometheus-stack 표준)  |
+| 항목          | Zabbix                                                                | Prometheus                                                                |
+|---------------|-----------------------------------------------------------------------|---------------------------------------------------------------------------|
+| 수직 확장     | DB 스펙 증설                                                          | 메모리/디스크 증설                                                        |
+| 수평 확장     | Zabbix Proxy (원격 사이트별)                                          | Federation, Thanos, Mimir                                                 |
+| 모니터링 대상 | 공식 크기 예시: 10만 메트릭(16코어·64GiB), 100만 메트릭(32코어·96GiB) | 공식 FAQ: 활성 시계열 수천만 개까지 운용 가능 (메모리·디스크에 따라 다름) |
+| 멀티 테넌시   | ❌ (User Group으로 접근 제어)                                         | ✅ (Thanos/Mimir label 기반)                                              |
+| K8s 네이티브  | 🟡 (Helm chart 있지만 비주류)                                         | ✅ (kube-prometheus-stack 표준)                                           |
 
 ## 8. 운영 복잡도
 
@@ -231,6 +231,7 @@
 - Zabbix License: [zabbix.com/license](https://www.zabbix.com/license) — ★★★☆☆
 - Zabbix agent (passive·active checks): [zabbix.com/documentation](https://www.zabbix.com/documentation/current/en/manual/config/items/itemtypes/zabbix_agent) — ★★★☆☆
 - Prometheus Download (버전 확인): [prometheus.io/download](https://prometheus.io/download/) — ★★★☆☆
+- Prometheus FAQ (단일 서버 규모: 활성 시계열 수천만 개): [prometheus.io/docs](https://prometheus.io/docs/introduction/faq/) — ★★★☆☆
 
 ---
 

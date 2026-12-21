@@ -399,10 +399,10 @@ PITR이나 승격으로 복구가 끝날 때마다 새 **타임라인(timeline)*
 - [postgresql_install.md](./postgresql_install.md) — 설치와 기본 사용법
 - [rdbms_replication.md](./rdbms_replication.md) — Streaming Replication
 - [postgresql_vacuum.md](./postgresql_vacuum.md) — VACUUM과 autovacuum
-- PostgreSQL Continuous Archiving and PITR: [postgresql.org/docs/current/continuous-archiving.html](https://www.postgresql.org/docs/current/continuous-archiving.html) — ★★★☆☆ (확인일 2026-11-16)
-- PostgreSQL pg_dump: [postgresql.org/docs/current/app-pgdump.html](https://www.postgresql.org/docs/current/app-pgdump.html) — ★★★☆☆ (확인일 2026-11-16)
-- PostgreSQL pg_basebackup: [postgresql.org/docs/current/app-pgbasebackup.html](https://www.postgresql.org/docs/current/app-pgbasebackup.html) — ★★★☆☆ (확인일 2026-11-16)
-- PostgreSQL Recovery Target 설정: [postgresql.org/docs/current/runtime-config-wal.html](https://www.postgresql.org/docs/current/runtime-config-wal.html) — ★★★☆☆ (확인일 2026-11-16)
+- PostgreSQL Continuous Archiving and PITR: [postgresql.org/docs/18/continuous-archiving.html](https://www.postgresql.org/docs/18/continuous-archiving.html) — ★★★☆☆ (확인일 2026-11-16)
+- PostgreSQL pg_dump: [postgresql.org/docs/18/app-pgdump.html](https://www.postgresql.org/docs/18/app-pgdump.html) — ★★★☆☆ (확인일 2026-11-16)
+- PostgreSQL pg_basebackup: [postgresql.org/docs/18/app-pgbasebackup.html](https://www.postgresql.org/docs/18/app-pgbasebackup.html) — ★★★☆☆ (확인일 2026-11-16)
+- PostgreSQL Recovery Target 설정: [postgresql.org/docs/18/runtime-config-wal.html](https://www.postgresql.org/docs/18/runtime-config-wal.html) — ★★★☆☆ (확인일 2026-11-16)
 
 ---
 

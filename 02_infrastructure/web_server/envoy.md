@@ -253,13 +253,13 @@ curl -s http://127.0.0.1:9901/stats | grep -E "cluster.api.(health_check|members
 
 ## 10. 트러블슈팅
 
-| 증상                            | 원인                                          | 조치                                            |
-|---------------------------------|-----------------------------------------------|-------------------------------------------------|
-| `Unable to parse JSON as proto` | 필드 이름·형식·`@type` 오류                   | 오류 문구의 필드 확인, `--mode validate`로 반복 |
-| 멈춘 백엔드가 계속 `healthy`    | `no_traffic_interval` 기본 60초               | `no_traffic_interval` 지정                      |
-| 갑자기 429가 많음               | `local_ratelimit` 버킷이 listener 전체에 걸림 | 버킷 크기·경로별 설정 확인                      |
-| `503 no healthy upstream`       | cluster의 모든 endpoint가 unhealthy           | `/clusters`의 `health_flags`, 백엔드 상태 확인  |
-| 설정 바꿨는데 반영 안 됨        | 정적 설정은 재시작해야 반영                   | 재시작 또는 xDS·`--hot-restart` 구성 검토       |
+| 증상                            | 원인                                          | 조치                                                      |
+|---------------------------------|-----------------------------------------------|-----------------------------------------------------------|
+| `Unable to parse JSON as proto` | 필드 이름·형식·`@type` 오류                   | 오류 문구의 필드 확인, `--mode validate`로 반복           |
+| 멈춘 백엔드가 계속 `healthy`    | `no_traffic_interval` 기본 60초               | `no_traffic_interval` 지정                                |
+| 갑자기 429가 많음               | `local_ratelimit` 버킷이 listener 전체에 걸림 | 버킷 크기·경로별 설정 확인                                |
+| `503 no healthy upstream`       | cluster의 모든 endpoint가 unhealthy           | `/clusters`의 `health_flags`, 백엔드 상태 확인            |
+| 설정 바꿨는데 반영 안 됨        | 정적 설정은 재시작해야 반영                   | 재시작, hot restart(`--restart-epoch`) 또는 xDS 구성 검토 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -293,6 +293,6 @@ curl -s http://127.0.0.1:9901/stats | grep -E "cluster.api.(health_check|members
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

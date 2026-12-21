@@ -145,7 +145,7 @@ graid-sr-installer 실행 시 아래 service unit 파일이 자동 설치됩니�
 | `/usr/lib/systemd/system/graidcore@.service`             | GPU 코어 인스턴스 (템플릿 unit)            |
 | `/etc/systemd/system/sysinit.target.wants/graid.service` | `systemctl enable` 시 생성되는 심볼릭 링크 |
 
-🟡 Debian 계열에서 `/lib/systemd/system/`은 `/usr/lib/systemd/system/`의 심볼릭 링크이므로 동일 파일이 두 경로에 보입니다.
+🟡 `/usr` 병합(merged /usr) 배포판(최근 Debian·Ubuntu·RHEL 계열)에서는 `/lib`이 `/usr/lib`의 심볼릭 링크이므로 `/lib/systemd/system/`과 `/usr/lib/systemd/system/`에 같은 파일이 보입니다.
 
 | 경로                       | 용도                                            |
 |----------------------------|-------------------------------------------------|
@@ -836,11 +836,11 @@ graidctl list drive_group
 # 1. CC 실행 중이면 완료 대기
 graidctl describe consistency_check
 
-# 2. 현재 구성 백업
-graidctl list controller > /tmp/graid_backup.txt
-graidctl list drive_group >> /tmp/graid_backup.txt
-graidctl list physical_drive >> /tmp/graid_backup.txt
-graidctl list virtual_drive >> /tmp/graid_backup.txt
+# 2. 현재 구성 백업 (/tmp는 재부팅 때 지워질 수 있으므로 /var/tmp 등 유지되는 경로에 두고, 서버 밖에도 사본을 둠)
+graidctl list controller > /var/tmp/graid_backup.txt
+graidctl list drive_group >> /var/tmp/graid_backup.txt
+graidctl list physical_drive >> /var/tmp/graid_backup.txt
+graidctl list virtual_drive >> /var/tmp/graid_backup.txt
 
 # 3. 서비스 정지 (가능하면)
 
@@ -949,6 +949,6 @@ SupremeRAID는 NVIDIA 드라이버 위에서 동작합니다. 릴리스마다 �
 
 **작성일**: 2026-07-10
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -3,7 +3,7 @@
 
 메일이 보내는 사람에게서 받는 사람의 메일함까지 가는 경로와, 그 구간마다 쓰는 프로토콜(SMTP, IMAP, POP3)과 포트를 정리한 문서입니다. 이 문서만으로 흐름 이해 → 포트 고르기 → Postfix(발송·수신)와 Dovecot(메일함 조회) 기본 서버 → swaks·curl·openssl로 검증까지 따라 할 수 있게 썼습니다.
 
-- 기준: RFC 5321(SMTP), 6409(제출), 8314(TLS 권고), 9051(IMAP4rev2), 1939(POP3). 버전은 Postfix 3.11.8, Dovecot 2.4.5 (2026-11-24 확인)
+- 기준: RFC 5321(SMTP), 6409(제출), 8314(TLS 권고), 9051(IMAP4rev2), 1939(POP3). 버전은 Postfix 3.11.8, Dovecot 2.4.5 (2026-11-24 확인, Postfix는 2026-12-21 GitHub 미러 `vdukhovni/postfix` 태그로 다시 확인)
 - 예제 시험: 2026-11-24 Debian 13 컨테이너(postfix 3.10.13, dovecot 2.4.1)에서 5·6절 실행. Dovecot 2.3 설정(Ubuntu 24.04 등)과 RHEL 계열 패키지는 미실행
 
 ## 목차
@@ -19,10 +19,10 @@
 ## 1. 메일이 가는 길
 
 ```text
- 보내는 사람                                                       받는 사람
- [메일 프로그램] --587/465 SMTP--> [발송 서버] --25 SMTP--> [수신 서버] --IMAP 993/POP3 995--> [메일 프로그램]
-   (MUA)          제출(인증)       (MSA/MTA)   MX 조회 후    (MTA → MDA)   메일함 조회(인증)       (MUA)
-                                               서버 간 중계    메일함에 저장
+ Sender                                                            Recipient
+ [ Mail client ] --587/465 SMTP--> [ Sending ] --25 SMTP--> [Receiving] --IMAP 993/POP3 995--> [ Mail client ]
+   (MUA)          submit(auth)     (MSA/MTA)   MX lookup,    (MTA → MDA)   read mbox(auth)         (MUA)
+                                               then relay    store in mbox
 ```
 
 | 구성 요소 | 하는 일                                               | 예                                |
@@ -270,6 +270,8 @@ openssl s_client -starttls imap -connect mail.example.com:143 -servername mail.e
 | IMAPS `SEARCH ALL`     | `* SEARCH 1 2 3`                                                  |
 | POP3S 목록             | 메시지 번호와 크기 목록                                           |
 
+"587번 인증 없이 외부로"의 `554`는 수신자 단계까지 간 응답이므로 STARTTLS 뒤 인증만 뺀 경우입니다. 587번에서 STARTTLS도 하지 않고 `MAIL FROM` 등을 보내면 `smtpd_tls_security_level=encrypt` 때문에 보통 `530 5.7.0 Must issue a STARTTLS command first`로 거절됩니다(Postfix `smtpd.c` 기준, 이 응답은 시험에서 직접 보지 않음).
+
 서버 쪽에서는 로그와 큐로 확인합니다.
 
 ```bash
@@ -336,6 +338,6 @@ sudo doveadm mailbox status -u bob "messages unseen" INBOX
 
 **작성일**: 2026-11-24
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

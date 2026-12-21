@@ -166,8 +166,10 @@ printf 'hello=1\n' | docker config create app_conf -
 docker service create --name app \
   --secret db_pw \
   --config source=app_conf,target=/etc/app.conf \
-  alpine:3.22 sh -c 'cat /run/secrets/db_pw; sleep 3600'
+  alpine:3.22 sh -c 'test -r /run/secrets/db_pw && echo secret ok; sleep 3600'
 ```
+
+- 예제에서 `cat /run/secrets/db_pw`처럼 값을 출력하면 `docker service logs`에 비밀값이 남습니다. 존재 여부만 확인합니다.
 
 - secret은 컨테이너 안 `/run/secrets/<이름>`에 읽기 전용 tmpfs로 붙습니다(시험: `tmpfs on /run/secrets/db_pw type tmpfs (ro,...)`). config는 지정한 경로에 파일로 붙습니다.
 - `docker secret inspect`에는 값이 나오지 않습니다(`{"Name":"db_pw","Labels":{}}`).
@@ -311,6 +313,6 @@ docker swarm unlock-key                  # 현재 키 보기 (manager에서)
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

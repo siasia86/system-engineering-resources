@@ -17,6 +17,7 @@ sources:
 
 - 최신 v0.41.2(2026-10-26), 이전 v0.41.1(10-23). Helm 차트 helm-v2.22.0(10-26). 라이선스 Apache-2.0.
 - 릴리스 자산: `controller.yaml`, `controller-norbac.yaml`, `kubeseal-<판>-linux-amd64.tar.gz`, `sealed-secrets_<판>_checksums.txt`. 시험한 kubeseal 압축판 체크섬 일치.
+- 갱신(2026-12-21): GitHub API에서 `bitnami-labs/sealed-secrets` 조회가 `bitnami/sealed-secrets`(보관 아님)를 돌려줍니다. 저장소가 `bitnami` 조직으로 옮겨졌으며 옛 URL은 새 위치로 연결됩니다(https://github.com/bitnami/sealed-secrets).
 - CRD API `bitnami.com/v1alpha1`.
 
 ## 2. README (v0.41.2)

@@ -422,7 +422,7 @@ Low Priority + Low Demand
 
 #### 온라인 플랫폼
 - **Udemy**: 실무 중심 강의
-- **Pluralsight**: 클라우드 전문 (구 A Cloud Guru, 2025-05 통합)
+- **Pluralsight**: 클라우드 전문 (구 A Cloud Guru, 2025-03 Pluralsight 플랫폼으로 통합, 요금제는 2025-05까지 전환)
 - **Coursera**: 체계적 학습
 - **YouTube**: 무료 튜토리얼
 

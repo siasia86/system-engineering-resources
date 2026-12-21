@@ -55,11 +55,11 @@
 
 ```
 Normal:
-  PC-A ──ARP Request──> "Gateway MAC?" ──> Gateway reply (real MAC)
+  PC-A --ARP Request--> "Gateway MAC?" --> Gateway reply (real MAC)
 
 Spoofed:
-  Attacker ──forged ARP Reply──> PC-A: "Gateway MAC = Attacker MAC"
-  PC-A ──traffic──> Attacker ──relay──> Gateway (MITM)
+  Attacker --forged ARP Reply--> PC-A: "Gateway MAC = Attacker MAC"
+  PC-A --traffic--> Attacker --relay--> Gateway (MITM)
 ```
 
 정상일 때는 Gateway가 자기 MAC으로 응답하지만, 공격자가 위조 ARP Reply로 Gateway의 MAC을 자기 MAC으로 알리면 PC-A의 트래픽이 공격자를 거쳐 Gateway로 전달되어 중간자 상태가 됩니다. 대응은 위 표의 DAI·Static ARP·VPN입니다.
@@ -83,7 +83,7 @@ Spoofed:
 ### MITM 공격 흐름
 
 ```
-Client ──────────> Attacker ──────────> Server
+Client ----------> Attacker ----------> Server
           (decrypt)          (re-encrypt)
    Client sees a normal session
    Attacker can read plaintext
@@ -114,17 +114,17 @@ Client ──────────> Attacker ──────────> 
 ### SYN Flood 동작
 
 ```
-Attacker ──SYN (spoofed IP)──> Server
-Server ──SYN+ACK──> spoofed IP (no reply)
+Attacker --SYN (spoofed IP)--> Server
+Server --SYN+ACK--> spoofed IP (no reply)
 Server: waits on half-open connection (holds resources)
-... repeated tens of thousands of times → backlog full → legitimate connections fail
+... repeated tens of thousands of times -> backlog full -> legitimate connections fail
 ```
 
 위조 IP로 보낸 SYN에 서버가 SYN+ACK로 답해도 응답이 오지 않아 half-open 연결이 쌓이고, backlog가 가득 차면 정상 연결을 받지 못합니다.
 
 ### 대응: SYN Cookie
 
-```bash
+```ini
 # Linux sysctl
 net.ipv4.tcp_syncookies = 1
 net.ipv4.tcp_max_syn_backlog = 65535
@@ -270,6 +270,6 @@ uname -r
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

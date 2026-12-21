@@ -1602,7 +1602,7 @@ GitOps:
 - Kubernetes for Absolute Beginners
 - Terraform for Beginners
 
-**Pluralsight (구 A Cloud Guru, 2025-05 통합)**
+**Pluralsight (구 A Cloud Guru, 2025-03 Pluralsight 플랫폼으로 통합, 요금제는 2025-05까지 전환)**
 - AWS Certified CloudOps Engineer - Associate (구 SysOps Administrator)
 - Kubernetes Deep Dive
 

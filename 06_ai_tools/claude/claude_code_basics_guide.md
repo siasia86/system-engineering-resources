@@ -18,7 +18,7 @@ Claude Code를 설치한 뒤 매일 쓰는 흐름을 정리합니다. 첫 세션
 
 ## 1. 첫 세션 시작
 
-작업할 저장소로 이동한 뒤 `claude`를 실행합니다. 세션은 시작한 디렉터리를 작업 범위로 삼고, 그 위치의 `CLAUDE.md`(없으면 `AGENTS.md`)를 읽습니다.
+작업할 저장소로 이동한 뒤 `claude`를 실행합니다. 세션은 시작한 디렉터리를 작업 범위로 삼고, 그 위치와 상위 디렉터리의 `CLAUDE.md`(모두 없으면 `AGENTS.md`)를 시작할 때 읽습니다. 하위 디렉터리의 `CLAUDE.md`는 그 디렉터리의 파일을 다룰 때 읽습니다. [공식 메모리 설명](https://code.claude.com/docs/en/memory#how-claude-md-files-load)
 
 ```bash
 cd ~/project
@@ -256,6 +256,6 @@ checkpoint 파일 사본은 기본으로 약 30일 뒤 정리됩니다. 장기 �
 
 **작성일**: 2026-10-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

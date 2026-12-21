@@ -64,7 +64,7 @@ vmstat 1 5                  # r(실행 대기), si/so(스왑), wa(I/O 대기)
 iostat -xz 1 3              # 디스크 사용률·대기 시간 (sysstat 패키지)
 free -m                     # 메모리·스왑
 ss -s                       # 소켓 상태 요약
-ss -tan state time-wait | wc -l
+ss -Htan state time-wait | wc -l    # -H: 머리글 줄 제외
 journalctl -u nginx --since "30 min ago" | tail -n 50
 ```
 
@@ -290,6 +290,6 @@ awk '{print $9}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

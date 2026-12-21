@@ -262,7 +262,7 @@ Prometheus를 쓰면 node_exporter의 기본 활성 `mdadm` collector가 다음 
 🟡 reshape(배열 재배치)는 수 시간에서 수일이 걸리고 중간 장애 시 위험이 있습니다. 시작 전에 백업을 확보합니다.
 
 ```bash
-# RAID 5에 디스크 추가: 먼저 spare로 넣고 구성원 수를 늘림
+# 앞에서 만든 RAID 6 md1(구성원 4개)에 디스크 추가: 먼저 spare로 넣고 구성원 수를 늘림
 sudo mdadm /dev/md1 --add /dev/sdi1
 sudo mdadm --grow /dev/md1 --raid-devices=5
 
@@ -350,6 +350,6 @@ for d in /dev/sd[b-e]1; do sudo mdadm --examine "$d"; done > /var/tmp/md_examine
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

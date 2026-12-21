@@ -1141,7 +1141,7 @@ A계정과 B계정이 같은 AWS Organization에 속하면 조직 ID로 한 번 
 
 요청한 주체가 속한 조직 ID를 비교하는 조건입니다. 버킷 정책의 Allow Statement에 더하면, 실수로 Principal을 넓게 적어도 조직 밖 계정은 허용되지 않습니다.
 
-```json
+```text
 "Condition": {
   "StringEquals": {
     "aws:sourceVpce": "vpce-xxxxxxxx",
@@ -1500,7 +1500,7 @@ A계정도 원본을 보관해야 하거나, B계정 정책이 바뀌어도 업�
 
 복제 규칙에 소유자 변경 옵션을 두면, B계정 버킷에 생기는 복제본을 B계정이 소유합니다. 이 옵션이 없으면 복제본의 소유자가 원본 계정으로 남을 수 있습니다.
 
-```json
+```text
 "Destination": {
   "Bucket": "arn:aws:s3:::<B계정 버킷>",
   "Account": "<B계정 ID>",
@@ -1586,6 +1586,6 @@ B계정 Role을 맡아 올리던 구성([AssumeRole 가이드](archive/s3_cross_
 
 **작성일**: 2026-04-08
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

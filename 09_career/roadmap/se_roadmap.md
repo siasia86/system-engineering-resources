@@ -1314,7 +1314,7 @@ SE → IT Manager
 - Ubuntu Server nginx 설정(기본 문서 루트 `/var/www/html`): [ubuntu.com/server/docs](https://ubuntu.com/server/docs/how-to/web-services/configure-nginx/) — ★★★☆☆ (확인일 2026-11-16)
 - Linux kernel IP sysctl(`ip_local_port_range`·`ip_local_reserved_ports`): [docs.kernel.org](https://docs.kernel.org/networking/ip-sysctl.html) — ★★★☆☆ (확인일 2026-11-16)
 - AWS CLI 설치: [docs.aws.amazon.com](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) — ★★★☆☆ (확인일 2026-11-16)
-- CentOS Linux 지원 종료(CentOS Linux 7, 2024-06-30): [centos.org](https://www.centos.org/centos-linux-eol/) — ★★★☆☆
+- CentOS Linux 지원 종료(CentOS Linux 7, 2024-06-30): [blog.centos.org](https://blog.centos.org/2023/04/end-dates-are-coming-for-centos-stream-8-and-centos-linux-7/) — ★★★☆☆
 - A Cloud Guru 요금제 Pluralsight 전환 안내: [pluralsight.com](https://www.pluralsight.com/resources/blog/cloud/new-pluralsight-cloud-plan-overview) — ★★★☆☆
 
 ---

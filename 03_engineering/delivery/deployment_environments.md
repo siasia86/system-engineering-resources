@@ -78,8 +78,8 @@
 +--------+    +--------+    +---------+    +--------+
 | local  | -> |  dev   | -> |  stage  | -> |  prod  |
 +--------+    +--------+    +---------+    +--------+
-  개인 확인      자동 배포      출시 후보       승인 후
-                CI 시험        수동 점검       점진 배포
+self check    auto deploy   candidate      approved
+              CI tests      manual check   gradual roll
 ```
 
 같은 결과물(이미지 태그·해시)을 단계마다 다시 빌드하지 않고 그대로 옮기는 것이 핵심입니다. 단계마다 다시 빌드하면 stage에서 확인한 것과 prod에 올라간 것이 달라질 수 있습니다.
@@ -191,6 +191,6 @@ AWS 백서 "Organizing Your AWS Environment"의 다중 계정 장점 절은 같�
 
 **작성일**: 2026-12-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

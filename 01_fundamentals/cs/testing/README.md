@@ -20,7 +20,7 @@ testing/
 │   ├── regression_testing.md
 │   ├── performance_testing.md
 │   └── e2e_testing.md
-├── 04_test_design/                # Test design (사고법/전략)
+├── 04_test_design/                # Test design (thinking/strategy)
 │   ├── edge_case_testing.md
 │   ├── test_case_design.md
 │   ├── test_oracle.md
@@ -119,6 +119,6 @@ testing/
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-10-27
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

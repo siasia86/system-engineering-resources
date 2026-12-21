@@ -299,7 +299,7 @@ sudo systemctl enable --now grafana-server
 ```text
 URL: http://SERVER_IP:3000
 초기 계정: admin / admin
-→ 최초 로그인 시 패스워드 변경 필수
+→ 최초 로그인 시 패스워드 변경 화면이 나오며, 공식 문서 권고대로 바로 변경
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -814,6 +814,7 @@ promtool check rules /etc/prometheus/rules/node.yml
 - Alertmanager Configuration: [prometheus.io/docs/alerting/latest/configuration](https://prometheus.io/docs/alerting/latest/configuration/) — ★★★☆☆
 - Node Exporter: [github.com/prometheus/node_exporter](https://github.com/prometheus/node_exporter) — ★★★☆☆
 - Grafana Documentation: [grafana.com/docs](https://grafana.com/docs/) — ★★★☆☆
+- Grafana Sign in (초기 admin 비밀번호 변경 안내): [grafana.com/docs/grafana/latest/setup-grafana/sign-in-to-grafana](https://grafana.com/docs/grafana/latest/setup-grafana/sign-in-to-grafana/) — ★★★☆☆ (확인일 2026-12-21)
 - Grafana Install on Debian/Ubuntu: [grafana.com/docs/grafana/latest/setup-grafana/installation/debian](https://grafana.com/docs/grafana/latest/setup-grafana/installation/debian/) — ★★★☆☆ (확인일 2026-12-14)
 - Grafana Install on RHEL/Fedora: [grafana.com/docs/grafana/latest/setup-grafana/installation/redhat-rhel-fedora](https://grafana.com/docs/grafana/latest/setup-grafana/installation/redhat-rhel-fedora/) — ★★★☆☆ (확인일 2026-12-14)
 - Grafana Releases: [github.com/grafana/grafana/releases](https://github.com/grafana/grafana/releases) — ★★★☆☆ (확인일 2026-12-14)
@@ -837,6 +838,6 @@ promtool check rules /etc/prometheus/rules/node.yml
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

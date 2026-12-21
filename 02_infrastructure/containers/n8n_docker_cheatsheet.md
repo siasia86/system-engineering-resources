@@ -70,7 +70,7 @@ docker compose up -d
 docker compose rm -s -v n8n
 docker compose rm -s -v postgres
 
-# 사용하지 않는 익명 볼륨 삭제 (-a: 이름 있는 볼륨 포함)
+# 사용하지 않는 익명 볼륨 삭제 (이 프로젝트만이 아니라 호스트 전체 대상, -a: 이름 있는 볼륨 포함)
 docker volume prune -f
 ```
 
@@ -217,6 +217,6 @@ docker compose up -d
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

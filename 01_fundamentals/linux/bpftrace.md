@@ -150,8 +150,11 @@ uprobe:/lib/x86_64-linux-gnu/libc.so.6:malloc
 # USDT 프로브 목록
 sudo bpftrace -l 'usdt:/usr/bin/python3:*'
 
-# Python 함수 호출
+# Python 함수 호출 (Python 버전·빌드 옵션에 따라 없을 수 있음)
 usdt:/usr/bin/python3:function__entry
+
+# Ubuntu 24.04의 Python 3.12에는 function__entry가 없고 gc__start 등 일부만 있음
+usdt:/usr/bin/python3:python:gc__start
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -170,7 +173,7 @@ gid     # 그룹 ID
 
 # 시간
 nsecs   # 나노초 타임스탬프
-elapsed # 경과 시간
+elapsed # bpftrace 시작 후 경과 시간 (나노초)
 
 # 함수 정보
 func    # 함수 이름
@@ -220,6 +223,8 @@ tracepoint:syscalls:sys_exit_* /@start[tid]/ {
     delete(@start[tid]);
 }'
 ```
+
+이 예제는 수백 개의 `sys_enter_*`·`sys_exit_*` tracepoint에 모두 붙으므로, 붙이는 데 시간이 걸리고 시스템 콜이 많은 서버에서는 부하가 커집니다. 운영 서버에서는 짧게 실행하고, 가능하면 `/comm == "nginx"/`처럼 필터를 걸거나 대상 시스템 콜 몇 개로 좁혀 씁니다.
 
 ### 예제 3: 메모리 할당 추적
 
@@ -474,10 +479,10 @@ tracepoint:skb:kfree_skb {
 ### 4. 보안 감사
 
 ```bash
-# 권한 상승 추적
+# setuid(0) 호출 추적 (호출 시도이며 성공 여부는 sys_exit_setuid의 args->ret로 확인)
 sudo bpftrace -e '
 tracepoint:syscalls:sys_enter_setuid /args->uid == 0/ {
-    printf("%s(%d) became root\n", comm, pid);
+    printf("%s(%d) called setuid(0)\n", comm, pid);
 }'
 ```
 
@@ -527,8 +532,8 @@ sudo bpftrace -l 'uprobe:/path/to/binary:*'
 ## 12. 성능 고려사항
 
 ```bash
-# 오버헤드 측정
-sudo bpftrace -e 'BEGIN { printf("overhead test\n"); }'
+# 동작 확인 (BEGIN만 실행하므로 오버헤드 측정은 아님)
+sudo bpftrace -e 'BEGIN { printf("overhead test\n"); exit(); }'
 
 # 샘플링 주파수 조정
 profile:hz:49  # 낮은 주파수 (낮은 오버헤드)
@@ -599,6 +604,6 @@ profile:hz:999 # 높은 주파수 (높은 정확도)
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

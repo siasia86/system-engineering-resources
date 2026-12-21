@@ -69,15 +69,15 @@ http://192.0.2.182/file_read.php
 
 ### 테스트 입력
 
-| 입력                           | 목적                  | 예상 결과                   |
-|--------------------------------|-----------------------|-----------------------------|
-| `/etc/passwd`                  | 절대 경로 접근        | root:x:0:0:...              |
-| `/etc/shadow`                  | 민감 파일 (권한 의존) | 해시 또는 Permission denied |
-| `/etc/httpd/conf/httpd.conf`   | 웹 서버 설정          | ServerRoot, DocumentRoot    |
-| `/proc/version`                | 커널 정보             | Linux version 6.x.x         |
-| `/proc/self/environ`           | 프로세스 환경 변수    | PATH, HOME 등               |
-| `../../../../../../etc/passwd` | 상대 경로 traversal   | root:x:0:0:...              |
-| `/var/www/html/cmd_exec.php`   | PHP 소스 코드         | 소스 코드 노출              |
+| 입력                           | 목적                  | 예상 결과                                               |
+|--------------------------------|-----------------------|---------------------------------------------------------|
+| `/etc/passwd`                  | 절대 경로 접근        | root:x:0:0:...                                          |
+| `/etc/shadow`                  | 민감 파일 (권한 의존) | 보통 Permission denied (root 실행·권한 오설정이면 해시) |
+| `/etc/httpd/conf/httpd.conf`   | 웹 서버 설정          | ServerRoot, DocumentRoot                                |
+| `/proc/version`                | 커널 정보             | Linux version 6.x.x                                     |
+| `/proc/self/environ`           | 프로세스 환경 변수    | PATH, HOME 등                                           |
+| `../../../../../../etc/passwd` | 상대 경로 traversal   | root:x:0:0:...                                          |
+| `/var/www/html/cmd_exec.php`   | PHP 소스 코드         | 소스 코드 노출                                          |
 
 ### cURL 테스트
 
@@ -157,12 +157,12 @@ if (!in_array($_GET['file'], $allowed)) {
 
 ### 서버 설정
 
-| 대응             | 방법                                       |
-|------------------|--------------------------------------------|
-| open_basedir     | PHP 파일 접근 범위 제한                    |
-| chroot           | httpd 프로세스 격리                        |
-| SELinux          | `httpd_read_user_content` boolean 비활성화 |
-| 심볼릭 링크 방지 | Apache `Options -FollowSymLinks`           |
+| 대응             | 방법                                                                                                 |
+|------------------|------------------------------------------------------------------------------------------------------|
+| open_basedir     | PHP 파일 접근 범위 제한                                                                              |
+| chroot           | httpd 프로세스 격리                                                                                  |
+| SELinux          | enforcing 유지, `httpd_read_user_content`(httpd의 사용자 홈 콘텐츠 읽기 허용, 기본 off)는 끈 채로 둠 |
+| 심볼릭 링크 방지 | Apache `Options -FollowSymLinks`                                                                     |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -190,6 +190,6 @@ if (!in_array($_GET['file'], $allowed)) {
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -82,6 +82,8 @@ SELECT * FROM a FULL OUTER JOIN b ON a.id = b.id;
 
 -- MySQL (UNION ALL로 구현: 두 번째 쿼리가 A에 없는 B 행만 더하므로 중복 없음)
 -- UNION을 쓰면 원래 데이터에 있던 동일한 행까지 하나로 합쳐짐
+-- WHERE의 IS NULL 검사는 조인 키(a.id)나 NOT NULL 열에 해야 함
+-- (a에 NULL 값이 있는 일반 열을 검사하면 이미 연결된 행이 한 번 더 나옴)
 SELECT a.*, b.*
 FROM a LEFT JOIN b ON a.id = b.id
 UNION ALL

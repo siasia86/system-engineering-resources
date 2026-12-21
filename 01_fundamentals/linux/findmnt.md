@@ -45,10 +45,10 @@ man findmnt
 findmnt
 findmnt -T /var
 findmnt -t ext4
-findmnt -no SOURCE,FSTYPE,OPTIONS /var
+findmnt -no SOURCE,FSTYPE,OPTIONS -T /var
 ```
 
-`-n`은 헤더를 생략하고, `-o`는 필요한 열만 표시하도록 합니다.
+`-n`은 헤더를 생략하고, `-o`는 필요한 열만 표시하도록 합니다. `-T` 없이 경로만 주면 그 경로가 마운트 지점일 때만 출력되므로, `/var`가 별도 파일시스템이 아니면 아무것도 표시되지 않고 종료 코드 1을 반환합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -87,6 +87,6 @@ findmnt -no SOURCE,FSTYPE,OPTIONS /var
 
 **작성일**: 2026-08-18
 
-**마지막 업데이트**: 2026-08-18
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

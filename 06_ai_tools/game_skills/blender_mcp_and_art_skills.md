@@ -1,7 +1,7 @@
 # Blender MCP와 게임 아트 skill
 <!-- reference: _reference/blender_game_art_official_notes.md -->
 
-AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D 모델, 맵, 소품, 이펙트, 리깅·애니메이션)를 만드는 도구 17개를 정리합니다. 도구는 세 갈래입니다. Blender를 원격 조작하는 MCP 서버, 작업 절차를 알려 주는 skill, 3D 생성 서비스를 Blender에 붙이는 애드온입니다. 여기에 Blender 대신 코드로 모델링하는 엔진 1개(5절)를 더했습니다. 2026-12-08에 GitHub API와 공식 페이지로 확인한 조사 문서이며, 설치·실행·생성해 본 결과는 아닙니다.
+AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D 모델, 맵, 소품, 이펙트, 리깅·애니메이션)를 만드는 도구 17개를 정리합니다. 도구는 세 갈래입니다. Blender를 원격 조작하는 MCP 서버, 작업 절차를 알려 주는 skill, 3D 생성 서비스를 Blender에 붙이는 애드온입니다. 여기에 Blender 대신 코드로 모델링하는 엔진 1개(5절)를 더했습니다. 2026-12-08에 GitHub API와 공식 페이지로 확인하고 2026-12-21에 GitHub 저장소의 별·라이선스·최근 갱신을 다시 확인한 조사 문서이며, 설치·실행·생성해 본 결과는 아닙니다.
 
 - 전체 분류는 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md), 스프라이트·VFX skill은 [게임 에셋 제작 agent skill](./game_asset_agent_skills.md)에 있습니다.
 - Blender 자체 작업 흐름은 [게임 맵·아이템 제작 흐름](../../08_art/blender/blender_game_asset_workflow.md), [게임 이펙트 리소스](../../08_art/blender/blender_game_vfx.md), [게임 캐릭터 동작](../../08_art/blender/blender_game_character_motion.md)에 있습니다.
@@ -37,11 +37,11 @@ AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D �
 | 저장소                                    | 설명                                                                | 라이선스   | 최근 갱신                              | 별     | 임의 Python 실행                  |
 |-------------------------------------------|---------------------------------------------------------------------|------------|----------------------------------------|--------|-----------------------------------|
 | [lab/blender_mcp][lab] (Blender Lab 공식) | Python API 자연어 조작, API 문서 검색, 화면 캡처                    | GPL-3.0+   | v1.0.3 (2026-09-11), commit 2026-09-29 | 42     | 있음                              |
-| [ahujasid/mcp-for-blender][ahu]           | 가장 널리 쓰이는 커뮤니티 MCP. 장면 조작, 에셋 가져오기, AI 3D 생성 | GPL-3.0    | 2026-12-08 push                        | 37,836 | 있음(`execute_blender_code`)      |
-| [EL4CTEO/rust-blender-mcp][rust]          | Rust 구현, 모델링·재질·UV·베이크·애니메이션·렌더·내보내기 도구 21개 | Apache-2.0 | v0.5.0 (2026-12-07)                    | 855    | 정책으로 제한, `--exec off` 가능  |
-| [dcc-mcp/dcc-mcp-blender][dcc]            | DCC-MCP 생태계의 Blender용, 메시·UV·리깅·재질·렌더 도구             | MIT        | v0.2.30 (2026-11-20), 2026-12-07 push  | 78     | 있음(`execute_python`, 끄기 가능) |
-| [bpy-dev/blender-mcp][bpy]                | 공식 Lab MCP의 독립 확장판, standalone bpy 지원                     | GPL-3.0    | 2026-11-26 push                        | 102    | 있음(`execute_blender_code`)      |
-| [seehiong/blender-mcp-bridge][bridge]     | 도구 93개(모델링·스컬프팅·건축·재질), 여러 LLM 녹화·재생 편집기     | MIT        | v0.1.4 (2026-09-13)                    | 153    | 미확인                            |
+| [ahujasid/mcp-for-blender][ahu]           | 가장 널리 쓰이는 커뮤니티 MCP. 장면 조작, 에셋 가져오기, AI 3D 생성 | GPL-3.0    | 2026-12-16 push                        | 40,381 | 있음(`execute_blender_code`)      |
+| [EL4CTEO/rust-blender-mcp][rust]          | Rust 구현, 모델링·재질·UV·베이크·애니메이션·렌더·내보내기 도구 21개 | Apache-2.0 | v0.6.0 (2026-12-18)                    | 1,671  | 정책으로 제한, `--exec off` 가능  |
+| [dcc-mcp/dcc-mcp-blender][dcc]            | DCC-MCP 생태계의 Blender용, 메시·UV·리깅·재질·렌더 도구             | MIT        | v0.2.34 (2026-12-21)                   | 92     | 있음(`execute_python`, 끄기 가능) |
+| [bpy-dev/blender-mcp][bpy]                | 공식 Lab MCP의 독립 확장판, standalone bpy 지원                     | GPL-3.0    | 2026-11-26 push                        | 105    | 있음(`execute_blender_code`)      |
+| [seehiong/blender-mcp-bridge][bridge]     | 도구 93개(모델링·스컬프팅·건축·재질), 여러 LLM 녹화·재생 편집기     | MIT        | v0.1.4 (2026-09-13)                    | 165    | 미확인                            |
 
 - `ahujasid/blender-mcp`는 공식 서버와 헷갈리지 않도록 `ahujasid/mcp-for-blender`로 이름이 바뀌었습니다(옛 주소는 넘어감). Blender Foundation과는 무관한 커뮤니티 도구입니다.
 - 공식 Lab MCP는 blender.org의 Lab 페이지에서 안내하며, 저장소는 GitHub가 아니라 projects.blender.org에 있습니다. 지원하는 최소 Blender 버전은 출처마다 달라 미확인입니다.
@@ -55,12 +55,12 @@ AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D �
 
 | 저장소                                             | 설명                                                                    | 라이선스 | 최근 갱신           | 별    | 외부 유료 API        |
 |----------------------------------------------------|-------------------------------------------------------------------------|----------|---------------------|-------|----------------------|
-| [EL4CTEO/blender-skills][bs]                       | Blender 5.x 작업 전체(모델링·UV·PBR·베이크·리깅·애니메이션·내보내기·QA) | MIT      | v1.4.3 (2026-12-07) | 5,222 | 없음(확인 범위)      |
-| [kanaworksai-hue/effekseer-vfx-skill][efk]         | 실시간 게임 VFX, Effekseer 효과와 플립북, Godot·Unity 재생              | MIT      | 2026-10-29 push     | 221   | 플립북 경로에서 선택 |
-| [luccacerfz/character-factory-skills][cf]          | 캐릭터 기획 → Tripo 생성 → Rigify 리깅·애니메이션 → Unity prefab        | MIT      | 2026-12-05 push     | 47    | 있음(Tripo)          |
+| [EL4CTEO/blender-skills][bs]                       | Blender 5.x 작업 전체(모델링·UV·PBR·베이크·리깅·애니메이션·내보내기·QA) | MIT      | v2.1.1 (2026-12-16) | 6,961 | 없음(확인 범위)      |
+| [kanaworksai-hue/effekseer-vfx-skill][efk]         | 실시간 게임 VFX, Effekseer 효과와 플립북, Godot·Unity 재생              | MIT      | 2026-10-29 push     | 257   | 플립북 경로에서 선택 |
+| [luccacerfz/character-factory-skills][cf]          | 캐릭터 기획 → Tripo 생성 → Rigify 리깅·애니메이션 → Unity prefab        | MIT      | 2026-12-05 push     | 59    | 있음(Tripo)          |
 | [SamuelAsherRivello/ai-skills-blender][sar]        | 3D 에셋 생성·다듬기·렌더(공식 Lab MCP 기반)                             | MIT      | 2026-10-23 push     | 19    | 없음(확인 범위)      |
-| [ProfRino/Blender-MCP-Assembly-Skill][asm]         | MCP 모델링 품질: 부품 연결 계획, 크기·회전 오류 방지, 겹침 점검         | 없음     | v1.0.0 (2026-05-25) | 115   | 없음                 |
-| [ig-shadow-walker/BlenderXAlpha-3DGenSkill][alpha] | 장면 설명 → Alpha3D 생성 → Blender MCP로 배치                           | MIT      | 2026-07-21 push     | 34    | 있음(Alpha3D)        |
+| [ProfRino/Blender-MCP-Assembly-Skill][asm]         | MCP 모델링 품질: 부품 연결 계획, 크기·회전 오류 방지, 겹침 점검         | 없음     | v1.0.0 (2026-05-25) | 122   | 없음                 |
+| [ig-shadow-walker/BlenderXAlpha-3DGenSkill][alpha] | 장면 설명 → Alpha3D 생성 → Blender MCP로 배치                           | MIT      | 2026-07-21 push     | 35    | 있음(Alpha3D)        |
 
 - blender-skills와 effekseer-vfx-skill의 원문 인용과 풀이는 [게임 에셋 제작 agent skill](./game_asset_agent_skills.md) 3·4절에 있습니다.
 - character-factory-skills는 캐릭터 생성부터 리깅·동작·엔진 배치까지 한 흐름으로 묶고 검토 agent를 둡니다. Unity 전용이며 Tripo 크레딧이 필요합니다.
@@ -72,12 +72,12 @@ AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D �
 
 ## 4. 3D 생성 서비스 연동
 
-| 저장소                                 | 설명                                                         | 라이선스              | 최근 갱신       | 비용·실행 위치                                     |
-|----------------------------------------|--------------------------------------------------------------|-----------------------|-----------------|----------------------------------------------------|
-| [meshy-dev/meshy-mcp-server][meshy]    | Meshy 공식 MCP: 텍스트·이미지 → 3D, 텍스처, 리깅, 애니메이션 | MIT                   | 2026-12-07 push | Meshy 크레딧 사용(무료 플랜 연결 가능)             |
-| [Tripo-Developer/tripo-mcp][tripo]     | Tripo 공식 MCP, 결과를 Tripo Blender 애드온으로 가져옴       | MIT                   | 2025-04-14 push | Tripo API. README에 alpha 표기, 1년 넘게 갱신 없음 |
-| [Tencent-Hunyuan/Hunyuan3D-2][hy]      | 공식 Hunyuan3D 2.0 Blender 애드온(`blender_addon.py`)        | Tencent 자체 라이선스 | 2025-10-28 push | 직접 띄운 로컬 GPU 서버                            |
-| [FishWoWater/trellis_blender][trellis] | TRELLIS·TRELLIS.2 Blender 플러그인, 내장 MCP 서버            | 표기 없음             | 2025-12-29 push | 직접 띄운 TRELLIS API 서버                         |
+| 저장소                                 | 설명                                                         | 라이선스              | 최근 갱신           | 비용·실행 위치                                     |
+|----------------------------------------|--------------------------------------------------------------|-----------------------|---------------------|----------------------------------------------------|
+| [meshy-dev/meshy-mcp-server][meshy]    | Meshy 공식 MCP: 텍스트·이미지 → 3D, 텍스처, 리깅, 애니메이션 | MIT                   | v0.7.0 (2026-12-14) | Meshy 크레딧 사용(무료 플랜 연결 가능)             |
+| [Tripo-Developer/tripo-mcp][tripo]     | Tripo 공식 MCP, 결과를 Tripo Blender 애드온으로 가져옴       | MIT                   | 2025-04-14 push     | Tripo API. README에 alpha 표기, 1년 넘게 갱신 없음 |
+| [Tencent-Hunyuan/Hunyuan3D-2][hy]      | 공식 Hunyuan3D 2.0 Blender 애드온(`blender_addon.py`)        | Tencent 자체 라이선스 | 2025-10-28 push     | 직접 띄운 로컬 GPU 서버                            |
+| [FishWoWater/trellis_blender][trellis] | TRELLIS·TRELLIS.2 Blender 플러그인, 내장 MCP 서버            | 표기 없음             | 2025-12-29 push     | 직접 띄운 TRELLIS API 서버                         |
 
 - 생성 모델로 만든 결과물의 권리와 상업 사용 조건은 각 서비스 약관을 따릅니다. 출시 전에 쓴 서비스와 생성 시점을 기록해 둡니다.
 - 🟠 Hunyuan3D-2 라이선스(TENCENT HUNYUAN 3D 2.0 COMMUNITY LICENSE)는 사용 지역(Territory)에서 유럽연합·영국·한국을 뺍니다. 원문은 "THIS LICENSE AGREEMENT DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA"라고 적고, 지역 밖에서 모델과 결과물을 쓰는 것을 허락하지 않습니다([LICENSE](https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/main/LICENSE), 확인일 2026-12-08).
@@ -94,7 +94,7 @@ AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D �
 | 항목       | 내용                                                                                                  |
 |------------|-------------------------------------------------------------------------------------------------------|
 | 라이선스   | GPL-3.0-or-later                                                                                      |
-| 버전·상태  | v0.4.6 (2026-12-07). 저장소 생성 2026-12-02, 버전이 1~3일 간격으로 바뀜. 별 13,271                    |
+| 버전·상태  | v0.4.7 (2026-12-14). 저장소 생성 2026-12-02, 버전이 1~3일 간격으로 바뀜. 별 34,486                    |
 | 크기       | 네이티브 약 1.7~1.8 MB, WASM 약 0.8 MB. GPU 없이 동작                                                 |
 | 작성 방식  | 선언형 파이프 언어 `Sculta-Pipe`(`box \| bevel \| cut`), `top_rim`·`vertical` 같은 이름 기반 선택자   |
 | agent 연결 | MCP 서버(도구 4개: `eval`, `inspect`, `tx`, `export`), CLI, `SKILL.md`, GBNF 문법                     |
@@ -211,6 +211,6 @@ flange = box(4, 2, 0.4)
 
 **작성일**: 2026-12-05
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

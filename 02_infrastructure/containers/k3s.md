@@ -100,8 +100,10 @@ curl -sfL https://get.k3s.io | sh -s - --disable traefik
 
 # 외부 데이터스토어 (HA 구성용)
 curl -sfL https://get.k3s.io | sh -s - \
-  --datastore-endpoint="postgres://user:SecurePassword123@192.0.2.1:5432/k3s"
+  --datastore-endpoint="postgres://k3s:<DB_PASSWORD>@192.0.2.1:5432/k3s"
 ```
+
+명령 인자에 넣은 DB 비밀번호는 셸 기록과 프로세스 목록에 남습니다. 운영에서는 `datastore-endpoint` 값을 권한을 제한한(`chmod 600`) `/etc/rancher/k3s/config.yaml`에 두는 방식을 권장합니다(9절의 설정 파일 예시 참고).
 
 ### Agent (Worker) 노드 추가
 
@@ -288,12 +290,14 @@ curl -sfL https://get.k3s.io | K3S_URL=https://<LOAD_BALANCER_IP>:6443 \
 
 ```bash
 kubectl get nodes -o wide
-# NAME       STATUS   ROLES                       AGE
-# server-1   Ready    control-plane,etcd,master   10m
-# server-2   Ready    control-plane,etcd,master   8m
-# server-3   Ready    control-plane,etcd,master   6m
-# worker-1   Ready    <none>                      4m
+# NAME       STATUS   ROLES                AGE
+# server-1   Ready    control-plane,etcd   10m
+# server-2   Ready    control-plane,etcd   8m
+# server-3   Ready    control-plane,etcd   6m
+# worker-1   Ready    <none>               4m
 ```
+
+- k3s v1.34.1+k3s1부터 `node-role.kubernetes.io/master` 라벨을 붙이지 않으므로 ROLES에 `master`가 나오지 않습니다. 그 이전 버전에서는 `control-plane,etcd,master`로 보입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -381,6 +385,6 @@ sudo k3s etcd-snapshot save --name k3s-snapshot
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

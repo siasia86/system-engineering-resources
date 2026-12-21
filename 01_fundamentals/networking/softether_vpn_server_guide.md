@@ -472,11 +472,11 @@ VPN Server> ListenerList
 1. UDP 500, 4500 방화벽 허용 여부 확인 (NAT 없이 접속하면 ESP(IP 프로토콜 50)도 확인)
 2. `IPsecGet`으로 PSK 및 기본 Hub 설정 확인
 3. 사용자명 형식 확인 — `username@HubName`
-4. 클라우드 환경이면 보안 그룹(Security Group)에서 UDP 500/4500 추가
+4. 클라우드 환경이면 보안 그룹(Security Group)에서 UDP 500/4500 추가 (NAT 없이 접속하는 클라이언트가 있으면 ESP(IP 프로토콜 50)도 추가)
 
 ```bash
 # UDP 포트 수신 확인
-ss -ulnp | grep -E '500|4500'
+ss -ulnp | grep -E ':(500|4500)\b'
 ```
 
 ---

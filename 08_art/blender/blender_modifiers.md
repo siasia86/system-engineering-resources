@@ -19,11 +19,11 @@
 ## 1. 기본 사용법
 
 1. 객체를 선택하고 Properties 편집기의 Modifiers 탭(렌치 모양)을 엽니다.
-2. `Add Modifier` 메뉴에서 고릅니다. 위에서부터 차례로 쌓여 스택(Stack)이 됩니다.
+2. 탭 맨 위의 `Add Modifier` 단추를 눌러 열린 메뉴에서 고릅니다. 위에서부터 차례로 쌓여 스택(Stack)이 됩니다.
 3. 패널 머리줄 아이콘으로 Edit 모드 표시, 뷰포트 표시, 렌더 반영을 따로 켜고 끕니다.
-4. 패널 오른쪽 아래쪽 화살표 메뉴에서 `Apply`(적용), `Duplicate`(복제), 순서 이동을 합니다.
+4. 패널 머리줄 오른쪽, 삭제(`X`) 단추 왼쪽의 아래 화살표(`v`) 메뉴에서 `Apply`(적용), `Duplicate`(복제), `Copy to Selected`, `Move to First`·`Move to Last`(순서 이동)를 합니다.
 
-- 단축키: Object 모드에서 `Ctrl+1`~`Ctrl+5`는 Subdivision Surface를 해당 단계로 추가하거나 바꿉니다.
+- 단축키: Object 모드에서 `Ctrl+0`~`Ctrl+5`는 Subdivision Surface를 해당 단계(0~5)로 추가하거나 바꿉니다(5.3.0 기본 키맵 확인).
 - 같은 모디파이어를 여러 객체에 복사하려면 대상들을 선택하고 원본을 마지막에 선택한 뒤 `Ctrl+L` > `Copy Modifiers`를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -236,6 +236,6 @@
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

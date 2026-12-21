@@ -352,7 +352,12 @@ cat /sys/fs/cgroup/system.slice/docker-${CONTAINER_ID}.scope/memory.max
 #### Cgroup 수동 생성 및 제한
 
 ```bash
-# CPU Cgroup 생성 (cgroup v2)
+# 부모 cgroup에서 cpu·memory controller 활성화 (cgroup v2)
+# 활성화해야 자식 cgroup에 cpu.max·memory.max 파일이 생김
+cat /sys/fs/cgroup/cgroup.subtree_control
+echo "+cpu +memory" | sudo tee /sys/fs/cgroup/cgroup.subtree_control
+
+# Cgroup 생성
 sudo mkdir /sys/fs/cgroup/myapp
 
 # CPU 제한 (50%)
@@ -371,9 +376,15 @@ PID=$!
 # CPU 사용률 확인 (50%로 제한됨)
 top -p $PID
 
-# 정리
+# 정리: 셸을 부모 cgroup으로 되돌린 뒤 빈 cgroup 삭제
 kill $PID
+echo $$ | sudo tee /sys/fs/cgroup/cgroup.procs
+sudo rmdir /sys/fs/cgroup/myapp
 ```
+
+- 자식 cgroup은 부모의 `cgroup.subtree_control`에 켜진 controller의 파일만 가집니다. systemd 환경에서는 root에 보통 이미 켜져 있으므로 `cat`으로 먼저 확인합니다.
+- 프로세스나 자식이 남은 cgroup은 `rmdir`로 지울 수 없습니다.
+- 위 예제는 셸 자체를 cgroup에 넣으므로, 이후 그 셸에서 실행하는 명령도 같은 제한을 받습니다. 시험은 별도 셸에서 합니다.
 
 #### Docker 컨테이너 Cgroup 실시간 수정
 
@@ -1088,6 +1099,6 @@ Kernel:      Linux Kernel (기반)
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

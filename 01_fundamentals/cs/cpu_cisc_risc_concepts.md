@@ -435,7 +435,7 @@ python3 -c "import sys; print(sys.byteorder)"
   └───┬───┘
       │  ~10-20ns
   ┌───┴───┐
-  │  L3   │  8~64 MB (shared)
+  │  L3   │  MBs (shared LLC)
   └───┬───┘
       │  ~50-100ns
   ┌───┴───┐
@@ -443,15 +443,21 @@ python3 -c "import sys; print(sys.byteorder)"
   └───────┘
 ```
 
+그림의 연결선 옆 수치는 코어가 그 아래 계층까지 접근할 때의 지연 시간입니다. 예를 들어 L2와 L3 사이의 `~10-20ns`는 L3 접근 지연이며, 아래 표의 지연 시간 열과 같은 값입니다.
+
 ### 계층별 비교
 
-| 캐시 | 용량        | 지연 시간 | 공유 범위      | 특징                   |
-|------|-------------|-----------|----------------|------------------------|
-| L1-I | 32~64 KB    | ~1 ns     | 코어 전용      | 명령어 캐시            |
-| L1-D | 32~64 KB    | ~1 ns     | 코어 전용      | 데이터 캐시            |
-| L2   | 256 KB~2 MB | 3~5 ns    | 코어 전용      | 통합 캐시              |
-| L3   | 8~64 MB     | 10~20 ns  | 전체 코어 공유 | LLC (Last Level Cache) |
-| RAM  | GB 단위     | 50~100 ns | 전체 시스템    | 메인 메모리            |
+| 캐시 | 용량                | 지연 시간 | 공유 범위      | 특징                   |
+|------|---------------------|-----------|----------------|------------------------|
+| L1-I | 32~64 KB            | ~1 ns     | 코어 전용      | 명령어 캐시            |
+| L1-D | 32~64 KB            | ~1 ns     | 코어 전용      | 데이터 캐시            |
+| L2   | 256 KB~2 MB         | 3~5 ns    | 코어 전용      | 통합 캐시              |
+| L3   | 수 MB 이상 (제품별) | 10~20 ns  | 여러 코어 공유 | LLC (Last Level Cache) |
+| RAM  | GB 단위             | 50~100 ns | 전체 시스템    | 메인 메모리            |
+
+L3 용량은 제품마다 크게 다릅니다. 예를 들어 AMD Ryzen 9 9950X의 공식 사양은 L3 64 MB입니다([AMD 제품 페이지](https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x.html), 확인일 2026-12-21).
+
+표의 지연 시간 범위는 측정 예와도 맞습니다. Intel Core i7-6700(Skylake, 4.0 GHz) 측정값은 L1 데이터 캐시 4~5 cycle(약 1.0~1.25 ns), L2 12 cycle(약 3 ns), L3 42 cycle(약 10.5 ns), RAM 42 cycle + 51 ns(약 62 ns)입니다([7-cpu.com Skylake](https://www.7-cpu.com/cpu/Skylake.html), 확인일 2026-12-21). ns 값은 cycle 수를 4.0 GHz로 나눈 환산값입니다.
 
 ### CISC vs RISC 캐시 차이
 

@@ -106,7 +106,7 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=example.com; s=s1;
 | 태그  | 뜻                                                       |
 |-------|----------------------------------------------------------|
 | `d=`  | 서명한 도메인 (DMARC 정렬 비교 대상)                     |
-| `s=`  | 선택자 (`s=s1` → `s1._domainkey.d도메인` 조회)           |
+| `s=`  | 선택자 (`s=s1` → `s1._domainkey.<d= 도메인>` 조회)       |
 | `a=`  | 알고리즘                                                 |
 | `c=`  | 정규화 방식 (헤더/본문). `relaxed`는 공백 변화 등을 허용 |
 | `h=`  | 서명에 포함한 헤더                                       |
@@ -393,6 +393,6 @@ swaks -s mail.example.com -p 25 -f someone@example.net -t bob@example.com --h-Fr
 
 **작성일**: 2026-11-24
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

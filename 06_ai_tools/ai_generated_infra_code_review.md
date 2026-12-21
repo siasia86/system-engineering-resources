@@ -93,9 +93,10 @@ ShellCheck는 쉘 스크립트의 흔한 실수(변수 따옴표 누락으로 �
 
 ```bash
 terraform fmt -check -recursive
-terraform init -backend=false
+terraform init -backend=false   # 정적 검사용, 원격 상태에 연결하지 않음
 terraform validate
 tflint --recursive
+terraform init                  # backend가 있으면 plan 전에 backend 포함 초기화 필요
 terraform plan -out=tfplan.binary
 terraform show -json tfplan.binary > tfplan.json
 checkov -f tfplan.json
@@ -276,6 +277,6 @@ rm -rf "${TARGET:?TARGET is empty}/"
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

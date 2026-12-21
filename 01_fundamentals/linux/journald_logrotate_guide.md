@@ -96,6 +96,8 @@ journalctl -u sshd -g "Failed password"      # 메시지 정규식 검색 (--gre
 
 같은 필드를 여러 번 주면 OR, 다른 필드를 함께 주면 AND로 묶입니다.
 
+예시의 `sshd`는 RHEL 계열 유닛 이름입니다. Debian·Ubuntu의 OpenSSH 서버 유닛은 `ssh.service`이므로 `-u ssh`, `_SYSTEMD_UNIT=ssh.service`로 바꿔 씁니다.
+
 ### 3.3 출력 형식
 
 | `-o` 값         | 용도                                   |
@@ -338,6 +340,6 @@ sudo lsof +L1 | grep -i log
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -56,12 +56,12 @@ print(sysconfig.get_config_var("Py_GIL_DISABLED"))
 print(sys._is_gil_enabled())
 ```
 
-| 항목                 | 기본 빌드   | free-threaded 빌드                                             |
-|----------------------|-------------|----------------------------------------------------------------|
-| CPU 계산 스레드 병렬 | 안 됨       | 됨                                                             |
-| 단일 스레드 성능     | 기준        | 공식 문서 기준 평균 약 1%(macOS aarch64)~8%(x86-64 Linux) 느림 |
-| C 확장 호환          | 대부분 호환 | 미지원 확장을 import하면 GIL이 다시 켜짐                       |
-| GIL 강제 활성화      | 해당 없음   | `PYTHON_GIL=1` 또는 `python -X gil=1`                          |
+| 항목                 | 기본 빌드   | free-threaded 빌드                                                                             |
+|----------------------|-------------|------------------------------------------------------------------------------------------------|
+| CPU 계산 스레드 병렬 | 안 됨       | 됨                                                                                             |
+| 단일 스레드 성능     | 기준        | 공식 Free-threading HOWTO의 pyperformance 평균 기준 약 1%(macOS aarch64)~8%(x86-64 Linux) 느림 |
+| C 확장 호환          | 대부분 호환 | 미지원 확장을 import하면 GIL이 다시 켜짐                                                       |
+| GIL 강제 활성화      | 해당 없음   | `PYTHON_GIL=1` 또는 `python -X gil=1`                                                          |
 
 🟡 주의: free-threaded 빌드에서도 공유 자료의 경쟁 조건(race condition)은 그대로 생깁니다. GIL 유무와 관계없이 공유 상태는 잠금이나 큐로 보호합니다.
 
@@ -271,7 +271,7 @@ for fut in not_done:
 |--------------|-------------------------------------------|-------------------------------|
 | `spawn`      | 새 인터프리터를 띄워 필요한 것만 전달     | Windows, macOS(3.8+)          |
 | `fork`       | `os.fork()`로 부모를 그대로 복제          | 3.14부터 어디에서도 기본 아님 |
-| `forkserver` | 단일 스레드 서버 프로세스에서 자식을 복제 | POSIX(3.14+)                  |
+| `forkserver` | 단일 스레드 서버 프로세스에서 자식을 복제 | macOS 외 POSIX(3.14+)         |
 
 - 3.12부터 여러 스레드가 있는 프로세스에서 `fork`를 쓰면 `DeprecationWarning`이 납니다. 스레드를 쓰는 프로그램에서 `fork`는 잠금 상태가 복제되어 멈출 수 있습니다.
 - `spawn`·`forkserver`는 자식이 메인 모듈을 import하므로 진입점을 `if __name__ == "__main__":`로 보호해야 합니다. 보호하지 않으면 자식이 다시 프로세스를 만들려고 합니다.
@@ -424,6 +424,6 @@ logging.basicConfig(format="%(asctime)s %(threadName)s %(levelname)s %(message)s
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-21
 
 © 2026 siasia86. Licensed under CC BY 4.0.

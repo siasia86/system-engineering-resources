@@ -340,6 +340,7 @@ Router A ----X---- Router B
 ### DDoS 방어 서비스
 
 - AWS Shield: <https://aws.amazon.com/shield/>
+- AWS Shield Advanced 보호 대상 리소스 목록: <https://docs.aws.amazon.com/waf/latest/developerguide/ddos-protections-by-resource-type.html>
 - Azure DDoS Protection: <https://azure.microsoft.com/en-us/products/ddos-protection>
 - Akamai Prolexic: <https://www.akamai.com/products/prolexic>
 - Akamai Prolexic 솔루션(Routed GRE 요구 사항, IP Protect): <https://www.akamai.com/products/prolexic-solutions>
