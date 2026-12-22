@@ -267,7 +267,7 @@ use prometheus_client::registry::Registry;
 | tikv           | PingCAP                  | 분산 KV 스토리지 (TiDB 백엔드) |
 | Vector         | Datadog                  | 로그/메트릭 파이프라인         |
 | Linkerd2-proxy | Buoyant                  | 서비스 메시 프록시             |
-| Quilkin        | Google                   | 게임 서버 프록시               |
+| Quilkin        | Embark·Google            | 게임 서버 프록시               |
 | Stratisd       | Red Hat                  | 스토리지 관리 데몬             |
 | sudo-rs        | Trifecta Tech Foundation | sudo 재구현 (메모리 안전)      |
 

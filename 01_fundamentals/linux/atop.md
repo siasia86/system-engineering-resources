@@ -21,6 +21,12 @@
 ## 2. 설치 및 확인
 
 ```bash
+# 설치: Debian·Ubuntu
+sudo apt-get install atop
+# 설치: RHEL 계열 (EPEL 저장소 필요)
+sudo dnf install atop
+
+# 확인
 command -v atop
 atop -V
 man atop
@@ -44,10 +50,11 @@ man atop
 ```bash
 atop
 atop 5
-atop -w /var/tmp/atop.raw 60
+atop -w /var/tmp/atop.raw 60   # 60초 간격으로 기록 (Ctrl+C로 종료)
+atop -r /var/tmp/atop.raw      # 기록 재생 (t: 다음 표본, T: 이전 표본, q: 종료)
 ```
 
-기록 파일을 재생하는 옵션과 기본 로그 경로는 설치 버전의 `atop --help`와 매뉴얼을 확인합니다.
+재생 화면의 키와 기본 로그 경로는 설치 버전의 매뉴얼(`man atop`)을 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -86,6 +93,6 @@ atop -w /var/tmp/atop.raw 60
 
 **작성일**: 2026-08-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

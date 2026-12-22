@@ -142,7 +142,7 @@ Value: <token>
 
 Columns 탭:
 ```
-created_at      → string → date
+created_at      → string → created_at
 author.name     → string → author
 author.username → string → username
 id              → string → event_id
@@ -178,7 +178,7 @@ Field: event_id     → Count
 
 결과:
 ```
-date        | count
+created_at  | count
 2026-05-01  | 3
 2026-05-02  | 7
 2026-05-13  | 2
@@ -235,7 +235,7 @@ Transform → Add transformation → Format time
 
 ```bash
 # 프로젝트별 author_name 확인
-curl -s --header "PRIVATE-TOKEN: <admin-token>" \
+curl -s --header "PRIVATE-TOKEN: <token>" \
   "https://gitlab.example.com/api/v4/projects/<project_id>/repository/commits?per_page=20" \
   | python3 -c 'import sys,json; [print(c["author_name"]) for c in json.load(sys.stdin)]'
 ```

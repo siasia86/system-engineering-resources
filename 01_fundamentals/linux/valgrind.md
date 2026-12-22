@@ -90,7 +90,7 @@ valgrind --tool=cachegrind --cache-sim=yes ./myapp
 # 결과 분석
 cg_annotate cachegrind.out.12345
 
-# 여러 실행 결과 합산 (인자는 모두 cachegrind 출력 파일)
+# 여러 실행 결과 합산 (3.21 이상. 인자는 모두 cachegrind 출력 파일)
 cg_annotate cachegrind.out.12345 cachegrind.out.12346
 ```
 

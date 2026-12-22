@@ -78,6 +78,7 @@ PostgreSQL은 커뮤니티 지원 중인 버전을 쓰고 `pg_trgm` 확장을 �
 services:
   db:
     image: postgres:17
+    command: ["postgres", "-c", "max_connections=250"]   # nexus-db.env의 maximumPoolSize=200보다 크게
     environment:
       POSTGRES_USER: nexus
       POSTGRES_DB: nexus
@@ -92,6 +93,7 @@ services:
 
   nexus:
     image: sonatype/nexus3:3.98.3
+    container_name: nexus           # 이후 절의 docker exec·logs nexus가 이 이름을 씀
     depends_on:
       db: { condition: service_healthy }
     env_file: nexus-db.env          # 권한 600, 저장소에 올리지 않음

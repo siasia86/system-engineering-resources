@@ -603,7 +603,7 @@ Export-Csv -Path "$dir\csv_volume.csv" -NoTypeInformation -Encoding UTF8
 # 스크립트 위치: 96_scripts/windows/collect_incident_logs.ps1
 # Python 버전: 96_scripts/windows/collect_incident_logs.py
 # 호스트에 복사 후 실행: C:\scripts\collect_incident_logs.ps1
-# 실행: .\collect_incident_logs.ps1
+# 실행 (관리자 권한 powershell.exe): C:\scripts\collect_incident_logs.ps1
 # 결과: C:\temp\incident_YYYYMMDD_HHMMSS\ 디렉터리에 전체 수집
 ```
 
@@ -623,6 +623,9 @@ Export-Csv -Path "$dir\csv_volume.csv" -NoTypeInformation -Encoding UTF8
 | vm_network.csv          | VM 네트워크              | IP/MAC 확인             |
 | physical_disk.csv       | 물리 디스크 상태         | 디스크 건강 상태        |
 | systeminfo.txt          | OS/하드웨어 요약         | 환경 파악               |
+| iscsi_session.csv       | iSCSI 세션 (있는 경우)   | 스토리지 연결 확인      |
+| csv_volume.csv          | 클러스터 CSV (있는 경우) | 소유 노드·상태 확인     |
+| overcommit.csv          | 일괄 스크립트만 생성     | vCPU·메모리 배정 비율   |
 
 🟡 수집 후 `C:\temp\incident_*` 디렉터리를 분석 서버로 복사하여 외부 분석을 진행합니다.
 

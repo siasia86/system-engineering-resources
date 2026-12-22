@@ -104,6 +104,10 @@ sudo lvcreate -n lv_log -l 50%FREE vg_data
 sudo mkfs.xfs /dev/vg_data/lv_app
 sudo mkdir -p /srv/app
 sudo mount /dev/vg_data/lv_app /srv/app
+
+sudo mkfs.ext4 /dev/vg_data/lv_log
+sudo mkdir -p /srv/log
+sudo mount /dev/vg_data/lv_log /srv/log
 ```
 
 크기 지정 방법은 두 가지입니다.

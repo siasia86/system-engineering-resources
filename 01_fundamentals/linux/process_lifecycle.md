@@ -76,6 +76,7 @@ on write:
 
 ```c
 #include <stdio.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 int main() {
@@ -90,6 +91,7 @@ int main() {
     } else {
         // parent process
         printf("Parent: PID=%d, Child PID=%d\n", getpid(), pid);
+        wait(NULL);  // 부모가 먼저 끝나면 자식의 Parent PID가 달라짐
     }
     return 0;
 }
@@ -392,6 +394,6 @@ ulimit -u 1000
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

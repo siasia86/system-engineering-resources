@@ -23,6 +23,7 @@
 ## 2. 설치 및 확인
 
 ```bash
+# 설치: sudo apt-get install nvme-cli (RHEL 계열은 sudo dnf install nvme-cli)
 command -v nvme
 nvme version
 nvme help
@@ -104,6 +105,6 @@ sudo nvme smart-log /dev/nvme0
 
 **작성일**: 2026-08-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -114,12 +114,12 @@ HashiCorp Vault (MPL 2.0)
 # macOS
 brew install openbao
 
-# Fedora / RHEL 계열 (EPEL 필요)
+# RHEL 계열은 EPEL 필요. Fedora는 epel-release 줄 생략
 dnf install -y epel-release
 dnf install -y openbao
 
 # Arch Linux
-pacman -Sy openbao
+pacman -Syu openbao
 
 # FreeBSD
 pkg install openbao

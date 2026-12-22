@@ -600,10 +600,11 @@ net.core.somaxconn = 65535
 net.ipv4.tcp_max_syn_backlog = 65535
 net.ipv4.ip_local_port_range = 1024 65535
 net.ipv4.tcp_tw_reuse = 1
-fs.file-max = 1000000
+# fs.file-max는 systemd 240 이상 배포판에서 이미 훨씬 크므로, cat /proc/sys/fs/file-max 값이 작을 때만 지정합니다.
+# fs.file-max = 1000000
 
 # 변경 사항을 적용합니다.
-sysctl --system
+sudo sysctl --system
 
 # /etc/security/limits.conf 파일에서 파일 디스크립터 제한을 설정합니다.
 # gameuser  soft  nofile  1000000

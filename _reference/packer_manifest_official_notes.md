@@ -22,7 +22,7 @@ sources:
 
 ## 1. 판 (2026-11-27 확인)
 
-- Packer 1.16.3(2026-11-25), license_class `oss`. vagrant 플러그인 v1.1.7(`packer init`으로 설치됨).
+- Packer 1.16.3(2026-11-25), license_class `oss`(릴리스 API의 판 구분 값이며 라이선스는 BUSL 1.1). vagrant 플러그인 v1.1.7(`packer init`으로 설치됨).
 
 ## 2. 후처리기
 

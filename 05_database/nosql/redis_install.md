@@ -287,7 +287,7 @@ SISMEMBER tags:post:1 "redis"
 
 # Sorted Set (리더보드)
 ZADD leaderboard 1500 "alice" 2000 "bob"
-ZRANGE leaderboard 0 9 REV WITHSCORES  # 상위 10명 (ZREVRANGE는 6.2부터 deprecated)
+ZRANGE leaderboard 0 9 REV WITHSCORES  # 상위 10명 (REV는 6.2+, Ubuntu 22.04 기본 저장소 6.0은 ZREVRANGE)
 
 # 키 관리
 EXISTS user:1:name

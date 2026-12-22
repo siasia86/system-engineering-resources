@@ -36,9 +36,9 @@ Prometheus와의 차이는 [Zabbix vs Prometheus](./zabbix_vs_prometheus.md)에 
 ## 2. 구성 요소와 요구 사항
 
 ```text
-  [호스트: agent2] --10050(passive)--+        +--------------+
+  [호스트: agent2] --10050(passive)--+        +---------------+
   [호스트: agent2] --10051(active)---+------> | Zabbix server | ----> [PostgreSQL]
-  [SNMP 장비] <--------- 161 --------+        +--------------+
+  [SNMP 장비] <--------- 161 --------+        +---------------+
                                                   ^
                                 [웹 화면 (Nginx + PHP)] ---- 사용자·API
 ```

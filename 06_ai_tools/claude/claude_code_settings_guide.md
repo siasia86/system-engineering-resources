@@ -256,6 +256,7 @@ hook은 종료 코드와 표준 출력으로 결과를 알립니다. 보호용 h
 - hook이 실패하거나 시간 초과일 때 막으려면 hook 항목에 `"onFailure": "block"`을 둡니다(v2.1.295 이상, `command`·`http` hook). 이때 실패는 그 이벤트의 종료 코드 2와 같은 효과입니다.
 - hook이 `"allow"`를 돌려줘도 deny·ask 규칙은 그대로 평가됩니다. 반대로 종료 코드 2로 막은 호출은 allow 규칙이 있어도 막힙니다.
 - 모든 Bash를 허용하고 몇 명령만 막으려면 allow에 `Bash`를 두고 `PreToolUse` hook으로 거부하는 방식이 공식 문서에 안내되어 있습니다.
+- 아래 설정은 실행 권한이 있는 `check-command.sh`를 먼저 만든 뒤 넣습니다. `onFailure`가 `block`이라 파일이 없거나 실행에 실패하면 모든 Bash 호출이 막힙니다.
 
 ```json
 {
@@ -267,6 +268,7 @@ hook은 종료 코드와 표준 출력으로 결과를 알립니다. 보호용 h
           {
             "type": "command",
             "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/check-command.sh",
+            "args": [],
             "onFailure": "block"
           }
         ]

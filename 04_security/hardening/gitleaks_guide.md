@@ -636,7 +636,7 @@ jobs:
           # GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 ```
 
-🟡 `gitleaks-action@v2`는 Node 20 런타임이라 2026-09-16 GitHub 호스트 runner에서 Node 20이 제거된 뒤 동작하지 않습니다. v3(Node 24)로 올리고 `actions/checkout`도 v6 이상으로 맞춥니다. v3는 runner v2.327.1 이상이 필요하므로 self-hosted runner는 먼저 갱신합니다.
+🟡 `gitleaks-action@v2`는 Node 20 런타임입니다. GitHub 호스트 runner는 2026-09-23부터 Node 20 없이 JavaScript action을 Node 24로 실행하며, Action README는 v2가 동작하지 않는다고 안내합니다. v3(Node 24)로 올리고 `actions/checkout`도 v6 이상으로 맞춥니다. v3는 runner v2.327.1 이상이 필요하므로 self-hosted runner는 먼저 갱신합니다.
 
 | 환경 변수                         | 설명                                                      |
 |-----------------------------------|-----------------------------------------------------------|

@@ -361,6 +361,7 @@ RestartSec=5s
 WantedBy=multi-user.target
 EOF
 
+/opt/vpnserver/vpnserver stop   # 4절에서 손으로 띄운 프로세스가 있으면 먼저 중지
 systemctl daemon-reload
 systemctl enable vpnserver
 systemctl start vpnserver

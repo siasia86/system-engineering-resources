@@ -46,6 +46,10 @@ tokio = { version = "1", features = ["macros", "rt", "net", "time"] }
 mod tests {
     use super::*;
 
+    fn divide(a: i32, b: i32) -> i32 {
+        a / b
+    }
+
     #[test]
     fn test_basic() {
         assert_eq!(2 + 2, 4);

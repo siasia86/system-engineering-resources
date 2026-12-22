@@ -209,7 +209,7 @@ sops exec-file secrets/app.yaml 'grep -c password {}'
 ```bash
 # 받는 사람 B를 추가한 뒤
 sops updatekeys -y secrets/app.yaml
-SOPS_AGE_KEY_FILE=b_keys.txt sops decrypt secrets/app.yaml   # B도 풀 수 있음
+SOPS_AGE_KEY_FILE=b_keys.txt sops decrypt secrets/app.yaml   # B 키 확인은 기본 위치에 키가 없는 환경에서(3절)
 
 # 사람을 뺐다면: 받는 사람에서 지운 뒤 updatekeys → rotate
 sops rotate -i secrets/app.yaml
@@ -244,15 +244,15 @@ sops rotate -i secrets/app.yaml
 
 ## 9. 검증
 
-| 순서 | 확인 내용   | 방법                                     | 기대 결과                            |
-|------|-------------|------------------------------------------|--------------------------------------|
-| 1    | 설치        | `sops --version`, `age --version`        | 3.13.3, v1.3.2                       |
-| 2    | 암호화 범위 | `sops encrypt -i` 뒤 파일 보기           | 정한 키만 `ENC[...]`                 |
-| 3    | 복호화      | `sops decrypt`                           | 원래 값                              |
-| 4    | 상태        | `sops filestatus 파일`                   | `{"encrypted":true}`                 |
-| 5    | 다른 사람   | 받는 사람 추가 뒤 그 키로 `decrypt`      | 성공                                 |
-| 6    | 키 없음     | 기본 위치에 키가 없는 환경에서 `decrypt` | 종료 코드 128, `Recovery failed ...` |
-| 7    | 변조 탐지   | 평문 값을 손으로 바꾼 뒤 `decrypt`       | 종료 코드 51, `MAC mismatch`         |
+| 순서 | 확인 내용   | 방법                                              | 기대 결과                            |
+|------|-------------|---------------------------------------------------|--------------------------------------|
+| 1    | 설치        | `sops --version`, `age --version`                 | 3.13.3, v1.3.2                       |
+| 2    | 암호화 범위 | `sops encrypt -i` 뒤 파일 보기                    | 정한 키만 `ENC[...]`                 |
+| 3    | 복호화      | `sops decrypt`                                    | 원래 값                              |
+| 4    | 상태        | `sops filestatus 파일`                            | `{"encrypted":true}`                 |
+| 5    | 다른 사람   | 받는 사람 추가 뒤 그 키만 있는 환경에서 `decrypt` | 성공                                 |
+| 6    | 키 없음     | 기본 위치에 키가 없는 환경에서 `decrypt`          | 종료 코드 128, `Recovery failed ...` |
+| 7    | 변조 탐지   | 평문 값을 손으로 바꾼 뒤 `decrypt`                | 종료 코드 51, `MAC mismatch`         |
 
 [⬆ 목차로 돌아가기](#목차)
 

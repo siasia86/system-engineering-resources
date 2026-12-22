@@ -987,9 +987,9 @@ ulimit -n
 # 임시 증가
 ulimit -n 4096
 
-# 영구 설정 (/etc/security/limits.conf)
-* soft nofile 4096
-* hard nofile 8192
+# 영구 설정: /etc/security/limits.conf 에 아래 두 줄을 추가 (쉘에 입력하는 명령이 아님)
+#   * soft nofile 4096
+#   * hard nofile 8192
 ```
 
 ### 문제 3: 출력이 섞임
@@ -1202,8 +1202,7 @@ strace -e trace=file -p <PID>
 strace -f --seccomp-bpf -e trace=file myapp
 
 # 3. 시간 제한 (-o 파일이 다른 사용자에게 읽히지 않도록 먼저 umask 077)
-umask 077
-timeout 300 strace -o /tmp/trace.log -p <PID>
+(umask 077; timeout 300 strace -o /tmp/trace.log -p <PID>)
 
 # 4. 출력 문자열 길이 지정 (기본 32. 늘리면 로그가 커지고 민감 정보가 더 남음)
 strace -o /tmp/trace.log -s 128 -p <PID>

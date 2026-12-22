@@ -87,7 +87,7 @@ api_key: "{{ vault_api_key }}"
 # 값 암호화 (출력을 복사하여 yml에 붙여넣기)
 ansible-vault encrypt_string '<PASSWORD>' --name 'db_password'
 
-# 실제 값은 셸 기록에 남지 않게 표준 입력으로 (값 뒤에 Enter 없이 Ctrl-D 두 번. Enter를 누르면 줄바꿈도 값에 포함)
+# 실제 값은 쉘 기록에 남지 않게 표준 입력으로 (값 뒤에 Enter 없이 Ctrl-D 두 번. Enter를 누르면 줄바꿈도 값에 포함)
 ansible-vault encrypt_string --stdin-name 'db_password'
 ```
 
@@ -172,7 +172,7 @@ vault_password_file = ~/.vault_pass
 ### 비밀번호 파일 보안
 
 ```bash
-# 비밀번호 파일 생성 (셸 기록에 남지 않게 입력, 만들 때부터 소유자만 읽음)
+# 비밀번호 파일 생성 (쉘 기록에 남지 않게 입력, 만들 때부터 소유자만 읽음)
 (umask 077; cat > ~/.vault_pass)     # 비밀번호 한 줄 입력 후 Enter, Ctrl-D
 chmod 600 ~/.vault_pass
 
@@ -269,6 +269,7 @@ ansible-vault rekey group_vars/all/vault.yml
 find . -name "vault.yml" -exec ansible-vault rekey \
   --vault-password-file ~/.vault_pass \
   --new-vault-password-file ~/.vault_pass_new {} +
+# 모두 성공하면 ~/.vault_pass를 새 비밀번호 파일로 바꾸고 CI 비밀 값도 갱신
 ```
 
 [⬆ 목차로 돌아가기](#목차)

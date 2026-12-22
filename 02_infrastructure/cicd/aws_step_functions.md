@@ -528,6 +528,7 @@ const stateMachine = new sfn.StateMachine(this, 'MyStateMachine', {
 ### Terraform
 
 ```hcl
+# aws_lambda_function.processor와 aws_cloudwatch_log_group.sfn은 따로 정의해야 함
 resource "aws_sfn_state_machine" "my_machine" {
   name     = "my-state-machine"
   role_arn = aws_iam_role.sfn_role.arn

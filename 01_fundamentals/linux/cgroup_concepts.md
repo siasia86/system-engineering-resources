@@ -146,6 +146,8 @@ mount | grep cgroup
 
 설정값 입력 전 단위 변환 공식입니다.
 
+🟡 4절의 `mygroup` 예시는 root 쉘 기준입니다. 컨트롤러를 위임(`cgroup.subtree_control`)하고 `/sys/fs/cgroup/mygroup`을 먼저 만들어야 동작합니다(5절 1·2단계와 같은 방식).
+
 #### CPU % → quota/period
 
 ```
@@ -549,7 +551,7 @@ sudo rmdir /sys/fs/cgroup/mytest
 
 ```bash
 # 메모리 256MB, CPU 50% 제한으로 stress 실행
-sudo systemd-run --scope -p MemoryMax=256M -p CPUQuota=50% stress --cpu 4
+sudo systemd-run --scope -p MemoryMax=256M -p CPUQuota=50% stress --cpu 4 --timeout 60s   # stress가 없으면 sudo apt install stress
 
 # 종료 시 cgroup 자동 삭제
 ```
@@ -622,6 +624,8 @@ services:
 | `/sys/fs/cgroup` 마운트         | systemd가 서비스별 cgroup 생성/관리에 필요               |
 | `tmpfs: /run`                   | systemd가 `/run`에 소켓, PID 파일 생성                   |
 
+🟡 위 구성은 `VOLUME ["/sys/fs/cgroup"]`을 선언한 공개 이미지에 맞춘 것이며, 컨테이너에서 호스트 cgroup 트리 전체가 보입니다. 직접 만든 이미지는 `--privileged --cgroupns=private`(Compose `cgroup: private`)로 동작하며 이쪽이 권장 구성입니다([systemd 포함 컨테이너](../../02_infrastructure/containers/systemd_container.md)).
+
 #### OS별 systemd 경로
 
 ```yaml
@@ -654,14 +658,15 @@ ps -p 1 -o comm=
 # 호스트 부팅 옵션에 추가 — 재부팅 필요
 # /etc/default/grub 를 편집해 기존 값 뒤에 추가 (덮어쓰지 않음)
 # GRUB_CMDLINE_LINUX="<기존 값> systemd.unified_cgroup_hierarchy=0"
-sudo update-grub && sudo reboot
+sudo update-grub    # Ubuntu·Debian
+# 편집 내용을 확인한 뒤 재부팅: sudo reboot
 
 # 확인
 stat -fc %T /sys/fs/cgroup/
 # tmpfs → v1, cgroup2fs → v2
 ```
 
-🟡 cgroupv1 강제 사용은 보안 패치 및 신규 기능 미지원으로 권장하지 않습니다. systemd 256부터 cgroup v1 부팅을 기본적으로 거부하고 258에서 v1 지원을 제거했으므로 이 옵션은 systemd 255 이하에서만 동작합니다. `privileged + cgroup: host` 방식을 사용합니다.
+🟡 cgroupv1 강제 사용은 보안 패치 및 신규 기능 미지원으로 권장하지 않습니다. systemd 256부터 cgroup v1 부팅을 기본적으로 거부하고 258에서 v1 지원을 제거했으므로 이 옵션은 systemd 255 이하에서만 동작합니다. v1로 되돌리지 말고 위의 cgroup v2 구성을 사용합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -776,7 +781,7 @@ cat /sys/fs/cgroup/cgroup.controllers
 systemctl show <service> -p ControlGroup
 ```
 
-🟡 `/sys/fs/cgroup` 파일을 직접 수정하면 재부팅 시 초기화됩니다. 영구 설정은 systemd unit 파일 또는 `/etc/cgconfig.conf`를 사용합니다.
+🟡 `/sys/fs/cgroup` 파일을 직접 수정하면 재부팅 시 초기화됩니다. 영구 설정은 systemd unit 파일을 사용합니다.
 
 🟡 cgroupv2 환경에서 `--privileged` 없이 systemd 컨테이너를 실행하면 cgroup 쓰기 권한 부족 등으로 systemd가 초기화에 실패할 수 있습니다. 컨테이너 안의 systemd는 PID 1로서 치명적 오류를 만나면 멈추지 않고 종료하므로 보통 종료 코드 255가 남습니다. 종료 코드만으로 원인을 단정하지 말고 `docker logs <container>`로 systemd 오류 메시지를 확인합니다. Docker 버전·cgroup namespace 설정·이미지에 따라 `--privileged` 없이 기동되기도 합니다.
 

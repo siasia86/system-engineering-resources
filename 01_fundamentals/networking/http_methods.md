@@ -236,8 +236,9 @@ Content-Type: application/json
 | DELETE  | ✗    | ✓          | ✗         | △    |
 | HEAD    | ✓    | ✓          | ✓         | ✗    |
 | OPTIONS | ✓    | ✓          | ✗         | △    |
+| QUERY   | ✓    | ✓          | ✓         | ✓    |
 
-- RFC 9110 §9.2 기준으로 안전한 메서드는 GET·HEAD·OPTIONS·TRACE이고, 멱등 메서드는 안전한 메서드와 PUT·DELETE입니다. 캐시 가능으로 정의된 메서드는 GET·HEAD·POST이며, POST 응답은 명시적인 freshness 정보가 있을 때만 캐시됩니다(△).
+- RFC 9110 §9.2 기준으로 안전한 메서드는 GET·HEAD·OPTIONS·TRACE이고, 멱등 메서드는 안전한 메서드와 PUT·DELETE입니다. 캐시 가능으로 정의된 메서드는 GET·HEAD·POST이며, POST 응답은 명시적인 freshness 정보가 있을 때만 캐시됩니다(△). QUERY는 RFC 10008이 안전·멱등·캐시 가능으로 정의합니다.
 - GET·DELETE 요청의 body는 정의된 의미가 없어 일부 구현이 요청을 거부하거나 연결을 끊을 수 있습니다. OPTIONS 요청에 body를 넣으면 Content-Type을 반드시 보내야 하며 그 용도는 정의되어 있지 않습니다(△).
 
 [⬆ 목차로 돌아가기](#목차)
@@ -783,7 +784,7 @@ X-RateLimit-Reset: 1708851600
 
 ### 6. 입력 검증
 ```javascript
-// 서버 측 검증 예시
+// 서버 측 검증 예시 (req.body는 express.json() 같은 body parser를 등록해야 채워짐)
 app.post('/api/products', (req, res) => {
   const { name, price, stock } = req.body;
   
@@ -918,6 +919,7 @@ Response: 500 Internal Server Error
 | DELETE  | 삭제        | ✓      | ✗    | △    | 204, 404       |
 | HEAD    | 메타데이터  | ✓      | ✓    | ✗    | 200            |
 | OPTIONS | 메서드 확인 | ✓      | ✓    | △    | 200            |
+| QUERY   | body 조회   | ✓      | ✓    | ✓    | 200            |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -927,6 +929,7 @@ Response: 500 Internal Server Error
 
 - RFC 9110 - HTTP Semantics (RFC 7231 대체): [RFC 9110](https://datatracker.ietf.org/doc/html/rfc9110) — ★★★★☆
 - RFC 5789 - PATCH Method: [RFC 5789](https://datatracker.ietf.org/doc/html/rfc5789) — ★★★★☆
+- RFC 10008 - The HTTP QUERY Method: [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008) — ★★★★☆
 - MDN Web Docs - HTTP Methods: [HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods) — ★★★☆☆
 
 ---

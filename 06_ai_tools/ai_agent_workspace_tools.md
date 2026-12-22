@@ -18,7 +18,7 @@ Claude Code·Codex 같은 coding agent를 여러 개 띄우고, 끊기지 않게
 coding agent를 오래, 여러 개 쓰기 시작하면 agent 성능보다 운영 문제가 먼저 커집니다. 터미널이 끊기면 작업이 멈추고, 어느 agent가 질문을 기다리는지 놓치고, 같은 파일을 여러 agent가 동시에 고칩니다. 이 문서의 도구는 그 문제를 계층별로 나눠 맡습니다.
 
 ```text
-[Agent]        Claude Code, Codex, OpenCode, pi, omp ...   - 실제로 코드를 읽고 고침
+[Agent]        Claude Code, Codex, OpenCode, pi, omp ...    - 실제로 코드를 읽고 고침
     │
 [Workspace]    herdr, cmux, Claude Squad                    - 터미널 유지, 상태 표시, 여러 agent 관리
     │

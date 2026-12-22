@@ -496,12 +496,12 @@ Network Firewall은 Rule Group·정책 변경이 Endpoint에 동기화되는 데
 
 ```bash
 # XDP 차단 map 덤프 (wc -l은 출력 줄 수이며 항목 수와 다를 수 있음)
-bpftool map dump name blocked_ips | wc -l
+sudo bpftool map dump name blocked_ips | wc -l
 ip -s link show dev eth0
 
 # nftables 통계
-nft list table ip crowdsec    # 차단 set은 origin별(crowdsec-blacklists-<origin>)로 생성
-nft -a list chain inet filter input
+sudo nft list table ip crowdsec    # 차단 set은 origin별(crowdsec-blacklists-<origin>)로 생성
+sudo nft -a list chain inet filter input
 
 # CrowdSec 상태
 sudo cscli metrics

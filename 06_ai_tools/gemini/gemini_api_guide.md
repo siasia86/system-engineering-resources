@@ -164,14 +164,17 @@ curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:
 
 ### OpenAI 호환 엔드포인트
 
-```bash
-export OPENAI_API_KEY="$GEMINI_API_KEY"   # OpenAI SDK가 기본으로 읽는 변수에 Gemini 키를 넘김
-```
-
 ```python
+# pip install openai
+import os
+
 from openai import OpenAI
 
-client = OpenAI(base_url="https://generativelanguage.googleapis.com/v1beta/openai/")
+# 기존 OPENAI_API_KEY를 덮어쓰지 않고 Gemini 키를 직접 넘김
+client = OpenAI(
+    api_key=os.environ["GEMINI_API_KEY"],
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+)
 response = client.chat.completions.create(
     model="gemini-4-hydrogen",
     messages=[{"role": "user", "content": "Explain how AI works in a few words"}],

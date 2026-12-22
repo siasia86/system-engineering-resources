@@ -441,7 +441,7 @@ module "web_server" {
   tags               = local.common_tags
 }
 
-# 모듈 Output 참조
+# 모듈 Output 참조 (modules/ec2_instance/outputs.tf에 output "public_ip"를 정의해야 함)
 output "web_server_ip" {
   value = module.web_server.public_ip
 }
@@ -621,7 +621,7 @@ variable "db_password" {
 
 # 방법 4: ephemeral 변수 (Terraform 1.10+, state·plan 파일에 저장하지 않음)
 #   write-only 인수(1.11+, provider가 지원하는 *_wo 인수), provider 블록, ephemeral 리소스,
-#   provisioner·connection, ephemeral output·변수에서만 참조 가능
+#   provisioner·connection, ephemeral output·변수, local 값(자동으로 ephemeral)에서만 참조 가능
 variable "db_password_once" {
   type      = string
   ephemeral = true

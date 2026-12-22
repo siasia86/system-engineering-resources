@@ -170,7 +170,7 @@ molecule test --all
 
 ## 7. Docker 드라이버
 
-systemd가 필요한 role은 `geerlingguy/docker-*-ansible` 이미지를 사용합니다.
+systemd가 필요한 role은 `geerlingguy/docker-*-ansible` 이미지를 사용합니다. 이 이미지들은 `VOLUME /sys/fs/cgroup`을 선언하므로 cgroup v2 호스트에서는 아래처럼 호스트 cgroup을 연결해야 systemd가 뜹니다([systemd 포함 컨테이너](../containers/systemd_container.md) 4-3절). 컨테이너가 호스트 cgroup 트리를 보게 되므로 시험 전용 호스트에서 씁니다.
 
 ```yaml
 # molecule/default/molecule.yml
@@ -181,24 +181,36 @@ platforms:
   - name: ubuntu22
     image: geerlingguy/docker-ubuntu2204-ansible
     privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
     command: /lib/systemd/systemd
     pre_build_image: true
 
   - name: ubuntu24
     image: geerlingguy/docker-ubuntu2404-ansible
     privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
     command: /lib/systemd/systemd
     pre_build_image: true
 
   - name: rocky9
     image: geerlingguy/docker-rockylinux9-ansible
     privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
     command: /usr/sbin/init
     pre_build_image: true
 
   - name: amazonlinux2023
     image: geerlingguy/docker-amazonlinux2023-ansible
     privileged: true
+    cgroupns_mode: host
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
     command: /usr/sbin/init
     pre_build_image: true
 
@@ -230,6 +242,8 @@ Windows Server 등 컨테이너로 재현 불가한 환경에 사용합니다.
 🟡 아래처럼 box 이름으로 내려받는 HCP Vagrant Registry는 2026-12-31에 운영을 마칩니다. 그 뒤에는 box를 직접 호스팅합니다([VM 이미지 버전 관리](./vm_image_versioning.md)).
 
 🟡 6절처럼 `become: true`만 둔 `converge.yml`·`verify.yml`은 Windows 대상(`win2022`)에서 실패합니다. Windows는 `sudo`를 지원하지 않으므로 `become`을 빼거나 `become_method: runas`와 `become_user: SYSTEM`을 지정하고, 모듈도 `ansible.windows.*`를 씁니다. Linux와 Windows는 시나리오를 나누는 편이 쉽습니다.
+
+🟡 vagrant 드라이버는 모든 인스턴스의 접속 방식을 `ssh`로 만듭니다. 아래 `vm.communicator`와 `ansible_winrm_transport`만으로는 Ansible이 WinRM으로 접속하지 않으므로, `win2022`는 `provisioner.inventory.host_vars.win2022`에 `ansible_connection: winrm`과 계정·WinRM 포트를 따로 지정합니다(이 문서에서 시험하지 않음).
 
 ```yaml
 # molecule/vagrant/molecule.yml
@@ -371,6 +385,8 @@ molecule test
 
 ```yaml
 # .github/workflows/molecule.yml
+name: molecule
+on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest

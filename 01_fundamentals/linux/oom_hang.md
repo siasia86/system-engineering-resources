@@ -56,7 +56,7 @@ cat /proc/<pid>/oom_score_adj    # 관리자 조정값 (-1000~+1000)
 ```bash
 dmesg | grep -i "oom\|killed\|out of memory"
 journalctl -k | grep -i oom
-grep -i "oom-killer" /var/log/syslog
+grep -i "oom-killer" /var/log/syslog   # RHEL 계열은 /var/log/messages
 ```
 
 출력 예시:

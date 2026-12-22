@@ -210,7 +210,7 @@ echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
 
 > 원문이 `esp4`, `esp6`, `rxrpc` 세 모듈을 모두 차단합니다. CVE-2026-43284 단독 차단 시 CVE-2026-43500 (rxrpc) 경로로 우회 가능하므로 반드시 세 모듈을 함께 차단해야 합니다.
 
-모듈이 사용 중이면 `rmmod` 가 `Module is in use` 오류로 실패합니다:
+모듈이 사용 중이면 `rmmod` 가 `Module is in use` 오류로 실패합니다. 아래는 VPN을 끊어도 되는 호스트에서만 실행합니다(VPN 서비스를 멈춥니다):
 
 ```bash
 sudo systemctl stop strongswan-starter 2>/dev/null || sudo systemctl stop ipsec 2>/dev/null
@@ -231,6 +231,8 @@ done
 lsmod | grep -E "^esp4|^esp6"
 # 출력 없으면 정상
 ```
+
+**패치 후 완화 해제:** `dirtyfrag.conf`는 CVE-2026-43284·43500·46300·43503 네 건을 함께 막으므로, 네 건이 모두 수정된 커널로 재부팅한 것을 확인한 뒤 `sudo rm /etc/modprobe.d/dirtyfrag.conf`로 지웁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

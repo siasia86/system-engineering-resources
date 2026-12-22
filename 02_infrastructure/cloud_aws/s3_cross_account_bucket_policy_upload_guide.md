@@ -1201,7 +1201,10 @@ import boto3
 from botocore.config import Config
 
 # SigV4 지정: 지정하지 않으면 us-east-1 등 일부 리전은 SigV2 URL이 만들어져 SSE-KMS 버킷 업로드가 실패
-s3 = boto3.client("s3", region_name="<리전>", config=Config(signature_version="s3v4"))
+# virtual 주소 방식: URL이 리전 주소(<버킷>.s3.<리전>.amazonaws.com)로 만들어짐. 기본값은 전역 주소라
+# 새로 만든 버킷은 한동안 307이 날 수 있고, curl --fail은 307을 실패로 보지 않아 업로드 없이 끝남
+s3 = boto3.client("s3", region_name="<리전>",
+                  config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
 url = s3.generate_presigned_url(
     ClientMethod="put_object",
     Params={"Bucket": "<B계정 버킷>", "Key": "<업로드 경로>/data.tar.gz"},
@@ -1243,7 +1246,7 @@ curl --fail -T data.tar.gz "<받은 URL>"
 예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `incoming`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/incoming/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
 
 - 시각은 UTC로 적습니다.
-- 같은 Role을 만료 없이 허용하는 문장(4절의 `AllowUploadFromAccountARoleViaVpce` 등)이 남아 있으면 이 만료는 효과가 없습니다. 임시 작업이면 그 문장을 이 문장으로 바꿉니다.
+- 같은 Role을 만료 없이 허용하는 문장(4절의 `AllowUploadFromAccountARoleViaVpce` 등)이 남아 있으면 이 만료는 효과가 없습니다. 임시 작업이면 새 문장을 더하지 말고 그 문장의 `Condition`에 위 `DateLessThan` 블록을 더합니다(`aws:sourceVpce` 제한 유지).
 - 효력이 끝나도 문장은 정책에 남으므로, 작업이 끝나면 지웁니다. A계정 Role에 더한 정책도 함께 지웁니다.
 
 #### Gateway Endpoint는 필요한가

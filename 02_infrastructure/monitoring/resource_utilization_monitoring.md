@@ -11,11 +11,6 @@
 
 ---
 
-
-[⬆ 목차로 돌아가기](#목차)
-
----
-
 ## 1. CPU 사용률 모니터링
 
 ### 실시간 모니터링
@@ -79,7 +74,7 @@ free -h
 cat /proc/meminfo
 
 # 게임 서버 메모리 사용량
-pmap -x $(pgrep game_server)
+sudo pmap -x $(pgrep game_server)
 ps aux --sort=-%mem | head -10
 ```
 
@@ -174,6 +169,7 @@ bmon
 ```bash
 #!/bin/bash
 # resource_monitor.sh
+# 필요 패키지: sysstat(mpstat·iostat), bc. /var/log에 기록하므로 root로 실행
 
 LOG_FILE="/var/log/game_resource.log"
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
@@ -182,10 +178,10 @@ TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
 CPU_USAGE=$(LC_ALL=C mpstat 1 1 | awk '/Average/ {printf "%.1f", 100-$NF}')
 
 # 메모리 사용률 (available 기반)
-MEM_USAGE=$(free | grep Mem | awk '{printf("%.2f", (1 - $7/$2) * 100.0)}')
+MEM_USAGE=$(LC_ALL=C free | grep Mem | awk '{printf("%.2f", (1 - $7/$2) * 100.0)}')
 
 # 스왑 사용률
-SWAP_USAGE=$(free | grep Swap | awk '{if($2>0) printf("%.2f", ($3/$2)*100.0); else print "0"}')
+SWAP_USAGE=$(LC_ALL=C free | grep Swap | awk '{if($2>0) printf("%.2f", ($3/$2)*100.0); else print "0"}')
 
 # 디스크 사용률
 DISK_USAGE=$(df -h / | awk 'NR==2 {print $5}' | cut -d'%' -f1)
@@ -218,7 +214,7 @@ if (( $(echo "$IO_WAIT > 20" | bc -l) )); then
 fi
 ```
 
-- `LC_ALL=C`는 `mpstat`·`iostat` 출력을 영어와 소수점 `.`로 고정합니다. 한국어 등 다른 locale에서는 `Average` 줄이 `평균값:`으로 바뀌어 `awk` 패턴이 맞지 않습니다(ko_KR.UTF-8에서 확인).
+- `LC_ALL=C`는 `mpstat`·`iostat`·`free` 출력을 영어와 소수점 `.`로 고정합니다. 한국어 등 다른 locale에서는 `Average` 줄이 `평균값:`으로, `free`의 `Mem:`이 `메모리:`로 바뀌어 `awk`·`grep` 패턴이 맞지 않습니다(ko_KR.UTF-8에서 확인).
 
 [⬆ 목차로 돌아가기](#목차)
 

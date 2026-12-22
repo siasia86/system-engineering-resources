@@ -700,6 +700,7 @@ printf '%s' "${SVN_PASSWORD}" | svn up --no-auth-cache --non-interactive \
 
 ```bash
 # 특정 리비전으로 로컬 되돌리기 (커밋 안됨)
+svn update    # 리비전이 섞인 Working Copy는 병합이 거부됨(E195020)
 svn merge -r HEAD:150 .
 svn ci -m "revert: r151~HEAD 롤백"
 
@@ -734,7 +735,7 @@ alias svnst='svn status'
 alias svnup='svn update'
 alias svnci='svn commit'
 alias svnlog='svn log -l 10 -v'
-alias svndiff='svn diff | colordiff'
+svndiff() { svn diff "$@" | colordiff; }   # 파일 인수를 svn diff에 넘기려고 함수로 정의
 ```
 
 ### CI/CD에서 SVN 사용

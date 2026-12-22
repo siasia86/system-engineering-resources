@@ -87,6 +87,7 @@ Agent Skills 규격의 필드는 `name`, `description`, `license`, `compatibilit
 ```bash
 # 저장소 루트에서 실행
 mkdir -p .agents/skills/review-checklist .claude/skills
+# 이어서 .agents/skills/review-checklist/SKILL.md를 작성(frontmatter에 name: review-checklist와 description)
 ln -s ../../.agents/skills/review-checklist .claude/skills/review-checklist
 
 # 링크가 원본을 가리키는지 확인
@@ -232,6 +233,6 @@ MCP 서버를 들이기 전 일반 점검은 [MCP 서버 도입 체크리스트]
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

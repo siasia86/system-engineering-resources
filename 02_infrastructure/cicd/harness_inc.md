@@ -185,6 +185,7 @@ Pipeline
 ### YAML 기반 파이프라인 (Pipeline-as-Code)
 
 ```yaml
+# identifier·connectorRef 등 필수 필드는 생략한 개념 예시
 pipeline:
   name: my-service-deploy
   stages:
@@ -192,33 +193,35 @@ pipeline:
         name: Build
         type: CI
         spec:
-          steps:
-            - step:
-                type: Run
-                spec:
-                  command: |
-                    mvn clean package
-                    docker build -t my-app:<+pipeline.sequenceId> .
-            - step:
-                type: BuildAndPushDockerRegistry
-                spec:
-                  repo: my-docker-org/my-app
-                  tags:
-                    - <+pipeline.sequenceId>
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  spec:
+                    command: |
+                      mvn clean package
+                      docker build -t my-app:<+pipeline.sequenceId> .
+              - step:
+                  type: BuildAndPushDockerRegistry
+                  spec:
+                    repo: my-docker-org/my-app
+                    tags:
+                      - <+pipeline.sequenceId>
     - stage:
         name: Deploy
         type: Deployment
         spec:
-          steps:
-            - step:
-                type: K8sRollingDeploy
-            - step:
-                type: Verify
-                spec:
-                  type: Rolling      # Rolling 배포 뒤 검증 (Canary 배포 뒤면 Canary)
+          execution:
+            steps:
+              - step:
+                  type: K8sRollingDeploy
+              - step:
+                  type: Verify
                   spec:
-                    duration: 10m
-                    sensitivity: MEDIUM
+                    type: Rolling      # Rolling 배포 뒤 검증 (Canary 배포 뒤면 Canary)
+                    spec:
+                      duration: 10m
+                      sensitivity: MEDIUM
 ```
 
 ## 참고 자료

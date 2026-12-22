@@ -133,6 +133,8 @@ p1 = subprocess.Popen(['cat', '/var/log/syslog'], stdout=subprocess.PIPE)
 p2 = subprocess.Popen(['grep', 'error'], stdin=p1.stdout, stdout=subprocess.PIPE)
 p1.stdout.close()
 output = p2.communicate()[0]
+p1.wait()                        # 앞 프로세스 회수
+count = len(output.splitlines()) # 위 shell 예시의 wc -l에 해당
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -339,6 +341,6 @@ def search_log(log_file, pattern, lines=10):
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

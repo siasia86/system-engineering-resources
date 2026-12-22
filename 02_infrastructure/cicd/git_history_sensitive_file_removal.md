@@ -101,6 +101,7 @@ git -C "${REPO}" rev-list --all --objects \
 ### 원격 반영 여부
 
 ```bash
+# 두 출력을 저장해 둠: 5절에서 origin이 제거되며, 7절의 원격 재등록(URL)과 force push 전 비교(SHA)에 씀
 git -C "${REPO}" remote -v
 git -C "${REPO}" ls-remote origin
 ```
@@ -158,7 +159,7 @@ done
 
 ## 5. 이력 재작성
 
-`git filter-repo`를 사용합니다. `filter-branch`는 느리고 오류가 잦아 권장되지 않습니다.
+`git filter-repo`를 사용합니다. `filter-branch`는 느리고 오류가 잦아 권장되지 않습니다. `git filter-repo`는 Git에 포함되어 있지 않으므로 먼저 설치합니다(`pipx install git-filter-repo` 또는 배포판 패키지. 8절의 `first-changed-commits` 파일까지 쓰려면 2.47 이상이며 Ubuntu 24.04 패키지는 2.38).
 
 ### 대상 경로 파일 작성
 

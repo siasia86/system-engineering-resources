@@ -73,7 +73,7 @@ event (HTTP, queue, storage, schedule) --> [platform starts instance if none war
 
 - Consumption 무료 한도: 구독당 매월 요청 100만, 40만 GB-s. Flex Consumption 무료 한도: 구독당 실행 25만, 10만 GB-s.
 - HTTP 트리거 함수는 230초 안에 응답해야 합니다. 긴 작업은 Durable Functions나 큐로 나눕니다.
-- 언어(Flex): C#(isolated worker, .NET 8~11), Python 3.10~3.15(3.15는 미리 보기), Node.js 22·24(26 미리 보기), Go 1.24 이상, Java 8~25, PowerShell 7.4·7.6, 사용자 지정 핸들러. in-process C# 모델은 Flex에서 지원하지 않습니다.
+- 언어(Flex): C#(isolated worker, .NET 8~11. 이 중 8·9는 2026-11-10 지원 종료), Python 3.10~3.15(3.15는 미리 보기), Node.js 22·24·26, Go 1.24 이상, Java 8~25, PowerShell 7.4·7.6, 사용자 지정 핸들러. in-process C# 모델은 Flex에서 지원하지 않습니다.
 - Linux Consumption의 v3 런타임 앱은 2026-09-30 이후 동작하지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)

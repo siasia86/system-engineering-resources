@@ -107,6 +107,7 @@ loki.write "default" {
 
 ```bash
 # 먼저 5절의 loki-config.yaml을 같은 폴더에 만듭니다 (없으면 Docker가 그 이름의 디렉터리를 만들어 Loki가 시작하지 못함)
+mkdir -p logs && echo '{"level":"error","service":"api","message":"payment timeout"}' >> logs/app.log   # 수집할 예시 로그
 docker compose up -d
 curl -s http://127.0.0.1:3100/ready        # ready
 ```

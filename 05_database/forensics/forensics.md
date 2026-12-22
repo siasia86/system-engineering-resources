@@ -106,8 +106,10 @@ Percona Server 8.4에서 `audit_log` 플러그인은 폐기 예정(deprecated)�
 ```sql
 -- 플러그인 설치
 INSTALL PLUGIN audit_log SONAME 'audit_log.so';
+```
 
--- 설정 (my.cnf)
+```ini
+# 설정 (my.cnf)
 [mysqld]
 audit_log_format = JSON
 audit_log_policy = LOGINS    # CONNECT/DISCONNECT만 (경량)

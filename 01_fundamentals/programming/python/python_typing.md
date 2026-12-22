@@ -42,7 +42,7 @@ def find(items: list, target: int) -> int | None:  # Python 3.10+
 ### Python 버전별 문법 변화
 
 ```python
-# Python 3.9 이전 — typing 모듈 필요 (List·Dict·Tuple은 3.9부터 사용 중단된 별칭)
+# Python 3.8 이하 — typing 모듈 필요 (List·Dict·Tuple은 3.9부터 사용 중단된 별칭)
 from typing import List, Dict, Tuple, Optional, Union
 
 def process(items: List[int]) -> Dict[str, int]:

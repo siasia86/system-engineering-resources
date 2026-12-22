@@ -37,10 +37,12 @@ curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --d
 curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
 sudo apt-get update && sudo apt-get install -y caddy
 
-# 컨테이너
+# 컨테이너 (conf/Caddyfile을 먼저 만듦. 파일 하나만 마운트하면 편집 내용이 reload에 반영되지 않을 수 있음)
 docker run -d --name caddy -p 80:80 -p 443:443 \
-  -v $PWD/Caddyfile:/etc/caddy/Caddyfile:ro -v caddy_data:/data caddy:2
+  -v $PWD/conf:/etc/caddy:ro -v caddy_data:/data caddy:2
+docker exec caddy caddy version
 
+# 패키지 설치 확인
 caddy version
 ```
 
@@ -110,6 +112,8 @@ sudo -u caddy caddy validate --config /etc/caddy/Caddyfile   # 문법 검사
 sudo systemctl reload caddy                       # 무중단 반영 (= caddy reload)
 journalctl -u caddy -f                            # 로그
 ```
+
+컨테이너는 `docker exec caddy caddy validate --config /etc/caddy/Caddyfile`, `docker exec -w /etc/caddy caddy caddy reload`, `docker logs -f caddy`를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

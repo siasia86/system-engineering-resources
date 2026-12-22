@@ -58,7 +58,7 @@ sources:
 ### `du`
 
 - 공식 매뉴얼: https://www.gnu.org/software/coreutils/manual/html_node/du-invocation.html
-- 지정한 파일과 각 하위 디렉토리가 사용하는 파일시스템 공간을 추정합니다.
+- 지정한 파일과 각 하위 디렉터리가 사용하는 파일시스템 공간을 추정합니다.
 - `-h`는 사람이 읽기 쉬운 단위, `--max-depth`는 출력 깊이를 제한합니다.
 - `-x`는 명령행 인수로 지정한 파일시스템 외부의 파일시스템을 건너뜁니다.
 

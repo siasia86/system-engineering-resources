@@ -153,6 +153,7 @@ Kubernetes, Docker Compose, GitHub Actions, Ansible 등 YAML 파일 지원.
 **설치**
 
 ```bash
+# Node.js 22.13 이상 필요 (2.0.0 기준, 2026-12-22 확인)
 npm install -g yaml-language-server
 ```
 
@@ -240,9 +241,8 @@ npm install -g @ansible/ansible-language-server
 **설치**
 
 ```bash
-pip install pyright
-# 또는 격리 환경 권장
-pipx install pyright
+pipx install pyright   # 격리 설치 권장
+# 프로젝트 가상환경 안에서는: pip install pyright
 ```
 
 **주요 기능**

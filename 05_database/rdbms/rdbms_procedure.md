@@ -242,6 +242,10 @@ BEGIN
         RESIGNAL;
     END;
 
+    IF amount IS NULL OR amount <= 0 THEN  -- 음수면 잔액 조건을 통과해 반대 방향으로 이체됨
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'amount must be positive';
+    END IF;
+
     START TRANSACTION;
         UPDATE accounts SET balance = balance - amount WHERE id = from_id AND balance >= amount;
         IF ROW_COUNT() <> 1 THEN

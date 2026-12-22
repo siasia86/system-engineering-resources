@@ -288,6 +288,7 @@ backend web_back
 ### Tip 3: 소켓으로 런타임 제어
 
 ```bash
+# socat이 없으면 설치: sudo apt install socat (RHEL 계열은 sudo dnf install socat)
 # 서버 일시 비활성화 (배포 시, maint 상태: 트래픽·헬스체크 모두 중단)
 echo "disable server web_back/web1" | sudo socat stdio /run/haproxy/admin.sock
 

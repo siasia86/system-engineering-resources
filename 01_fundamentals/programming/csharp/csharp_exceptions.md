@@ -268,7 +268,7 @@ try
 {
     await whenAll;
 }
-catch
+catch when (whenAll.IsFaulted)
 {
     foreach (var ex in whenAll.Exception!.InnerExceptions)
         Console.WriteLine(ex.Message);

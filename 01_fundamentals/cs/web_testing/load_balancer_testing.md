@@ -112,9 +112,10 @@ curl -sS -c /tmp/lb_cookie.txt -b /tmp/lb_cookie.txt -o /dev/null -D - https://w
   | grep -i '^x-backend:'
 
 # HAProxy Runtime API: 서버 상태 조회와 drain
-echo "show servers state web_backend" | socat stdio /run/haproxy/admin.sock
-echo "set server web_backend/app1 state drain" | socat stdio /run/haproxy/admin.sock
-echo "set server web_backend/app1 state ready" | socat stdio /run/haproxy/admin.sock
+# 전제: haproxy.cfg global에 stats socket /run/haproxy/admin.sock mode 660 level admin, socat 설치
+echo "show servers state web_backend" | sudo socat stdio /run/haproxy/admin.sock
+echo "set server web_backend/app1 state drain" | sudo socat stdio /run/haproxy/admin.sock
+echo "set server web_backend/app1 state ready" | sudo socat stdio /run/haproxy/admin.sock
 ```
 
 장애 감지 시간은 백엔드를 중지한 시각과 LB 로그에서 마지막으로 그 백엔드에 요청이 간 시각의 차이로 측정합니다.

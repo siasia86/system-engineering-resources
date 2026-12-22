@@ -30,9 +30,9 @@ sources:
 ### Ubuntu — 저장소 추가 (공식 권장: DEB822 형식)
 
 ```bash
-# 구형 방식 (sources.list) — 비권장
-echo "deb [...] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" \
-  | sudo tee /etc/apt/sources.list.d/docker.list
+# 구형 방식 (sources.list) — 비권장. 형식 참고용 ([...]를 그대로 쓰면 apt update가 실패)
+# echo "deb [...] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" \
+#   | sudo tee /etc/apt/sources.list.d/docker.list
 
 # 신형 방식 (DEB822) — 공식 권장 (Ubuntu 22.04+)
 sudo tee /etc/apt/sources.list.d/docker.sources <<EOF2

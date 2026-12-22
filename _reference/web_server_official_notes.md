@@ -69,7 +69,7 @@ sources:
 - 출처: https://ssl-config.mozilla.org/
 - 출처: https://nginx.org/en/docs/http/ngx_http_ssl_module.html
 
-### 디렉토리 보안
+### 디렉터리 보안
 
 ```nginx
 autoindex off;                              # 디렉토리 리스팅 차단
@@ -85,8 +85,8 @@ location ~ \.(conf|sql|env)$ { deny all; } # 설정파일 접근 차단
 | nginx.conf      | 640         | root:root   |
 | DocumentRoot    | 755         | root:nginx  |
 | 정적 파일       | 644         | root:nginx  |
-| 업로드 디렉토리 | 770         | nginx:nginx |
-| 로그 디렉토리   | 750         | root:root   |
+| 업로드 디렉터리 | 770         | nginx:nginx |
+| 로그 디렉터리   | 750         | root:root   |
 | SSL 인증서      | 600         | root:root   |
 
 ### 버전별 주요 변경사항 (Nginx)
@@ -125,7 +125,7 @@ location ~ \.(conf|sql|env)$ { deny all; } # 설정파일 접근 차단
 | 항목            | 권장값                   | 근거                      |
 |-----------------|--------------------------|---------------------------|
 | ServerTokens    | Prod                     | 최소 정보 노출            |
-| ServerSignature | Off                      | 에러 페이지 버전 숨김     |
+| ServerSignature | Off                      | 오류 페이지 버전 숨김     |
 | TraceEnable     | Off                      | TRACE 메서드 비활성화     |
 | Options         | -Indexes -FollowSymLinks | 리스팅 차단, 심볼릭 제한  |
 | AllowOverride   | None (프로덕션)          | .htaccess 비활성화 (성능) |
@@ -161,9 +161,9 @@ location ~ \.(conf|sql|env)$ { deny all; } # 설정파일 접근 차단
 | httpd.conf      | 640         | root:root     |
 | DocumentRoot    | 755         | root:apache   |
 | 정적 파일       | 644         | root:apache   |
-| CGI 디렉토리    | 750         | root:apache   |
-| 업로드 디렉토리 | 770         | apache:apache |
-| 로그 디렉토리   | 750         | root:root     |
+| CGI 디렉터리    | 750         | root:apache   |
+| 업로드 디렉터리 | 770         | apache:apache |
+| 로그 디렉터리   | 750         | root:root     |
 | SSL 인증서      | 600         | root:root     |
 
 ## 3. HAProxy
@@ -323,6 +323,7 @@ SSLCipherSuite          ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA25
 SSLHonorCipherOrder     off
 SSLSessionTickets       off
 SSLUseStapling On
+# SSLStaplingCache는 <VirtualHost> 밖(전역 설정)에 둠
 SSLStaplingCache "shmcb:logs/ssl_stapling(32768)"
 Header always set Strict-Transport-Security "max-age=63072000"
 ```

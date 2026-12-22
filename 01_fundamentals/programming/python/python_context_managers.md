@@ -354,9 +354,11 @@ import asyncio
 @asynccontextmanager
 async def async_timer(name):
     start = asyncio.get_running_loop().time()
-    yield
-    elapsed = asyncio.get_running_loop().time() - start
-    print(f"{name}: {elapsed:.4f}초")
+    try:
+        yield
+    finally:
+        elapsed = asyncio.get_running_loop().time() - start
+        print(f"{name}: {elapsed:.4f}초")
 
 async def main():
     async with async_timer("비동기 작업"):
@@ -549,6 +551,8 @@ def log_context(name, level=logging.INFO):
         elapsed = time.perf_counter() - start
         logging.log(level, f"{name} 완료 ({elapsed:.4f}초)")
 
+logging.basicConfig(level=logging.INFO)  # 설정하지 않으면 루트 로거 기본 WARNING이라 INFO가 출력되지 않음
+
 with log_context("데이터 처리"):
     process_data()
 ```
@@ -664,6 +668,9 @@ with ExitStack() as stack:
 
 ```python
 class DebugContext:
+    def __enter__(self):
+        return self
+    
     def __exit__(self, exc_type, exc_val, exc_tb):
         if exc_type is not None:
             print(f"예외: {exc_type.__name__}")

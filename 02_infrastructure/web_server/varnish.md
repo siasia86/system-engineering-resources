@@ -35,11 +35,11 @@ client ──> Varnish (:80, cache) ──> backend web server (:8080)
 ## 2. 설치
 
 ```bash
-sudo apt-get install -y varnish       # Ubuntu / Debian (배포판 판)
+sudo apt-get install -y varnish       # Ubuntu / Debian (배포판 제공 버전)
 sudo dnf install -y varnish           # RHEL 계열
 varnishd -V
 
-# 컨테이너
+# 컨테이너 (3절의 default.vcl을 현재 디렉터리에 먼저 만든 뒤 실행)
 docker run -d --name varnish -p 80:80 -v $PWD/default.vcl:/etc/varnish/default.vcl:ro varnish:8
 ```
 
@@ -89,6 +89,7 @@ sub vcl_backend_response {
 ## 4. 운영
 
 ```bash
+# 패키지 설치에서 권한 오류가 나면 앞에 sudo를 붙임
 varnishstat -1 -f MAIN.cache_hit -f MAIN.cache_miss   # 적중·실패 횟수
 varnishlog -g request -q 'ReqURL ~ "^/api"'           # 요청 단위 로그
 varnishadm ban 'req.url ~ ^/news'                     # 해당 URL 캐시 무효화

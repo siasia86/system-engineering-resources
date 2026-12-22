@@ -293,7 +293,11 @@ sudo apt install php-fpm -y
 sudo a2enmod proxy_fcgi setenvif
 sudo a2enconf php8.3-fpm            # 24.04 기준. 22.04는 php8.1-fpm
 sudo systemctl restart apache2
+```
 
+mod_php를 쓸 때는 위 블록 대신 아래를 실행합니다(둘 중 하나만).
+
+```bash
 # mod_php 사용 시 (prefork 필요)
 sudo apt install libapache2-mod-php -y
 sudo a2dismod mpm_event

@@ -296,10 +296,10 @@ __memcpy_chk(0x647c31e54d70, 0x647c31e4cf53, 27, 27)  = 0x647c31e54d70
 3. 메모리 준비
    └─ reallocarray()    - 메모리 할당
 
-4. 디렉토리 처리
+4. 디렉터리 처리
    ├─ strlen()          - 경로 길이
    ├─ __memcpy_chk()    - 경로 복사
-   └─ opendir()         - 디렉토리 열기
+   └─ opendir()         - 디렉터리 열기
 
 5. 파일 읽기 (반복)
    ├─ readdir()         - 파일 항목 읽기
@@ -312,7 +312,7 @@ __memcpy_chk(0x647c31e54d70, 0x647c31e4cf53, 27, 27)  = 0x647c31e54d70
    └─ write()           - 출력
 
 7. 정리
-   ├─ closedir()        - 디렉토리 닫기
+   ├─ closedir()        - 디렉터리 닫기
    └─ free()            - 메모리 해제
 ```
 
@@ -444,6 +444,10 @@ sudo ltrace -p <PID>
 # 추적 함수를 줄이고 파일로 저장
 ltrace -e 'opendir+readdir' -o trace.log ls
 ```
+
+### 문제 4: `+++ exited` 한 줄만 출력
+
+Intel CET(`-fcf-protection`)로 빌드한 바이너리를 옛 ltrace가 처리하지 못해 함수 호출이 하나도 나오지 않을 수 있습니다. Ubuntu는 20.04~24.04 패키지에 수정이 반영됐으므로(Launchpad #1992939) ltrace를 최신으로 갱신하고, 그래도 비어 있으면 `strace`를 사용합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

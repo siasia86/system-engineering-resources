@@ -48,7 +48,7 @@ pip는 설치된 Python이 지원하는 가장 새 버전을 고릅니다. 예�
 python3 -m venv ~/.venvs/ansible
 ~/.venvs/ansible/bin/pip install --upgrade pip
 ~/.venvs/ansible/bin/pip install ansible        # 컬렉션까지 필요 없으면 ansible-core
-export PATH="$HOME/.venvs/ansible/bin:$PATH"    # 셸 설정 파일에 넣어 두면 편함
+export PATH="$HOME/.venvs/ansible/bin:$PATH"    # 쉘 설정 파일에 넣어 두면 편함
 
 # 방법 B: 배포판 패키지
 sudo apt-get install -y ansible                 # Ubuntu / Debian (배포판 버전이라 오래될 수 있음)

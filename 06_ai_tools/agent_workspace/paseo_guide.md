@@ -77,6 +77,7 @@ npx skills add getpaseo/paseo
 
 - 🟡 미검증: 위 명령은 README를 따른 것이며(컨테이너의 게시 주소만 로컬로 좁힘) 실행하지 않았습니다.
 - 데몬이 쓰는 agent CLI(예: `claude`, `codex`)는 먼저 설치하고 로그인해 둡니다. Paseo는 "your local installation and existing Claude account"를 씁니다.
+- 컨테이너 이미지에는 agent CLI가 들어 있지 않으므로 Dockerfile로 이미지를 확장해 설치하고 인증합니다. 인증 정보는 `/home/paseo`(위 예시의 `paseo-home/`)에 남으므로 `$PWD`가 Git 저장소면 커밋 대상에서 뺍니다. Linux에서는 마운트 폴더를 uid 1000이 쓸 수 있어야 합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

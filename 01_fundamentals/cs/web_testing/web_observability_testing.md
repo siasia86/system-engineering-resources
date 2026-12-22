@@ -119,7 +119,7 @@ curl -sS http://192.0.2.10:8405/metrics | grep -E '^haproxy_frontend_http_respon
 diff /tmp/metrics_before.txt /tmp/metrics_after.txt
 ```
 
-로그 형식 예시(nginx)는 다음과 같습니다. 필드 이름은 수집 시스템과 맞춰 정합니다. `$request`에는 쿼리 문자열이 그대로 들어가므로, 쿼리에 토큰이 실릴 수 있는 서비스에서는 3절의 '민감 정보 제외' 케이스에 맞게 `$request_method $uri`로 바꾸거나 마스킹합니다.
+로그 형식 예시(nginx)는 다음과 같습니다. 필드 이름은 수집 시스템과 맞춰 정합니다. `$request`에는 쿼리 문자열이 그대로 들어가므로, 쿼리에 토큰이 실릴 수 있는 서비스에서는 3절의 '민감 정보 제외' 케이스에 맞게 `$request_method $request_path`로 바꾸어 쿼리를 뗀 원래 경로를 남기거나(`http` 블록에 `map $request_uri $request_path { ~^(?<req_path>[^?]*) $req_path; }`) 마스킹합니다. `$uri`는 rewrite·내부 redirect 뒤의 값이라 요청한 경로와 다를 수 있습니다.
 
 ```nginx
 log_format web_test 'ts=$time_iso8601 rid=$request_id ip=$remote_addr host=$host '

@@ -249,7 +249,7 @@ zcat -f /var/log/auth.log* | grep -E "sudo|su|ROOT" | awk '$1 >= "2026-04-22"' |
 
 # crontab 백도어 확인
 crontab -l 2>/dev/null
-ls -la /etc/cron* /var/spool/cron/crontabs/ 2>/dev/null
+ls -la /etc/cron* /var/spool/cron /var/spool/cron/crontabs 2>/dev/null   # RHEL 계열은 /var/spool/cron 바로 아래
 ```
 
 ### 침해 확인 시 대응

@@ -45,7 +45,7 @@
 인수 없이 실행하면 메모리 저장소를 쓰는 올인원 구성으로 뜹니다. 재시작하면 데이터가 사라지므로 시험용입니다.
 
 ```bash
-docker network create otel
+docker network create otel      # OpenTelemetry 문서에서 이미 만들었으면 건너뜀
 docker run -d --name jaeger --network otel \
   -p 127.0.0.1:16686:16686 \
   jaegertracing/jaeger:2.23.0

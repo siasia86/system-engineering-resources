@@ -266,10 +266,12 @@ echo "Backup completed: $DATE" >> /var/log/backup.log
 
 **cron 설정**
 ```bash
-# crontab 편집
-crontab -e
+# 스크립트 실행 권한과 백업 폴더 준비, root crontab 편집 (/backup·/var/log에 쓰려면 root 필요)
+sudo chmod +x /usr/local/bin/backup.sh
+sudo mkdir -p /backup
+sudo crontab -e
 
-# 매일 새벽 2시 백업
+# 아래 줄을 편집기에 추가 (매일 새벽 2시 백업)
 0 2 * * * /usr/local/bin/backup.sh
 ```
 
@@ -384,6 +386,7 @@ lvcreate -L 50G -n lv_data vg_data
 mkfs.ext4 /dev/vg_data/lv_data
 
 # 마운트
+mkdir -p /data
 mount /dev/vg_data/lv_data /data
 
 # 용량 확장
@@ -417,6 +420,7 @@ exportfs -a
 systemctl restart nfs-kernel-server
 
 # 클라이언트 마운트
+mkdir -p /mnt/data
 mount -t nfs server:/data /mnt/data
 ```
 
@@ -716,7 +720,7 @@ sar -n DEV 1 10
 [mysqld]
 server-id = 1
 log-bin = mysql-bin
-binlog-do-db = mydb
+binlog-do-db = mydb   # mydb 변경만 binlog에 남음. 다른 DB는 binlog 증분 복구 불가
 
 # Slave 설정
 [mysqld]
@@ -881,6 +885,8 @@ resource "aws_instance" "web" {
 ---
 
 ## 6. 자격증 가이드
+
+🟡 아래 응시료는 공식 가격 페이지와 대조하지 않은 값이며 지역·시점에 따라 다릅니다. CompTIA·Red Hat은 교육업체가 더 높은 값을 안내하므로 신청 전에 발급 기관에서 확인합니다.
 
 ### Junior → Mid Level
 

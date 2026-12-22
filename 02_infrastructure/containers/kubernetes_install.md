@@ -122,7 +122,7 @@ sudo sysctl --system
 
 ```bash
 sudo apt install containerd -y
-# containerd --version이 2.0 이상인지 확인 (1.x를 위한 kubelet의 cgroup driver 대체 동작은 Kubernetes 1.38에서 제거 예정)
+# containerd --version이 2.0 이상인지 확인 (1.x를 위한 kubelet의 cgroup driver 대체 동작은 제거 예정: Kubernetes 1.38에서는 유지, 현재 예정은 1.39)
 # 배포판 패키지가 1.x이면 Docker 저장소의 containerd.io 패키지나 containerd GitHub release로 2.x를 설치
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml
@@ -307,7 +307,7 @@ kubectl create configmap app-config \
     --from-literal=DB_HOST=10.0.1.10 \
     --from-literal=DB_PORT=5432
 
-# Secret (--from-literal 값은 셸 기록에 남으므로 운영에서는 --from-file 권장)
+# Secret (--from-literal 값은 쉘 기록에 남으므로 운영에서는 --from-file 권장)
 kubectl create secret generic app-secret \
     --from-literal=DB_PASSWORD='<PASSWORD>'
 ```
@@ -383,7 +383,7 @@ sudo journalctl -u kubelet -f
 - k3s Requirements: [docs.k3s.io/installation/requirements](https://docs.k3s.io/installation/requirements) — ★★★☆☆
 - Kubernetes Releases (지원 버전): [kubernetes.io/releases](https://kubernetes.io/releases/) — ★★★☆☆
 - Kubernetes v1.34 블로그(containerd 1.x 지원 일정, `kubelet_cri_losing_support` 지표): [Kubernetes v1.34: Autoconfiguration for Node Cgroup Driver Goes GA](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-ga/) — ★★★☆☆
-- KEP-4033 (cgroup driver 대체 동작 제거 시점, 2026-05 개정으로 1.38): [github.com/kubernetes/enhancements](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4033-group-driver-detection-over-cri) — ★★★☆☆
+- KEP-4033 (cgroup driver 대체 동작 제거 시점, 2026-05 개정은 1.38, v1.38.0에서 1.39로 다시 연기: [CHANGELOG-1.38](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md) #144484): [github.com/kubernetes/enhancements](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4033-group-driver-detection-over-cri) — ★★★☆☆
 
 ---
 

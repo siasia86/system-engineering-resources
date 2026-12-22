@@ -302,7 +302,7 @@ autoinstall:
 #### password 해시 생성
 
 ```bash
-mkpasswd --method=SHA-512 vagrant   # salt를 생략하면 무작위 salt 사용
+mkpasswd --method=SHA-512 vagrant   # salt를 생략하면 무작위 salt 사용 (Debian·Ubuntu는 whois 패키지)
 ```
 
 ## 6. 팁
@@ -332,7 +332,7 @@ network --bootproto=static --ip=192.0.2.174 --netmask=255.255.255.0 --gateway=19
 ### 원격 빌드 (Task Scheduler 경유)
 
 Packer는 Hyper-V 호스트에서 실행해야 합니다.
-Linux 서버에서 SSH + Task Scheduler로 원격 빌드를 실행합니다:
+Linux 서버에서 SSH + Task Scheduler로 원격 빌드를 실행합니다. `PackerBuild` 작업은 Hyper-V 호스트에 먼저 등록해 둡니다(`schtasks /Create`, 가장 높은 권한으로 실행):
 
 ```bash
  # Task Scheduler 실행 (SSH 세션 종료 후에도 유지)
@@ -371,12 +371,12 @@ Remove-Item -Recurse packer_cache
 
 ### 디버깅
 
-| 레벨                 | 방법                                                           |
-|----------------------|----------------------------------------------------------------|
-| 로그 상세            | `$env:PACKER_LOG=1; packer build file.hcl`                     |
-| VM 콘솔 확인         | `vmconnect.exe localhost <vm_name>`                            |
-| SSH 직접 테스트      | `ssh vagrant@<ip>` (빌드 중 VM이 떠 있을 때)                   |
-| 빌드 중단 시 VM 정리 | `Get-VM packer-*`로 확인 뒤 `Remove-VM -Name <VM 이름> -Force` |
+| 레벨                 | 방법                                                                                             |
+|----------------------|--------------------------------------------------------------------------------------------------|
+| 로그 상세            | `$env:PACKER_LOG=1; packer build file.hcl`                                                       |
+| VM 콘솔 확인         | `vmconnect.exe localhost <vm_name>`                                                              |
+| SSH 직접 테스트      | `ssh vagrant@<ip>` (빌드 중 VM이 떠 있을 때)                                                     |
+| 빌드 중단 시 VM 정리 | `Get-VM packer-*` 확인 → `Stop-VM -Name <VM 이름> -TurnOff` → `Remove-VM -Name <VM 이름> -Force` |
 
 ---
 

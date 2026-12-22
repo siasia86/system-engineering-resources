@@ -47,7 +47,7 @@ sudo apt install ruby-full
 ruby -v
 
 # 시험만 할 때
-docker run --rm -it ruby:4.0.10 bash
+docker run --rm -it -v "$PWD":/work -w /work ruby:4.0.10 bash   # 현재 디렉터리의 파일을 컨테이너에서 사용
 ```
 
 - 여러 버전을 함께 쓰려면 rbenv·asdf·mise 같은 버전 관리자를 씁니다(미시험).

@@ -429,7 +429,7 @@ INSERT INTO export_data VALUES (1, 'item_a', 100.50);
 
 파일 내용:
 ```
-"1","item_a","100.50"
+1,"item_a",100.50
 ```
 
 ### 적합한 워크로드

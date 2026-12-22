@@ -210,7 +210,7 @@ find "$dest" -name "$(basename "$src")_????????_??????.tar.gz" -mtime +"$keep" -
 ```
 
 ```bash
-./backup.sh -s /etc/nginx -d /backup -k 14   # created: /backup/nginx_20261123_101500.tar.gz
+sudo ./backup.sh -s /etc/nginx -d /backup -k 14   # created: /backup/nginx_20261123_101500.tar.gz
 ./backup.sh -s /nope -d /backup; echo $?     # not a directory: /nope → 1
 ./backup.sh; echo $?                         # usage 출력 → 2
 ```
@@ -242,6 +242,7 @@ ShellCheck는 따옴표 누락, `ls` 결과 반복 같은 흔한 실수를 찾�
 ```bash
 sudo apt-get install -y shellcheck     # RHEL 계열은 EPEL의 ShellCheck
 shellcheck backup.sh                   # 경고가 없으면 출력 없음
+printf '#!/usr/bin/env bash\nfor f in $(ls /var/log); do\necho $f\ndone\n' > bad.sh   # 일부러 틀린 예
 shellcheck -f gcc bad.sh               # 파일:행:열: 등급: 설명 [SC번호]
 # bad.sh:2:10: error: Iterating over ls output is fragile. Use globs. [SC2045]
 # bad.sh:3:6: note: Double quote to prevent globbing and word splitting. [SC2086]

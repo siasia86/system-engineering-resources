@@ -38,7 +38,7 @@ sources:
 | Time series  | 타임스탬프 + 레이블 + 값으로 구성된 메트릭 데이터        |
 | Metric name  | 측정 대상 식별자 (예: `http_requests_total`)             |
 | Label        | 메트릭 차원 구분 key=value 쌍 (예: `method="GET"`)       |
-| Scrape       | Prometheus가 타겟에서 메트릭을 수집하는 행위 (Pull 방식) |
+| Scrape       | Prometheus가 대상에서 메트릭을 수집하는 행위 (Pull 방식) |
 | Exporter     | 메트릭을 `/metrics` 엔드포인트로 노출하는 에이전트       |
 | AlertManager | Prometheus 알림 라우팅·그룹핑·억제 처리                  |
 | PromQL       | Prometheus 전용 쿼리 언어                                |
@@ -54,9 +54,9 @@ sources:
 
 ## 5. Pull 방식 특징
 
-- Prometheus가 타겟의 `/metrics` 엔드포인트를 주기적으로 스크랩
+- Prometheus가 대상의 `/metrics` 엔드포인트를 주기적으로 스크랩
 - Push 방식 필요 시 Pushgateway 사용 (배치 잡 등)
-- 타겟 목록: `prometheus.yml`의 `scrape_configs`에 정의
+- 대상 목록: `prometheus.yml`의 `scrape_configs`에 정의
 
 ## 6. 주요 Exporter
 

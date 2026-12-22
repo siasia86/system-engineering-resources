@@ -118,7 +118,7 @@ helm install my-redis bitnami/redis --version 23.1.1
 helm install my-redis bitnami/redis --dry-run --debug
 ```
 
-`--set`으로 비밀번호를 넘기면 셸 기록과 `helm get values` 결과에 평문으로 남습니다. 비밀 값은 Secret으로 따로 만들고 chart의 `existingSecret` 같은 값으로 참조합니다. Bitnami Redis chart는 `auth.existingSecret`에 지정한 Secret에서 기본으로 `redis-password` 키를 읽으며, 다른 키 이름은 `auth.existingSecretPasswordKey`로 지정합니다.
+`--set`으로 비밀번호를 넘기면 쉘 기록과 `helm get values` 결과에 평문으로 남습니다. 비밀 값은 Secret으로 따로 만들고 chart의 `existingSecret` 같은 값으로 참조합니다. Bitnami Redis chart는 `auth.existingSecret`에 지정한 Secret에서 기본으로 `redis-password` 키를 읽으며, 다른 키 이름은 `auth.existingSecretPasswordKey`로 지정합니다.
 
 🟡 Bitnami는 2025-08-28부터 카탈로그를 바꿨습니다. `docker.io/bitnami`의 무료 이미지는 일부만 `latest` 태그로 남고, 버전 번호 태그는 업데이트가 없는 `bitnamilegacy`로 옮겨졌으며, `bitnamicharts` OCI chart도 새로 게시되지 않습니다. 기존 공개 카탈로그(`docker.io/bitnami`) 삭제는 공지에서 2025-09-29로 연기되었습니다. 이 문서의 `bitnami/redis` 예제는 명령 형식 설명용이며, 운영에서는 chart와 이미지의 현재 배포 상태를 먼저 확인합니다(출처: bitnami/containers issue #83267).
 
@@ -483,7 +483,7 @@ helm create my-app
 # Chart 유효성 검사
 helm lint ./my-app
 
-# 렌더링 테스트
+# 렌더링 테스트 (values-prod.yaml은 7절 내용으로 ./my-app 아래에 먼저 만듦)
 helm template my-app ./my-app -f ./my-app/values-prod.yaml
 
 # Chart 패키징 (파일 이름의 버전은 Chart.yaml의 version. helm create 직후는 0.1.0, 아래는 1.2.3으로 바꾼 경우)

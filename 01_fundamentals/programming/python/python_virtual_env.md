@@ -102,7 +102,7 @@ pip freeze > requirements.txt
 ### 형식
 
 ```txt
-# 정확한 버전 (권장)
+# 정확한 버전 (권장). 이 문서의 번호는 형식 예시이며 알려진 취약점이 있는 옛 판도 있으므로 최신 판을 확인해 씀
 requests==2.31.0
 flask==3.0.0
 
@@ -271,6 +271,7 @@ uv의 대체 도구 표, 시스템 Python을 바꾸지 않는 설치, 프로젝�
 # 설치 (공식 독립 설치기. PEP 668 배포판은 venv 밖 pip install이 막힘)
 # 서버·공용 계정에서는 uv 문서 4절의 sha256 대조 설치를 권장
 curl -LsSf https://astral.sh/uv/install.sh | sh
+# `uv`를 찾지 못하면 새 셸을 열거나: source "$HOME/.local/bin/env"
 # pipx install uv                     # 또는 PyPI에서 격리 설치
 
 # 가상환경 생성

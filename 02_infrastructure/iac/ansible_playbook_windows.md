@@ -268,6 +268,8 @@ ansible windows -m ansible.windows.win_shell -a "chcp 65001 | Out-Null; systemin
 ```powershell
 # 파일 전체를 덮어씀. 남길 키를 모두 $keys에 넣음 (비어 있으면 등록된 키가 모두 지워짐)
 $keys = @("ssh-ed25519 AAAA... user@host")
+# 덮어쓰기 전에 기존 파일 백업
+Copy-Item "C:\ProgramData\ssh\administrators_authorized_keys" "C:\ProgramData\ssh\administrators_authorized_keys.bak" -ErrorAction SilentlyContinue
 [System.IO.File]::WriteAllText(
     "C:\ProgramData\ssh\administrators_authorized_keys",
     ($keys -join "`n") + "`n",

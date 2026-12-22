@@ -105,8 +105,8 @@ SELECT id, customer_name, amount FROM orders WHERE id = 123;
 -- 날짜 기준 RANGE 파티션 (1억 행 → 월별 분할)
 -- 날짜 범위 조건 프루닝: RANGE COLUMNS(열 직접 비교) 또는 YEAR()·TO_DAYS()·TO_SECONDS()·UNIX_TIMESTAMP() 식에서 지원
 -- (YEAR()*100+MONTH() 같은 조합 식은 범위 프루닝 대상 아님)
--- 주의: 기존 테이블에 파티션을 거는 ALTER는 테이블 전체를 복사하며 그동안 쓰기가 막힘.
--- InnoDB 파티션 테이블은 외래 키를 지원하지 않고, PK·UNIQUE 키에 created_at이 포함돼야 하므로 운영 테이블은 점검 시간이나 온라인 스키마 변경 도구로 진행
+-- 주의: 기존 테이블에 파티션을 거는 ALTER는 테이블 전체를 복사하며 그동안 쓰기가 막히므로 운영 테이블은 점검 시간이나 온라인 스키마 변경 도구로 진행
+-- 제약: InnoDB 파티션 테이블은 외래 키를 지원하지 않고, PK·UNIQUE 키에 created_at이 포함돼야 함
 ALTER TABLE orders PARTITION BY RANGE COLUMNS (created_at) (
     PARTITION p202601 VALUES LESS THAN ('2026-02-01'),
     PARTITION p202602 VALUES LESS THAN ('2026-03-01'),
@@ -253,7 +253,7 @@ SELECT
 
 ### OS 튜닝 (Linux)
 
-```bash
+```ini
 # /etc/sysctl.d/99-db.conf (줄 끝 주석은 값으로 읽히므로 주석은 별도 줄에 둡니다)
 # swap 최소화 (DB는 swap 사용 금지)
 vm.swappiness = 1
@@ -263,12 +263,17 @@ vm.dirty_ratio = 15
 vm.dirty_background_ratio = 5
 # 연결 대기 큐
 net.core.somaxconn = 4096
+```
 
-# 아래 두 명령은 sysctl 설정 파일에 넣지 않고 셸에서 실행 (스케줄러 변경은 root 필요, 재부팅하면 원래 값)
-# I/O 스케줄러 (SSD)
-echo none > /sys/block/sda/queue/scheduler
+```bash
+# 위 파일을 저장한 뒤 적용 (적용하지 않으면 재부팅 전까지 반영되지 않음)
+sudo sysctl --system
 
-# 파일 디스크립터 (현재 셸에만 적용. systemd 서비스는 unit의 LimitNOFILE로 설정)
+# 아래는 sysctl 설정 파일에 넣지 않는 쉘 명령
+# I/O 스케줄러 (SSD, 재부팅하면 원래 값). sda는 실제 장치 이름으로 바꿈
+echo none | sudo tee /sys/block/sda/queue/scheduler
+
+# 파일 디스크립터 (현재 쉘에만 적용. systemd 서비스는 unit의 LimitNOFILE로 설정)
 ulimit -n 65535
 ```
 

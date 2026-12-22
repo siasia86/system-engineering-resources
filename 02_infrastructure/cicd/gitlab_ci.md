@@ -314,7 +314,7 @@ include:
     file: "/templates/python.yml"
 
 .deploy-base:
-  image: alpine:3.20
+  image: alpine:3.24
   before_script:
     - apk add --no-cache openssh-client
   resource_group: $CI_ENVIRONMENT_NAME
@@ -387,7 +387,7 @@ sudo gitlab-runner register --non-interactive \
   --url "https://gitlab.example.com" \
   --token "<RUNNER_AUTH_TOKEN>" \
   --executor "docker" \
-  --docker-image "alpine:3.20" \
+  --docker-image "alpine:3.24" \
   --name "build-runner-01"
 
 sudo gitlab-runner list        # 등록된 Runner 확인
@@ -406,7 +406,7 @@ concurrent = 4                 # 이 Runner 프로세스 전체 동시 Job 수 (
   executor = "docker"
   limit = 2                    # 이 [[runners]] 항목의 동시 Job 수 (0 = 제한 없음)
   [runners.docker]
-    image = "alpine:3.20"
+    image = "alpine:3.24"
     privileged = false         # true는 컨테이너에 모든 capability를 줌
     volumes = ["/cache"]
 ```

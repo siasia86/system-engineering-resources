@@ -103,7 +103,7 @@ curl -sfL https://get.k3s.io | sh -s - \
   --datastore-endpoint="postgres://k3s:<DB_PASSWORD>@192.0.2.1:5432/k3s"
 ```
 
-명령 인자에 넣은 DB 비밀번호는 셸 기록과 프로세스 목록에 남습니다. 운영에서는 `datastore-endpoint` 값을 권한을 제한한(`chmod 600`) `/etc/rancher/k3s/config.yaml`에 두는 방식을 권장합니다(9절의 설정 파일 예시 참고).
+명령 인자에 넣은 DB 비밀번호는 쉘 기록과 프로세스 목록에 남습니다. 운영에서는 `datastore-endpoint` 값을 권한을 제한한(`chmod 600`) `/etc/rancher/k3s/config.yaml`에 두는 방식을 권장합니다(9절의 설정 파일 예시 참고).
 
 ### Agent (Worker) 노드 추가
 
@@ -258,6 +258,8 @@ ls /var/lib/rancher/k3s/storage/
 # 설치 전: 모든 노드에 open-iscsi 필요 (Ubuntu: sudo apt install -y open-iscsi)
 kubectl apply -f https://raw.githubusercontent.com/longhorn/longhorn/v1.12.2/deploy/longhorn.yaml
 
+# longhorn StorageClass는 Longhorn Pod가 뜬 뒤 생김: 아래 명령에 나온 뒤에 진행
+kubectl get storageclass longhorn
 # 기본 StorageClass 변경
 kubectl patch storageclass local-path -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"false"}}}'
 kubectl patch storageclass longhorn -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'

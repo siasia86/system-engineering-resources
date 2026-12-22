@@ -129,7 +129,7 @@ README는 root·home 재귀 삭제와 기본 branch force push를 항상 거부�
 | 갱신 확인 | 켜짐(GitHub 요청 2~3회)               | `gstack-config set update_check false`     |
 | 외부 검토 | 켜짐(코드를 Codex·Claude Code로 전송) | `gstack-config set codex_reviews disabled` |
 
-외부 검토는 사용자 자신의 로그인으로 코드를 다른 에이전트에 보냅니다. 기기 밖으로 나가는 전송은 영수증으로 남고 `gstack-egress list`로 확인할 수 있습니다. 상세 항목은 공식 `docs/privacy.md`에 있습니다.
+외부 검토는 사용자 자신의 로그인으로 코드를 다른 에이전트에 보냅니다. 기기 밖으로 나가는 전송은 영수증으로 남고 `gstack-egress list`로 확인할 수 있습니다. 상세 항목은 공식 `docs/privacy.md`에 있습니다. 표와 본문의 `gstack-config`·`gstack-egress`는 `~/.claude/skills/gstack/bin/` 아래에 있으므로 전체 경로로 실행합니다.
 
 ## 7. 플랫폼과 문제 해결
 
@@ -172,6 +172,6 @@ README는 root·home 재귀 삭제와 기본 branch force push를 항상 거부�
 
 **작성일**: 2026-06-18
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

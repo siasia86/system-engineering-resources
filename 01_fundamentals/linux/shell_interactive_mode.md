@@ -238,7 +238,7 @@ source ~/my_funcs.sh && my_func /var/log
 # (bash는 sshd 원격 명령에서도 ~/.bashrc를 읽지만, Debian·Ubuntu 기본 ~/.bashrc는 non-interactive면 앞부분에서 return)
 ssh user@host 'echo $MY_VAR'   # 빈 값
 
-# 해결 1: bash -l (login shell), $MY_VAR는 원격 bash -l 안에서 확장되도록 인용
+# 해결 1: bash -l (login shell), $MY_VAR는 원격 bash -l 안에서 확장되도록 인용 (변수는 ~/.profile이나 /etc/profile.d에 있어야 함. ~/.bashrc에만 있으면 빈 값일 수 있음)
 ssh user@host "bash -l -c 'echo \$MY_VAR'"
 
 # 해결 2: 명시적 export
@@ -284,7 +284,7 @@ bash -x -l -c 'exit' 2>&1 | grep "^\+"
 
 ```bash
 # crontab에서 환경 덤프 (확인 후 이 줄과 파일을 지움. 환경 변수에 비밀 값이 있을 수 있음)
-* * * * * env > /tmp/cron_env.txt
+* * * * * umask 077; env > /tmp/cron_env.txt
 
 # 실제 cron 환경 확인 후 스크립트에 동일하게 적용
 cat /tmp/cron_env.txt

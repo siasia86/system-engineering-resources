@@ -270,7 +270,7 @@ Stop-Service sshd
 & "C:\Windows\System32\OpenSSH\sshd.exe" -d
 ```
 
-접속 시도 후 콘솔 출력으로 원인을 확인합니다.
+접속 시도 후 콘솔 출력으로 원인을 확인합니다. 서비스를 멈추므로 SSH 세션이 아니라 콘솔·RDP에서 실행합니다. `sshd -d`는 연결 하나를 처리하면 끝나므로, 확인한 뒤 `Start-Service sshd`로 서비스를 다시 켭니다.
 
 ### 이벤트 로그 확인
 

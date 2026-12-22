@@ -197,7 +197,7 @@ containers:
 ### 원인을 찾을 때까지 컨테이너 살려 두기
 
 ```bash
-# Pod 복사본을 만들고 명령만 셸로 바꿔 내부를 확인 (원본은 그대로)
+# Pod 복사본을 만들고 명령만 쉘로 바꿔 내부를 확인 (원본은 그대로)
 kubectl debug <pod> -n <ns> -it --copy-to=<pod>-debug --container=<container> -- sh
 ```
 

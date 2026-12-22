@@ -117,6 +117,7 @@ WantedBy=multi-user.target
 ```
 
 ```bash
+sudo useradd --system --shell /usr/sbin/nologin myapp   # User=myapp 계정 (이미 있으면 생략)
 sudo systemctl daemon-reload
 sudo systemctl enable --now myapp
 systemctl status myapp

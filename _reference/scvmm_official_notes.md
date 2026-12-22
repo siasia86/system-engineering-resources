@@ -106,4 +106,4 @@ sources:
 
 - 금융/제조/공공 등 레거시 엔터프라이즈 환경의 Hyper-V 클러스터 중앙 관리에 사용합니다.
 - 신규 프로젝트는 Kubernetes(EKS/AKS)로 전환하는 추세이며, SCVMM은 레거시 VM 유지 목적으로 운영됩니다.
-- Terraform (taliesins/hyperv provider), Ansible (WinRM) 연동으로 IaC 자동화가 가능합니다.
+- Terraform(taliesins/hyperv provider)은 SCVMM이 아니라 Hyper-V 호스트에 직접 연결합니다. SCVMM을 거치는 자동화는 7절의 PowerShell 모듈을 씁니다(Ansible은 WinRM으로 실행 가능).

@@ -936,6 +936,10 @@ rollback() {
 }
 
 trap rollback EXIT
+# 시그널로 끝날 때도 종료 코드가 0이 아니게 함 ($?가 0으로 보이면 복원 없이 백업만 지움)
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # 백업 생성
 BACKUP_DIR=$(mktemp -d)
@@ -976,6 +980,10 @@ cleanup() {
 }
 
 trap cleanup EXIT
+# 시그널로 끝날 때 $?가 0으로 보여 상태 파일이 지워지지 않게 함
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # 이전 상태 복구
 if [ -f "$STATE_FILE" ]; then

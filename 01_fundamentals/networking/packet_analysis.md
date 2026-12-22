@@ -120,7 +120,7 @@ Internet Protocol Version 4, Src: 192.168.1.100, Dst: 10.0.0.1
 │                      Sequence Number                          │
 ├───────────────────────────────────────────────────────────────┤
 │                   Acknowledgment Number                       │
-├───────┬─────────────────────────┬─────────────────────────────┤
+├───────┬───────┬─────────────────┬─────────────────────────────┤
 │ Data  │       │ C E U A P R S F │                             │
 │ Offset│ Rsrvd │ W C R C S S Y I │          Window             │
 │       │       │ R E G K H T N N │                             │
@@ -642,6 +642,7 @@ backend game_servers
 stream {
     server {
         listen 80 proxy_protocol;  # PROXY Protocol 수신
+        set_real_ip_from 10.0.0.0/8;  # stream_realip 모듈. 없으면 백엔드로 앞단 LB 주소가 전달됨
         proxy_pass backend:80;
         
         # 업스트림으로 PROXY Protocol 전송 (on = v1)

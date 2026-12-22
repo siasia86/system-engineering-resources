@@ -164,6 +164,7 @@ ssh-keygen -t ed25519 -C "ansible-control" -N ""
 # Managed Node 로 키 배포
 # 4-1처럼 ansible 계정에 비밀번호가 없으면 ssh-copy-id ansible@... 는 로그인할 수 없어 실패하므로,
 # sudo 가 되는 기존 관리자 계정으로 공개키를 넣음 (새로 만든 계정 기준: authorized_keys 를 덮어씀)
+# ansible 계정에서 관리자 계정으로 로그인할 수단(비밀번호 또는 키)이 있어야 함. 관리자 키만 받는 서버라면 id_ed25519.pub을 복사해 그 키가 있는 계정에서 실행(파일 경로도 바꿈)
 ADMIN=ubuntu   # 환경의 관리자 계정으로 바꿈
 for host in 10.0.1.11 10.0.1.12 10.0.2.21; do
     scp ~/.ssh/id_ed25519.pub "$ADMIN@$host:/tmp/ansible.pub"
@@ -200,6 +201,8 @@ sudo cp -a /etc/pam.d/sudo.orig /etc/pam.d/sudo
 ```bash
 sudo mkdir -p /etc/ansible
 sudo vi /etc/ansible/ansible.cfg
+# log_path 파일은 실행 계정(ansible)이 쓸 수 있어야 함
+sudo touch /var/log/ansible.log && sudo chown ansible: /var/log/ansible.log
 ```
 
 ```ini
@@ -315,6 +318,7 @@ gameservers
 ### 5-1. 연결 테스트
 
 ```bash
+# 4-2의 SSH 키를 가진 ansible 계정에서 실행. pip(venv)로 설치했다면 이 계정에도 같은 방법으로 설치
 # 전체 호스트 ping
 ansible all -m ping
 
@@ -465,7 +469,7 @@ vault password를 매번 입력하지 않으려면 파일로 관리합니다:
 
 ```bash
 # vault password 파일 생성 (Git 제외 필수)
-echo 'SecurePassword123' > ~/.ansible_vault_pass
+(umask 077; cat > ~/.ansible_vault_pass)   # 비밀번호 한 줄 입력 후 Enter, Ctrl-D (쉘 기록에 남지 않음)
 chmod 600 ~/.ansible_vault_pass
 
 # ansible.cfg에 등록

@@ -175,6 +175,7 @@ dist = n.new("GeometryNodeDistributePointsOnFaces")
 ico = n.new("GeometryNodeMeshIcoSphere")
 ico.inputs["Radius"].default_value = 0.05
 inst = n.new("GeometryNodeInstanceOnPoints")
+real = n.new("GeometryNodeRealizeInstances")
 join = n.new("GeometryNodeJoinGeometry")
 
 link(gi.outputs["Geometry"], dist.inputs["Mesh"])
@@ -182,7 +183,8 @@ link(gi.outputs["Density"], dist.inputs["Density"])
 link(dist.outputs["Points"], inst.inputs["Points"])
 link(ico.outputs["Mesh"], inst.inputs["Instance"])
 link(gi.outputs["Geometry"], join.inputs["Geometry"])
-link(inst.outputs["Instances"], join.inputs["Geometry"])
+link(inst.outputs["Instances"], real.inputs["Geometry"])
+link(real.outputs["Geometry"], join.inputs["Geometry"])
 link(join.outputs["Geometry"], go.inputs["Geometry"])
 
 obj = bpy.context.object

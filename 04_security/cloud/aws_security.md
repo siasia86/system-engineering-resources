@@ -171,7 +171,8 @@ aws wafv2 create-web-acl \
 # ALB에 Web ACL 연결
 aws wafv2 associate-web-acl \
     --web-acl-arn arn:aws:wafv2:ap-northeast-2:123456789012:regional/webacl/prod-web-acl/xxx \
-    --resource-arn arn:aws:elasticloadbalancing:ap-northeast-2:123456789012:loadbalancer/app/my-alb/xxx
+    --resource-arn arn:aws:elasticloadbalancing:ap-northeast-2:123456789012:loadbalancer/app/my-alb/xxx \
+    --region ap-northeast-2
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -293,15 +294,15 @@ aws securityhub get-findings \
     --region ap-northeast-2
 ```
 
-| 항목                              | 확인 방법                                               |
-|-----------------------------------|---------------------------------------------------------|
-| 루트 계정 MFA 활성화              | **IAM** 콘솔 → **Security credentials**(보안 자격 증명) |
-| 미사용 Access Key 삭제            | `aws iam list-access-keys`                              |
-| 공개 S3 버킷 없음                 | `aws s3api list-buckets` + Public Access Block 확인     |
-| Security Group 0.0.0.0/0 SSH 없음 | `aws ec2 describe-security-groups`                      |
-| CloudTrail 활성화                 | `aws cloudtrail get-trail-status --name org-trail`      |
-| GuardDuty 활성화                  | `aws guardduty list-detectors`                          |
-| Config 규칙 준수 여부             | `aws configservice describe-compliance-by-config-rule`  |
+| 항목                              | 확인 방법                                                                    |
+|-----------------------------------|------------------------------------------------------------------------------|
+| 루트 계정 MFA 활성화              | **IAM** 콘솔 → **Security credentials**(보안 자격 증명)                      |
+| 미사용 Access Key 삭제            | `aws iam generate-credential-report` 후 `get-credential-report`(전체 사용자) |
+| 공개 S3 버킷 없음                 | `aws s3api list-buckets` + Public Access Block 확인                          |
+| Security Group 0.0.0.0/0 SSH 없음 | `aws ec2 describe-security-groups`                                           |
+| CloudTrail 활성화                 | `aws cloudtrail get-trail-status --name org-trail`                           |
+| GuardDuty 활성화                  | `aws guardduty list-detectors`                                               |
+| Config 규칙 준수 여부             | `aws configservice describe-compliance-by-config-rule`                       |
 
 [⬆ 목차로 돌아가기](#목차)
 

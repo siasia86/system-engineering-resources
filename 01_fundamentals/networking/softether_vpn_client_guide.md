@@ -332,7 +332,7 @@ ip route get 10.0.0.1      # 10.0.0.1 패킷이 어느 인터페이스로 나가
 
 ### 연결 해제
 
-```bash
+```
 # vpncmd 에서
 VPN Client> AccountDisconnect myconn
 
@@ -362,6 +362,7 @@ RemainAfterExit=yes
 WantedBy=multi-user.target
 UNIT
 
+/opt/vpnclient/vpnclient stop   # 4절에서 손으로 띄운 프로세스가 있으면 먼저 중지 (VPN 연결이 끊김)
 systemctl daemon-reload
 systemctl enable --now vpnclient
 ```
@@ -573,7 +574,7 @@ VPN Client> AccountPasswordSet my_vpn /PASSWORD:<PASSWORD><OTP> /TYPE:radius
 
 #### 전체 연결 흐름 (Google OTP 서버 기준)
 
-```bash
+```
 # 1. 계정 등록 확인
 VPN Client> AccountList
 

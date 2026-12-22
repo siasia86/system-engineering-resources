@@ -66,6 +66,8 @@ infra-monorepo/
 └── README.md                                                      
 ```
 
+🟡 Ansible은 `group_vars/`를 inventory 또는 playbook과 같은 디렉터리에서 자동으로 읽습니다. 위 그림의 `ansible/group_vars/`는 `ansible/` 바로 아래의 playbook(예: `site.yml`)에만 적용되므로, `playbooks/` 안의 playbook에도 적용하려면 `inventories/<환경>/group_vars/`에 둡니다.
+
 ### Monorepo 장단점
 
 | 장점                              | 단점                     |

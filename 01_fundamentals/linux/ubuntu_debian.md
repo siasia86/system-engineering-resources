@@ -204,7 +204,7 @@ sudo pro attach <토큰>      # 개인 사용은 5대까지 무료
 ```bash
 # Ubuntu: LTS → 다음 LTS
 sudo apt install -y update-manager-core
-sudo do-release-upgrade               # LTS 간 업그레이드는 보통 새 LTS의 첫 부판(.1) 뒤에 제안됨
+sudo do-release-upgrade               # LTS 간 업그레이드는 보통 새 LTS의 첫 포인트 릴리스(.1) 뒤에 제안됨
 
 # Debian: 저장소의 코드 이름을 바꾼 뒤 단계적으로
 sudo sed -i 's/bookworm/trixie/g' /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null
@@ -238,15 +238,15 @@ Debian은 버전마다 릴리스 노트에 따로 확인할 사항이 있으므�
 
 ## 9. 트러블슈팅
 
-| 증상                                             | 원인                                           | 해결 방법                                                    |
-|--------------------------------------------------|------------------------------------------------|--------------------------------------------------------------|
-| `Could not get lock /var/lib/dpkg/lock-frontend` | 다른 apt·자동 업데이트가 실행 중               | `ps aux \| grep -E 'apt\|dpkg'`로 확인 후 끝날 때까지 기다림 |
-| `NO_PUBKEY ...`                                  | 외부 저장소 서명 키 없음                       | 키 파일을 받아 `Signed-By`로 연결 (5절)                      |
-| `dpkg was interrupted`                           | 설치 도중 중단                                 | `sudo dpkg --configure -a`                                   |
-| `held broken packages`                           | 의존성 충돌, 고정된 패키지                     | `apt-mark showhold`, `apt-cache policy`로 원인 확인          |
-| 버전 업그레이드가 "새 버전 없음"                 | LTS 간 업그레이드는 보통 `.1` 부판 뒤에 제안됨 | `/etc/update-manager/release-upgrades`의 `Prompt=lts` 확인   |
-| 지원이 끝난 버전에서 `apt update` 404            | 저장소가 old-releases로 이동                   | 새 버전으로 업그레이드 (임시로는 old-releases 저장소)        |
-| 설치 중 대화형 질문으로 자동화가 멈춤            | debconf 질문                                   | `DEBIAN_FRONTEND=noninteractive`                             |
+| 증상                                             | 원인                                                           | 해결 방법                                                    |
+|--------------------------------------------------|----------------------------------------------------------------|--------------------------------------------------------------|
+| `Could not get lock /var/lib/dpkg/lock-frontend` | 다른 apt·자동 업데이트가 실행 중                               | `ps aux \| grep -E 'apt\|dpkg'`로 확인 후 끝날 때까지 기다림 |
+| `NO_PUBKEY ...`                                  | 외부 저장소 서명 키 없음                                       | 키 파일을 받아 `Signed-By`로 연결 (5절)                      |
+| `dpkg was interrupted`                           | 설치 도중 중단                                                 | `sudo dpkg --configure -a`                                   |
+| `held broken packages`                           | 의존성 충돌, 고정된 패키지                                     | `apt-mark showhold`, `apt-cache policy`로 원인 확인          |
+| 버전 업그레이드가 "새 버전 없음"                 | LTS 간 업그레이드는 보통 `.1` 포인트 릴리스 뒤에 제안됨        | `/etc/update-manager/release-upgrades`의 `Prompt=lts` 확인   |
+| 지원이 끝난 버전에서 `apt update` 404            | 저장소가 이동 (Ubuntu old-releases, Debian archive.debian.org) | 새 버전으로 업그레이드 (임시로는 옮겨 간 저장소)             |
+| 설치 중 대화형 질문으로 자동화가 멈춤            | debconf 질문                                                   | `DEBIAN_FRONTEND=noninteractive`                             |
 
 [⬆ 목차로 돌아가기](#목차)
 

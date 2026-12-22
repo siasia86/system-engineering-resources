@@ -682,7 +682,7 @@ except (ValueError, TypeError) as e:
 try:
     result = int("abc")
 except ValueError:
-    raise TypeError("변환 실패")  # 원인 손실
+    raise TypeError("변환 실패")  # 직접 원인(__cause__)이 없음. 원래 예외는 __context__에만 남음
 
 # 좋은 예
 try:

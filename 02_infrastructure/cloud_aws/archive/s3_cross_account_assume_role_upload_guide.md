@@ -1280,7 +1280,7 @@ systemctl enable --now s3-backup.timer
 systemctl list-timers s3-backup.timer
 ```
 
-- `User=backup`처럼 백업 전용 계정으로 실행하고, profile은 그 계정의 `~/.aws/config`에 둡니다.
+- `User=backup`처럼 백업 전용 계정으로 실행하고(Amazon Linux처럼 `backup` 계정이 없으면 `useradd --system --create-home backup`으로 만듦), profile은 그 계정의 `~/.aws/config`에 둡니다.
 - 파일 이름에 날짜를 넣어 같은 키에 덮어쓰지 않게 합니다. 업로드 Role에 삭제 권한이 없으므로 오래된 파일은 B계정 버킷의 Lifecycle 규칙으로 정리합니다(예: 일정 기간 뒤 삭제, 더 싼 스토리지 클래스로 전환).
 - 서버가 많으면 각 서버에 timer를 두는 대신 SSM State Manager나 Run Command로 일정과 결과를 한곳에서 관리합니다.
 

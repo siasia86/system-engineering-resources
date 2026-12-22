@@ -78,7 +78,7 @@ pulumi version
 
 ```bash
 pulumi login --local          # file://~ 와 같음, ~/.pulumi 아래에 상태 저장
-pulumi login file:///srv/pulumi-state
+# pulumi login file:///srv/pulumi-state   # 다른 위치를 쓸 때(쓰기 권한이 있는 기존 디렉터리)
 pulumi whoami -v              # 현재 backend 확인
 ```
 

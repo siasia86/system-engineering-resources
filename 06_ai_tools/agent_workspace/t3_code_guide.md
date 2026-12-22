@@ -69,7 +69,8 @@ scoop install extras/t3code
 irm https://t3.codes/install.ps1 | iex
 ```
 
-- Debian/Ubuntu는 GitHub Releases의 `.deb`, Nix는 nixpkgs의 `t3code`를 씁니다.
+- Debian/Ubuntu는 GitHub Releases의 `.deb`, Nix는 nixpkgs의 `t3code`를 씁니다. Scoop은 먼저 `scoop bucket add extras`가 필요합니다.
+- CLI를 설치했으면 `t3`로 서버를 시작해 웹 앱을 엽니다. 대화를 시작하려면 agent(Claude Code·Codex 등)가 하나 이상 설치·로그인돼 있어야 합니다.
 - 🟡 미검증: 위 명령은 README와 설치 문서 그대로이며 실행하지 않았습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -96,7 +97,7 @@ irm https://t3.codes/install.ps1 | iex
 | 연결 방법  | 내용                                                                                                                                                                                    |
 |------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | T3 Connect | 계정 로그인 필요. 트래픽은 Cloudflare tunnel(`cloudflared`)로 흐르고 T3 중계는 연결만 조율("without proxying"). 무료 계정은 호스트 3대까지(T3 Chat 유료 연결 시 Pro 10대·Premier 100대) |
-| LAN 짝짓기 | `t3 pair`                                                                                                                                                                               |
+| LAN 짝짓기 | `t3 up --lan`(또는 `t3 serve --lan`)으로 LAN에 연 뒤 `t3 pair`                                                                                                                          |
 | Tailscale  | Tailscale HTTPS 주소로 연결                                                                                                                                                             |
 | SSH        | SSH로 호스트에 연결                                                                                                                                                                     |
 

@@ -128,7 +128,7 @@ docker run --rm -v "$PWD/otelcol.yaml:/etc/otelcol.yaml:ro" \
   otel/opentelemetry-collector-contrib:0.166.0 validate --config=/etc/otelcol.yaml
 
 # 실행 (Jaeger와 같은 Docker 네트워크에 둠)
-docker network create otel
+docker network create otel      # Jaeger 문서에서 이미 만들었으면 건너뜀
 docker run -d --name otelcol --network otel \
   -p 127.0.0.1:4318:4318 -p 127.0.0.1:13133:13133 \
   -v "$PWD/otelcol.yaml:/etc/otelcol.yaml:ro" \
@@ -233,6 +233,8 @@ service:
     traces:
       processors: [memory_limiter, resource, tail_sampling, batch]
 ```
+
+설정 파일을 바꾼 뒤에는 `docker restart otelcol`로 다시 읽힙니다.
 
 시험 결과(정상 트레이스 1개, 오류 트레이스 1개 전송):
 

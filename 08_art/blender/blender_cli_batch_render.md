@@ -204,6 +204,7 @@ wait
 
 ```bash
 # ubuntu:24.04 기준 (시험에 쓴 패키지)
+apt-get update
 apt-get install -y --no-install-recommends xz-utils \
   libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 \
   libgl1 libegl1 libglx-mesa0 libgl1-mesa-dri libxext6 libxcursor1 libxinerama1 libxrandr2 \

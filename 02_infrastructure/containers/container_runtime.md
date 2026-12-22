@@ -105,7 +105,7 @@ cgroupDriver: systemd
 
 🟡 kubeadm v1.22+는 `cgroupDriver` 미설정 시 자동으로 `systemd`로 설정합니다.
 
-🟡 containerd 1.x는 RuntimeConfig CRI RPC를 지원하지 않습니다. Kubernetes 공식 블로그(2025-09)는 containerd v1.y를 지원하는 마지막 버전을 v1.35로 안내했지만, 이 RPC가 없는 런타임을 위한 kubelet의 대체 동작 제거는 이후 v1.38로 연기됐습니다. kubelet을 v1.38로 올리기 전에 containerd를 v2.0 이상으로 올리고, `kubelet_cri_losing_support` 지표로 대상 노드를 미리 찾습니다([Kubernetes 블로그](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-ga/), [KEP-4033](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4033-group-driver-detection-over-cri), 확인일 2026-12-22). 이 RPC를 지원하는 런타임(containerd 2.0 이상, CRI-O 1.28 이상)에서는 kubelet이 cgroup driver를 런타임에서 자동으로 알아내므로, 런타임 설정(`SystemdCgroup` 등)이 기준이 됩니다([Container Runtimes](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)).
+🟡 containerd 1.x는 RuntimeConfig CRI RPC를 지원하지 않습니다. Kubernetes 공식 블로그(2025-09)는 containerd v1.y를 지원하는 마지막 버전을 v1.35로 안내했지만, 이 RPC가 없는 런타임을 위한 kubelet의 대체 동작 제거는 v1.38로 연기됐다가 v1.38에서도 제거되지 않고 그 뒤의 버전으로 다시 연기됐습니다(v1.38 변경 내역은 `kubelet_cri_losing_support` 지표의 제거 예정 버전을 1.39.0으로 바꿈). 제거 전에 containerd를 v2.0 이상으로 올리고, 이 지표로 대상 노드를 미리 찾습니다([Kubernetes 블로그](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-ga/), [Kubernetes 1.38 CHANGELOG](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md), 확인일 2026-12-22). 이 RPC를 지원하는 런타임(containerd 2.0 이상, CRI-O 1.28 이상)에서는 kubelet이 cgroup driver를 런타임에서 자동으로 알아내므로, 런타임 설정(`SystemdCgroup` 등)이 기준이 됩니다([Container Runtimes](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)).
 
 [⬆ 목차로 돌아가기](#목차)
 

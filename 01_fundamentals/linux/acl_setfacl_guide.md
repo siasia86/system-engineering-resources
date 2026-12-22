@@ -149,6 +149,8 @@ namei -l /srv/example_data/example_file
 
 ### 4.1 전체 트리에 재귀 적용
 
+예시를 실행하기 전에 `setfacl`·`getfacl`(`acl` 패키지)이 있는지, 예시 그룹이 있는지 확인합니다. 없는 그룹 이름을 주면 `setfacl`이 실패하므로 `sudo groupadd example_read_only_group`처럼 먼저 만듭니다(4.2의 `example_group`도 같음). 소유하지 않은 파일의 ACL 변경에는 root 권한이 필요합니다.
+
 ```bash
 BASE=/srv/example_data
 

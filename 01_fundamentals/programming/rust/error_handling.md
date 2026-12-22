@@ -276,6 +276,8 @@ impl From<ParseIntError> for AppError {
 ### 사용
 
 ```rust
+use std::fs;
+
 fn load_config(path: &str) -> Result<u16, AppError> {
     let content = fs::read_to_string(path)?;  // io::Error → AppError::Io 자동 변환
     let port: u16 = content.trim().parse()?;  // ParseIntError → AppError::Parse
@@ -292,7 +294,7 @@ fn load_config(path: &str) -> Result<u16, AppError> {
 
 ## 6. anyhow와 thiserror
 
-수동으로 오류 타입을 정의하는 것은 번거롭습니다. 두 크레이트가 이를 해결합니다.
+수동으로 오류 타입을 정의하는 것은 번거롭습니다. 두 크레이트가 이를 해결합니다. 예제에는 `cargo add anyhow thiserror`가 필요합니다(7절의 `Regex`는 `regex`).
 
 ### thiserror — 라이브러리용 (구체적 오류 타입)
 

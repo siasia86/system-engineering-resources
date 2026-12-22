@@ -166,6 +166,8 @@ lsmod | grep "^algif_aead"
 # 출력 없으면 정상 (=m인 경우만 의미 있음. =y 내장은 lsmod에 나오지 않음)
 ```
 
+**패치 후 완화 해제:** 수정된 커널로 재부팅한 것을 확인한 뒤 `sudo rm /etc/modprobe.d/disable-algif-aead.conf`로 지웁니다.
+
 ### 배포판별 보안 공지
 
 | 배포판       | 공지 URL                                                   |

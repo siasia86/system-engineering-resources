@@ -121,7 +121,7 @@ blender --command extension build --output-dir ..    # created: "../simple_tools
 
 ```bash
 blender --command extension repo-list                     # 저장소 목록과 폴더
-blender --command extension install-file -r user_default -e simple_tools-1.0.0.zip
+blender --command extension install-file -r user_default -e ../simple_tools-1.0.0.zip
 #  STATUS Installed "simple_tools"   (-e: 설치하며 켬)
 blender --command extension list                          # simple_tools [installed]
 blender --command extension remove user_default.simple_tools
@@ -259,6 +259,6 @@ blender -b --addons bl_ext.user_default.simple_tools scene.blend -f 1
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

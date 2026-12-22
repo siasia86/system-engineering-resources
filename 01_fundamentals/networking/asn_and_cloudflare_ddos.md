@@ -149,7 +149,7 @@ non-HTTP 프로토콜(TCP/UDP)을 Cloudflare Proxy로 보호. ASN 불필요.
 | 적합 대상 | 게임서버, SSH, RDP, 메일서버          |
 | 한계      | 포트 단위 설정, 포트 많으면 비용 증가 |
 
-> Pro·Business는 SSH·Minecraft(Business는 RDP 포함) 앱을 각각 1개씩 쓸 수 있고, 임의 TCP/UDP 포트는 Enterprise 유료 추가 기능입니다.
+> Pro·Business는 SSH·Minecraft(Business는 RDP 포함) 앱을 각각 1개씩 쓸 수 있고, IDC 서버처럼 IP·DNS를 원본으로 하는 임의 TCP/UDP 포트는 Enterprise 유료 추가 기능입니다(Worker 원본 TCP·UDP 1개씩은 Pro·Business 베타).
 
 ### 4-3. Magic Transit
 

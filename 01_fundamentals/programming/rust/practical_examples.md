@@ -16,6 +16,8 @@ tokio = { version = "1", features = ["full"] }
 walkdir = "2"
 ```
 
+2·5·6절은 함수만 있으므로 `main`을 만들어 호출해야 실행됩니다.
+
 ## 목차
 
 | 섹션                                                                                                                                             |

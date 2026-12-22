@@ -55,7 +55,7 @@ you run everything     you run worker nodes          Autopilot, AKS Automatic   
 | GKE    | 릴리스 채널 Rapid, Regular(기본), Stable, Extended. Extended는 한 minor 버전에 최대 24개월. "No channel"은 2027-06-14 제거 예정 | Regular 채널 생성 기본 버전 `1.36.4-gke.2377000`, 사용 가능 minor 1.34~1.37                         |
 | AKS    | GA minor 버전 3개(N, N-1, N-2) 지원, N-3은 플랫폼 지원(60일 유예). LTS는 Premium 티어에서 24개월                                | 1.34 EOL 2026-11-30, 1.35 2027-03, 1.36 2027-06, 1.37 2027-10, 1.38 미리 보기                       |
 
-- 업그레이드를 미루면 EKS는 연장 지원 요금(클러스터당 시간 $0.60)이 붙고, AKS는 지원 범위를 벗어납니다. 버전 일정은 운영 계획에 넣어 둡니다.
+- 업그레이드를 미루면 EKS는 클러스터 요금이 연장 지원 단가(시간당 $0.60, 표준은 $0.10)가 되고, AKS는 지원 범위를 벗어납니다. 버전 일정은 운영 계획에 넣어 둡니다.
 - GKE Autopilot 클러스터는 릴리스 채널에만 등록할 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)

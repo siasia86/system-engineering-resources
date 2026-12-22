@@ -136,13 +136,13 @@ HTTPS나 API 자동화에는 비밀번호 대신 토큰을 씁니다.
 
 ## 8. 트러블슈팅
 
-| 증상                                      | 원인                          | 해결 방법                                         |
-|-------------------------------------------|-------------------------------|---------------------------------------------------|
-| `Permission denied (publickey)`           | 키 미등록, 에이전트에 키 없음 | `ssh-add -l` 확인, 공개 키 등록, `ssh -vT`로 진단 |
-| HTTPS push에서 비밀번호 거부              | 비밀번호 인증 미지원          | 토큰 또는 SSH 사용                                |
-| `protected branch hook declined`          | 브랜치 보호 규칙              | 브랜치를 만들어 Pull Request로 병합               |
-| `gh: command not found`                   | GitHub CLI 미설치             | 공식 저장소 패키지로 설치                         |
-| 서버에서 개인 키를 쓰다 퇴사·교체 시 문제 | 개인 계정에 묶인 키           | Deploy key·GitHub App으로 전환                    |
+| 증상                                                                  | 원인                          | 해결 방법                                         |
+|-----------------------------------------------------------------------|-------------------------------|---------------------------------------------------|
+| `Permission denied (publickey)`                                       | 키 미등록, 에이전트에 키 없음 | `ssh-add -l` 확인, 공개 키 등록, `ssh -vT`로 진단 |
+| HTTPS push에서 비밀번호 거부                                          | 비밀번호 인증 미지원          | 토큰 또는 SSH 사용                                |
+| `protected branch hook declined`, `GH013: Repository rule violations` | 브랜치 보호 규칙              | 브랜치를 만들어 Pull Request로 병합               |
+| `gh: command not found`                                               | GitHub CLI 미설치             | 공식 저장소 패키지로 설치                         |
+| 서버에서 개인 키를 쓰다 퇴사·교체 시 문제                             | 개인 계정에 묶인 키           | Deploy key·GitHub App으로 전환                    |
 
 [⬆ 목차로 돌아가기](#목차)
 

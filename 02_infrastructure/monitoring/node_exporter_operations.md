@@ -105,14 +105,14 @@ systemd collector를 켜되 필요한 유닛만 남기는 예입니다.
 
 ## 3. textfile collector
 
-textfile collector는 지정한 디렉터리의 `*.prom` 파일을 읽어 그대로 노출합니다. 별도 exporter를 만들지 않고 배치 작업 결과, 백업 성공 시각, RAID 컨트롤러 상태, 패키지 업데이트 대기 수 같은 값을 지표로 만들 수 있습니다.
+textfile collector는 지정한 디렉터리의 `*.prom` 파일을 읽어 그대로 노출합니다. 디렉터리를 만들고(`sudo install -d /var/lib/node_exporter/textfile`) 2절처럼 `--collector.textfile.directory`를 unit의 `ExecStart`에 넣어야 합니다(설치 문서의 unit에는 이 플래그가 없음). 별도 exporter를 만들지 않고 배치 작업 결과, 백업 성공 시각, RAID 컨트롤러 상태, 패키지 업데이트 대기 수 같은 값을 지표로 만들 수 있습니다.
 
 파일 형식은 Prometheus 텍스트 노출 형식입니다.
 
 ```text
 # HELP backup_last_success_timestamp_seconds Unix time of last successful backup.
 # TYPE backup_last_success_timestamp_seconds gauge
-backup_last_success_timestamp_seconds{job="restic_daily"} 1.7633e+09
+backup_last_success_timestamp_seconds{backup_job="restic_daily"} 1.7633e+09
 ```
 
 작성 규칙입니다.
@@ -135,7 +135,7 @@ OUT="${TEXTFILE_DIR}/backup.prom"
 cat > "${OUT}.$$" <<EOF
 # HELP backup_last_success_timestamp_seconds Unix time of last successful backup.
 # TYPE backup_last_success_timestamp_seconds gauge
-backup_last_success_timestamp_seconds{job="restic_daily"} $(date +%s)
+backup_last_success_timestamp_seconds{backup_job="restic_daily"} $(date +%s)
 EOF
 mv "${OUT}.$$" "${OUT}"
 ```

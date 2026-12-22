@@ -333,9 +333,8 @@ airflow dags list-import-errors
 pip install "apache-airflow==3.4.0" \
   --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.11.txt"
 
-# 프로바이더 추가
-pip install apache-airflow-providers-amazon
-pip install apache-airflow-providers-postgres
+# 프로바이더 추가 (airflow 버전을 함께 고정해 pip이 airflow를 바꾸지 않게 함)
+pip install "apache-airflow==3.4.0" apache-airflow-providers-amazon apache-airflow-providers-postgres
 ```
 
 ### 주요 환경변수
@@ -343,6 +342,7 @@ pip install apache-airflow-providers-postgres
 ```bash
 export AIRFLOW_HOME=~/airflow
 export AIRFLOW__CORE__EXECUTOR=LocalExecutor
+# 아래 PostgreSQL 사용자와 airflow 데이터베이스는 미리 만들어 둠
 export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN='postgresql+psycopg2://user:<PASSWORD>@localhost/airflow'
 export AIRFLOW__CORE__PARALLELISM=32
 export AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG=16
@@ -364,6 +364,7 @@ airflow dag-processor
 ```
 
 - 시험용으로 한 번에 띄우려면 `airflow standalone`을 씁니다.
+- 기본 인증 관리자(SimpleAuthManager, 개발용)의 기본 사용자는 `admin`이며, 비밀번호는 첫 기동 로그와 `$AIRFLOW_HOME/simple_auth_manager_passwords.json.generated`에 나옵니다.
 
 ### airflow.cfg 주요 설정
 
@@ -539,7 +540,9 @@ Task 간 소량 데이터를 공유하는 메커니즘. Metadata DB에 저장됩
 ### 기본 사용 (전통 방식)
 
 ```python
+from airflow.sdk import DAG
 from airflow.providers.standard.operators.python import PythonOperator
+from datetime import datetime
 
 def push_fn(**context):
     context['ti'].xcom_push(key='order_id', value='ORD-001')
@@ -548,9 +551,10 @@ def pull_fn(**context):
     order_id = context['ti'].xcom_pull(task_ids='push_task', key='order_id')
     print(order_id)
 
-push_task = PythonOperator(task_id='push_task', python_callable=push_fn)
-pull_task = PythonOperator(task_id='pull_task', python_callable=pull_fn)
-push_task >> pull_task
+with DAG(dag_id='xcom_example', start_date=datetime(2026, 1, 1), schedule=None):
+    push_task = PythonOperator(task_id='push_task', python_callable=push_fn)
+    pull_task = PythonOperator(task_id='pull_task', python_callable=pull_fn)
+    push_task >> pull_task
 ```
 
 ### TaskFlow API (자동 XCom, 권장)
@@ -725,7 +729,7 @@ OAUTH_PROVIDERS = [
         'remote_app': {
             'client_id': 'YOUR_CLIENT_ID',
             'client_secret': 'YOUR_CLIENT_SECRET',
-            'client_kwargs': {'scope': 'openid email profile'},
+            'client_kwargs': {'scope': 'email profile'},
             'api_base_url': 'https://www.googleapis.com/oauth2/v2/',
             'request_token_url': None,
             'access_token_url': 'https://accounts.google.com/o/oauth2/token',

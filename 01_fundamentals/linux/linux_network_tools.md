@@ -172,7 +172,7 @@ HOST: server01         Loss%   Snt   Last   Avg  Best  Wrst StDev
 nmap -sT -p 22,80,443 192.0.2.10       # 지정 포트의 열림 확인 (TCP 연결 스캔, 권한 불필요)
 nmap -sT -p- --min-rate 500 192.0.2.10 # 모든 TCP 포트
 sudo nmap -sU -p 53,123 192.0.2.10     # UDP (root 필요, 느림)
-nmap -sV -p 22,443 192.0.2.10          # 서비스·판 추정
+nmap -sV -p 22,443 192.0.2.10          # 서비스·버전 추정
 ```
 
 | 상태       | 뜻                               |

@@ -190,6 +190,7 @@ sudo sh -c "echo 3 > /proc/sys/vm/drop_caches"
 **패치 후 완화 해제**
 
 ```bash
+# 공유 파일이므로 CVE-2026-43284·43500·46300·43503이 모두 수정된 커널인지 확인한 뒤 삭제
 sudo rm /etc/modprobe.d/dirtyfrag.conf
 ```
 

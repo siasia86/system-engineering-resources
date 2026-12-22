@@ -79,12 +79,13 @@ GUI는 IIS 관리자(`inetmgr`)를 씁니다. 같은 서버를 여러 대 맞추
 2. 사이트에 443 바인딩을 더하고 인증서를 연결합니다.
 
 ```powershell
-$thumb = (Get-ChildItem Cert:\LocalMachine\My | Where-Object Subject -like '*app.example.com*').Thumbprint
+$thumb = (Get-ChildItem Cert:\LocalMachine\My | Where-Object Subject -like '*app.example.com*' |
+  Sort-Object NotAfter -Descending | Select-Object -First 1).Thumbprint
 New-IISSiteBinding -Name App -BindingInformation "*:443:app.example.com" -Protocol https `
   -CertificateThumbPrint $thumb -CertStoreLocation "Cert:\LocalMachine\My" -SslFlag Sni
 ```
 
-인증서 만료 전에 교체 절차를 정해 두고, HTTP는 URL Rewrite 등으로 HTTPS로 넘깁니다.
+인증서 만료 전에 교체 절차를 정해 두고, HTTP는 URL Rewrite 모듈(별도 설치) 등으로 HTTPS로 넘깁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -163,6 +164,6 @@ New-IISSiteBinding -Name App -BindingInformation "*:443:app.example.com" -Protoc
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -21,6 +21,7 @@
 ## 2. 설치 및 확인
 
 ```bash
+# 설치: sudo apt-get install sysstat (RHEL 계열은 sudo dnf install sysstat)
 command -v pidstat
 pidstat --help
 man pidstat
@@ -87,6 +88,6 @@ pidstat -d -C postgres 1 5
 
 **작성일**: 2026-08-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

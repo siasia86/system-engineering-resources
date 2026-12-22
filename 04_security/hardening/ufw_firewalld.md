@@ -54,7 +54,7 @@ sudo ufw allow 80,443/tcp               # 웹
 sudo ufw allow from 192.0.2.0/24 to any port 5432 proto tcp   # DB는 특정 대역만
 sudo ufw enable
 sudo ufw status numbered
-sudo ufw delete 3                       # 예: 아래 출력의 [3](DB 규칙)을 지움. 지울 때만 실행
+# sudo ufw delete 3                     # 예: 아래 출력의 [3](DB 규칙). 지울 때만 주석 해제
 sudo ufw logging on                     # 차단 기록 (/var/log/ufw.log)
 ```
 

@@ -953,7 +953,7 @@ Plan 에이전트 출력 예시:
 | 역할        | 도구                       |
 |-------------|----------------------------|
 | 메트릭 수집 | Prometheus + Node Exporter |
-| 로그 수집   | Promtail + Loki            |
+| 로그 수집   | Grafana Alloy + Loki       |
 | 대시보드    | Grafana                    |
 | 알림        | Alertmanager + Slack       |
 
@@ -964,7 +964,7 @@ Plan 에이전트 출력 예시:
 
 ### Phase 2: 수집 에이전트 배포 (2일)
 - Ansible 로 Node Exporter 100대 일괄 배포
-- Promtail 설정 (syslog, game-server 로그 경로 지정)
+- Grafana Alloy 설정 (syslog, game-server 로그 경로 지정)
 - 배포 후 수집 확인 (prometheus targets 페이지)
 
 ### Phase 3: 대시보드 구성 (2일)
@@ -1003,7 +1003,7 @@ Ready to exit [plan] agent to start your implementation? [y/n]: y
   roles/                                                                   
   ├── os_tuning/        ← 커널 파라미터, ulimit, 타임존                    
   ├── security/         ← sshd 설정, firewalld, fail2ban                   
-  ├── monitoring/       ← Node Exporter, Promtail 설치                     
+  ├── monitoring/       ← Node Exporter, Alloy 설치                        
   └── game_deploy/      ← 바이너리 배포, systemd 서비스 등록               
                                                                            
 ### Task 1: os_tuning role (OS 튜닝)                                       
@@ -1014,13 +1014,13 @@ Ready to exit [plan] agent to start your implementation? [y/n]: y
                                                                            
 ### Task 2: security role (보안 설정)                                      
 - sshd_config — PasswordAuthentication no, PermitRootLogin no, Port 변경   
-- firewalld — 게임 포트(UDP 7000-8000), 모니터링 포트(9100) 허용           
+- firewalld — 게임 포트(UDP 7000-8000), 모니터링(9100), 새 SSH 포트 허용   
 - fail2ban — SSH brute-force 차단 (maxretry: 5, bantime: 1h)               
 - Demo: firewall-cmd --list-all 로 정책 확인                               
                                                                            
 ### Task 3: monitoring role (모니터링 에이전트)                            
 - Node Exporter 설치 및 systemd 서비스 등록                                
-- Promtail 설치 및 로그 경로 설정                                          
+- Alloy 설치 및 로그 경로 설정                                             
 - Demo: systemctl status node_exporter 정상 기동 확인                      
                                                                            
 ### Task 4: game_deploy role (게임 바이너리 배포)                          
@@ -1213,11 +1213,13 @@ Ctrl+Shift+I
 {
   "name": "readonly",
   "description": "읽기 전용 - 파일 수정/명령 실행 불가",
-  "tools": ["fs_read", "grep", "glob", "code"],
-  "allowedTools": ["fs_read", "grep", "glob", "code"],
+  "tools": ["fs_read", "grep", "glob"],
+  "allowedTools": ["fs_read", "grep", "glob"],
   "keyboardShortcut": "ctrl+shift+r"
 }
 ```
+
+🟡 `code` 도구는 워크스페이스 안의 코드를 확인 없이 고칠 수 있어 뺐습니다.
 
 ### settings/ — CLI 설정
 
@@ -1838,10 +1840,10 @@ kiro-cli settings chat.enableThinking true
   3. 트레이드오프 분석:
      - Loki가 비용/성능 균형 최적
      - 단, 전문 검색은 ELK 대비 약함
-  4. 결론: Loki + Grafana + Promtail 조합 추천
+  4. 결론: Loki + Grafana + Alloy 조합 추천
 [/thinking]
 
-추천 아키텍처: Loki + Grafana + Promtail
+추천 아키텍처: Loki + Grafana + Alloy
 (상세 설계 이어서...)
 ```
 
@@ -1868,11 +1870,11 @@ kiro-cli settings chat.enableThinking true
 #### 예시 3: 마이그레이션 의사결정
 
 ```
-> MySQL 8.0 → PostgreSQL 17 마이그레이션 해야 할까?
+> MySQL 8.4 → PostgreSQL 17 마이그레이션 해야 할까?
 >  현재 게임 서버 DB로 사용 중.
 
 [thinking]
-  1. 현재 상태: MySQL 8.0, 게임 서버 DB
+  1. 현재 상태: MySQL 8.4, 게임 서버 DB
   2. 마이그레이션 비용:
      - 쿼리 호환성 (AUTO_INCREMENT → SERIAL 등)
      - ORM 변경, 드라이버 변경
@@ -2126,6 +2128,9 @@ code-review:
   stage: review
   variables:
     GIT_DEPTH: 0   # 얕은 clone이면 base 커밋이 없을 수 있음
+  before_script:   # 이미지에 git·curl·unzip 필요. KIRO_API_KEY는 CI/CD 변수(masked)로 등록
+    - curl -fsSL https://cli.kiro.dev/install | bash
+    - export PATH="$HOME/.local/bin:$PATH"
   script:
     - git diff $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD > diff.patch
     - |
@@ -2144,6 +2149,9 @@ code-review:
 
 ```yaml
 # actions/checkout 단계에 fetch-depth: 0 필요 (기본 1이면 base 커밋이 없어 git diff 실패)
+- name: Install Kiro CLI
+  run: curl -fsSL https://cli.kiro.dev/install | bash
+
 - name: AI Code Review
   env:
     KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}

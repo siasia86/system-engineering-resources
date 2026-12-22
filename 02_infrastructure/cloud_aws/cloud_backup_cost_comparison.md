@@ -160,7 +160,8 @@ CPU: ████░░░░░░ 5%
 
 #### 적합한 경우
 ```bash
-# 클라우드 백업
+# 클라우드 백업. 저장소는 처음 한 번 init (비밀번호는 RESTIC_PASSWORD_FILE 등으로 전달)
+# restic -r s3:s3.ap-northeast-2.amazonaws.com/bucket init
 restic -r s3:s3.ap-northeast-2.amazonaws.com/bucket backup /data
 
 # 멀티 클라우드
@@ -204,7 +205,7 @@ Restic 후: 200GB/월
 
 #### 적합한 경우
 ```bash
-# 로컬 백업
+# 로컬 백업. 저장소는 처음 한 번: borg init --encryption=repokey /mnt/backup
 borg create /mnt/backup::daily-{now} /data
 
 # SSH 백업
@@ -757,7 +758,7 @@ restic restore latest --target /tmp/test
 - **2개 다른 매체**: 로컬 + 클라우드
 - **1개 오프사이트**: 다른 지역/클라우드
 
-```bash
+```text
 # 예시
 원본: /data
 백업1: 로컬 NAS (BorgBackup)

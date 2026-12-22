@@ -715,7 +715,10 @@ $ docker run -d nginx
 # Docker 로그 확인
 docker logs container-name
 
-# Low-level 확인
+# 종료 코드·OOM·시작 오류 확인
+docker inspect container-name -f '{{.State.ExitCode}} {{.State.OOMKilled}} {{.State.Error}}'
+
+# Low-level 확인 (아래 PID·Namespace는 실행 중일 때만. 멈춰 있으면 PID가 0)
 PID=$(docker inspect container-name -f '{{.State.Pid}}')
 
 # Namespace 확인

@@ -129,6 +129,7 @@ output.elasticsearch:
 printf 'ELASTIC_PASSWORD=%s\nKIBANA_PASSWORD=%s\n' "$(openssl rand -hex 12)" "$(openssl rand -hex 12)" > .env
 chmod 600 .env
 . ./.env
+mkdir -p logs && echo '{"log":{"level":"error"},"message":"payment timeout","service":{"name":"api"}}' >> logs/app.log   # 수집할 예시 로그(4절 형식)
 docker compose up -d --wait elasticsearch   # healthcheck(green·yellow) 통과까지 기다림
 # 이어서 kibana_system 비밀번호를 지정 (ELASTIC_PASSWORD로는 설정되지 않음)
 curl -s -u "elastic:$ELASTIC_PASSWORD" -X POST http://127.0.0.1:9200/_security/user/kibana_system/_password \

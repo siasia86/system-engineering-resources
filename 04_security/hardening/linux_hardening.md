@@ -165,6 +165,8 @@ sudo faillock --user Secureuser123 --reset
 > 🟡 PAM 설정을 잘못 고치면 SSH·콘솔 로그인과 sudo가 막힐 수 있습니다. root 셸 하나를 열어 둔 채 새 세션으로 로그인을 시험합니다.
 >
 > Debian/Ubuntu의 `/etc/pam.d/common-*`는 `pam-auth-update`가 관리합니다. 관리 구간에 모듈을 직접 추가하면 이후 `pam-auth-update`가 그 파일을 로컬 수정으로 보고 갱신하지 않으며, `--force`로 실행하면 수정본을 `.pam-old`로 저장하고 덮어씁니다.
+>
+> RHEL 계열에는 `common-*`가 없고 PAM 파일을 `authselect`가 관리하므로, 위 `common-*` 줄 대신 `sudo authselect enable-feature with-faillock`로 켜고 `deny`·`unlock_time`은 `/etc/security/faillock.conf`에 적습니다.
 
 ```bash
 # 신규 계정 기본값: 비밀번호 만료 후 90일이 지나면 계정 비활성화 (기존 계정은 chage -I)

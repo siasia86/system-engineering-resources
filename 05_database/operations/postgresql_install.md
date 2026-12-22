@@ -200,16 +200,23 @@ sudo dnf update -y
 ```bash
 # EL10 (Rocky 10 / Alma 10 / RHEL 10)
 sudo dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-10-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+```
 
+```bash
 # EL9 (Rocky 9 / Alma 9 / RHEL 9 / CentOS Stream 9)
 sudo dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+```
 
+```bash
 # EL8 (Rocky 8 / Alma 8 / RHEL 8)
 sudo dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-8-x86_64/pgdg-redhat-repo-latest.noarch.rpm
-
 # EL8만: AppStream 내장 PostgreSQL 모듈 비활성화 (PGDG 공식 설치 스크립트 기준)
 sudo dnf -qy module disable postgresql
+```
 
+서버의 EL 버전에 맞는 위 저장소 블록 하나만 실행한 뒤 설치합니다.
+
+```bash
 # PostgreSQL 18 설치
 sudo dnf install -y postgresql18-server postgresql18-contrib  # 또는 17
 
@@ -228,7 +235,7 @@ RHEL 계열은 SELinux가 기본 활성화되어 있습니다.
 getenforce
 
 # 기본 포트(5432) 사용 시 추가 설정 불필요
-# 비표준 포트(예: 5433) 사용 시
+# 비표준 포트(예: 5433) 사용 시 (semanage가 없으면 sudo dnf install -y policycoreutils-python-utils)
 sudo semanage port -a -t postgresql_port_t -p tcp 5433
 
 # 데이터 디렉토리 변경 시 컨텍스트 설정
@@ -413,6 +420,7 @@ wal_keep_size       = 1GB
 
 ```bash
 # Standby에서 실행. 대상 디렉터리는 비어 있어야 하므로 기존 것은 이름을 바꿔 보존
+# Ubuntu 기준. RHEL 계열은 서비스 postgresql-18, 데이터 디렉터리 /var/lib/pgsql/18/data
 sudo systemctl stop postgresql
 sudo -u postgres mv /var/lib/postgresql/18/main /var/lib/postgresql/18/main.bak
 

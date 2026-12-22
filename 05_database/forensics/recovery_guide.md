@@ -15,14 +15,14 @@
 
 ### 사고 대응 순서
 
-🟡 이 문서의 명령은 인덱스 DB 접속 정보(`--index-dsn`, 필수)를 `BINTRAIL_INDEX_DSN` 환경 변수나 `.bintrail.env`로 준 상태를 전제로 합니다. `--since`·`--until`·`--at`의 시각은 UTC로 해석되므로 다른 시간대는 `2026-07-06T23:00:00+09:00`처럼 씁니다. `recover`·`recover-cascade`는 `--output 파일` 또는 `--dry-run`(화면 출력) 중 하나가 있어야 실행됩니다.
+🟡 이 문서의 명령은 인덱스 DB 접속 정보(`--index-dsn`, 필수)를 `BINTRAIL_INDEX_DSN` 환경 변수나 `.bintrail.env`로 준 상태를 전제로 합니다(`verify`는 이 값을 읽지 않으므로 `--index-dsn`을 직접 줍니다). `--since`·`--until`·`--at`의 시각은 UTC로 해석되므로 다른 시간대는 `2026-07-06T23:00:00+09:00`처럼 씁니다. `recover`·`recover-cascade`는 `--output 파일` 또는 `--dry-run`(화면 출력) 중 하나가 있어야 실행됩니다.
 
 ```
 1. 사고 인지
    "DELETE FROM orders WHERE customer_id = 100 실행됨"
 
 2. 갭 확인 (복구 가능 여부)
-   bintrail status → gaps: 0 ✓
+   bintrail status → Continuity: no gaps ✓
 
 3. 삭제 범위 파악
    bintrail query --schema shop --table orders --event-type DELETE --since '2026-07-06 14:00'
@@ -31,7 +31,7 @@
    bintrail recover --schema shop --table orders --pks 100,101,102 --output recover.sql
 
 5. 검증 (recover.sql 내용 확인 + 인덱스·baseline 점검)
-   bintrail verify --baseline-dir /data/baselines --tables shop.orders
+   bintrail verify --index-dsn "..." --baseline-dir /data/baselines --tables shop.orders
 
 6. 적용 (복제본·스테이징에서 먼저 확인한 뒤)
    mysql -h prod < recover.sql
@@ -41,9 +41,9 @@
 
 | 조건                  | 확인 방법                                          |
 |-----------------------|----------------------------------------------------|
-| 스트리밍 갭 없음      | `bintrail status` → gaps: 0                        |
-| 해당 시점 인덱싱 완료 | `bintrail status` → index 시간 확인                |
-| binlog_row_image=FULL | `bintrail doctor`                                  |
+| 스트리밍 갭 없음      | `bintrail status` → Continuity: no gaps            |
+| 해당 시점 인덱싱 완료 | `bintrail status` → Last event 시각 확인           |
+| binlog_row_image=FULL | `bintrail doctor --source-dsn "..."`               |
 | 스키마 스냅샷 존재    | 인덱스 DB `schema_snapshots` (`bintrail snapshot`) |
 
 **적용 전 주의**: 생성된 복구 SQL은 사고 시점의 값을 그대로 되돌립니다. 사고 이후 같은 행에 정상 변경이 있었다면 그 변경을 덮어쓰므로, 적용 전에 대상 행의 사고 이후 이력을 확인합니다. 운영 DB에는 바로 적용하지 말고 복제본·스테이징에서 먼저 실행해 결과를 비교하며, 운영 적용 시에는 트랜잭션으로 묶어 영향 행 수를 확인한 뒤 커밋합니다.
@@ -275,11 +275,12 @@ bintrail verify --source-dsn "..." --index-dsn "..." --baseline-dir /data/baseli
 
 ```bash
 bintrail status
-# server: mysql-prod (192.0.2.1:3306)
-# stream: 2026-07-06 17:30:00 (lag: 2s, gaps: 0)
-# index:  2026-07-06 17:29:55 (5s behind stream)
-# baseline: 2026-07-06 02:00:00 (shop.orders, shop.customers)
-# storage: s3://my-bucket/dbtrail/ (12.5 GB, 847 files)
+# === Stream ===
+#   Events indexed:  1523000
+#   Last event:      2026-07-06 17:29:55
+#   Last checkpoint: 2026-07-06 17:30:00
+#   Continuity:      no gaps in the captured range (not a liveness check)
+# (출력 일부)
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -342,7 +343,7 @@ mysql -h prod shop < recover_customer.sql
 bintrail reconstruct --baseline-dir /data/baselines --schema shop --table orders --pk 123 --pk-columns id --at '2026-07-05 09:00'
 
 # SQL (ProxySQL 경유)
-mysql -h proxy -P 6033 -e "SELECT * FROM orders WHERE id=123 AS OF '2026-07-05 09:00'"
+mysql -h proxy -P 6033 shop -e "SELECT * FROM orders WHERE id=123 AS OF '2026-07-05 09:00'"
 ```
 
 ### 시나리오 D: "이 행을 누가 변경했어?"

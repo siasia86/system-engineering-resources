@@ -142,7 +142,12 @@ rsync -a --partial --delay-updates \
 
 ## 4. rsync daemon hardening
 
-daemon은 네트워크 클라이언트에 module 경로를 노출합니다. 직접 사용할 때는 사설 인터페이스·방화벽·module 권한을 함께 제한합니다. 아래 예시는 수신 전용 module입니다. daemon은 `rsync` 계정으로 파일을 쓰므로 그 계정과, `rsync`가 쓸 수 있는 module 경로를 먼저 준비합니다. 3절처럼 `lsync` 소유 `0750`으로 만든 디렉터리에는 쓰지 못합니다.
+daemon은 네트워크 클라이언트에 module 경로를 노출합니다. 직접 사용할 때는 사설 인터페이스·방화벽·module 권한을 함께 제한합니다. 아래 예시는 수신 전용 module입니다. daemon은 `rsync` 계정으로 파일을 쓰므로 그 계정과, `rsync`가 쓸 수 있는 module 경로를 먼저 준비합니다. 3절처럼 `lsync` 소유 `0750`으로 만든 디렉터리에는 쓰지 못하므로 daemon 전용 경로를 따로 만듭니다.
+
+```bash
+id rsync >/dev/null 2>&1 || sudo useradd --system --no-create-home --shell /usr/sbin/nologin rsync
+sudo install -d -o rsync -g rsync -m 0750 /srv/rsync/daemon-in
+```
 
 ### `/etc/rsyncd.conf` 예시
 
@@ -154,7 +159,7 @@ max connections = 8
 address = 192.0.2.1
 
 [backup-in]
-    path = /srv/rsync/incoming
+    path = /srv/rsync/daemon-in
     read only = no
     write only = yes
     numeric ids = yes

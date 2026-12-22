@@ -24,7 +24,7 @@ sources:
 - 공통 reference 노트의 사실 검증은 2회, 해당 노트를 참조하는 본문 문서 검증은 문서 규칙에 따라 별도로 수행합니다.
 - 인덱스용 `README.md`는 기술 주장이 없으면 `N/A (문서 목록용 README)`로 기록하고 reference 생성을 생략합니다.
 
-| 기술                                                      | 파일                                                        | 최신 버전                                                                                          | 확인일     |
+| 기술                                                      | 파일                                                        | 확인일 기준 버전                                                                                   | 확인일     |
 |-----------------------------------------------------------|-------------------------------------------------------------|----------------------------------------------------------------------------------------------------|------------|
 | POSIX ACL / setfacl                                       | `_reference/acl_setfacl_official_notes.md`                  | acl 2.4.0·setfacl·getfacl·Default ACL·mask                                                         | 2026-11-16 |
 | Ansible                                                   | `_reference/ansible_official_notes.md`                      | 14.6.0 (core 2.21.6)                                                                               | 2026-11-16 |
@@ -178,7 +178,7 @@ sources:
 | SOPS                                                      | `_reference/sops_official_notes.md`                         | v3.13.3, age v1.3.2, `.sops.yaml` 설정 키, 기본 키 위치 함께 읽힘                                  | 2026-11-27 |
 | Pulumi                                                    | `_reference/pulumi_official_notes.md`                       | v3.278.0, 자체 backend, 패스프레이즈 비밀값, 상태 파일 구조                                        | 2026-11-27 |
 | Chef                                                      | `_reference/chef_official_notes.md`                         | Infra Client 19.5.19, 19 라이선스 키, Habitat 패키지 `chef-ice`                                    | 2026-11-27 |
-| Puppet · OpenVox                                          | `_reference/puppet_openvox_official_notes.md`               | Puppet Core 25노드 무료, OpenVox 9.5.0·8.34.0                                                      | 2026-11-27 |
+| Puppet · OpenVox                                          | `_reference/puppet_openvox_official_notes.md`               | Puppet Core 25노드 무료(비상업 개발·시험용), OpenVox 9.5.0·8.34.0                                  | 2026-11-27 |
 | Salt                                                      | `_reference/salt_official_notes.md`                         | 3008.5 LTS, 지원 주기 표, onedir 체크섬                                                            | 2026-11-27 |
 | FluxCD                                                    | `_reference/fluxcd_official_notes.md`                       | v2.10.1, 컨트롤러 판, Kustomization 필드, kind 시험                                                | 2026-11-27 |
 | Docker Swarm                                              | `_reference/docker_swarm_official_notes.md`                 | Engine v29.10.1, 포트·Raft·secret, dind 3노드 시험                                                 | 2026-11-27 |
@@ -201,7 +201,7 @@ sources:
 | Vagrant box 판 관리                                       | `_reference/vagrant_box_versioning_official_notes.md`       | 2.4.9, catalog·box_version, HCP Vagrant 종료, 컨테이너 시험                                        | 2026-11-27 |
 | Packer manifest · HCP Packer                              | `_reference/packer_manifest_official_notes.md`              | 1.16.3, manifest·checksum 시험, 채널·revoke                                                        | 2026-11-27 |
 | 컨테이너 이미지 승격(crane·skopeo·cosign·Syft·ECR)        | `_reference/container_image_promotion_official_notes.md`    | cosign v3.1.6 signing config, 서명 복사, GC 시험                                                   | 2026-11-27 |
-| Harbor                                                    | `_reference/harbor_official_notes.md`                       | v2.15.5, 태그 불변·보존 규칙·GC                                                                    | 2026-11-27 |
+| Harbor                                                    | `_reference/harbor_official_notes.md`                       | v2.16.0(2.15 계열 v2.15.5), 태그 불변·보존 규칙·GC                                                 | 2026-11-27 |
 | 클라우드 이미지(Azure Gallery·AMI·GCP)·판 규칙            | `_reference/cloud_image_galleries_official_notes.md`        | 판 형식, latest 제외, 폐기 상태, SemVer·CalVer                                                     | 2026-11-27 |
 | Windows sysprep                                           | `_reference/windows_sysprep_official_notes.md`              | 옵션·1001회 제한·로그·Store 앱 실패, 실행 미시험                                                   | 2026-11-28 |
 | Windows 무인 설치 응답 파일                               | `_reference/windows_unattend_answer_file_official_notes.md` | 검색 순서·Panther 캐시·SetupComplete·제품 키                                                       | 2026-11-28 |

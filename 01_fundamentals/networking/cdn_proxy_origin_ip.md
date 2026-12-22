@@ -627,6 +627,7 @@ awk '!/^#/ {print $5}' cloudfront-log.tsv | sort | uniq -c | sort -rn | head -20
 대량 로그는 S3 + Athena 조합으로 SQL 쿼리가 효율적입니다.
 
 ```sql
+-- cloudfront_logs는 미리 만들어 둔 Athena 로그 테이블(테이블·칼럼 이름은 예시)
 -- 캐시 적중률 일별 추이
 SELECT date,
        COUNT(CASE WHEN result_type = 'Hit' THEN 1 END) * 100.0 / COUNT(*) AS hit_rate

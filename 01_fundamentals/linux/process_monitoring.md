@@ -121,7 +121,7 @@ pgrep -x -u www-data nginx      # 이름이 정확히 같고 사용자가 www-da
 pkill -HUP -x nginx             # 이름이 정확히 nginx인 프로세스에 HUP 신호
 
 cat /proc/1234/status | grep -E '^(State|VmRSS|Threads)'   # 상태, 실제 메모리, 스레드 수
-ls -l /proc/1234/cwd /proc/1234/exe                        # 작업 디렉터리, 실행 파일
+ls -l /proc/1234/cwd /proc/1234/exe                        # 작업 디렉터리, 실행 파일 (다른 사용자의 프로세스는 sudo)
 tr '\0' ' ' < /proc/1234/cmdline; echo                     # 전체 명령줄
 cat /proc/1234/limits | grep 'open files'                  # 열 수 있는 파일 수 제한
 ```

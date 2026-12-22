@@ -73,12 +73,12 @@ Phase 3: Contract
 
 ### 위험한 작업 → 안전한 대안
 
-| 위험한 작업                | 안전한 대안                                      |
-|----------------------------|--------------------------------------------------|
-| ALTER COLUMN TYPE          | 새 컬럼 → 듀얼 쓰기 → 백필·읽기 전환 → 이전 제거 |
-| RENAME TABLE               | 새 테이블 생성 → 트리거/CDC → 이전 테이블 제거   |
-| ADD NOT NULL (기존 데이터) | ADD NULLABLE → Backfill → 제약 추가(아래 참고)   |
-| Large table ADD INDEX      | CREATE INDEX CONCURRENTLY (PG) / pt-osc (MySQL)  |
+| 위험한 작업                | 안전한 대안                                       |
+|----------------------------|---------------------------------------------------|
+| ALTER COLUMN TYPE          | 새 컬럼 → 듀얼 쓰기 → 백필·읽기 전환 → 이전 제거  |
+| RENAME TABLE               | 새 테이블 → 트리거/CDC·백필 → 앱 전환 → 이전 제거 |
+| ADD NOT NULL (기존 데이터) | ADD NULLABLE → Backfill → 제약 추가(아래 참고)    |
+| Large table ADD INDEX      | CREATE INDEX CONCURRENTLY (PG) / pt-osc (MySQL)   |
 
 PostgreSQL에서 기존 컬럼에 NOT NULL을 걸 때는 전체 검사 동안 쓰기를 막지 않도록 다음 순서를 씁니다. `SET NOT NULL`은 유효한 `CHECK (... IS NOT NULL)` 제약이 있으면 테이블 전체 검사를 건너뜁니다(PostgreSQL 12+).
 

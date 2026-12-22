@@ -455,7 +455,7 @@ vagrant halt client-01
 - device cloud에 업로드한 APK·IPA·로그·동영상을 보존 정책에 따라 삭제합니다.
 - 테스트 backend 설정과 allowlist를 baseline으로 복구합니다.
 
-이번 문서 작성에서는 AWS 리소스 생성, Windows 서버 변경, 기기 연결, 패키지 설치를 수행하지 않습니다.
+이 문서를 쓰면서 AWS 리소스 생성, Windows 서버 변경, 기기 연결, 패키지 설치는 하지 않았으므로 위 절차는 실행 검증 전입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

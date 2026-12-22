@@ -149,7 +149,7 @@ class TestNginxBackend:
     def test_upstream_failover(self):
         """백엔드 1대 다운 시 다른 서버로 전환되는지 확인"""
         # backend-1 중지 후 요청 (assert 실패해도 finally에서 복구)
-        subprocess.run(["docker", "stop", "backend-1"])
+        subprocess.run(["docker", "stop", "backend-1"], check=True)
         try:
             result = subprocess.run(
                 ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "http://localhost/api/health"],
@@ -207,6 +207,6 @@ pytest tests/integration/ -m integration
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

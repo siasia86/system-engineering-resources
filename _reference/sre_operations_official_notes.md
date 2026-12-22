@@ -226,7 +226,7 @@ spec:
 ### PostgreSQL Online Migration
 
 - 논리 복제(logical replication, PG 10+) — DDL은 수동 복제 필요
-- Expand-contract pattern: 새 컬럼 추가 → 듀얼 쓰기 → 이전 컬럼 제거
+- Expand-contract pattern: 새 컬럼 추가 → 듀얼 쓰기 → 기존 데이터 백필 → 읽기 전환 → 이전 컬럼 제거
 
 ### MySQL Online DDL
 

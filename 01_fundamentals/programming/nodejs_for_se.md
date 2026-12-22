@@ -44,7 +44,7 @@ Node.js는 JavaScript를 서버·명령줄에서 실행하는 런타임입니다
 NV=v26.15.1   # 아래 예제 시험은 26.13.1. 26.15.0(2026-12-07)은 보안 릴리스
 curl -sSLO https://nodejs.org/dist/${NV}/node-${NV}-linux-x64.tar.xz
 curl -sSLO https://nodejs.org/dist/${NV}/SHASUMS256.txt
-grep " node-${NV}-linux-x64.tar.xz\$" SHASUMS256.txt | sha256sum -c -
+grep " node-${NV}-linux-x64.tar.xz\$" SHASUMS256.txt | sha256sum -c - && \
 sudo tar -C /usr/local --strip-components=1 -xJf node-${NV}-linux-x64.tar.xz
 node -v && npm -v
 

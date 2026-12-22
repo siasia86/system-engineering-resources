@@ -241,7 +241,7 @@ Pub/Sub 메시지는 저장되지 않습니다. 발행 시점에 연결돼 있�
 XADD events * user_id 101 action "login"
 
 # 소비자 그룹
-XGROUP CREATE events mygroup $ MKSTREAM
+XGROUP CREATE events mygroup 0 MKSTREAM   # 0: 이미 있는 이벤트부터, $: 그룹 생성 뒤 것만
 XREADGROUP GROUP mygroup consumer1 COUNT 10 STREAMS events >
 XACK events mygroup <message-id>
 ```
@@ -384,6 +384,6 @@ rank = r.zrevrank("leaderboard:daily", user_id)
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -112,7 +112,7 @@ cat /proc/<PID>/status
 # 실행 파일 경로
 readlink /proc/<PID>/exe
 
-# 작업 디렉토리
+# 작업 디렉터리
 readlink /proc/<PID>/cwd
 ```
 
@@ -141,7 +141,7 @@ cat /proc/net/route
 cat /proc/sys/net/ipv4/ip_forward
 cat /proc/sys/vm/swappiness
 
-# 쓰기 (즉시 적용, 재부팅 시 초기화)
+# 쓰기 (root 필요. 즉시 적용, 재부팅 시 초기화. ip_forward=1은 라우팅을 켜므로 필요한 서버에서만)
 echo 1 > /proc/sys/net/ipv4/ip_forward
 
 # sysctl -w도 런타임 변경이며 재부팅 시 초기화됨

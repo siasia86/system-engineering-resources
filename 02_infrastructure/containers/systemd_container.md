@@ -106,7 +106,7 @@ docker run -d --name node1 --hostname node1 \
 
 docker exec node1 systemctl is-system-running    # running (부팅 중이면 starting)
 docker exec node1 ps -o comm= -p 1               # systemd
-docker exec -it node1 bash                        # 셸 접속
+docker exec -it node1 bash                        # 쉘 접속
 
 docker stop node1                                 # STOPSIGNAL 덕분에 즉시 종료
 ```
@@ -177,7 +177,7 @@ Compose의 `cgroup` 키는 `host`·`private`를 받으며 `docker run --cgroupns
 
 ## 6. 서비스 다루기
 
-컨테이너 안에서는 실제 서버와 같은 방법으로 unit 파일을 만들고 `systemctl`로 다룹니다.
+컨테이너 안에서는 실제 서버와 같은 방법으로 unit 파일을 만들고 `systemctl`로 다룹니다. 4-2의 `node1`을 씁니다(멈춰 있으면 `docker start node1`).
 
 ```bash
 docker exec node1 sh -c 'cat > /etc/systemd/system/demo.service <<EOF
@@ -201,7 +201,7 @@ docker exec node1 journalctl -u demo --no-pager | tail -5
 
 ## 7. Ansible로 접속
 
-SSH 서버를 넣지 않고 `community.docker.docker` 연결 플러그인으로 `docker exec`를 통해 접속할 수 있습니다. 이 플러그인은 `ansible` 묶음 패키지에 들어 있고, `ansible-core`만 설치했다면 `ansible-galaxy collection install community.docker`로 더합니다.
+SSH 서버를 넣지 않고 `community.docker.docker` 연결 플러그인으로 `docker exec`를 통해 접속할 수 있습니다. 이 플러그인은 `ansible` 묶음 패키지에 들어 있고, `ansible-core`만 설치했다면 `ansible-galaxy collection install community.docker`로 더합니다. 5절에서 `docker compose down`을 했다면 먼저 `docker compose up -d`로 다시 띄웁니다.
 
 ```ini
 # inventory.ini
@@ -238,6 +238,8 @@ ansible -i inventory.ini nodes -m ansible.builtin.systemd -a "name=dbus"
 
 ## 9. 검증
 
+1~8번은 4-2의 `node1`(멈춰 있으면 `docker start node1`), 9번은 5절 Compose가 떠 있는 상태에서 확인합니다.
+
 | 순서 | 확인 내용        | 명령                                                     | 기대 결과                        |
 |------|------------------|----------------------------------------------------------|----------------------------------|
 | 1    | 호스트 조건      | `stat -fc %T /sys/fs/cgroup`                             | `cgroup2fs`                      |
@@ -269,7 +271,7 @@ ansible -i inventory.ini nodes -m ansible.builtin.systemd -a "name=dbus"
 | Ansible이 `UNREACHABLE`, `Failed to create temporary directory`                        | 인벤토리 이름이 실제 컨테이너 이름과 다름(Compose는 `<프로젝트>-<서비스>-1`) | `docker ps --format '{{.Names}}'`로 확인한 이름을 인벤토리에 씀 (7절) |
 | `docker logs`에 아무것도 없음                                                          | systemd가 터미널이 없으면 콘솔 출력을 줄임                                   | 원인 확인 때만 `docker run --rm -t ...`로 출력 보기                   |
 
-systemd는 인스턴스마다 inotify를 여러 개씩 쓰므로, systemd 컨테이너를 여러 대 띄우면 기본값(배포판에 따라 128)을 넘기 쉽습니다. 컨테이너 한 대가 inotify 인스턴스를 대략 6~7개 쓰므로, 호스트의 다른 프로그램이 쓰는 몫까지 더하면 한도 128에서는 십여 대 안팎에서 이 오류가 납니다. 아래처럼 한도를 512([kind 안내](kind.md)와 같은 값)로 올리면 20대 넘게 동시에 띄워도 여유가 있습니다. 현재 사용량은 `find /proc/*/fd -lname 'anon_inode:inotify' 2>/dev/null | wc -l`로 봅니다. 호스트 설정이므로 영향 범위를 확인한 뒤 바꿉니다.
+systemd는 인스턴스마다 inotify를 여러 개씩 쓰므로, systemd 컨테이너를 여러 대 띄우면 기본값(배포판에 따라 128)을 넘기 쉽습니다. 컨테이너 한 대가 inotify 인스턴스를 대략 6~7개 쓰므로, 호스트의 다른 프로그램이 쓰는 몫까지 더하면 한도 128에서는 십여 대 안팎에서 이 오류가 납니다. 아래처럼 한도를 512([kind 안내](kind.md)와 같은 값)로 올리면 20대 넘게 동시에 띄워도 여유가 있습니다. 현재 사용량은 `sudo find /proc/*/fd -lname 'anon_inode:inotify' 2>/dev/null | wc -l`로 봅니다. 호스트 설정이므로 영향 범위를 확인한 뒤 바꿉니다.
 
 ```bash
 sysctl fs.inotify.max_user_instances fs.inotify.max_user_watches      # 현재 값

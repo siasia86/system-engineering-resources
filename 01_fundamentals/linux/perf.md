@@ -280,6 +280,7 @@ perf report --sort cpu,comm,dso,symbol
 sudo perf probe -x ./myapp function_name
 sudo perf record -e probe_myapp:function_name ./myapp
 sudo perf script
+sudo perf probe -d probe_myapp:function_name    # 끝나면 추가한 probe 삭제
 ```
 
 [⬆ 목차로 돌아가기](#목차)

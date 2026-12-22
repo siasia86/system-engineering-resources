@@ -36,6 +36,8 @@ session: 1780973551
 task: ansible playbook 수정
 ```
 
+- `.kiro-lock`에는 사용자·호스트 이름이 들어가고 작업 중에만 쓰는 파일이므로 `.gitignore`에 넣습니다.
+
 ### 스킬 등록
 
 ```

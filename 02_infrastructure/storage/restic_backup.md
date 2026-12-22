@@ -571,6 +571,7 @@ Production data
 `systemd timer`나 스케줄러에서 백업 명령을 실행하되, 실행 자체가 아니라 **최근 성공한 Snapshot 존재 여부**를 모니터링합니다.
 
 ```ini
+# /etc/systemd/system/restic-backup.service
 [Unit]
 Description=Restic backup
 
@@ -580,6 +581,8 @@ ExecStart=/usr/local/sbin/restic-backup.sh
 ```
 
 ```ini
+# /etc/systemd/system/restic-backup.timer
+# 적용: sudo systemctl daemon-reload && sudo systemctl enable --now restic-backup.timer
 [Unit]
 Description=Run Restic backup periodically
 

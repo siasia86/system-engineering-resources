@@ -143,19 +143,26 @@ mount /data01
 mount /data01/server/log
 
 # 3. superblock 손상 시
+# 2번에서 다시 마운트했으면 먼저 해제합니다. 마운트 상태에서 fsck를 실행하면 파일시스템이 손상될 수 있습니다
+umount /data01/server/log
+umount /data01
 # 백업 superblock 위치 확인
 # 🟡 -n은 "실제로 만들지 않음" 옵션입니다. -n을 빠뜨리면 파일 시스템을 새로 만들어 데이터가 지워집니다.
 # 포맷 당시와 다른 옵션(블록 크기 등)을 쓰면 위치가 다르게 나올 수 있습니다.
 mkfs.ext4 -n /dev/sdb    # 출력 끝 "Superblock backups stored on blocks" 아래 줄의 번호를 사용
 # 백업 superblock으로 검사
 fsck.ext4 -b 32768 -fy /dev/sdb
+mount /data01
+mount /data01/server/log
 
 # 4. 설치 확인
 rpm -q e4fsprogs
 # e4fsprogs-1.41.12-4.el5_10
 
 # 5. 미설치 시 설치
-# 지원 종료로 기본 미러는 동작하지 않으므로 yum 저장소 주소(baseurl)를 vault.centos.org로 바꾼 뒤 실행
+# 지원 종료로 기본 미러는 동작하지 않으므로 /etc/yum.repos.d/CentOS-Base.repo의 mirrorlist를 주석 처리하고
+# baseurl=http://archive.kernel.org/centos-vault/5.11/os/$basearch/ 로 지정한 뒤 실행 (gpgcheck는 끄지 않음)
+# vault.centos.org는 HTTP를 HTTPS로 넘기고 TLS 1.2 이상만 받아 CentOS 5의 yum으로는 접속되지 않음
 yum install e4fsprogs
 # 또는 다른 장비에서 RPM을 받아 옮긴 뒤 설치 (x86_64는 .x86_64.rpm)
 rpm -ivh e4fsprogs-1.41.12-4.el5_10.i386.rpm

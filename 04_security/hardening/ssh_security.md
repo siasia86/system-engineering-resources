@@ -53,8 +53,9 @@ LoginGraceTime 30
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
 MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
 # 양자 내성 키 교환: OpenSSH 9.0+ sntrup761x25519-sha512@openssh.com, 9.9+ mlkem768x25519-sha256(10.0부터 기본)
-# 지원하는 판이면 아래 KexAlgorithms 앞쪽에 추가 (10.1부터 양자 내성이 아닌 키 교환 시 클라이언트 경고)
-# 지정하면 기본값(양자 내성 키 교환 포함)을 덮어쓰므로 기본값 유지를 권장. 꼭 제한할 때만 주석 해제
+# 10.1부터 클라이언트는 양자 내성이 아닌 키 교환에 경고함
+# KexAlgorithms를 지정하면 기본값(양자 내성 키 교환 포함)을 덮어쓰므로 기본값 유지를 권장
+# 꼭 제한할 때만 아래 줄의 주석을 해제하고, 지원하는 양자 내성 알고리즘을 목록 앞에 추가
 # KexAlgorithms curve25519-sha256,diffie-hellman-group16-sha512
 ```
 

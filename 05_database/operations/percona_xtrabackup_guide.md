@@ -474,6 +474,7 @@ tail -f /var/log/mysqld.log
 
 ```bash
 # /etc/xtrabackup/backup.conf
+mkdir -p /etc/xtrabackup
 cat > /etc/xtrabackup/backup.conf << 'EOF'
 # XtraBackup 설정 파일
 
@@ -1368,9 +1369,11 @@ systemctl stop mysqld
 mkdir -p /backup/binlog_pitr
 cp -a /var/lib/mysql/mysql-bin.[0-9]* /backup/binlog_pitr/
 
-# 1. 백업 복원
-# 1단계 전에 6.2절의 prepare·datadir 비우기(mv로 보존) 절차를 먼저 수행
-xtrabackup --copy-back --target-dir=/backup/full/20240101-00
+# 1. 백업 복원 (기존 datadir은 지우지 않고 이름을 바꿔 보존)
+# 이 단계가 실패하면 멈춤: 복원되지 않은 datadir에 4번 binlog를 적용하면 데이터가 중복 반영됨
+xtrabackup --prepare --target-dir=/backup/full/20240101-00 \
+  && mv /var/lib/mysql /var/lib/mysql_backup_$(date +%Y%m%d%H%M%S) \
+  && xtrabackup --copy-back --target-dir=/backup/full/20240101-00
 chown -R mysql:mysql /var/lib/mysql
 
 # 2. MySQL 시작
@@ -1696,7 +1699,7 @@ xtrabackup --prepare --apply-log-only --target-dir=/backup/full/20240101
 xtrabackup --prepare --target-dir=/backup/full/20240101 \
     --incremental-dir=/backup/inc/20240101-05
 
-# Restore
+# Restore (MySQL 중지·기존 datadir 이동 후, 6절)
 xtrabackup --copy-back --target-dir=/backup/full/20240101
 chown -R mysql:mysql /var/lib/mysql
 systemctl start mysqld
@@ -1975,6 +1978,7 @@ echo "mysql -u root -p -e 'SELECT NOW(), COUNT(*) FROM mydb.mytable;'"
 # 다양한 압축 방법 비교
 
 TEST_DIR="/backup/test"
+mkdir -p "${TEST_DIR}"
 BACKUP_DATE=$(date +%Y%m%d)
 
 echo "=== Compression Comparison ==="
@@ -2016,8 +2020,8 @@ echo "gzip:            ${GZIP_SIZE}"
 
 BACKUP_START=$(date +%s)
 
-# 백업 시작 전 LSN
-BEFORE_LSN=$(mysql -u root -p -NBe "SHOW ENGINE INNODB STATUS\G" | \
+# 백업 시작 전 LSN (-p는 반복할 때마다 암호를 물으므로 [client] 계정을 담은 chmod 600 옵션 파일 사용)
+BEFORE_LSN=$(mysql --defaults-extra-file=/etc/xtrabackup/client.cnf -NBe "SHOW ENGINE INNODB STATUS\G" | \
     grep "Log sequence number" | awk '{print $4}')
 
 echo "Starting backup at $(date)"
@@ -2029,7 +2033,7 @@ BACKUP_PID=$!
 
 # 백업 중 LSN 모니터링
 while kill -0 ${BACKUP_PID} 2>/dev/null; do
-    CURRENT_LSN=$(mysql -u root -p -NBe "SHOW ENGINE INNODB STATUS\G" | \
+    CURRENT_LSN=$(mysql --defaults-extra-file=/etc/xtrabackup/client.cnf -NBe "SHOW ENGINE INNODB STATUS\G" | \
         grep "Log sequence number" | awk '{print $4}')
     
     LSN_DIFF=$((CURRENT_LSN - BEFORE_LSN))
@@ -2230,7 +2234,7 @@ PREPARED_DIR="/backup/prepared/$(date +%Y%m%d)-00"
 # 1. 백업 직후 복사본을 prepare (복원 시간 단축)
 # 원본을 prepare하면 그날의 증분을 적용할 수 없게 됨
 echo "Pre-preparing backup for faster restore..."
-mkdir -p /backup/prepared
+mkdir -p /backup/prepared /backup/restore
 cp -a "${BACKUP_DIR}" "${PREPARED_DIR}" || exit 1
 xtrabackup --prepare --target-dir="${PREPARED_DIR}" || exit 1
 

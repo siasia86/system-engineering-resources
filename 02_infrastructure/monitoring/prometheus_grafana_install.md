@@ -604,14 +604,10 @@ kube-prometheus-stack chart는 Prometheus Operator, Prometheus, Alertmanager, Gr
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm repo update
 
-# values 파일과 아래의 Grafana 관리자 Secret을 먼저 만든 뒤 설치합니다
 # 버전 확인: helm search repo prometheus-community/kube-prometheus-stack --versions
-helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
-  --namespace monitoring \
-  --create-namespace \
-  --version 96.2.1 \
-  -f values-monitoring.yaml
 ```
+
+설치하기 전에 아래 values 파일과 Grafana 관리자 Secret을 먼저 만듭니다.
 
 ```yaml
 # values-monitoring.yaml
@@ -653,6 +649,16 @@ kubectl create namespace monitoring
 kubectl -n monitoring create secret generic grafana-admin \
   --from-literal=admin-user=admin \
   --from-literal=admin-password='<STRONG_PASSWORD>'
+```
+
+values 파일과 Secret을 만든 뒤 설치합니다.
+
+```bash
+helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+  --namespace monitoring \
+  --create-namespace \
+  --version 96.2.1 \
+  -f values-monitoring.yaml
 ```
 
 - `storageClassName`은 클러스터에 있는 StorageClass 이름으로 바꿉니다(`gp3`는 AWS EBS 예시).

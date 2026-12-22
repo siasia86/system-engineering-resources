@@ -1,7 +1,7 @@
 # Claude 모델 선택 가이드
 <!-- reference: _reference/claude_code_official_notes.md -->
 
-Anthropic Claude 모델의 현재 라인업, 가격, 선택 기준과 Claude Code에서 모델·effort를 지정하는 방법을 정리합니다. 수치는 2026-12-08 공식 문서 기준이며, 가격과 제공 모델은 자주 바뀌므로 사용 전 공식 문서를 확인합니다. 🟡 2026-12-21에 Claude Opus 5.6·Sonnet 5.6이 출시되었습니다(입출력 단가는 5.5와 같음). Anthropic API의 `opus`·`sonnet` 별칭은 이제 5.6을 가리키며(Claude Code v2.1.354 이상), 아래 라인업·별칭·기본 모델 설명은 5.6을 반영하기 전 내용입니다.
+Anthropic Claude 모델의 현재 라인업, 가격, 선택 기준과 Claude Code에서 모델·effort를 지정하는 방법을 정리합니다. 수치는 2026-12-08 공식 문서 기준이며, 가격과 제공 모델은 자주 바뀌므로 사용 전 공식 문서를 확인합니다. 🟡 2026-12-21에 Claude Opus 5.6·Sonnet 5.6이 출시되었습니다(입출력 단가는 5.5와 같음). Claude Code v2.1.354 이상에서 `opus`·`sonnet` 별칭은 Anthropic API뿐 아니라 Amazon Bedrock·Google Cloud·Microsoft Foundry·Claude Platform on AWS에서도 5.6을 가리킵니다(리전·조직 제한에 따라 이전 판일 수 있음). 아래 라인업·별칭·기본 모델 설명은 5.6을 반영하기 전 내용입니다.
 
 ## 목차
 
@@ -104,7 +104,7 @@ claude --model claude-sonnet-5-5
 }
 ```
 
-- 별칭이 가리키는 모델은 제공자마다 다릅니다. 예를 들어 Amazon Bedrock에서는 `sonnet`이 Sonnet 4.5, Claude Platform on AWS에서는 Sonnet 4.6을 가리키고, Anthropic API 밖의 제공자에서는 `haiku`가 Haiku 4.5를 가리킵니다. 특정 모델을 고정하려면 `ANTHROPIC_DEFAULT_OPUS_MODEL`·`ANTHROPIC_DEFAULT_SONNET_MODEL` 등 환경 변수나 전체 모델 ID를 사용합니다.
+- 별칭이 가리키는 모델은 제공자마다 다릅니다. 예를 들어 v2.1.354보다 이전 판에서는 `sonnet`이 Amazon Bedrock Invoke API에서 Sonnet 4.5, Claude Platform on AWS에서 Sonnet 4.6이고, Anthropic API 밖의 제공자에서 `haiku`는 지금도 Haiku 4.5입니다. 특정 모델을 고정하려면 `ANTHROPIC_DEFAULT_OPUS_MODEL`·`ANTHROPIC_DEFAULT_SONNET_MODEL` 등 환경 변수나 전체 모델 ID를 사용합니다.
 - effort 단계: Fable 모델과 Opus 5.5·Sonnet 5.5·Haiku 5.5·Opus 5·Sonnet 5·Opus 4.8·Opus 4.7은 `low`·`medium`·`high`·`xhigh`·`max`, Opus 4.6·Sonnet 4.6은 `xhigh`가 없습니다.
 - 1절 표의 기본 effort는 Claude API 기준입니다. Claude Code에서는 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5의 기본값이 `medium`이고, Opus 5·Sonnet 5·Opus 4.8은 `high`, Opus 4.7은 `xhigh`입니다.
 - 모델이 지원하지 않는 effort를 지정하면 그 이하에서 가장 높은 지원 단계로 실행됩니다(예: Opus 4.6에서 `xhigh`는 `high`). effort는 `CLAUDE_CODE_EFFORT_LEVEL` 환경 변수 → 세션 선택(`/effort`, `/model`) → `--effort` → 저장된 설정 → 모델 기본값 순서로 정해집니다.

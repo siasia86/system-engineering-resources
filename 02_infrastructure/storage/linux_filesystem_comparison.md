@@ -169,7 +169,7 @@ Btrfs는 COW 기반으로 Subvolume·Snapshot·압축·checksum·Multi-device �
 
 - COW로 인한 쓰기 증폭과 Fragmentation을 workload별로 검증합니다.
 - RAID5/6은 배포판·커널·도구 버전과 운영 요구사항을 별도로 확인합니다.
-- Snapshot은 같은 디스크 장애와 랜섬웨어를 대신하지 않습니다.
+- Snapshot은 같은 디스크에 저장되므로 디스크 장애·랜섬웨어에 대비한 백업을 대신하지 않습니다.
 - `btrfs check --repair`는 손상된 파일시스템에 위험할 수 있으므로 기본 복구 명령으로 사용하지 않습니다.
 
 주요 확인 명령:

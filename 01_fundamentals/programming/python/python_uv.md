@@ -120,6 +120,7 @@ Python 설치:
 ~/.local/bin/uv python list --only-installed
 ```
 
+- 5절부터는 `uv`를 이름만으로 실행합니다. `command -v uv`가 아무것도 출력하지 않으면 `export PATH="$HOME/.local/bin:$PATH"`를 실행하거나 다시 로그인합니다.
 - 갱신: 직접 설치한 경우 새 버전을 같은 방법으로 받아 교체합니다. `uv self update`는 공식 독립 설치기로 설치했을 때만 동작하며 쉘 profile을 바꿀 수 있습니다(`UV_NO_MODIFY_PATH=1`로 막음).
 - 제거: `uv cache clean` 뒤 `uv python dir`·`uv tool dir`이 가리키는 디렉터리와 `~/.local/bin/uv`·`~/.local/bin/uvx`를 지웁니다.
 

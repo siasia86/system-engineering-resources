@@ -38,7 +38,7 @@ sources:
 - `/shutdown`: "Shuts down the computer after the Sysprep command finishes running."
 - `/quiet`: 확인 메시지를 띄우지 않습니다. Server Core는 명령줄과 `/quiet`로 실행해야 하며 그렇지 않으면 "the process will fail silently".
 - `/unattend:<answerfile>`: 응답 파일 설정을 적용합니다.
-- `/mode:vm`: "Generalizes a Virtual Hard Disk (VHD) so that you can deploy the VHD as a VHD on the same Virtual Machine (VM) or hypervisor." "You can only run VM mode from inside a VM." 같은 하드웨어 프로필의 VM에만 배포하며, 함께 쓸 수 있는 옵션은 `/reboot`·`/shutdown`·`/quit`뿐입니다.
+- `/mode:vm`: "Generalizes a Virtual Hard Disk (VHD) so that you can deploy the VHD as a VHD on the same Virtual Machine (VM) or hypervisor." "You can only run VM mode from inside a VM." 같은 하드웨어 프로필의 VM에만 배포하며, `Sysprep /generalize /oobe /mode:vm` 형태로 쓰며, 여기에 더할 수 있는 옵션은 `/reboot`·`/shutdown`·`/quit`뿐입니다.
 - `/pnp`는 문서에 없습니다. 장치 설치를 유지하려면 응답 파일의 `Microsoft-Windows-PnpSysprep | PersistAllDeviceInstalls`(기본 `false`)를 씁니다.
 
 ## 3. generalize가 하는 일과 제한

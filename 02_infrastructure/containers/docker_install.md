@@ -78,6 +78,8 @@ sudo apt update
 
 ### 2-3. Docker 설치
 
+배포판이 제공하는 비공식 패키지(`docker.io`, `docker-compose`, `docker-compose-v2`, `docker-doc`, `docker-buildx`, `podman-docker`, `containerd`, `runc`)는 아래 패키지와 충돌하므로 `dpkg -l`로 확인해 먼저 제거합니다. 그 패키지로 컨테이너를 돌리던 서버라면 중단되므로 영향을 먼저 봅니다.
+
 ```bash
 sudo apt install -y \
     docker-ce \
@@ -122,6 +124,8 @@ sudo dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker
 - Docker 공식 배포판별 설치 문서의 명령(DNF 4 문법)입니다. DNF 5를 쓰는 Fedora는 `sudo dnf config-manager addrepo --from-repofile https://download.docker.com/linux/fedora/docker-ce.repo`처럼 문법이 다르므로 [Fedora 설치 문서](https://docs.docker.com/engine/install/fedora/)를 봅니다.
 
 ### 3-3. Docker 설치
+
+`podman`, `runc`, 배포판의 `docker` 계열 패키지는 아래 패키지와 충돌할 수 있어, Docker 공식 문서는 설치 전에 제거하라고 안내합니다(`rpm -q podman runc`로 확인). Podman을 쓰는 서버에서는 Podman이 없어지므로 먼저 확인합니다.
 
 ```bash
 sudo dnf install -y \

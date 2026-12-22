@@ -106,7 +106,7 @@ sudo firewall-cmd --permanent --add-service=ftp --add-port=30000-30009/tcp && su
 - `rsa_cert_file`·`rsa_private_key_file`의 파일은 서비스를 시작하기 전에 준비합니다(발급: [TLS/SSL 가이드](../../04_security/hardening/tls_ssl_guide.md), 개인 키 권한 600).
 - 컨테이너에서 포그라운드로 띄울 때는 `background=NO`를 더합니다. 없으면 데몬으로 빠져 컨테이너가 바로 끝납니다.
 - 서버가 NAT 뒤에 있으면 `pasv_address=<공인 IP>`를 지정합니다.
-- SELinux가 enforcing인 RHEL 계열 호스트에서는 로컬 사용자의 업로드가 거부될 수 있습니다(위 컨테이너 시험은 SELinux 적용 환경이 아님). `sudo ausearch -m avc -ts recent`로 확인하고 필요하면 `sudo setsebool -P ftpd_full_access on`을 적용합니다. 이 설정은 vsftpd의 파일 접근을 파일 권한만으로 제한하도록 넓히므로 디렉터리 권한을 함께 점검합니다.
+- SELinux가 enforcing인 RHEL 계열 호스트에서는 로컬 사용자의 업로드가 거부될 수 있습니다(위 컨테이너 시험은 SELinux 적용 환경이 아님). `sudo ausearch -m avc -ts recent`로 확인하고 필요하면 `sudo setsebool -P ftpd_full_access on`을 적용합니다. 이 설정을 켜면 SELinux의 FTP 파일 접근 제한이 풀려 파일 권한만 남으므로 디렉터리 권한을 함께 점검합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

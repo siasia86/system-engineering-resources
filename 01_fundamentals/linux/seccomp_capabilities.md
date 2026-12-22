@@ -97,7 +97,7 @@ cat /proc/<pid>/status | grep Seccomp
 # Seccomp: 2
 # 0=비활성, 1=strict, 2=filter
 
-# 시스템 콜 번호 확인
+# 시스템 콜 번호 확인 (ausyscall은 auditd 패키지, RHEL 계열은 audit)
 ausyscall --dump | grep openat
 ```
 
@@ -246,6 +246,6 @@ strace ./myapp 2>&1 | grep "EPERM\|EACCES"
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

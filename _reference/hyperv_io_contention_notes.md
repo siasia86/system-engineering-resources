@@ -115,7 +115,7 @@ CSV Redirected I/O (ReFS 볼륨 또는 장애 상황)
   coordinator 노드 경유 -> 네트워크 트래픽 증가, 지연 증가
 ```
 
-🟡 ReFS로 CSV 구성 시 항상 redirected mode로 동작합니다. Hyper-V VM 스토리지에는 NTFS 권장합니다.
+🟡 ReFS로 CSV 구성 시 항상 redirected mode로 동작합니다. 그래서 SAN 기반 CSV의 Hyper-V VM 스토리지에는 NTFS를 권장하고, S2D에서는 ReFS가 Microsoft 권장입니다.
 
 ---
 

@@ -506,9 +506,10 @@ DROP DATABASE [game_db_verify];
 
 ```bash
 # 1. xtrabackup 검증 (바이너리 백업, 매일 자동)
-# --compress로 만든 백업은 먼저: xtrabackup --decompress --target-dir=/backup/xtra_20260701/
+# --compress로 만든 백업은 아래 복사 뒤 prepare 전에: xtrabackup --decompress --target-dir=/backup/xtra_verify/
 # prepare는 백업 파일을 바꿔 이후 증분을 적용할 수 없게 하므로 복사본에서 실행 (복사본만큼의 디스크 여유 필요)
-cp -a /backup/xtra_20260701/. /backup/xtra_verify/
+rm -rf /backup/xtra_verify      # 검증 전용 경로. 지난 검증 파일이 섞이지 않게 비움
+cp -a /backup/xtra_20260701 /backup/xtra_verify
 xtrabackup --prepare --target-dir=/backup/xtra_verify/
 # "completed OK!"
 
@@ -550,7 +551,7 @@ Live DB 서버에서 검증하면 성능 영향 + 사고 위험이 있으므로 
 aws ec2 start-instances --instance-ids i-verify-server
 
 # 2. SSM Run Command로 검증 실행
-#    S3 다운로드 → RESTORE VERIFYONLY → DBCC CHECKDB → 알림
+#    S3 다운로드 → RESTORE VERIFYONLY → RESTORE DATABASE → DBCC CHECKDB → 알림
 
 # 3. EC2 중지
 aws ec2 stop-instances --instance-ids i-verify-server

@@ -354,6 +354,8 @@ VD 생성 후 `/etc/fstab`에 등록하여 부팅 시 자동 마운트를 설정
 
 ## 3. 일일 점검
 
+이 문서의 `graidctl`·`nvme` 명령은 root(또는 `sudo`)로 실행합니다. 권한이 없으면 `2>/dev/null`을 붙인 SMART 반복문은 아무 값도 보여 주지 않습니다.
+
 ### 3.1 전체 상태 확인
 
 ```bash
@@ -530,7 +532,7 @@ done
 ```bash
 # 순차 읽기 (비파괴, read-only)
 fio --name=seqread --filename=/dev/gdg<X>n1 --rw=read \
-    --bs=128k --numjobs=4 --iodepth=32 --size=1G \
+    --bs=128k --numjobs=4 --iodepth=32 --size=1G --direct=1 --ioengine=libaio \
     --runtime=30 --time_based --group_reporting --readonly
 ```
 

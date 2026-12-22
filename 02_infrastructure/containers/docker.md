@@ -343,7 +343,7 @@ RUN rm -rf /var/lib/apt/lists/*
 RUN apt-get update && apt-get install -y gcc && rm -rf /var/lib/apt/lists/*
 ```
 
-실측 결과 (Ubuntu 22.04 + gcc 기준):
+예시 수치 (Ubuntu 22.04 + gcc 기준, 재현 확인 안 함):
 
 | Dockerfile     | 이미지 크기 | 차이       |
 |----------------|-------------|------------|

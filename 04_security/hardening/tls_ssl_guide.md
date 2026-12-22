@@ -213,7 +213,7 @@ server {
 운영 인프라의 만료 감시 설계, 모니터링 연동, 갱신 자동화 점검은 [TLS 인증서 만료 감시 가이드](./tls_certificate_expiry_monitoring.md)에서 다룹니다.
 
 ```bash
-# 만료 임박 인증서 일괄 확인 (30일 이내)
+# 만료 임박 인증서 일괄 확인 (30일 이내). root 셸에서 실행(/etc/letsencrypt/live는 root만 읽음)
 for cert in /etc/letsencrypt/live/*/cert.pem; do
     domain=$(echo $cert | cut -d/ -f5)
     expiry=$(openssl x509 -in $cert -noout -enddate | cut -d= -f2)

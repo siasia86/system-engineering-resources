@@ -171,7 +171,7 @@ sudo journalctl --verify
 ```bash
 # rsyslog 사용 여부
 systemctl is-active rsyslog
-# 셸 스크립트에서 저널에 기록 (태그와 우선순위 지정)
+# 쉘 스크립트에서 저널에 기록 (태그와 우선순위 지정)
 logger -t backup -p user.err "backup failed: disk full"
 journalctl -t backup -n 5
 ```
@@ -280,7 +280,7 @@ journalctl -u logrotate.service -n 30 --no-pager
 ```bash
 # 1) 어느 파일시스템이 찼는지
 df -h
-# 2) 로그 디렉토리 중 큰 것
+# 2) 로그 디렉터리 중 큰 것
 sudo du -xh --max-depth=2 /var/log | sort -h | tail -15
 # 3) 저널 사용량
 journalctl --disk-usage

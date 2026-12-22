@@ -71,6 +71,7 @@ sudo tar xzf kubeseal-${SSV}-linux-amd64.tar.gz -C /usr/local/bin kubeseal
 ### 3.2 봉인과 적용
 
 ```bash
+kubectl create namespace app               # app namespace가 없을 때만
 kubectl -n app create secret generic db \
   --from-literal=password='<DB_PASSWORD>' --dry-run=client -o yaml > db.yaml
 kubeseal -f db.yaml -w db-sealed.yaml     # 암호화 (클러스터의 공개키 사용)
@@ -115,7 +116,7 @@ rm -f db.yaml                              # 평문 매니페스트도 삭제
 - 클러스터를 다시 만들면 새 키가 생겨 기존 SealedSecret을 못 풉니다. 키 Secret을 백업해 둡니다(시험에서 키는 `kube-system`의 `kubernetes.io/tls` 형식 Secret 하나).
 
 ```bash
-kubectl -n kube-system get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml > sealed-secrets-keys.yaml
+(umask 077; kubectl -n kube-system get secret -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml > sealed-secrets-keys.yaml)
 # 이 파일은 클러스터의 모든 SealedSecret을 풀 수 있으므로 Git에 두지 않고 비밀 저장소에 보관
 ```
 
@@ -159,7 +160,7 @@ apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: db
-  namespace: app
+  namespace: app                   # 없으면 먼저 kubectl create namespace app
 spec:
   refreshInterval: 10s
   secretStoreRef:
@@ -237,14 +238,14 @@ Secrets Store CSI Driver는 외부 저장소의 비밀값을 pod에 볼륨(파�
 
 ## 8. 검증
 
-| 순서 | 확인 내용      | 방법                                                                  | 기대 결과             |
-|------|----------------|-----------------------------------------------------------------------|-----------------------|
-| 1    | Sealed Secrets | `kubectl get sealedsecret 이름 -o jsonpath='{.status.conditions[0]}'` | `Synced` True         |
-| 2    | 복원           | `kubectl get secret 이름`                                             | 존재                  |
-| 3    | 키 백업        | 키 Secret 목록                                                        | 백업 파일과 개수 일치 |
-| 4    | ESO 저장소     | `kubectl get clustersecretstore`                                      | `Valid`               |
-| 5    | ESO 동기화     | `kubectl get externalsecret`                                          | `SecretSynced`        |
-| 6    | Git            | 저장소 전체에서 `kind: Secret` 검색                                   | 평문 Secret 0건       |
+| 순서 | 확인 내용      | 방법                                                                         | 기대 결과             |
+|------|----------------|------------------------------------------------------------------------------|-----------------------|
+| 1    | Sealed Secrets | `kubectl -n app get sealedsecret 이름 -o jsonpath='{.status.conditions[0]}'` | `Synced` True         |
+| 2    | 복원           | `kubectl -n app get secret 이름`                                             | 존재                  |
+| 3    | 키 백업        | 키 Secret 목록                                                               | 백업 파일과 개수 일치 |
+| 4    | ESO 저장소     | `kubectl get clustersecretstore`                                             | `Valid`               |
+| 5    | ESO 동기화     | `kubectl -n app get externalsecret`                                          | `SecretSynced`        |
+| 6    | Git            | 저장소 전체에서 `kind: Secret` 검색                                          | 평문 Secret 0건       |
 
 [⬆ 목차로 돌아가기](#목차)
 

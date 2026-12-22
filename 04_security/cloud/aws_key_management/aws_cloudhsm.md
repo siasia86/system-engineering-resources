@@ -293,6 +293,7 @@ aws cloudhsmv2 initialize-cluster \
 활성화 전에는 발급 인증서(`customerRootCA.crt` 또는 `chainCA.crt`)를 클러스터에 접속하는 모든 EC2 클라이언트의 기본 위치(Linux `/opt/cloudhsm/etc/`)에 복사하고, `/opt/cloudhsm/etc/cloudhsm-cli.cfg`의 인증서 파일 이름이 복사한 파일과 같은지 확인합니다. `cluster activate`를 실행하면 `unactivated-admin` 역할의 admin이 새 비밀번호를 정하고 `admin` 역할이 됩니다.
 
 ```bash
+sudo /opt/cloudhsm/bin/configure-cli -a <HSM ENI IP>   # 부트스트랩: HSM 1대의 IP(describe-clusters의 Hsms[].EniIp)
 /opt/cloudhsm/bin/cloudhsm-cli interactive
 aws-cloudhsm > user list          # admin의 role이 unactivated-admin인지 확인
 aws-cloudhsm > cluster activate   # 초기 admin 비밀번호 입력·확인

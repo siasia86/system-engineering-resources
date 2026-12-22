@@ -195,7 +195,7 @@ RHEL 계열은 SELinux가 기본 활성화되어 있습니다. 비표준 포트 
 getenforce
 
 # 기본 포트(3306) 사용 시 추가 설정 불필요
-# 비표준 포트(예: 3307) 사용 시
+# 비표준 포트(예: 3307) 사용 시 (semanage가 없으면 sudo dnf install -y policycoreutils-python-utils)
 sudo semanage port -a -t mysqld_port_t -p tcp 3307
 
 # MySQL 데이터 디렉토리 변경 시 컨텍스트 설정
@@ -430,7 +430,8 @@ SHOW VARIABLES LIKE 'log_bin';
 ```bash
 # 에러 로그 확인
 sudo tail -100 /var/log/mysql/error.log    # Ubuntu
-sudo tail -100 /var/log/mysqld.log         # Rocky
+sudo tail -100 /var/log/mysqld.log         # Rocky (공식 RPM)
+sudo tail -100 /var/log/mysql/mysqld.log   # Rocky (AppStream)
 
 # 프로세스 목록
 sudo mysqladmin -u root -p processlist

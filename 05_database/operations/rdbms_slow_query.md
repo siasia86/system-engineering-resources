@@ -21,8 +21,10 @@ SET GLOBAL slow_query_log = ON;
 SET GLOBAL long_query_time = 1;         -- 1초 이상 쿼리 기록
 SET GLOBAL slow_query_log_file = '/var/log/mysql/slow.log';
 SET GLOBAL log_queries_not_using_indexes = ON;  -- 인덱스 미사용 쿼리도 기록
+```
 
--- 영구 설정 (my.cnf)
+```ini
+# 영구 설정 (my.cnf)
 [mysqld]
 slow_query_log = 1
 long_query_time = 1
@@ -112,6 +114,7 @@ mysqldumpslow -t 10 -g "orders" /var/log/mysql/slow.log
 
 ```bash
 # 설치 (EPEL에는 없음. percona-release 패키지 설치 뒤 pt 저장소 켜기)
+sudo dnf install https://repo.percona.com/yum/percona-release-latest.noarch.rpm
 sudo percona-release enable pt
 sudo dnf install percona-toolkit
 
@@ -246,6 +249,8 @@ ORDER BY COUNT_READ DESC;
 
 ```bash
 # logrotate 설정
+# Ubuntu 패키지는 /etc/logrotate.d/mysql-server가 /var/log/mysql/*log를 이미 회전하므로 이 파일을 더하면
+# duplicate log entry 오류가 남. Ubuntu는 새로 만들지 말고 그 파일의 설정을 고침
 cat > /etc/logrotate.d/mysql-slow << 'CONF'
 /var/log/mysql/slow.log {
     daily

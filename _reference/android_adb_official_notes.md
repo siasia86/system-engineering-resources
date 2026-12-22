@@ -145,8 +145,8 @@ AOSP 공식 정의에 따르면, 부트로더 언락은 비공식 이미지 플�
 1. 부트로더 언락 완료 (위 절차)
 2. 기기에 맞는 공식 펌웨어 다운로드 (SamFirm.NET, Frija 등)
 3. AP tar 파일을 기기로 복사
-4. Magisk 앱에서 "Select and Patch a File" → AP tar 선택
-5. 패치된 tar 파일을 PC로 전송: `adb pull /sdcard/Download/magisk_patched_*.tar`
+4. Magisk 앱(공식 GitHub 릴리스의 APK)을 설치한 뒤 "Select and Patch a File" → AP tar 선택
+5. 패치된 tar 파일을 PC로 전송: `adb shell ls /sdcard/Download/`로 파일 이름을 확인한 뒤 `adb pull /sdcard/Download/<magisk_patched 파일 이름>.tar` (`adb pull`은 원격 경로의 `*`를 확장하지 않음)
 6. Download Mode 진입 → Odin으로 플래싱:
    - AP: `magisk_patched.tar`
    - BL, CP, CSC: 원본 펌웨어 (HOME_CSC 아님, 초기 설치이므로)
@@ -157,7 +157,7 @@ AOSP 공식 정의에 따르면, 부트로더 언락은 비공식 이미지 플�
 1. 부트로더 언락 완료
 2. boot.img (또는 init_boot.img) 추출
 3. Magisk 앱에서 이미지 패치
-4. `fastboot flash boot magisk_patched_*.img` (또는 `init_boot`)
+4. 패치된 이미지를 `adb pull`로 PC에 가져온 뒤 `fastboot flash boot magisk_patched_*.img` (또는 `init_boot`)
 5. (선택) vbmeta 비활성화: `fastboot flash vbmeta --disable-verity --disable-verification vbmeta.img`
 
 🟡 vbmeta 비활성화는 Verified Boot 검증을 끄는 작업이라 변조된 이미지도 부팅되며, 데이터가 삭제될 수 있습니다. 꼭 필요한 시험 기기에서만 쓰고, 끝나면 공식 이미지로 되돌립니다.

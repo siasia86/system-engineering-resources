@@ -90,6 +90,8 @@ GRUB2 + systemd. CentOS 7과 동일한 `rd.break` 방식.
 
 > Rocky 10은 기본 SELinux enforcing.
 
+🟡 RHEL 10은 `rd.break`로 들어간 initramfs 셸에 `chroot` 명령이 없다는 Red Hat 문서가 있습니다([7121729](https://access.redhat.com/solutions/7121729), 2026-12-22 확인. Rocky 10은 확인하지 않았습니다). `chroot`가 없으면 다시 부팅해 `linux` 줄 끝에 `rd.break` 대신 `rw init=/bin/bash`를 넣고 `passwd root` → `touch /.autorelabel` → `sync` → `reboot -f` 순서로 진행합니다.
+
 1. 부팅 시 GRUB 메뉴에서 커널 선택 → `e` 키
 2. `linux`로 시작하는 줄 끝에서 `rhgb quiet` 삭제 (RHEL 8 이후 BLS 항목은 BIOS·UEFI 모두 `linux` 키를 사용. `linuxefi`·`linux16`은 CentOS 7 같은 이전 GRUB 설정에서 보임)
 3. 같은 줄 끝에 `rd.break` 추가

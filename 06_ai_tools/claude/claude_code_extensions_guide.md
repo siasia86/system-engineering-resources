@@ -168,7 +168,7 @@ Hooks는 특정 이벤트에서 쉘 명령 등을 실행합니다. 설정 파일
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "jq -r '.tool_input.file_path | select(endswith(\".md\"))' | xargs -r -d '\\n' npx markdownlint-cli2" }]
+        "hooks": [{ "type": "command", "command": "jq -r '.tool_input.file_path | select(endswith(\".md\"))' | while IFS= read -r f; do npx markdownlint-cli2 \"$f\"; done" }]
       }
     ]
   }

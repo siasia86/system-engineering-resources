@@ -418,7 +418,7 @@ git svn clone https://svn.example.com/repos/myrepo \
 ```bash
 #!/bin/bash
 # pre-commit hook: detect .tf changes (does not block the commit)
-# /srv/svn/myrepo/hooks/pre-commit
+# /srv/svn/myrepo/hooks/pre-commit (needs execute permission: chmod +x)
 REPOS="$1"
 TXN="$2"
 
@@ -464,6 +464,7 @@ Monthly           : full dump to offsite (S3, tape)
 # /usr/local/bin/svn_incr_backup.sh
 # Dump only revisions added since the last run, then record the new last revision.
 # Initialize once. Read the revision BEFORE the full dump so commits made during the dump are not skipped:
+#   mkdir -p /var/svn /backup/svn
 #   N=$(svnlook youngest /srv/svn/myrepo)
 #   svnadmin dump /srv/svn/myrepo -r 0:"$N" > /backup/svn/myrepo_full.svndump && echo "$N" > /var/svn/last_backup_rev
 set -euo pipefail

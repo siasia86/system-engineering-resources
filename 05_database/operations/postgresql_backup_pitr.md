@@ -65,6 +65,7 @@ PostgreSQL 백업은 크게 세 가지입니다.
 ### 기본 명령
 
 ```bash
+# -h가 없는 pg_dump·psql 예시(3절 포함)는 로컬 소켓(peer 인증)이라 OS postgres 계정에서 실행 (/backup 쓰기 권한 필요)
 # custom 형식 (단일 파일, 압축)
 pg_dump -h 127.0.0.1 -U postgres -Fc -f /backup/appdb_$(date +%Y%m%d).dump appdb
 

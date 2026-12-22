@@ -154,13 +154,13 @@ aws acm request-certificate \
     --validation-method DNS \
     --options Export=ENABLED
 
-# 내보내기 (암호문은 줄바꿈 없는 파일로 전달)
+# 내보내기 (암호 문구(passphrase)는 줄바꿈 없는 파일로 전달)
 aws acm export-certificate \
     --certificate-arn <인증서 ARN> \
-    --passphrase fileb://<암호문 파일>
+    --passphrase fileb://<암호 문구 파일>
 ```
 
-- 내보낸 개인 키는 암호문으로 암호화된 PEM입니다. 서버에 둘 때 파일 권한과 보관 위치를 따로 관리합니다.
+- 내보낸 개인 키는 암호 문구로 암호화된 PEM입니다. 서버에 둘 때 파일 권한과 보관 위치를 따로 관리합니다.
 - 키가 유출됐다고 의심되면 ACM의 해지 기능을 씁니다. 해지는 내보낸 인증서에만 할 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -181,7 +181,7 @@ aws acm export-certificate \
 > "The private key must be unencrypted."
 > — [AWS CLI: import-certificate](https://docs.aws.amazon.com/cli/latest/reference/acm/import-certificate.html)
 
-가져올 개인 키는 암호문 없는 PEM이어야 하고 크기는 5KB 이하입니다. 가져온 뒤 ACM은 이 키를 `aws/acm` KMS 키로 암호화해 저장합니다([6. 개인 키 보호 방식](#6-개인-키-보호-방식)).
+가져올 개인 키는 암호 문구 없는(암호화하지 않은) PEM이어야 하고 크기는 5KB 이하입니다. 가져온 뒤 ACM은 이 키를 `aws/acm` KMS 키로 암호화해 저장합니다([6. 개인 키 보호 방식](#6-개인-키-보호-방식)).
 
 ```bash
 aws acm import-certificate \

@@ -445,7 +445,7 @@ ORDER BY pg_relation_size(indexrelid) DESC;
 
 ```sql
 -- MySQL: 인덱스 강제 사용
-SELECT * FROM orders FORCE INDEX (idx_user_date)
+SELECT * FROM orders FORCE INDEX (idx_orders_user_date)
 WHERE user_id = 1 AND created_at >= '2026-01-01';
 
 -- MySQL: 인덱스 제외

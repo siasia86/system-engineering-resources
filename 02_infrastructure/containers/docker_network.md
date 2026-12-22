@@ -321,18 +321,18 @@ docker run --rm --network none busybox:1.37 ip -o link    # lo 만 보임
 
 ## 9. 검증
 
-| 순서 | 확인 내용              | 명령                                                              | 기대 결과                                                |
-|------|------------------------|-------------------------------------------------------------------|----------------------------------------------------------|
-| 1    | 네트워크 존재·드라이버 | `docker network ls`                                               | 만든 네트워크와 드라이버                                 |
-| 2    | 대역·게이트웨이        | `docker network inspect <이름>`                                   | 의도한 `Subnet`, `Gateway`                               |
-| 3    | 붙은 컨테이너와 IP     | `docker network inspect <이름>`의 `Containers`                    | 의도한 컨테이너와 IP                                     |
-| 4    | 이름 해석              | `docker run --rm --network <이름> busybox:1.37 nslookup <서비스>` | 서비스 IP 응답                                           |
-| 5    | 서비스 간 통신         | `docker exec <a> ping -c 1 <b>`                                   | 응답                                                     |
-| 6    | 공개 범위              | `docker port <컨테이너>`, `ss -tlnp`                              | 의도한 주소·포트에서만 대기                              |
-| 7    | 내부 전용 차단         | internal 네트워크에서 외부 주소 `ping`                            | `Network is unreachable`                                 |
-| 8    | macvlan 외부 접속      | 같은 대역의 다른 PC에서 `ping 192.0.2.151`, `curl`                | 응답                                                     |
-| 9    | macvlan MAC 확인       | 다른 PC에서 `ip neigh` 또는 `arp -a`                              | 컨테이너 IP에 `docker inspect`의 `MacAddress`와 같은 MAC |
-| 10   | 정리                   | `docker network rm <이름>`, `docker network prune`                | 남은 시험 네트워크 없음                                  |
+| 순서 | 확인 내용              | 명령                                                                     | 기대 결과                                                |
+|------|------------------------|--------------------------------------------------------------------------|----------------------------------------------------------|
+| 1    | 네트워크 존재·드라이버 | `docker network ls`                                                      | 만든 네트워크와 드라이버                                 |
+| 2    | 대역·게이트웨이        | `docker network inspect <이름>`                                          | 의도한 `Subnet`, `Gateway`                               |
+| 3    | 붙은 컨테이너와 IP     | `docker network inspect <이름>`의 `Containers`                           | 의도한 컨테이너와 IP                                     |
+| 4    | 이름 해석              | `docker run --rm --network <이름> busybox:1.37 nslookup <서비스>`        | 서비스 IP 응답                                           |
+| 5    | 서비스 간 통신         | `docker exec <a> ping -c 1 <b>`                                          | 응답                                                     |
+| 6    | 공개 범위              | `docker port <컨테이너>`, `ss -tlnp`                                     | 의도한 주소·포트에서만 대기                              |
+| 7    | 내부 전용 차단         | internal 네트워크에서 외부 주소 `ping`                                   | `Network is unreachable`                                 |
+| 8    | macvlan 외부 접속      | 같은 대역의 다른 PC에서 `ping 192.0.2.151`, `curl`                       | 응답                                                     |
+| 9    | macvlan MAC 확인       | 다른 PC에서 `ip neigh` 또는 `arp -a`                                     | 컨테이너 IP에 `docker inspect`의 `MacAddress`와 같은 MAC |
+| 10   | 정리                   | `docker rm -f web web2 lone`, `docker network rm appnet appnet2 backend` | 남은 시험 네트워크 없음                                  |
 
 [⬆ 목차로 돌아가기](#목차)
 

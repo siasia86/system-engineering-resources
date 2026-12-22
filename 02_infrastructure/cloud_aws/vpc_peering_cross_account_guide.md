@@ -220,7 +220,7 @@ aws ec2 create-vpc-peering-connection \
   --tag-specifications 'ResourceType=vpc-peering-connection,Tags=[{Key=Name,Value=a-to-b}]' \
   --region <리전>
 
-# 리전이 다르면 수락 측 리전을 더함
+# 리전이 다르면 위 명령 대신 아래를 실행 (수락 측 리전을 더함)
 aws ec2 create-vpc-peering-connection \
   --vpc-id <A VPC> \
   --peer-vpc-id <B VPC> \

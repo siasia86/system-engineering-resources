@@ -163,7 +163,8 @@ podman system migrate
 
 ```bash
 # 방법 1: 높은 포트로 열고 앞단(로드밸런서·방화벽 포트 전달)에서 80/443으로 연결
-podman run -d -p 8080:80 docker.io/library/nginx:1.27
+podman run -d --name web-high -p 8080:80 docker.io/library/nginx:1.27
+# 확인 뒤 podman rm -f web-high (6·7절도 호스트 8080을 씀)
 
 # 방법 2: 비특권 포트 시작 번호를 낮춤 (호스트 전체에 적용되므로 영향 검토 후)
 echo 'net.ipv4.ip_unprivileged_port_start=80' | sudo tee /etc/sysctl.d/90-unprivileged-port.conf
@@ -184,6 +185,7 @@ loginctl show-user alice --property=Linger
 ### 볼륨 권한
 
 ```bash
+mkdir -p data src   # Podman은 없는 bind mount 원본 디렉터리를 만들지 않음
 # SELinux 사용 시: :Z는 이 컨테이너 전용 라벨, :z는 여러 컨테이너 공유 라벨
 podman run -d -v ./data:/data:Z docker.io/library/redis:7
 

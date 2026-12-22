@@ -916,7 +916,7 @@ gh pr create --fill
 
 ```bash
 # 모든 열린 PR의 CI 상태 확인
-gh pr list --json number,title,statusCheckRollup --jq '.[] | "\(.number) \(.title) → \([.statusCheckRollup[] | .conclusion // .state] | join(","))"'
+gh pr list --json number,title,statusCheckRollup --jq '.[] | "\(.number) \(.title) → \([.statusCheckRollup[] | if (.conclusion // "") != "" then .conclusion else (.state // .status) end] | join(","))"'
 
 # 리뷰 대기 중인 PR 수
 gh pr list --search "review-requested:@me" --json number --jq 'length'

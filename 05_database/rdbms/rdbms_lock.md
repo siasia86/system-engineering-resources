@@ -124,7 +124,7 @@ SHOW ENGINE INNODB STATUS\G
 
 -- 데드락 로그 활성화
 SET GLOBAL innodb_print_all_deadlocks = 1;
--- 에러 로그(log_error 변수의 경로)에서 확인
+-- 오류 로그(log_error 변수의 경로)에서 확인
 ```
 
 ### PostgreSQL 데드락 확인

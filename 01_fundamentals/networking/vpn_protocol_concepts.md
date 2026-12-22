@@ -107,7 +107,7 @@ SoftEther (SSL-VPN):
 터널 없이 직접 연결 시 — 내용이 그대로 노출됩니다.
 
 ```
-$ tcpdump -i eth0 -n port 80
+$ tcpdump -i eth0 -n -A port 80
 
 12:00:01.001 IP 10.0.0.2.54321 > 192.0.2.1.80: Flags [S]
 12:00:01.002 IP 192.0.2.1.80 > 10.0.0.2.54321: Flags [S.] ack 1
@@ -306,10 +306,8 @@ PPTP의 확장 GRE 헤더에는 협상된 플래그에 따라 Key, Sequence Numb
 
 ```
 MS-CHAPv2 Challenge-Response structure:
-Challenge Hash (8 bytes)
-       │
-       v
-Client NTLM Hash (16 bytes)
+challenge  = Challenge Hash (8 bytes, DES plaintext)
+key source = Client NTLM Hash (16 bytes)
        │
        v  split into 3 DES keys (7+7+7 bytes, zero-padded to 21)
        ├── DES(Hash[0..6],          challenge) ──> Response_1  (8 bytes)
@@ -580,7 +578,7 @@ L2TP/IPsec은 IPsec이 먼저 수립된 후 그 안에서 L2TP가 동작합니�
 │ Outer IP │ UDP 4500 │ ESP Hdr │ UDP 1701 │ L2TP │ PPP │ Inner IP │ Payload │
 └────────────────────────────────────────────────────────────────────────────┘
   IPv4/UDP/ESP headers, IV/Nonce (varies by cipher: CBC uses IV, GCM/ChaCha20 uses Nonce), padding, ICV, and L2TP/PPP headers vary by implementation, cipher, and MTU.
-  └── UDP 1701 onward is protected by ESP ───────────────────────────────────┘
+                                  └── UDP 1701 onward is protected by ESP ───┘
 ```
 
 오버헤드는 고정된 단일 값이 아니므로, 실제 MTU는 선택한 ESP 알고리즘과 NAT-T 여부를 기준으로 계산해야 합니다.

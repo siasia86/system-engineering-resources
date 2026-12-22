@@ -395,7 +395,8 @@ UUID=d4e5f6a7-b8c9-0123-defa-234567890123 none         swap   sw               0
 # UUID 확인
 sudo blkid /dev/sdb1
 
-# 마운트
+# 마운트 (마운트 지점이 없으면 먼저 만듦)
+sudo mkdir -p /mnt/data
 sudo mount /dev/sdb1 /mnt/data
 
 # UUID로 마운트
@@ -450,6 +451,7 @@ sudo umount /dev/sdb1
 sudo fsck.ext4 -f /dev/sdb1
 
 # XFS 복구 (먼저 -n으로 검사만)
+# 로그를 재생하라는 오류가 나면 한 번 mount 후 umount하고 다시 실행 (-L은 로그를 버리므로 최후 수단)
 sudo umount /dev/sdb1
 sudo xfs_repair -n /dev/sdb1
 sudo xfs_repair /dev/sdb1
@@ -542,7 +544,7 @@ sudo find / -xdev -type f -size +100M -exec ls -lh {} \; 2>/dev/null | sort -k5 
 # 삭제되었지만 열린 파일 (공간 미해제)
 sudo lsof +L1
 
-# 디렉토리별 사용량
+# 디렉터리별 사용량
 sudo du -sh /* 2>/dev/null | sort -h
 
 # inode 고갈 확인
@@ -552,7 +554,7 @@ df -i
 ### inode 고갈
 
 ```bash
-# inode 많이 사용하는 디렉토리
+# inode 많이 사용하는 디렉터리
 sudo find / -xdev -printf '%h\n' | sort | uniq -c | sort -rn | head -20
 ```
 
@@ -563,7 +565,7 @@ sudo find / -xdev -printf '%h\n' | sort | uniq -c | sort -rn | head -20
 sudo dmesg | grep -i "ext4\|xfs\|error\|readonly"
 sudo journalctl -k | grep -i filesystem
 
-# ext4 복구 (dmesg의 I/O error·SMART 이상이 있으면 먼저 디스크를 백업·복제)
+# ext4 복구 (dmesg의 I/O error·SMART 이상이 있으면 먼저 디스크를 백업·복제. 루트 파일시스템은 rescue 부팅에서)
 sudo umount /dev/sdb1
 sudo fsck.ext4 -n /dev/sdb1   # 먼저 검사만
 sudo fsck.ext4 -y /dev/sdb1
@@ -583,7 +585,7 @@ sudo mount /dev/sdb1 /mnt/data
 # fstab 문법 검증 (util-linux 2.29+)
 sudo findmnt --verify
 
-# 수동 마운트로 에러 확인
+# 수동 마운트로 오류 확인
 sudo mount -v /dev/sdb1 /mnt/data
 
 # UUID 불일치 확인

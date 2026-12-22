@@ -83,7 +83,7 @@ bash      1234   user  txt    REG    8,1   123456  456 /bin/bash
 # 특정 파일을 연 프로세스
 lsof /var/log/syslog
 
-# 특정 디렉토리 (최상위만)
+# 특정 디렉터리 (최상위만)
 lsof +d /var/log
 
 # 재귀적 검색
@@ -228,8 +228,8 @@ watch -n 1 'lsof -i :80'
 umount /mnt/data
 # umount: /mnt/data: target is busy
 
-# 사용 중인 프로세스 확인
-lsof +D /mnt/data
+# 사용 중인 프로세스 확인 (sudo 없이는 다른 사용자의 프로세스가 빠짐)
+sudo lsof +D /mnt/data
 
 # 출력:
 # COMMAND  PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
@@ -238,7 +238,7 @@ lsof +D /mnt/data
 # 사용 중인 프로세스를 정리한 뒤 언마운트
 # 위처럼 대화형 bash가 cwd만 잡은 경우: SIGTERM을 무시하므로 그 쉘에서 cd /
 # 그 밖의 프로세스: kill <PID>
-umount /mnt/data
+sudo umount /mnt/data
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -279,7 +279,7 @@ lsof -d 0-2  # stdin, stdout, stderr
 # 특정 타입
 lsof -d txt  # 실행 파일
 lsof -d mem  # 메모리 매핑
-lsof -d cwd  # 현재 디렉토리
+lsof -d cwd  # 현재 디렉터리
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -351,7 +351,7 @@ done
 ```bash
 # 특정 파일 타입
 lsof | grep REG  # 일반 파일
-lsof | grep DIR  # 디렉토리
+lsof | grep DIR  # 디렉터리
 lsof | grep IPv4 # IPv4 소켓
 
 # 특정 경로

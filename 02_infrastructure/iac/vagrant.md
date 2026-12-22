@@ -80,7 +80,7 @@ Docker 대비 독립적인 OS 환경을 제공하므로 systemd, 커널 모듈, 
 
 ```bash
 # Ubuntu
-wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor --yes -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
 echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
 sudo apt update && sudo apt install vagrant virtualbox
 ```
@@ -171,7 +171,7 @@ SHELL
 ```ruby
 config.vm.provision "ansible" do |ansible|
   ansible.playbook = "playbook.yml"
-  ansible.inventory_path = "inventory"
+  ansible.inventory_path = "inventory"   # 직접 만든 inventory가 있을 때만. 빼면 Vagrant가 자동 생성
   ansible.verbose = "v"
 end
 ```
@@ -312,7 +312,8 @@ Linux 대상 Ansible 테스트는 Docker(Molecule)로 수행하고, Windows 대�
 ### B 서버 설치 (PowerShell 관리자)
 
 ```powershell
-# Hyper-V 활성화
+# Hyper-V 활성화 (재부팅 필요)
+# Windows Server는 대신 Install-WindowsFeature -Name Hyper-V -IncludeManagementTools -Restart (Get-VM 모듈 포함)
 Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
 
 # Vagrant 설치

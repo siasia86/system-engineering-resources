@@ -143,7 +143,7 @@ def dfs_recursive(graph, node, visited=None):
     return visited
 ```
 
-반복 버전은 이웃을 넣은 역순으로 꺼내므로 재귀 버전과 방문 순서가 다를 수 있습니다(위 예에서 `{'A': ['B', 'C'], 'B': ['D'], 'C': ['D'], 'D': []}`이면 `A, C, D, B`). 또 아직 방문하지 않은 같은 정점을 여러 번 넣을 수 있어 스택 크기는 최악 O(E)입니다. 재귀 버전은 CPython 기본 재귀 한도(`sys.getrecursionlimit()`, 기본 1000) 때문에 깊은 그래프에서 `RecursionError`가 날 수 있습니다.
+반복 버전은 이웃을 넣은 역순으로 꺼내므로 재귀 버전과 방문 순서가 다를 수 있습니다(예: `{'A': ['B', 'C'], 'B': ['D'], 'C': ['D'], 'D': []}`을 `A`에서 시작하면 `A, C, D, B`). 또 아직 방문하지 않은 같은 정점을 여러 번 넣을 수 있어 스택 크기는 최악 O(E)입니다. 재귀 버전은 CPython 기본 재귀 한도(`sys.getrecursionlimit()`, 기본 1000) 때문에 깊은 그래프에서 `RecursionError`가 날 수 있습니다.
 
 ### BFS (너비 우선 탐색)
 
@@ -352,6 +352,6 @@ def dijkstra(graph, start):
 
 **작성일**: 2026-04-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

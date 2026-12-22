@@ -208,7 +208,8 @@ claude plugin install spritecast@spritecast
 
 ```bash
 npx skills add danielwh2/ply2d
-# 아래 경로는 저장소를 clone한 폴더 기준(npx로 설치했으면 설치된 skill 폴더의 경로를 사용)
+# 아래 python3은 clone한 폴더에서 실행: git clone https://github.com/danielwh2/ply2d && cd ply2d
+# (npx 설치본을 쓰면 설치된 sprite-stacking skill 폴더의 scripts/ 경로를 사용)
 python3 skills/sprite-stacking/scripts/views_to_slices.py views.png slices.png \
   --slices 36 --preview check.png --html viewer.html
 ```
@@ -316,6 +317,8 @@ agent가 Effekseer 실시간 게임 VFX를 Python 레시피 코드로 짜고, �
 | `blender-asset-qa`          | 에셋 검사                                          |
 
 ```bash
+# 플래그가 없으면 ~/.claude/skills와 ~/.agents/skills 두 곳에 설치. 한 프로젝트만이면 --project . --agent claude
+# 아래 plugin 설치와는 둘 중 하나만 사용
 npx @el4cteo/blender-skills
 ```
 

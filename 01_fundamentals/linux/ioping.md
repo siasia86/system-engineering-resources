@@ -167,7 +167,7 @@ ioping -C -c 10 /data
 ### 쓰기 테스트
 
 ```bash
-# 디렉토리 대상의 임시 파일에 쓰기
+# 디렉터리 대상의 임시 파일에 쓰기
 sudo ioping -W -c 10 /data
 ```
 

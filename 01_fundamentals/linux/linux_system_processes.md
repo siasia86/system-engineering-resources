@@ -274,7 +274,7 @@ journalctl --since "1 hour ago"
 
 ### `systemd-logind` — 로그인 세션 관리 데몬
 
-사용자 로그인 세션, 시트(seat), 전원 관리를 처리합니다. `who`, `loginctl` 명령어의 데이터를 제공합니다.
+사용자 로그인 세션, 시트(seat), 전원 관리를 처리합니다. `loginctl` 명령어의 데이터를 제공합니다. `who`는 보통 utmp를 읽으며, systemd 지원을 켜고 빌드한 coreutils(9.4 이상)에서는 logind 데이터를 읽습니다.
 
 ---
 

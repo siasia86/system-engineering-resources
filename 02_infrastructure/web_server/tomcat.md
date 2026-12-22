@@ -35,7 +35,11 @@ Tomcat 10부터 패키지 이름이 `javax.*`에서 `jakarta.*`로 바뀌었습�
 ```bash
 # 컨테이너 (가장 간단)
 docker run -d --name tomcat -p 8080:8080 tomcat:11-jre21
+```
 
+또는 컨테이너 대신 직접 설치합니다(둘을 함께 실행하면 8080 포트가 겹칩니다).
+
+```bash
 # 직접 설치 (Java 설치 후 공식 배포 파일)
 sudo apt-get install -y openjdk-21-jre-headless
 VER=11.0.30
@@ -65,7 +69,7 @@ root로 실행하지 않고 전용 계정을 씁니다. 직접 설치하면 syst
 ```bash
 sudo -u tomcat /opt/tomcat/bin/version.sh   # Server number: 11.0.x, JVM Version
 sudo -u tomcat /opt/tomcat/bin/startup.sh   # 직접 설치의 시험 시작(운영은 2절의 서비스). 컨테이너는 실행 중
-curl -sI http://127.0.0.1:8080/             # 응답 확인
+curl -sI --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/   # 기동까지 기다려 응답 확인
 ```
 
 공식 컨테이너 이미지는 `webapps`가 비어 있어 루트(`/`) 요청이 404입니다. 예제·관리 앱은 `webapps.dist`에 있고, 운영에서는 옮기지 않는 편이 안전합니다.
@@ -79,7 +83,7 @@ curl -sI http://127.0.0.1:8080/             # 응답 확인
 ```bash
 # /myapp 경로로 배포 (자동으로 풀림)
 sudo install -o tomcat -g tomcat -m 640 myapp.war /opt/tomcat/webapps/
-# 루트(/)로 배포하려면 ROOT.war. 직접 설치는 배포 파일에 든 ROOT 디렉터리를 먼저 지움 (남아 있으면 기본 화면이 계속 나옴)
+# 위 /myapp 대신 루트(/)로 배포하려면 ROOT.war. 직접 설치는 배포 파일에 든 ROOT 디렉터리를 먼저 지움 (남아 있으면 기본 화면이 계속 나옴)
 sudo rm -rf /opt/tomcat/webapps/ROOT
 sudo install -o tomcat -g tomcat -m 640 myapp.war /opt/tomcat/webapps/ROOT.war
 sudo tail -f /opt/tomcat/logs/catalina.out   # 배포 로그
@@ -112,7 +116,7 @@ COPY myapp.war /usr/local/tomcat/webapps/ROOT.war
 
 ## 6. 검증
 
-경로는 `/opt/tomcat` 기준입니다. 직접 설치에서는 `sudo`가 필요합니다(`tomcat` 계정 전용 디렉터리이고, `ss`의 프로세스 이름도 권한이 있어야 보임). 컨테이너는 1·3번 명령 앞에 `docker exec tomcat`을 붙이고 5번 로그는 `docker logs tomcat`으로 봅니다.
+경로는 `/opt/tomcat` 기준입니다. 직접 설치에서는 `sudo`가 필요합니다(`tomcat` 계정 전용 디렉터리이고, `ss`의 프로세스 이름도 권한이 있어야 보임). 컨테이너는 1·3번 명령 앞에 `docker exec tomcat`을 붙이고 5번 로그는 `docker logs tomcat`으로 봅니다. 6번은 직접 설치에만 해당합니다.
 
 | 순서 | 확인 내용      | 명령                                                              | 기대 결과                   |
 |------|----------------|-------------------------------------------------------------------|-----------------------------|

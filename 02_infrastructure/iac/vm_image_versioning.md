@@ -316,6 +316,7 @@ python3 add_box_version.py metadata.json --name example/app --version $V --provi
 ```
 
 - 시험에서 1.1.0 뒤 1.0.0을 추가해도 버전 순서로 정렬됐고, 같은 1.0.0 libvirt를 다시 추가하면 rc=1, `1.0` 같은 버전은 rc=2로 거부했습니다.
+- 스크립트는 파일이 없으면 새 catalog를 만듭니다. 저장소의 현재 `metadata.json`을 먼저 내려받아 실행하지 않으면, 올릴 때 이전 버전 목록이 사라집니다.
 - 여러 빌드가 동시에 catalog를 고치면 한쪽 변경이 사라질 수 있습니다. catalog 갱신은 한 작업에서 차례로 합니다.
 
 [⬆ 목차로 돌아가기](#목차)

@@ -124,6 +124,7 @@ sources:
 - 임의 Python 실행 도구: dcc-mcp-blender `execute_python`(`DCC_MCP_BLENDER_DISABLE_EXECUTE_PYTHON`으로 끔), bpy-dev/blender-mcp `execute_blender_code`. 각 README 기준.
 - Hunyuan3D-2 LICENSE의 Territory는 "excluding the territory of the European Union, United Kingdom and South Korea"입니다.
 - rust-blender-mcp README는 도구를 "21 typed tools"라고 적었습니다.
+- 갱신(2026-12-22, `gh api`): sculta v0.4.7(2026-12-14)·별 35,306, mcp-for-blender 별 40,547, rust-blender-mcp v0.6.0(2026-12-18), dcc-mcp-blender v0.2.34(2026-12-21), blender-skills v2.1.1(2026-12-16)·별 7,041, meshy-mcp-server v0.7.0(2026-12-14). 위 표는 2026-12-08 값입니다.
 
 ## 8. 쿼터뷰 MMORPG 에셋 근거 (2026-12-08 추가)
 

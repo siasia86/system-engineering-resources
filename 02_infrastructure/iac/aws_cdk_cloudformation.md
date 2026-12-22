@@ -86,6 +86,7 @@ Outputs:
 AWS가 관리하는 CloudFormation 템플릿 정적 검사 도구입니다. 리소스 속성 이름·값 범위·참조를 리소스 명세와 대조합니다.
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate   # Debian·Ubuntu 최신판은 시스템 pip 설치를 거부(PEP 668)
 pip install cfn-lint==1.61.0
 cfn-lint template.yaml        # 문제 없으면 출력 없이 종료 코드 0
 ```

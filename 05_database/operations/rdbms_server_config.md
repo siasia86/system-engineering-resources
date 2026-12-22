@@ -278,7 +278,7 @@ innodb_read_io_threads = 8   # 정적 파라미터
 mysqld --validate-config
 
 # 재시작
-sudo systemctl restart mysqld
+sudo systemctl restart mysqld   # Ubuntu·Debian은 mysql
 ```
 
 ### 동적/정적 구분 확인

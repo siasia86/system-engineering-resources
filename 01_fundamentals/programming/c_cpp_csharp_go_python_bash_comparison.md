@@ -1165,6 +1165,7 @@ dotnet publish            # 배포 패키지
 
 ### Go
 ```bash
+go mod init app           # go.mod가 없으면 최초 1회
 go build -o app           # 빌드
 ./app                     # 실행
 ```

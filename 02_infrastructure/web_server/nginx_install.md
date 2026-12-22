@@ -240,7 +240,7 @@ sudo nginx -t && sudo nginx -s reload
 ### 단일 앱 서버
 
 ```nginx
-# /etc/nginx/sites-available/app
+# /etc/nginx/sites-available/app  (5절처럼 sites-enabled에 링크해야 적용)
 server {
     listen 80;
     server_name app.example.com;

@@ -99,7 +99,7 @@ Agent는 시작할 때 설정 파일을 `/opt/aws/amazon-cloudwatch-agent/etc/am
 
 ## 3. Agent 설정 파일
 
-설정 파일은 `agent`, `metrics`, `logs` 세 절로 나뉩니다. 직접 작성하거나 `amazon-cloudwatch-agent-config-wizard`로 만들 수 있습니다. 아래 예시는 2절 시작 명령이 읽는 `/opt/aws/amazon-cloudwatch-agent/etc/cloudwatch-agent.json`에 저장합니다.
+설정 파일은 `agent`, `metrics`, `logs` 세 절로 나뉩니다. 직접 작성하거나 `/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-config-wizard`로 만들 수 있습니다. 아래 예시는 2절 시작 명령이 읽는 `/opt/aws/amazon-cloudwatch-agent/etc/cloudwatch-agent.json`에 저장합니다.
 
 ```json
 {

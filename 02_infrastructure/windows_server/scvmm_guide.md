@@ -134,17 +134,17 @@ Microsoft Learn 공식 문서(Identify VMM ports and protocols) 기준입니다.
 
 ### 사전 요구사항
 
-| 항목        | 요구사항                                                                   |
-|-------------|----------------------------------------------------------------------------|
-| OS          | VMM 2022: Windows Server 2022 / VMM 2025: Windows Server 2025              |
-| CPU         | VMM 서버 최소 8코어 2GHz, 권장 16코어 2.66GHz                              |
-| RAM         | VMM 서버 최소 4GB, 권장 16GB / SQL Server 별도 서버 시 최소 8GB, 권장 16GB |
-| 디스크      | VMM 서버 최소 4GB, 권장 10GB / VMM DB 최소 50GB, 권장 200GB                |
-| 컴퓨터 이름 | 15자 이하 (NetBIOS 제한, 초과 시 설치 실패)                                |
-| SQL Server  | VMM 2022: 2016/2017/2019/2022(UR1부터) / VMM 2025: 2019/2022/2025 지원     |
-| Windows ADK | VMM 설치 전 설치 (Windows PE Add-on 별도 설치)                             |
-| 도메인      | Active Directory 도메인 가입 필수                                          |
-| 서비스 계정 | 도메인 계정 또는 gMSA 권장 (로컬 계정은 고가용성 구성 불가)                |
+| 항목        | 요구사항                                                                                                  |
+|-------------|-----------------------------------------------------------------------------------------------------------|
+| OS          | VMM 2022: Windows Server 2022 / VMM 2025: Windows Server 2025 (Hyper-V를 실행하는 서버에는 설치하지 않음) |
+| CPU         | VMM 서버 최소 8코어 2GHz, 권장 16코어 2.66GHz                                                             |
+| RAM         | VMM 서버 최소 4GB, 권장 16GB / SQL Server 별도 서버 시 최소 8GB, 권장 16GB                                |
+| 디스크      | VMM 서버 최소 4GB, 권장 10GB / VMM DB 최소 50GB, 권장 200GB                                               |
+| 컴퓨터 이름 | 15자 이하 (NetBIOS 제한, 초과 시 설치 실패)                                                               |
+| SQL Server  | VMM 2022: 2016/2017/2019/2022(UR1부터) / VMM 2025: 2019/2022/2025 지원                                    |
+| Windows ADK | VMM 설치 전 설치 (Windows PE Add-on 별도 설치)                                                            |
+| 도메인      | Active Directory 도메인 가입 필수                                                                         |
+| 서비스 계정 | 도메인 계정 또는 gMSA 권장 (로컬 계정은 고가용성 구성 불가)                                               |
 
 ### 설치 순서
 
@@ -308,6 +308,8 @@ Get-SCVMHost | Select-Object Name, OperatingSystem, LogicalCPUCount, AvailableMe
 ### 베어메탈 물리 서버 배포
 
 빈 물리 서버에 OS를 배포하고 Hyper-V 호스트로 자동 등록합니다.
+
+🟡 이 절차의 PXE 부팅은 WDS(Windows Deployment Services)를 씁니다. WDS 서버 역할과 WDS의 PXE 기능은 Windows Server 2028(프리뷰)부터 deprecated이므로 새로 구성할 때 확인합니다.
 
 ```
 Empty physical server
@@ -510,6 +512,8 @@ hyperv-host02.example.com
 ansible_connection=winrm
 ansible_winrm_transport=ntlm
 ansible_port=5985
+# 계정은 ansible_user·ansible_password(Ansible Vault 권장)로 지정
+# 제어 노드에는 pywinrm과 ansible.windows 컬렉션이 필요
 ```
 
 ```yaml
@@ -539,6 +543,8 @@ terraform {
   }
 }
 
+# 접속 정보는 HYPERV_HOST·HYPERV_USER·HYPERV_PASSWORD 환경 변수나 provider "hyperv" 블록으로 지정
+# (기본값은 127.0.0.1:5986 HTTPS)
 resource "hyperv_machine_instance" "web_server" {
   name                 = "web-server-01"
   generation           = 2
@@ -552,6 +558,7 @@ resource "hyperv_machine_instance" "web_server" {
     switch_name = "ExternalSwitch"
   }
 
+  # disk.vhdx는 미리 있어야 함 (hyperv_vhd 리소스 등으로 생성)
   hard_disk_drives {
     path = "C:\\VMs\\web-server-01\\disk.vhdx"
   }

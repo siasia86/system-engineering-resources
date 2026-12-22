@@ -205,6 +205,7 @@ echo "kernel.unprivileged_userns_clone=0" | sudo tee /etc/sysctl.d/99-no-userns.
 **패치 후 완화 해제:**
 
 ```bash
+# 공유 파일이므로 CVE-2026-43284·43500·46300·43503이 모두 수정된 커널인지 확인한 뒤 삭제
 sudo rm /etc/modprobe.d/dirtyfrag.conf
 # 또는: 기록해 둔 이전 값으로 되돌림 (1로 고정하지 않음)
 sudo rm /etc/sysctl.d/99-no-userns.conf
@@ -229,8 +230,8 @@ lsmod | grep -E "^esp4|^esp6|^rxrpc"
 sudo dpkg --verify sudo bash util-linux 2>/dev/null        # Ubuntu/Debian (/usr/bin/su = util-linux)
 sudo rpm -V sudo bash coreutils util-linux 2>/dev/null     # RHEL/CentOS
 
-# page cache 초기화 (변조된 캐시를 버림. 위 검증에서 불일치가 나오면 먼저 침해 대응 절차로 증거를 확보)
-echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
+# page cache 초기화 (변조된 캐시를 버림). 위 검증에 불일치가 없거나 증거를 확보한 뒤에만 주석을 풀어 실행
+# echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
 ```
 
 [⬆ 목차로 돌아가기](#목차)

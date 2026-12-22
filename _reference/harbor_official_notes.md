@@ -1,6 +1,6 @@
 ---
 name: harbor-official-notes
-description: Harbor 2.15.5 태그 불변 규칙, 보존 규칙, 복제, Cosign·Notation 서명, garbage collection 정리.
+description: Harbor 태그 불변 규칙, 보존 규칙, 복제, Cosign·Notation 서명, garbage collection 정리.
 tags:
   - harbor
   - registry
@@ -19,7 +19,7 @@ sources:
 
 ## 1. 판 (2026-11-27 확인)
 
-- GitHub 최신 릴리스 v2.15.5(2026-11-12). 문서 `main` 판은 2.16.0을 최신으로 표시.
+- GitHub 릴리스: v2.16.0(2026-11-10), 2.15 계열 v2.15.5(2026-11-12). 2026-12-22 확인.
 
 ## 2. 기능
 

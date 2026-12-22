@@ -48,7 +48,7 @@ winget install --id Microsoft.PowerShell --source winget --version 7.6.11.0 --in
 pwsh -Version
 ```
 
-`--version`·`--installer-type`을 빼면 최신 Stable(7.7)의 MSIX가 설치됩니다. 7.7부터는 MSI가 없고, MSIX 설치본은 WinRM 원격 접속 대상이 될 수 없으며 `C:\Program Files\PowerShell\7`에 설치되지 않아 7절의 SSH 서브시스템 경로와도 맞지 않습니다. 서버에는 MSI를 씁니다. `winget`은 Windows Server 2022 이하에 없으므로 GitHub release의 `PowerShell-7.6.11-win-x64.msi`를 내려받아 설치합니다. 버전은 2026-12-22 확인값이며 최신 7.6 패치로 바꿉니다.
+`--version`·`--installer-type`을 빼면 최신 Stable(7.7)의 MSIX가 설치됩니다. 7.7부터는 MSI가 없고, MSIX 설치본은 WinRM 원격 접속 대상이 될 수 없으며 `C:\Program Files\PowerShell\7`에 설치되지 않아 7절의 SSH 서브시스템 경로와도 맞지 않습니다. 서버에는 MSI를 씁니다. `winget`은 Windows Server 2022 이하와 Server Core에 없으므로 GitHub release의 `PowerShell-7.6.11-win-x64.msi`를 내려받아 설치합니다. 버전은 2026-12-22 확인값이며 최신 7.6 패치로 바꿉니다.
 
 ### 2-2. Ubuntu (Microsoft 저장소)
 

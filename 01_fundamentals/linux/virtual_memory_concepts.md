@@ -172,7 +172,7 @@ sync && echo 3 > /proc/sys/vm/drop_caches
 swapon --show
 free -h
 
-# swap 파일 생성 (Btrfs 등에서 swapon이 "holes" 오류를 내면 oom_hang.md의 방법 사용)
+# swap 파일 생성 (Btrfs이거나 swapon이 실패하면 oom_hang.md의 방법 사용)
 fallocate -l 2G /swapfile
 chmod 600 /swapfile
 mkswap /swapfile

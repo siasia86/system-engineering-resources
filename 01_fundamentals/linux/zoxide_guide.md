@@ -145,10 +145,10 @@ z documents
 자주 쓰는 기본 명령은 다음과 같습니다.
 
 ```bash
-z -                  이전 디렉터리로 이동
-zoxide query -l      학습된 경로 목록 출력
-zoxide add ~/project 경로를 직접 등록
-zoxide remove ~/project 경로를 제거
+z -                       # 이전 디렉터리로 이동
+zoxide query -l           # 학습된 경로 목록 출력
+zoxide add ~/project      # 경로를 직접 등록
+zoxide remove ~/project   # 경로를 제거
 ```
 
 `z`는 directory name 일부를 사용하는 interactive shortcut이고, 명확한 경로 이동이 필요한 작업에는 일반 `cd`를 사용합니다.
@@ -262,7 +262,7 @@ grep -n "zoxide init" ~/.zshrc ~/.bashrc 2>/dev/null
 
 ### 선택적 환경변수
 
-검색 결과 수나 명령 동작을 변경하기 전에 현재 zoxide 버전의 공식 문서를 확인합니다.
+대표 변수는 `_ZO_DATA_DIR`(데이터 위치), `_ZO_ECHO`(1이면 이동 전에 경로 출력), `_ZO_EXCLUDE_DIRS`(기록에서 뺄 디렉터리 glob), `_ZO_MAXAGE`(항목을 지우기 시작하는 총 점수 상한)입니다. 쓰기 전에 현재 zoxide 버전의 공식 문서를 확인합니다.
 
 ```bash
 zoxide --help

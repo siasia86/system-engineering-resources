@@ -111,7 +111,7 @@ tasks:
     state: restarted
   when: result.rc == 0
 
-- name: 에러 출력
+- name: 오류 출력
   ansible.builtin.debug:
     msg: "{{ result.stderr }}"
   when: result.failed

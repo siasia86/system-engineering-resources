@@ -33,8 +33,13 @@ Go는 정적 타입 컴파일 언어로, 의존성 없는 단일 실행 파일�
 
 ```bash
 GV=1.27.5   # 아래 예제 시험은 1.27.4. 1.27.5는 encoding/json·net/http 보안 수정 포함
-curl -sSLO https://go.dev/dl/go${GV}.linux-amd64.tar.gz
+curl -fsSLO https://go.dev/dl/go${GV}.linux-amd64.tar.gz
 sha256sum go${GV}.linux-amd64.tar.gz      # go.dev/dl 페이지의 SHA256과 대조
+```
+
+값이 같을 때만 이어서 실행합니다.
+
+```bash
 sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go${GV}.linux-amd64.tar.gz
 export PATH=$PATH:/usr/local/go/bin
 go version

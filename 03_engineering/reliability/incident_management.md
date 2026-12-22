@@ -289,7 +289,7 @@ CTO / CEO
 
 - Google SRE Book Ch.14: [Managing Incidents](https://sre.google/sre-book/managing-incidents/) — ★★★★☆
 - Google SRE Book Ch.11: [Being On-Call](https://sre.google/sre-book/being-on-call/) — ★★★★☆
-- PagerDuty: [Incident Response](https://response.pagerduty.com/) — ★★★☆☆
+- PagerDuty: [Incident Response](https://docs.pagerduty.com/ops-guides/incident-response-guide) — ★★★☆☆
 - Atlassian: [Incident Management](https://www.atlassian.com/incident-management) — ★★☆☆☆
 
 ---
@@ -307,6 +307,6 @@ CTO / CEO
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

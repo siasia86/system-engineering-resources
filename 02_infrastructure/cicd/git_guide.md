@@ -624,8 +624,8 @@ git reflog
 # reset 직전 커밋으로 되돌림 (reset은 이전 HEAD를 ORIG_HEAD에 기록)
 git reset --hard ORIG_HEAD
 
-# 또는 reflog에서 찾은 이전 위치로 되돌림
-git reset --hard HEAD@{1}
+# 위 명령 대신 쓰는 방법 (둘 다 실행하면 복구가 취소됨): reflog에서 찾은 위치로 되돌림
+# git reset --hard HEAD@{1}
 
 # 삭제·reset 전 커밋 확인
 git log --oneline --all
@@ -669,8 +669,8 @@ git clean -f
 # Untracked 파일과 디렉터리 삭제
 git clean -fd
 
-# Ignored 파일까지 삭제: 사용 전 대상 필수 확인
-git clean -fdx
+# Ignored 파일까지 삭제: git clean -ndx로 대상을 확인한 뒤 실행
+# git clean -fdx
 ```
 
 `git clean`으로 삭제한 파일은 일반적인 Git history나 reflog로 복구되지 않습니다. 먼저 `-n` 또는 `-fdn`으로 삭제 목록을 확인합니다.
@@ -803,8 +803,8 @@ git branch --set-upstream-to=origin/branch_name branch_name
 # 원격 브랜치 삭제
 git push origin --delete branch_name
 
-# 예시
-git push origin --delete gh-pages
+# 예시 (gh-pages 브랜치를 지우는 명령)
+# git push origin --delete gh-pages
 ```
 
 `--delete`의 하이픈은 ASCII 하이픈 2개여야 합니다. 유니코드 긴 대시(`—`)나 `-- delete`처럼 옵션을 분리한 표기는 사용할 수 없습니다.

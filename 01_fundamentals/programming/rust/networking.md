@@ -14,6 +14,8 @@ TCP/UDP 소켓, HTTP 클라이언트/서버, DNS 조회 등 SE 실무 네트워�
 
 ## 1. TCP 소켓
 
+1·2절의 비동기 예제에는 `tokio`와 `anyhow`가 필요합니다(3절의 `Cargo.toml` 참고).
+
 ### 동기 TCP 클라이언트
 
 ```rust
@@ -387,7 +389,7 @@ fn resolve(hostname: &str) -> Vec<String> {
 
 ### hickory-resolver (비동기, 상세 제어)
 
-Trust-DNS는 Hickory DNS로 이름을 바꿨고 `trust-dns-resolver` 크레이트는 0.23(2023) 이후 갱신되지 않습니다. 아래는 `hickory-resolver` 0.26 기준입니다.
+Trust-DNS는 Hickory DNS로 이름을 바꿨고 `trust-dns-resolver` 크레이트는 0.23(2023) 이후 갱신되지 않습니다. 아래는 `hickory-resolver` 0.26 기준입니다(`cargo add hickory-resolver@0.26`).
 
 ```rust
 use hickory_resolver::Resolver;

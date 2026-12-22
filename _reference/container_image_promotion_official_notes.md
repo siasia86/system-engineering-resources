@@ -22,7 +22,7 @@ sources:
 
 # 컨테이너 이미지 승격 공식 자료 참조 노트
 
-## 1. 판 (2026-11-27 GitHub API 확인)
+## 1. 버전 (2026-11-27 GitHub API 확인)
 
 - crane v0.22.1(2026-09-04), skopeo v1.25.2(2026-11-16), cosign v3.1.6(2026-11-25), syft v1.57.2(2026-11-16), distribution(registry) v3.1.2(2026-09-24), oras v1.4.0(2026-11-17).
 - 내려받은 crane·cosign·syft는 각 릴리스의 checksums 파일과 sha256 일치.

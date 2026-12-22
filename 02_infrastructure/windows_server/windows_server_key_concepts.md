@@ -173,17 +173,17 @@ Get-ComputerInfo | Format-List WindowsProductName, OSDisplayVersion
 
 ### NTFS vs ReFS
 
-| 항목                       | NTFS             | ReFS (Resilient File System)                                         |
-|----------------------------|------------------|----------------------------------------------------------------------|
-| 성격                       | 범용 파일 시스템 | 가용성·무결성·대용량 중심 파일 시스템                                |
-| 최대 볼륨·파일 크기        | 256 TB           | 35 PB                                                                |
-| 부팅 볼륨                  | ✅               | ❌                                                                   |
-| 무결성                     | -                | 메타데이터 체크섬, 선택적 데이터 체크섬(integrity streams), scrubber |
-| VM 작업 가속               | -                | Block clone, Sparse VDL (VHDX 생성·병합 가속)                        |
-| 디스크 할당량·ODX·트랜잭션 | ✅               | ❌                                                                   |
-| 데이터 중복 제거           | ✅               | ✅ (2019+)                                                           |
-| 파일 시스템 암호화(EFS)    | ✅               | ✅ (2025만)                                                          |
-| CSV Direct I/O             | ✅               | ❌ (redirected mode로 동작)                                          |
+| 항목                       | NTFS                                           | ReFS (Resilient File System)                                         |
+|----------------------------|------------------------------------------------|----------------------------------------------------------------------|
+| 성격                       | 범용 파일 시스템                               | 가용성·무결성·대용량 중심 파일 시스템                                |
+| 최대 볼륨·파일 크기        | 8 PB (2019+, 클러스터 2 MB. 기본 4 KB는 16 TB) | 35 PB                                                                |
+| 부팅 볼륨                  | ✅                                             | ❌                                                                   |
+| 무결성                     | -                                              | 메타데이터 체크섬, 선택적 데이터 체크섬(integrity streams), scrubber |
+| VM 작업 가속               | -                                              | Block clone, Sparse VDL (VHDX 생성·병합 가속)                        |
+| 디스크 할당량·ODX·트랜잭션 | ✅                                             | ❌                                                                   |
+| 데이터 중복 제거           | ✅                                             | ✅ (2019+)                                                           |
+| 파일 시스템 암호화(EFS)    | ✅                                             | ✅ (2025만)                                                          |
+| CSV Direct I/O             | ✅                                             | ❌ (redirected mode로 동작)                                          |
 
 권장 배치:
 
@@ -761,17 +761,17 @@ Windows Server의 하이퍼바이저 역할입니다. 설치·가상 스위치·
 
 Hyper-V에서 VM 생성 시 선택하는 두 가지 하드웨어 세대입니다. 생성 후 변경 불가입니다.
 
-| 항목             | Generation 1     | Generation 2                     |
-|------------------|------------------|----------------------------------|
-| 펌웨어           | BIOS (레거시)    | **UEFI**                         |
-| Secure Boot      | ❌               | ✅                               |
-| vTPM             | ❌               | ✅                               |
-| Shielded VM      | ❌ 불가          | ✅ 필수 조건                     |
-| Credential Guard | ❌ 불가          | ✅ (호스트 IOMMU 필요)           |
-| 부팅 디스크      | IDE 컨트롤러     | SCSI 컨트롤러                    |
-| 네트워크 부팅    | PXE (레거시 NIC) | PXE (합성 NIC)                   |
-| 지원 OS          | 구형 포함 전체   | Windows Server 2012+, Linux 일부 |
-| 권장 여부        | 구형 OS 필요 시  | **신규 VM 기본 권장**            |
+| 항목             | Generation 1                        | Generation 2                     |
+|------------------|-------------------------------------|----------------------------------|
+| 펌웨어           | BIOS (레거시)                       | **UEFI**                         |
+| Secure Boot      | ❌                                  | ✅                               |
+| vTPM             | ❌                                  | ✅                               |
+| Shielded VM      | ❌ 불가                             | ✅ 필수 조건                     |
+| Credential Guard | ❌ 불가                             | ✅ (호스트 IOMMU 필요)           |
+| 부팅 디스크      | IDE 컨트롤러                        | SCSI 컨트롤러                    |
+| 네트워크 부팅    | PXE (레거시 NIC)                    | PXE (합성 NIC)                   |
+| 지원 OS          | 구형 포함 (2028 게스트는 Gen2 필수) | Windows Server 2012+, Linux 일부 |
+| 권장 여부        | 구형 OS 필요 시                     | **신규 VM 기본 권장**            |
 
 🟡 Generation 2 VM은 생성 후 Generation 1으로 변경 불가입니다. 신규 VM은 특별한 이유 없으면 Generation 2를 선택합니다.
 

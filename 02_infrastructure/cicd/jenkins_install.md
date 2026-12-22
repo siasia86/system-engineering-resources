@@ -147,7 +147,8 @@ sudo cat /var/lib/jenkins/secrets/initialAdminPassword
 ### 4-3. nginx 리버스 프록시 설정 (선택)
 
 ```nginx
-# /etc/nginx/sites-available/jenkins
+# /etc/nginx/sites-available/jenkins (nginx 설치 뒤 작성. sites-enabled에 링크해야 적용됨)
+# sudo ln -s /etc/nginx/sites-available/jenkins /etc/nginx/sites-enabled/ && sudo nginx -t && sudo systemctl reload nginx
 map $http_upgrade $connection_upgrade {
     default upgrade;
     ''      close;
@@ -376,6 +377,7 @@ jobs:
 
 ```bash
 docker build -t my-jenkins:2.580.3 jenkins-image/
+# 7절의 Jenkins가 떠 있으면 8080 포트가 겹치므로 먼저 docker compose down
 docker run -d --name jenkins -p 8080:8080 -v jenkins_home:/var/jenkins_home \
   --env-file jenkins.env my-jenkins:2.580.3     # jenkins.env에 ADMIN_PW=... (권한 600, 저장소에 넣지 않음)
 ```
@@ -415,7 +417,7 @@ docker run -d --name jenkins -p 8080:8080 -v jenkins_home:/var/jenkins_home \
 | `builds/archive`                | 선택  | 산출물을 오래 보관해야 할 때만(크기 큼)                                            |
 
 ```bash
-# 컨테이너에서 백업 (master.key는 따로)
+# 컨테이너에서 백업 (master.key는 따로). jenkins는 8절의 컨테이너 이름이며 7절 Compose면 docker compose ps로 이름 확인
 docker exec jenkins sh -c 'cd /var/jenkins_home && tar \
   --exclude=./war --exclude=./workspace --exclude=./caches \
   --exclude=./secrets/master.key -czf /tmp/jenkins-home.tgz .'
@@ -454,7 +456,7 @@ docker run --rm -u root -v jenkins_home_new:/var/jenkins_home -v "$PWD":/restore
 
 1. 9절대로 백업합니다(`master.key` 포함 확인).
 2. LTS 변경 기록(changelog-stable)과 업그레이드 안내에서 건너뛰는 버전 사이의 주의 사항을 읽습니다.
-3. 이미지 태그를 다음 LTS로 바꾸고 다시 만듭니다. 패키지 설치는 `apt upgrade jenkins`·`dnf upgrade jenkins`.
+3. 이미지 태그를 다음 LTS로 바꾸고 다시 만듭니다. 패키지 설치는 `apt update && apt install --only-upgrade jenkins`·`dnf upgrade jenkins`.
 4. 기동 뒤 `Manage Jenkins`의 경고, 플러그인 업데이트, 시스템 로그를 확인합니다.
 5. 플러그인은 스테이징에서 먼저 올려 보고, `plugins.txt`에 버전을 고정해 운영과 맞춥니다.
 

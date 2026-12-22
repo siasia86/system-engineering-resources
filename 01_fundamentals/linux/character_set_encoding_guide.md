@@ -267,7 +267,7 @@ iconv -f euc-kr -t utf-8 input.txt > output.txt
 # 확인
 iconv -f euc-kr -t utf-8 input.txt | file -
 
-# 디렉토리 내 전체 변환
+# 디렉터리 내 전체 변환
 for f in *.txt; do
   iconv -f euc-kr -t utf-8 "$f" > "${f%.txt}_utf8.txt"
 done
@@ -347,7 +347,7 @@ Content-Type: text/html; charset=utf-8
 locale
 # LANG=en_US.UTF-8
 
-# 로케일 변경
+# 로케일 변경 (locale -a에 ko_KR.utf8이 없으면 먼저 생성. Ubuntu: sudo locale-gen ko_KR.UTF-8, RHEL 계열: sudo dnf install glibc-langpack-ko)
 export LANG=ko_KR.UTF-8
 
 # 사용 가능한 로케일 확인

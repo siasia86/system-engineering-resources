@@ -524,7 +524,7 @@ resource "aws_db_instance" "main" {
   allocated_storage = 100
   
   db_name  = "myapp"
-  username = "dbadmin" # admin은 PostgreSQL 예약어라 RDS가 거부
+  username = "dbadmin" # admin은 RDS가 예약어라며 거부
   password = var.db_password
   
   multi_az               = true
@@ -1130,6 +1130,7 @@ spec:
 
 **Terraform 멀티 클라우드**
 ```hcl
+# 세 리소스 모두 필수 인자를 생략한 골격(그대로는 plan 불가)
 # AWS
 provider "aws" {
   region = "ap-northeast-2"

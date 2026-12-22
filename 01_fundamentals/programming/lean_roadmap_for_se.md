@@ -142,6 +142,8 @@ Lean 공식 도구 체계는 `lean`, `lake`, `elan`을 중심으로 구성됩니
 
 ### 최소 프로젝트 흐름
 
+아래 명령은 [설치 안내](https://lean-lang.org/install/)에 따라 `elan`을 설치해 `lake`를 실행할 수 있는 상태를 전제합니다.
+
 ```bash
 lake new se_lean
 cd se_lean
@@ -335,6 +337,6 @@ lake build --wfail   # sorry 등 경고가 있으면 실패
 
 **작성일**: 2026-09-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

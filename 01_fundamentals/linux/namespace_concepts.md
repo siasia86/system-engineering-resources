@@ -412,7 +412,7 @@ exit
 ### Docker 컨테이너 namespace 확인
 
 ```bash
-# 컨테이너 PID 확인
+# 컨테이너 PID 확인 (rocky9는 실행 중인 컨테이너 이름. 예: docker run -d --name rocky9 rockylinux/rockylinux:9 sleep infinity)
 CPID=$(sudo docker inspect --format '{{.State.Pid}}' rocky9)
 
 # 호스트 vs 컨테이너 namespace 비교

@@ -233,6 +233,12 @@ fn main() -> ExitCode {
 
 ### JSON 설정 읽기
 
+세 예제가 읽는 `config.json`:
+
+```json
+{"hosts": ["web01", "web02"], "timeout_secs": 5}
+```
+
 ```bash
 jq -r '.hosts[]' config.json
 ```
@@ -346,6 +352,6 @@ python은 `timeout_secs`가 빠져 있으면 해당 줄을 실행할 때 `KeyErr
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -108,7 +108,7 @@ aws s3api create-bucket \
   --create-bucket-configuration LocationConstraint=ap-northeast-2
 ```
 
-```bash
+```hcl
 # Terraform 예시 (aws_s3_bucket 인수, aws provider 6.37.0 이상)
 bucket           = "${var.purpose}-${data.aws_caller_identity.current.account_id}-${var.region}-an"
 bucket_namespace = "account-regional"

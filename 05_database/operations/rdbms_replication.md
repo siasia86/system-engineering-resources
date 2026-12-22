@@ -477,6 +477,7 @@ CREATE USER repl WITH REPLICATION ENCRYPTED PASSWORD '<PASSWORD>';
 ```bash
 # pg_basebackup으로 초기 데이터 복사
 # Standby의 PostgreSQL을 멈춘 뒤 postgres 계정으로 실행, -D 대상은 비어 있어야 함
+# -D는 Standby의 데이터 디렉터리. Debian·Ubuntu 패키지는 /var/lib/postgresql/18/main이며 pg_ctl 대신 systemctl로 시작
 pg_basebackup \
     -h 10.0.1.10 \
     -U repl \

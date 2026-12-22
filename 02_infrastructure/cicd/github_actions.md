@@ -601,7 +601,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
-      # ECR 로그인 step(9절 configure-aws-credentials, amazon-ecr-login)은 생략. OIDC를 쓰면 이 job에도 permissions: id-token: write 필요
+      # ECR 로그인 step(9절 configure-aws-credentials, amazon-ecr-login)은 생략. OIDC를 쓰면 이 job에도 permissions: id-token: write와 contents: read 필요
       - name: Build and push
         uses: docker/build-push-action@v7
         with:

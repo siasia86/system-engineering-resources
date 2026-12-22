@@ -35,6 +35,8 @@ Rust의 스레드, async/await, 채널, 동기화 프리미티브를 정리합�
 
 ## 2. 스레드
 
+표준 라이브러리 밖의 크레이트를 쓰는 예제는 먼저 `cargo add crossbeam reqwest`를 실행하고, tokio 예제(5~7절)는 6절의 `Cargo.toml` 설정을 씁니다.
+
 ### 기본 스레드 생성
 
 ```rust

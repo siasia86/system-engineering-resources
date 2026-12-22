@@ -204,6 +204,7 @@ util.loadDump("/backup/inst_20261116", {loadUsers: true})
 ## 5. 복원
 
 ```bash
+# /root/.my.admin.cnf: 2절 옵션 파일과 같은 형식으로 복원 권한이 있는 관리 계정을 적음 (chmod 600)
 # mysqldump 파일 복원
 mysql --defaults-extra-file=/root/.my.admin.cnf < appdb_20261116.sql
 

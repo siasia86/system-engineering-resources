@@ -1,6 +1,6 @@
 # n8n + PostgreSQL Docker Compose Cheat Sheet
 
-n8n 2.x와 PostgreSQL 기준입니다(2026-11-10 확인 stable 2.46.7). n8n 2.0부터 MySQL·MariaDB는 n8n 저장소로 쓸 수 없습니다.
+n8n 2.x와 PostgreSQL 기준입니다(2026-11-10 확인 stable 2.46.7). n8n 2.0부터 MySQL·MariaDB는 n8n 저장소로 쓸 수 없습니다. 2026-11-26(3.4.1)부터 stable은 3.x이므로, 3.x로 올리기 전에 [v3.0 breaking changes](https://docs.n8n.io/changelog/v30-breaking-changes)를 확인합니다.
 
 ## 목차
 
@@ -36,7 +36,7 @@ docker compose logs -f n8n           # 특정 서비스 실시간 로그
 
 ## 2. 컨테이너 내부 접속
 ```bash
-docker compose exec n8n sh                               # n8n 컨테이너 셸 접속 (Alpine 기반, 기본 셸 /bin/sh)
+docker compose exec n8n sh                               # n8n 컨테이너 쉘 접속 (Alpine 기반, 기본 쉘 /bin/sh)
 docker compose exec postgres bash                        # PostgreSQL 컨테이너 bash 접속 (Debian 기반 postgres 이미지)
 docker compose exec postgres psql -U Secureuser123 -d n8n   # psql로 n8n 데이터베이스 접속
 ```
@@ -84,8 +84,9 @@ docker compose exec n8n n8n --version                                   # 실행
 docker compose exec n8n mkdir -p /home/node/.n8n/workflows /home/node/.n8n/credentials   # 출력 디렉터리는 자동 생성되지 않음
 docker compose exec n8n n8n export:workflow --all --output=/home/node/.n8n/workflows/backup.json  # 모든 워크플로우 백업
 docker compose exec n8n n8n export:credentials --all --output=/home/node/.n8n/credentials/backup.json  # 모든 credentials 백업
-docker compose exec n8n n8n import:workflow --input=/home/node/.n8n/workflows/backup.json       # 워크플로우 복원 (가져온 워크플로우는 기본 비활성)
-docker compose exec n8n n8n import:credentials --input=/home/node/.n8n/credentials/backup.json   # credentials 복원
+# 복원할 때만 주석을 풀고 실행 (같은 ID의 워크플로우를 덮어쓰고 비활성화함). 볼륨을 지운 뒤라면 백업 파일을 docker compose cp로 컨테이너에 먼저 넣고, credentials 복원에는 같은 암호화 키가 필요
+# docker compose exec n8n n8n import:workflow --input=/home/node/.n8n/workflows/backup.json       # 워크플로우 복원 (가져온 워크플로우는 기본 비활성)
+# docker compose exec n8n n8n import:credentials --input=/home/node/.n8n/credentials/backup.json   # credentials 복원
 
 # 위 백업 파일은 n8n_storage 볼륨 안에 있어 4절·8절의 볼륨 삭제 때 함께 지워지므로 호스트로 복사
 docker compose cp n8n:/home/node/.n8n/workflows/backup.json ./workflows-backup.json

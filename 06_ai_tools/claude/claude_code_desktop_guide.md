@@ -44,7 +44,7 @@ Claude 데스크톱 앱의 **Code 탭**에서 세션을 만들고, SSH로 Linux 
 | 모델          | 전송 버튼 옆 목록, 세션 중에도 변경 가능                           |
 | 권한 모드     | 전송 버튼 옆 모드 선택기, 세션 중에도 변경 가능                    |
 
-- Git 저장소에서는 branch 이름 옆 **worktree** 옵션으로 세션마다 격리된 작업 사본을 만들 수 있습니다. 기본 위치는 `<프로젝트>/.claude/worktrees/`입니다.
+- Git 저장소에서는 입력란 아래 줄의 **Worktree** 옵션(이전 화면은 branch 이름 옆 체크 상자)으로 세션마다 격리된 작업 사본을 만들 수 있습니다. 기본 위치는 `<프로젝트>/.claude/worktrees/`입니다.
 - 작업 중에 수정 요청을 입력하고 `Enter`를 누르면 현재 동작이 끝난 뒤 반영됩니다. 즉시 멈추려면 중지 버튼이나 `Esc`를 씁니다.
 - 응답 뒤 빈 입력란에 회색으로 다음 요청 제안이 보이면 `Tab`으로 받아 고쳐 보낼 수 있습니다. 제안 생성도 사용량에 포함됩니다.
 
@@ -154,10 +154,11 @@ PR 상태 확인은 GitHub CLI(`gh`) 설치와 인증이 필요합니다.
 | 세션 이동            | `Ctrl+Tab` / `Ctrl+Shift+Tab`                                                |
 | 분할 보기            | `Alt`(macOS `Option`)+세션 클릭, `Ctrl+Alt+W`(macOS `Cmd+Ctrl+W`)로 해제     |
 | 이름 바꾸기          | 세션 위쪽 도구 모음의 제목 클릭                                              |
-| 보관                 | 사이드바 세션에 마우스를 올리고 보관 아이콘 (worktree도 함께 정리)           |
+| 보관                 | 사이드바 세션에 마우스를 올려 메뉴 → **Archive** (worktree도 정리될 수 있음) |
 | 다른 곳에서 이어가기 | 세션 메뉴 → **Open in** → Cloud 또는 편집기 (SSH·WSL 세션은 Cloud 이동 불가) |
 | CLI 세션 가져오기    | 터미널 세션을 닫고 앱 입력란에 `/resume` (Local 세션에서만)                  |
 
+- 🟠 worktree가 있는 세션은 보관 전에 남길 것을 확인합니다. Git이 무시하는 파일(`.env` 등)은 변경으로 치지 않아 worktree와 함께 지워질 수 있고, 변경을 묻는 창에서 **Archive anyway**를 고르면 commit하지 않은 변경이 버려집니다.
 - 세션 하나에는 주제 하나만 둡니다. 관련 없는 작업은 새 세션으로 시작하면 컨텍스트가 섞이지 않습니다.
 - **Settings > Claude Code**에서 PR 병합·종료 후 자동 보관, worktree branch 접두어를 설정할 수 있습니다.
 - Claude에게 "auth 작업한 세션이 어디야?", "API 세션에 스키마가 바뀌었다고 전해 줘"처럼 요청하면 다른 세션을 찾고 메시지를 보냅니다. 볼 수 있는 범위는 앱이 직접 실행한 Local·SSH·WSL 세션이며, Cloud·터미널 CLI 세션은 보이지 않습니다.
@@ -210,11 +211,11 @@ PR 상태 확인은 GitHub CLI(`gh`) 설치와 인증이 필요합니다.
 
 **Remote Control**을 켠 Local 세션은 claude.ai/code와 같은 계정의 Claude 앱 세션 목록에 나타납니다.
 
-| 범위                | 켜기·끄기                                                                              |
-|---------------------|----------------------------------------------------------------------------------------|
-| 세션 하나           | 세션의 **Remote Control** 스위치, 또는 입력란에 `/remote-control`                      |
-| 이 컴퓨터의 새 세션 | **Settings > Code**(또는 **Claude Code**) **> Connect new sessions to Remote Control** |
-| CLI 포함 모든 세션  | `~/.claude/settings.json`에 `"disableRemoteControl": true`                             |
+| 범위                | 켜기·끄기                                                                                                                                                                  |
+|---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 세션 하나           | 세션의 **Remote Control** 스위치, 또는 입력란에 `/remote-control`                                                                                                          |
+| 이 컴퓨터의 새 세션 | **Settings > Code**(또는 **Claude Code**)의 **Use Remote Control from your phone and other devices** 드롭다운(앱에 따라 **Connect new sessions to Remote Control** 스위치) |
+| CLI 포함 모든 세션  | `~/.claude/settings.json`에 `"disableRemoteControl": true`                                                                                                                 |
 
 연결 상태는 세션 상세 패널 **Environment** 카드의 **Remote Control** 스위치로 확인합니다. 이미 다른 기기에 보이는 세션을 숨기려면 앱에서 보관합니다.
 
@@ -289,6 +290,6 @@ Windows·Linux 기준이며 macOS는 `Ctrl` 대신 `Cmd`를 씁니다. 세션 �
 
 **작성일**: 2026-10-15
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

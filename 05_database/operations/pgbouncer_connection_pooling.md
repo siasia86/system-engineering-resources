@@ -152,7 +152,8 @@ pidfile = /var/run/postgresql/pgbouncer.pid
 | `auth_type`               | md5         | 인증 방식                                        |
 
 ```bash
-sudo systemctl enable --now pgbouncer
+sudo systemctl enable pgbouncer
+sudo systemctl restart pgbouncer   # Debian·Ubuntu는 설치 때 이미 떠 있어 restart해야 새 설정을 읽음
 # 접속 확인은 4절의 인증 설정(userlist.txt)을 마친 뒤 실행
 psql -h 127.0.0.1 -p 6432 -U app appdb -c 'SELECT 1'
 ```

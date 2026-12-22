@@ -284,6 +284,20 @@ Remove-NetFirewallRule -DisplayName "iperf3 temporary UDP 5201"
 
 방화벽 변경은 운영 정책과 승인 범위를 확인한 뒤 수행합니다. 테스트 port를 인터넷에 장시간 노출하지 않습니다.
 
+### Linux server에서 임시 허용
+
+Linux가 server이고 host firewall이 켜져 있으면 TCP 5201(UDP 측정이면 UDP 5201도)을 허용합니다. 사용하는 도구 하나만 실행합니다.
+
+```bash
+# ufw (Ubuntu). 제거할 때는 같은 rule을 sudo ufw delete allow ... 로 실행
+sudo ufw allow from 192.0.2.20 to any port 5201 proto tcp
+sudo ufw allow from 192.0.2.20 to any port 5201 proto udp
+
+# firewalld (RHEL 계열). --permanent가 없고 --timeout이 지나면 자동 제거
+sudo firewall-cmd --timeout=1h --add-rich-rule='rule family="ipv4" source address="192.0.2.20" port port="5201" protocol="tcp" accept'
+sudo firewall-cmd --timeout=1h --add-rich-rule='rule family="ipv4" source address="192.0.2.20" port port="5201" protocol="udp" accept'
+```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---

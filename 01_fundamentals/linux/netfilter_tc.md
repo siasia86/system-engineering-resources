@@ -140,7 +140,7 @@ nft add rule inet filter input ct state established,related accept
 nft delete rule inet filter input handle <handle_id>
 
 # 영구 저장 (다시 불러올 때 규칙이 중복되지 않도록 맨 앞에 flush ruleset)
-# 파일 위치: Debian 계열 /etc/nftables.conf, RHEL 계열 /etc/sysconfig/nftables.conf
+# 파일 위치: Debian 계열 /etc/nftables.conf, RHEL 계열 /etc/sysconfig/nftables.conf (아래 명령은 Debian 경로, RHEL은 바꿔 씀)
 echo 'flush ruleset' > /etc/nftables.conf
 nft list ruleset >> /etc/nftables.conf
 nft -c -f /etc/nftables.conf   # 적용하지 않고 문법만 검사

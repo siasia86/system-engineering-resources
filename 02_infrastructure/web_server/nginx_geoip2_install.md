@@ -43,6 +43,8 @@ MaxMind GeoLite2/GeoIP2 DB를 사용합니다.
 
 ## 2. 환경별 설치 방법
 
+이 절과 3~4절의 명령은 root 쉘(`sudo -i`)에서 실행합니다.
+
 ### Ubuntu 22.04 — nginx 1.18 (패키지)
 
 ```bash
@@ -57,8 +59,8 @@ apt-get install -y nginx libnginx-mod-http-geoip2
 스크립트 사용(스크립트 첫머리의 `exit 0` 안전장치를 확인·수정한 뒤 실행합니다. 그대로 실행하면 아무 작업 없이 끝납니다):
 
 ```bash
-sudo bash nginx_geoip2_install.sh          # 기본 1.30.6
-sudo bash nginx_geoip2_install.sh 1.30.0   # 버전 지정
+sudo bash nginx_geoip2_install.sh 1.30.9   # 버전 지정 (최신 stable)
+# 인자를 생략하면 스크립트 기본값 1.30.6(이후 보안 수정이 빠진 버전)이 설치됨
 ```
 
 수동 설치:
@@ -79,7 +81,7 @@ echo "deb [signed-by=/usr/share/keyrings/nginx-archive-keyring.gpg] https://ngin
 apt-get update
 
 # 2. nginx 설치
-apt-get install -y nginx=1.30.6-1~jammy
+apt-get install -y nginx=1.30.9-1~jammy
 
 # 3. 빌드 의존성
 apt-get install -y libmaxminddb-dev build-essential libpcre3-dev libssl-dev zlib1g-dev
@@ -111,6 +113,8 @@ grep -q 'modules-enabled' /etc/nginx/nginx.conf || \
 
 nginx -t && systemctl reload-or-restart nginx
 ```
+
+직접 빌드한 모듈은 nginx 버전이 같아야 로드됩니다. 패키지만 올리면 `nginx -t`가 `module ... version ... instead of ...`로 실패하므로, `apt-mark hold nginx`로 묶어 두고 보안 갱신 때 `apt-mark unhold nginx` 뒤 새 버전을 설치해 4~8번(빌드·설치)을 다시 실행합니다.
 
 ---
 
@@ -179,7 +183,7 @@ nginx -t
 - dpkg-query(1) 상태 문자(`r` 제거 요청, `c` 설정 파일만 남음): [man7.org/linux/man-pages/man1/dpkg-query.1.html](https://man7.org/linux/man-pages/man1/dpkg-query.1.html) — ★★★☆☆ (확인일 2026-11-16)
 - MaxMind GeoLite2: [maxmind.com](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data) — ★★★☆☆
 - nginx 공식 레포: [nginx.org/packages](https://nginx.org/packages/ubuntu/pool/nginx/n/nginx/) — ★★★☆☆
-- nginx 다운로드(stable 1.30.6): [nginx.org/en/download.html](https://nginx.org/en/download.html) — ★★★☆☆
+- nginx 다운로드(stable 1.30.9): [nginx.org/en/download.html](https://nginx.org/en/download.html) — ★★★☆☆
 
 ---
 

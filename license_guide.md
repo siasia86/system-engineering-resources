@@ -297,7 +297,7 @@ See the [LICENSE](LICENSE) file for details.
 # GitHub에서 저장소 생성 시 자동 추가 가능
 # 또는 수동 생성
 
-# MIT LICENSE 파일 예시
+# MIT LICENSE 파일 예시 (연도와 siasia86은 자신의 것으로 바꿈. 기존 LICENSE 파일은 덮어씀)
 cat > LICENSE << 'LICEOF'
 MIT License
 
@@ -467,7 +467,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: npm ci
       # "private": true 패키지는 UNLICENSED로 판정되므로 검사에서 제외
-      - run: npx license-checker --excludePrivatePackages --onlyAllow 'MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause'
+      - run: npx license-checker --excludePrivatePackages --onlyAllow 'MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause'
 ```
 
 ### Tip 6: 저작권 연도

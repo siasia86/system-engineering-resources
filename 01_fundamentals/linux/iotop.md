@@ -225,7 +225,7 @@ sudo iotop -b -k -n 2 -d 5 -o | sort -k6 -rn | head -10  # -k로 단위를 K/s�
 
 ```bash
 #!/bin/bash
-# io_alert.sh
+# io_alert.sh (bc 필요: sudo apt-get install bc)
 
 THRESHOLD=100  # MB/s
 
@@ -315,7 +315,7 @@ sudo iotop -o -p $(pgrep -d ' -p ' -x rsync)   # rsync는 보통 프로세스가
 
 # 백업 스크립트에 통합
 #!/bin/bash
-# -p $$는 스크립트 셸만 관찰하고 자식 rsync는 잡지 않으므로, 프로세스 단위(-P)·활동 중(-o) 출력에서 rsync 줄만 기록
+# -p $$는 스크립트 쉘만 관찰하고 자식 rsync는 잡지 않으므로, 프로세스 단위(-P)·활동 중(-o) 출력에서 rsync 줄만 기록
 sudo iotop -b -o -P -k -d 1 | grep --line-buffered rsync > backup_io.log &
 IOTOP_PID=$!    # 파이프라인 마지막 grep의 PID. grep이 끝나면 iotop도 다음 출력 때 종료됨
 
@@ -341,7 +341,7 @@ END {
 
 ```bash
 #!/bin/bash
-# io_monitor.sh
+# io_monitor.sh (bc와 mail 명령 필요)
 
 THRESHOLD=500  # MB/s
 EMAIL="user@example.com"
@@ -454,7 +454,7 @@ sudo iotop -b -n 10
 
 ```bash
 #!/bin/bash
-# auto_iotop.sh
+# auto_iotop.sh (/var/log에 쓰므로 sudo bash auto_iotop.sh 로 실행)
 
 LOG_DIR="/var/log/iotop"
 DURATION=3600  # 1시간

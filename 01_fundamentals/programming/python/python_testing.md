@@ -26,6 +26,7 @@ Python 테스트 프레임워크와 실전 사용법을 정리합니다.
 ### 설치
 
 ```bash
+# 가상환경 안에서 실행 (PEP 668 배포판은 venv 밖 pip 설치를 거부)
 pip install pytest pytest-cov
 ```
 

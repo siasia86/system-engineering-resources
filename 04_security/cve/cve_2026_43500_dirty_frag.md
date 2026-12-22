@@ -173,6 +173,8 @@ lsmod | grep "^rxrpc"
 | `rxrpc`         | AFS 마운트 포인트 사용 중            | AFS 파일시스템 접근 불가, I/O 오류 |
 | `esp4` / `esp6` | IPsec VPN 터널 활성 (커널 패치 우선) | 기존 VPN 세션 즉시 끊김, 패킷 드롭 |
 
+🟡 IPsec 터널을 종단하는 호스트에서는 Step 2를 그대로 실행하지 않습니다([CVE-2026-43284 문서의 주의](./cve_2026_43284_dirty_frag.md#4-대처-방안) 참고). 아래 명령은 `esp4`·`esp6`도 차단합니다.
+
 **Step 2. blacklist 등록 + 언로드**
 
 > 출처: [github.com/liamromanis101/DirtyFrag-Detector](https://github.com/liamromanis101/DirtyFrag-Detector) — Fixing it 섹션
@@ -204,6 +206,8 @@ cat /proc/modules | grep "^rxrpc " | awk '{print "used by:", $4}'
 lsmod | grep "^rxrpc"
 # 출력 없으면 정상
 ```
+
+**패치 후 완화 해제:** `dirtyfrag.conf`는 CVE-2026-43284·43500·46300·43503 네 건을 함께 막으므로, 네 건이 모두 수정된 커널로 재부팅한 것을 확인한 뒤 `sudo rm /etc/modprobe.d/dirtyfrag.conf`로 지웁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

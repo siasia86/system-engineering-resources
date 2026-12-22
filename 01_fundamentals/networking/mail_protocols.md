@@ -229,7 +229,7 @@ sudo systemctl restart dovecot
 
 ## 6. 검증
 
-`swaks`(SMTP 시험 도구), `curl`, `openssl`을 씁니다. 비밀번호는 명령에 적지 않고 물어볼 때 입력합니다.
+`swaks`(SMTP 시험 도구), `curl`, `openssl`을 씁니다. 비밀번호는 명령에 적지 않고 물어볼 때 입력합니다. `swaks`는 `sudo apt install swaks`로 설치하고, 시험 계정 `alice`·`bob`이 없으면 `sudo adduser alice`, `sudo adduser bob`으로 먼저 만듭니다.
 
 ```bash
 # 25번: STARTTLS는 있고 AUTH는 없어야 함

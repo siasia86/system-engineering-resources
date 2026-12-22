@@ -225,7 +225,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: my-app
-  namespace: production
+  namespace: production   # 먼저 kubectl create namespace production. ConfigMap·Secret·rollout 명령에도 -n production
 spec:
   replicas: 3
   selector:

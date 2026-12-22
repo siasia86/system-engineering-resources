@@ -42,7 +42,7 @@ sudo apt-get install bpftrace
 # Fedora/CentOS 8+
 sudo dnf install bpftrace
 
-# 소스 컴파일
+# 소스 컴파일 (LLVM·Clang·libbpf 등 빌드 의존 패키지가 필요함. 배포판 패키지로 충분하면 생략)
 git clone https://github.com/bpftrace/bpftrace
 cd bpftrace
 mkdir build && cd build
@@ -502,6 +502,7 @@ sudo bpftrace script.bt
 # bpftrace 0.25 미만(Ubuntu 24.04의 0.20.2 등)은 root만 허용해 setcap이 효과 없음
 # 0.25 이상은 CAP_BPF·CAP_PERFMON(또는 CAP_SYS_ADMIN)과
 # CAP_DAC_READ_SEARCH·CAP_DAC_OVERRIDE를 확인함
+sudo groupadd -f tracing   # 그룹이 없으면 생성 (사용자 추가: sudo usermod -aG tracing <사용자>)
 sudo chgrp tracing /usr/bin/bpftrace
 sudo chmod 750 /usr/bin/bpftrace
 sudo setcap cap_bpf,cap_perfmon,cap_dac_read_search,cap_dac_override=eip /usr/bin/bpftrace

@@ -140,7 +140,7 @@ kill -SIGTERM -<pgid>
 ```bash
 # 전체 IPC 객체 조회
 ipcs
-ipcs -a   # 상세
+ipcs -a   # 전체 (옵션 없는 ipcs와 같음). 객체 하나의 상세는 ipcs -m -i <shmid>
 
 # 종류별 조회
 ipcs -m   # 공유 메모리 (shared memory)
@@ -152,8 +152,8 @@ ipcrm -m <shmid>   # 공유 메모리 삭제
 ipcrm -s <semid>   # 세마포어 삭제
 ipcrm -q <msqid>   # 메시지 큐 삭제
 
-# 전체 삭제 (주의: 사용 중인 세그먼트도 삭제 표시됨. DB 등이 실행 중이면 장애)
-ipcs -m | awk 'NR>3 {print $2}' | xargs -I{} ipcrm -m {}
+# 전체 삭제 (주의: 사용 중인 세그먼트도 삭제 표시됨. DB 등이 실행 중이면 장애. 확인한 뒤 주석을 풀고 실행)
+# ipcs -m | awk 'NR>3 {print $2}' | xargs -I{} ipcrm -m {}
 ```
 
 ### 공유 메모리 (shmget)
@@ -397,8 +397,8 @@ docker run --ipc=container:<name> ubuntu ipcs -m
 # 좀비 IPC 객체 확인 (nattch=0 이면 연결된 프로세스 없음)
 ipcs -m | awk 'NR>3 && $6==0 {print $2}'
 
-# 일괄 정리 (nattch=0이어도 일부러 남긴 것일 수 있음. ipcs -m -p로 만든 PID를 확인한 뒤)
-ipcs -m | awk 'NR>3 && $6==0 {print $2}' | xargs -I{} ipcrm -m {}
+# 일괄 정리 (nattch=0이어도 일부러 남긴 것일 수 있음. ipcs -m -p로 만든 PID를 확인한 뒤 주석을 풀고 실행)
+# ipcs -m | awk 'NR>3 && $6==0 {print $2}' | xargs -I{} ipcrm -m {}
 
 # /dev/shm 잔존 파일 확인
 ls -alh /dev/shm/

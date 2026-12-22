@@ -61,7 +61,7 @@ GNU 옵션에 익숙하면 `sed -i`, `grep -P`, `date -d` 같은 옵션이 BSD�
 | 가상화·격리      | jail, bhyve                                                                  | vmm        | NVMM, Xen                |
 | 릴리스 주기      | 부판을 계획에 따라 출시                                                      | 6개월마다  | 주판과 그 갱신판         |
 
-FreeBSD 15부터는 기본 시스템을 패키지(pkgbase)로도 설치할 수 있고 갱신 도구가 설치 방식에 따라 다릅니다. `pkg which /usr/bin/uname`이 `FreeBSD-runtime-…` 패키지를 보여 주면 pkgbase, 데이터베이스에 없다고 나오면 배포 세트 설치입니다.
+FreeBSD 15부터는 기본 시스템을 패키지(pkgbase)로도 설치할 수 있고 갱신 도구가 설치 방식에 따라 다릅니다. 먼저 `pkg -N`으로 pkg가 설치돼 있는지 봅니다. 설치돼 있지 않으면 배포 세트 설치입니다(이 상태에서 다른 `pkg` 명령은 pkg를 새로 내려받아 설치하려 합니다). 설치돼 있으면 `pkg which /usr/bin/uname`이 `FreeBSD-runtime-…` 패키지를 보여 주면 pkgbase, 데이터베이스에 없다고 나오면 배포 세트 설치입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

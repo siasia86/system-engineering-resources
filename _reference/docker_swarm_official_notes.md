@@ -16,9 +16,9 @@ sources:
 
 # Docker Swarm 공식 자료 참조 노트
 
-## 1. 판 (2026-11-27 확인)
+## 1. 버전 (2026-11-27 확인)
 
-- Docker Engine 최신 v29.10.1(moby 태그 `docker-v29.10.1`, 2026-11-24), 이전 v29.10.0(11-16). `docker:29-dind` 이미지의 서버 판 29.10.1.
+- Docker Engine 최신 v29.10.1(moby 태그 `docker-v29.10.1`, 2026-11-24), 이전 v29.10.0(11-16). `docker:29-dind` 이미지의 서버 버전 29.10.1.
 - Swarm 모드는 Engine에 포함(별도 설치 없음).
 
 ## 2. 공식 문서 (docker/docs 저장소 원본)

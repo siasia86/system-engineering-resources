@@ -601,7 +601,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/company/backup-tool.git'   // branch 생략 시 master
+                git branch: 'main', url: 'https://github.com/<org>/backup-tool.git'   // branch 생략 시 master
             }
         }
         stage('Deploy') {

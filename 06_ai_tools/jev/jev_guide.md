@@ -22,7 +22,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install typesafe-sdk
 
-# 키를 화면과 셸 이력에 직접 기록하지 않고 입력
+# 키를 화면과 쉘 이력에 직접 기록하지 않고 입력
 read -r -s -p 'TypeSafe API key: ' TYPESAFE_API_KEY
 printf '\n'
 export TYPESAFE_API_KEY
