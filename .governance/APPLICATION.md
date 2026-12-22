@@ -36,10 +36,18 @@ MAIN-20261027-06에서 중앙 profile(31 `origin/main` `e6ada74` 기준, 32 prof
 
 중앙 profile 31 `a08c206`(Codex 판정 CX2CL-20261116-02, 31 `808c78e`)에 맞춰 [GOVERNANCE](GOVERNANCE.md)의 제목에서 도구 이름을 빼고, 6절 끝에서 이 문서를 "중앙 profile 후보"로 부르던 문장을 현장 적용 범위는 적용 기록에서, 새 세션의 읽기·스킬 선택·실행 결과는 실제 관찰로 확인한다는 문장으로 바꿨습니다. 3절의 저장 파일 분류 기준 판 표기는 profile과 같이 그대로 두었습니다. 복구는 이 commit을 `git revert`합니다.
 
+## 8. 수정과 마무리 기준 병합 — 2026-12-21
+
+중앙 profile 31 `02eebdf`의 AGENTS 「수정과 마무리」 절을 같은 글로 병합했습니다(`a658c17`). [인계](HANDOFF.md)의 세션 역할·직접 요청 문장과 [TODO](TODO.md)의 「2. 진행 중인 수정」 절을 함께 맞췄습니다. `.codex/config.toml` 확인 결과는 TODO 1절에서 대기합니다. 복구는 이 commit의 `git revert`입니다.
+
+## 9. 검사 설정 공통 허용식 교체 — 2026-12-22
+
+중앙 profile 31 `592524c`의 `.gitleaks.toml` 공통 `regexes` 12개를 병합하고 현장 구간의 허용 목록과 규칙은 유지했습니다(`d4e94b2`). gitleaks 8.30.1 이력 탐지는 교체 전과 같은 12건, 현재 파일은 0건입니다. 복구는 이 commit의 `git revert`입니다.
+
 ---
 
 **작성일**: 2026-10-04
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.
