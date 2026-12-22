@@ -4,6 +4,8 @@
 
 에이전트에게 매번 프롬프트하는 대신, 에이전트를 프롬프트하는 시스템을 설계하는 작업 방식입니다. Harness Engineering이 "에이전트가 작업할 환경"을 설계한다면, Loop Engineering은 "그 환경에서 에이전트가 자율적으로 반복 실행되는 루프"를 설계합니다.
 
+> 2절의 프로젝트 구조와 skill 이름은 구성 예시입니다. 자기 환경의 파일과 skill로 바꿉니다.
+
 ## 목차
 
 | 섹션                                                                                                                 |
@@ -456,6 +458,6 @@ Inner loop: observe -> act -> inspect feedback -> next action
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

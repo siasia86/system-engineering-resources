@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- REV-01 3번 상단 안내 추가 (2026-12-22, 사용자 결정 "안내 넣고 3건 수정"): 특정 환경 구성이 섞인 문서 7개(게임 인프라 KPI, Vagrant, 모바일 기기 테스트, web_cwe README, Kiro 설정, Loop·Harness Engineering) 첫머리와 루트 README 문서 검증 절에 예시·샘플임을 알리는 안내를 넣음. 따로 고칠 3건(gitleaks 가이드 예시 대역, android_adb·e4fsprogs 노트 경고)은 2026-12-14 `31dd230`에서 이미 반영된 것을 재확인. save_load_testing(해당 절 비공개 이동)과 codex_skills_catalog(첫 문단에 예시 이름 명시)는 안내 불필요로 제외. [TODO](TODO.md)의 해당 행 삭제
 - STR-01 옛 자리 안내 삭제 (2026-12-22, 사용자 승인): 관찰 유예가 끝나고 다른 저장소의 현행 링크가 0건이라 `06_career/README.md`를 지움. [옮김 기록](MOVED.md) 두 행을 정리됨으로 닫고 [삭제 기록](REMOVED.md)에 복원 명령을 추가, [TODO](TODO.md)의 STR-01 행 삭제
 - TODO·인계 정리 (2026-12-21, 05 총괄 요청 "TODO·PLAN 정리와 남은 작업 진행"): [인계](HANDOFF.md) 진행 중 행의 끝난 REV-01 경과를 지우고 최근 완료만 남김. 다음 기한 행에서 지난 관찰 유예 2건(2026-12-16·12-17) 삭제. [TODO](TODO.md)의 STR-01을 외부 참조 확인 결과(현행 링크 0건)와 함께 사용자 승인 대기로 바꾸고, 답 기록이 없는 REV-01 3번 상단 안내 결정을 대기 행으로 옮김. PLAN은 끝난 항목이 이미 7절 표로 줄어 있어 바꾸지 않음
 - OpenBao 설치 문서 시험 결과 반영 (2026-12-21): 같은 절차를 자동화한 설치 스크립트가 Rocky Linux 10.2·Ubuntu 26.04 시험 VM에서 설치·기동·`bao status`까지 통과한 결과(다른 세션 보고와 그 저장소 검증 기록 대조)를 [설치 가이드](../04_security/hardening/openbao_install.md) 첫머리 안내에 반영하고, 준비물에 최소 설치에서 없던 gpg·openssl 설치 명령을 더함. 7절 이후와 SAN 없는 인증서의 실패는 여전히 미실행

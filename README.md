@@ -719,6 +719,8 @@ AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방
 
 문서 수정 후 다음 검사를 실행합니다.
 
+> `sia-*`는 이 저장소 관리에 쓰는 자체 도구이며 공개 배포하지 않습니다. 도구가 없으면 같은 항목(링크·헤딩·표 형식·문서 수)을 다른 Markdown 검사 도구로 확인합니다.
+
 ```bash
 sia-md-link-check README.md
 sia-md-heading-check README.md
@@ -757,6 +759,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-18
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -4,6 +4,7 @@ CWE(Common Weakness Enumeration) 기반 웹 취약점을 실습 환경에서 재
 
 > 실습 환경: Hyper-V Rocky 10 VM (192.0.2.182) + httpd 2.4 + PHP 8.2
 > playbook: `setup_webshell_lab.yml` (별도 Ansible 저장소에서 관리, 경로는 환경마다 다름)
+> 안내: 위 구성과 IP는 예시입니다. 실습은 외부와 분리된 자기 소유의 시험 환경에서만 합니다.
 
 ## 목차
 
@@ -229,6 +230,6 @@ max_file_uploads = 5
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.
