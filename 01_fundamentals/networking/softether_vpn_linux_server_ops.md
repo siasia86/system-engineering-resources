@@ -104,6 +104,8 @@ systemd-run --on-active=15min --unit=vpn-rollback /usr/local/sbin/vpn-work.sh do
 systemctl stop vpn-rollback.timer
 ```
 
+`down`은 `ROUTES`에 넣은 경로와 VPN 주소만 정리합니다. [6절](#6-라우팅)의 Full Tunnel처럼 기본 경로를 바꿀 때는 원래 게이트웨이로 되돌리는 `ip route replace default via <GW> dev eth0`도 타이머에 함께 예약합니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ## 4. OTP 계정 연결

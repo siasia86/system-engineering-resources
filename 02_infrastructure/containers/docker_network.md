@@ -164,6 +164,8 @@ services:
     networks: [frontend, backend]
   db:
     image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     networks:
       backend:
         ipv4_address: 172.30.1.10      # 고정 IP (ipam 대역 안)
@@ -202,9 +204,9 @@ physical switch (gateway 192.0.2.1)
     eth0 (host IP: 192.0.2.10)
     │
     macvlan
-    ├── container-a  192.0.2.151     ← reachable directly from external PCs
-    ├── container-b  192.0.2.152
-    └── container-c  192.0.2.153
+    ├── container-a  192.0.2.149     ← reachable directly from external PCs
+    ├── container-b  192.0.2.150
+    └── container-c  192.0.2.151
 ```
 
 호스트 `eth0`와 컨테이너는 같은 물리 대역(`192.0.2.0/24`)에 있습니다.
@@ -389,6 +391,6 @@ docker run --rm --network none busybox:1.37 ip -o link    # lo 만 보임
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

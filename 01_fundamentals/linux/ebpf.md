@@ -143,7 +143,7 @@ runqlat-bpfcc            # CPU 실행 큐 대기 시간
 로드된 eBPF 프로그램과 맵을 관리합니다.
 
 ```bash
-# 설치
+# 설치 (Ubuntu. Debian은 apt install bpftool)
 apt install linux-tools-$(uname -r)
 
 # 로드된 eBPF 프로그램 목록

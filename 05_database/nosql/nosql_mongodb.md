@@ -213,9 +213,11 @@ db.users.updateOne({ _id: id }, {
   $unset:     { old_field: "" },         // 필드 삭제
   $inc:       { login_count: 1 },        // 숫자 증가
   $push:      { tags: "vip" },           // 배열에 추가
-  $pull:      { tags: "guest" },         // 배열에서 제거
-  $addToSet:  { tags: "premium" },       // 중복 없이 추가
 });
+
+// 같은 필드(tags)를 여러 연산자로 한 번에 바꾸면 충돌 오류가 나므로 따로 실행
+db.users.updateOne({ _id: id }, { $pull:     { tags: "guest" } });    // 배열에서 제거
+db.users.updateOne({ _id: id }, { $addToSet: { tags: "premium" } });  // 중복 없이 추가
 ```
 
 [⬆ 목차로 돌아가기](#목차)

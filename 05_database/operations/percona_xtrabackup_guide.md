@@ -102,13 +102,16 @@ MySQL 9.7용 XtraBackup 9.7은 9.7.1-rc1(2026-07-15)에 이어 9.7.2-2(2026-11-0
 # Percona 저장소 추가
 yum install https://repo.percona.com/yum/percona-release-latest.noarch.rpm
 
+# MySQL 8.0용 저장소 켜기 (percona-release 설치 직후에는 제품 저장소가 꺼져 있음)
+percona-release enable pxb-80
+
 # 사용 가능한 버전 확인 (MySQL 8.0용)
 yum list percona-xtrabackup-80.x86_64 --showduplicates
 
 # 출력 예시 (EL9):
-# percona-xtrabackup-80.x86_64    8.0.32-26.1.el9    percona-release-x86_64
-# percona-xtrabackup-80.x86_64    8.0.33-27.1.el9    percona-release-x86_64
-# percona-xtrabackup-80.x86_64    8.0.33-28.1.el9    percona-release-x86_64
+# percona-xtrabackup-80.x86_64    8.0.32-26.1.el9    pxb-80-release-x86_64
+# percona-xtrabackup-80.x86_64    8.0.33-27.1.el9    pxb-80-release-x86_64
+# percona-xtrabackup-80.x86_64    8.0.33-28.1.el9    pxb-80-release-x86_64
 
 # MySQL 버전에 맞춰 설치
 # 예: MySQL 8.0.33인 경우
@@ -131,7 +134,9 @@ wget https://repo.percona.com/apt/percona-release_latest.generic_all.deb
 dpkg -i percona-release_latest.generic_all.deb
 apt-get update
 
-# 설치 (MySQL 8.0)
+# 설치 (MySQL 8.0): pxb-80 저장소를 켠 뒤 설치
+percona-release enable pxb-80
+apt-get update
 apt-get install percona-xtrabackup-80
 
 # 설치 (MySQL 8.4): pxb-84-lts 저장소를 켠 뒤 설치
@@ -380,6 +385,8 @@ cat /backup/inc/20240101-01/xtrabackup_checkpoints
 6. 권한 설정
 7. MySQL 시작
 ```
+
+🟡 아래 명령과 7절 스크립트의 서비스 이름(`mysqld`)·에러 로그 경로는 RHEL 계열 기준입니다. Debian·Ubuntu는 서비스가 `mysql`, 에러 로그가 `/var/log/mysql/error.log`이므로 바꿔서 씁니다. 서비스 중지에 실패하면 datadir을 옮기지 않습니다.
 
 ### 6.2 Full Backup만 복원
 
@@ -1132,7 +1139,7 @@ xtrabackup --decrypt=AES256 \
 # 1. 백업 파일 복사
 rsync -av production:/backup/ /backup/
 
-# 2. 테스트 MySQL 인스턴스에 복원
+# 2. 테스트 MySQL 인스턴스에 복원 (full/latest는 자리표시: 복원할 Full 디렉터리 이름으로 바꿈)
 systemctl stop mysqld-test
 rm -rf /var/lib/mysql-test/*
 
@@ -1150,8 +1157,8 @@ mysql -u root -p -e "SELECT COUNT(*) FROM mydb.important_table;"
 #### 백업 무결성 체크
 
 ```bash
-# MD5 체크섬 생성
-find /backup/full/20240101-00 -type f -exec md5sum {} \; > /backup/full/20240101-00.md5
+# MD5 체크섬 생성 (상대 경로로 기록해야 다른 곳에 옮긴 사본을 검사할 수 있음)
+(cd /backup/full/20240101-00 && find . -type f -exec md5sum {} +) > /backup/full/20240101-00.md5
 
 # 체크섬 검증
 cd /backup/full/20240101-00
@@ -1356,13 +1363,13 @@ xtrabackup --backup \
 ```bash
 # 0. binlog를 별도 위치로 복사 (datadir을 비우거나 옮기기 전에)
 # 주의: binlog가 datadir(/var/lib/mysql)에 있으면 복원 과정에서 datadir과 함께 옮겨짐
+# 파일 이름·경로는 log_bin 설정에 맞춤 (MySQL 8.0 이상 기본 이름은 mysql-bin이 아니라 binlog.000001)
 systemctl stop mysqld
 mkdir -p /backup/binlog_pitr
 cp -a /var/lib/mysql/mysql-bin.[0-9]* /backup/binlog_pitr/
 
 # 1. 백업 복원
-# 1단계 전에 6.2절의 prepare·datadir 비우기(mv로 보존) 절차를 먼저 수행하고,
-# copy-back 뒤에는 6.2절처럼 chown -R mysql:mysql /var/lib/mysql 수행
+# 1단계 전에 6.2절의 prepare·datadir 비우기(mv로 보존) 절차를 먼저 수행
 xtrabackup --copy-back --target-dir=/backup/full/20240101-00
 chown -R mysql:mysql /var/lib/mysql
 
@@ -1532,7 +1539,7 @@ aws s3 cp "${BACKUP_DIR}.tar.gz" \
     "${S3_BUCKET}/${BACKUP_DATE}.tar.gz" \
     --storage-class STANDARD_IA
 
-# 4. 로컬 파일 삭제 (선택)
+# 4. 로컬 파일 삭제 (선택. 7.3 증분을 함께 쓰면 당일 Full은 증분의 기준이므로 남김)
 rm -rf "${BACKUP_DIR}" "${BACKUP_DIR}.tar.gz"
 
 # 5. 오래된 S3 백업 삭제 (30일 이상)
@@ -1549,7 +1556,7 @@ aws s3 ls "${S3_BUCKET}/" | \
 ### 10.5 복제 환경에서의 백업
 
 ```bash
-# Slave에서 백업 (Master 부하 감소)
+# Replica에서 백업 (Source 부하 감소)
 xtrabackup --backup \
     --slave-info \
     --safe-slave-backup \
@@ -1638,8 +1645,8 @@ ls -lt /backup/full/ | head -5
 # 백업 시간 측정
 time xtrabackup --backup --target-dir=/backup/test
 
-# 복원 시간 측정
-time xtrabackup --copy-back --target-dir=/backup/test
+# 복원 시간 측정 (시험 서버에서. prepare한 백업을 빈 datadir로 복사)
+time xtrabackup --copy-back --target-dir=/backup/test --datadir=/var/lib/mysql-test
 
 # 압축률 비교
 du -sh /backup/uncompressed
@@ -1871,6 +1878,7 @@ for full in $(ls -d ${FULL_DIR}/*-00 2>/dev/null | sort); do
     echo "   Size: ${full_size}"
     
     # 해당 Full에 연결된 Incremental 찾기
+    # (7.3처럼 Full 기준 증분을 전제. 5.2처럼 이어 받은 체인은 두 번째 증분부터 MISMATCH로 표시됨)
     full_date_prefix=$(echo ${full_date} | cut -d- -f1)
     
     for inc in $(ls -d ${INC_DIR}/${full_date_prefix}-* 2>/dev/null | sort); do
@@ -1914,7 +1922,7 @@ echo "Step 1: Restoring backup..."
 systemctl stop mysqld
 
 # 주의: binlog가 datadir에 있으면 datadir과 함께 옮겨지므로 먼저 별도 위치로 복사 (실패하면 중단)
-# binlog 경로·이름은 log_bin 설정에 맞게 수정
+# binlog 경로·이름은 log_bin 설정에 맞게 수정 (MySQL 8.0 이상 기본 이름은 binlog.000001)
 mkdir -p "${BINLOG_SAVE_DIR}"
 cp -a /var/lib/mysql/mysql-bin.[0-9]* "${BINLOG_SAVE_DIR}/" || exit 1
 
@@ -2051,6 +2059,7 @@ GPG_RECIPIENT="backup@example.com"
 
 # 1. 백업 실행
 xtrabackup --backup --target-dir="${BACKUP_DIR}"
+mkdir -p /backup/encrypted
 
 # 2. 압축 + 암호화
 tar czf - -C /backup/full $(basename ${BACKUP_DIR}) | \
@@ -2312,24 +2321,26 @@ echo "" >> ${RESULTS_FILE}
 
 # 테스트 1: 기본 설정
 echo "Test 1: Default settings" >> ${RESULTS_FILE}
-time xtrabackup --backup --target-dir=/backup/bench/test1 2>&1 | \
-    grep "completed OK" >> ${RESULTS_FILE}
+# time 출력은 stderr라 { ...; } 2>> 로 감싸야 결과 파일에 남음
+mkdir -p /backup/bench
+{ time xtrabackup --backup --target-dir=/backup/bench/test1 2>&1 | \
+    grep "completed OK" >> ${RESULTS_FILE}; } 2>> ${RESULTS_FILE}
 
 # 테스트 2: 병렬 처리
 for threads in 2 4 8; do
     echo "" >> ${RESULTS_FILE}
     echo "Test: Parallel=${threads}" >> ${RESULTS_FILE}
-    time xtrabackup --backup --parallel=${threads} \
+    { time xtrabackup --backup --parallel=${threads} \
         --target-dir=/backup/bench/test-p${threads} 2>&1 | \
-        grep "completed OK" >> ${RESULTS_FILE}
+        grep "completed OK" >> ${RESULTS_FILE}; } 2>> ${RESULTS_FILE}
 done
 
 # 테스트 3: 압축
 echo "" >> ${RESULTS_FILE}
 echo "Test: With compression" >> ${RESULTS_FILE}
-time xtrabackup --backup --compress --compress-threads=4 \
+{ time xtrabackup --backup --compress --compress-threads=4 \
     --target-dir=/backup/bench/test-compress 2>&1 | \
-    grep "completed OK" >> ${RESULTS_FILE}
+    grep "completed OK" >> ${RESULTS_FILE}; } 2>> ${RESULTS_FILE}
 
 # 결과 요약
 echo "" >> ${RESULTS_FILE}

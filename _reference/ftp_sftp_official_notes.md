@@ -59,4 +59,4 @@ SFTP 전용 서버(Alpine sshd, `Match Group sftponly` + `ChrootDirectory /srv/s
 |----------------------------------|-----------------------------------------------------|
 | 키로 `put` 후 `ls`               | `upload/a.txt` 생성, 작업 디렉터리 `/`              |
 | `cd /etc`                        | `No such file or directory` (chroot 밖으로 못 나감) |
-| 셸 로그인 (`ssh partner@... id`) | `This service allows sftp connections only.`        |
+| 쉘 로그인 (`ssh partner@... id`) | `This service allows sftp connections only.`        |

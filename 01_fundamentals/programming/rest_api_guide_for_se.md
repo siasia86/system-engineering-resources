@@ -113,7 +113,7 @@ curl --fail-with-body \
 | field selection | 반환 field 제한과 권한 처리                               |
 | bulk request    | 부분 성공·실패 항목·재시도 기준                           |
 
-페이지 결과의 전체 개수가 expensive하거나 변동하는 경우 cursor 기반 방식을 검토합니다. pagination token에 내부 DB 정보나 권한 우회에 사용할 수 있는 값을 직접 노출하지 않습니다.
+전체 개수를 세는 비용이 크거나 개수가 자주 변하는 경우 cursor 기반 방식을 검토합니다. pagination token에 내부 DB 정보나 권한 우회에 사용할 수 있는 값을 직접 노출하지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -184,13 +184,13 @@ Cache-Control: private, max-age=30
 
 ### Cache와 조건부 요청
 
-| 항목            | 활용                                      |
-|-----------------|-------------------------------------------|
-| `Cache-Control` | public·private·no-store·max-age 정책 지정 |
-| `ETag`          | representation version validator          |
-| `Last-Modified` | 시간 기반 변경 검증                       |
-| `If-None-Match` | 변경되지 않은 경우 `304` 활용             |
-| `If-Match`      | 동시 수정 방지와 optimistic concurrency   |
+| 항목            | 활용                                                    |
+|-----------------|---------------------------------------------------------|
+| `Cache-Control` | public·private·no-store·max-age 정책 지정               |
+| `ETag`          | representation version validator                        |
+| `Last-Modified` | 시간 기반 변경 검증                                     |
+| `If-None-Match` | 변경되지 않은 경우 `304` 활용                           |
+| `If-Match`      | 동시 수정 방지(optimistic concurrency), 불일치 시 `412` |
 
 인증된 사용자별 응답이나 민감한 운영 정보는 공유 cache에 저장되지 않도록 cache 정책을 명시합니다. `ETag`나 `Last-Modified`만으로 접근 권한을 대체하지 않습니다.
 
@@ -242,7 +242,7 @@ Content-Type: application/problem+json
 
 ### OpenAPI 계약
 
-OpenAPI는 HTTP API의 path, operation, parameter, request body, response, security scheme를 기계 판독 가능한 문서로 표현합니다.
+OpenAPI는 HTTP API의 path, operation, parameter, request body, response, security scheme을 기계 판독 가능한 문서로 표현합니다.
 
 ```yaml
 openapi: 3.2.0
@@ -388,6 +388,6 @@ CI와 배포 검증에는 다음 항목을 포함합니다.
 
 **작성일**: 2026-09-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

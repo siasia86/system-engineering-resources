@@ -191,6 +191,7 @@ reqwest = { version = "0.13", features = ["json"] }
 - `axum::serve()` API는 0.7/0.8 모두 동일하게 사용 가능.
 - `Router::with_state()` → `Router::route()` + `State` extractor 패턴 동일.
 - Handler signature 일부 변경.
+- 경로 매개변수 문법이 `/:id`·`/*path`에서 `/{id}`·`/{*path}`로 바뀌었고, 옛 문법은 panic을 일으킵니다.
 
 ```toml
 axum = "0.8"

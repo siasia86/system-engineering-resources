@@ -519,19 +519,18 @@ set history save on
 set history size 10000
 ```
 
-### 단축키
+### 명령어 약어
 
-```gdb
-# 명령어 약어
-(gdb) b = break
-(gdb) r = run
-(gdb) c = continue
-(gdb) s = step
-(gdb) n = next
-(gdb) p = print
-(gdb) bt = backtrace
-(gdb) q = quit
-```
+| 약어 | 명령        |
+|------|-------------|
+| `b`  | `break`     |
+| `r`  | `run`       |
+| `c`  | `continue`  |
+| `s`  | `step`      |
+| `n`  | `next`      |
+| `p`  | `print`     |
+| `bt` | `backtrace` |
+| `q`  | `quit`      |
 
 [⬆ 목차로 돌아가기](#목차)
 

@@ -286,7 +286,7 @@ See the [LICENSE](LICENSE) file for details.
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-14
 
 © 2026 siasia86. Licensed under CC BY 4.0.
 ```
@@ -466,7 +466,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: npm ci
-      - run: npx license-checker --onlyAllow 'MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause'
+      # "private": true 패키지는 UNLICENSED로 판정되므로 검사에서 제외
+      - run: npx license-checker --excludePrivatePackages --onlyAllow 'MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause'
 ```
 
 ### Tip 6: 저작권 연도
@@ -574,7 +575,7 @@ GitHub CLA Assistant 등 도구로 자동화 가능.
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.
 

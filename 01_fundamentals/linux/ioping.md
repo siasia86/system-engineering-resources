@@ -70,8 +70,8 @@ ioping -c 10 .
 특정 경로를 대상으로 측정합니다.
 
 ```bash
-ioping -c 10 /var
-ioping -c 10 /home
+sudo ioping -c 10 /var
+sudo ioping -c 10 /home
 ioping -c 10 /data
 ```
 
@@ -219,7 +219,7 @@ ioping -J -c 10 /data > ioping.json
 ### 기본 지연시간
 
 ```bash
-ioping -c 10 /var
+sudo ioping -c 10 /var
 ```
 
 ### 캐시 영향을 줄인 작은 랜덤 I/O

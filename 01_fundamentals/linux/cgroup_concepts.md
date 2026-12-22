@@ -299,6 +299,8 @@ cat /sys/fs/cgroup/mygroup/io.max
 ```bash
 # 기본값 100, 범위 1~10000
 # 값이 높을수록 I/O 경합 시 더 많은 대역폭 할당
+# 가중치는 root의 io.cost.qos에서 해당 디스크의 iocost를 켜야 적용됨 (커널 기본은 꺼짐)
+# BFQ 스케줄러를 쓰는 장치는 io.bfq.weight 사용
 
 # 전체 디바이스 기본 가중치 설정
 echo "default 200" > /sys/fs/cgroup/mygroup/io.weight
@@ -558,7 +560,9 @@ sudo systemd-run --scope -p MemoryMax=256M -p CPUQuota=50% stress --cpu 4
 # libcgroup 2.0(2021)부터 cgexec 등 도구가 cgroup v2를 지원 — 이전 버전은 v1 전용
 sudo apt install cgroup-tools stress
 sudo cgcreate -g cpu,memory:mytest   # cgexec는 그룹을 만들지 않음
-sudo cgexec -g cpu,memory:mytest stress --cpu 4 --vm 1 --vm-bytes 512M
+sudo cgset -r cpu.max="50000 100000" -r memory.max=1G mytest   # 제한값 설정 (없으면 무제한)
+sudo cgexec -g cpu,memory:mytest stress --cpu 4 --vm 1 --vm-bytes 512M --timeout 60s
+sudo cgdelete -g cpu,memory:mytest
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -606,8 +610,8 @@ services:
     volumes:
       - /sys/fs/cgroup:/sys/fs/cgroup:rw       # cgroup 파일시스템 마운트
     tmpfs:
-      - /run                                   # systemd runtime 디렉토리
-      - /run/lock                              # lock 파일 디렉토리
+      - /run                                   # systemd runtime 디렉터리
+      - /run/lock                              # lock 파일 디렉터리
 ```
 
 | 옵션                            | 필요 이유                                                |

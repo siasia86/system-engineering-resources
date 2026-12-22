@@ -260,7 +260,7 @@ perf stat -e cache-misses,cache-references,L1-dcache-load-misses ./myapp
 ```bash
 # 스레드별 분석
 perf record -g --call-graph dwarf ./multithread_app
-perf report --sort comm,dso,symbol
+perf report --sort pid,comm,dso,symbol    # pid 키는 TID별이라 이름이 같은 스레드도 구분됨
 ```
 
 ### 예제 4: 시스템 전체 분석
@@ -279,7 +279,7 @@ perf report --sort cpu,comm,dso,symbol
 # 함수 진입 추적 (uprobe 그룹 이름은 probe_<실행 파일 이름>)
 sudo perf probe -x ./myapp function_name
 sudo perf record -e probe_myapp:function_name ./myapp
-perf script
+sudo perf script
 ```
 
 [⬆ 목차로 돌아가기](#목차)

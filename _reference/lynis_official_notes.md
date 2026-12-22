@@ -48,7 +48,7 @@ sources:
 
 ## 5. 프로필
 
-- `default.prf`는 고치지 말고 바꿀 값만 같은 디렉토리의 `custom.prf`에 두라고 파일 머리말에 적혀 있습니다. 프로필 탐색 순서 `/usr/local/etc/lynis`, `/etc/lynis`, `/usr/local/lynis`, `.`(`include/functions`의 DiscoverProfiles). 프로필은 엄격하게 검사합니다.
+- `default.prf`는 고치지 말고 바꿀 값만 같은 디렉터리의 `custom.prf`에 두라고 파일 머리말에 적혀 있습니다. 프로필 탐색 순서 `/usr/local/etc/lynis`, `/etc/lynis`, `/usr/local/lynis`, `.`(`include/functions`의 DiscoverProfiles). 프로필은 엄격하게 검사합니다.
 - 기본값: `error-on-warnings=no`, `machine-role=server`, `quick=yes`, `test-scan-mode=full`, `skip-plugins=no`, `upload=no`. `skip-test=SSH-7408` 또는 `skip-test=SSH-7408:permitrootlogin` 형식. `config-data=sysctl;...` 줄로 기대 커널 값 정의.
 
 ## 6. 보고서와 Hardening index

@@ -78,7 +78,7 @@ CVE-2026-43503   skbuff clone (DirtyClone)   — JFrog + @v4bel   (2026-05-23)
 - Race condition 불필요 — 결정론적 익스플로잇
 - 디스크 파일 무변경 → 캐시에서 밀려나거나 재부팅한 뒤에는 AIDE/Tripwire 등 파일 무결성 도구로 찾을 수 없음(변조된 page가 캐시에 있는 동안에는 `read()`가 page cache를 읽으므로 해시 불일치로 탐지 가능, [Copy Fail FAQ](https://copy.fail/) 기준 동일 원리)
 - 재부팅 시 page cache 초기화 → 익스플로잇 흔적 소멸
-- AppArmor 비특권 user namespace 제한은 **부분적** 완화만 제공
+- AppArmor 비권한 user namespace 제한은 **부분적** 완화만 제공
 
 [⬆ 목차로 돌아가기](#목차)
 

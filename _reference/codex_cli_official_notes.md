@@ -82,14 +82,14 @@ API key와 `~/.codex/auth.json`은 자격증명으로 취급하며 commit·채�
 - `/review`: working tree·commit·base branch 검토.
 - `/compact`: 대화 이력을 요약해 context token 절약.
 - `/resume`: 저장된 세션 재개.
-- `codex resume --last`: 현재 작업 디렉토리의 최근 세션 재개.
+- `codex resume --last`: 현재 작업 디렉터리의 최근 세션 재개.
 - `codex fork --last`: 최근 세션을 새 대화로 분기.
 - `/exit` 또는 `/quit`: CLI 종료.
 
 ## 5. 샌드박스 및 승인
 
 - `read-only`: 파일 읽기와 샌드박스 안의 명령 실행은 허용하고 파일 수정을 제한. 승인 필요 여부는 별도 승인 정책에 따라 결정.
-- `workspace-write`: 작업 디렉토리 안에서 수정과 일반 명령을 허용하는 기본적인 로컬 작업 모드.
+- `workspace-write`: 작업 디렉터리 안에서 수정과 일반 명령을 허용하는 기본적인 로컬 작업 모드.
 - `danger-full-access`: 파일시스템·네트워크 경계를 제거하므로 통제된 환경에서만 사용.
 - 일반 권장 조합: `--sandbox workspace-write --ask-for-approval on-request`.
 - `approval_policy = "never"`는 승인 프롬프트를 생략하며 샌드박스를 해제하지 않음. 추가 권한이 필요한 작업은 거부될 수 있음.
@@ -115,15 +115,15 @@ API key와 `~/.codex/auth.json`은 자격증명으로 취급하며 commit·채�
 ## 7. 설정 및 지침 파일
 
 - 사용자 설정: `$CODEX_HOME/config.toml`. 기본 `CODEX_HOME`은 `~/.codex`이며 사용자는 명령을 실행하는 OS 계정.
-- 신뢰된 프로젝트 설정: 프로젝트 루트부터 현재 작업 디렉토리까지의 `.codex/config.toml`. 같은 키는 현재 디렉토리에 가까운 설정이 우선.
+- 신뢰된 프로젝트 설정: 프로젝트 루트부터 현재 작업 디렉터리까지의 `.codex/config.toml`. 같은 키는 현재 디렉터리에 가까운 설정이 우선.
 - 설정 profile: `$CODEX_HOME/<name>.config.toml`을 `--profile <name>`으로 선택. 권한 profile 선택과는 별도.
 - 기본값 우선순위: CLI flag·`--config` → 프로젝트 설정 → 선택한 profile → 사용자 설정 → 전달된 클라우드 관리 기본값 → system 설정 → 내장 기본값. 조직의 강제 요구사항은 별도 적용.
 - 프로젝트 설정에서는 `model_provider`, `model_providers`, `notify`, `profile`, `otel` 등 일부 키를 덮어쓸 수 없음. 전체 목록은 [공식 설정 레퍼런스](https://learn.chatgpt.com/docs/config-file/config-reference) 확인.
 - 주요 키: `model`, `approval_policy`, `sandbox_mode`, `sandbox_workspace_write.writable_roots`.
 - 자동 compaction threshold: `model_auto_compact_token_limit`. 미지정 시 모델 기본값 사용. `/status`가 모든 설정 키를 표시한다고 가정하지 않음.
 - 사용자 지침: `$CODEX_HOME`의 `AGENTS.override.md`를 우선 탐색하고 없으면 `AGENTS.md` 탐색.
-- 프로젝트 지침: 프로젝트 루트(보통 Git root)부터 현재 디렉토리까지 탐색. 루트를 찾지 못하면 현재 디렉토리만 확인.
-- 각 디렉토리에서 `AGENTS.override.md` → `AGENTS.md` → 설정한 fallback 이름 순으로 최대 한 파일 선택. 빈 파일 제외. 상위 지침 뒤에 하위 지침 결합.
+- 프로젝트 지침: 프로젝트 루트(보통 Git root)부터 현재 디렉터리까지 탐색. 루트를 찾지 못하면 현재 디렉터리만 확인.
+- 각 디렉터리에서 `AGENTS.override.md` → `AGENTS.md` → 설정한 fallback 이름 순으로 최대 한 파일 선택. 빈 파일 제외. 상위 지침 뒤에 하위 지침 결합.
 - `project_doc_max_bytes`는 지침 읽기 제한. [AGENTS.md 안내](https://learn.chatgpt.com/docs/agent-configuration/agents-md)는 결합 크기 제한과 기본값 32 KiB를, [고급 설정 안내](https://learn.chatgpt.com/docs/config-file/config-advanced#project-instructions-discovery)는 파일별 제한을 설명하여 공식 문서 간 표현이 다름(확인일 2026-12-08). 프로젝트 지침 합계를 32 KiB 이내로 유지하도록 권장하며, 더 큰 지침은 설치 버전의 탐색·절단 동작을 별도 검증.
 - Skills: 시스템 Skills는 기본 제공. 추가 Skills는 별도 설치·배치. 시작 시 이름·설명 등 메타데이터를 읽고, 선택한 Skill의 본문을 로드. 로컬 경로는 repository `.agents/skills/`, 사용자 `$HOME/.agents/skills/`, admin `/etc/codex/skills/`.
 - MCP: 로컬 프로세스는 STDIO, URL 서버는 Streamable HTTP. `codex mcp add`는 사용자 설정에 등록. 프로젝트 전용 설정은 신뢰된 프로젝트의 `.codex/config.toml`에 배치.
@@ -139,7 +139,7 @@ API key와 `~/.codex/auth.json`은 자격증명으로 취급하며 commit·채�
 - 호출: Codex CLI·IDE에서는 `/skills`로 확인하거나 `$skill-name`으로 명시적으로 선택합니다. 암묵적 선택은 `description`에 의존하므로 적용할 요청과 제외할 요청을 구체적으로 작성합니다.
 - 갱신(2026-12-21): Build skills 문서는 "Starting in version 0.176.0, Codex CLI omits skill descriptions from the model's initial skill list by default."라고 적습니다. 0.176.0부터 처음 목록에는 이름과 위치만 들어가므로 작업이 description에만 나오면 skill을 명시하거나 작업을 나타내는 이름을 붙이라고 안내합니다. 설명을 다시 넣으려면 `~/.codex/config.toml`의 `[features]`에 `omit_skill_descriptions = false`를 두고 재시작합니다(https://learn.chatgpt.com/docs/build-skills).
 - 갱신(2026-12-21): Hooks 문서(https://developers.openai.com/codex/hooks, https://learn.chatgpt.com/docs/hooks로 이동)는 hooks가 기본으로 켜져 있고 `[features] hooks = false`로 끈다고 적습니다(`codex_hooks`는 deprecated alias). `hooks.json` 위치는 `/etc/codex/hooks.json`, `$CODEX_HOME/hooks.json`, 신뢰한 project의 `.codex/hooks.json`이며 `config.toml`의 `[hooks]`에도 선언할 수 있습니다. 관리되지 않는 hook은 검토·신뢰한 뒤 실행되고, CLI의 `/hooks`에서 검토·신뢰·비활성화합니다. 이벤트는 `PreToolUse`·`PermissionRequest`·`PostToolUse`·`PreCompact`·`PostCompact`·`UserPromptSubmit`·`SubagentStop`·`Stop`·`PreModelRequest`·`PostModelRequest`·`Interrupt`·`SessionStart`·`SubagentStart`·`SessionEnd`입니다.
-- 로컬 위치: repository `.agents/skills/`, 사용자 `$HOME/.agents/skills/`, admin `/etc/codex/skills/`, Codex 기본 제공 system skill. repository는 현재 디렉토리부터 Git root까지 탐색합니다. 동일한 `name`은 자동 병합하지 않습니다.
+- 로컬 위치: repository `.agents/skills/`, 사용자 `$HOME/.agents/skills/`, admin `/etc/codex/skills/`, Codex 기본 제공 system skill. repository는 현재 디렉터리부터 Git root까지 탐색합니다. 동일한 `name`은 자동 병합하지 않습니다.
 - 설치 도구 경로: 공식 Build skills 문서의 사용자 위치는 `~/.agents/skills/`이며, Vercel skills CLI의 agent 경로 표도 Codex 전역 경로를 `~/.agents/skills/`로 안내합니다(확인일 2026-12-08). 다른 설치 도구는 목적지가 다를 수 있으므로 설치 목적지와 Codex의 실제 발견 결과를 각각 확인합니다.
 - 선택 메타데이터: `agents/openai.yaml`에서 표시 이름·기본 요청·도구 의존성을 설정합니다. `policy.allow_implicit_invocation: false`는 암묵적 선택을 막으며 명시적 호출은 유지합니다.
 - 로컬 비활성화: 공식 Build skills 예제는 `~/.codex/config.toml`의 `[[skills.config]]`에 skill의 `SKILL.md` 절대 경로와 `enabled = false`를 지정합니다. 설정 파일 변경 후 Codex를 재시작합니다.

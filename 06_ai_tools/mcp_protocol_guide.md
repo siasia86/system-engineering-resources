@@ -24,12 +24,13 @@ MCP는 [JSON-RPC 2.0](https://www.jsonrpc.org/specification) 메시지로 통신
 
 사양은 날짜 형식의 버전 번호를 씁니다. 최신 버전은 `2026-07-28`이고, 직전 버전은 `2025-11-25`입니다(확인일 2026-12-08).
 
-| 버전         | 주요 특징                                                               |
-|--------------|-------------------------------------------------------------------------|
-| `2024-11-05` | 첫 공개 버전, HTTP+SSE 전송                                             |
-| `2025-03-26` | Streamable HTTP 도입, HTTP+SSE는 폐기 예정으로 전환                     |
-| `2025-11-25` | `initialize` 핸드셰이크와 `Mcp-Session-Id` 세션을 쓰는 마지막 버전      |
-| `2026-07-28` | 상태 없는(stateless) 구조, `server/discover` 추가, 세션·GET 스트림 제거 |
+| 버전         | 주요 특징                                                                |
+|--------------|--------------------------------------------------------------------------|
+| `2024-11-05` | 첫 공개 버전, HTTP+SSE 전송                                              |
+| `2025-03-26` | Streamable HTTP 도입, HTTP+SSE는 폐기 예정으로 전환                      |
+| `2025-06-18` | Elicitation·구조화된 도구 출력 추가, MCP 서버를 OAuth 리소스 서버로 분류 |
+| `2025-11-25` | `initialize` 핸드셰이크와 `Mcp-Session-Id` 세션을 쓰는 마지막 버전       |
+| `2026-07-28` | 상태 없는(stateless) 구조, `server/discover` 추가, 세션·GET 스트림 제거  |
 
 `2026-07-28` 버전의 핵심 변화는 다음과 같습니다(공식 changelog 기준).
 
@@ -269,14 +270,14 @@ npx @modelcontextprotocol/inspector --server-url https://mcp.example.com/mcp --t
 
 증상별 확인 순서는 다음과 같습니다.
 
-| 증상                        | 먼저 볼 곳                                                    |
-|-----------------------------|---------------------------------------------------------------|
-| stdio 서버가 연결 직후 끊김 | 서버가 stdout에 로그를 쓰는지, 실행 경로·인터프리터 버전 번호 |
-| HTTP 서버가 400 반환        | `MCP-Protocol-Version`·`Mcp-Method` 헤더, 버전 번호 불일치    |
-| HTTP 서버가 403 반환        | `Origin` 검증 규칙, 토큰 scope                                |
-| 응답이 늦게 몰려서 도착     | 프록시 버퍼링, `X-Accel-Buffering` 헤더                       |
-| 도구가 목록에 보이지 않음   | 도구 정의의 스키마 오류, 클라이언트 쪽 허용 목록              |
-| 401 반복                    | Protected Resource Metadata URL, 토큰 audience                |
+| 증상                        | 먼저 볼 곳                                                 |
+|-----------------------------|------------------------------------------------------------|
+| stdio 서버가 연결 직후 끊김 | 서버가 stdout에 로그를 쓰는지, 실행 경로·인터프리터 버전   |
+| HTTP 서버가 400 반환        | `MCP-Protocol-Version`·`Mcp-Method` 헤더, 버전 번호 불일치 |
+| HTTP 서버가 403 반환        | `Origin` 검증 규칙, 토큰 scope                             |
+| 응답이 늦게 몰려서 도착     | 프록시 버퍼링, `X-Accel-Buffering` 헤더                    |
+| 도구가 목록에 보이지 않음   | 도구 정의의 스키마 오류, 클라이언트 쪽 허용 목록           |
+| 401 반복                    | Protected Resource Metadata URL, 토큰 audience             |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -330,6 +331,6 @@ npx @modelcontextprotocol/inspector --server-url https://mcp.example.com/mcp --t
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

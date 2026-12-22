@@ -138,14 +138,14 @@ z project
 
 ```bash
 z company project
-z work
+z work project
 z documents
 ```
 
 자주 쓰는 기본 명령은 다음과 같습니다.
 
 ```bash
-z -                  이전 디렉토리로 이동
+z -                  이전 디렉터리로 이동
 zoxide query -l      학습된 경로 목록 출력
 zoxide add ~/project 경로를 직접 등록
 zoxide remove ~/project 경로를 제거

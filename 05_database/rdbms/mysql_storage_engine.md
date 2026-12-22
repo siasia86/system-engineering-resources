@@ -522,12 +522,12 @@ SELECT * FROM log_all WHERE ts >= '2025-01-01';
 
 MySQL 공식 문서는 MERGE의 대안으로 파티셔닝을 안내합니다.
 
-| 비교 항목   | MERGE                 | 파티셔닝 (InnoDB)        |
-|-------------|-----------------------|--------------------------|
-| 하위 엔진   | MyISAM만              | InnoDB 등 다양           |
-| 트랜잭션    | 미지원                | 지원                     |
-| 파티션 제거 | 불가                  | 가능 (partition pruning) |
-| 관리        | 수동 테이블 추가/제거 | DDL로 파티션 추가/제거   |
+| 비교 항목     | MERGE                 | 파티셔닝 (InnoDB)        |
+|---------------|-----------------------|--------------------------|
+| 하위 엔진     | MyISAM만              | InnoDB 등 다양           |
+| 트랜잭션      | 미지원                | 지원                     |
+| 파티션 프루닝 | 불가                  | 가능 (partition pruning) |
+| 관리          | 수동 테이블 추가/제거 | DDL로 파티션 추가/제거   |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -809,7 +809,7 @@ SET GLOBAL innodb_io_capacity_max = 40000;
 
 ALTER TABLE large_table ENGINE = InnoDB;
 
--- 완료 후 원복
+-- 완료 후 원복 (바꾸기 전에 SHOW VARIABLES로 적어 둔 값으로. 아래는 8.4 기본값)
 SET GLOBAL innodb_io_capacity = 10000;
 SET GLOBAL innodb_io_capacity_max = 20000;
 ```

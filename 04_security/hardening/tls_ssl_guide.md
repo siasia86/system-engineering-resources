@@ -50,7 +50,7 @@ Client                          Server
 # 개인키 생성 (RSA 4096)
 openssl genrsa -out server.key 4096
 
-# 개인키 생성 (ECDSA P-256, 권장)
+# 개인키 생성 (ECDSA P-256, 권장. 위 RSA와 둘 중 하나만 실행)
 openssl ecparam -name prime256v1 -genkey -noout -out server.key
 
 # CSR 생성
@@ -59,6 +59,7 @@ openssl req -new -key server.key -out server.csr \
     -addext "subjectAltName=DNS:example.com"
 
 # 자체 서명 인증서 생성 (테스트용, 365일)
+# server.key를 새로 만들어 덮어쓰므로, 위 CSR을 CA에 제출할 때는 실행하지 않음(키와 CSR이 어긋남)
 openssl req -x509 -newkey rsa:4096 -keyout server.key -out server.crt \
     -days 365 -nodes -subj "/CN=example.com" \
     -addext "subjectAltName=DNS:example.com"

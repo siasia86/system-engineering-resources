@@ -94,10 +94,10 @@ CREATE DATABASE mydb
     ICU_LOCALE 'en-US'          -- OS locale 불필요, ICU 내장 데이터 사용
     TEMPLATE template0;
 
--- 간편 방식 (libc + C locale — 어디서든 동작)
+-- 간편 방식 (libc + C.UTF-8 — 대부분의 Linux에서 동작)
 CREATE DATABASE mydb
     ENCODING 'UTF8'
-    LOCALE 'C.UTF-8'            -- C locale은 모든 환경에서 존재
+    LOCALE 'C.UTF-8'            -- C.UTF-8은 OS가 제공해야 함 (C/POSIX는 항상 있음)
     TEMPLATE template0;
 ```
 
@@ -586,7 +586,10 @@ DELETE FROM users WHERE id = 1;
 -- 패스워드 변경
 ALTER USER secureuser123 WITH ENCRYPTED PASSWORD '<NEW_PASSWORD>';
 
--- 계정 삭제
+-- 계정 삭제 (4-3처럼 권한을 준 계정은 그대로 DROP하면 의존 객체 오류)
+-- DROP OWNED BY는 그 계정 소유 객체도 지우므로 소유 객체가 없는지 먼저 확인. 권한을 준 DB마다 실행
+\c mydb
+DROP OWNED BY secureuser123;
 DROP USER secureuser123;
 ```
 

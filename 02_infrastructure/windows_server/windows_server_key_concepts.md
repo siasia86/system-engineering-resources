@@ -187,14 +187,14 @@ Get-ComputerInfo | Format-List WindowsProductName, OSDisplayVersion
 
 권장 배치:
 
-| 환경                                    | 권장 파일 시스템 | 이유                                                              |
-|-----------------------------------------|------------------|-------------------------------------------------------------------|
-| OS·부팅 볼륨, 범용 파일 서버            | NTFS             | 범용·호환성, ReFS는 부팅 불가                                     |
-| Storage Spaces Direct (가상화 워크로드) | **ReFS**         | Microsoft 권장: mirror-accelerated parity, block clone, 자동 복구 |
-| Storage Spaces (공유 SAS, 아카이브)     | ReFS             | 미러·패리티 사본으로 손상 자동 복구                               |
-| SAN 기반 CSV (Hyper-V VM 저장소)        | **NTFS**         | ReFS CSV는 Direct I/O를 쓰지 않음                                 |
-| SAN에서 thin provisioning·TRIM·ODX 필요 | NTFS             | ReFS는 해당 기능을 Storage Spaces에서만 지원                      |
-| 백업 대상                               | ReFS             | Block clone으로 합성 전체 백업 가속                               |
+| 환경                                    | 권장 파일 시스템 | 이유                                                                    |
+|-----------------------------------------|------------------|-------------------------------------------------------------------------|
+| OS·부팅 볼륨, 범용 파일 서버            | NTFS             | 범용·호환성, ReFS는 부팅 불가                                           |
+| Storage Spaces Direct (가상화 워크로드) | **ReFS**         | Microsoft 권장: mirror-accelerated parity, block clone, 자동 복구       |
+| Storage Spaces (공유 SAS, 아카이브)     | ReFS             | 미러·패리티 사본으로 손상 자동 복구. 공유 SAS 구성은 2019부터 개발 중단 |
+| SAN 기반 CSV (Hyper-V VM 저장소)        | **NTFS**         | ReFS CSV는 Direct I/O를 쓰지 않음                                       |
+| SAN에서 thin provisioning·TRIM·ODX 필요 | NTFS             | ReFS의 thin provisioning·TRIM은 Storage Spaces 전용이고 ODX는 미지원    |
+| 백업 대상                               | ReFS             | Block clone으로 합성 전체 백업 가속                                     |
 
 ---
 
@@ -1102,10 +1102,10 @@ AD DS는 일부 작업을 단일 DC에서만 처리합니다. 이 역할을 FSMO
 
 ### 인증 프로토콜
 
-| 프로토콜     | 사용 환경                      | 특징                                                           |
-|--------------|--------------------------------|----------------------------------------------------------------|
-| **Kerberos** | 도메인 환경 (기본)             | 티켓 기반, 상호 인증, 안전                                     |
-| **NTLM**     | 워크그룹, 레거시, IP 직접 접속 | Challenge-Response, 서버 신원 미검증. 폐기 예정(NTLMv1은 제거) |
+| 프로토콜     | 사용 환경                      | 특징                                                                          |
+|--------------|--------------------------------|-------------------------------------------------------------------------------|
+| **Kerberos** | 도메인 환경 (기본)             | 티켓 기반, 상호 인증, 안전                                                    |
+| **NTLM**     | 워크그룹, 레거시, IP 직접 접속 | Challenge-Response, 서버 신원 미검증. deprecated 상태(NTLMv1은 2025에서 제거) |
 
 ```text
 Kerberos 인증 흐름
@@ -1176,7 +1176,7 @@ Get-ADComputer -Filter * | Select-Object Name, OperatingSystem
 
 ## 11. Windows Server 2025 주요 변경
 
-이 문서 각 절에 흩어진 2025 변경을 한곳에 모았습니다. 에디션·라이선스 쪽 변경(PAYG, Arc Hotpatch 등)은 에디션 문서를 참고합니다.
+2025 변경을 한곳에 모았습니다. 업그레이드 경로·Network ATC처럼 이 표에만 있는 항목도 있습니다. 에디션·라이선스 쪽 변경(PAYG, Arc Hotpatch 등)은 에디션 문서를 참고합니다.
 
 | 영역       | 변경                                                                       | 관련 절                                         |
 |------------|----------------------------------------------------------------------------|-------------------------------------------------|

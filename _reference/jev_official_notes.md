@@ -57,6 +57,8 @@ TypeSafe AI 공식 문서 기준입니다(확인일 2026-12-08). Jev는 입력 �
 
 Jev 1.14.0은 2026-10-14에 출시되었고, 현재 미리보기 판이 없어 `jev-preview`는 `jev-latest`와 같은 모델을 가리킵니다. `TypeSafe-Danger-Zone-Long-Context: true` 헤더로 두 제한을 262k로 늘릴 수 있으나 공식 문서는 긴 문맥이 느리고 정확도가 낮다고 안내합니다. 이미지와 Box 질문은 기본으로 꺼져 있어 요청마다 `TypeSafe-Danger-Zone-Images: true` 헤더가 필요합니다. 이미지 입력과 긴 문맥은 1.13에서도 동작하며, Box 질문은 1.14가 필요합니다. [Models](https://docs.typesafe.ai/models), [Model changelog](https://docs.typesafe.ai/changelog), [Images](https://docs.typesafe.ai/images).
 
+갱신(2026-12-22): 공식 모델 페이지에 `jev-1.16.0`(LTSafe, 2026-12-16 출시, 적어도 2028-12-16까지 제공)이 추가되었고 `jev-preview`는 이 판을, `jev-latest`는 `jev-1.14.0`을 가리킵니다. 위 표와 문단의 `jev-preview` 설명은 2026-12-08 기준입니다. [Models](https://docs.typesafe.ai/models).
+
 속도 제한은 공식 문서에서도 유동적인 값으로 설명하므로 배포 시 재확인합니다. 별칭 대신 버전 ID를 지정하면 모델 변경에 따른 회귀 평가 시점을 관리할 수 있습니다.
 
 ## 3. 질문과 응답

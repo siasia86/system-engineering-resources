@@ -21,8 +21,8 @@
 ```text
  Sender                                                            Recipient
  [ Mail client ] --587/465 SMTP--> [ Sending ] --25 SMTP--> [Receiving] --IMAP 993/POP3 995--> [ Mail client ]
-   (MUA)          submit(auth)     (MSA/MTA)   MX lookup,    (MTA → MDA)   read mbox(auth)         (MUA)
-                                               then relay    store in mbox
+   (MUA)          submit(auth)     (MSA/MTA)   MX lookup,    (MTA → MDA)   read mail(auth)         (MUA)
+                                               then relay    store Maildir
 ```
 
 | 구성 요소 | 하는 일                                               | 예                                |

@@ -173,7 +173,7 @@ project_id      → string → project_id
 
 ```
 Field: created_at   → Group by
-Field: id           → Count
+Field: event_id     → Count
 ```
 
 결과:
@@ -186,8 +186,9 @@ date        | count
 
 **Transform 탭 추가 설정:**
 
-1. `Group by` → `created_at`: Group by / `id`: Count
-2. `Convert field type` → `created_at` → Time
+1. `Convert field type` → `created_at` → Time
+2. `Format time` → `created_at`, 출력 형식 `YYYY-MM-DD` (날짜만 남김. 이 단계가 없으면 시각이 같은 이벤트끼리만 묶임)
+3. `Group by` → `created_at`: Group by / `event_id`: Count
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -260,7 +261,7 @@ Color:      Fixed → Green
 
 ## 6. 그룹별 분리
 
-쿼리를 여러 개 추가하여 그룹/사용자별로 분리합니다. 그룹 이벤트 엔드포인트가 없으므로 그룹은 소속 프로젝트별 쿼리로, 사용자는 사용자 ID별 쿼리로 나눕니다. 프로젝트 ID는 `/groups/<group_id>/projects`, 사용자 ID는 `/groups/<group_id>/members`로 확인합니다.
+쿼리를 여러 개 추가하여 그룹/사용자별로 분리합니다. 그룹 이벤트 엔드포인트가 없으므로 그룹은 소속 프로젝트별 쿼리로, 사용자는 사용자 ID별 쿼리로 나눕니다. 프로젝트 ID는 `/groups/<group_id>/projects`, 사용자 ID는 `/groups/<group_id>/members`로 확인합니다. `/members`는 직접 멤버만 돌려주므로 상위 그룹에서 상속한 멤버까지 보려면 `/groups/<group_id>/members/all`을 씁니다.
 
 ```
 # group (one query per project in the group)

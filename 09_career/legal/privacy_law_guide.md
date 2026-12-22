@@ -688,22 +688,22 @@ Incident occurs
 
 아래 링크는 개인정보보호위원회의 출처 게시물입니다. 원문 사본은 이 저장소에 두지 않습니다.
 
-| 문서                                  | 형식 | 다운로드                                                                                                   | 저작권                                           |
-|---------------------------------------|------|------------------------------------------------------------------------------------------------------------|--------------------------------------------------|
-| 개인정보 유출등 대응 매뉴얼 (초안)    | PDF  | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12399) | 🟡 무단전재 금지 · 인용 시 출처 표기 (로컬 전용) |
-| 과징금 투자감경제도 안내서 (초안)     | PDF  | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12398) | 🟡 무단전재 금지 · 인용 시 출처 표기 (로컬 전용) |
-| 개인정보보호위원회 직제 시행규칙 개정 | PDF  | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12370) | ✅ 공공기관 행정문서                             |
-| 징계권고기준 제정안 공고문            | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12311) | ✅ 공공기관 행정문서                             |
-| 징계권고기준 제정안 본문              | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12311) | ✅ 공공기관 행정문서                             |
-| 징계권고기준 조문별 제개정 이유서     | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12311) | ✅ 공공기관 행정문서                             |
-| 공표 및 공표명령 지침 제정안          | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12312) | ✅ 공공기관 행정문서                             |
-| 공표명령 지침 공고문                  | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12312) | ✅ 공공기관 행정문서                             |
-| 시행령 개정 입법예고 공고             | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12216) | ✅ 공공기관 행정문서                             |
-| 시행령 개정 법령안                    | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12216) | ✅ 법령 관련 (저작권법 제7조 제1호)              |
-| CPO 경력 인정 고시 개정안             | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12244) | ✅ 공공기관 행정문서                             |
-| 국경 간 CBPR 지침 행정예고문          | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12376) | ✅ 공공기관 행정문서                             |
-| 국경 간 CBPR 개정 이유서              | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12376) | ✅ 공공기관 행정문서                             |
-| 국경 간 CBPR 개정안 전문              | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12376) | ✅ 공공기관 행정문서                             |
+| 문서                                  | 형식 | 다운로드                                                                                                   | 저작권                               |
+|---------------------------------------|------|------------------------------------------------------------------------------------------------------------|--------------------------------------|
+| 개인정보 유출등 대응 매뉴얼 (초안)    | PDF  | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12399) | 🟡 무단전재 금지 · 인용 시 출처 표기 |
+| 과징금 투자감경제도 안내서 (초안)     | PDF  | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12398) | 🟡 무단전재 금지 · 인용 시 출처 표기 |
+| 개인정보보호위원회 직제 시행규칙 개정 | PDF  | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12370) | ✅ 공공기관 행정문서                 |
+| 징계권고기준 제정안 공고문            | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12311) | ✅ 공공기관 행정문서                 |
+| 징계권고기준 제정안 본문              | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12311) | ✅ 공공기관 행정문서                 |
+| 징계권고기준 조문별 제개정 이유서     | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12311) | ✅ 공공기관 행정문서                 |
+| 공표 및 공표명령 지침 제정안          | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12312) | ✅ 공공기관 행정문서                 |
+| 공표명령 지침 공고문                  | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12312) | ✅ 공공기관 행정문서                 |
+| 시행령 개정 입법예고 공고             | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12216) | ✅ 공공기관 행정문서                 |
+| 시행령 개정 법령안                    | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12216) | ✅ 법령 관련 (저작권법 제7조 제1호)  |
+| CPO 경력 인정 고시 개정안             | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12244) | ✅ 공공기관 행정문서                 |
+| 국경 간 CBPR 지침 행정예고문          | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12376) | ✅ 공공기관 행정문서                 |
+| 국경 간 CBPR 개정 이유서              | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12376) | ✅ 공공기관 행정문서                 |
+| 국경 간 CBPR 개정안 전문              | HWPX | [pipc.go.kr](https://pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS061&mCode=C010010000&nttId=12376) | ✅ 공공기관 행정문서                 |
 
 [⬆ 목차로 돌아가기](#목차)
 

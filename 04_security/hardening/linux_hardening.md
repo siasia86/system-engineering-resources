@@ -94,7 +94,7 @@ stat /etc/shadow    # 640 또는 000
 stat /etc/sudoers   # 440
 
 # SUID/SGID 파일 목록 확인
-find / -perm /4000 -o -perm /2000 2>/dev/null | grep -v proc
+find / \( -perm -4000 -o -perm -2000 \) -not -path "/proc/*" 2>/dev/null
 
 # world-writable 파일 확인
 find / -perm -002 -not -type l -not -path "/proc/*" -not -path "/sys/*" 2>/dev/null
@@ -113,7 +113,7 @@ find / -perm -002 -not -type l -not -path "/proc/*" -not -path "/sys/*" 2>/dev/n
 sudo apt install auditd audispd-plugins   # Ubuntu
 sudo yum install audit                    # RHEL/CentOS
 
-# 주요 감사 규칙 (/etc/audit/rules.d/audit.rules)
+# 주요 감사 규칙 (/etc/audit/rules.d/audit.rules). 시스템 호출 줄은 64비트 예이며 32비트는 b32 규칙을 쌍으로 추가
 -w /etc/passwd -p wa -k identity
 -w /etc/shadow -p wa -k identity
 -w /etc/sudoers -p wa -k sudoers
@@ -170,7 +170,7 @@ sudo faillock --user Secureuser123 --reset
 # 신규 계정 기본값: 비밀번호 만료 후 90일이 지나면 계정 비활성화 (기존 계정은 chage -I)
 sudo useradd -D -f 90
 
-# 잠긴(L)·비밀번호 없는(NP) 계정 확인
+# 잠긴(L)·비밀번호 없는(NP) 계정 확인 (Debian·Ubuntu의 passwd 기준)
 sudo passwd -S -a | awk '$2 != "P"'
 ```
 

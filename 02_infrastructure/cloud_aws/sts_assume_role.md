@@ -415,6 +415,7 @@ export AWS_SESSION_TOKEN=...
 aws s3 ls s3://my-bucket/
 
 # 4. 업로드 확인 (SSE-KMS 명시)
+echo test > test.txt
 aws s3 cp test.txt \
   s3://my-bucket/test.txt \
   --sse aws:kms \

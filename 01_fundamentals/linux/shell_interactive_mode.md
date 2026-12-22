@@ -132,7 +132,7 @@ echo $PATH
 `/etc/profile` 내부에서 `profile.d/*.sh` 를 순회하며 source 합니다.
 
 ```bash
-# /etc/profile 발췌
+# /etc/profile 발췌 (RHEL 계열. Debian·Ubuntu는 아래 i 플래그 분기 없이 source)
 for i in /etc/profile.d/*.sh /etc/profile.d/sh.local; do
     if [ -r "$i" ]; then
         if [ "${-#*i}" != "$-" ]; then
@@ -178,7 +178,7 @@ source /etc/profile.d/local_bin.sh
 
 ```bash
 #!/bin/bash
-# cron 스크립트 상단에 명시적으로 source
+# cron 스크립트 상단에 명시적으로 source (alias는 이것만으로 확장되지 않음, 아래 alias 절 참고)
 source /etc/profile
 # ~/.bashrc에는 의존하지 않음 (Debian·Ubuntu 기본 파일은 non-interactive면 앞부분에서 return)
 

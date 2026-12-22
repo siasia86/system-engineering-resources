@@ -229,7 +229,7 @@ ASN이 있으면 Cloudflare 외에도 직접 제어 가능한 방법이 생깁�
 └───────────────────────────────────────────┘
 ```
 
-- 대부분의 IDC 서비스는 ASN 없이 Cloudflare DNS/Proxy + Spectrum으로 충분
+- 웹 서비스 위주라면 ASN 없이 Cloudflare DNS/Proxy로 충분하고, non-HTTP는 Spectrum을 더함(SSH·Minecraft·RDP 외 임의 포트는 Enterprise, 4-2절)
 - Magic Transit 자체는 ASN 없이 쓸 수 있고(4-3절), ASN은 Magic Transit과 ISP 이중화(BGP 멀티호밍)를 함께 운영할 때 필요
 - DDoS 방어만이 목적이면 ASN 등록보다 Cloudflare 서비스가 비용 대비 효과적
 

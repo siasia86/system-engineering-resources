@@ -58,14 +58,14 @@ Linux Host
 
 SoftEther Server는 단일 프로세스로 여러 프로토콜을 동시에 수신합니다.
 
-| 프로토콜          | 기본 포트     | 클라이언트                              |
-|-------------------|---------------|-----------------------------------------|
-| SoftEther SSL-VPN | TCP 443, 992  | vpnclient (본 문서)                     |
-| OpenVPN           | TCP/UDP 1194  | OpenVPN 클라이언트                      |
-| L2TP/IPsec        | UDP 500, 4500 | Windows/iOS/Android 기본 VPN 클라이언트 |
-| MS-SSTP           | TCP 443       | Windows 기본 VPN 클라이언트             |
-| EtherIP/IPsec     | UDP 500, 4500 | Cisco 라우터 등                         |
-| 관리 (vpncmd)     | TCP 5555      | vpncmd 원격 관리                        |
+| 프로토콜          | 기본 포트     | 클라이언트                                |
+|-------------------|---------------|-------------------------------------------|
+| SoftEther SSL-VPN | TCP 443, 992  | vpnclient (본 문서)                       |
+| OpenVPN           | TCP/UDP 1194  | OpenVPN 클라이언트                        |
+| L2TP/IPsec        | UDP 500, 4500 | Windows/macOS/iOS 기본 (Android 12+ 불가) |
+| MS-SSTP           | TCP 443       | Windows 기본 VPN 클라이언트               |
+| EtherIP/IPsec     | UDP 500, 4500 | Cisco 라우터 등                           |
+| 관리 (vpncmd)     | TCP 5555      | vpncmd 원격 관리                          |
 
 🟡 992 포트는 IANA telnets(Telnet over TLS) 번호를 재활용합니다. 443이 차단된 방화벽 환경에서 대체 포트로 사용합니다.
 
@@ -234,7 +234,7 @@ VPN Client> AccountServerCertSet myconn /LOADCERT:/etc/vpn/server.crt
 VPN Client> AccountServerCertEnable myconn
 
 # 검증 비활성화: 중간자 공격에 노출되므로 시험에만 사용 (자체 서명 서버도 인증서를 등록하면 검증 가능)
-VPN Client> AccountServerCertDisable myconn
+# VPN Client> AccountServerCertDisable myconn
 ```
 
 ### Proxy 경유 연결
@@ -335,6 +335,9 @@ ip route get 10.0.0.1      # 10.0.0.1 패킷이 어느 인터페이스로 나가
 ```bash
 # vpncmd 에서
 VPN Client> AccountDisconnect myconn
+
+# Full Tunnel로 기본 경로를 바꿨다면 쉘에서 원복 (eth0·$GW는 바꾸기 전 값)
+# ip route replace default via "$GW" dev eth0
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -492,11 +495,12 @@ VPN Client> AccountDisconnect my_vpn
 #### 수정 (서버 주소 변경 등)
 
 ```
-# 삭제 후 재생성
+# 접속 대상만 변경 (인증·서버 인증서·재시도 설정은 유지, 새 값은 다음 연결부터 적용)
 VPN Client> AccountDisconnect my_vpn
-VPN Client> AccountDelete my_vpn
-VPN Client> AccountCreate my_vpn /SERVER:new-server.example.com:443 /HUB:VPN /USERNAME:Secureuser123 /NICNAME:vpn0
+VPN Client> AccountSet my_vpn /SERVER:new-server.example.com:443 /HUB:VPN
+# OTP 계정은 새 코드로 패스워드를 다시 설정. 서버 인증서 검증을 켰다면 새 서버 인증서도 등록
 VPN Client> AccountPasswordSet my_vpn /PASSWORD:<PASSWORD><OTP> /TYPE:radius
+VPN Client> AccountConnect my_vpn
 ```
 
 #### 삭제
@@ -592,7 +596,7 @@ ip addr show vpn_vpn0
 
 ### 연결이 반복적으로 끊기는 경우
 
-```bash
+```
 # 1. AccountStatusGet으로 연결 상태 확인
 VPN Client> AccountStatusGet myconn
 
@@ -612,11 +616,15 @@ VPN Client> KeepSet /HOST:keepalive.softether.org:80 /PROTOCOL:udp /INTERVAL:50
 SoftEther Server의 리스너 포트 우선순위 순서로 시도합니다.
 
 ```
-# 443 차단 → 992 시도 (기존 계정의 접속 대상만 변경)
+# 443 차단 → 992 시도 (기존 계정의 접속 대상만 변경, 새 값은 다음 연결부터 적용)
+VPN Client> AccountDisconnect myconn
 VPN Client> AccountSet myconn /SERVER:192.0.2.1:992 /HUB:VPN
+VPN Client> AccountConnect myconn
 
 # 992 차단 → 1194 시도
+VPN Client> AccountDisconnect myconn
 VPN Client> AccountSet myconn /SERVER:192.0.2.1:1194 /HUB:VPN
+VPN Client> AccountConnect myconn
 ```
 
 🟡 포트 변경은 서버가 해당 포트에 리스너를 열어 두고 있는 경우에만 동작합니다.
@@ -662,9 +670,9 @@ ss -tlnp | grep 9930
 
 SoftEther VPN Server는 vpnclient 외에도 OS 기본 VPN 클라이언트로 접속할 수 있습니다.
 
-### L2TP/IPsec (Windows / iOS / Android)
+### L2TP/IPsec (Windows / macOS / iOS)
 
-SoftEther Server에서 L2TP 활성화 후, 각 OS 기본 VPN 클라이언트로 접속합니다.
+SoftEther Server에서 L2TP 활성화 후, 각 OS 기본 VPN 클라이언트로 접속합니다. Android 12 이상에는 내장 L2TP 클라이언트가 없으므로 OpenVPN 클라이언트 등 다른 방식을 씁니다.
 
 | 항목              | 값                |
 |-------------------|-------------------|
@@ -675,7 +683,7 @@ SoftEther Server에서 L2TP 활성화 후, 각 OS 기본 VPN 클라이언트로 
 | 패스워드          | VPN 계정 패스워드 |
 
 ```bash
-# Linux에서 strongSwan으로 L2TP/IPsec 접속 예시
+# Linux strongSwan 예시 (L2TP/IPsec 중 IPsec 구간만)
 apt install -y strongswan xl2tpd
 
 # /etc/ipsec.conf (아래 명령은 ipsec.conf·ipsec.secrets를 덮어쓰므로 먼저 백업. IPsec 구간만이며 xl2tpd·PPP 설정은 별도)
@@ -687,6 +695,8 @@ conn softether-l2tp
   left=%defaultroute
   right=192.0.2.1
   type=transport
+  leftprotoport=17/1701
+  rightprotoport=17/1701
   esp=aes128-sha1-modp1024!
   ike=aes128-sha1-modp1024!
   ikelifetime=8h

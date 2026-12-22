@@ -108,6 +108,8 @@ Windows Server 2025 에디션 비교표 기준입니다. 2022와 다른 항목�
 > S2D, Shielded VM, Network Controller(SDN), SDDC, Failover Cluster, Hotpatch, Generation 2 VM 등의 개념은
 > [windows_server_key_concepts.md](./windows_server_key_concepts.md)를 참고합니다.
 
+🟡 Shielded VM은 Windows Server 2028(프리뷰)의 제거 기능 목록에 있습니다. Shielded VM 때문에 Datacenter를 고를 때는 [개념 문서의 Shielded VM](./windows_server_key_concepts.md#shielded-vm-보호된-가상-머신)을 먼저 확인합니다.
+
 ### 선택 기준
 
 ```text

@@ -312,17 +312,17 @@ sudo pvremove /dev/sdb
 
 ## 9. 장애 대응
 
-| 증상                                    | 확인                                   | 대응                                                                               |
-|-----------------------------------------|----------------------------------------|------------------------------------------------------------------------------------|
-| 부팅 후 LV가 안 보임                    | `vgs`, `lvs`, `lsblk`                  | `vgchange -ay vg_data`로 활성화                                                    |
-| `WARNING: Device for PV ... not found`  | `pvs`에서 `unknown device` 표시        | 디스크 연결 확인. 영구 고장이면 백업에서 복구                                      |
-| 스냅샷 Invalid                          | `lvs`에서 스냅샷 상태 확인             | 스냅샷 삭제 후 크기를 늘려 다시 생성                                               |
-| thin pool 가득 참                       | `lvs -o data_percent,metadata_percent` | VG에 PV 추가 후 `lvextend`로 pool 확장(metadata가 찼으면 `--poolmetadatasize +1G`) |
-| 다른 서버로 디스크 옮긴 뒤 VG 이름 충돌 | `vgs` 결과에 같은 이름 두 개           | `vgrename`(UUID 지정)으로 이름 변경. PV까지 복제한 디스크는 `vgimportclone`        |
+| 증상                                          | 확인                                   | 대응                                                                               |
+|-----------------------------------------------|----------------------------------------|------------------------------------------------------------------------------------|
+| 부팅 후 LV가 안 보임                          | `vgs`, `lvs`, `lsblk`                  | `vgchange -ay vg_data`로 활성화                                                    |
+| `WARNING: Couldn't find device with uuid ...` | `pvs`에서 `[unknown]` 표시             | 디스크 연결 확인. 영구 고장이면 백업에서 복구                                      |
+| 스냅샷 Invalid                                | `lvs`에서 스냅샷 상태 확인             | 스냅샷 삭제 후 크기를 늘려 다시 생성                                               |
+| thin pool 가득 참                             | `lvs -o data_percent,metadata_percent` | VG에 PV 추가 후 `lvextend`로 pool 확장(metadata가 찼으면 `--poolmetadatasize +1G`) |
+| 다른 서버로 디스크 옮긴 뒤 VG 이름 충돌       | `vgs` 결과에 같은 이름 두 개           | `vgrename`(UUID 지정)으로 이름 변경. PV까지 복제한 디스크는 `vgimportclone`        |
 
 LVM 메타데이터는 `/etc/lvm/backup/`(최신)과 `/etc/lvm/archive/`(변경 이력)에 자동 저장됩니다. 실수로 LV를 지운 직후 같은 PV에 새로 쓰기가 없었다면 `vgcfgrestore`로 메타데이터를 되돌려 복구할 가능성이 있습니다.
 
-🟡 `vgcfgrestore`는 VG 메타데이터 전체를 과거 상태로 덮어씁니다. 먼저 `vgcfgrestore --list vg_data`로 시점을 확인하고, 가능하면 디스크 이미지를 떠 둔 뒤 실행합니다.
+🟡 `vgcfgrestore`는 VG 메타데이터 전체를 과거 상태로 덮어씁니다. 먼저 `vgcfgrestore --list vg_data`로 시점을 확인하고, 가능하면 디스크 이미지를 떠 둔 뒤 실행합니다. thin pool이 있는 VG는 `--force` 없이는 복원을 거부하며, 복원한 메타데이터가 thin pool 커널 메타데이터와 정확히 맞지 않으면 데이터를 잃을 수 있습니다.
 
 ```bash
 sudo vgcfgrestore --list vg_data

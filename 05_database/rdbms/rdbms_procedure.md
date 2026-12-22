@@ -402,6 +402,9 @@ BEGIN
 
     START TRANSACTION;  -- 변경과 감사 기록을 함께 반영
     SELECT salary INTO v_old_salary FROM employees WHERE emp_id = p_emp_id FOR UPDATE;
+    IF v_old_salary IS NULL THEN  -- 없는 사번이면 감사 기록을 남기지 않고 중단
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'employee not found';
+    END IF;
 
     UPDATE employees SET salary = p_new_salary WHERE emp_id = p_emp_id;
 

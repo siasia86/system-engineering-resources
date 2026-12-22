@@ -160,7 +160,7 @@ Object 모드와 Edit 모드에서 같습니다.
 | `H`               | 선택 대상 숨기기                                      |
 | `Shift+H`         | 선택하지 않은 대상 숨기기                             |
 | `Alt+H`           | 모두 보이기                                           |
-| `Ctrl+1`~`Ctrl+5` | Subdivision Surface 모디파이어 단계 지정(없으면 추가) |
+| `Ctrl+0`~`Ctrl+5` | Subdivision Surface 모디파이어 단계 지정(없으면 추가) |
 | 오른쪽 클릭       | 문맥 메뉴(Shade Smooth 등)                            |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -287,6 +287,6 @@ Object 모드와 Edit 모드에서 같습니다.
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

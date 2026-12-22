@@ -202,7 +202,7 @@ pipeline:
             - step:
                 type: BuildAndPushDockerRegistry
                 spec:
-                  repo: my-ecr-repo/my-app
+                  repo: my-docker-org/my-app
                   tags:
                     - <+pipeline.sequenceId>
     - stage:

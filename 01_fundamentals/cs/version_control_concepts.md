@@ -445,7 +445,7 @@ exit 0
 ### 백업 전략
 
 ```
-Daily incremental dump + Weekly full dump + hotcopy
+Daily incremental dump + Weekly hotcopy + Monthly full dump
 
 Every day 02:00   : svnadmin dump /srv/svn/myrepo -r (LAST+1):YOUNGEST --incremental
 Every Sunday      : svnadmin hotcopy /srv/svn/myrepo /backup/weekly/myrepo_YYYYMMDD
@@ -478,8 +478,9 @@ if [ "$YOUNGEST" -le "$LAST" ]; then
     exit 0  # no new revisions
 fi
 
-svnadmin dump "$REPO" -r "$((LAST + 1)):${YOUNGEST}" --incremental \
-    > "/backup/svn/myrepo_incr_$(date +%Y%m%d)_r$((LAST + 1))-${YOUNGEST}.svndump"
+OUT="/backup/svn/myrepo_incr_$(date +%Y%m%d)_r$((LAST + 1))-${YOUNGEST}.svndump"
+svnadmin dump "$REPO" -r "$((LAST + 1)):${YOUNGEST}" --incremental > "${OUT}.tmp"
+mv "${OUT}.tmp" "$OUT"    # 덤프가 끝까지 성공한 파일만 최종 이름을 가짐
 echo "$YOUNGEST" > "$STATE"
 ```
 

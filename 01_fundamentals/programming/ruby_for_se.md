@@ -42,6 +42,7 @@ Ruby는 문법이 간결한 인터프리터 언어로, 운영 분야에서는 Ch
 
 ```bash
 # Debian·Ubuntu 배포판 패키지 (판은 배포판에 따라 다름)
+# Ubuntu 24.04는 3.2 계열(upstream EOL, 7절)이라 8절 1번 결과와 다름. 예제 기준은 아래 4.0.10 컨테이너
 sudo apt install ruby-full
 ruby -v
 

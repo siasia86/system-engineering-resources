@@ -56,7 +56,7 @@ sudo systemctl status k3s --no-pager | head -5
 # k3s는 kubectl 내장 (k3s kubectl)
 # 표준 kubectl로 사용하려면 kubeconfig 복사
 mkdir -p ~/.kube
-sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+sudo cp -i /etc/rancher/k3s/k3s.yaml ~/.kube/config   # 기존 config가 있으면 덮어쓰기 전에 물음
 sudo chown $USER:$USER ~/.kube/config
 export KUBECONFIG=~/.kube/config   # k3s에 딸린 kubectl은 지정이 없으면 root 전용 k3s.yaml을 읽음
 
@@ -157,7 +157,7 @@ sudo kubeadm init \
 
 # kubeconfig 설정
 mkdir -p ~/.kube
-sudo cp /etc/kubernetes/admin.conf ~/.kube/config
+sudo cp -i /etc/kubernetes/admin.conf ~/.kube/config
 sudo chown $USER:$USER ~/.kube/config
 
 # CNI 플러그인 설치 (Flannel)

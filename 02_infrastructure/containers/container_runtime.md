@@ -86,7 +86,7 @@ cgroup 관리자가 2개(systemd + kubelet)가 되어 리소스 압박 시 노�
 
 ### cgroup v2
 
-cgroup v2 환경에서는 `systemd` 드라이버 사용이 필수입니다.
+cgroup v2 환경에서는 `systemd` 드라이버를 씁니다(Kubernetes 공식 권장).
 
 ```bash
 # cgroup v2 여부 확인
@@ -105,7 +105,7 @@ cgroupDriver: systemd
 
 🟡 kubeadm v1.22+는 `cgroupDriver` 미설정 시 자동으로 `systemd`로 설정합니다.
 
-🟡 containerd 1.x는 RuntimeConfig CRI RPC를 지원하지 않습니다. Kubernetes 공식 블로그는 containerd v1.y를 지원하는 마지막 버전이 v1.35이고 v1.36.0부터 지원을 끊는다고 밝혔습니다. kubelet을 v1.36 이상으로 올리기 전이나 같이 containerd를 v2.0 이상으로 올리고, `kubelet_cri_losing_support` 지표로 대상 노드를 미리 찾습니다([Kubernetes 블로그](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-ga/), 확인일 2026-12-14). 이 RPC를 지원하는 런타임(containerd 2.0 이상, CRI-O 1.28 이상)에서는 kubelet이 cgroup driver를 런타임에서 자동으로 알아내므로, 런타임 설정(`SystemdCgroup` 등)이 기준이 됩니다([Container Runtimes](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)).
+🟡 containerd 1.x는 RuntimeConfig CRI RPC를 지원하지 않습니다. Kubernetes 공식 블로그(2025-09)는 containerd v1.y를 지원하는 마지막 버전을 v1.35로 안내했지만, 이 RPC가 없는 런타임을 위한 kubelet의 대체 동작 제거는 이후 v1.38로 연기됐습니다. kubelet을 v1.38로 올리기 전에 containerd를 v2.0 이상으로 올리고, `kubelet_cri_losing_support` 지표로 대상 노드를 미리 찾습니다([Kubernetes 블로그](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-ga/), [KEP-4033](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4033-group-driver-detection-over-cri), 확인일 2026-12-22). 이 RPC를 지원하는 런타임(containerd 2.0 이상, CRI-O 1.28 이상)에서는 kubelet이 cgroup driver를 런타임에서 자동으로 알아내므로, 런타임 설정(`SystemdCgroup` 등)이 기준이 됩니다([Container Runtimes](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -181,6 +181,11 @@ cgroup_manager = "cgroupfs"
 
 🟡 cgroupfs 사용 시 `conmon_cgroup = "pod"` 함께 설정 필요합니다.
 
+```bash
+# cgroup 드라이버 변경은 재시작해야 반영
+sudo systemctl restart crio
+```
+
 #### sandbox 이미지 변경
 
 ```toml
@@ -189,8 +194,8 @@ pause_image = "registry.k8s.io/pause:3.10"
 ```
 
 ```bash
-# 설정 reload (재시작 불필요)
-systemctl reload crio
+# pause_image 변경은 reload로 반영 (재시작 불필요)
+sudo systemctl reload crio
 ```
 
 - CRI 소켓: `/var/run/crio/crio.sock`
@@ -276,6 +281,6 @@ sysctl net.ipv4.ip_forward
 
 **작성일**: 2026-05-26
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

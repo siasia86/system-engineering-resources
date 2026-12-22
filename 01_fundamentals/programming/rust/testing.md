@@ -25,6 +25,19 @@
 | `cargo test --lib`               | 단위 테스트만      |
 | `cargo test --test <name>`       | 특정 통합 테스트만 |
 
+### 테스트용 의존성
+
+아래 예제가 쓰는 크레이트입니다. 테스트에서만 쓰므로 `Cargo.toml`의 `[dev-dependencies]`에 둡니다.
+
+```toml
+[dev-dependencies]
+assert_cmd = "2"
+mockall = "0.15"
+predicates = "3"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt", "net", "time"] }
+```
+
 ### 기본 구조
 
 ```rust

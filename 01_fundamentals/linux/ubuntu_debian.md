@@ -44,7 +44,7 @@ Debian과 그 파생 배포판인 Ubuntu의 버전 체계, 지원 기간, 패키
 | Debian 13 "trixie"          | 2025-08-09 | 정규 보안 지원 2028-08-09, LTS 2030-06-30 |
 | Debian 12 "bookworm"        | 2023-06-10 | LTS 기간                                  |
 
-운영 서버는 Ubuntu LTS 또는 Debian 안정판을 쓰고, 지원 종료 전에 다음 버전으로 올립니다. 판별 정확한 종료일은 참고 자료의 공식 페이지에서 확인합니다.
+운영 서버는 Ubuntu LTS 또는 Debian 안정판을 쓰고, 지원 종료 전에 다음 버전으로 올립니다. 버전별 정확한 종료일은 참고 자료의 공식 페이지에서 확인합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -61,7 +61,7 @@ cat /etc/os-release
 
 cat /etc/debian_version        # Debian: 13.x  (Ubuntu에도 있으나 Debian 기준 이름이 나옴)
 lsb_release -a                 # lsb-release 패키지가 있으면
-uname -r                       # 커널 판
+uname -r                       # 커널 버전
 ```
 
 스크립트에서는 `/etc/os-release`의 `ID`와 `ID_LIKE`로 계열을 판별합니다.
@@ -87,7 +87,7 @@ sudo apt full-upgrade                             # 의존성 변경에 따른 �
 
 apt search nginx                                  # 검색
 apt show nginx                                    # 정보
-apt-cache policy curl                             # 설치 판·후보 판·저장소 우선순위
+apt-cache policy curl                             # 설치 버전·후보 버전·저장소 우선순위
 sudo apt install --no-install-recommends curl     # 추천 패키지 없이 설치
 sudo apt remove curl                              # 제거 (설정 파일은 남음)
 sudo apt purge curl                               # 설정 파일까지 제거
@@ -101,10 +101,10 @@ sudo apt autoremove                               # 더 이상 필요 없는 의
 | `dpkg`                | 설치된 `.deb` 직접 다루기                         |
 
 ```bash
-dpkg -l curl                   # 설치 여부와 판 (ii = 설치됨)
+dpkg -l curl                   # 설치 여부와 버전 (ii = 설치됨)
 dpkg -S /usr/bin/curl          # 이 파일을 설치한 패키지: curl
 dpkg -L curl                   # 패키지가 설치한 파일 목록
-apt-mark hold nginx            # 판 고정 (갱신 제외), 해제는 unhold
+apt-mark hold nginx            # 버전 고정 (갱신 제외), 해제는 unhold
 ```
 
 자동화 스크립트에서는 대화형 질문을 막습니다.
@@ -179,6 +179,8 @@ sudo unattended-upgrade --dry-run --debug | tail     # 실제로 무엇을 갱�
 ls /var/run/reboot-required 2>/dev/null && cat /var/run/reboot-required.pkgs
 ```
 
+커널 갱신 뒤 이 파일을 만드는 hook(`/etc/kernel/postinst.d/unattended-upgrades`)은 Debian에서 `unattended-upgrades` 패키지에 들어 있습니다. 이 패키지가 없는 서버에서는 파일이 없어도 재부팅이 필요할 수 있으므로 `uname -r`과 설치된 커널(`dpkg -l 'linux-image-*'`)을 비교합니다.
+
 ### 6-3. Ubuntu Pro (Ubuntu만)
 
 ```bash
@@ -204,7 +206,7 @@ sudo pro attach <토큰>      # 개인 사용은 5대까지 무료
 sudo apt install -y update-manager-core
 sudo do-release-upgrade               # LTS 간 업그레이드는 보통 새 LTS의 첫 부판(.1) 뒤에 제안됨
 
-# Debian: 저장소의 판 이름을 바꾼 뒤 단계적으로
+# Debian: 저장소의 코드 이름을 바꾼 뒤 단계적으로
 sudo sed -i 's/bookworm/trixie/g' /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null
 sudo apt update
 sudo apt upgrade --without-new-pkgs

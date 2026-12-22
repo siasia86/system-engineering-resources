@@ -575,7 +575,7 @@ aws network-firewall describe-logging-configuration \
 | `ThreatSignaturesBotnetActionOrder`  | 봇넷·C2 통신 탐지 |
 | `MalwareDomainsActionOrder`          | 악성 도메인 차단  |
 
-🟡 이름 끝의 `ActionOrder`·`StrictOrder`는 정책의 평가 순서에 맞춰 고릅니다. 4장의 정책은 기본(Action order)이므로 `ActionOrder`를 씁니다.
+🟡 이름 끝의 `ActionOrder`·`StrictOrder`는 정책의 평가 순서에 맞춰 고릅니다. 4절의 정책은 기본(Action order)이므로 `ActionOrder`를 씁니다.
 
 ```bash
 # update-firewall-policy는 정책 전체를 교체하므로 현재 정책과 UpdateToken을 먼저 조회
@@ -997,7 +997,7 @@ aws network-firewall delete-firewall \
   --region ap-northeast-2
 ```
 
-상태는 `DELETING`을 거쳐 사라집니다. 목록에서 사라졌는지는 [10장의 VPC DependencyViolation](#vpc-삭제-시-dependencyviolation) 명령으로 확인합니다.
+상태는 `DELETING`을 거쳐 사라집니다. 목록에서 사라졌는지는 [10절의 VPC DependencyViolation](#vpc-삭제-시-dependencyviolation) 명령으로 확인합니다.
 
 ### 11-4. Policy와 Rule Group 삭제 (선택)
 

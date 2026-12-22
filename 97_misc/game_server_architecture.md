@@ -131,13 +131,13 @@ LoL·Valorant(AWS), PUBG(Azure), Fortnite(AWS)는 참고 자료의 발표로 확
 
 ### 대표 게임
 
-| 게임           | 장르      | 비고                            |
-|----------------|-----------|---------------------------------|
-| Minecraft      | 샌드박스  | 서버 앱 별도 실행 또는 Listen   |
-| Terraria       | 샌드박스  | 호스트 PC가 서버                |
-| 초기 Diablo II | 액션 RPG  | Battle.net 로비 + Listen Server |
-| Left 4 Dead 2  | Co-op FPS | Listen Server 기본              |
-| 초기 Halo      | FPS       | Xbox LAN / Listen Server        |
+| 게임           | 장르      | 비고                                |
+|----------------|-----------|-------------------------------------|
+| Minecraft      | 샌드박스  | 서버 앱 별도 실행 또는 Listen       |
+| Terraria       | 샌드박스  | 호스트 PC가 서버                    |
+| 초기 Diablo II | 액션 RPG  | Open·TCP/IP는 Listen, Closed는 서버 |
+| Left 4 Dead 2  | Co-op FPS | 전용 서버 우선, Listen 선택         |
+| 초기 Halo      | FPS       | Xbox LAN / Listen Server            |
 
 [⬆ 목차로 돌아가기](#목차)
 

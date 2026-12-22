@@ -65,8 +65,8 @@ bpftrace --version
 # 시스템 콜 추적
 sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat { printf("%s %s\n", comm, str(args->filename)); }'
 
-# 함수 호출 추적
-sudo bpftrace -e 'kprobe:do_sys_open { printf("%s\n", str(arg1)); }'
+# 함수 호출 추적 (커널 5.6 이상. open·openat·openat2가 모두 지나는 함수)
+sudo bpftrace -e 'kprobe:do_sys_openat2 { printf("%s\n", str(arg1)); }'
 
 # 프로세스 생성 추적
 sudo bpftrace -e 'tracepoint:sched:sched_process_exec { printf("%s\n", comm); }'
@@ -125,10 +125,10 @@ tracepoint:sched:*
 sudo bpftrace -l 'kprobe:*'
 
 # 함수 진입
-kprobe:do_sys_open
+kprobe:do_sys_openat2
 
 # 함수 종료
-kretprobe:do_sys_open
+kretprobe:do_sys_openat2
 ```
 
 ### 3. Uprobes (유저 함수)
@@ -211,20 +211,20 @@ tracepoint:syscalls:sys_enter_openat /comm == "nginx"/ {
 
 ```bash
 sudo bpftrace -e '
-tracepoint:syscalls:sys_enter_* {
+tracepoint:raw_syscalls:sys_enter {
     @start[tid] = nsecs;
 }
 
-tracepoint:syscalls:sys_exit_* /@start[tid]/ {
+tracepoint:raw_syscalls:sys_exit /@start[tid]/ {
     $duration = (nsecs - @start[tid]) / 1000000;  // ms
     if ($duration > 10) {
-        printf("%s took %d ms\n", probe, $duration);
+        printf("%s: syscall %d took %d ms\n", comm, args->id, $duration);
     }
     delete(@start[tid]);
 }'
 ```
 
-이 예제는 수백 개의 `sys_enter_*`·`sys_exit_*` tracepoint에 모두 붙으므로, 붙이는 데 시간이 걸리고 시스템 콜이 많은 서버에서는 부하가 커집니다. 운영 서버에서는 짧게 실행하고, 가능하면 `/comm == "nginx"/`처럼 필터를 걸거나 대상 시스템 콜 몇 개로 좁혀 씁니다.
+`raw_syscalls`는 모든 시스템 콜을 tracepoint 두 개로 받고 시스템 콜을 번호(`args->id`)로 알려 주며, 번호는 `ausyscall <번호>`(auditd 패키지)로 이름을 확인합니다. `sys_enter_*`·`sys_exit_*`에 모두 붙이면 수백 개가 되어 bpftrace 0.20.2의 기본 한도(`BPFTRACE_MAX_PROBES` 512)를 넘습니다. 시스템 콜이 많은 서버에서는 이 예제도 부하가 커집니다. 운영 서버에서는 짧게 실행하고, 가능하면 `/comm == "nginx"/`처럼 필터를 걸거나 대상 시스템 콜 몇 개로 좁혀 씁니다.
 
 ### 예제 3: 메모리 할당 추적
 

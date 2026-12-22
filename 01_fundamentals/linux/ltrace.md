@@ -758,7 +758,7 @@ cat /proc/sys/kernel/yama/ptrace_scope
 # 1 = 제한됨
 
 # sudo로 붙으면 값을 바꿀 필요가 없음(값 3 제외). 바꿨다면 끝난 뒤 원래 값(Ubuntu 기본 1)으로 되돌림
-echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
+# echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
 ```
 
 ### 문제 2: "Too many open files"

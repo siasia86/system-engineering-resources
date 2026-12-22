@@ -133,7 +133,7 @@ with open('config.yml', 'w', encoding='utf-8') as f:
 
 ```python
 # YAML 파일에 --- 구분자로 여러 문서가 있을 때
-with open('multi.yml', 'r') as f:
+with open('multi.yml', 'r', encoding='utf-8') as f:
     docs = list(yaml.safe_load_all(f))
     for doc in docs:
         print(doc)
@@ -196,7 +196,7 @@ db_host = config.get('database.host', 'localhost')
 ```python
 def parse_json_logs(log_file):
     errors = []
-    with open(log_file) as f:
+    with open(log_file, encoding='utf-8') as f:
         for line in f:
             try:
                 entry = json.loads(line.strip())
@@ -214,7 +214,7 @@ import json
 from urllib.request import urlopen
 
 def fetch_api(url):
-    with urlopen(url) as response:
+    with urlopen(url, timeout=10) as response:
         data = json.loads(response.read().decode('utf-8'))
     return data
 ```

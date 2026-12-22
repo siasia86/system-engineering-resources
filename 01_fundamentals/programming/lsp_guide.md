@@ -10,12 +10,6 @@
 | [4. 주요 팁 정리](#4-주요-팁-정리)                 |
 | [5. 참고 링크](#5-참고-링크)                       |
 
-
----
-
-
-[⬆ 목차로 돌아가기](#목차)
-
 ---
 
 ## 1. 개념과 정의
@@ -98,7 +92,7 @@ sudo apt update && sudo apt install terraform-ls
 # 리소스 속성 자동완성
 resource "aws_instance" "web" {
   ami           = "ami-xxxxxxxx"
-  instance_type = "t3.micro"   # ← t3. 입력 시 타입 목록 자동완성
+  instance_type = "t3.micro"   # ← 속성 이름은 자동완성, 인스턴스 타입 값 목록은 제안 안 됨
 }
 
 # 변수 참조 추적
@@ -122,10 +116,8 @@ Shell 스크립트 작성 시 문법 오류 및 자동완성 제공.
 **설치**
 
 ```bash
+# Node.js 20 이상이 먼저 필요합니다. 배포판 패키지는 더 낮을 수 있습니다(Ubuntu 24.04는 18).
 npm install -g bash-language-server
-
-# Node.js 없을 경우 (bash-language-server는 Node.js 20 이상 필요, 배포판 패키지 버전 확인)
-sudo apt install nodejs npm
 ```
 
 **주요 기능**
@@ -184,7 +176,7 @@ name: CI
 on: [push]
 jobs:
   build:
-    runs-on: ubuntu-latest   # ← 유효한 값 목록 자동완성
+    runs-on: ubuntu-latest   # ← 키·타입 검증 (러너 라벨은 자유 문자열이라 값 목록 없음)
 ```
 
 **VS Code 설정 (settings.json)**
@@ -236,7 +228,7 @@ npm install -g @ansible/ansible-language-server
 
 - `ansible-lint` 연동으로 베스트 프랙티스 검사 가능
   ```bash
-  pip install ansible-lint
+  pipx install ansible-lint
   ```
 
 ---
@@ -263,18 +255,18 @@ response = ec2.describe_instances(
     Filters=[
         {
             'Name': 'instance-state-name',
-            'Values': ['running']   # ← 타입 검증
+            'Values': ['running']   # ← 타입 검증 (boto3-stubs 설치 시)
         }
     ]
 )
-# response['Reservations']   ← 반환 타입 추론 및 자동완성
+# response['Reservations']   ← 반환 타입 추론 및 자동완성 (boto3-stubs 설치 시)
 ```
 
 **팁**
 
 - `boto3-stubs` 설치 시 AWS SDK 자동완성 대폭 향상
   ```bash
-  pip install boto3-stubs[ec2,s3,iam]
+  pip install 'boto3-stubs[ec2,s3,iam]'   # 프로젝트 가상환경 안에서
   ```
 
 [⬆ 목차로 돌아가기](#목차)

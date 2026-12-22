@@ -139,17 +139,23 @@ spec:
       name: api-success-rate
     spec:
       ratioMetric:
+        counter: true
         good:
-          metricSource: prometheus
-          spec: http_requests_total{code=~"2.."}
+          metricSource:
+            type: prometheus
+            spec:
+              query: http_requests_total{code=~"2.."}
         total:
-          metricSource: prometheus
-          spec: http_requests_total
+          metricSource:
+            type: prometheus
+            spec:
+              query: http_requests_total
+  timeWindow:
+    - duration: 30d
+      isRolling: true
+  budgetingMethod: Occurrences
   objectives:
     - target: 0.999
-      timeWindow:
-        - duration: 30d
-          isRolling: true
 ```
 
 ## 3. Capacity Planning (확인일: 2026-11-16)

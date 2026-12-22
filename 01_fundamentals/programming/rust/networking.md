@@ -265,7 +265,7 @@ async fn get_with_retry(client: &Client, url: &str, retries: u32) -> anyhow::Res
             tokio::time::sleep(Duration::from_secs(2u64.pow(attempt))).await;
         }
     }
-    Err(last_err.unwrap())
+    Err(last_err.unwrap_or_else(|| anyhow::anyhow!("retries must be at least 1")))
 }
 ```
 

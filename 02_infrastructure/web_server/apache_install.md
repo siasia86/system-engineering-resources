@@ -495,7 +495,7 @@ sudo a2enmod status
 <Location /server-status>
     SetHandler server-status
     # 내부 IP만 허용
-    Require ip 127.0.0.1 10.0.1.0/24
+    Require ip 127.0.0.1 ::1 10.0.1.0/24
 </Location>
 ```
 

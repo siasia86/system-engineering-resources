@@ -331,8 +331,8 @@ aws s3api put-bucket-notification-configuration \
 ### backup.status 모니터링
 
 ```bash
-# Zabbix/Prometheus에서 상태 코드 수집
-# 0=정상, 1~8=에러 (코드별 원인 즉시 파악)
+# 백업 스크립트가 종료 상태를 backup.status에 남긴다고 가정한 예. Zabbix/Prometheus에서 수집
+# 0=정상, 1~8=에러 (코드의 뜻은 스크립트에서 정함)
 cat /path/to/logs/backup.status
 
 # 간단 알림 (cron으로 체크)
@@ -448,6 +448,7 @@ ORDER BY bs.backup_finish_date DESC;
 #### config 분기 예시
 
 ```toml
+# 가상의 백업 스크립트 설정 예 (AWS CLI 설정이 아님)
 # MSSQL WITH COMPRESSION 사용 시: 압축 skip, 바로 업로드
 FILE_EXTENSIONS = [".bak"]
 UPLOAD_EXTENSIONS = [".bak"]
@@ -506,7 +507,9 @@ DROP DATABASE [game_db_verify];
 ```bash
 # 1. xtrabackup 검증 (바이너리 백업, 매일 자동)
 # --compress로 만든 백업은 먼저: xtrabackup --decompress --target-dir=/backup/xtra_20260701/
-xtrabackup --prepare --target-dir=/backup/xtra_20260701/
+# prepare는 백업 파일을 바꿔 이후 증분을 적용할 수 없게 하므로 복사본에서 실행 (복사본만큼의 디스크 여유 필요)
+cp -a /backup/xtra_20260701/. /backup/xtra_verify/
+xtrabackup --prepare --target-dir=/backup/xtra_verify/
 # "completed OK!"
 
 # 2. mysqldump 검증 (SQL 복원, 월 1회). 운영 서버가 아닌 검증 서버에서 실행

@@ -60,6 +60,7 @@ Dockerfile 맨 위에 문법 지시어를 두면 BuildKit이 빌드 전에 최�
 *.log
 dist
 Dockerfile*
+*.md
 !README.md
 ```
 

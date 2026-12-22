@@ -125,7 +125,7 @@ aws acm list-certificates --certificate-statuses ISSUED
 > "Associating an ACM-managed certificate directly with an Amazon EC2 instance requires a Nitro Enclave."
 > — [Managed automation with integrated services](https://docs.aws.amazon.com/acm/latest/userguide/acm-services.html)
 
-EC2 인스턴스에 일반 ACM 인증서를 직접 설치할 수 없습니다. 인스턴스에 공개 인증서가 필요하면 ACME 자동화나 다음 절의 내보내기 가능한 인증서를 씁니다.
+EC2 인스턴스에는 Nitro Enclaves를 쓰지 않으면 일반 ACM 인증서를 직접 설치할 수 없습니다. 인스턴스에 공개 인증서가 필요하면 ACME 자동화나 다음 절의 내보내기 가능한 인증서를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -515,6 +515,6 @@ ELB·CloudFront·API Gateway처럼 키에 접근할 수 없는 통합 서비스�
 
 **작성일**: 2026-12-15
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

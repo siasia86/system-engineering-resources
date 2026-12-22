@@ -30,7 +30,7 @@ trait HealthCheck {
 
 | 언어   | 개념              | Rust 트레이트와 차이              |
 |--------|-------------------|-----------------------------------|
-| Java   | interface         | 타입(클래스) 상속 없이 구현만     |
+| Java   | interface         | Rust는 클래스 상속 없이 구현만    |
 | Go     | interface         | 암묵적 구현 vs Rust는 명시적 impl |
 | Python | ABC (추상 클래스) | 런타임 체크 vs 컴파일 타임 체크   |
 | C++    | 순수 가상 함수    | vtable 비용 선택적 (dyn만)        |
@@ -124,7 +124,7 @@ struct Server {
 | `Debug`       | `{:?}` 디버그 출력   | ✅          | `println!("{:?}", server)`    |
 | `Display`     | `{}` 사용자 출력     | ❌          | `impl fmt::Display for T`     |
 | `Clone`       | 깊은 복사 `.clone()` | ✅          | `let s2 = s1.clone()`         |
-| `Copy`        | 암묵적 복사          | ✅          | 스택 타입만                   |
+| `Copy`        | 암묵적 복사          | ✅          | 모든 필드가 Copy인 타입       |
 | `PartialEq`   | `==` / `!=` 비교     | ✅          | `if a == b`                   |
 | `Eq`          | 동치 관계 (NaN 제외) | ✅          | `HashMap` 키 조건             |
 | `Hash`        | 해시 계산            | ✅          | `HashMap`/`HashSet` 키        |
@@ -320,11 +320,11 @@ fn run_checks(checkers: &[Box<dyn HealthCheck>]) {
   │
   ├── 예 → impl Trait (성능 최적)
   │
-  └── 아니오 → Vec 등에 여러 타입 저장?
+  └── 아니오 → 타입 종류가 미리 정해져 있음?
                 │
-                ├── 예 → Box<dyn Trait>
+                ├── 예 → enum + match (vtable 없음, Vec에도 저장 가능)
                 │
-                └── enum으로 표현 가능? → enum (최적)
+                └── 아니오 (사용하는 쪽에서 타입 추가) → Box<dyn Trait>
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -428,6 +428,13 @@ impl ConfigSource for EnvConfig {
     fn source_name(&self) -> &str { "environment" }
 }
 
+impl ConfigSource for FileConfig {
+    fn get(&self, key: &str) -> Option<String> {
+        self.data.get(key).cloned()
+    }
+    fn source_name(&self) -> &str { &self.path }
+}
+
 // 우선순위 기반 설정 조회
 fn get_config(sources: &[&dyn ConfigSource], key: &str) -> Option<String> {
     sources.iter()
@@ -446,6 +453,7 @@ where
     F: FnMut() -> Result<T, E>,
     E: std::fmt::Display,
 {
+    let max_attempts = max_attempts.max(1); // 0이면 마지막 unwrap에서 panic
     let mut last_err = None;
     for attempt in 1..=max_attempts {
         match f() {

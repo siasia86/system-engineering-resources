@@ -27,7 +27,7 @@
 ### 선행 슬래시(`/`)
 
 ```gitignore
-# 루트에 있는 build만 무시 (하위 디렉토리의 build는 추적)
+# 루트에 있는 build만 무시 (하위 디렉터리의 build는 추적)
 /build
 
 # 모든 곳의 build 무시
@@ -48,7 +48,7 @@ build
 ### `*` vs `**` 차이
 
 ```gitignore
-# logs/ 바로 아래 항목 매칭: logs/sub 디렉토리도 매칭되어 통째로 무시
+# logs/ 바로 아래 항목 매칭: logs/sub 디렉터리도 매칭되어 통째로 무시
 # (logs/a.log ✅, logs/sub/b.log ✅)
 logs/*
 # logs/ 모든 깊이 매칭 (logs/a.log ✅, logs/sub/b.log ✅)
@@ -56,7 +56,7 @@ logs/**
 ```
 
 ```gitignore
-# 어느 위치든 logs라는 이름의 파일/디렉토리 매칭
+# 어느 위치든 logs라는 이름의 파일/디렉터리 매칭
 # src/logs ✅, a/b/logs ✅
 **/logs
 ```
@@ -86,7 +86,7 @@ project/
 ### 핵심 차이
 
 ```gitignore
-# 디렉토리 전체를 무시 — 내부 예외 불가
+# 디렉터리 전체를 무시 — 내부 예외 불가
 dir/
 
 # 내용물만 무시 — 예외 설정 가능
@@ -98,9 +98,9 @@ dir/**
 ### 트레일링 슬래시의 의미
 
 ```gitignore
-# "logs"라는 이름의 파일 + 디렉토리 모두 매칭
+# "logs"라는 이름의 파일 + 디렉터리 모두 매칭
 logs
-# "logs" 디렉토리만 매칭 (동명의 파일은 추적)
+# "logs" 디렉터리만 매칭 (동명의 파일은 추적)
 logs/
 ```
 
@@ -119,7 +119,7 @@ logs/
 ### 부정 패턴이 동작하지 않는 경우
 
 ```gitignore
-# ❌ 동작 안 함 — 부모 디렉토리가 무시되면 하위 예외 불가
+# ❌ 동작 안 함 — 부모 디렉터리가 무시되면 하위 예외 불가
 build/
 # 무시됨 (부모가 이미 ignore)
 !build/important.txt

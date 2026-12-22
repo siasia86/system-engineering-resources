@@ -25,7 +25,7 @@ repo/
     └── analyst/                                                     
         ├── Agent.md           ← agent identity                      
         ├── INSTRUCTIONS.md    ← behavior rules + workflow           
-        └── skills/                                                  
+        └── skills/<name>/                                           
             └── SKILL.md       ← procedure for a specific skill      
 ```
 
@@ -108,7 +108,7 @@ description: >
 ```
 
 작성 규칙:
-- 3인칭으로 작성 ("Processes files" ✅ / "I can help" ❌ )
+- 3인칭으로 작성: "Processes files" ✅ / "I can help" ❌
 - 트리거 키워드 포함 (사용자가 쓸 법한 단어)
 - 1,024자 이내
 - 구체적 동사 사용 (analyze, generate, extract, deploy)
@@ -398,6 +398,6 @@ description: >
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

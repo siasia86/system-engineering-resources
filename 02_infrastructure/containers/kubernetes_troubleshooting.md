@@ -246,11 +246,11 @@ kubectl get pods -A --field-selector=status.phase=Failed
 
 ## 7. Probe 실패
 
-| Probe            | 실패 시 동작                                                            | 흔한 실수                                             |
-|------------------|-------------------------------------------------------------------------|-------------------------------------------------------|
-| `startupProbe`   | 성공 전까지 다른 probe 정지. 실패하면 컨테이너 종료 후 재시작 정책 적용 | 시작 시간보다 짧은 `failureThreshold × periodSeconds` |
-| `livenessProbe`  | 허용 횟수를 넘기면 kubelet이 컨테이너 재시작                            | DB 같은 외부 의존성까지 검사해 연쇄 재시작            |
-| `readinessProbe` | Pod IP를 Service의 EndpointSlice에서 빼서 트래픽 차단                   | 경로·포트 오타로 READY `0/1` 유지                     |
+| Probe            | 실패 시 동작                                                                      | 흔한 실수                                             |
+|------------------|-----------------------------------------------------------------------------------|-------------------------------------------------------|
+| `startupProbe`   | 성공 전까지 다른 probe 정지. 실패하면 컨테이너 종료 후 재시작 정책 적용           | 시작 시간보다 짧은 `failureThreshold × periodSeconds` |
+| `livenessProbe`  | 허용 횟수를 넘기면 kubelet이 컨테이너 재시작                                      | DB 같은 외부 의존성까지 검사해 연쇄 재시작            |
+| `readinessProbe` | EndpointSlice에서 Pod를 준비 안 됨(`ready: false`)으로 표시해 Service 트래픽 차단 | 경로·포트 오타로 READY `0/1` 유지                     |
 
 ```bash
 # probe 실패 이벤트
@@ -281,7 +281,7 @@ Service로 접속되지 않으면 바깥에서 안쪽 순서로 확인합니다.
 ```
 
 ```bash
-# 1) Service와 EndpointSlice: 엔드포인트 수가 Ready Pod 수와 같아야 함
+# 1) Service와 EndpointSlice: Ready가 아닌 Pod IP도 목록에 나오므로 준비 상태는 -o yaml의 conditions.ready로 확인
 kubectl get svc <svc> -n <ns> -o wide
 kubectl get endpointslices -n <ns> -l kubernetes.io/service-name=<svc>
 
@@ -303,13 +303,13 @@ curl -s localhost:10249/proxyMode
 sudo iptables-save | grep <svc>
 ```
 
-| 증상                                | 원인 후보                                              |
-|-------------------------------------|--------------------------------------------------------|
-| EndpointSlice가 비어 있음           | selector와 label 불일치, Pod가 Ready가 아님            |
-| Pod IP로는 되는데 Service로는 안 됨 | `targetPort`와 `containerPort` 불일치, kube-proxy 문제 |
-| IP로는 되는데 이름으로 안 됨        | CoreDNS 상태, `resolv.conf`의 nameserver·search        |
-| 특정 Pod에서만 안 됨                | NetworkPolicy가 Ingress·Egress를 막고 있음             |
-| 앱은 듣는데 연결 거부               | 앱이 `127.0.0.1`에만 바인딩(`0.0.0.0`으로 바꿔야 함)   |
+| 증상                                 | 원인 후보                                              |
+|--------------------------------------|--------------------------------------------------------|
+| EndpointSlice가 비었거나 ready false | selector와 label 불일치, Pod가 Ready가 아님            |
+| Pod IP로는 되는데 Service로는 안 됨  | `targetPort`와 `containerPort` 불일치, kube-proxy 문제 |
+| IP로는 되는데 이름으로 안 됨         | CoreDNS 상태, `resolv.conf`의 nameserver·search        |
+| 특정 Pod에서만 안 됨                 | NetworkPolicy가 Ingress·Egress를 막고 있음             |
+| 앱은 듣는데 연결 거부                | 앱이 `127.0.0.1`에만 바인딩(`0.0.0.0`으로 바꿔야 함)   |
 
 ```bash
 # CoreDNS 상태와 로그
@@ -394,7 +394,7 @@ kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations
 - [ ] 직전 컨테이너 로그(`--previous`)와 종료 코드·이유
 - [ ] requests·limits와 실제 사용량(`kubectl top`)
 - [ ] 노드 Conditions와 kubelet 로그
-- [ ] Service의 EndpointSlice 수와 DNS 조회 결과
+- [ ] Service의 EndpointSlice 엔드포인트와 준비 상태, DNS 조회 결과
 - [ ] 취한 조치와 결과(롤백, 재시작, 자원 조정), 재발 방지 항목
 
 [⬆ 목차로 돌아가기](#목차)

@@ -454,7 +454,7 @@ aws ec2 describe-route-tables \
 
 ## 삭제
 
-순서는 [계정 간 가이드 10절](vpc_peering_cross_account_guide.md#10-삭제와-권한-회수)과 같고, 리전 간 연결은 명령마다 그 리소스가 있는 리전을 넣습니다.
+정리할 항목은 [계정 간 가이드 10절](vpc_peering_cross_account_guide.md#10-삭제와-권한-회수)과 같습니다. 여기서는 경로와 규칙을 먼저 지우고 연결을 삭제하며, 리전 간 연결은 명령마다 그 리소스가 있는 리전을 넣습니다.
 
 1. 양쪽 리전의 라우팅 테이블에서 이 Peering을 Target으로 하는 경로 삭제
 2. 양쪽 보안 그룹에서 상대 VPC CIDR을 허용한 규칙 삭제

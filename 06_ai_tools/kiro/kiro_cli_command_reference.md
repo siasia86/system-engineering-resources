@@ -1080,15 +1080,15 @@ Ready to exit [plan] agent to start your implementation? [y/n]: y
 
 | 필드           | 역할                              | 값 형태                             | 없으면?                  |
 |----------------|-----------------------------------|-------------------------------------|--------------------------|
-| `tools`        | 사용 가능한 도구 카테고리 활성화  | 도구 이름·별칭 (`shell`, `read` 등) | 해당 도구 자체를 못 씀   |
+| `tools`        | 사용 가능한 도구 지정             | 도구 이름·별칭 (`shell`, `read` 등) | 해당 도구 자체를 못 씀   |
 | `allowedTools` | 사용자 확인 없이 자동 승인할 도구 | 실제 도구명 (`execute_bash` 등)     | 매번 `y/n` 확인 프롬프트 |
 | `prompt`       | 에이전트 페르소나/정체성 정의     | 자유 텍스트                         | 기본 에이전트 동작       |
 | `resources`    | 스킬(행동 규칙) 또는 파일 참조    | `skill://xxx`, `file://xxx`         | 추가 규칙 없음           |
 
 #### `resources` 자동 적용
 
-에이전트 JSON의 `resources` 필드에 등록된 항목은 세션 시작 시 자동으로 컨텍스트에 로드됩니다.
-별도 언급 없이 처음부터 적용됩니다.
+에이전트 JSON의 `resources` 필드에 등록하면 `file://`은 내용 전체가, `skill://`은 이름·설명만 세션 시작 시 컨텍스트에 로드됩니다.
+skill 본문은 AI가 필요하다고 판단할 때 읽습니다.
 
 ```json
 "resources": [
@@ -1104,7 +1104,7 @@ Ready to exit [plan] agent to start your implementation? [y/n]: y
 
 #### `allowedTools` 동작 방식
 
-`allowedTools`에 등록된 도구는 **허용**이지 **자동 실행이 아닙니다**.
+`allowedTools` 등록은 **확인 생략**이지 **저절로 실행**되는 설정이 아닙니다.
 AI가 필요하다고 판단할 때만 호출하며, 사용자 확인 없이 바로 실행됩니다.
 
 ```
@@ -1117,16 +1117,16 @@ tools에 없음        → 호출 자체 불가
 AI가 필요하다고 판단할 때만 호출되며, 자동으로 실행되지 않습니다.
 예를 들어 `web_search`는 명시적으로 "검색해줘" 요청하거나 최신 정보가 필요한 질문일 때만 호출됩니다.
 
-`tools` 카테고리 → 실제 도구 매핑:
+도구 카테고리(hooks matcher 그룹·V3 태그) → 실제 도구 매핑:
 
-| `tools` 카테고리 | 포함되는 실제 도구 (`allowedTools`용) |
-|------------------|---------------------------------------|
-| `read`           | `fs_read`, `glob`, `grep`, `code`     |
-| `write`          | `fs_write`                            |
-| `shell`          | `execute_bash`                        |
-| `aws`            | `use_aws`                             |
-| `subagent`       | `use_subagent`                        |
-| `web`            | `web_search`, `web_fetch`             |
+| 도구 카테고리 | 포함되는 실제 도구 (`allowedTools`용) |
+|---------------|---------------------------------------|
+| `read`        | `fs_read`, `glob`, `grep`, `code`     |
+| `write`       | `fs_write`                            |
+| `shell`       | `execute_bash`                        |
+| `aws`         | `use_aws`                             |
+| `subagent`    | `use_subagent`                        |
+| `web`         | `web_search`, `web_fetch`             |
 
 🟡 `thinking`·`knowledge`·`delegate`는 카테고리가 아니라 도구 이름 그대로 `tools`에 넣습니다.
 
@@ -1135,7 +1135,7 @@ AI가 필요하다고 판단할 때만 호출되며, 자동으로 실행되지 �
 실행 흐름:
 
 ```
-1단계: tools → "이 카테고리 도구를 쓸 수 있나?"
+1단계: tools → "이 도구를 쓸 수 있나?"
    shell ✅ → execute_bash 사용 가능
    (tools에 없으면 아예 호출 불가)
 
@@ -1151,11 +1151,11 @@ prompt  = 직무기술서 (Job Description) — "너는 인프라 엔지니어�
 skill:// = 사내 업무 규정 (SOP)        — "위험 작업 전 확인받아라"
                                                                   
 infra-engineer.json  ← prompt: 인프라 전문가 페르소나             
-  └── skill://work-rules   ← 공통 업무 규칙 (여러 에이전트 재사용)
+  └── skill: work-rules    ← 공통 업무 규칙 (여러 에이전트 재사용)
                                                                   
 dev-engineer.json    ← prompt: 개발자 페르소나                    
-  └── skill://work-rules   ← 같은 규칙 재사용                     
-  └── skill://code-review  ← 추가 스킬                            
+  └── skill: work-rules    ← 같은 규칙 재사용                     
+  └── skill: code-review   ← 추가 스킬                            
 ```
 
 #### 예시: 인프라 운영 에이전트
@@ -1522,6 +1522,7 @@ AI가 시작할 때 서버 정보를 자동으로 컨텍스트에 포함합니�
 #!/bin/bash
 # ~/.kiro/hooks/block-prd-write.sh
 # 저장 후 chmod +x 필요. 실행 권한이 없으면 차단되지 않고 경고만 남은 채 도구가 실행됨
+command -v jq >/dev/null || { echo "jq가 없어 차단합니다" >&2; exit 2; }  # 없으면 값이 비어 통과됨
 EVENT=$(cat)
 PATH_VALUE=$(echo "$EVENT" | jq -r '.tool_input.path // empty')
 
@@ -1553,6 +1554,7 @@ exit 0
 #!/bin/bash
 # ~/.kiro/hooks/block-dangerous-cmd.sh
 # 저장 후 chmod +x 필요. 실행 권한이 없으면 차단되지 않고 경고만 남은 채 도구가 실행됨
+command -v jq >/dev/null || { echo "jq가 없어 차단합니다" >&2; exit 2; }  # 없으면 값이 비어 통과됨
 EVENT=$(cat)
 CMD=$(echo "$EVENT" | jq -r '.tool_input.command // empty')
 
@@ -1633,6 +1635,7 @@ exit 0
 #!/bin/bash
 # ~/.kiro/hooks/audit-log.sh
 # 저장 후 chmod +x 필요
+umask 077  # tool_input에 파일 내용·비밀이 섞일 수 있어 새 로그는 본인만 읽게 함
 EVENT=$(cat)
 TOOL=$(echo "$EVENT" | jq -r '.tool_name')
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
@@ -1851,9 +1854,9 @@ kiro-cli settings chat.enableThinking true
 [thinking]
   1. CPU 100% vs 프로세스 합계 30% 불일치
   2. 가능한 원인:
-     - top/ps가 보여주는 것은 user+system 중 user만
+     - 짧게 떴다 사라지는 프로세스는 목록 합계에서 빠짐
      - iowait가 높을 수 있음 (디스크 병목)
-     - kernel thread (kworker, ksoftirqd) 미표시
+     - 인터럽트 처리 시간(hi/si)은 프로세스에 잡히지 않을 수 있음
      - steal time (가상화 환경)
   3. 확인 순서: vmstat → iostat → mpstat
 [/thinking]
@@ -2271,8 +2274,8 @@ kiro-cli mcp import --file servers.json workspace
 ```json
 {
   "toolAliases": {
-    "@github-mcp/get_issues": "github_issues",
-    "@gitlab-mcp/get_issues": "gitlab_issues"
+    "@github-mcp/list_issues": "github_issues",
+    "@gitlab-mcp/list_issues": "gitlab_issues"
   }
 }
 ```

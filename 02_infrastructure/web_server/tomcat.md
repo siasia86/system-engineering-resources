@@ -64,7 +64,7 @@ root로 실행하지 않고 전용 계정을 씁니다. 직접 설치하면 syst
 
 ```bash
 sudo -u tomcat /opt/tomcat/bin/version.sh   # Server number: 11.0.x, JVM Version
-sudo -u tomcat /opt/tomcat/bin/startup.sh   # 직접 설치한 경우 시작 (컨테이너는 이미 실행 중)
+sudo -u tomcat /opt/tomcat/bin/startup.sh   # 직접 설치의 시험 시작(운영은 2절의 서비스). 컨테이너는 실행 중
 curl -sI http://127.0.0.1:8080/             # 응답 확인
 ```
 

@@ -174,7 +174,7 @@ admin:ssh_signing_key (커밋 서명 키)
 |--------------------|-------------------------|---------------------------------------------|
 | PR/Issue 관리      | `repo`                  | private repo 코드+이슈+PR 전체 접근         |
 | public repo만 접근 | `public_repo`           | public repo 한정 (최소 권한)                |
-| Workflow 실행      | `workflow`              | Actions .yml 추가·수정 (수동 실행은 `repo`) |
+| 워크플로 파일 수정 | `workflow`              | Actions .yml 추가·수정 (수동 실행은 `repo`) |
 | 패키지 업로드      | `write:packages`        | GHCR, npm 등 패키지 레지스트리              |
 | SSH 인증 키 등록   | `admin:public_key`      | 계정에 SSH 인증 키 추가/삭제                |
 | org 멤버 확인      | `read:org`              | 조직 멤버 목록 읽기                         |
@@ -190,7 +190,7 @@ admin:ssh_signing_key (커밋 서명 키)
 gh auth status
 # ✓ Token scopes: repo, read:org, workflow
 
-# scope 부족 시 에러 예시
+# scope 부족 시 오류 예시
 gh secret set MY_KEY --body "value"
 # error: HTTP 403: Resource not accessible by personal access token
 # → repo scope 필요 (classic PAT 기준)
@@ -217,7 +217,7 @@ gh auth refresh --scopes repo,workflow,write:packages
 ### 생성
 
 ```bash
-# 현재 디렉토리로 새 repo 생성
+# 현재 디렉터리로 새 repo 생성
 gh repo create my-project --private --source=. --push
 
 # 빈 repo 생성 (clone 포함)
@@ -239,7 +239,7 @@ gh repo set-default --view
 # 명령 한 번만 다른 저장소 지정
 gh pr list --repo owner/other-repo
 
-# 셸 세션 전체에 적용
+# 쉘 세션 전체에 적용
 export GH_REPO=owner/repo
 ```
 
@@ -457,13 +457,13 @@ gh issue comment 123 --body "진행 중입니다"
 ### 생성
 
 ```bash
-# 태그 + 릴리즈 동시 생성
-gh release create v1.0.0 --title "v1.0.0" --notes "첫 릴리즈"
+# 태그 + 릴리스 동시 생성
+gh release create v1.0.0 --title "v1.0.0" --notes "첫 릴리스"
 
-# 자동 릴리즈 노트 (이전 태그 이후 커밋 기반)
+# 자동 릴리스 노트 (이전 태그 이후 커밋 기반)
 gh release create v1.1.0 --generate-notes
 
-# draft 릴리즈
+# draft 릴리스
 gh release create v2.0.0-rc1 --draft --prerelease
 
 # 파일 첨부
@@ -480,7 +480,7 @@ gh release view v1.0.0
 ### 다운로드
 
 ```bash
-# 최신 릴리즈의 에셋 다운로드
+# 최신 릴리스의 에셋 다운로드
 gh release download --pattern "*.tar.gz"
 
 # 특정 버전
@@ -606,7 +606,7 @@ gh api repos/{owner}/{repo}/issues --paginate --jq '.[].title'
 # PR 목록 JSON
 gh pr list --json number,title,author --jq '.[] | "\(.number) \(.title) (\(.author.login))"'
 
-# 최신 릴리즈 태그
+# 최신 릴리스 태그
 gh release list --json tagName --jq '.[0].tagName'
 
 # 본인 repo 중 private만
@@ -842,7 +842,7 @@ gh auth status
 # ✓ Token: github_pat_****
 # ✓ Token scopes: (fine-grained token - no scopes listed)
 
-# 권한 부족 시 에러
+# 권한 부족 시 오류
 gh pr create
 # error: HTTP 403: Resource not accessible by personal access token
 # → Fine-grained PAT에 "Pull requests: Write" permission 추가 필요
@@ -850,11 +850,11 @@ gh pr create
 
 ### 마이그레이션 권장
 
-| 용도          | Classic → Fine-grained                                |
-|---------------|-------------------------------------------------------|
-| 일상 작업     | `repo` scope → Contents + PRs + Issues (특정 repo만)  |
-| Actions 연동  | `repo, workflow` → Contents + Workflows (특정 repo만) |
-| org 전체 접근 | resource owner를 org로 지정 (토큰당 owner 1개)        |
+| 용도          | Classic → Fine-grained                                          |
+|---------------|-----------------------------------------------------------------|
+| 일상 작업     | `repo` scope → Contents + PRs + Issues (특정 repo만)            |
+| Actions 연동  | `repo, workflow` → Contents + Workflows + Actions (특정 repo만) |
+| org 전체 접근 | resource owner를 org로 지정 (토큰당 owner 1개)                  |
 
 🔵 Classic `workflow` scope(`.github/workflows` 파일 추가·수정)에 대응하는 Fine-grained 권한은 "Workflows"입니다. 워크플로 실행·재실행·로그 관리까지 하려면 "Actions" 권한을 따로 추가합니다.
 

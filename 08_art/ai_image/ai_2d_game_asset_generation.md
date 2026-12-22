@@ -81,14 +81,14 @@
 
 ## 4. 이미지 모델
 
-| 모델             | 가중치 라이선스                        | 판단                                                          |
-|------------------|----------------------------------------|---------------------------------------------------------------|
-| FLUX.1 schnell   | Apache-2.0                             | 상업 사용이 자유로운 편. 내려받기 전 동의 필요                |
-| Qwen-Image       | Apache-2.0                             | 상업 사용이 자유로운 편. 그림 속 글자 표현·편집에 강함        |
-| SDXL base 1.0    | CreativeML OpenRAIL++-M                | 사용 제한 조항이 있으나 상업 사용 가능. LoRA 자료가 가장 많음 |
-| FLUX.1 dev       | FLUX.1 dev Non-Commercial License      | 이름대로 비상업 조건. 상업 게임에는 원문 확인 전 쓰지 않음    |
-| SD 3.5 Large     | Stability AI Community License         | 연 매출 100만 달러 이하는 상업 사용 가능, 넘으면 별도 계약    |
-| HunyuanImage 2.1 | 자체 라이선스(GitHub 표기 NOASSERTION) | 원문 미확인                                                   |
+| 모델             | 가중치 라이선스                        | 판단                                                                            |
+|------------------|----------------------------------------|---------------------------------------------------------------------------------|
+| FLUX.1 schnell   | Apache-2.0                             | 상업 사용이 자유로운 편. 내려받기 전 동의 필요                                  |
+| Qwen-Image       | Apache-2.0                             | 상업 사용이 자유로운 편. 그림 속 글자 표현·편집에 강함                          |
+| SDXL base 1.0    | CreativeML OpenRAIL++-M                | 사용 제한 조항이 있으나 상업 사용 가능. LoRA 자료가 가장 많음                   |
+| FLUX.1 dev       | FLUX.1 dev Non-Commercial License      | 모델 실행·파생은 비상업 목적 한정. 상업 게임 제작에 돌리려면 상업 라이선스 필요 |
+| SD 3.5 Large     | Stability AI Community License         | 연 매출 100만 달러 이하는 상업 사용 가능, 넘으면 별도 계약                      |
+| HunyuanImage 2.1 | 자체 라이선스(GitHub 표기 NOASSERTION) | 원문 미확인                                                                     |
 
 - **화풍 맞추기:** 같은 게임의 에셋은 화풍이 같아야 합니다. 기본 모델만으로는 흔들리므로 자기 그림으로 학습한 LoRA나 참고 이미지 조건을 함께 씁니다.
 - **픽셀 아트 LoRA:** SDXL용 [pixel-art-xl][pixelxl] LoRA는 CreativeML OpenRAIL-M입니다. LoRA에도 따로 라이선스가 붙으므로 기본 모델과 함께 확인합니다.
@@ -151,7 +151,7 @@
 
 ## 8. 미확인
 
-- FLUX.1 dev, HunyuanImage 라이선스 원문의 상업 사용 조건(SD 3.5 Large는 Stability AI Community License 원문에서 연 매출 100만 달러 기준을 2026-12-21 확인)
+- HunyuanImage 라이선스 원문의 상업 사용 조건(SD 3.5 Large는 Stability AI Community License 원문에서 연 매출 100만 달러 기준을 2026-12-21 확인)
 - 모델별 최소 VRAM(Krita AI Diffusion의 6 GB 외)
 - 생성 결과물의 저작권 인정 여부(나라별), 학습 데이터 관련 위험
 - 유료 픽셀 아트 생성 서비스(PixelLab, Retro Diffusion 등)의 기능·약관
@@ -204,6 +204,6 @@
 
 **작성일**: 2026-12-07
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -348,9 +348,9 @@ curl -sS -o /dev/null -w '%{http_code}\n' "${API}/git/blobs/<blob-sha>"
 요청에 포함할 항목입니다.
 
 - 소유자와 저장소 이름 (`OWNER/REPOSITORY`)
-- 영향받는 pull request 개수
-- `filter-repo` 출력의 `NOTE: First Changed Commit(s)` 값
-- `NOTE: There were LFS Objects Orphaned by this rewrite` 가 있었다면 해당 사실과 파일
+- 영향받는 pull request 개수 (`--sensitive-data-removal`로 실행하면 `.git/filter-repo/changed-refs`의 `refs/pull/*/head` 줄로 셈)
+- First Changed Commit 값: `.git/filter-repo/first-changed-commits` 파일(2.47 이상). 출력의 `NOTE: First Changed Commit(s)` 줄은 `--sensitive-data-removal`로 실행했을 때만 나옴
+- `NOTE: There were LFS Objects Orphaned by this rewrite` (`--sensitive-data-removal` 실행 때만 출력)가 있었다면 해당 사실과 파일
 
 조건을 충족하면 GitHub은 영향받은 PR 역참조·삭제, 서버 측 garbage collection, 캐시 뷰 제거를 수행합니다.
 
@@ -461,7 +461,7 @@ gitleaks git --staged --redact -v || exit 1
 증상: cp 가 성공한 듯 보이나 백업 디렉터리가 비어 있음
 원인: 글로브가 호출 사용자 권한으로 확장되어 경로 접근 실패
 확인: 해시 대조
-대응: sudo bash -c '...' 로 root 셸에서 확장
+대응: sudo bash -c '...' 로 root 쉘에서 확장
 ```
 
 `2>/dev/null`과 결합되면 실패가 완전히 은폐됩니다.

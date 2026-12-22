@@ -311,16 +311,16 @@ Get-VM | Get-VMHardDiskDrive | ForEach-Object {
 
 ### CentOS 5.11 기술 제약
 
-| 항목                       | CentOS 5.11 상태               | 최신 Linux (7.x+)   |
-|----------------------------|--------------------------------|---------------------|
-| 커널 버전                  | 2.6.18                         | 3.10+ / 4.x+        |
-| LIS (Integration Services) | 5.9+ 커널 내장, LIS 4.3.5 선택 | Built-in            |
-| 디스크 드라이버            | storvsc (5.9+ 내장)            | storvsc (synthetic) |
-| 네트워크 드라이버          | netvsc (5.9+ 내장)             | netvsc (synthetic)  |
-| I/O scheduler              | CFQ (단일 큐)                  | blk-mq (멀티큐)     |
-| Generation                 | 1만 가능                       | 1 또는 2            |
-| 동적 메모리                | 미지원                         | 지원                |
-| SCSI 부팅                  | 불가                           | Generation 2 가능   |
+| 항목                       | CentOS 5.11 상태                             | 최신 Linux (7.x+)   |
+|----------------------------|----------------------------------------------|---------------------|
+| 커널 버전                  | 2.6.18                                       | 3.10+ / 4.x+        |
+| LIS (Integration Services) | 5.9+ 커널 내장, LIS 4.3.5 선택               | Built-in            |
+| 디스크 드라이버            | storvsc (5.9+ 내장)                          | storvsc (synthetic) |
+| 네트워크 드라이버          | netvsc (5.9+ 내장)                           | netvsc (synthetic)  |
+| I/O scheduler              | CFQ (단일 큐)                                | blk-mq (멀티큐)     |
+| Generation                 | 1만 가능                                     | 1 또는 2            |
+| 동적 메모리                | Hot Add 미지원, Ballooning은 LIS 4.x(64비트) | 지원                |
+| SCSI 부팅                  | 불가                                         | Generation 2 가능   |
 
 ### IDE 에뮬레이션과 synthetic 드라이버 비교
 
@@ -363,7 +363,7 @@ top - 14:05:30 up 45 days, load average: 85.20, 42.10, 15.30
 Host I/O saturation
     |
     v
-IDE emulation queue full (depth=1)
+Guest disk queue full (IDE: depth=1)
     |
     v
 Guest kernel I/O timeout (30s default)
@@ -383,7 +383,7 @@ Filesystem remount read-only or kernel panic
 | 3        | Fixed VHD 사용   | Dynamic VHD → Fixed VHD (조각화 방지)        | ★★★☆☆ |
 | 4        | I/O timeout 증가 | 게스트 내 `/sys/block/sda/device/timeout` 값 | ★★☆☆☆ |
 | 5        | VM 이관          | I/O 부하 낮은 노드로 Live Migration          | ★★★☆☆ |
-| 6        | OS 업그레이드    | CentOS 5 → 지원 OS (storvsc 사용 가능)       | ★★★★★ |
+| 6        | OS 업그레이드    | CentOS 5 → Microsoft 지원 목록의 OS          | ★★★★★ |
 
 ### I/O timeout 조정 (게스트 내)
 
@@ -411,6 +411,6 @@ cat /proc/diskstats
 # D state 프로세스 확인
 ps aux | awk '$8 ~ /D/'
 
-# dmesg I/O 에러 확인
+# dmesg I/O 오류 확인
 dmesg | grep -i "error\|timeout\|lost interrupt"
 ```

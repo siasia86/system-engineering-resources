@@ -39,7 +39,7 @@ T3 Code는 Claude Code·Codex 등 여러 coding agent를 한 앱에서 대화(th
 | 권한 모드       | Supervised·Auto-accept edits·Auto·Full access 네 단계. 관리 정책으로 쓸 수 있는 모드를 제한할 수 있음             |
 | 원격 우선       | `t3 up`으로 아무 컴퓨터에서 띄우고 다른 곳에서 조작                                                               |
 
-- 🟠 새 대화의 기본 권한은 **Full access**(확인 없이 명령 실행·편집)입니다. 공식 문서도 "Full access, Claude's own settings can still require approval"이라고 적었지만, 처음 쓸 때는 기본값을 한 단계 낮춰 두는 편이 안전합니다(Settings → Threads → New threads → Permissions).
+- 🟠 새 대화의 기본 권한은 **Full access**(확인 없이 명령 실행·편집)입니다. 공식 문서는 Full access에서도 Claude 자체 설정이 승인을 요구할 수 있다고 적었지만("Full access, Claude's own settings can still require approval"), 처음 쓸 때는 기본값을 한 단계 낮춰 두는 편이 안전합니다(Settings → Threads → New threads → Permissions).
 - Full access보다 낮은 모드에서는 PR을 열며 로컬 Git hook(`pre-push` 등)이 실행될 때마다 확인을 받습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -138,6 +138,6 @@ irm https://t3.codes/install.ps1 | iex
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

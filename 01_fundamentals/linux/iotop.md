@@ -250,7 +250,8 @@ done
 ### CSV 형식 출력
 
 ```bash
-# 헤더 제외(-qqq), 단위 K/s(-k), IO%는 지연 계정 활성화 시
+# 헤더 제외(-qqq), 단위 K/s(-k). $10(IO%)·$12(명령어)는 지연 계정 활성화 시 위치이며 꺼져 있으면 명령어가 $9
+# 먼저 켜기: sudo sysctl kernel.task_delayacct=1
 sudo iotop -b -k -qqq -n 2 -d 5 -P -o | awk '{print $1","$3","$4","$6","$10","$12}'
 
 # 스크립트
@@ -483,7 +484,7 @@ LOG_FILE=$1    # iotop -b -k 로 기록한 로그 (값이 K/s 단위여야 합�
 echo "=== I/O Report ==="
 echo ""
 echo "Top I/O Processes:"
-awk '$1 ~ /^[0-9]+$/ {print $12, $4, $6}' $LOG_FILE | \
+awk '$1 ~ /^[0-9]+$/ {print ($8 == "?unavailable?" ? $9 : $12), $4, $6}' $LOG_FILE | \
     sort -k2 -rn | head -10
 
 echo ""

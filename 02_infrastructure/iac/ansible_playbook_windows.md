@@ -179,7 +179,7 @@ ansible windows -m ansible.windows.win_shell -a "chcp 65001 | Out-Null; hostname
 # 실행 중인 서비스 목록
 ansible windows -m ansible.windows.win_shell -a 'Get-Service | Where-Object {$_.Status -eq "Running"} | Select-Object Name'
 
-# 보안 업데이트 확인 (ad-hoc은 탐지만 가능, 설치는 playbook 권장)
+# 보안 업데이트 확인 (state 기본값이 installed라 빼면 바로 설치됨. 설치는 playbook 권장)
 ansible windows -m ansible.windows.win_updates -a "state=searched"
 
 # 파일 복사
@@ -260,12 +260,14 @@ ansible windows -m ansible.windows.win_shell -a "chcp 65001 | Out-Null; systemin
     systeminfo
 ```
 
-### authorized_keys CRLF 문제
+### authorized_keys 인코딩 문제
 
-`Set-Content`는 CRLF로 저장하여 SSH 인증 실패를 유발합니다.
-`WriteAllText`로 LF 줄바꿈을 지정해 저장합니다. 인코딩은 BOM 없는 UTF-8(`UTF8Encoding($false)`)을 씁니다. `[System.Text.Encoding]::UTF8`은 BOM을 붙이므로 첫 줄 키가 BOM 바이트와 섞일 수 있습니다.
+키를 등록했는데 공개키 인증이 안 되면 파일 인코딩을 확인합니다. UTF-16이나 BOM이 붙은 파일은 sshd가 키를 읽지 못할 수 있습니다(CRLF 줄바꿈은 OpenSSH가 읽음).
+`WriteAllText`로 LF 줄바꿈과 BOM 없는 UTF-8(`UTF8Encoding($false)`)을 지정해 저장합니다. `[System.Text.Encoding]::UTF8`은 BOM을 붙이므로 첫 줄 키가 BOM 바이트와 섞일 수 있습니다.
 
 ```powershell
+# 파일 전체를 덮어씀. 남길 키를 모두 $keys에 넣음 (비어 있으면 등록된 키가 모두 지워짐)
+$keys = @("ssh-ed25519 AAAA... user@host")
 [System.IO.File]::WriteAllText(
     "C:\ProgramData\ssh\administrators_authorized_keys",
     ($keys -join "`n") + "`n",

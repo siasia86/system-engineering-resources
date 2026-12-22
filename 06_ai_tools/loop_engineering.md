@@ -185,12 +185,12 @@ example-project/
 [run the task with skills]
   - python-script-template → write script
   - code-review → review
-  - md-style-check → document quality
+  - md-link-check → check links
       │
       v
 [confirm checks pass]
   - ast.parse OK
-  - md-style-check 0 issues
+  - md-link-check 0 issues
   - aws_security_check.sh pass
       │
       v

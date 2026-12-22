@@ -128,8 +128,8 @@ EUC-KR 확장. Windows 한국어 기본. 11,172자 지원.
 +------------------+--------+---------------------------+
 | U+0000-007F      | 1      | A → 0x41                  |
 | U+0080-07FF      | 2      | é → 0xC3 0xA9             |
-| U+0800-FFFF      | 3      | 가 → 0xEA 0xB0 0x80      |
-| U+10000-10FFFF   | 4      | 😀 → 0xF0 0x9F 0x98 0x80 |
+| U+0800-FFFF      | 3      | 가 → 0xEA 0xB0 0x80       |
+| U+10000-10FFFF   | 4      | 😀 → 0xF0 0x9F 0x98 0x80  |
 +------------------+--------+---------------------------+
 ```
 
@@ -254,13 +254,14 @@ with open('document.txt', 'rb') as f:
 
 ```powershell
 # PowerShell
-[System.IO.File]::ReadAllBytes("document.txt")[0..2]
+[System.IO.File]::ReadAllBytes((Resolve-Path "document.txt").ProviderPath)[0..2]
 ```
 
 ### 5-2. 인코딩 변환
 
 ```bash
 # Linux: EUC-KR → UTF-8
+# CP949 확장 글자(똠 등)가 있으면 오류가 나므로 -f cp949 사용 (Python은 encoding='cp949')
 iconv -f euc-kr -t utf-8 input.txt > output.txt
 
 # 확인
@@ -403,16 +404,16 @@ for char in text:
 +----------------------------+------------------+---------------------------+
 | Symptom                    | Cause            | Fix                       |
 +----------------------------+------------------+---------------------------+
-| ¾È³çÇÏ¼¼¿ä              | EUC-KR read as   | Latin-1 → bytes → EUC-KR  |
+| ¾È³çÇÏ¼¼¿ä                 | EUC-KR read as   | Latin-1 → bytes → EUC-KR  |
 |                            | Latin-1          |                           |
 +----------------------------+------------------+---------------------------+
-| 안녕하세요 → ????? | UTF-8 read as    | Re-read as UTF-8          |
+| 안녕하세요 → ?????         | UTF-8 read as    | Re-read as UTF-8          |
 |                            | ASCII            |                           |
 +----------------------------+------------------+---------------------------+
-| 가 → ê°€                  | UTF-8 read as    | CP1252 → bytes → UTF-8    |
+| 가 → ê°€                   | UTF-8 read as    | CP1252 → bytes → UTF-8    |
 |                            | CP1252           |                           |
 +----------------------------+------------------+---------------------------+
-| 가 → &#xAC00;             | HTML entity      | HTML decode               |
+| 가 → &#xAC00;              | HTML entity      | HTML decode               |
 +----------------------------+------------------+---------------------------+
 ```
 

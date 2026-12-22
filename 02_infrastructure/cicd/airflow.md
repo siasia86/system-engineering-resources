@@ -22,10 +22,13 @@ Apache Airflow는 **워크플로를 코드로 정의, 스케줄링, 모니터링
 ┌─────────────────────────────────────────────────────────┐
 │                   Airflow Execution Flow                │
 │                                                         │
-│  DAG File (Python) -> Scheduler -> Executor -> Worker   │
-│                           │                             │
-│                           v                             │
-│                      Metadata DB                        │
+│  DAG File (Python) -> DAG Processor                     │
+│                             │                           │
+│                             v                           │
+│                        Metadata DB                      │
+│                             ^                           │
+│                             │                           │
+│                        Scheduler -> Executor -> Worker  │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -43,19 +46,19 @@ Apache Airflow는 **워크플로를 코드로 정의, 스케줄링, 모니터링
 ## 2. 아키텍처
 
 ```
-┌──────────────┐   ┌──────────────┐   ┌──────────────────┐
-│  API Server  │   │  Scheduler   │   │    Executor      │
-│  (UI/API)    │   │  (Schedule)  │   │  (LocalExecutor/ │
-│              │   │              │   │   CeleryExecutor)│
-└──────┬───────┘   └──────┬───────┘   └────────┬─────────┘
-       │                  │                    │
-       └──────────────────┼────────────────────┘
-                          │
-                 ┌────────┴────────┐
-                 │  Metadata DB    │
-                 │  (PostgreSQL/   │
-                 │   MySQL)        │
-                 └─────────────────┘
+┌────────────┐  ┌───────────────┐  ┌────────────┐  ┌──────────────────┐
+│ API Server │  │ DAG Processor │  │ Scheduler  │  │    Executor      │
+│  (UI/API)  │  │  (DAG Parse)  │  │ (Schedule) │  │  (LocalExecutor/ │
+│            │  │               │  │            │  │   CeleryExecutor)│
+└─────┬──────┘  └───────┬───────┘  └─────┬──────┘  └────────┬─────────┘
+      │                 │                │                  │
+      └─────────────────┴────────┬───────┴──────────────────┘
+                                 │
+                        ┌────────┴────────┐
+                        │  Metadata DB    │
+                        │  (PostgreSQL/   │
+                        │   MySQL)        │
+                        └─────────────────┘
 ```
 
 - Scheduler: 스케줄링
@@ -313,7 +316,7 @@ airflow tasks clear my_dag -t my_task -s 2026-04-27 -e 2026-04-27
 # 특정 날짜 범위 backfill (Airflow 3.0+)
 airflow backfill create --dag-id my_dag --from-date 2026-04-01 --to-date 2026-04-27
 
-# DAG 파싱 에러 확인
+# DAG 파싱 오류 확인
 airflow dags list-import-errors
 ```
 
@@ -344,7 +347,23 @@ export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN='postgresql+psycopg2://user:<PASSWORD
 export AIRFLOW__CORE__PARALLELISM=32
 export AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG=16
 export AIRFLOW__API__SECRET_KEY='<SECRET_KEY>'
+# 구성 요소를 다른 호스트·컨테이너에 나누면 모두 같은 값을 지정
+export AIRFLOW__API_AUTH__JWT_SECRET='<JWT_SECRET>'
 ```
+
+### 초기화와 기동
+
+```bash
+# 메타데이터 DB 초기화
+airflow db migrate
+
+# 구성 요소를 각각 실행 (별도 터미널 또는 systemd 유닛)
+airflow api-server --port 8080
+airflow scheduler
+airflow dag-processor
+```
+
+- 시험용으로 한 번에 띄우려면 `airflow standalone`을 씁니다.
 
 ### airflow.cfg 주요 설정
 
@@ -405,7 +424,7 @@ with DAG(
 ### 디버깅
 
 ```bash
-# DAG 파싱 테스트 (에러 확인)
+# DAG 파싱 테스트 (오류 확인)
 python /opt/airflow/dags/my_dag.py
 
 # Task 단독 테스트 (DB 기록 없음)
@@ -654,10 +673,12 @@ backend_kwargs = {"connections_prefix": "airflow/connections", "variables_prefix
 
 ```bash
 # AWS Secrets Manager에 Connection 등록
-aws secretsmanager create-secret   --name "airflow/connections/my_postgres"   --secret-string "postgresql://user:<PASSWORD>@host:5432/db"
+aws secretsmanager create-secret \
+  --name "airflow/connections/my_postgres" \
+  --secret-string "postgresql://user:<PASSWORD>@host:5432/db"
 ```
 
-```python
+```ini
 # HashiCorp Vault
 # airflow.cfg
 # backend = airflow.providers.hashicorp.secrets.vault.VaultBackend
@@ -694,6 +715,9 @@ export AIRFLOW_VAR_API_KEY='<API_KEY>'
 from flask_appbuilder.security.manager import AUTH_OAUTH
 
 AUTH_TYPE = AUTH_OAUTH
+# 기본값(AUTH_USER_REGISTRATION=False)은 미리 만든 사용자만 로그인 가능. 자동 등록을 켜려면
+# AUTH_USER_REGISTRATION=True, AUTH_USER_REGISTRATION_ROLE='Viewer'를 지정하고, 아래 provider에
+# 'whitelist': [r'@example\.com$']처럼 도메인 제한을 함께 둠 (제한이 없으면 모든 Google 계정이 등록됨)
 OAUTH_PROVIDERS = [
     {
         'name': 'google',

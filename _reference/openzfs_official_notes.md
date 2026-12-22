@@ -35,7 +35,7 @@ sources:
 
 ## 3. 운영 경계
 
-- Snapshot은 같은 pool 장애를 대신하는 오프사이트 백업이 아닙니다.
+- Snapshot은 같은 pool에 저장되므로 pool 장애에 대비한 오프사이트 백업을 대신하지 않습니다.
 - RAIDZ·Mirror는 백업이 아니라 저장소 장애 대응 계층입니다.
 - Pool·vdev 구성은 생성 후 변경 제약과 장애 복구 절차를 함께 검토합니다.
 - `zpool create`, `zpool add`, `zpool destroy`, `zpool replace`는 대상 디스크와 데이터 유실 가능성을 확인한 뒤 수행합니다.

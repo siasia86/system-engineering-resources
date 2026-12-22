@@ -539,9 +539,8 @@ class PaymentMethod(ABC):
         pass
 
 class CreditCard(PaymentMethod):
-    def __init__(self, card_number, cvv):
-        self.card_number = card_number
-        self.cvv = cvv
+    def __init__(self, card_number):
+        self.card_number = card_number  # CVV는 승인 뒤 저장 금지(PCI DSS)라 보관하지 않음
     
     def process_payment(self, amount):
         print(f"신용카드 결제: {amount}원")
@@ -578,7 +577,7 @@ class PaymentProcessor:
             print("결제 실패!\n")
 
 # 사용
-credit_card = CreditCard("1234-5678-9012-3456", "123")
+credit_card = CreditCard("1234-5678-9012-3456")
 bank_transfer = BankTransfer("110-123-456789", "국민은행")
 
 processor1 = PaymentProcessor(credit_card)
@@ -782,7 +781,7 @@ class Child(Parent):
 # 상속은 강한 결합을 만듦
 ```
 
-### Tip 6: __init__에서 항상 super() 호출
+### Tip 6: `__init__`에서 항상 `super()` 호출
 
 ```python
 class Parent:
@@ -1312,6 +1311,6 @@ class Child(Parent):
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

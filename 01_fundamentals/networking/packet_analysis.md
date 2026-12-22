@@ -453,7 +453,7 @@ Version | Command
 
 ---
 
-### 4. PROXY Protocol v2 예시
+### PROXY Protocol v2 예시
 
 #### 예시 1: IPv4 + TCP
 

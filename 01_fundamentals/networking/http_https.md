@@ -22,11 +22,11 @@
 HTTP는 클라이언트가 요청을 보내고 서버가 응답하는 구조입니다. 의미(메서드·상태 코드·헤더)는 RFC 9110이 버전과 상관없이 정의하고, 버전마다 전송 형식만 다릅니다.
 
 ```text
-GET /api/users/1 HTTP/1.1          <- 요청 줄: 메서드, 대상, 판
+GET /api/users/1 HTTP/1.1          <- 요청 줄: 메서드, 대상, 버전
 Host: api.example.com              <- 헤더 (HTTP/1.1에서 Host는 필수)
 Accept: application/json
 
-HTTP/1.1 200 OK                    <- 상태 줄: 판, 상태 코드, 설명
+HTTP/1.1 200 OK                    <- 상태 줄: 버전, 상태 코드, 설명
 Content-Type: application/json
 Content-Length: 25
 
@@ -87,8 +87,8 @@ HTTPS는 HTTP를 TLS 연결 안에서 보내는 것입니다. TLS 1.3(RFC 9846) 
 
 ```text
 클라이언트                                              서버
-  | -- ClientHello (지원 판, 암호, SNI, ALPN: h2) -------> |
-  | <------- ServerHello (선택한 판·암호, ALPN: h2) ------ |
+  | -- ClientHello (지원 버전, 암호, SNI, ALPN: h2) -----> |
+  | <------- ServerHello (선택한 버전·암호, ALPN: h2) ---- |
   | <------- 인증서, 서명 (암호화됨) --------------------- |
   |   (인증서 체인을 신뢰하는 CA로 검증, 이름이 SNI와 맞는지 확인)
   | -- Finished ----------------------------------------> |
@@ -120,7 +120,7 @@ server {
 
 server {
     listen 443 ssl;
-    http2 on;                      # nginx 1.25.1 이상. 그 전 판(Ubuntu 24.04의 1.24 등)은 listen 443 ssl http2;
+    http2 on;                      # nginx 1.25.1 이상. 그 전 버전(Ubuntu 24.04의 1.24 등)은 listen 443 ssl http2;
     server_name web.example.com;
 
     ssl_certificate     /etc/nginx/tls/fullchain.pem;   # 서버 인증서 + 중간 인증서

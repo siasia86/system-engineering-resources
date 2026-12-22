@@ -50,7 +50,7 @@ sudo mkdir -p $GITLAB_HOME/{config,logs,data}
 
 docker run --detach \
   --hostname gitlab.example.com \
-  --env GITLAB_OMNIBUS_CONFIG="external_url 'https://gitlab.example.com'" \
+  --env GITLAB_OMNIBUS_CONFIG="external_url 'https://gitlab.example.com'; gitlab_rails['gitlab_shell_ssh_port'] = 2222" \
   --publish 443:443 --publish 80:80 --publish 2222:22 \
   --name gitlab \
   --restart always \
@@ -66,7 +66,7 @@ docker ps --filter name=gitlab # STATUS가 (healthy)가 될 때까지 기다림
 
 - `external_url`은 사용자가 접속할 주소입니다. clone 주소와 메일 링크에 쓰이므로 처음부터 정확히 정합니다.
 - 로그인 비밀번호와 토큰이 오가므로 `https://`로 정합니다. 주소가 `https://`이고 인터넷에서 이 호스트 이름으로 접근할 수 있으면 Linux 패키지(Omnibus)가 Let's Encrypt 인증서를 자동으로 발급합니다. 내부망이면 `/etc/gitlab/ssl/`에 인증서를 직접 둡니다.
-- 호스트의 22번은 서버 관리용 sshd가 쓰므로 GitLab SSH는 2222로 공개했습니다. 이때 `gitlab_rails['gitlab_shell_ssh_port'] = 2222`를 `GITLAB_OMNIBUS_CONFIG`에 더하면 화면의 clone 주소에도 반영됩니다.
+- 호스트의 22번은 서버 관리용 sshd가 쓰므로 GitLab SSH는 2222로 공개했습니다. 위 `GITLAB_OMNIBUS_CONFIG`의 `gitlab_rails['gitlab_shell_ssh_port'] = 2222`는 화면의 clone 주소에도 2222가 나오게 합니다.
 - 이미지 태그는 `latest` 대신 버전을 고정합니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -166,6 +166,6 @@ git clone ssh://git@gitlab.example.com:2222/<그룹>/<프로젝트>.git
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

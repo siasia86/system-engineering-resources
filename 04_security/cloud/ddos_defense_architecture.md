@@ -305,7 +305,7 @@ Protocol: TCP/UDP
 
 ## 레이어별 역할
 
-### L2 레이어 (XDP)
+### Pre-stack 레이어 (XDP)
 
 **역할:**
 - 커널 네트워크 스택 진입 전(NIC 드라이버 단계) 초고속 차단
@@ -319,6 +319,8 @@ Protocol: TCP/UDP
 - 지연시간: < 1μs
 
 > XDP·nftables의 출발지 IP 차단은 Proxy가 패킷에서 실제 클라이언트 IP를 볼 때만 동작합니다. NLB의 클라이언트 IP 보존은 instance 대상 그룹과 UDP 대상 그룹에서 기본으로 켜져 있지만, IP 대상 그룹의 TCP·TLS에서는 기본으로 꺼져 있어 출발지가 NLB의 사설 IP가 됩니다([Client IP preservation](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/edit-target-group-attributes.html#client-ip-preservation)). 이 상태에서 PROXY Protocol v2 헤더의 클라이언트 IP는 HAProxy(L7)에서만 읽히므로, 패킷 단계 차단 목록에 NLB IP가 들어가면 정상 트래픽까지 막힙니다. 대상 그룹 유형과 `preserve_client_ip.enabled` 값을 먼저 확인합니다.
+
+> EC2(ENA)에서 XDP native 모드를 쓰려면 MTU도 확인합니다. multi-buffer를 지원하지 않는 XDP 프로그램은 약 3,500바이트(4KB 페이지, 커널 6.17 기준 3502)를 넘는 MTU에서 쓸 수 없어, 점보 프레임(9001) 상태의 인터페이스에서는 MTU를 낮춰야 합니다([ENA Linux 드라이버 README](https://github.com/amzn/amzn-drivers/blob/master/kernel/linux/ena/README.rst)).
 
 ---
 
@@ -429,10 +431,10 @@ Alert conditions:
 
 ```bash
 # S3에 저장된 로그 분석 (객체 단위로 받음, Network Firewall 로그는 .log.gz 압축)
-aws s3 cp s3://logs/network-firewall/<로그 객체>.log.gz - | zcat | grep '"blocked"'
+aws s3 cp s3://<로그-버킷>/network-firewall/<로그 객체>.log.gz - | zcat | grep '"blocked"'
 
 # 공격 IP Top 10
-aws s3 cp s3://logs/haproxy/<로그 객체> - | awk '{print $1}' | sort | uniq -c | sort -rn | head -10
+aws s3 cp s3://<로그-버킷>/haproxy/<로그 객체> - | awk '{print $1}' | sort | uniq -c | sort -rn | head -10
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -455,7 +457,7 @@ aws s3 cp s3://logs/haproxy/<로그 객체> - | awk '{print $1}' | sort | uniq -
 | **S3**               | 로그 저장                  | $5          |
 | **총계**             |                            | **$533/월** |
 
-🔵 구성도의 NAT Gateway(시간 요금과 처리 데이터 요금)는 위 표에 넣지 않았습니다.
+🔵 구성도의 NAT Gateway(시간 요금과 처리 데이터 요금)는 위 표에 넣지 않았습니다. Network Firewall 금액은 엔드포인트 1개(단일 AZ) 기준이며, AZ마다 엔드포인트를 두면 시간 요금이 AZ 수만큼 늘어납니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -471,6 +473,8 @@ aws s3 cp s3://logs/haproxy/<로그 객체> - | awk '{print $1}' | sort | uniq -
 | **nftables** | 5M pps      | < 10μs   |
 | **HAProxy**  | 100K conn/s | < 1ms    |
 | **전체**     | 10M pps     | < 2ms    |
+
+🟡 위 처리량·지연시간은 설계 참고값이며 이 구성(t3.medium × 3)에서 측정한 값이 아닙니다. 인스턴스 유형과 패킷 크기에 따라 크게 달라지므로 부하 시험으로 확인합니다.
 
 ### 차단 속도
 
@@ -491,7 +495,7 @@ Network Firewall은 Rule Group·정책 변경이 Endpoint에 동기화되는 데
 ### 상태 확인
 
 ```bash
-# XDP 통계
+# XDP 차단 map 덤프 (wc -l은 출력 줄 수이며 항목 수와 다를 수 있음)
 bpftool map dump name blocked_ips | wc -l
 ip -s link show dev eth0
 

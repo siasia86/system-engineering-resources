@@ -266,7 +266,7 @@ echo "exit=$?"   # 0 탐지 없음, 2 탐지 있음, 1 실행 오류, 137 강제
 
 ### 기본 구조
 
-현재 프로젝트에서 사용하는 설정을 한 덩어리로 줄이면 다음 구조입니다. 실제 [.gitleaks.toml](../../.gitleaks.toml)은 중앙 공통 허용 목록과 `BEGIN/END CONSUMER LOCAL` 사이의 현장 허용 목록·규칙으로 나뉘어 있습니다.
+현재 프로젝트에서 사용하는 설정을 한 덩어리로 줄이면 다음 구조입니다. 실제 [.gitleaks.toml](../../.gitleaks.toml)은 공통 허용 목록과 `BEGIN/END CONSUMER LOCAL` 사이의 저장소별 허용 목록·규칙으로 나뉘어 있습니다.
 
 ```toml
 # .gitleaks.toml
@@ -335,7 +335,7 @@ tags = ["network", "external"]
 - `[[rules.allowlists]]`: 해당 `[[rules]]`에만 적용되는 규칙별 예외입니다.
 - `minVersion`: 설정 기능을 지원하는 최소 Gitleaks 버전입니다. 정확한 버전 고정은 설치 스크립트와 CI에서 별도로 관리합니다.
 
-🟡 `org-external-ip`의 `203.0.113.0/24`는 문서용 예시 대역입니다. 실제 조직이 쓰는 공인 대역으로 바꾸되, `112.x.x.x`처럼 첫 옥텟만 고정하면 다른 조직의 주소까지 탐지해 오탐이 많아집니다. 할당받은 범위만큼 좁히거나 별도 네트워크 검사로 분리합니다. 위 예처럼 전역 `[[allowlists]]`에 같은 대역(`203\.0\.113\.\d+`)이 있으면 전역 예외가 모든 규칙에 적용되어 이 규칙은 아무것도 탐지하지 않습니다. 시험할 때는 전역 예외에서 그 대역을 빼거나 `targetRules`로 예외 적용 규칙을 좁힙니다.
+🟡 `org-external-ip`의 `203.0.113.0/24`는 문서용 예시 대역입니다. 실제 조직이 쓰는 공인 대역으로 바꾸되, `/8` 대역처럼 첫 옥텟만 고정하면 다른 조직의 주소까지 탐지해 오탐이 많아집니다. 할당받은 범위만큼 좁히거나 별도 네트워크 검사로 분리합니다. 위 예처럼 전역 `[[allowlists]]`에 같은 대역(`203\.0\.113\.\d+`)이 있으면 전역 예외가 모든 규칙에 적용되어 이 규칙은 아무것도 탐지하지 않습니다. 시험할 때는 전역 예외에서 그 대역을 빼거나 `targetRules`로 예외 적용 규칙을 좁힙니다.
 
 ### 설정 항목
 
@@ -573,7 +573,7 @@ ls -l "$(git rev-parse --git-path hooks)"/pre-commit \
 # pre-commit 직접 실행
 .githooks/pre-commit
 
-# pre-push 범위 입력 형식 테스트
+# pre-push 범위 입력 형식 테스트 (local·remote SHA가 같아 검사 커밋 0개. 탐지 동작 시험은 아님)
 BRANCH=$(git symbolic-ref --short HEAD)
 HEAD_SHA=$(git rev-parse HEAD)
 printf 'refs/heads/%s %s refs/heads/%s %s\n' \
@@ -698,7 +698,9 @@ for r in rules: print(r)
 "
 ```
 
-### 현재 스크립트와 역할 분담
+### 다른 점검 스크립트와 역할 분담
+
+`aws_security_check.sh`·`git_security_check.sh`는 이 저장소에 없는 별도 점검 스크립트입니다. 비슷한 자체 스크립트를 함께 쓸 때의 역할 구분으로 봅니다.
 
 | 항목                  | gitleaks         | `aws_security_check.sh`      |
 |-----------------------|------------------|------------------------------|

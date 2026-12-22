@@ -168,7 +168,7 @@ url: >-
 # 결과: "https://repo.zabbix.com/zabbix/7.4/ release/ubuntu/pool/main/z/..."
 ```
 
-🟡 `>`는 줄바꿈을 **공백 1칸**으로 변환합니다. URL 중간에 공백이 들어가면 안 되는 경우 `|`를 사용하거나 한 줄로 작성합니다.
+🟡 `>`는 줄바꿈을 **공백 1칸**으로 변환합니다. URL 중간에 공백이 들어가면 안 되는 경우 한 줄로 쓰거나, 큰따옴표 안에서 줄 끝에 `\`를 붙여 잇습니다(7절). `|`는 줄바꿈이 그대로 남아 URL에 맞지 않습니다.
 
 ### 빈 줄 = 줄바꿈 유지
 
@@ -467,7 +467,7 @@ msg: DB host is {{ db_host }}
 - name: SSH 설정
   ansible.builtin.raw: |
     sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
-    systemctl restart sshd
+    systemctl restart sshd 2>/dev/null || systemctl restart ssh   # Debian·Ubuntu는 ssh
   changed_when: false
 ```
 

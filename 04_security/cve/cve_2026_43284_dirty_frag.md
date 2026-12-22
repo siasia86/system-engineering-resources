@@ -184,6 +184,8 @@ lsmod | grep -E "^esp4|^esp6"
 | `esp4` / `esp6` | IPsec VPN 터널 활성            | 기존 VPN 세션 즉시 끊김, 패킷 드롭              |
 | `esp4` / `esp6` | strongSwan / Libreswan 실행 중 | 데몬이 모듈 재로드 시도 — blacklist 있으면 실패 |
 
+🟡 IPsec·strongSwan·Libreswan 터널을 종단하는 호스트에 이 blacklist를 적용하면 VPN이 멈춥니다. 이런 호스트는 커널 패치를 우선하고, 패치 전에는 `esp4`·`esp6`는 두고 `rxrpc` 차단과 비권한 user namespace 비활성화([DirtyClone 문서의 방법 B](./cve_2026_43503_dirty_clone.md#4-대처-방안))를 검토합니다.
+
 **Step 2. modprobe.d 백업 확인**
 
 ```bash
@@ -240,7 +242,7 @@ lsmod | grep -E "^esp4|^esp6"
 uname -r
 lsmod | grep -E "^esp4|^esp6"
 
-# 커밋 고정 주소로 받아 내용을 확인한 뒤 실행합니다(3장 탐지 명령어와 같은 이유).
+# 커밋 고정 주소로 받아 내용을 확인한 뒤 실행합니다(3절 탐지 명령어와 같은 이유).
 curl -fsSO https://raw.githubusercontent.com/liamromanis101/DirtyFrag-Detector/d3839b54354744dba86e6be7b7e107ea1422398e/dirty_frag_detect.py
 less dirty_frag_detect.py   # 실행 전 내용 확인
 python3 dirty_frag_detect.py

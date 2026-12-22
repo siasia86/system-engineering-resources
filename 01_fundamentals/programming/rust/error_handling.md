@@ -112,7 +112,7 @@ fn get_port() -> u16 {
 ```rust
 enum Result<T, E> {
     Ok(T),  // 성공: 값 T
-    Err(E), // 실패: 에러 E
+    Err(E), // 실패: 오류 E
 }
 ```
 
@@ -505,7 +505,7 @@ fn run() -> Result<()> {
 
 fn main() {
     if let Err(e) = run() {
-        eprintln!("ERROR: {:#}", e); // {:#}는 에러 체인 전체 출력
+        eprintln!("ERROR: {:#}", e); // {:#}는 오류 체인 전체 출력
         process::exit(1);
     }
 }
@@ -531,7 +531,7 @@ fn main() {
 ### 오류 처리 흐름도
 
 ```
-함수에서 에러 발생 가능?
+함수에서 오류 발생 가능?
   │
   ├── 아니오 → 그냥 반환
   │
@@ -571,6 +571,6 @@ fn main() {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

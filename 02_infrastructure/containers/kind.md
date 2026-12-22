@@ -196,7 +196,7 @@ docker exec lab-control-plane crictl images | grep my-app     # 노드 안 이�
 ```
 
 - 태그를 `latest`로 쓰거나 생략하면 Kubernetes가 매번 원격에서 받으려고 해서(`imagePullPolicy: Always`) 넣어 둔 이미지를 쓰지 않습니다. `0.1.0`처럼 고정 태그를 쓰거나 `imagePullPolicy: IfNotPresent`를 지정합니다.
-- 이미지 파일은 `kind load image-archive my-app.tar`로 넣습니다.
+- 이미지 파일은 `kind load image-archive my-app.tar --name lab`으로 넣습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

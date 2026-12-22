@@ -180,6 +180,7 @@ Hooks는 특정 이벤트에서 쉘 명령 등을 실행합니다. 설정 파일
 - 종료 코드 `2`는 작업을 차단하며, 표준 오류에 쓴 이유가 Claude나 사용자에게 전달됩니다.
 - 유형: `command`(쉘), `http`(URL로 POST), `mcp_tool`, `prompt`(LLM 단일 평가), `agent`(실험적).
 - PreToolUse hook이 허용을 반환해도 deny·ask 권한 규칙은 그대로 적용됩니다.
+- 예시의 `block-rm-rf.sh`는 내용을 직접 만들어야 하는 자리 이름입니다. 파일이 없으면 hook 실행만 실패하고 명령은 그대로 진행됩니다. 스크립트 작성 예는 [권한 설정 가이드의 hook 검사](claude_code_permissions_guide.md#6-hook으로-검사)를 참고합니다.
 - hook은 내 계정 권한으로 실행됩니다. 다른 사람이 커밋한 hook은 실행 전에 내용을 확인합니다. 설정 확인은 `/hooks`.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -259,7 +260,7 @@ Plugin은 skill·subagent·hook·MCP 서버를 하나로 묶어 배포하는 단
 # 세션 안에서: 공식 marketplace의 plugin 설치 (상세 화면에서 검토 후 설치)
 /plugin install commit-commands@claude-plugins-official
 
-# 셸에서 세션 없이 설치 (설치 스크립트용)
+# 쉘에서 세션 없이 설치 (설치 스크립트용)
 claude plugin install commit-commands@claude-plugins-official
 ```
 

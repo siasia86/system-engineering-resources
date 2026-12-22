@@ -163,12 +163,15 @@ sudo apt update && sudo apt dist-upgrade -y && sudo reboot
 
 ```bash
 mount | grep afs
+ip xfrm state list        # Step 2는 esp4·esp6도 함께 차단하므로 IPsec 사용 여부도 확인
+ip xfrm policy list
 lsmod | grep "^rxrpc"
 ```
 
-| 모듈    | 사용 중인 경우            | 언로드 시 영향                     |
-|---------|---------------------------|------------------------------------|
-| `rxrpc` | AFS 마운트 포인트 사용 중 | AFS 파일시스템 접근 불가, I/O 오류 |
+| 모듈            | 사용 중인 경우                       | 언로드 시 영향                     |
+|-----------------|--------------------------------------|------------------------------------|
+| `rxrpc`         | AFS 마운트 포인트 사용 중            | AFS 파일시스템 접근 불가, I/O 오류 |
+| `esp4` / `esp6` | IPsec VPN 터널 활성 (커널 패치 우선) | 기존 VPN 세션 즉시 끊김, 패킷 드롭 |
 
 **Step 2. blacklist 등록 + 언로드**
 
@@ -212,7 +215,7 @@ lsmod | grep "^rxrpc"
 uname -r
 lsmod | grep "^rxrpc"
 
-# 커밋 고정 주소로 받아 내용을 확인한 뒤 실행합니다(3장 탐지 명령어와 같은 이유).
+# 커밋 고정 주소로 받아 내용을 확인한 뒤 실행합니다(3절 탐지 명령어와 같은 이유).
 curl -fsSO https://raw.githubusercontent.com/liamromanis101/DirtyFrag-Detector/d3839b54354744dba86e6be7b7e107ea1422398e/dirty_frag_detect.py
 less dirty_frag_detect.py   # 실행 전 내용 확인
 python3 dirty_frag_detect.py

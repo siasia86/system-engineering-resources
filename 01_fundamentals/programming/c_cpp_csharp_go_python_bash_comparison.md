@@ -140,16 +140,16 @@ int result = operation(5, 3);  // 8
 
 **4. 헤더 파일 시스템**
 ```c
-// math.h
+// mymath.h
 int add(int a, int b);
 
-// math.c
+// mymath.c
 int add(int a, int b) {
     return a + b;
 }
 
 // main.c
-#include "math.h"
+#include "mymath.h"
 ```
 
 ### 사용 사례
@@ -400,7 +400,7 @@ func readFile() {
 ```go
 result, err := someFunction()
 if err != nil {
-    return err  // 명시적 에러 처리
+    return err  // 명시적 오류 처리
 }
 ```
 
@@ -473,7 +473,7 @@ print(f"Sum: {total}")
 # 실행 시 import한 모듈의 .pyc 자동 생성 (직접 실행한 script.py는 저장하지 않음)
 python script.py
 
-# __pycache__ 디렉토리에 바이트코드 저장됨
+# __pycache__ 디렉터리에 바이트코드 저장됨
 # module.cpython-311.pyc
 ```
 
@@ -482,7 +482,7 @@ python script.py
 # 단일 파일
 python -m py_compile script.py
 
-# 디렉토리 전체
+# 디렉터리 전체
 python -m compileall .
 ```
 
@@ -642,12 +642,12 @@ echo "Sum: $sum"
 **1. 오류 처리**
 ```bash
 #!/bin/bash
-set -euo pipefail  # 에러 시 즉시 종료, 미정의 변수 에러, 파이프 에러 감지
+set -euo pipefail  # 오류 시 즉시 종료, 미정의 변수 오류, 파이프 오류 감지
 
-# 에러 핸들러
+# 오류 핸들러
 trap 'echo "Error on line $LINENO"' ERR
 
-# 함수에서 에러 체크
+# 함수에서 오류 확인
 if ! command_that_might_fail; then
     echo "Command failed"
     exit 1
@@ -749,9 +749,9 @@ echo "${text,,}"               # hello world
 echo "log" > file.txt          # 덮어쓰기
 echo "log" >> file.txt         # 추가
 
-# 표준 에러 리다이렉션
-command 2> error.log           # 에러만
-command &> all.log             # 출력 + 에러
+# 표준 오류 리다이렉션
+command 2> error.log           # 오류만
+command &> all.log             # 출력 + 오류
 
 # 파이프 체인
 cat file.txt | grep "error" | wc -l
@@ -878,7 +878,7 @@ main "$@"
 
 **11. 유용한 원라이너**
 ```bash
-# 디렉토리 크기 정렬
+# 디렉터리 크기 정렬
 du -sh */ | sort -h
 
 # 가장 큰 파일 10개
@@ -1020,7 +1020,7 @@ tail -f /var/log/app.log | grep --line-buffered ERROR
 
 단점:
 - 느린 실행 속도
-- 런타임 에러
+- 런타임 오류
 - 배포 복잡
 ```
 
@@ -1123,7 +1123,7 @@ wait
 ### 정적 타입 (C, C++, C#, Go)
 ```go
 var count int = 42        // 컴파일 타임에 타입 확정
-count = "hello"           // 컴파일 에러!
+count = "hello"           // 컴파일 오류!
 ```
 - 컴파일 시 오류 발견
 - IDE 자동완성 우수

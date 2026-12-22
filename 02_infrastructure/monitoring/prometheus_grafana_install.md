@@ -464,6 +464,8 @@ promtool check rules /etc/prometheus/rules/*.yml
 
 ### Alertmanager (Slack 연동)
 
+이 문서에는 Alertmanager의 패키지·바이너리 설치 절이 없습니다. 7절(Docker Compose)이나 8절(Helm)로 설치하거나 [다운로드 페이지](https://prometheus.io/download/)의 바이너리를 씁니다. 아래 `/etc/alertmanager/` 경로는 바이너리 설치를 가정한 예시입니다.
+
 ```yaml
 # /etc/alertmanager/alertmanager.yml
 global:
@@ -587,7 +589,7 @@ docker compose up -d
 ```
 
 - 이 Compose의 `node_exporter`는 컨테이너 네트워크에서 실행되므로 `node_network_*` 값이 호스트가 아닌 컨테이너 인터페이스 값입니다. 호스트 지표가 필요하면 3절처럼 호스트에 직접 설치하거나 공식 README 방식(`--net=host --pid=host`, `/`를 `ro,rslave`로 마운트)을 씁니다.
-- Compose 안에서 `prometheus.yml`의 Alertmanager 주소는 `alertmanager:9093`, Grafana 데이터 소스 URL은 `http://prometheus:9090`처럼 서비스 이름을 씁니다.
+- Compose 안에서 `prometheus.yml`의 Alertmanager 주소는 `alertmanager:9093`, Node Exporter 대상은 `node_exporter:9100`, Grafana 데이터 소스 URL은 `http://prometheus:9090`처럼 서비스 이름을 씁니다.
 - `GF_SECURITY_ADMIN_PASSWORD`는 Grafana 데이터베이스가 처음 만들어질 때만 적용됩니다. 이후 변경은 UI나 `grafana cli admin reset-admin-password`로 합니다.
 
 [⬆ 목차로 돌아가기](#목차)

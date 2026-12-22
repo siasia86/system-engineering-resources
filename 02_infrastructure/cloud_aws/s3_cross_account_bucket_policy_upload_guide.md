@@ -617,7 +617,7 @@ Role을 지우면 정책의 Principal이 ARN 대신 예전 Role의 고유 ID로 
 
 1. B계정 콘솔 → **S3** → 버킷 선택
 2. **Permissions**(권한) 탭 → **Bucket policy**(버킷 정책) → **Edit**(편집)
-3. 위 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈
+3. 위 JSON을 붙여넣고 자리표시자를 실제 값으로 바꿈(기존 문장이 있는 버킷이면 [기존 버킷을 쓸 때](#기존-버킷을-쓸-때) 3번처럼 문장만 더함)
 4. **Save changes**(변경 사항 저장)
 
 #### 화면 예시
@@ -674,7 +674,7 @@ Role을 지우면 정책의 Principal이 ARN 대신 예전 Role의 고유 ID로 
 #### CLI
 
 ```bash
-# B계정 자격증명으로 실행. bucket-policy.json에 위 정책을 저장
+# B계정 자격증명으로 실행. bucket-policy.json에 위 정책을 저장(기존 문장이 있는 버킷이면 합친 내용)
 aws s3api put-bucket-policy \
   --bucket <B계정 버킷> \
   --policy file://bucket-policy.json
@@ -768,6 +768,7 @@ curl -s -H "X-aws-ec2-metadata-token: $TOKEN" \
 # 기대: "InstanceProfileArn": "arn:aws:iam::<A계정 ID>:instance-profile/<업로드 Role>"
 
 # A계정 EC2에서 실행: 업로드
+echo "upload test" > test.txt
 aws s3 cp test.txt s3://<B계정 버킷>/<업로드 경로>/test.txt --region <리전>
 
 # B계정에서 실행: 암호화 방식 확인 (head-object 응답에는 소유자가 없음)

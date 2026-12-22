@@ -1,6 +1,6 @@
 ---
 name: game-dev-agent-skills-official-notes
-description: 게임 제작용 coding agent skill·MCP 연동(엔진 공식 Unity·Unreal·Roblox와 커뮤니티 저장소 30개)의 공식 문서·GitHub 저장소 기반 참조 노트. 판·라이선스·구성 수·주의 사항과 확인 방법.
+description: 게임 제작용 coding agent skill·MCP 연동(엔진 공식 Unity·Unreal·Roblox와 커뮤니티 저장소 28개)의 공식 문서·GitHub 저장소 기반 참조 노트. 판·라이선스·구성 수·주의 사항과 확인 방법.
 tags:
   - ai-tools
   - coding-agent

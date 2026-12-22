@@ -412,10 +412,10 @@ exit_group(0) = ?
    ├─ statfs() - SELinux 확인
    └─ ioctl() - 터미널 확인
 
-7. 디렉토리 처리
-   ├─ openat() - 디렉토리 열기
+7. 디렉터리 처리
+   ├─ openat() - 디렉터리 열기
    ├─ getdents64() - 항목 읽기
-   └─ close() - 디렉토리 닫기
+   └─ close() - 디렉터리 닫기
 
 8. 출력 및 종료
    ├─ write() - 파일 목록 출력
@@ -753,8 +753,8 @@ strace -t -o strace.log myapp
 
 **1단계: 빠른 진단**
 ```bash
-# 통계로 병목 확인
-strace -c myapp
+# 통계로 병목 확인 (-w: 대기 시간 포함)
+strace -c -w myapp
 ltrace -c myapp
 ```
 
@@ -902,7 +902,7 @@ sudo touch /var/log/myapp.log   # 파일이 아직 없으면 chown이 실패하�
 sudo chown myapp:myapp /var/log/myapp.log
 sudo chmod 640 /var/log/myapp.log
 # 또는
-# 로그를 /tmp나 홈 디렉토리에 저장
+# 로그를 /tmp나 홈 디렉터리에 저장
 ```
 
 [⬆ 목차로 돌아가기](#목차)

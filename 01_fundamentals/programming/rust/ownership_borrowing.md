@@ -57,7 +57,7 @@ fn main() {
         println!("{}", s);
     } // s가 스코프를 벗어남 → drop() 호출 → 힙 메모리 해제
 
-    // println!("{}", s); // 컴파일 에러: s는 스코프 밖 (E0425)
+    // println!("{}", s); // 컴파일 오류: s는 스코프 밖 (E0425)
 }
 ```
 
@@ -82,13 +82,13 @@ fn main() {
 let s1 = String::from("hello");
 let s2 = s1; // s1의 소유권이 s2로 이동 (move)
 
-// println!("{}", s1); // 컴파일 에러! s1은 더 이상 유효하지 않음
+// println!("{}", s1); // 컴파일 오류! s1은 더 이상 유효하지 않음
 println!("{}", s2);    // OK
 ```
 
 ### Copy (복사)
 
-스택에만 저장되는 타입은 Copy 트레이트가 구현되어 있어 자동 복사됩니다.
+정수·`bool`·`char`처럼 `Copy` 트레이트를 구현한 타입은 대입할 때 자동 복사됩니다. 직접 만든 구조체는 필드가 모두 `Copy`여도 `#[derive(Clone, Copy)]`를 붙여야 합니다.
 
 ```rust
 let x = 5;
@@ -134,7 +134,7 @@ fn make_copy(n: i32) {
 fn main() {
     let s = String::from("hello");
     take_ownership(s);
-    // println!("{}", s); // 에러! s는 이동됨
+    // println!("{}", s); // 오류! s는 이동됨
 
     let n = 42;
     make_copy(n);
@@ -191,7 +191,7 @@ let mut s = String::from("hello");
 
 let r1 = &s;     // OK: 불변 참조 1
 let r2 = &s;     // OK: 불변 참조 2
-// let r3 = &mut s; // 에러! 불변 참조가 있는 동안 가변 참조 불가
+// let r3 = &mut s; // 오류! 불변 참조가 있는 동안 가변 참조 불가
 
 println!("{}, {}", r1, r2);
 // r1, r2 여기서 마지막 사용 (NLL: Non-Lexical Lifetime)
@@ -203,7 +203,7 @@ r3.push_str(" world");
 ### 댕글링 참조 방지
 
 ```rust
-// fn dangle() -> &String {        // 컴파일 에러!
+// fn dangle() -> &String {        // 컴파일 오류!
 //     let s = String::from("hello");
 //     &s                            // s가 drop되면 참조가 무효화됨
 // }
@@ -347,7 +347,7 @@ fn normalize_path(path: &str) -> Cow<'_, str> {
 // ❌ 잘못된 코드
 let path = String::from("/etc/nginx/nginx.conf");
 let backup = path; // move!
-// println!("original: {}", path); // 컴파일 에러
+// println!("original: {}", path); // 컴파일 오류
 
 // ✅ 올바른 코드
 let path = String::from("/etc/nginx/nginx.conf");
@@ -361,7 +361,7 @@ println!("original: {}", path); // OK
 // ❌ 잘못된 코드
 let files = vec!["a.log", "b.log", "c.log"];
 let names = files.into_iter().map(String::from).collect::<Vec<_>>();
-// for f in files { ... } // 에러! files는 into_iter()로 소비됨
+// for f in files { ... } // 오류! files는 into_iter()로 소비됨
 
 // ✅ 올바른 코드 (참조로 순회)
 let files = vec!["a.log", "b.log", "c.log"];
@@ -374,7 +374,7 @@ for f in &files {
 ### 실수 3: 함수에서 참조 반환 시 라이프타임 누락
 
 ```rust
-// ❌ 컴파일 에러
+// ❌ 컴파일 오류
 // fn get_name() -> &str {
 //     let name = String::from("server01");
 //     &name // name이 함수 끝에서 drop → 댕글링 참조
@@ -503,6 +503,6 @@ fn find_by_hostname<'a>(servers: &'a [Server], name: &str) -> Option<&'a Server>
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

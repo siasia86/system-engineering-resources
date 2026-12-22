@@ -415,6 +415,7 @@ CDN 자체 또는 Origin 서버 장애 시 서비스 연속성을 확보하는 �
 
 - Primary Origin에서 Failover 조건에 해당하는 상태 코드를 받으면 Secondary Origin으로 1회 전환
 - 재시도가 아닌 전환(Failover) 구조
+- 전환은 뷰어 요청이 `GET`·`HEAD`·`OPTIONS`일 때만 일어남. `POST`·`PUT` 등은 Primary가 실패해도 Secondary로 넘어가지 않음
 
 ### 정적 페이지 Failover
 

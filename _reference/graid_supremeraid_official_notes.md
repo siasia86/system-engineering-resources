@@ -122,8 +122,8 @@ NVMe SSD → (graidctl create physical_drive)
 | `graidctl list nvme_drive`     | NVMe 드라이브 목록 (미할당) |
 | `graidctl list scsi_drive`     | SAS/SATA 드라이브 목록      |
 | `graidctl list event`          | 이벤트 로그                 |
-| `graidctl list nvmeof_target`  | NVMe-oF 타겟 목록           |
-| `graidctl list remote_target`  | 원격 NVMe-oF 타겟 목록      |
+| `graidctl list nvmeof_target`  | NVMe-oF 대상 목록           |
+| `graidctl list remote_target`  | 원격 NVMe-oF 대상 목록      |
 
 ### 주요 관리 명령어
 
@@ -149,7 +149,7 @@ NVMe SSD → (graidctl create physical_drive)
 | `graidctl describe consistency_check`       | CC 설정 및 상태          |
 | `graidctl describe license`                 | 라이선스 정보            |
 | `graidctl describe config led`              | LED 설정 정보            |
-| `graidctl describe nvmeof_target <id>`      | NVMe-oF 타겟 상세        |
+| `graidctl describe nvmeof_target <id>`      | NVMe-oF 대상 상세        |
 
 ### 점검/유지보수 명령어
 
@@ -160,7 +160,7 @@ NVMe SSD → (graidctl create physical_drive)
 | `graidctl stop consistency_check current_task`                      | 진행 중인 CC 중지                                     |
 | `graidctl set consistency_check schedule_mode <mode>`               | CC 예약(off·continuously·hourly·daily·weekly·monthly) |
 | `nvme smart-log /dev/gpdX`                                          | PD의 NVMe SMART 로그                                  |
-| `graidctl list event`                                               | 에러/경고 이벤트 확인                                 |
+| `graidctl list event`                                               | 오류/경고 이벤트 확인                                 |
 
 ## Consistency Check (정합성 검사)
 

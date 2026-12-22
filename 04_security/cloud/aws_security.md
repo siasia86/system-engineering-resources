@@ -53,9 +53,9 @@ aws iam get-access-key-last-used --access-key-id AKIAIOSFODNN7EXAMPLE
 
 ### IAM 모범 사례
 
+MFA 강제 정책(MFA 없으면 MFA 등록·인증에 필요한 작업 외 모두 거부)입니다. 공식 예시의 `DenyAllExceptListedIfNoMFA` 문장 하나이므로 정책 문서의 `Statement` 배열에 넣습니다. 목록의 작업은 별도 Allow 문장이 있어야 실제로 허용됩니다.
+
 ```json
-// MFA 강제 정책 (MFA 없으면 MFA 등록·인증에 필요한 작업 외 모두 거부)
-// 공식 예시의 DenyAllExceptListedIfNoMFA 문장. 목록의 작업은 별도 Allow 문장이 있어야 실제로 허용됨
 {
     "Sid": "DenyAllExceptListedIfNoMFA",
     "Effect": "Deny",
@@ -221,7 +221,7 @@ aws guardduty get-findings \
 AWS API 호출 감사 로그. 누가, 언제, 무엇을 했는지 추적.
 
 ```bash
-# Trail 생성 (전 리전)
+# Trail 생성 (전 리전). 대상 버킷에 CloudTrail 버킷 정책이 먼저 있어야 함 (이 블록 아래 설명)
 aws cloudtrail create-trail \
     --name "org-trail" \
     --s3-bucket-name my-bucket \
@@ -231,7 +231,7 @@ aws cloudtrail create-trail \
 # 로깅 시작
 aws cloudtrail start-logging --name "org-trail"
 
-# 최근 이벤트 조회
+# 최근 이벤트 조회 (lookup-events는 리전별, 최근 90일의 관리 이벤트만 나옴)
 aws cloudtrail lookup-events \
     --lookup-attributes AttributeKey=EventName,AttributeValue=DeleteBucket \
     --start-time 2026-05-01 \

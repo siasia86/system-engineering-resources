@@ -311,7 +311,7 @@ catch (HttpRequestException ex)
 async void FireAndForget()
 {
     await Task.Delay(100);
-    throw new Exception("사라짐");
+    throw new Exception("호출자가 잡을 수 없음");
 }
 
 // ✅ Task.Run + 내부 try/catch

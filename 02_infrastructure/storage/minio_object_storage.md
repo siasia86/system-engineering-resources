@@ -72,7 +72,7 @@ AGPLv3 의무는 내부 사용, 수정 배포, 네트워크를 통한 서비스 
 MinIO는 백업 Repository를 저장하는 Backend가 될 수 있지만, 자체적으로 전체 백업 정책을 완성하지는 않습니다.
 
 ```text
-Restic / Borg / rclone / Bacula / Bareos
+Restic / rclone / Bacula / Bareos
                   │
                   v
               MinIO S3 API
@@ -227,7 +227,7 @@ Backup Upload Credential
 └── 삭제·정책 변경 금지
 ```
 
-백업을 업로드하는 서버나 애플리케이션에 MinIO 전체 관리자 권한을 주지 않습니다.
+백업을 업로드하는 서버나 애플리케이션에 MinIO 전체 관리자 권한을 주지 않습니다. Restic은 작업 중 `locks/`에 Lock 객체를 만들고 지우므로, 삭제를 막더라도 `<prefix>/locks/*` 삭제는 허용합니다.
 
 ### TLS
 
@@ -506,6 +506,7 @@ mc retention info --default minio/backup
 - MinIO 자체 외부에 2차 백업이 있는가?
 - 실제 Object·백업 Repository를 복구해 보았는가?
 - 라이선스·지원·운영 비용을 검토했는가?
+- 커뮤니티 저장소가 archived(유지보수 종료)인 점을 감안해 사용할 판의 보안 수정 경로를 확인했는가?
 
 [⬆ 목차로 돌아가기](#목차)
 

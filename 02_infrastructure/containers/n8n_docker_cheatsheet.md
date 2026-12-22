@@ -81,6 +81,7 @@ docker volume prune -f
 ## 5. n8n 관리 명령어
 ```bash
 docker compose exec n8n n8n --version                                   # 실행 중 n8n 버전 확인
+docker compose exec n8n mkdir -p /home/node/.n8n/workflows /home/node/.n8n/credentials   # 출력 디렉터리는 자동 생성되지 않음
 docker compose exec n8n n8n export:workflow --all --output=/home/node/.n8n/workflows/backup.json  # 모든 워크플로우 백업
 docker compose exec n8n n8n export:credentials --all --output=/home/node/.n8n/credentials/backup.json  # 모든 credentials 백업
 docker compose exec n8n n8n import:workflow --input=/home/node/.n8n/workflows/backup.json       # 워크플로우 복원 (가져온 워크플로우는 기본 비활성)
@@ -115,7 +116,7 @@ services:
       retries: 10
 
   n8n:
-    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION}   # .env에서 판 고정 (예: N8N_VERSION=2.46.7)
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION}   # .env에서 버전 고정 (예: N8N_VERSION=2.46.7)
     environment:
       DB_TYPE: postgresdb                # 2.x 허용 값: postgresdb / sqlite (기본값 sqlite)
       DB_POSTGRESDB_HOST: postgres       # compose 서비스 이름
@@ -151,7 +152,7 @@ volumes:
 # 1) 1.x + MySQL 상태에서 내보내기 (실행 이력은 기본 제외, 포함하려면 --includeExecutionHistoryDataTables=true)
 docker compose exec n8n n8n export:entities --outputDir=/home/node/.n8n/entities
 
-# 2) 같은 1.x 판에서 DB 설정만 PostgreSQL로 바꿔 시작한 뒤 가져오기 (--truncateTables: 대상 테이블을 비우고 가져옴)
+# 2) 같은 1.x 버전에서 DB 설정만 PostgreSQL로 바꿔 시작한 뒤 가져오기 (--truncateTables: 대상 테이블을 비우고 가져옴)
 docker compose exec n8n n8n import:entities --inputDir=/home/node/.n8n/entities --truncateTables true
 ```
 
@@ -184,7 +185,7 @@ docker compose exec postgres psql -U Secureuser123 -d n8n -c '\dt'
 docker compose down -v --remove-orphans
 docker compose up -d
 ```
->  주의: 실행 중인 모든 데이터 삭제. 백업 필수
+> 🟡 주의: 실행 중인 모든 데이터 삭제. 백업 필수
 
 ---
 

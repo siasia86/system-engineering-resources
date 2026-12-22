@@ -64,7 +64,7 @@ trap - 시그널  # trap 해제
 TEMP_FILE=$(mktemp)
 
 # 스크립트 종료 시 자동 삭제
-trap "rm -f $TEMP_FILE" EXIT
+trap 'rm -f "$TEMP_FILE"' EXIT
 
 # 작업 수행
 echo "Working..." > "$TEMP_FILE"
@@ -84,13 +84,13 @@ cat "$TEMP_FILE"
 
 ```bash
 #!/bin/bash
-set -e  # 에러 시 즉시 종료
+set -e  # 오류 시 즉시 종료
 
 trap 'echo "Error on line $LINENO"' ERR
 
 echo "Step 1: OK"
 echo "Step 2: OK"
-false  # 에러 발생 → trap 실행
+false  # 오류 발생 → trap 실행
 echo "Step 3: Never executed"
 ```
 
@@ -147,7 +147,7 @@ cleanup() {
         echo "  OK Stopped background process"
     fi
     
-    # 임시 디렉토리 삭제
+    # 임시 디렉터리 삭제
     if [ -n "$TEMP_DIR" ] && [ -d "$TEMP_DIR" ]; then
         rm -rf "$TEMP_DIR"
         echo "  OK Removed temp directory"
@@ -162,7 +162,7 @@ trap cleanup EXIT
 sleep 100 &
 BG_PID=$!
 
-# 임시 디렉토리 생성
+# 임시 디렉터리 생성
 TEMP_DIR=$(mktemp -d)
 echo "Temp dir: $TEMP_DIR"
 
@@ -296,7 +296,7 @@ echo "   Size: $(du -h "$BACKUP_FILE" | cut -f1)"
 
 ```bash
 #!/bin/bash
-set -Eeuo pipefail  # -E: 함수 안에서 난 에러에도 ERR trap 적용
+set -Eeuo pipefail  # -E: 함수 안에서 난 오류에도 ERR trap 적용
 
 error_handler() {
     local line=$1
@@ -327,7 +327,7 @@ echo "Step 2: Writing file"
 echo "data" > /tmp/test_dir/file.txt
 
 echo "Step 3: This will fail"
-cat /nonexistent/file.txt  # 에러 발생
+cat /nonexistent/file.txt  # 오류 발생
 
 echo "Step 4: Never reached"
 ```
@@ -363,6 +363,8 @@ sleep 10
 echo "Done"
 ```
 
+🟡 `SIGKILL`(OOM killer 포함)로 끝나면 EXIT trap이 실행되지 않아 락 파일이 남고 다음 실행이 막힙니다. 운영 스크립트에는 프로세스가 끝나면 커널이 잠금을 푸는 `flock`을 검토합니다(`exec 9>/tmp/myscript.lock; flock -n 9 || exit 1`, 이 방식에서는 락 파일을 지우지 않습니다).
+
 ---
 
 ### 10. 함수 내에서 trap 사용
@@ -389,7 +391,7 @@ process_data
 echo "Function completed"
 ```
 
-🟡 함수 안에서 설정한 RETURN trap은 함수가 끝난 뒤에도 셸 전체에 남습니다(`trap -p RETURN`으로 확인). 다른 함수는 `functrace`(`set -T`)가 없으면 이 trap을 물려받지 않지만, 이후 `source`한 파일이 끝날 때 다시 실행됩니다. 한 번만 실행하려면 trap 안에서 스스로 해제합니다.
+🟡 함수 안에서 설정한 RETURN trap은 함수가 끝난 뒤에도 쉘 전체에 남습니다(`trap -p RETURN`으로 확인). 다른 함수는 `functrace`(`set -T`)가 없으면 이 trap을 물려받지 않지만, 이후 `source`한 파일이 끝날 때 다시 실행됩니다. 한 번만 실행하려면 trap 안에서 스스로 해제합니다.
 
 ```bash
 trap 'rm -f "$temp_file"; trap - RETURN' RETURN
@@ -613,7 +615,7 @@ cleanup() {
     
     log_info "Cleanup started..."
     
-    # 임시 디렉토리 삭제
+    # 임시 디렉터리 삭제
     if [ -n "$TEMP_DIR" ] && [ -d "$TEMP_DIR" ]; then
         rm -rf "$TEMP_DIR"
         log_info "Removed temp directory"
@@ -632,7 +634,7 @@ cleanup() {
     fi
 }
 
-# 에러 핸들러
+# 오류 핸들러
 error_handler() {
     log_error "Error on line $1: $2"
 }
@@ -650,7 +652,7 @@ fi
 # 락을 얻은 뒤에 EXIT trap 등록 (먼저 등록하면 중복 실행 쪽이 실행 중인 쪽의 락을 지움)
 trap cleanup EXIT
 
-# 임시 디렉토리 생성
+# 임시 디렉터리 생성
 TEMP_DIR=$(mktemp -d)
 log_info "Created temp directory: $TEMP_DIR"
 
@@ -789,11 +791,11 @@ trap 'echo "Parent EXIT"' EXIT
 
 echo "Parent shell"
 
-# 서브셸 (괄호)
+# 서브쉘 (괄호)
 (
     echo "Subshell"
     trap 'echo "Child EXIT"' EXIT
-    # 서브셸 종료 시 "Child EXIT"만 출력
+    # 서브쉘 종료 시 "Child EXIT"만 출력
 )
 
 echo "Back to parent"
@@ -837,13 +839,13 @@ sleep 1
 ```bash
 #!/bin/bash
 
-# 에러 시 즉시 종료
+# 오류 시 즉시 종료
 set -e
 
-# 미정의 변수 사용 시 에러
+# 미정의 변수 사용 시 오류
 set -u
 
-# 파이프라인에서 하나라도 실패하면 에러
+# 파이프라인에서 하나라도 실패하면 오류
 set -o pipefail
 
 # 한 줄로
@@ -860,18 +862,18 @@ trap 'echo "Error on line $LINENO"' ERR
 ```bash
 #!/bin/bash
 
-# -e: 에러 시 즉시 종료
+# -e: 오류 시 즉시 종료
 set -e
 false  # 여기서 스크립트 종료
 echo "Never executed"
 
-# -u: 미정의 변수 에러
+# -u: 미정의 변수 오류
 set -u
-echo $UNDEFINED_VAR  # 에러 발생
+echo $UNDEFINED_VAR  # 오류 발생
 
-# -o pipefail: 파이프 에러 감지
+# -o pipefail: 파이프 오류 감지
 set -o pipefail
-cat nonexistent.txt | grep "pattern"  # 에러 발생 (cat 실패)
+cat nonexistent.txt | grep "pattern"  # 오류 발생 (cat 실패)
 ```
 
 ### errexit과 trap ERR 차이
@@ -1127,7 +1129,7 @@ do_work
 # 올바른 예 1: RETURN 사용
 function do_work() {
     local temp_file=$(mktemp)
-    trap "rm -f $temp_file" RETURN  # 함수 종료 시
+    trap "rm -f $temp_file; trap - RETURN" RETURN  # 함수 종료 시 한 번만
 }
 
 # 올바른 예 2: 전역 trap
@@ -1185,7 +1187,7 @@ echo "스크립트가 멈추지 않고 계속 진행됨"
 ```bash
 #!/bin/bash
 
-# set -e와 함께 사용하면 에러 시 즉시 종료
+# set -e와 함께 사용하면 오류 시 즉시 종료
 set -e
 trap 'echo "Error on line $LINENO"' ERR
 
@@ -1211,7 +1213,7 @@ set -o pipefail  # 필수!
 
 trap 'echo "Pipeline failed"' ERR
 
-cat nonexistent.txt | wc -l  # 이제 에러 감지됨
+cat nonexistent.txt | wc -l  # 이제 오류 감지됨
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -1302,8 +1304,8 @@ fi
 # 임시 파일 배열로 관리
 declare -a TEMP_FILES
 
-# $(create_temp)로 호출하면 서브셸에서 실행되어 TEMP_FILES 추가가 부모 셸에 남지 않으므로,
-# 결과를 전역 변수 TEMP_LAST에 담아 현재 셸에서 호출
+# $(create_temp)로 호출하면 서브쉘에서 실행되어 TEMP_FILES 추가가 부모 쉘에 남지 않으므로,
+# 결과를 전역 변수 TEMP_LAST에 담아 현재 쉘에서 호출
 create_temp() {
     TEMP_LAST=$(mktemp)
     TEMP_FILES+=("$TEMP_LAST")
@@ -1601,13 +1603,13 @@ done
 
 ## 18. 요약
 
-| 용도           | trap 명령                                 |
-|----------------|-------------------------------------------|
-| 임시 파일 정리 | `trap "rm -f $TEMP_FILE" EXIT`            |
-| 오류 추적      | `trap 'echo "Error on line $LINENO"' ERR` |
-| Ctrl+C 처리    | `trap 'cleanup; exit' INT`                |
-| 디버깅         | `trap 'echo "$BASH_COMMAND"' DEBUG`       |
-| 락 파일 관리   | `trap "rm -f $LOCK_FILE" EXIT`            |
+| 용도                        | trap 명령                                 |
+|-----------------------------|-------------------------------------------|
+| 임시 파일 정리              | `trap 'rm -f "$TEMP_FILE"' EXIT`          |
+| 오류 추적                   | `trap 'echo "Error on line $LINENO"' ERR` |
+| Ctrl+C 처리                 | `trap 'exit 130' INT`                     |
+| 디버깅                      | `trap 'echo "$BASH_COMMAND"' DEBUG`       |
+| 락 파일 관리 (획득 후 등록) | `trap 'rm -f "$LOCK_FILE"' EXIT`          |
 
 **핵심**: `trap`을 사용하면 정상 종료·오류·Ctrl+C 등 대부분의 종료 상황에서 정리 작업을 실행할 수 있습니다(SIGKILL·SIGSTOP은 잡을 수 없음).
 

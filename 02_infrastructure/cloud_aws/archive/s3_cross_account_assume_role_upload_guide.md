@@ -777,7 +777,7 @@ B계정에 업로드 전용 Role을 만듭니다. 신뢰 정책은 "누가 이 R
 - **Trust relationships**(신뢰 관계) 탭
 - **Edit trust policy**(신뢰 정책 편집) → Principal을 위 신뢰 정책처럼 `arn:aws:iam::<A계정 ID>:role/<A 인스턴스 Role>`(4절에서 만든 Role)로 바꿈 → **Update policy**(정책 업데이트)
 
-🟡 그림은 탭과 단추 위치를 보이는 다른 Role(EC2 서비스용) 화면이라 Principal이 `ec2.amazonaws.com`으로 보입니다. 이 단계에서 만든 Role은 처음에 `arn:aws:iam::<A계정 ID>:root`로 보이고, 저장 뒤에는 아래 JSON처럼 보입니다.
+🟡 그림은 탭과 버튼 위치를 보이는 다른 Role(EC2 서비스용) 화면이라 Principal이 `ec2.amazonaws.com`으로 보입니다. 이 단계에서 만든 Role은 처음에 `arn:aws:iam::<A계정 ID>:root`로 보이고, 저장 뒤에는 아래 JSON처럼 보입니다.
 
 ![역할 상세 화면에서 신뢰 관계 탭과 신뢰 정책 편집 버튼에 빨간 테두리](../../../98_image/s3-cross-account-assume-role-upload-guide/iam_role_trust_relationships.png)
 
@@ -1288,7 +1288,7 @@ systemctl list-timers s3-backup.timer
 
 백업이 멈추면 오류도 이벤트도 없습니다. "올라온 것"이 아니라 "안 올라온 것"을 알리는 장치를 둡니다.
 
-- 업로드 스크립트가 성공할 때마다 CloudWatch 사용자 지표를 보내고, 정해진 시간 동안 값이 없으면 경보를 보내도록 "누락 데이터"를 위반으로 처리합니다.
+- 업로드 스크립트가 성공할 때마다 CloudWatch 사용자 지표를 보내고, 정해진 시간 동안 값이 없으면 경보를 보내도록 "누락 데이터"를 위반으로 처리합니다. 지표를 A계정에 보내려면 A계정 인스턴스 Role에 `cloudwatch:PutMetricData`를 더해야 하며, 이때 10절 3번(`sts:AssumeRole`만 둠)과 달라집니다.
 - B계정에서 버킷의 데이터 이벤트를 CloudTrail로 기록하면 누가 언제 올렸는지 Role 세션 이름으로 확인할 수 있습니다.
 
 ### 권한 회수와 교체

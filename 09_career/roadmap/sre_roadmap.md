@@ -495,7 +495,7 @@ resource "aws_vpc" "main" {
   }
 }
 
-# EC2 Auto Scaling
+# EC2 Auto Scaling (일부만 보인 골격: aws_subnet.private, aws_launch_template.web 정의를 더해야 plan 가능)
 resource "aws_autoscaling_group" "web" {
   name                = "web-asg"
   min_size            = 2
@@ -1097,7 +1097,7 @@ def deployment_updated(spec, name, namespace, **kwargs):
 
 **고급 배포 전략**
 ```yaml
-# rollout.yaml
+# rollout.yaml (일부만 보인 골격: 실제로는 spec.selector와 spec.template(Pod 정의) 등이 더 필요)
 apiVersion: argoproj.io/v1alpha1
 kind: Rollout
 metadata:
@@ -1282,6 +1282,7 @@ package main
 
 import (
     "context"
+    "log"
     "net/http"
     "time"
     "github.com/prometheus/client_golang/prometheus"
@@ -1339,7 +1340,7 @@ func main() {
     go collector.Collect(ctx)
     
     http.Handle("/metrics", promhttp.Handler())
-    http.ListenAndServe(":9090", nil)
+    log.Fatal(http.ListenAndServe(":2112", nil))
 }
 ```
 

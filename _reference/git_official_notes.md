@@ -35,7 +35,7 @@ sources:
 | 객체 타입 | 설명                                | SHA 식별 |
 |-----------|-------------------------------------|----------|
 | blob      | 파일 내용 (파일명 없음)             | ✅       |
-| tree      | 디렉토리 구조 (blob + subtree 참조) | ✅       |
+| tree      | 디렉터리 구조 (blob + subtree 참조) | ✅       |
 | commit    | tree + parent + author + message    | ✅       |
 | tag       | annotated tag — commit + 태거 정보  | ✅       |
 
@@ -86,7 +86,7 @@ commit
 | 방식              | 조건                           | 결과                              |
 |-------------------|--------------------------------|-----------------------------------|
 | Fast-forward      | 대상 브랜치가 현재의 직계 자손 | 포인터 이동만 (merge commit 없음) |
-| ort (기본, 2.34+) | 공통 조상 1개                  | merge commit 생성 (3-way merge)   |
+| ort (기본, 2.34+) | 두 head 병합 (갈라진 이력)     | merge commit 생성 (3-way merge)   |
 | Octopus           | 다중 브랜치 병합               | 다중 부모 merge commit            |
 
 > ort = "Ostensibly Recursive's Twin". Git 2.34에서 recursive를 대체하여 기본 전략이 됨.
@@ -156,8 +156,8 @@ git reflog show main # main 브랜치 이동 이력
 | `fetch.prune`        | false          | true 시 삭제된 원격 브랜치 자동 정리     |
 | `merge.ff`           | true           | false 시 항상 merge commit 생성          |
 | `rebase.autoStash`   | false          | true 시 rebase 전 자동 stash/unstash     |
-| `core.hooksPath`     | $GIT_DIR/hooks | 훅 디렉토리 경로 변경 가능               |
-| `safe.directory`     | -              | 소유자 다른 디렉토리 접근 허용 (2.35.2+) |
+| `core.hooksPath`     | $GIT_DIR/hooks | 훅 디렉터리 경로 변경 가능               |
+| `safe.directory`     | -              | 소유자 다른 디렉터리 접근 허용 (2.35.2+) |
 
 > 출처: git-scm.com/docs/git-config
 

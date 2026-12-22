@@ -53,7 +53,7 @@ Jenkins              │
           │                     │                                         
           v                     v                                         
     Terraform              Ansible                                        
-    (Infra Provision)          (Server Config)                                    
+    (Infra Provision)      (Server Config)                                        
     VPC/EC2/RDS            Package Install                                    
           │                     │                                         
           └──────────┬──────────┘                                         
@@ -75,18 +75,20 @@ Jenkins              │
 
 ## 3. 카테고리별 도구
 
+최신 버전은 2026-12-22 각 프로젝트의 GitHub 릴리스 확인 기준입니다(Zabbix는 LTS 계열 표기).
+
 | 카테고리          | 도구                     | 최신 버전 | 공식 설명                                           |
 |-------------------|--------------------------|-----------|-----------------------------------------------------|
-| 인프라 프로비저닝 | Terraform                | v1.17.1   | Infrastructure as code tool                         |
-| 서버 구성 자동화  | Ansible (ansible-core)   | v2.22.0   | Open source IT automation engine                    |
-| 컨테이너 런타임   | Docker Engine            | v29.9.3   | Build, share, and run containerized applications    |
-| 컨테이너 구성     | Docker Compose           | v5.7.0    | Multi-container application definition              |
-| 오케스트레이션    | Kubernetes               | v1.37.2   | Automated container deployment, scaling, management |
+| 인프라 프로비저닝 | Terraform                | v1.17.3   | Infrastructure as code tool                         |
+| 서버 구성 자동화  | Ansible (ansible-core)   | v2.22.1   | Open source IT automation engine                    |
+| 컨테이너 런타임   | Docker Engine            | v29.10.2  | Build, share, and run containerized applications    |
+| 컨테이너 구성     | Docker Compose           | v5.8.1    | Multi-container application definition              |
+| 오케스트레이션    | Kubernetes               | v1.38.0   | Automated container deployment, scaling, management |
 | K8s 패키지 관리   | Helm                     | v4.3.3    | The package manager for Kubernetes                  |
 | GitOps CD         | ArgoCD                   | v3.6.7    | Declarative GitOps CD tool for Kubernetes           |
 | CI/CD             | GitHub Actions / Jenkins | —         | Automate any workflow / Build great things          |
-| 메트릭 수집       | Prometheus               | v3.16.0   | Open source monitoring and alerting toolkit         |
-| 시각화            | Grafana                  | v13.3.0   | Full-stack observability platform                   |
+| 메트릭 수집       | Prometheus               | v3.17.0   | Open source monitoring and alerting toolkit         |
+| 시각화            | Grafana                  | v13.4.0   | Full-stack observability platform                   |
 | 인프라 모니터링   | Zabbix                   | 8.0 LTS   | Enterprise-class monitoring solution                |
 
 [⬆ 목차로 돌아가기](#목차)

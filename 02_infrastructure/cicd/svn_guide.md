@@ -57,7 +57,7 @@ Repository (central server)
 # FSFS 형식 저장소 생성 (권장)
 svnadmin create /srv/svn/myrepo
 
-# 디렉토리 구조 확인
+# 디렉터리 구조 확인
 ls /srv/svn/myrepo/
 # conf/  db/  format  hooks/  locks/  README.txt
 ```
@@ -69,13 +69,13 @@ ls /srv/svn/myrepo/
 svn mkdir file:///srv/svn/myrepo/trunk \
           file:///srv/svn/myrepo/branches \
           file:///srv/svn/myrepo/tags \
-          -m "초기 디렉토리 구조 생성"
+          -m "초기 디렉터리 구조 생성"
 ```
 
 ### 기존 소스 임포트
 
 ```bash
-# 소스 디렉토리를 저장소 trunk로 임포트
+# 소스 디렉터리를 저장소 trunk로 임포트
 svn import /path/to/source \
     https://svn.example.com/repos/myrepo/trunk \
     -m "최초 임포트"
@@ -97,7 +97,7 @@ svn co https://svn.example.com/repos/myrepo/trunk ./myproject   # 축약
 # 특정 리비전 체크아웃
 svn co -r 150 https://svn.example.com/repos/myrepo/trunk ./myproject
 
-# 특정 디렉토리만 체크아웃 (sparse)
+# 특정 디렉터리만 체크아웃 (sparse)
 svn co --depth empty https://svn.example.com/repos/myrepo/trunk ./myproject
 svn update --set-depth infinity ./myproject/src   # 특정 하위만 확장
 
@@ -169,10 +169,10 @@ svn status --no-ignore
 ### `svn add` / `svn delete`
 
 ```bash
-# 파일/디렉토리 추가
+# 파일/디렉터리 추가
 svn add newfile.py
 svn add newdir/
-svn add --force .   # 현재 디렉토리의 Unversioned 파일 전체 추가
+svn add --force .   # 현재 디렉터리의 Unversioned 파일 전체 추가
 
 # 파일 삭제 (로컬 삭제 + 버전 관리 제거)
 svn delete oldfile.py
@@ -397,7 +397,7 @@ svn merge --dry-run \
 svn mergeinfo --show-revs merged \
     https://svn.example.com/repos/myrepo/branches/feature-login
 
-# 병합 안된 리비전 확인
+# 병합 안 된 리비전 확인
 svn mergeinfo --show-revs eligible \
     https://svn.example.com/repos/myrepo/branches/feature-login
 ```
@@ -491,13 +491,13 @@ svn propdel svn:keywords main.py
 ### `svn:ignore` — 무시 패턴
 
 ```bash
-# 현재 디렉토리 무시 패턴 설정
+# 현재 디렉터리 무시 패턴 설정
 svn propset svn:ignore "*.pyc
 *.log
 __pycache__
 .env
-dist/
-build/" .
+dist
+build" .
 
 # 편집기로 설정
 svn propedit svn:ignore .
@@ -567,7 +567,7 @@ svn ci -m "chore: needs-lock 설정"
 다른 저장소 또는 같은 저장소의 경로를 현재 Working Copy에 포함합니다.
 
 ```bash
-# externals 설정 (lib/ 디렉토리에 외부 저장소 연결)
+# externals 설정 (lib/ 디렉터리에 외부 저장소 연결)
 svn propset svn:externals \
     "lib/common https://svn.example.com/repos/common/trunk" .
 
@@ -722,7 +722,7 @@ svn relocate https://old-svn.example.com/repos/myrepo \
 # 이진 파일 MIME 타입 설정 (diff 비교 차단)
 svn propset svn:mime-type application/octet-stream large_file.bin
 
-# 디렉토리 내 이진 파일 일괄 설정
+# 디렉터리 내 이진 파일 일괄 설정
 find . -name "*.png" | xargs -I{} svn propset svn:mime-type image/png {}
 ```
 

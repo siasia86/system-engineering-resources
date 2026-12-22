@@ -31,9 +31,9 @@ IDC Servers                    AWS
 │ App / DB    │               │                                     │
 │ OS / Infra  ├──Filebeat──►  │  Logstash (EC2)                     │
 │             │               │      │                              │
-└─────────────┘               │      ▼                              │
-                              │  OpenSearch  ◄── Dashboards (search)│
-AWS Servers                   │  (hot: 30d)                         │
+└─────────────┘               │      ├──► OpenSearch (hot: 30d)     │
+                              │      │         ▲                    │
+AWS Servers                   │      │    Dashboards (search)       │
 ┌─────────────┐               │      │                              │
 │ EC2 / ECS   ├──Filebeat──►  │      ▼                              │
 │ Lambda Logs │               │   S3 (archive, 5yr)                 │

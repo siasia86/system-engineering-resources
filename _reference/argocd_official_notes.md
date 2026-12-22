@@ -64,7 +64,7 @@ Kubernetes Cluster (live state = Git state)
 
 - Helm Chart
 - Kustomize
-- YAML/JSON 디렉토리
+- YAML/JSON 디렉터리
 - Jsonnet
 
 ## 6. 설치

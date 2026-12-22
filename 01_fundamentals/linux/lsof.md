@@ -142,10 +142,10 @@ lsof -i TCP:80
 
 ```bash
 # LISTEN 상태만
-lsof -i -s TCP:LISTEN
+lsof -iTCP -sTCP:LISTEN
 
 # ESTABLISHED 상태만
-lsof -i -s TCP:ESTABLISHED
+lsof -iTCP -sTCP:ESTABLISHED
 
 # 특정 IP
 lsof -i @192.168.1.100
@@ -215,7 +215,7 @@ lsof -u ^root
 
 ```bash
 # 실시간 모니터링
-watch -n 1 'lsof -i -s TCP:ESTABLISHED'
+watch -n 1 'lsof -iTCP -sTCP:ESTABLISHED'
 
 # 특정 포트 모니터링
 watch -n 1 'lsof -i :80'
@@ -235,8 +235,9 @@ lsof +D /mnt/data
 # COMMAND  PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
 # bash    1234 user  cwd    DIR    8,2     4096    2 /mnt/data
 
-# 사용 중인 프로세스를 정리한 뒤 언마운트 (위처럼 cwd만 잡은 대화형 bash는 SIGTERM을 무시하므로 그 쉘에서 cd /)
-kill 1234
+# 사용 중인 프로세스를 정리한 뒤 언마운트
+# 위처럼 대화형 bash가 cwd만 잡은 경우: SIGTERM을 무시하므로 그 쉘에서 cd /
+# 그 밖의 프로세스: kill <PID>
 umount /mnt/data
 ```
 
@@ -311,7 +312,7 @@ lsof | awk '$7 ~ /^[0-9]+$/ && $7 > 1000000000'
 
 ```bash
 # 외부 연결 확인
-lsof -i -s TCP:ESTABLISHED | grep -v localhost
+lsof -iTCP -sTCP:ESTABLISHED | grep -v localhost
 
 # 특정 서비스 연결
 lsof -i -a -c nginx
@@ -321,7 +322,7 @@ lsof -i -a -c nginx
 
 ```bash
 # 의심스러운 연결
-sudo lsof -nP -i -s TCP:ESTABLISHED | grep -vFf known_ips.txt   # known_ips.txt: 정상 상대 IP를 한 줄에 하나씩 (빈 줄 없이)
+sudo lsof -nP -iTCP -sTCP:ESTABLISHED | grep -vFf known_ips.txt   # known_ips.txt: 정상 상대 IP를 한 줄에 하나씩 (빈 줄 없이)
 
 # root가 연 파일
 lsof -u root
@@ -454,10 +455,10 @@ fi
 while true; do
     clear
     echo "=== Network Connections ==="
-    lsof -i -s TCP:ESTABLISHED | grep -v COMMAND
+    lsof -iTCP -sTCP:ESTABLISHED | grep -v COMMAND
     echo ""
     echo "=== Listening Ports ==="
-    lsof -i -s TCP:LISTEN | grep -v COMMAND
+    lsof -iTCP -sTCP:LISTEN | grep -v COMMAND
     sleep 5
 done
 ```

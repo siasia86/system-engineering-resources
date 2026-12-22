@@ -121,7 +121,7 @@ curl -sfL https://get.k3s.io | K3S_URL=https://<SERVER_IP>:6443 \
 ```bash
 # root 외 사용자 접근
 mkdir -p ~/.kube
-sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+sudo cp -i /etc/rancher/k3s/k3s.yaml ~/.kube/config   # 기존 config가 있으면 덮어쓰기 전에 물음
 sudo chown $(id -u):$(id -g) ~/.kube/config
 chmod 600 ~/.kube/config
 # k3s에 딸린 kubectl은 KUBECONFIG가 없으면 /etc/rancher/k3s/k3s.yaml(root 전용)을 읽으므로 복사본을 지정
@@ -261,6 +261,8 @@ kubectl apply -f https://raw.githubusercontent.com/longhorn/longhorn/v1.12.2/dep
 # 기본 StorageClass 변경
 kubectl patch storageclass local-path -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"false"}}}'
 kubectl patch storageclass longhorn -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+# k3s를 재시작하면 내장 local-storage 매니페스트가 다시 적용돼 local-path도 다시 default가 됨
+# 유지하려면 local-path PVC를 쓰지 않는 상태에서 config.yaml의 disable에 local-storage를 추가(모든 server 노드)
 ```
 
 [⬆ 목차로 돌아가기](#목차)

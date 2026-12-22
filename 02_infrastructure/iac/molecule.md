@@ -229,6 +229,8 @@ Windows Server 등 컨테이너로 재현 불가한 환경에 사용합니다.
 
 🟡 아래처럼 box 이름으로 내려받는 HCP Vagrant Registry는 2026-12-31에 운영을 마칩니다. 그 뒤에는 box를 직접 호스팅합니다([VM 이미지 버전 관리](./vm_image_versioning.md)).
 
+🟡 6절처럼 `become: true`만 둔 `converge.yml`·`verify.yml`은 Windows 대상(`win2022`)에서 실패합니다. Windows는 `sudo`를 지원하지 않으므로 `become`을 빼거나 `become_method: runas`와 `become_user: SYSTEM`을 지정하고, 모듈도 `ansible.windows.*`를 씁니다. Linux와 Windows는 시나리오를 나누는 편이 쉽습니다.
+
 ```yaml
 # molecule/vagrant/molecule.yml
 driver:

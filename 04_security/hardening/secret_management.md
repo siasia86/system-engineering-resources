@@ -132,8 +132,9 @@ vault server -dev
 
 # 환경 변수 설정
 export VAULT_ADDR='http://127.0.0.1:8200'
-# 실제 Token은 외부 Secret Store 또는 CI Protected Variable에서 주입
-export VAULT_TOKEN="${VAULT_TOKEN:?VAULT_TOKEN is required}"
+# 개발 서버는 root token을 저장해 같은 계정의 CLI가 바로 인증되므로 token 설정이 필요 없음(이전에 설정한 값은 해제)
+unset VAULT_TOKEN
+# 운영 서버의 token은 외부 Secret Store 또는 CI Protected Variable에서 VAULT_TOKEN으로 주입
 ```
 
 ```bash

@@ -88,7 +88,7 @@ Jenkins: CI/CD 파이프라인 및 빌드 자동화 도구
         virtualenv: /opt/backup-venv
         virtualenv_command: python3 -m venv   # 시스템 pip 설치는 최신 Debian·Ubuntu에서 거부됨(PEP 668)
     
-    - name: Start service
+    - name: Start service   # backup.service 유닛이 미리 있어야 함 (만드는 예는 4절)
       systemd:
         name: backup
         state: started
@@ -119,7 +119,7 @@ pipeline {
     stages {
         stage('Build') {
             steps {
-                sh 'python -m pytest'
+                sh 'python3 -m pytest'
             }
         }
         
@@ -252,7 +252,7 @@ backup-tool/
 
 **Jenkinsfile (Multibranch Pipeline 작업 기준):**
 
-`when { branch ... }` 조건은 Multibranch Pipeline에서만 동작하므로, 이 예시는 브랜치별로 작업이 만들어지는 Multibranch Pipeline 작업을 전제로 합니다.
+`when { branch ... }` 조건은 Multibranch Pipeline에서만 동작하므로, 이 예시는 브랜치별로 작업이 만들어지는 Multibranch Pipeline 작업을 전제로 합니다. `slackSend`·`cleanWs`에는 각각 Slack Notification·Workspace Cleanup 플러그인이 필요합니다.
 
 ```groovy
 pipeline {
@@ -281,12 +281,18 @@ pipeline {
         }
         
         stage('Deploy to Dev') {
+            when {
+                anyOf { branch 'develop'; branch 'main' }   // feature·PR 빌드는 테스트만
+            }
             steps {
                 sh 'ansible-playbook -i ansible/inventory/dev.ini ansible/deploy.yml'
             }
         }
         
         stage('Integration Test') {
+            when {
+                anyOf { branch 'develop'; branch 'main' }   // feature·PR 빌드는 테스트만
+            }
             steps {
                 sh 'ansible-playbook -i ansible/inventory/dev.ini ansible/test.yml'
             }
@@ -618,7 +624,7 @@ pipeline {
     stages {
         stage('Test') {
             steps {
-                sh 'python -m pytest'
+                sh 'python3 -m pytest'
             }
         }
         stage('Deploy to Dev') {

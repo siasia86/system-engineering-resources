@@ -125,7 +125,7 @@ rsync daemon은 네트워크 클라이언트에 파일시스템 일부를 노출
 
 - `auth users`를 설정하면 client가 사용자명과 비밀번호를 제시하는 challenge-response 인증을 수행합니다.
 - `secrets file`에는 `username:password` 형식의 항목을 저장합니다.
-- `strict modes = yes`가 기본값이면 secrets file이 other에게 읽기·쓰기 가능하거나 root daemon에서 root 소유가 아니면 거부됩니다.
+- `strict modes`(기본 `yes`)가 켜져 있으면 secrets file이 other에게 읽기·쓰기 가능하거나 root daemon에서 root 소유가 아니면 거부됩니다.
 - 긴 고엔트로피 비밀값을 사용하고 명령행 인자에 비밀번호를 직접 넣지 않습니다.
 - daemon 인증은 전송 암호화가 아니므로 `auth users`만 설정한 채 신뢰할 수 없는 네트워크에 노출하지 않습니다.
 - 최신 rsync에서 지원하는 경우 `auth digest`로 약한 인증 digest 협상을 제한할 수 있지만, 민감한 전송은 SSH 또는 인증서 검증 TLS를 함께 사용해야 합니다.

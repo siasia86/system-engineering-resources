@@ -148,7 +148,7 @@ chmod +x argocd
 sudo mv argocd /usr/local/bin/
 
 # 로그인
-argocd login <ARGOCD_SERVER> --username admin   # 비밀번호는 프롬프트로 입력(명령행에 쓰면 셸 이력·ps에 남음)
+argocd login <ARGOCD_SERVER> --username admin   # 비밀번호는 프롬프트로 입력(명령행에 쓰면 쉘 이력·ps에 남음)
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -226,6 +226,8 @@ argocd app delete my-app --cascade
 ```yaml
 spec:
   source:
+    # 🟡 아래 23.1.1 차트의 기본 이미지(docker.io/bitnami/redis:8.2.1-debian-12-r0)는 Docker Hub에서 내려가
+    # 그대로 배포하면 ImagePullBackOff가 남(2026-12-22 확인). 문법 예시로만 보고, 실제 배포는 이미지가 제공되는 chart를 씀
     # Bitnami 공식 안내는 OCI 저장소: repoURL: registry-1.docker.io/bitnamicharts (oci:// 없이)
     repoURL: https://charts.bitnami.com/bitnami
     chart: redis

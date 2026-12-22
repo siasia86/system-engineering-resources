@@ -54,7 +54,7 @@ sudo tar xzf flux_${FV}_linux_amd64.tar.gz -C /usr/local/bin flux
 flux version --client
 ```
 
-- 시험한 압축판은 체크섬 파일과 일치했습니다.
+- 시험한 압축 파일은 체크섬 파일과 일치했습니다.
 - macOS는 `brew install fluxcd/tap/flux`도 있습니다(미시험).
 
 [⬆ 목차로 돌아가기](#목차)
@@ -64,7 +64,7 @@ flux version --client
 ## 3. 클러스터에 설치
 
 ```bash
-flux check --pre        # Kubernetes 판 점검
+flux check --pre        # Kubernetes 버전 점검
 flux install            # 기본 컨트롤러 4개
 flux check
 ```
@@ -238,7 +238,7 @@ flux bootstrap github \
 | Helm             | helm-controller가 실제 Helm 릴리스로 설치(`helm ls`에 보임) | 차트를 렌더링해 매니페스트로 적용                            |
 | 권한 모델        | Kubernetes RBAC, 서비스 계정 지정(impersonation)            | 자체 RBAC·프로젝트(AppProject)·SSO                           |
 | 여러 클러스터    | 클러스터마다 Flux 설치가 일반적                             | Argo CD 하나에서 여러 클러스터 관리                          |
-| 이미지 자동 갱신 | 기본 컴포넌트(선택 설치)                                    | 별도 프로젝트 Argo CD Image Updater                          |
+| 이미지 자동 갱신 | Flux 컴포넌트(선택 설치)                                    | 별도 프로젝트 Argo CD Image Updater                          |
 | 설치 시험(kind)  | 컨트롤러 4개, `flux install` 한 번                          | 일반 `kubectl apply`는 CRD 크기로 실패, server-side 필요     |
 
 - 고르는 기준: 화면으로 여러 팀이 상태를 보고 수동 동기화·되돌리기를 자주 한다면 Argo CD, 클러스터마다 가볍게 두고 Git과 Kubernetes RBAC만으로 운영한다면 Flux가 맞습니다. 둘 다 CNCF 졸업 프로젝트입니다.
@@ -266,14 +266,14 @@ flux bootstrap github \
 
 ## 11. 트러블슈팅
 
-| 증상                                                   | 원인                                          | 조치                                                  |
-|--------------------------------------------------------|-----------------------------------------------|-------------------------------------------------------|
-| `kustomization path not found: stat ...: no such file` | `--path`가 저장소에 없음                      | 경로 확인(저장소 루트 기준 `./경로`)                  |
-| `✗ context deadline exceeded` (`--wait` 사용 시)       | 제한 시간 안에 준비되지 않음, 위 경로 오류 등 | `flux get`·`flux events`로 실제 원인 확인             |
-| `unknown flag: --wait` (`create helmrelease`)          | helmrelease 생성 명령에는 없는 옵션           | `kubectl wait helmrelease/이름 --for=condition=Ready` |
-| 손으로 고친 값이 되돌아감                              | 정상 동작(드리프트 복구)                      | Git에 반영, 급하면 `flux suspend`                     |
-| 이미지 자동 갱신 CRD가 없음                            | 기본 설치에 image 컨트롤러 없음               | `--components-extra`로 다시 설치                      |
-| `flux uninstall` 뒤에도 앱이 남음                      | 워크로드는 지우지 않음                        | 앱을 지우려면 먼저 Kustomization을 삭제(prune)        |
+| 증상                                                   | 원인                                          | 조치                                                                 |
+|--------------------------------------------------------|-----------------------------------------------|----------------------------------------------------------------------|
+| `kustomization path not found: stat ...: no such file` | `--path`가 저장소에 없음                      | 경로 확인(저장소 루트 기준 `./경로`)                                 |
+| `✗ context deadline exceeded` (`--wait` 사용 시)       | 제한 시간 안에 준비되지 않음, 위 경로 오류 등 | `flux get`·`flux events`로 실제 원인 확인                            |
+| `unknown flag: --wait` (`create helmrelease`)          | helmrelease 생성 명령에는 없는 옵션           | `kubectl -n flux-system wait helmrelease/이름 --for=condition=Ready` |
+| 손으로 고친 값이 되돌아감                              | 정상 동작(드리프트 복구)                      | Git에 반영, 급하면 `flux suspend`                                    |
+| 이미지 자동 갱신 CRD가 없음                            | 기본 설치에 image 컨트롤러 없음               | `--components-extra`로 다시 설치                                     |
+| `flux uninstall` 뒤에도 앱이 남음                      | 워크로드는 지우지 않음                        | 앱을 지우려면 먼저 Kustomization(prune)·HelmRelease를 삭제           |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -309,6 +309,6 @@ flux bootstrap github \
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -60,15 +60,15 @@ AWS를 처음 맡을 때 알아야 할 바탕(리전·가용 영역, 계정 구�
 
 ## 4. 서비스 지도
 
-| 영역         | 대표 서비스                                 | 이 저장소 문서                                                                                                    |
-|--------------|---------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
-| 네트워크     | VPC, Route 53, CloudFront, Network Firewall | [VPC 리전 간 피어링](./vpc_peering_inter_region_guide.md), [Network Firewall](./aws_network_firewall_concepts.md) |
-| 컴퓨팅       | EC2, Lambda, ECS·EKS(컨테이너)              | [관리형 컨테이너 플랫폼 비교](../containers/managed_container_platforms.md)                                       |
-| 스토리지     | S3, EBS, EFS                                | [S3 버킷 생성 옵션](./s3_bucket_create_options.md), [S3 Object Lock](./s3_object_lock.md)                         |
-| 데이터베이스 | RDS, Aurora, DynamoDB                       | -                                                                                                                 |
-| 보안·권한    | IAM, KMS, Secrets Manager, GuardDuty        | [AWS 보안](../../04_security/cloud/aws_security.md)                                                               |
-| 관측         | CloudWatch, CloudTrail                      | [CloudWatch Agent·알람](./cloudwatch_agent_alarms.md)                                                             |
-| IaC          | CloudFormation, CDK                         | [AWS CDK와 CloudFormation](../iac/aws_cdk_cloudformation.md)                                                      |
+| 영역         | 대표 서비스                                 | 이 저장소 문서                                                                                                                                            |
+|--------------|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 네트워크     | VPC, Route 53, CloudFront, Network Firewall | [VPC 기본 구성](./vpc_basics_guide.md), [VPC 리전 간 피어링](./vpc_peering_inter_region_guide.md), [Network Firewall](./aws_network_firewall_concepts.md) |
+| 컴퓨팅       | EC2, Lambda, ECS·EKS(컨테이너)              | [관리형 컨테이너 플랫폼 비교](../containers/managed_container_platforms.md)                                                                               |
+| 스토리지     | S3, EBS, EFS                                | [S3 버킷 생성 옵션](./s3_bucket_create_options.md), [S3 Object Lock](./s3_object_lock.md)                                                                 |
+| 데이터베이스 | RDS, Aurora, DynamoDB                       | -                                                                                                                                                         |
+| 보안·권한    | IAM, KMS, Secrets Manager, GuardDuty        | [AWS 보안](../../04_security/cloud/aws_security.md)                                                                                                       |
+| 관측         | CloudWatch, CloudTrail                      | [CloudWatch Agent·알람](./cloudwatch_agent_alarms.md)                                                                                                     |
+| IaC          | CloudFormation, CDK                         | [AWS CDK와 CloudFormation](../iac/aws_cdk_cloudformation.md)                                                                                              |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -126,6 +126,10 @@ Well-Architected Framework의 6개 기둥으로 설계를 점검합니다.
 - [CloudWatch Agent·알람](./cloudwatch_agent_alarms.md)
 - [AWS Network Firewall](./aws_network_firewall_concepts.md)
 - [클라우드 백업 비용 비교](./cloud_backup_cost_comparison.md)
+- [S3 서버 측 암호화 개념](./s3_server_side_encryption_concepts.md)
+- [VPC 기본 구성](./vpc_basics_guide.md) · [VPC Endpoint](./vpc_endpoint_guide.md) · [VPC 피어링 개념](./vpc_peering_concepts.md) · [계정 간 VPC 피어링](./vpc_peering_cross_account_guide.md)
+- [AWS 리소스 약어와 이름 규칙](./aws_naming_abbreviations.md) · [AWS 리전 코드와 약칭](./aws_region_codes.md)
+- [서버리스 함수 비교](./serverless_functions_comparison.md) · [PaaS 비교](./paas_comparison.md)
 
 [⬆ 목차로 돌아가기](#목차)
 

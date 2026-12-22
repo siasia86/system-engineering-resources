@@ -194,7 +194,7 @@ Ansible playbook에서는:
   hosts: windows
   tasks:
     - name: OS 버전 확인
-      ansible.windows.win_shell: systeminfo | findstr /B /C:"OS Name" /C:"OS Version"
+      ansible.windows.win_shell: Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version | Format-List
       register: result
 
     - name: 출력
@@ -311,6 +311,6 @@ Get-WinEvent -LogName "OpenSSH/Operational" -MaxEvents 20 | Select TimeCreated, 
 
 **작성일**: 2026-05-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

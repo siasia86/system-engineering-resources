@@ -75,6 +75,8 @@ sudo ufw logging on                     # 차단 기록 (/var/log/ufw.log)
 
 ```bash
 sudo dnf install -y firewalld
+# 기본 zone(public)은 ssh 서비스(22/tcp) 등만 허용. SSH 포트가 22가 아니면 켜기 전에 먼저 허용
+# sudo firewall-offline-cmd --zone=public --add-port=<SSH 포트>/tcp
 sudo systemctl enable --now firewalld
 firewall-cmd --get-default-zone                          # public
 sudo firewall-cmd --zone=public --add-service=http --permanent

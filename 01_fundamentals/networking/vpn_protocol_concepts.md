@@ -223,12 +223,12 @@ Outer TCP: loss detected -> retransmit wait (window shrink)
 
 #### 프로토콜별 전송 방식
 
-| VPN           | 기본 전송    | TCP 모드    | TCP meltdown 위험 | 비고                                 |
-|---------------|--------------|-------------|-------------------|--------------------------------------|
-| WireGuard     | UDP 전용     | ❌ 불가     | 없음              | UDP 차단 환경 사용 불가              |
-| IPsec (IKEv2) | UDP 500/4500 | 🟡 RFC 9329 | TCP 사용 시 있음  | NAT-T로 UDP 캡슐화, TCP는 선택 확장  |
-| OpenVPN       | UDP 1194     | ✅ TCP 443  | 🟡 있음           | TCP 모드는 방화벽 우회용             |
-| SoftEther     | TCP 443/992  | TCP 기본    | 🟡 있음           | 여러 TCP 연결 사용 시 영향 완화 가능 |
+| VPN           | 기본 전송    | TCP 모드    | TCP meltdown 위험 | 비고                                |
+|---------------|--------------|-------------|-------------------|-------------------------------------|
+| WireGuard     | UDP 전용     | ❌ 불가     | 없음              | UDP 차단 환경 사용 불가             |
+| IPsec (IKEv2) | UDP 500/4500 | 🟡 RFC 9329 | TCP 사용 시 있음  | NAT-T로 UDP 캡슐화, TCP는 선택 확장 |
+| OpenVPN       | UDP 1194     | ✅ TCP 443  | 🟡 있음           | TCP 모드는 방화벽 우회용            |
+| SoftEther     | TCP 443/992  | TCP 기본    | 🟡 있음           | 다중 연결·UDP 가속으로 완화 가능    |
 
 🟡 OpenVPN/SoftEther의 TCP 모드는 UDP가 차단된 환경에서의 대안입니다. 성능보다 통과 가능성을 우선할 때 사용하며, 안정적인 네트워크에서는 UDP 모드 대비 처리량이 낮을 수 있습니다.
 
@@ -241,7 +241,7 @@ Outer TCP: loss detected -> retransmit wait (window shrink)
  │           │              │           │           │          │
  v           v              v           v           v          v
 PPTP ──> L2TPv2/IPsec ──> OpenVPN ──> L2TPv3 ──> IKEv2 ──> WireGuard
-(legacy)  (legacy)       (mature)   (L2 service) (RFC 7296) (Linux 5.6)
+(legacy)  (legacy)       (mature)   (L2 service) (첫 2005)  (Linux 5.6)
 ```
 
 ### OSI 계층별 동작 위치
@@ -253,7 +253,7 @@ PPTP ──> L2TPv2/IPsec ──> OpenVPN ──> L2TPv3 ──> IKEv2 ──> W
 | IPsec       | Layer 3     | IP 패킷        | ESP/AH (IP 50/51)    |
 | L2TP/IPsec  | Layer 2 + 3 | PPP over IPsec | UDP 4500 (NAT-T)     |
 | IKEv2/IPsec | Layer 3     | IP 패킷        | UDP 500 / 4500       |
-| OpenVPN     | Layer 2/3   | TLS 위 터널    | UDP 1194 / TCP 443   |
+| OpenVPN     | Layer 2/3   | IP / 프레임    | UDP 1194 / TCP 443   |
 | WireGuard   | Layer 3     | IP 패킷        | UDP 51820            |
 
 [⬆ 목차로 돌아가기](#목차)

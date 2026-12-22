@@ -59,7 +59,7 @@ sources:
 | cpu.max 형식   | "$MAX $PERIOD" (마이크로초)      | docs.kernel.org/cgroup-v2 |
 | cpu.max 기본값 | "max 100000"                     | docs.kernel.org/cgroup-v2 |
 | cpu.max 위치   | non-root cgroup에만 존재         | docs.kernel.org/cgroup-v2 |
-| v2 기본 OS     | Ubuntu 22.04+, RHEL 9+, Rocky 9+ | 각 배포판 릴리즈 노트     |
+| v2 기본 OS     | Ubuntu 22.04+, RHEL 9+, Rocky 9+ | 각 배포판 릴리스 노트     |
 
 ## 3. Scheduler
 

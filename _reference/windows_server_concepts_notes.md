@@ -99,7 +99,7 @@ Hyper-V는 Windows Server에 내장된 하드웨어 기반 가상화(Type-1 하�
 - Hyper-V 고가용성 VM, S2D 배포 시 필수
 - NTFS 기반, ReFS도 지원 (2016+)
 
-🟡 ReFS로 CSV 구성 시 **redirected mode**로 동작 — 모든 쓰기가 coordinator 노드를 경유합니다. Direct I/O 이점이 상실되므로 Hyper-V VM 스토리지에는 NTFS 권장.
+🟡 ReFS로 CSV 구성 시 **redirected mode**로 동작하며 Direct I/O를 쓰지 않습니다. 그래서 SAN 기반 CSV의 Hyper-V VM 스토리지에는 NTFS를 권장하고, S2D에서는 ReFS가 Microsoft 권장입니다.
 
 ## 3. Storage Spaces Direct (S2D)
 

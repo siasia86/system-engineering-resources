@@ -144,9 +144,9 @@ rsync 또는 rsyncssh
 `rsnapshot`은 rsync와 Hard Link를 이용해 주기별 파일시스템 Snapshot을 유지합니다.
 
 ```text
-backup.0  최신 Snapshot
-backup.1  이전 Snapshot
-backup.2  더 이전 Snapshot
+daily.0   최신 Snapshot
+daily.1   이전 Snapshot
+daily.2   더 이전 Snapshot
 ```
 
 ```bash
@@ -322,7 +322,7 @@ rclone copy /srv/archive remote:bucket/archive
 `sync`는 대상에서 원본에 없는 파일을 삭제할 수 있으므로 주의합니다.
 
 ```bash
-rclone sync /srv/archive remote:bucket/archive
+rclone sync --dry-run /srv/archive remote:bucket/archive   # 결과 확인 뒤 --dry-run 제거
 ```
 
 rclone을 백업으로 사용하려면 다음 계층을 함께 구성합니다.
@@ -444,7 +444,7 @@ Maintenance Role
 └── 복구 운영
 ```
 
-Active Repository와 Immutable 보존 영역을 분리할 때는 도구의 `prune`·삭제 동작과 Object Lock의 호환성을 테스트합니다.
+Active Repository와 Immutable 보존 영역을 분리할 때는 도구의 `prune`·삭제 동작과 Object Lock의 호환성을 테스트합니다. Restic처럼 작업 중 Lock 객체를 만들고 지우는 도구는 Lock 경로의 삭제만 따로 허용합니다([Restic 가이드 7절](./restic_backup.md#7-s3와-랜섬웨어-대응)).
 
 ## 6. 운영·검증 기준
 
@@ -536,7 +536,7 @@ Bacula 또는 Bareos
 ### S3 중심 환경
 
 ```text
-Restic / Borg / Duplicity
+Restic / Duplicity (Borg 1.x는 SSH·Local만)
         +
 S3 Versioning·IAM·Immutable 보존
 ```

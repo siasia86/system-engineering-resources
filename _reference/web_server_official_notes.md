@@ -332,3 +332,4 @@ Header always set Strict-Transport-Security "max-age=63072000"
 - `HIGH:!aNULL:!MD5`는 구식 표현. 현재 권장되지 않음 (약한 cipher 포함 가능)
 - `ssl_prefer_server_ciphers off`: TLS 1.3에서는 서버 순서가 무의미, 1.2에서도 모든 cipher가 강력하므로 off 권장
 - Nginx 1.25.1+에서 `listen 443 ssl http2;`의 `http2`는 deprecated → `http2 on;` 별도 디렉티브 사용
+- OCSP stapling 설정(`ssl_stapling`·`SSLUseStapling`)은 인증서에 OCSP 주소가 있을 때만 효과가 있습니다. Let's Encrypt처럼 OCSP를 끝낸 CA의 인증서에는 효과가 없습니다.

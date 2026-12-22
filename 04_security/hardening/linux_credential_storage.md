@@ -129,6 +129,7 @@ systemd 250부터 서비스에 비밀 값을 환경 변수 대신 암호화된 c
 
 ```bash
 # 값을 프롬프트로 받아 암호화하고, unit에 붙일 줄을 출력
+sudo -v   # sudo 암호를 먼저 받아 값 입력 프롬프트와 겹치지 않게 함
 systemd-ask-password -n | sudo systemd-creds encrypt --name=db-password -p - -
 ```
 

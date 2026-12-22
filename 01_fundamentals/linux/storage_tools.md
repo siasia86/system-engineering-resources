@@ -126,7 +126,7 @@ sudo ncdu -x /var
 
 ```text
 방향키   항목 이동
-Enter    디렉토리 진입
+Enter    디렉터리 진입
 q        종료
 ```
 
@@ -428,6 +428,6 @@ sudo nvme smart-log /dev/nvme0
 
 **작성일**: 2026-08-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -754,8 +754,8 @@ git rebase origin/main
 ### pull 옵션
 
 ```bash
-# merge 방식 (기본)
-git pull origin main
+# merge 방식 (merge.ff only면 분기된 상태에서 거부, 9절)
+git pull --no-rebase origin main
 
 # rebase 방식 (히스토리 선형 유지)
 git pull --rebase origin main
@@ -858,7 +858,7 @@ git -C /path/to/destination push --tags origin
 
 `--all`과 `--tags`는 브랜치와 태그가 가리키는 커밋 history를 함께 전송합니다. 새 원격 저장소에 초기 `README.md` 커밋이 있으면 fast-forward가 거부될 수 있으므로, 바로 `--force`를 사용하지 말고 두 history를 병합할지 먼저 결정합니다.
 
-🟡 `--all`은 로컬 브랜치(`refs/heads/*`)만 보냅니다. `git branch -r`에만 보이는 브랜치는 원격 URL을 바꾸기 전에 `git switch --track origin/<branch>`로 로컬 브랜치를 만들어야 옮겨집니다.
+🟡 `--all`은 로컬 브랜치(`refs/heads/*`)만 보냅니다. `git branch -r`에만 보이는 브랜치는 `git branch --track <branch> origin/<branch>`로 로컬 브랜치를 만들어야 옮겨집니다(원격의 최신 상태가 필요하면 URL을 바꾸기 전 원본에서 `git fetch`).
 
 ### 복사·이전 검증
 
@@ -885,13 +885,13 @@ git -C /path/to/destination tag
 
 ### 자주 만나는 오류
 
-| 증상                                              | 원인                                | 조치                                                                                      |
-|---------------------------------------------------|-------------------------------------|-------------------------------------------------------------------------------------------|
-| `fatal: detected dubious ownership in repository` | 현재 사용자와 저장소 소유자가 다름  | [safe.directory](#safedirectory) 설정 또는 소유권 변경                                    |
-| `refusing to merge unrelated histories`           | 두 브랜치에 공통 조상 커밋이 없음   | 의도가 명확할 때만 `--allow-unrelated-histories` ([9. merge와 rebase](#9-merge와-rebase)) |
-| `merge.ff only`·`--ff-only`에서 merge 거부        | 브랜치가 분기되어 fast-forward 불가 | `--no-ff`로 merge commit 생성 또는 rebase ([9. merge와 rebase](#9-merge와-rebase))        |
-| push가 non-fast-forward로 거부                    | 원격에 로컬에 없는 커밋이 있음      | `fetch` 후 검토하고 merge 또는 rebase한 뒤 push. 공유 브랜치에 `--force` 사용 금지        |
-| 한글 파일명이 `"\355\225\234..."`처럼 표시        | `core.quotePath` 기본값 `true`      | `git config --global core.quotePath false` ([2. 설치와 기본 설정](#2-설치와-기본-설정))   |
+| 증상                                              | 원인                                | 조치                                                                                                                                 |
+|---------------------------------------------------|-------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| `fatal: detected dubious ownership in repository` | 현재 사용자와 저장소 소유자가 다름  | [safe.directory](#safedirectory) 설정 또는 소유권 변경                                                                               |
+| `refusing to merge unrelated histories`           | 두 브랜치에 공통 조상 커밋이 없음   | 의도가 명확할 때만 `--allow-unrelated-histories` ([9. merge와 rebase](#9-merge와-rebase))                                            |
+| `merge.ff only`·`--ff-only`에서 merge 거부        | 브랜치가 분기되어 fast-forward 불가 | `git merge --no-ff`(pull은 `git pull --no-rebase --no-ff`)로 merge commit 생성, 또는 rebase ([9. merge와 rebase](#9-merge와-rebase)) |
+| push가 non-fast-forward로 거부                    | 원격에 로컬에 없는 커밋이 있음      | `fetch` 후 검토하고 merge 또는 rebase한 뒤 push. 공유 브랜치에 `--force` 사용 금지                                                   |
+| 한글 파일명이 `"\355\225\234..."`처럼 표시        | `core.quotePath` 기본값 `true`      | `git config --global core.quotePath false` ([2. 설치와 기본 설정](#2-설치와-기본-설정))                                              |
 
 ### safe.directory
 

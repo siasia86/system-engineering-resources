@@ -159,7 +159,7 @@ sudo journalctl --vacuum-size=1G
 sudo journalctl --vacuum-time=14d
 
 # 저널 파일 무결성 점검
-journalctl --verify
+sudo journalctl --verify
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -198,7 +198,7 @@ systemctl cat logrotate.service
 ls /etc/cron.daily/ | grep logrotate
 ```
 
-logrotate는 실행될 때마다 상태 파일의 시각과 설정 주기를 비교해 순환 여부를 정합니다. 그래서 `daily` 설정이라도 logrotate가 하루 한 번만 실행되면 `size`·`maxsize` 조건도 그 실행 시점에만 검사됩니다.
+logrotate는 실행될 때마다 상태 파일의 시각과 설정 주기를 비교해 순환 여부를 정합니다. 그래서 `daily` 설정이라도 logrotate가 하루 한 번만 실행되면 `size`·`maxsize` 조건도 그 실행 시점에만 검사됩니다. 더 자주 실행하도록 바꿀 때는 `dateext`의 기본 접미사(`-%Y%m%d`)가 겹쳐 같은 날 두 번째 순환이 건너뛰어지므로 `dateformat -%Y%m%d-%s`처럼 시각까지 넣습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

@@ -53,7 +53,7 @@ ACL은 그룹 구성원 관리와 별개입니다. 그룹에 사용자를 추가
 파일에는 Default ACL을 설정할 수 없습니다.
 
 ```bash
-# 디렉토리: Access ACL과 Default ACL을 함께 표시
+# 디렉터리: Access ACL과 Default ACL을 함께 표시
 getfacl -p /srv/example_data
 
 # 파일: Access ACL만 표시
@@ -119,7 +119,7 @@ getfacl -p /srv/example_data/example_file
 ### 3.2 하위 트리 확인
 
 ```bash
-# 모든 파일·디렉토리의 ACL 출력
+# 모든 파일·디렉터리의 ACL 출력
 getfacl -R -p /srv/example_data
 
 # ACL이 추가된 객체만 출력
@@ -172,7 +172,7 @@ setfacl -R -m g:example_read_only_group:r-X "$BASE"
 ```bash
 BASE=/srv/example_data
 
-# 기존 디렉토리
+# 기존 디렉터리
 find "$BASE" -type d \
   -exec setfacl -m g:example_group:rwx {} +
 
@@ -218,10 +218,10 @@ find "$BASE" -type d \
 ```bash
 BASE=/srv/example_data
 
-# 기존 파일·디렉토리
+# 기존 파일·디렉터리
 setfacl -R -m g:example_read_only_group:r-X "$BASE"
 
-# 기존 모든 디렉토리의 신규 항목 상속 정책
+# 기존 모든 디렉터리의 신규 항목 상속 정책
 find "$BASE" -type d \
   -exec setfacl -m d:g:example_read_only_group:r-x,d:m:r-x {} +
 ```
@@ -297,7 +297,7 @@ umask 077
 getfacl -R -p "$BASE" > "$BACKUP" || {
     rm -f "$BACKUP"
     echo "ACL backup failed" >&2
-    exit 1
+    exit 1    # 스크립트용. 대화형 쉘에 붙여 넣으면 실패 시 쉘이 종료됨
 }
 
 echo "ACL backup: $BACKUP"
@@ -340,7 +340,7 @@ gpasswd -d example_user example_read_only_group
 ```text
 그룹 구성원 변경
 ≠
-파일·디렉토리 ACL entry 변경
+파일·디렉터리 ACL entry 변경
 ```
 
 사용자를 그룹에서 제거해도 다음 ACL entry 자체는 남아 있습니다.
@@ -428,7 +428,7 @@ ACL 명령을 실행하기 전에 대상·주체·동작·수명주기를 표로
 개별 사용자 ACL을 반복해서 추가하기보다 역할 단위 그룹을 사용합니다.
 
 ```text
-사용자 → 역할 그룹 → 디렉토리 ACL
+사용자 → 역할 그룹 → 디렉터리 ACL
 ```
 
 이 구조는 입·퇴사, 직무 변경, 프로젝트 종료 시 그룹 membership만 변경할 수 있게 합니다. 단, `gpasswd`는 로컬 `/etc/group`·`/etc/gshadow`만 관리하므로 LDAP·NIS 등 중앙 인증을 사용하면 해당 시스템의 그룹 변경 절차를 사용합니다.
@@ -450,7 +450,7 @@ BASE=/srv/example_data
 BACKUP="/var/tmp/example_data_acl_$(date +%Y%m%d_%H%M%S).acl"
 
 umask 077
-getfacl -R -p "$BASE" > "$BACKUP" || exit 1
+getfacl -R -p "$BASE" > "$BACKUP" || exit 1    # 스크립트용 (대화형 쉘에서는 쉘이 종료됨)
 setfacl --test -m g:example_read_only_group:r-X "$BASE"
 ```
 
@@ -462,7 +462,7 @@ setfacl --test -m g:example_read_only_group:r-X "$BASE"
 
 ```text
 기존 객체          → Access ACL
-신규 객체 상속     → 부모 디렉토리의 Default ACL
+신규 객체 상속     → 부모 디렉터리의 Default ACL
 ```
 
 기존 하위 디렉터리의 신규 파일까지 관리하려면 최상위 디렉터리 하나가 아니라 기존 모든 디렉터리에 Default ACL을 설정합니다.
@@ -472,7 +472,7 @@ find "$BASE" -type d \
   -exec setfacl -m d:g:example_read_only_group:r-x,d:m:r-x {} +
 ```
 
-적용 후에는 디렉터리에서 `default:` 항목을, 파일에서 Access ACL을 각각 확인합니다.
+쓰기 권한 entry가 있는 디렉터리에는 `d:m:r-x`를 쓰기 전에 [5.2](#52-기존-모든-디렉터리에-설정)의 mask 주의를 확인합니다. 적용 후에는 디렉터리에서 `default:` 항목을, 파일에서 Access ACL을 각각 확인합니다.
 
 ### 10.5 mask를 유효 권한의 기준으로 확인
 

@@ -248,7 +248,7 @@ Total: 0.211989s
 ```
 
 ```
-├── DNS 조회 ──┼── TCP 연결 ──┼── 서버 처리 + 첫 바이트 수신 ──┼── 데이터 전송 ──┤
+├── DNS 조회 ──┼── TCP 연결 ──┼── TLS + 서버 처리 + 첫 바이트 ─┼── 데이터 전송 ──┤
 0          0.0005s       0.028s                          0.211s          0.211s   
             namelookup       connect                       TTFB             Total 
 ```
@@ -303,6 +303,7 @@ HOST: server01                    Loss%   Snt   Last   Avg  Best  Wrst StDev
 > - Avg가 이전 홉 대비 크게 증가하는 구간이 지연 원인입니다.
 > - StDev가 높은 구간은 네트워크 품질이 불안정한 것을 의미합니다.
 > - 중간 홉의 Loss%만 높고 최종 목적지는 0%라면 ICMP 제한일 수 있으므로 무시해도 됩니다. (ICMP 차단정책/rate-limit)
+> - 위 예의 15번 홉처럼 최종 목적지에도 손실이 보이면, 측정 횟수를 늘리고 다른 방식(ICMP·UDP)으로도 재서 실제 손실인지 확인합니다.
 
 
 ```bash
@@ -512,12 +513,12 @@ CCU : Current Concurrent Users (현재 동시 접속자)
 
 ### 3-3. 용량 산정 기준 예시
 
-| 항목            | CCU 1만 기준   | CCU 10만 기준     |
-|-----------------|----------------|-------------------|
-| 게임 서버       | 4~8대 (8C/16G) | 40~80대           |
-| DB (Master)     | 1대 (16C/64G)  | 2~4대 (샤딩 구성) |
-| Redis           | 2대 (Cluster)  | 6~12대 (Cluster)  |
-| 네트워크 대역폭 | 1~2 Gbps       | 10~20 Gbps        |
+| 항목            | CCU 1만 기준          | CCU 10만 기준     |
+|-----------------|-----------------------|-------------------|
+| 게임 서버       | 4~8대 (8C/16G)        | 40~80대           |
+| DB (Master)     | 1대 (16C/64G)         | 2~4대 (샤딩 구성) |
+| Redis           | 2대 (Primary·Replica) | 6~12대 (Cluster)  |
+| 네트워크 대역폭 | 1~2 Gbps              | 10~20 Gbps        |
 
 > 실제 수치는 게임 장르, 패킷 크기, 통신 빈도에 따라 다를 수 있습니다.
 
@@ -536,10 +537,10 @@ ss -ntpa | awk '{print $1}' | sort | uniq -c | sort -rn
 
 netstat -anotp  | awk '{print $6}' | sort | uniq -c | sort -rn
 
-# 게임 서버 프로세스의 연결 수를 확인합니다.
-ss -ntp | grep -i "game-server" | wc -l
+# 게임 서버 프로세스의 연결 수를 확인합니다. (다른 계정의 프로세스 이름은 root 권한이 있어야 보임)
+sudo ss -ntp | grep -i "game-server" | wc -l
 
-netstat -ntp | grep -i  "game-server" | wc -l
+sudo netstat -ntp | grep -i  "game-server" | wc -l
 
 # listen 대기열(backlog) 상한을 확인합니다 (최대 연결 수가 아니라 accept 전 대기 연결 수의 상한입니다).
 cat /proc/sys/net/core/somaxconn
@@ -547,7 +548,7 @@ sysctl -a | grep -i max_syn
 
 # 파일 디스크립터 사용량을 확인합니다 (동접 증가 시 fd 부족에 주의하셔야 합니다)
 # (pgrep이 PID를 여러 개 돌려줄 수 있으므로 PID마다 셉니다. -x는 이름이 정확히 같은 프로세스만 고릅니다)
-for pid in $(pgrep -x game-server); do echo "$pid $(ls /proc/$pid/fd | wc -l)"; done
+for pid in $(pgrep -x game-server); do echo "$pid $(sudo ls /proc/$pid/fd | wc -l)"; done
 cat /proc/sys/fs/file-max
 ```
 
@@ -884,7 +885,7 @@ du -ah /var/log/ | sort -rh | head -10
 #### Linux
 
 ```bash
-# SSH 로그인 실패 시도를 확인합니다.
+# SSH 로그인 실패 시도를 확인합니다. (RHEL 계열은 auth.log 대신 /var/log/secure)
 grep "Failed password" /var/log/auth.log | tail -20
 # 실패한 IP별 횟수를 집계합니다.
 grep "Failed password" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head -10

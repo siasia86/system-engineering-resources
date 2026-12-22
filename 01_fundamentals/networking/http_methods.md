@@ -207,6 +207,20 @@ Access-Control-Request-Headers: Content-Type
 - **보안 이슈**: XST(Cross-Site Tracing) 공격 가능
 - **권장**: 프로덕션 환경에서 비활성화
 
+### QUERY
+- **목적**: 조회 조건을 body에 담아 보내는 조회 (RFC 10008, 2026-06)
+- **안전·멱등성**: 있음 (연결 실패 시 재시도 가능)
+- **캐시**: 가능 (캐시 키에 요청 body 포함)
+- **Body**: 조회 조건. `Content-Type`이 없거나 내용과 맞지 않으면 서버는 요청을 거부해야 함
+- **주의**: 새 메서드이므로 프록시·WAF·프레임워크의 지원을 확인한 뒤 사용
+
+```http
+QUERY /api/products/search
+Content-Type: application/json
+
+{"category": "electronics", "minPrice": 1000000}
+```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---

@@ -171,6 +171,7 @@ B계정 수락 권한은 `ec2:RequesterVpc` 조건으로 A계정 VPC에서 온 �
 ```
 
 - 3절처럼 이름 태그를 붙여 요청하면 위 A계정 정책만으로는 거부됩니다. 피어링 연결 리소스에 `ec2:CreateTags`도 허용합니다(조건 `ec2:CreateAction`을 `CreateVpcPeeringConnection`으로 두면 생성할 때만 허용).
+- 위 두 정책은 같은 리전 기준입니다. 리전이 다르면 `ec2:AccepterVpc` 값과 B계정 정책의 `Resource` ARN(피어링 연결·VPC)에는 `<B 리전>`을 넣고, `ec2:RequesterVpc` 값에는 A계정 VPC 리전을 넣습니다.
 - `ec2:DescribeVpcPeeringConnections`는 리소스 수준 권한을 지원하지 않아 `Resource`를 `"*"`로 둡니다.
 - 위 두 정책은 AWS 공식 예시를 이 문서의 자리표시자로 바꾼 것입니다. 경로·보안 그룹 권한은 운영 중인 네트워크 관리 권한을 그대로 씁니다.
 

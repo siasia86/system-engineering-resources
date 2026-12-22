@@ -199,6 +199,7 @@ EL9 AppStream의 redis 패키지는 설정 파일을 `/etc/redis/redis.conf`에,
 
 ```ini
 # 네트워크
+# 4-1에서 원격 접속용 IP를 bind에 추가했으면 그 값을 유지 (아래 값으로 바꾸면 원격 접속이 막힘)
 bind 127.0.0.1
 port 6379
 protected-mode yes
@@ -299,7 +300,8 @@ SCAN 0 MATCH user:* COUNT 100
 ### 서버 정보 확인
 
 ```bash
-# 4-1에서 requirepass를 설정했으면 아래 redis-cli 명령에 --askpass를 붙임 (없으면 NOAUTH)
+# 4-1에서 requirepass를 설정했으면 이 문서의 이후 redis-cli 명령에도 인증이 필요함 (없으면 NOAUTH)
+# 한 번씩 실행은 --askpass, 반복·파이프(Tip 2)는 read -rs REDISCLI_AUTH; export REDISCLI_AUTH 후 실행(끝나면 unset)
 redis-cli info server    # 서버 정보
 redis-cli info memory    # 메모리 사용량
 redis-cli info stats     # 통계

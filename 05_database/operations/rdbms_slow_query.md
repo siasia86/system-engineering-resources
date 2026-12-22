@@ -111,7 +111,8 @@ mysqldumpslow -t 10 -g "orders" /var/log/mysql/slow.log
 ### pt-query-digest (Percona Toolkit)
 
 ```bash
-# 설치
+# 설치 (EPEL에는 없음. percona-release 패키지 설치 뒤 pt 저장소 켜기)
+sudo percona-release enable pt
 sudo dnf install percona-toolkit
 
 # 분석 (가장 상세)

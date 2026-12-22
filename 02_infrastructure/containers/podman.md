@@ -219,7 +219,8 @@ podman run -d --pod wp --name wp-app \
   docker.io/library/wordpress:6
 
 podman pod ps
-podman pod stop wp && podman pod rm wp
+# 정리 (아래 Kubernetes YAML 내보내기를 해 본 뒤에 실행)
+# podman pod stop wp && podman pod rm wp
 ```
 
 ### Kubernetes YAML과 오가기

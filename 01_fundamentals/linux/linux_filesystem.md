@@ -449,11 +449,13 @@ sudo mkfs.btrfs -L "data" /dev/sdb1
 sudo umount /dev/sdb1
 sudo fsck.ext4 -f /dev/sdb1
 
-# XFS 복구
+# XFS 복구 (먼저 -n으로 검사만)
 sudo umount /dev/sdb1
+sudo xfs_repair -n /dev/sdb1
 sudo xfs_repair /dev/sdb1
 
-# Btrfs 검사
+# Btrfs 검사 (언마운트 상태)
+sudo umount /dev/sdb1
 sudo btrfs check /dev/sdb1
 ```
 
@@ -558,8 +560,8 @@ sudo find / -xdev -printf '%h\n' | sort | uniq -c | sort -rn | head -20
 
 ```bash
 # 원인 확인
-dmesg | grep -i "ext4\|xfs\|error\|readonly"
-journalctl -k | grep -i filesystem
+sudo dmesg | grep -i "ext4\|xfs\|error\|readonly"
+sudo journalctl -k | grep -i filesystem
 
 # ext4 복구 (dmesg의 I/O error·SMART 이상이 있으면 먼저 디스크를 백업·복제)
 sudo umount /dev/sdb1
@@ -568,6 +570,7 @@ sudo fsck.ext4 -y /dev/sdb1
 
 # XFS 복구
 sudo umount /dev/sdb1
+sudo xfs_repair -n /dev/sdb1   # 먼저 검사만
 sudo xfs_repair /dev/sdb1
 
 # 재마운트

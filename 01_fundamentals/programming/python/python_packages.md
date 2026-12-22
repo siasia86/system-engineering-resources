@@ -6,9 +6,9 @@ Python에서 모듈을 구조화하고 재사용 가능한 패키지를 만드�
 
 | 섹션                                                                                          |
 |-----------------------------------------------------------------------------------------------|
-| [패키지란?](#1-패키지란) / [패키지 구조](#2-패키지-구조) / [__init__.py](#3-__init__py)       |
+| [패키지란?](#1-패키지란) / [패키지 구조](#2-패키지-구조) / [`__init__.py`](#3-__init__py)     |
 | [import 방법](#4-import-방법) / [절대 import](#5-절대-import) / [상대 import](#6-상대-import) |
-| [__all__ 변수](#7-__all__-변수) / [실전 예제](#8-실전-예제) / [실전 팁](#9-실전-팁)           |
+| [`__all__` 변수](#7-__all__-변수) / [실전 예제](#8-실전-예제) / [실전 팁](#9-실전-팁)         |
 | [자주하는 실수](#10-자주하는-실수) / [요약](#11-요약)                                         |
 
 
@@ -27,7 +27,7 @@ Python에서 모듈을 구조화하고 재사용 가능한 패키지를 만드�
 
 ### 모듈 vs 패키지
 
-```python
+```text
 # 모듈: 단일 .py 파일
 math_utils.py
 
@@ -102,11 +102,11 @@ myproject/
 
 ---
 
-## 3. __init__.py
+## 3. `__init__.py`
 
 패키지를 정의하는 특수 파일입니다.
 
-### 빈 __init__.py
+### 빈 `__init__.py`
 
 ```python
 # mypackage/__init__.py
@@ -229,7 +229,7 @@ from mypackage.core.engine import Engine
 from mypackage.api.client import APIClient
 
 # 어디서든 동일하게 동작
-# 리팩토링 시 안전
+# 리팩터링 시 안전
 ```
 
 ### 예제
@@ -322,7 +322,7 @@ def login(username, password):
 
 ---
 
-## 7. __all__ 변수
+## 7. `__all__` 변수
 
 `from package import *` 시 import할 항목을 지정합니다.
 
@@ -680,7 +680,7 @@ from mypackage.models.user import User
 from mypackage.utils.helpers import format_data
 ```
 
-### Tip 2: __init__.py 간결하게
+### Tip 2: `__init__.py` 간결하게
 
 ```python
 # 나쁜 예: 복잡한 로직
@@ -745,7 +745,7 @@ print(mypackage.__version__)  # 1.0.0
 
 ### Tip 6: 네임스페이스 패키지
 
-```python
+```text
 # Python 3.3+: __init__.py 없이도 패키지
 mypackage/
     module1.py
@@ -804,9 +804,9 @@ def load_config():
 
 ## 10. 자주하는 실수
 
-### 실수 1: __init__.py 누락 (Python 3.2 이하)
+### 실수 1: `__init__.py` 누락 (Python 3.2 이하)
 
-```python
+```text
 # 나쁜 예: Python 3.2 이하
 mypackage/
     module1.py  # __init__.py 없음
@@ -859,7 +859,7 @@ from mypackage import func1, func2, MyClass
 
 ### 실수 5: 패키지명과 모듈명 충돌
 
-```python
+```text
 # 나쁜 예
 mypackage/
     mypackage.py  # 패키지명과 동일!
@@ -884,7 +884,7 @@ from .sub1.sub2.sub3.sub4.module import func
 from mypackage import func
 ```
 
-### 실수 7: __all__ 불일치
+### 실수 7: `__all__` 불일치
 
 ```python
 # 나쁜 예

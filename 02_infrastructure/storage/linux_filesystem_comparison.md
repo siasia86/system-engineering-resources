@@ -335,16 +335,16 @@ S3 / SFTP / Tape / Immutable Storage
 
 ### 정기 점검
 
-| 대상         | 확인 명령 예시          | 목적                       |
-|--------------|-------------------------|----------------------------|
-| Block Device | `lsblk -f`, `blkid`     | 장치·파일시스템 식별       |
-| Mount        | `findmnt`               | 실제 Mount 옵션 확인       |
-| ext4         | `e2fsck -n`             | 읽기 전용 구조 점검        |
-| XFS          | `xfs_repair -n`         | 읽기 전용 복구 가능성 점검 |
-| Btrfs        | `btrfs scrub status`    | Scrub 결과 확인            |
-| ZFS          | `zpool status`          | Pool·vdev 상태 확인        |
-| ZFS          | `zpool scrub`           | 데이터 checksum·복구 점검  |
-| Backup       | Restic·Borg·Bacula 명령 | 별도 백업 복구 확인        |
+| 대상         | 확인 명령 예시          | 목적                        |
+|--------------|-------------------------|-----------------------------|
+| Block Device | `lsblk -f`, `blkid`     | 장치·파일시스템 식별        |
+| Mount        | `findmnt`               | 실제 Mount 옵션 확인        |
+| ext4         | `e2fsck -n`             | 구조 점검(Unmount 상태에서) |
+| XFS          | `xfs_repair -n`         | 복구 점검(Unmount 상태에서) |
+| Btrfs        | `btrfs scrub status`    | Scrub 결과 확인             |
+| ZFS          | `zpool status`          | Pool·vdev 상태 확인         |
+| ZFS          | `zpool scrub`           | 데이터 checksum·복구 점검   |
+| Backup       | Restic·Borg·Bacula 명령 | 별도 백업 복구 확인         |
 
 ### 복구 테스트
 

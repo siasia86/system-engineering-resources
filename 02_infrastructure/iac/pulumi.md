@@ -25,13 +25,13 @@ Python·TypeScript·Go·C#·Java·YAML 같은 일반 언어로 인프라를 정�
                                                                └── state: Pulumi Cloud or self-managed backend
 ```
 
-| 항목      | Pulumi                                                 | Terraform                              |
-|-----------|--------------------------------------------------------|----------------------------------------|
-| 언어      | Python, TypeScript/JavaScript, Go, C#, Java, YAML      | HCL                                    |
-| 상태 기본 | Pulumi Cloud(로그인 필요). 자체 backend로 바꿀 수 있음 | 로컬 파일. 원격 backend로 바꿀 수 있음 |
-| 비밀값    | 설정·상태의 비밀값을 stack 단위로 암호화               | 상태에 평문(민감 표시는 출력만 가림)   |
-| 묶음 단위 | project 안의 stack(dev·prod 등)                        | workspace 또는 디렉터리 분리           |
-| 라이선스  | Apache 2.0(CLI·SDK)                                    | BSL 1.1(1.6 이후)                      |
+| 항목      | Pulumi                                                 | Terraform                                                                  |
+|-----------|--------------------------------------------------------|----------------------------------------------------------------------------|
+| 언어      | Python, TypeScript/JavaScript, Go, C#, Java, YAML      | HCL                                                                        |
+| 상태 기본 | Pulumi Cloud(로그인 필요). 자체 backend로 바꿀 수 있음 | 로컬 파일. 원격 backend로 바꿀 수 있음                                     |
+| 비밀값    | 설정·상태의 비밀값을 stack 단위로 암호화               | 상태에 평문(sensitive는 출력만 가림, ephemeral·write-only 값은 저장 안 함) |
+| 묶음 단위 | project 안의 stack(dev·prod 등)                        | workspace 또는 디렉터리 분리                                               |
+| 라이선스  | Apache 2.0(CLI·SDK)                                    | BSL 1.1(1.6 이후)                                                          |
 
 - provider 상당수는 Terraform provider를 감싸 만든 것이라 다루는 리소스 범위가 비슷합니다.
 - 다른 형식의 프로그램을 옮길 때는 `pulumi convert`가 있습니다(예: `--from terraform`, 변환 자체는 미시험).
@@ -281,6 +281,6 @@ config:
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

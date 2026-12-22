@@ -20,8 +20,8 @@
 
 ## 사전 확인: SELinux 상태
 
-RHEL 계열(CentOS, Rocky)은 복구 전 SELinux 상태를 알아두면 좋다.
-정상 부팅이 가능한 상태라면 아래 명령으로 확인:
+RHEL 계열(CentOS, Rocky)은 복구 전 SELinux 상태를 알아두면 좋습니다.
+정상 부팅이 가능한 상태라면 아래 명령으로 확인합니다.
 
 ```bash
 getenforce          # Enforcing / Permissive / Disabled

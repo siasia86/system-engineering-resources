@@ -60,7 +60,7 @@ bash·python을 주로 써 왔다면 [bash·python 사용자를 위한 Rust 전�
 ```
 Phase 1: 기초 (1~2개월)
   │  Ownership, Borrowing, Lifetime
-  │  기본 문법, 에러 처리, 패턴 매칭
+  │  기본 문법, 오류 처리, 패턴 매칭
   v
 Phase 2: 시스템 프로그래밍 (2~3개월)
   │  파일 I/O, 프로세스, 시그널
@@ -116,7 +116,7 @@ Phase 4: 실전 프로젝트 (2~3개월)
 ### SE 관점 연습 과제
 
 ```
-1. cat 클론 — 파일 읽기 + stdin 처리 + 에러 핸들링
+1. cat 클론 — 파일 읽기 + stdin 처리 + 오류 핸들링
 2. wc 클론 — 줄/단어/바이트 카운트
 3. 간단한 로그 파서 — regex, 파일 I/O
 4. 설정 파일 파서 — serde + TOML/YAML

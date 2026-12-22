@@ -161,6 +161,7 @@ sudo sealert -a /var/log/audit/audit.log
 | 1    | 비표준 경로라 기본 규칙 없음 | `semanage fcontext` + `restorecon` | 지정한 경로           |
 | 2    | 정책이 선택 기능으로 막아 둠 | `setsebool -P`                     | 그 도메인의 해당 기능 |
 | 3    | 비표준 포트 사용             | `semanage port -a`                 | 해당 포트             |
+| 4    | 거부가 기록되지 않음         | `semodule -DB`로 확인 후 `-B`      | 진단하는 동안만       |
 | 5    | 정책에 규칙 자체가 없음      | 로컬 모듈                          | 작성한 규칙 범위      |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -193,9 +194,9 @@ sudo semanage fcontext -a -t httpd_sys_content_t "/srv/www(/.*)?"
 sudo semanage fcontext -a -t httpd_sys_rw_content_t "/srv/www/uploads(/.*)?"
 sudo restorecon -Rv /srv/www
 
-# 위 두 규칙 대신: 기존 경로와 같은 규칙을 그대로 적용 (동등 경로)
+# 위 두 규칙 대신: 기존 경로와 같은 규칙을 그대로 적용 (동등 경로, 함께 쓰지 않음)
 # 동등 경로를 쓰면 /var/www의 규칙(쓰기 타입 경로 포함)이 /srv/www 아래에 그대로 적용됨
-sudo semanage fcontext -a -e /var/www /srv/www
+# sudo semanage fcontext -a -e /var/www /srv/www && sudo restorecon -Rv /srv/www
 
 # 직접 추가한 규칙만 보기
 sudo semanage fcontext -l -C
@@ -253,8 +254,8 @@ sudo semanage boolean -l -C
 # 이미 정의된 포트 타입
 sudo semanage port -l | grep -w http_port_t
 
-# 웹 서버가 TCP 8081을 열 수 있게 추가
-sudo semanage port -a -t http_port_t -p tcp 8081
+# 웹 서버가 TCP 8585를 열 수 있게 추가
+sudo semanage port -a -t http_port_t -p tcp 8585
 
 # SSH를 2222로 옮길 때
 sudo semanage port -a -t ssh_port_t -p tcp 2222
@@ -389,6 +390,6 @@ sudo semodule -r myapp_local
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

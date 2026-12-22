@@ -57,6 +57,8 @@ lto = true        # Link-Time Optimization
 strip = true      # 디버그 심볼 제거 (바이너리 크기 감소)
 ```
 
+3·5·8절 예제는 크레이트가 더 필요합니다: `cargo add colored indicatif log env_logger tracing tracing-subscriber`, `cargo add tokio --features macros,rt-multi-thread`.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -329,7 +331,7 @@ du -h target/release/my-tool
 ### static 링크 (musl)
 
 ```bash
-# musl 타겟 추가
+# musl 대상(target) 추가
 rustup target add x86_64-unknown-linux-musl
 
 # static 빌드 (glibc 의존 없음, 어떤 Linux에서도 실행)
@@ -378,6 +380,8 @@ cross build --release --target x86_64-unknown-linux-musl
 | `x86_64-pc-windows-msvc`     | Windows                |
 | `x86_64-apple-darwin`        | macOS Intel            |
 | `aarch64-apple-darwin`       | macOS Apple Silicon    |
+
+`cross`는 MSVC·Apple Darwin 대상의 이미지를 배포하지 않습니다. 이 대상은 해당 OS(또는 CI runner)에서 빌드합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

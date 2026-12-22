@@ -187,10 +187,10 @@ public abstract class Repository<T>
     public abstract Task SaveAsync(T entity);
 
     // 공통 구현 제공
-    public async Task<List<T>> FindAllAsync()
+    public Task<List<T>> FindAllAsync()
     {
         // 공통 로직
-        return new List<T>();
+        return Task.FromResult(new List<T>());
     }
 }
 

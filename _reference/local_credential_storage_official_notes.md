@@ -110,7 +110,7 @@ sources:
 
 ## 5. 스크립트
 
-- proc(5) `hidepid`: 0 "Everybody may access all /proc/pid directories."(기본), 1 자기 것만, 2 다른 사용자 디렉토리 숨김. proc_pid_environ(5): 읽기는 ptrace 권한 검사.
+- proc(5) `hidepid`: 0 "Everybody may access all /proc/pid directories."(기본), 1 자기 것만, 2 다른 사용자 디렉터리 숨김. proc_pid_environ(5): 읽기는 ptrace 권한 검사.
 - curl: 인자 숨김은 "not enough to protect credentials".
 - bash: `HISTCONTROL=ignorespace`, `set -x`는 확장된 인자를 출력.
 - PSReadLine: `password`, `asplaintext`, `token`, `apikey`, `secret`이 든 줄은 기록 파일에 저장 안 함.

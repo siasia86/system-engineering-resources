@@ -54,8 +54,8 @@ top -p $(pgrep -d',' game_server)
 mpstat -P ALL 1
 
 # top, htop, bashtop 은 **실시간 현황**
-# CPU 코어별 **기록** (10분 단위) 
-sar
+# CPU 코어별 **기록** (10분 단위, sysstat 수집이 켜져 있어야 함)
+sar -P ALL
 
 # 게임 프로세스 CPU 사용률
 ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu | head -10
@@ -108,10 +108,10 @@ iostat -x 1
 iostat -xy 1
 
 # I/O 성능 모니터링
-iotop -o
+sudo iotop -o
 
 ``` 
-- 기록을 남겨야 하는 상황일때 사용 (zabbix 와 조합하여 모니터링 등)
+- 기록을 남겨야 하는 상황일 때 사용 (zabbix와 조합하여 모니터링 등)
 ![iostat -x 1 1](../../98_image/resource-utilization-monitoring/iostat_x_1_1.png)
 
 ### nmon ★★★
@@ -142,8 +142,8 @@ d
 ### 네트워크 트래픽 확인
 ```bash
 # 네트워크 인터페이스 통계
-iftop -i eth0
-nethogs
+sudo iftop -i eth0
+sudo nethogs
 ss -tuln | grep :게임포트
 
 # 대역폭 사용률
@@ -275,8 +275,8 @@ sudo sysctl -p /etc/sysctl.d/99-tuning.conf
 - 게임 서버가 갑자기 종료된 경우 OOM Killer에 의한 강제 종료 여부를 확인합니다.
 ```bash
 # OOM Killer 발생 확인
-dmesg | grep -i oom
-journalctl -k | grep -i "out of memory"
+sudo dmesg | grep -i oom
+sudo journalctl -k | grep -i "out of memory"
 
 # 특정 프로세스의 OOM 점수 확인 (높을수록 먼저 종료 대상이 됨)
 # (pgrep이 PID를 여러 개 돌려줄 수 있으므로 PID마다 처리합니다. -x는 이름이 정확히 같은 프로세스만 고릅니다)

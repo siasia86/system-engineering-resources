@@ -248,7 +248,7 @@ frontend https_front
     default_backend web_back
 ```
 
-6절의 `http_front`도 `*:80`을 bind하므로 함께 두지 않고 이 frontend로 바꿉니다. 둘 다 두면 일부 평문 요청이 HTTPS로 넘어가지 않을 수 있습니다.
+6절의 `http_front`도 `*:80`을 bind하므로 함께 두지 않고 이 frontend로 바꾸며, 6절의 `acl`·`use_backend` 경로 라우팅이 필요하면 이쪽으로 옮깁니다. 둘 다 두면 일부 평문 요청이 HTTPS로 넘어가지 않을 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -260,7 +260,7 @@ frontend https_front
 
 ```
 listen stats
-    bind *:8404
+    bind 127.0.0.1:8404    # 원격에서 보려면 내부망 IP로 바꿈
     stats enable
     stats uri /stats
     stats refresh 10s
@@ -269,7 +269,7 @@ listen stats
 ```
 
 ```bash
-# 접속: http://SERVER_IP:8404/stats
+# 접속: http://127.0.0.1:8404/stats
 ```
 
 🟡 통계 화면은 내부 주소에만 bind하고 비밀번호를 설정 파일 밖(비공개 저장소·비밀 관리 도구)에서 관리합니다. 운영 기준은 [HAProxy 운영 가이드 10절](./haproxy_operations_guide.md#10-관측-로그통계지표)을 봅니다.

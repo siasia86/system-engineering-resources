@@ -103,7 +103,7 @@ sudo docker run --rm hello-world
 
 ## 3. RHEL 계열 설치
 
-Rocky Linux, AlmaLinux, RHEL, CentOS Stream에서 동일하게 적용됩니다.
+Rocky Linux, AlmaLinux, RHEL, CentOS Stream의 절차는 같고, 3-2의 저장소 주소만 배포판에 맞게 바꿉니다.
 
 ### 3-1. 시스템 업데이트
 
@@ -115,10 +115,11 @@ sudo dnf update -y
 
 ```bash
 sudo dnf -y install dnf-plugins-core
+# 아래는 RHEL. Rocky Linux는 rhel 대신 rocky, AlmaLinux는 alma, CentOS Stream은 centos
 sudo dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
 ```
 
-- Docker 공식 RHEL 설치 문서의 명령(DNF 4 문법)입니다. DNF 5를 쓰는 Fedora는 `sudo dnf config-manager addrepo --from-repofile https://download.docker.com/linux/fedora/docker-ce.repo`처럼 문법이 다르므로 [Fedora 설치 문서](https://docs.docker.com/engine/install/fedora/)를 봅니다.
+- Docker 공식 배포판별 설치 문서의 명령(DNF 4 문법)입니다. DNF 5를 쓰는 Fedora는 `sudo dnf config-manager addrepo --from-repofile https://download.docker.com/linux/fedora/docker-ce.repo`처럼 문법이 다르므로 [Fedora 설치 문서](https://docs.docker.com/engine/install/fedora/)를 봅니다.
 
 ### 3-3. Docker 설치
 

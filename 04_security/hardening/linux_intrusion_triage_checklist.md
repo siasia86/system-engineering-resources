@@ -222,18 +222,18 @@ sudo lsof -nP -i                   # 소켓을 연 프로세스 (교차 확인)
 
 공격자는 재부팅 뒤에도 다시 실행되도록 흔적을 남깁니다. 아래 경로의 최근 변경을 확인합니다.
 
-| 경로                 | 확인 명령                                                                  |
-|----------------------|----------------------------------------------------------------------------|
-| 사용자 crontab       | `sudo ls -la /var/spool/cron/ /var/spool/cron/crontabs/ 2>/dev/null`       |
-| 시스템 cron          | `ls -la /etc/cron.d /etc/cron.*`, `cat /etc/crontab`                       |
-| systemd unit·timer   | `systemctl list-unit-files --state=enabled`, `systemctl list-timers --all` |
-| 직접 추가된 unit     | `ls -la --time-style=full-iso /etc/systemd/system/`                        |
-| 사용자 systemd unit  | `ls -la /home/*/.config/systemd/user/ 2>/dev/null`                         |
-| 쉘 시작 파일         | `/etc/profile.d/`, `~/.bashrc`, `~/.profile`                               |
-| 라이브러리 강제 적재 | `cat /etc/ld.so.preload` (보통 없음)                                       |
-| 커널 모듈            | `lsmod`, `/etc/modules-load.d/`                                            |
-| `at` 예약 작업       | `atq`                                                                      |
-| SSH 강제 명령        | `authorized_keys`의 `command=` 옵션                                        |
+| 경로                 | 확인 명령                                                                                   |
+|----------------------|---------------------------------------------------------------------------------------------|
+| 사용자 crontab       | `sudo ls -la /var/spool/cron/ /var/spool/cron/crontabs/ 2>/dev/null`                        |
+| 시스템 cron          | `ls -la /etc/cron.d /etc/cron.*`, `cat /etc/crontab`                                        |
+| systemd unit·timer   | `systemctl list-unit-files --state=enabled`, `systemctl list-timers --all`                  |
+| 직접 추가된 unit     | `ls -la --time-style=full-iso /etc/systemd/system/`                                         |
+| 사용자 systemd unit  | `sudo sh -c 'ls -la /root/.config/systemd/user/ /home/*/.config/systemd/user/ 2>/dev/null'` |
+| 쉘 시작 파일         | `/etc/profile.d/`, `~/.bashrc`, `~/.profile`                                                |
+| 라이브러리 강제 적재 | `cat /etc/ld.so.preload` (보통 없음)                                                        |
+| 커널 모듈            | `lsmod`, `/etc/modules-load.d/`                                                             |
+| `at` 예약 작업       | `atq`                                                                                       |
+| SSH 강제 명령        | `authorized_keys`의 `command=` 옵션                                                         |
 
 ```bash
 # 최근 7일 안에 바뀐 시스템 설정·실행 파일 (읽기만 하는 검색)

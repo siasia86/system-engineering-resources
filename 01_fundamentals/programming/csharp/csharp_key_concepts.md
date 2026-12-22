@@ -26,7 +26,7 @@ var name = "Alice";   // string으로 추론
 
 // bool은 int로 변환 불가 (C/C++과 다름)
 bool flag = true;
-// int x = flag;  // 컴파일 에러
+// int x = flag;  // 컴파일 오류
 ```
 
 ### 타입 분류
@@ -151,7 +151,7 @@ class Config
 }
 
 var cfg = new Config { Host = "server1" }; // 초기화 시만 설정 가능
-// cfg.Port = 9090; // 컴파일 에러
+// cfg.Port = 9090; // 컴파일 오류
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -269,7 +269,7 @@ class User
     public required string Email { get; init; }
 }
 
-// var u = new User(); // 컴파일 에러 — Name, Email 미설정
+// var u = new User(); // 컴파일 오류 — Name, Email 미설정
 var u = new User { Name = "Alice", Email = "a@example.com" };
 ```
 

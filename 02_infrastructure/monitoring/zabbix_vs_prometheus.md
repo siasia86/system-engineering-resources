@@ -109,7 +109,7 @@
 | 장기 보존      | DB에 직접 저장 (파티셔닝 권장) | Remote Write (Thanos, Mimir, VictoriaMetrics) |
 | 보존 기간 설정 | Housekeeping (일/주/월/연)     | `--storage.tsdb.retention.time`               |
 | 압축           | DB 레벨                        | Gorilla 방식 압축 (샘플당 평균 약 1~2바이트)  |
-| HA             | DB Replication + Server HA     | Thanos/Cortex 사용                            |
+| HA             | DB Replication + Server HA     | 같은 설정 2대 + Thanos/Mimir로 중복 제거      |
 | 백업           | pg_dump / mysqldump            | snapshot API / 디스크 복사                    |
 
 ## 5. 알림
@@ -202,7 +202,7 @@
 │                   Grafana (Unified Dashboard)       │
 │                                                     │
 │  ┌─────────────────┐       ┌─────────────────────┐  │
-│  │  Zabbix DB      │       │  Prometheus TSDB    │  │
+│  │  Zabbix API     │       │  Prometheus TSDB    │  │
 │  │  (infra metrics)│       │  (K8s/app metrics)  │  │
 │  └─────────────────┘       └─────────────────────┘  │
 │           ^                         ^               │

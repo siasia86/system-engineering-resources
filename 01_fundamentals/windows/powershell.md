@@ -159,7 +159,7 @@ catch {
 ```
 
 ```powershell
-pwsh -NoProfile -File ./check.ps1 -Path /etc
+pwsh -NoProfile -File ./check.ps1 -Path /etc   # Windows에서는 -Path C:\Windows
 echo $LASTEXITCODE              # 0
 ```
 

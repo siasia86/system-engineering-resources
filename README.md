@@ -45,7 +45,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [시스템 프로세스](01_fundamentals/linux/linux_system_processes.md)              | init, systemd, 데몬                 |
 | [systemd 유닛 관리](01_fundamentals/linux/systemd_unit_management.md)           | 유닛 파일, drop-in, timer           |
 | [journalctl·logrotate](01_fundamentals/linux/journald_logrotate_guide.md)       | 저널 조회, 로그 순환                |
-| [Namespace](01_fundamentals/linux/namespace_concepts.md)                        | 7종 namespace, 격리                 |
+| [Namespace](01_fundamentals/linux/namespace_concepts.md)                        | 8종 namespace, 격리                 |
 | [Cgroup](01_fundamentals/linux/cgroup_concepts.md)                              | v1/v2, 리소스 제한                  |
 | [Scheduler](01_fundamentals/linux/scheduler_concepts.md)                        | CFS, RT, Deadline                   |
 | [Virtual Memory](01_fundamentals/linux/virtual_memory_concepts.md)              | 페이지 테이블, TLB, OOM             |
@@ -248,7 +248,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [Packer](02_infrastructure/iac/packer.md)                                      | 이미지 빌드                     |
 | [Vagrant](02_infrastructure/iac/vagrant.md)                                    | 개발 환경 프로비저닝            |
 | [VM 이미지 버전 관리](02_infrastructure/iac/vm_image_versioning.md)            | box catalog, Packer manifest    |
-| [YAML 문법](02_infrastructure/iac/yaml_syntax.md)                              | YAML 1.2 규칙                   |
+| [YAML 문법](02_infrastructure/iac/yaml_syntax.md)                              | YAML 1.1·1.2 문법               |
 | [IaC 학습 저장소 비교](02_infrastructure/iac/iac_learning_repositories.md)     | GitHub 실습 저장소, 목적별 선택 |
 
 ### Monitoring
@@ -413,40 +413,39 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 
 ### Hardening
 
-- [AI Agent 샌드박스 개념](04_security/hardening/ai_agent_sandbox_concepts.md) — OS 권한·승인·실행기와 다층 안전장치 설계.
-
-| 문서                                                                                        | 설명                                    |
-|---------------------------------------------------------------------------------------------|-----------------------------------------|
-| [Linux 서버 보안 강화](04_security/hardening/linux_hardening.md)                            | sysctl, auditd, umask                   |
-| [방화벽](04_security/hardening/firewall_iptables_nftables.md)                               | iptables/nftables                       |
-| [ufw·firewalld](04_security/hardening/ufw_firewalld.md)                                     | 호스트 방화벽 관리 도구                 |
-| [메일 인증](04_security/hardening/email_authentication.md)                                  | SPF·DKIM·DMARC, 그레이 리스트           |
-| [SSH 보안](04_security/hardening/ssh_security.md)                                           | 키 인증, fail2ban                       |
-| [rsync 보안·튜닝](04_security/hardening/rsync_security_tuning_guide.md)                     | SSH 제한, daemon hardening, 성능        |
-| [TLS/SSL](04_security/hardening/tls_ssl_guide.md)                                           | 인증서, Let's Encrypt, mTLS             |
-| [암호화와 해싱 개념](04_security/hardening/encryption_hashing_concepts.md)                  | 선택 기준, HMAC·서명, 키 관리           |
-| [시크릿 관리](04_security/hardening/secret_management.md)                                   | Vault, AWS Secrets Manager              |
-| [HashiCorp Vault 개념](04_security/hardening/hashicorp_vault_concepts.md)                   | Barrier, Shamir, Secret Engine, Policy  |
-| [취약점 스캔](04_security/hardening/vulnerability_scanning.md)                              | nmap, trivy, lynis                      |
-| [Gitleaks 가이드](04_security/hardening/gitleaks_guide.md)                                  | 민감정보 탐지, pre-commit               |
-| [로컬 자격증명 보호 저장](04_security/hardening/local_credential_protected_storage.md)      | 방식 비교, 위협 모델, 문서 지도         |
-| [Windows DPAPI·자격 증명 관리자](04_security/hardening/windows_dpapi_credential_manager.md) | DPAPI 범위, PowerShell 저장, cmdkey     |
-| [Windows 자동 로그인](04_security/hardening/windows_autologon_lsa_secret.md)                | 평문과 LSA secret, 확인·해제            |
-| [Linux 자격증명 보호 저장](04_security/hardening/linux_credential_storage.md)               | 권한, 키 에이전트, pass, systemd-creds  |
-| [스크립트의 비밀 값 처리](04_security/hardening/secret_safe_script_patterns.md)             | 인자·기록·로그 노출, gitleaks           |
-| [Trivy 가이드](04_security/hardening/trivy_guide.md)                                        | 이미지·IaC 스캔, CI 연동                |
-| [TLS 인증서 만료 감시](04_security/hardening/tls_certificate_expiry_monitoring.md)          | 만료 감시, 갱신 점검                    |
-| [Lynis 서버 감사](04_security/hardening/lynis_audit_guide.md)                               | 서버 감사, 정기 점검·비교               |
-| [AIDE 파일 무결성 감시](04_security/hardening/aide_file_integrity_monitoring.md)            | 기준 DB, 정기 점검, 변경 승인           |
-| [auditd 규칙과 조회](04_security/hardening/auditd_rules_and_search_guide.md)                | 감사 규칙, ausearch, 보존               |
-| [SELinux 거부 분석](04_security/hardening/selinux_troubleshooting_guide.md)                 | AVC 해석, fcontext, 불리언              |
-| [침해 의심 서버 초동 점검](04_security/hardening/linux_intrusion_triage_checklist.md)       | 휘발성 수집, 지속 실행, 격리            |
-| [Vault 설치](04_security/hardening/vault_install.md)                                        | HashiCorp Vault 설치·운영               |
-| [OpenBao 가이드](04_security/hardening/openbao_guide.md)                                    | Vault 포크 차이, 설치, Vault에서 옮기기 |
-| [OpenBao 개념](04_security/hardening/openbao_concepts.md)                                   | Storage·Seal·플러그인·Namespaces        |
-| [OpenBao 설치](04_security/hardening/openbao_install.md)                                    | 단일 서버 따라 하는 설치                |
-| [Windows OpenSSH](04_security/hardening/windows_openssh_install.md)                         | Windows SSH 서버 설치                   |
-| [Windows 코드 서명](04_security/hardening/windows_code_signing_guide.md)                    | 게임 배포, SmartScreen·UAC              |
+| 문서                                                                                        | 설명                                     |
+|---------------------------------------------------------------------------------------------|------------------------------------------|
+| [Linux 서버 보안 강화](04_security/hardening/linux_hardening.md)                            | sysctl, auditd, umask                    |
+| [AI Agent 샌드박스 개념](04_security/hardening/ai_agent_sandbox_concepts.md)                | OS 권한·승인·실행기와 다층 안전장치 설계 |
+| [방화벽](04_security/hardening/firewall_iptables_nftables.md)                               | iptables/nftables                        |
+| [ufw·firewalld](04_security/hardening/ufw_firewalld.md)                                     | 호스트 방화벽 관리 도구                  |
+| [메일 인증](04_security/hardening/email_authentication.md)                                  | SPF·DKIM·DMARC, 그레이 리스트            |
+| [SSH 보안](04_security/hardening/ssh_security.md)                                           | 키 인증, fail2ban                        |
+| [rsync 보안·튜닝](04_security/hardening/rsync_security_tuning_guide.md)                     | SSH 제한, daemon hardening, 성능         |
+| [TLS/SSL](04_security/hardening/tls_ssl_guide.md)                                           | 인증서, Let's Encrypt, mTLS              |
+| [암호화와 해싱 개념](04_security/hardening/encryption_hashing_concepts.md)                  | 선택 기준, HMAC·서명, 키 관리            |
+| [시크릿 관리](04_security/hardening/secret_management.md)                                   | Vault, AWS Secrets Manager               |
+| [HashiCorp Vault 개념](04_security/hardening/hashicorp_vault_concepts.md)                   | Barrier, Shamir, Secret Engine, Policy   |
+| [취약점 스캔](04_security/hardening/vulnerability_scanning.md)                              | nmap, trivy, lynis                       |
+| [Gitleaks 가이드](04_security/hardening/gitleaks_guide.md)                                  | 민감정보 탐지, pre-commit                |
+| [로컬 자격증명 보호 저장](04_security/hardening/local_credential_protected_storage.md)      | 방식 비교, 위협 모델, 문서 지도          |
+| [Windows DPAPI·자격 증명 관리자](04_security/hardening/windows_dpapi_credential_manager.md) | DPAPI 범위, PowerShell 저장, cmdkey      |
+| [Windows 자동 로그인](04_security/hardening/windows_autologon_lsa_secret.md)                | 평문과 LSA secret, 확인·해제             |
+| [Linux 자격증명 보호 저장](04_security/hardening/linux_credential_storage.md)               | 권한, 키 에이전트, pass, systemd-creds   |
+| [스크립트의 비밀 값 처리](04_security/hardening/secret_safe_script_patterns.md)             | 인자·기록·로그 노출, gitleaks            |
+| [Trivy 가이드](04_security/hardening/trivy_guide.md)                                        | 이미지·IaC 스캔, CI 연동                 |
+| [TLS 인증서 만료 감시](04_security/hardening/tls_certificate_expiry_monitoring.md)          | 만료 감시, 갱신 점검                     |
+| [Lynis 서버 감사](04_security/hardening/lynis_audit_guide.md)                               | 서버 감사, 정기 점검·비교                |
+| [AIDE 파일 무결성 감시](04_security/hardening/aide_file_integrity_monitoring.md)            | 기준 DB, 정기 점검, 변경 승인            |
+| [auditd 규칙과 조회](04_security/hardening/auditd_rules_and_search_guide.md)                | 감사 규칙, ausearch, 보존                |
+| [SELinux 거부 분석](04_security/hardening/selinux_troubleshooting_guide.md)                 | AVC 해석, fcontext, 불리언               |
+| [침해 의심 서버 초동 점검](04_security/hardening/linux_intrusion_triage_checklist.md)       | 휘발성 수집, 지속 실행, 격리             |
+| [Vault 설치](04_security/hardening/vault_install.md)                                        | HashiCorp Vault 설치·운영                |
+| [OpenBao 가이드](04_security/hardening/openbao_guide.md)                                    | Vault 포크 차이, 설치, Vault에서 옮기기  |
+| [OpenBao 개념](04_security/hardening/openbao_concepts.md)                                   | Storage·Seal·플러그인·Namespaces         |
+| [OpenBao 설치](04_security/hardening/openbao_install.md)                                    | 단일 서버 따라 하는 설치                 |
+| [Windows OpenSSH](04_security/hardening/windows_openssh_install.md)                         | Windows SSH 서버 설치                    |
+| [Windows 코드 서명](04_security/hardening/windows_code_signing_guide.md)                    | 게임 배포, SmartScreen·UAC               |
 
 ### Cloud Security
 
@@ -535,65 +534,65 @@ RDBMS, NoSQL, 운영, 포렌식.
 
 AI 코딩 도구·agent 사용법과 게임 제작 agent skill. 도구와 무관한 AX 환경 구축은 [7. AI Transformation](#7-ai-transformation)에 있습니다.
 
-| 문서                                                                                                   | 설명                                            |
-|--------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| [AI Tools 안내](06_ai_tools/README.md)                                                                 | 나누는 기준과 문서 목록                         |
-| [AI 개발 요청 템플릿](06_ai_tools/ai_development_request_template.md)                                  | AI 활용 요청 양식                               |
-| [AI Markdown 패턴](06_ai_tools/ai_markdown_design_patterns.md)                                         | 에이전트용 문서 패턴                            |
-| [도구 간 skill 공유](06_ai_tools/agent_skills_cross_tool_portability.md)                               | Claude Code·Codex·Gemini CLI 경로·필드·배치     |
-| [MCP 프로토콜 가이드](06_ai_tools/mcp_protocol_guide.md)                                               | 구조, 전송, 인증, 보안 점검                     |
-| [MCP gateway 가이드](06_ai_tools/mcp_gateway_guide.md)                                                 | 구성 방식, 사양 요구, 제품 비교, 운영 점검      |
-| [AI 작성 인프라 코드 검토](06_ai_tools/ai_generated_infra_code_review.md)                              | 오류 유형, 자동 검사, 검토 점검표               |
-| [AI 코딩 도구 비교](06_ai_tools/ai_coding_tools_comparison.md)                                         | Kiro·Claude Code·Codex·Cursor·Copilot 비교      |
-| [AI 에이전트 운영 도구](06_ai_tools/ai_agent_workspace_tools.md)                                       | herdr·omp·Orca 등 실행·병렬·관리 도구           |
-| [AI 에이전트 운영 도구 비교](06_ai_tools/ai_agent_workspace_tools_comparison.md)                       | herdr·Orca·Zed·Paseo·T3 Code·opencode 비교      |
-| [herdr 가이드](06_ai_tools/agent_workspace/herdr_guide.md)                                             | 터미널 유지·상태 표시·SSH 원격                  |
-| [Orca 가이드](06_ai_tools/agent_workspace/orca_guide.md)                                               | worktree 병렬·diff 검토·휴대폰                  |
-| [Zed 에이전트 기능](06_ai_tools/agent_workspace/zed_agent_guide.md)                                    | ACP 외부 agent·Terminal Threads                 |
-| [Paseo 가이드](06_ai_tools/agent_workspace/paseo_guide.md)                                             | 데몬·휴대폰 원격·종단 간 암호화 중계            |
-| [T3 Code 가이드](06_ai_tools/agent_workspace/t3_code_guide.md)                                         | 대화별 agent·공급자 바꾸기·원격                 |
-| [opencode 가이드](06_ai_tools/agent_workspace/opencode_guide.md)                                       | 공급자 무관 agent·서버·권한 규칙                |
-| [게임 제작 agent skill 개요](06_ai_tools/game_skills/game_dev_agent_skills_overview.md)                | skill·MCP·pipeline 차이, 고르는 기준            |
-| [게임 제작 범용 skill 묶음](06_ai_tools/game_skills/game_studio_skill_bundles.md)                      | 스튜디오 template·router 라이브러리             |
-| [Godot 게임 제작 agent skill](06_ai_tools/game_skills/godot_agent_skills.md)                           | Godot skill·pipeline·MCP 서버                   |
-| [Unity·Unreal·Roblox·Defold skill](06_ai_tools/game_skills/unity_unreal_roblox_defold_agent_skills.md) | 엔진 공식 plugin·MCP와 커뮤니티 도구            |
-| [게임 에셋 제작 agent skill](06_ai_tools/game_skills/game_asset_agent_skills.md)                       | 스프라이트·VFX·Blender skill                    |
-| [Blender MCP와 게임 아트 skill](06_ai_tools/game_skills/blender_mcp_and_art_skills.md)                 | Blender MCP·아트 skill·3D 생성 연동 (도구 17개) |
-| [웹 게임·기획 agent skill](06_ai_tools/game_skills/web_and_design_game_skills.md)                      | 브라우저 3D·소설 각색·기획 지식                 |
-| [AI 시대 다섯 업무 원형](06_ai_tools/ai_work_archetypes.md)                                            | Boris Cherny의 역할 구분과 팀 구성              |
-| [Aside AI 브라우저](06_ai_tools/aside_browser_guide.md)                                                | 기능·플랫폼·요금·권한·CLI·MCP                   |
-| [Harness Engineering](06_ai_tools/harness_engineering.md)                                              | 에이전트 환경·검증·상태 전달·참고 구현          |
-| [Loop Engineering](06_ai_tools/loop_engineering.md)                                                    | 목표·피드백·정지 조건·참고 실행기               |
-| [Claude Code 공통 개념](06_ai_tools/claude/claude_code_concepts.md)                                    | 구성 요소, 사용 환경, 권한 모드, 계정과 비용    |
-| [Claude Code CLI Linux 가이드](06_ai_tools/claude/claude_code_cli_linux_guide.md)                      | 설치, 인증, 권한 규칙, 비대화형·CI              |
-| [Claude Code 기본 사용법](06_ai_tools/claude/claude_code_basics_guide.md)                              | plan 모드, 컨텍스트 관리, 되돌리기              |
-| [Claude Code 데스크톱 앱](06_ai_tools/claude/claude_code_desktop_guide.md)                             | Code 탭, SSH 세션, 사이드바 정리                |
-| [Claude Code의 Projects](06_ai_tools/claude/claude_code_projects.md)                                   | 스레드 조정, 공통 문맥, 사용량, 제한            |
-| [Claude Code의 Code Mode](06_ai_tools/claude/claude_code_mode.md)                                      | 도구 호출을 코드로 묶는 실험 기능, 이름 구분    |
-| [Claude Code 확장 기능](06_ai_tools/claude/claude_code_extensions_guide.md)                            | CLAUDE.md, 설정, Skills, Hooks, MCP             |
-| [Claude Code 설정 파일](06_ai_tools/claude/claude_code_settings_guide.md)                              | 설정 층, 우선순위, 권한 규칙, hook 실패 동작    |
-| [Claude Code 권한 개념](06_ai_tools/claude/claude_code_permissions_concepts.md)                        | 결정 흐름, 모드, 규칙, sandbox, 관리 설정       |
-| [Claude Code auto 모드 분류기](06_ai_tools/claude/claude_code_auto_mode_classifier.md)                 | 판단 순서, 기본 차단·허용, 설정                 |
-| [Claude Code 권한 설정 가이드](06_ai_tools/claude/claude_code_permissions_guide.md)                    | 상황별 구성, 막혔을 때 원인 구분                |
-| [Claude 모델 가이드](06_ai_tools/claude/claude_models_guide.md)                                        | 라인업, 가격, 작업별 선택, Mythos               |
-| [쓸 만한 Claude 스킬 고르기](06_ai_tools/claude/claude_skills_selection_guide.md)                      | 세 가지 구분, 상황별 선택, 주의할 스킬          |
-| [Codex 공통 개념](06_ai_tools/codex/codex_concepts.md)                                                 | 동작 원리, 수정 예시, 설정과 권한               |
-| [Codex CLI Linux 가이드](06_ai_tools/codex/codex_cli_linux_guide.md)                                   | TUI, 로컬 작업, 비대화형 실행                   |
-| [Codex Skills 설정 가이드](06_ai_tools/codex/codex_skills_setup_guide.md)                              | skill 작성·설치·호출·비활성화, 참고 URL         |
-| [Codex 스킬 목록](06_ai_tools/codex/codex_skills_catalog.md)                                           | 세션 제공 스킬 31개·한 줄 설명·호출 예시        |
-| [ASD-STE100과 Codex 소통](06_ai_tools/codex/asd_ste100_codex_communication.md)                         | 공식 표준·GitHub 후보·한국어 사용 방안          |
-| [Codex GUI 가이드](06_ai_tools/codex/codex_gui_guide.md)                                               | ChatGPT 웹·데스크톱 작업 관리                   |
-| [Codex IDE 가이드](06_ai_tools/codex/codex_ide_guide.md)                                               | 편집기 context 기반 수정·리뷰                   |
-| [Codex API·자동화 가이드](06_ai_tools/codex/codex_api_guide.md)                                        | SDK, app-server, CI 자동화                      |
-| [Gemini 공통 개념](06_ai_tools/gemini/gemini_concepts.md)                                              | 제품 구분, 데이터 정책, 계정과 비용             |
-| [Gemini 모델 가이드](06_ai_tools/gemini/gemini_models_guide.md)                                        | 라인업, 가격, thinking 단계, 폐기 일정          |
-| [Gemini CLI Linux 가이드](06_ai_tools/gemini/gemini_cli_linux_guide.md)                                | 설치, 인증, GEMINI.md, 정책, headless           |
-| [Gemini API·자동화 가이드](06_ai_tools/gemini/gemini_api_guide.md)                                     | Interactions API, SDK, 한도·결제, 보안          |
-| [Kiro CLI 레퍼런스](06_ai_tools/kiro/kiro_cli_command_reference.md)                                    | 명령어 전체 정리, 모델 선택                     |
-| [Kiro 설정 가이드](06_ai_tools/kiro/kiro_setup_guide.md)                                               | CLI 초기 설정                                   |
-| [Kiro Agent Lock](06_ai_tools/kiro/kiro_agent_lock.md)                                                 | 동시 실행 방지                                  |
-| [Jev 개념](06_ai_tools/jev/jev_concepts.md)                                                            | 구조화된 판단, 질문 유형, 확률·신뢰도           |
-| [Jev 사용 가이드](06_ai_tools/jev/jev_guide.md)                                                        | Playground, HTTP API, Python SDK                |
+| 문서                                                                                                   | 설명                                              |
+|--------------------------------------------------------------------------------------------------------|---------------------------------------------------|
+| [AI Tools 안내](06_ai_tools/README.md)                                                                 | 나누는 기준과 문서 목록                           |
+| [AI 개발 요청 템플릿](06_ai_tools/ai_development_request_template.md)                                  | AI 활용 요청 양식                                 |
+| [AI Markdown 패턴](06_ai_tools/ai_markdown_design_patterns.md)                                         | 에이전트용 문서 패턴                              |
+| [도구 간 skill 공유](06_ai_tools/agent_skills_cross_tool_portability.md)                               | Claude Code·Codex·Gemini CLI 경로·필드·배치       |
+| [MCP 프로토콜 가이드](06_ai_tools/mcp_protocol_guide.md)                                               | 구조, 전송, 인증, 보안 점검                       |
+| [MCP gateway 가이드](06_ai_tools/mcp_gateway_guide.md)                                                 | 구성 방식, 사양 요구, 제품 비교, 운영 점검        |
+| [AI 작성 인프라 코드 검토](06_ai_tools/ai_generated_infra_code_review.md)                              | 오류 유형, 자동 검사, 검토 점검표                 |
+| [AI 코딩 도구 비교](06_ai_tools/ai_coding_tools_comparison.md)                                         | Kiro·Claude Code·Cursor·Copilot·Devin 등 9종 비교 |
+| [AI 에이전트 운영 도구](06_ai_tools/ai_agent_workspace_tools.md)                                       | herdr·omp·Orca 등 실행·병렬·관리 도구             |
+| [AI 에이전트 운영 도구 비교](06_ai_tools/ai_agent_workspace_tools_comparison.md)                       | herdr·Orca·Zed·Paseo·T3 Code·opencode 비교        |
+| [herdr 가이드](06_ai_tools/agent_workspace/herdr_guide.md)                                             | 터미널 유지·상태 표시·SSH 원격                    |
+| [Orca 가이드](06_ai_tools/agent_workspace/orca_guide.md)                                               | worktree 병렬·diff 검토·휴대폰                    |
+| [Zed 에이전트 기능](06_ai_tools/agent_workspace/zed_agent_guide.md)                                    | ACP 외부 agent·Terminal Threads                   |
+| [Paseo 가이드](06_ai_tools/agent_workspace/paseo_guide.md)                                             | 데몬·휴대폰 원격·종단 간 암호화 중계              |
+| [T3 Code 가이드](06_ai_tools/agent_workspace/t3_code_guide.md)                                         | 대화별 agent·공급자 바꾸기·원격                   |
+| [opencode 가이드](06_ai_tools/agent_workspace/opencode_guide.md)                                       | 공급자 무관 agent·서버·권한 규칙                  |
+| [게임 제작 agent skill 개요](06_ai_tools/game_skills/game_dev_agent_skills_overview.md)                | skill·MCP·pipeline 차이, 고르는 기준              |
+| [게임 제작 범용 skill 묶음](06_ai_tools/game_skills/game_studio_skill_bundles.md)                      | 스튜디오 template·router 라이브러리               |
+| [Godot 게임 제작 agent skill](06_ai_tools/game_skills/godot_agent_skills.md)                           | Godot skill·pipeline·MCP 서버                     |
+| [Unity·Unreal·Roblox·Defold skill](06_ai_tools/game_skills/unity_unreal_roblox_defold_agent_skills.md) | 엔진 공식 plugin·MCP와 커뮤니티 도구              |
+| [게임 에셋 제작 agent skill](06_ai_tools/game_skills/game_asset_agent_skills.md)                       | 스프라이트·VFX·Blender skill                      |
+| [Blender MCP와 게임 아트 skill](06_ai_tools/game_skills/blender_mcp_and_art_skills.md)                 | Blender MCP·아트 skill·3D 생성 연동 (도구 17개)   |
+| [웹 게임·기획 agent skill](06_ai_tools/game_skills/web_and_design_game_skills.md)                      | 브라우저 3D·소설 각색·기획 지식                   |
+| [AI 시대 다섯 업무 원형](06_ai_tools/ai_work_archetypes.md)                                            | Boris Cherny의 역할 구분과 팀 구성                |
+| [Aside AI 브라우저](06_ai_tools/aside_browser_guide.md)                                                | 기능·플랫폼·요금·권한·CLI·MCP                     |
+| [Harness Engineering](06_ai_tools/harness_engineering.md)                                              | 에이전트 환경·검증·상태 전달·참고 구현            |
+| [Loop Engineering](06_ai_tools/loop_engineering.md)                                                    | 목표·피드백·정지 조건·참고 실행기                 |
+| [Claude Code 공통 개념](06_ai_tools/claude/claude_code_concepts.md)                                    | 구성 요소, 사용 환경, 권한 모드, 계정과 비용      |
+| [Claude Code CLI Linux 가이드](06_ai_tools/claude/claude_code_cli_linux_guide.md)                      | 설치, 인증, 권한 규칙, 비대화형·CI                |
+| [Claude Code 기본 사용법](06_ai_tools/claude/claude_code_basics_guide.md)                              | plan 모드, 컨텍스트 관리, 되돌리기                |
+| [Claude Code 데스크톱 앱](06_ai_tools/claude/claude_code_desktop_guide.md)                             | Code 탭, SSH 세션, 사이드바 정리                  |
+| [Claude Code의 Projects](06_ai_tools/claude/claude_code_projects.md)                                   | 스레드 조정, 공통 문맥, 사용량, 제한              |
+| [Claude Code의 Code Mode](06_ai_tools/claude/claude_code_mode.md)                                      | 도구 호출을 코드로 묶는 실험 기능, 이름 구분      |
+| [Claude Code 확장 기능](06_ai_tools/claude/claude_code_extensions_guide.md)                            | CLAUDE.md, 설정, Skills, Hooks, MCP               |
+| [Claude Code 설정 파일](06_ai_tools/claude/claude_code_settings_guide.md)                              | 설정 층, 우선순위, 권한 규칙, hook 실패 동작      |
+| [Claude Code 권한 개념](06_ai_tools/claude/claude_code_permissions_concepts.md)                        | 결정 흐름, 모드, 규칙, sandbox, 관리 설정         |
+| [Claude Code auto 모드 분류기](06_ai_tools/claude/claude_code_auto_mode_classifier.md)                 | 판단 순서, 기본 차단·허용, 설정                   |
+| [Claude Code 권한 설정 가이드](06_ai_tools/claude/claude_code_permissions_guide.md)                    | 상황별 구성, 막혔을 때 원인 구분                  |
+| [Claude 모델 가이드](06_ai_tools/claude/claude_models_guide.md)                                        | 라인업, 가격, 작업별 선택, Mythos                 |
+| [쓸 만한 Claude 스킬 고르기](06_ai_tools/claude/claude_skills_selection_guide.md)                      | 세 가지 구분, 상황별 선택, 주의할 스킬            |
+| [Codex 공통 개념](06_ai_tools/codex/codex_concepts.md)                                                 | 동작 원리, 수정 예시, 설정과 권한                 |
+| [Codex CLI Linux 가이드](06_ai_tools/codex/codex_cli_linux_guide.md)                                   | TUI, 로컬 작업, 비대화형 실행                     |
+| [Codex Skills 설정 가이드](06_ai_tools/codex/codex_skills_setup_guide.md)                              | skill 작성·설치·호출·비활성화, 참고 URL           |
+| [Codex 스킬 목록](06_ai_tools/codex/codex_skills_catalog.md)                                           | 세션 제공 스킬 31개·한 줄 설명·호출 예시          |
+| [ASD-STE100과 Codex 소통](06_ai_tools/codex/asd_ste100_codex_communication.md)                         | 공식 표준·GitHub 후보·한국어 사용 방안            |
+| [Codex GUI 가이드](06_ai_tools/codex/codex_gui_guide.md)                                               | ChatGPT 웹·데스크톱 작업 관리                     |
+| [Codex IDE 가이드](06_ai_tools/codex/codex_ide_guide.md)                                               | 편집기 context 기반 수정·리뷰                     |
+| [Codex API·자동화 가이드](06_ai_tools/codex/codex_api_guide.md)                                        | SDK, app-server, CI 자동화                        |
+| [Gemini 공통 개념](06_ai_tools/gemini/gemini_concepts.md)                                              | 제품 구분, 데이터 정책, 계정과 비용               |
+| [Gemini 모델 가이드](06_ai_tools/gemini/gemini_models_guide.md)                                        | 라인업, 가격, thinking 단계, 폐기 일정            |
+| [Gemini CLI Linux 가이드](06_ai_tools/gemini/gemini_cli_linux_guide.md)                                | 설치, 인증, GEMINI.md, 정책, headless             |
+| [Gemini API·자동화 가이드](06_ai_tools/gemini/gemini_api_guide.md)                                     | Interactions API, SDK, 한도·결제, 보안            |
+| [Kiro CLI 레퍼런스](06_ai_tools/kiro/kiro_cli_command_reference.md)                                    | 명령어 전체 정리, 모델 선택                       |
+| [Kiro 설정 가이드](06_ai_tools/kiro/kiro_setup_guide.md)                                               | CLI 초기 설정                                     |
+| [Kiro Agent Lock](06_ai_tools/kiro/kiro_agent_lock.md)                                                 | 동시 실행 방지                                    |
+| [Jev 개념](06_ai_tools/jev/jev_concepts.md)                                                            | 구조화된 판단, 질문 유형, 확률·신뢰도             |
+| [Jev 사용 가이드](06_ai_tools/jev/jev_guide.md)                                                        | Playground, HTTP API, Python SDK                  |
 
 [⬆ 목차로 돌아가기](#목차)
 

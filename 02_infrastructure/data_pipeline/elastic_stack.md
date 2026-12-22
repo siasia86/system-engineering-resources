@@ -129,8 +129,8 @@ output.elasticsearch:
 printf 'ELASTIC_PASSWORD=%s\nKIBANA_PASSWORD=%s\n' "$(openssl rand -hex 12)" "$(openssl rand -hex 12)" > .env
 chmod 600 .env
 . ./.env
-docker compose up -d elasticsearch
-# 상태가 green·yellow가 되면 kibana_system 비밀번호를 지정 (ELASTIC_PASSWORD로는 설정되지 않음)
+docker compose up -d --wait elasticsearch   # healthcheck(green·yellow) 통과까지 기다림
+# 이어서 kibana_system 비밀번호를 지정 (ELASTIC_PASSWORD로는 설정되지 않음)
 curl -s -u "elastic:$ELASTIC_PASSWORD" -X POST http://127.0.0.1:9200/_security/user/kibana_system/_password \
   -H 'Content-Type: application/json' -d "{\"password\":\"$KIBANA_PASSWORD\"}"
 docker compose up -d
@@ -171,7 +171,7 @@ ECS를 따르기 어려우면 `ndjson`의 `target`을 `app` 같은 이름으로 
 
 ## 5. 보존 기간 (ILM)
 
-Filebeat는 data stream(`filebeat-<판>`)으로 쓰고, 기본 ILM 정책 `filebeat`를 붙입니다. 9.5.6에서 확인한 기본 정책은 hot 단계에서 30일 또는 주 샤드 50 GB마다 rollover하고, **삭제 단계가 없습니다**. 그대로 두면 로그가 계속 쌓이므로 보존 기간을 정합니다.
+Filebeat는 data stream(`filebeat-<버전>`)으로 쓰고, 기본 ILM 정책 `filebeat`를 붙입니다. 9.5.6에서 확인한 기본 정책은 hot 단계에서 30일 또는 주 샤드 50 GB마다 rollover하고, **삭제 단계가 없습니다**. 그대로 두면 로그가 계속 쌓이므로 보존 기간을 정합니다.
 
 ```bash
 curl -s -u "elastic:$ELASTIC_PASSWORD" -X PUT http://127.0.0.1:9200/_ilm/policy/filebeat \

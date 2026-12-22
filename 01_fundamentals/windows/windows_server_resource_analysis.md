@@ -93,7 +93,7 @@ Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name, CPU, I
 |------------------------------------|------------------------|----------------------------|
 | % Processor Time 높음 + Queue 낮음 | 정상 부하              | 프로세스별 CPU 확인        |
 | % Processor Time 높음 + Queue 높음 | CPU 병목               | vCPU 수 부족 또는 스케줄링 |
-| % Privileged Time 높음             | 드라이버/커널 이슈     | I/O 또는 네트워크 과부하   |
+| % Privileged Time 높음             | 드라이버/커널 이슈     | I/O·네트워크 카운터 확인   |
 | 특정 코어만 높음                   | 프로세스 affinity 문제 | NUMA 밸런싱 확인           |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -178,6 +178,8 @@ Get-Counter '\Memory\Pool Nonpaged Bytes' -SampleInterval 60 -MaxSamples 60
 | `\Cluster CSV File System(*)\IO Write Latency`          | CSV 쓰기 latency | < 10ms     | > 25ms                    |
 | `\Cluster CSV File System(*)\Redirected Read Bytes/sec` | 리디렉션 읽기    | 0에 가까움 | 높으면 리디렉션 원인 확인 |
 
+🟡 CSV 카운터 집합 이름은 Windows 버전에 따라 다를 수 있습니다. Microsoft 성능 기록 문서는 `Cluster CSVFS` 집합(`Avg. sec/Read`, `Avg. sec/Write` 등)을 원본으로 적습니다. 위 이름이 없으면 노드에서 `Get-Counter -ListSet '*CSV*'`로 확인합니다.
+
 NTFS CSV는 소유자(coordinator)가 아닌 노드도 정상 상태에서 디스크에 직접 I/O(Direct I/O)를 합니다. 리디렉션 I/O는 ReFS로 포맷한 SAN CSV, 노드의 저장소 경로 끊김, 호환되지 않는 필터 드라이버 등에서 생기며, 노드별 상태(Direct·File System Redirected·Block Redirected)와 사유는 `Get-ClusterSharedVolumeState`로 확인합니다(예: 사용자가 요청한 리디렉션은 `FileSystemRedirectedIOReason`이 `UserRequest`).
 
 ### VM별 I/O (noisy neighbor 식별)
@@ -260,14 +262,14 @@ Format-Table -AutoSize
 ### 분석 명령어
 
 ```powershell
-# NIC 대역폭 사용률
+# NIC 처리량 (사용률은 위 식으로 계산)
 Get-Counter '\Network Interface(*)\Bytes Total/sec' -SampleInterval 5 -MaxSamples 6 |
 Select-Object -ExpandProperty CounterSamples |
 Where-Object {$_.CookedValue -gt 1MB} |
 Select-Object InstanceName, @{N='MB/s';E={[math]::Round($_.CookedValue/1MB,1)}} |
 Format-Table -AutoSize
 
-# NIC 에러/드롭
+# NIC 오류/드롭
 Get-Counter @(
     '\Network Interface(*)\Packets Outbound Errors',
     '\Network Interface(*)\Packets Received Errors'
@@ -377,7 +379,7 @@ Select Count, Name | Sort-Object Count -Descending | Format-Table -AutoSize
 Get-WinEvent -LogName 'Microsoft-Windows-Hyper-V-StorageVSP-Admin' -MaxEvents 20 2>$null |
 Select TimeCreated, LevelDisplayName, Message | Format-List
 
-# Storport — 물리 디스크 에러
+# Storport — 물리 디스크 오류
 Get-WinEvent -FilterHashtable @{
     LogName='Microsoft-Windows-Storage-Storport/Operational'
     Level=@(1,2,3)
@@ -455,6 +457,7 @@ $counters = @(
     '\Hyper-V Virtual Storage Device(*)\Latency'
 )
 
+New-Item -ItemType Directory -Path C:\temp -Force | Out-Null
 $path = "C:\temp\perfmon_$(Get-Date -Format 'yyyyMMdd_HHmmss').csv"
 Get-Counter -Counter $counters -SampleInterval 10 -MaxSamples 30 |
 Export-Counter -Path $path -FileFormat CSV
@@ -510,7 +513,7 @@ Get-WinEvent -FilterHashtable @{
 } | Select-Object TimeCreated, ProviderName, Id, LevelDisplayName, Message |
 Export-Csv -Path "$dir\event_system.csv" -NoTypeInformation -Encoding UTF8
 
-# Application (VSS, 앱 에러)
+# Application (VSS, 앱 오류)
 Get-WinEvent -FilterHashtable @{
     LogName='Application'
     StartTime=(Get-Date).AddDays(-7)
@@ -601,7 +604,7 @@ Export-Csv -Path "$dir\csv_volume.csv" -NoTypeInformation -Encoding UTF8
 # Python 버전: 96_scripts/windows/collect_incident_logs.py
 # 호스트에 복사 후 실행: C:\scripts\collect_incident_logs.ps1
 # 실행: .\collect_incident_logs.ps1
-# 결과: C:\temp\incident_YYYYMMDD_HHMMSS\ 디렉토리에 전체 수집
+# 결과: C:\temp\incident_YYYYMMDD_HHMMSS\ 디렉터리에 전체 수집
 ```
 
 ### 수집 파일 목록

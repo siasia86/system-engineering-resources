@@ -60,7 +60,7 @@ Node.js·C# backend와 Unity client로 구성된 모바일 게임의 사전 오�
 |------------------------------------|-------------------------------------|---------|-----|-------------------------------------------|
 | DeviceFarmer/stf                   | 브라우저 기반 기기 연결·관리        | ✅      | ❌  | 자체 Android 실기기 farm                  |
 | Appium                             | WebDriver 기반 앱 자동화            | ✅      | ✅  | 표준 UI·E2E 자동화                        |
-| Maestro                            | YAML 기반 UI·E2E 자동화             | ✅      | ✅  | 로그인·패치·재접속 회귀 테스트            |
+| Maestro                            | YAML 기반 UI·E2E 자동화             | ✅      | 🟡  | 로그인·패치·재접속 회귀 테스트            |
 | Android Emulator Container Scripts | 컨테이너 기반 Android Emulator 실행 | ✅      | ❌  | Android emulator scale-out                |
 | Mobly                              | 복잡한 장치·네트워크 환경 테스트    | ✅      | ❌  | Android 하드웨어·통합 테스트              |
 | OpenSTF                            | 기존 Android device farm            | ✅      | ❌  | 신규 선택보다 DeviceFarmer migration 권장 |
@@ -72,10 +72,10 @@ DeviceFarmer/stf는 브라우저에서 Android 기기를 관리하고, ADB 기�
 현재 확인된 상태입니다.
 
 - GitHub 저장소 비보관 상태.
-- 최신 release `v3.9.0`(2026-10-26) 확인(2026-11-09 재확인, 조사 기준일 당시는 `v3.7.9`).
+- 최신 release `v3.11.0`(2026-12-02) 확인(2026-12-22 재확인, 조사 기준일 당시는 `v3.7.9`).
 - Android 중심이며 iOS device farm은 제공하지 않습니다.
 - USB hub·전원·USB host controller·ADB 연결 안정성이 운영 핵심입니다.
-- GitHub license metadata가 `NOASSERTION`이므로 사내·상용 사용 전 법적 검토가 필요합니다.
+- GitHub license 표시는 `Apache-2.0`입니다(2026-12-22 확인). 상표·브라우저 아이콘의 별도 조건(`NOTICE`)과 third-party dependency license는 사내·상용 사용 전에 확인합니다.
 
 OpenSTF 원본 저장소는 README에서 active development가 DeviceFarmer 조직으로 이동했다고 안내합니다. 신규 구축은 OpenSTF 원본보다 DeviceFarmer를 우선 검토합니다.
 
@@ -99,7 +99,7 @@ Maestro는 Android·iOS·Web을 대상으로 YAML flow를 작성하는 오픈소
 
 - 테스트 흐름을 짧게 작성하기 쉽습니다.
 - Android physical device와 emulator를 사용할 수 있습니다.
-- iOS simulator·physical device 환경은 host와 toolchain 조건을 별도로 확인해야 합니다.
+- iOS는 simulator에서 실행합니다. 공식 문서는 physical iOS device 실행을 아직 지원하지 않는다고 밝힙니다(2026-12-22 확인).
 - Maestro Cloud의 병렬 실행은 오픈소스 CLI와 별도의 관리형 서비스 범위입니다.
 - Unity Canvas가 접근성 트리에 노출되지 않으면 selector 기반 테스트가 제한될 수 있습니다.
 
@@ -177,7 +177,7 @@ Firebase Test Lab은 Google 데이터센터의 실제 Android·iOS 기기와 And
 
 ### 상용 device cloud
 
-BrowserStack, Sauce Labs, Kobiton, HeadSpin, Perfecto, LambdaTest 등도 후보입니다. 다음 항목을 같은 시나리오로 비교해야 합니다.
+BrowserStack, Sauce Labs, Kobiton, HeadSpin, Perfecto, TestMu AI(구 LambdaTest) 등도 후보입니다. 다음 항목을 같은 시나리오로 비교해야 합니다.
 
 - 필요한 Android·iOS 모델 보유 여부.
 - 실제 기기와 virtual device 구분.

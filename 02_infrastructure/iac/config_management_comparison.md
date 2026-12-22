@@ -187,7 +187,7 @@ salt-call --local state.apply web
 | 대상 서버에 agent를 두기 어렵다, 작은 규모로 시작       | Ansible                  | SSH만 있으면 됨, YAML                                           |
 | 수천 대에 같은 설정을 계속 유지(설정이 틀어지면 되돌림) | Puppet/OpenVox, Salt     | agent가 주기적으로 적용, 보고서                                 |
 | 이벤트에 바로 반응(로그·상태 변화 → 조치)               | Salt                     | 이벤트 버스, reactor                                            |
-| Ruby에 익숙한 팀, 기존 Chef 자산이 많음                 | Chef                     | 기존 cookbook 재사용. 19의 라이선스 키 조건 확인                |
+| Ruby에 익숙한 팀, 기존 Chef 자산이 많음                 | Chef                     | 기존 cookbook 재사용. Infra Client 19의 라이선스 키 조건 확인   |
 | 기존 Puppet 오픈소스를 쓰고 있음                        | OpenVox 또는 Puppet Core | 운영은 OpenVox 또는 상용 Puppet Core. 무료 25노드는 개발·시험용 |
 
 - 이미 Ansible을 쓰는 팀이 새 도구를 들일 이유는 주로 "agent로 계속 맞추기"가 필요할 때입니다. Ansible도 주기 실행(cron, AWX 일정)으로 비슷하게 할 수 있습니다.

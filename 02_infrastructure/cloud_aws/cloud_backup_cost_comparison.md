@@ -105,6 +105,8 @@
 
 ## 상세 비교
 
+아래 CPU·메모리·속도·절감률 수치는 [리소스 사용량 비교](#리소스-사용량-비교)와 같은 대략적인 경향값입니다(미확인).
+
 ### 1. AWS CLI (aws s3 sync/cp)
 
 #### 장점
@@ -206,7 +208,7 @@ Restic 후: 200GB/월
 borg create /mnt/backup::daily-{now} /data
 
 # SSH 백업
-borg create user@server:/backup::daily /data
+borg create user@server:/backup::daily-{now} /data
 
 # S3 보관 (로컬 저장소에 백업한 뒤 복제)
 borg create /mnt/backup::daily-{now} /data && rclone sync /mnt/backup s3:bucket/borg
@@ -600,7 +602,7 @@ systemd-run --scope -p CPUQuota=20% restic backup /data
 ### 2. I/O 제한
 ```bash
 # ionice (I/O 우선순위)
-ionice -c 3 borg create /backup::data /data
+ionice -c 3 borg create /backup::data-{now} /data
 
 # idle class (다른 I/O 없을 때만)
 ```
@@ -614,7 +616,7 @@ restic backup /data --limit-upload 10240  # 10MB/s
 rclone sync /data remote: --bwlimit 10M
 
 # BorgBackup (SSH)
-borg create --upload-ratelimit 10240 /backup::data /data
+borg create --upload-ratelimit 10240 /backup::data-{now} /data
 ```
 
 ### 4. 시간대 분리
@@ -852,7 +854,7 @@ restic snapshots --tag server1
 ### Q8. 비용을 더 줄이려면?
 **A:**
 1. S3 Intelligent-Tiering 사용 (자동 최적화)
-2. Lifecycle 정책 (Glacier/Deep Archive)
+2. Lifecycle 정책 (Glacier/Deep Archive, 파일을 그대로 올린 백업만. restic 저장소는 제외)
 3. 중복 제거 도구 사용 (Restic/BorgBackup)
 4. 압축 활성화
 5. 불필요한 파일 제외 (`--exclude`)
@@ -892,7 +894,7 @@ restic backup /data --cache-dir /tmp/restic-cache
 borg break-lock /backup
 
 # 예방: 타임아웃 설정
-borg create --lock-wait 300 /backup::data /data
+borg create --lock-wait 300 /backup::data-{now} /data
 ```
 
 #### 문제: 저장소 손상
@@ -935,12 +937,12 @@ export RESTIC_CACHE_DIR=/ssd/restic-cache
 ### BorgBackup
 ```bash
 # 압축 알고리즘 선택
-borg create --compression lz4 /backup::data /data      # 빠름
-borg create --compression zstd,3 /backup::data /data   # 균형
-borg create --compression lzma,6 /backup::data /data   # 높은 압축률
+borg create --compression lz4 /backup::data-{now} /data      # 빠름
+borg create --compression zstd,3 /backup::data-{now} /data   # 균형
+borg create --compression lzma,6 /backup::data-{now} /data   # 높은 압축률
 
 # SSH 압축 비활성화 (이미 압축된 경우)
-BORG_RSH="ssh -o Compression=no" borg create user@server:/backup::data /data
+BORG_RSH="ssh -o Compression=no" borg create user@server:/backup::data-{now} /data
 ```
 
 ### Rclone

@@ -24,8 +24,8 @@
 | LTS          | 약 4주마다 | 2.580.3 (2026-11-25) | 운영 서버    |
 | 주간(Weekly) | 매주       | -                    | 새 기능 시험 |
 
-- Docker 이미지 `jenkins/jenkins`의 `latest` 태그는 주간판입니다. 운영은 `lts-jdk21` 또는 버전을 고정한 `2.580.3-jdk21`을 씁니다.
-- LTS 2.580.x 직전은 2.568.3(2026-09-02)입니다. LTS는 기준판(예: 2.580)을 정해 `.1`·`.2`·`.3` 수정판을 냅니다.
+- Docker 이미지 `jenkins/jenkins`의 `latest` 태그는 주간(Weekly) 버전입니다. 운영은 `lts-jdk21` 또는 버전을 고정한 `2.580.3-jdk21`을 씁니다.
+- LTS 2.580.x 직전은 2.568.3(2026-09-02)입니다. LTS는 기준 버전(예: 2.580)을 정해 `.1`·`.2`·`.3` 수정 버전을 냅니다.
 
 | Java | 지원 시작 LTS           | 지원 끝(예정) |
 |------|-------------------------|---------------|
@@ -237,7 +237,7 @@ pipeline {
         }
 
         stage('Deploy') {
-            // when { branch 'main' }은 Multibranch Pipeline에서만 맞음(일반 Pipeline 작업에서는 항상 건너뜀)
+            // when { branch 'main' }은 넣지 않음: Multibranch Pipeline에서만 동작하고 일반 Pipeline 작업에서는 항상 건너뜀(Checkout이 main만 받음)
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'registry-cred',
@@ -273,7 +273,7 @@ pipeline {
 # compose.yaml
 services:
   jenkins:
-    image: jenkins/jenkins:2.580.3-jdk21   # 판 고정. lts-jdk21은 새 LTS로 바뀜
+    image: jenkins/jenkins:2.580.3-jdk21   # 버전 고정. lts-jdk21은 새 LTS로 바뀜
     ports:
       - "8080:8080"
       - "50000:50000"   # 인바운드 에이전트용(WebSocket 에이전트만 쓰면 불필요)
@@ -324,7 +324,7 @@ COPY --chown=jenkins:jenkins casc.yaml /var/jenkins_home/casc.yaml
 ```
 
 ```text
-# plugins.txt (이름 또는 이름:판)
+# plugins.txt (이름 또는 이름:버전)
 workflow-aggregator
 configuration-as-code
 job-dsl
@@ -421,6 +421,17 @@ docker exec jenkins sh -c 'cd /var/jenkins_home && tar \
   --exclude=./secrets/master.key -czf /tmp/jenkins-home.tgz .'
 docker cp jenkins:/tmp/jenkins-home.tgz ./jenkins-home-$(date +%F).tgz
 docker cp jenkins:/var/jenkins_home/secrets/master.key ./master.key   # 별도 보관소로 옮기고 권한 600
+```
+
+복원은 Jenkins를 띄우기 전에 새 볼륨에 백업을 풀고 `master.key`를 넣습니다. 아래 명령 형태 자체는 실행해 보지 않았습니다.
+
+```bash
+# 현재 디렉터리에 백업 tgz와 master.key가 있어야 함. YYYY-MM-DD는 백업 날짜
+docker run --rm -u root -v jenkins_home_new:/var/jenkins_home -v "$PWD":/restore:ro \
+  jenkins/jenkins:2.580.3-jdk21 sh -c 'cd /var/jenkins_home \
+  && tar -xzf /restore/jenkins-home-YYYY-MM-DD.tgz \
+  && install -m 600 /restore/master.key secrets/master.key \
+  && chown -R 1000:1000 /var/jenkins_home'
 ```
 
 시험 결과(작업 1개, 빌드 4회, 플러그인 63개):

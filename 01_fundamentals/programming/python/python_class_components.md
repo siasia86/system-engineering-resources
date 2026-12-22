@@ -725,7 +725,7 @@ print(p1)  # Person(name='김철수', age=25, email='kim@example.com')
 print(p1 == p2)  # False
 ```
 
-### 5. 슬롯 (__slots__)
+### 5. 슬롯 (`__slots__`)
 
 메모리 최적화를 위한 기능:
 
@@ -796,6 +796,6 @@ p = Product("노트북", 1000000, 10)
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

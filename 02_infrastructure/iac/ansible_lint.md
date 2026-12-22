@@ -272,7 +272,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Run ansible-lint
-        uses: ansible/ansible-lint@v26.11.0   # 판을 고정
+        uses: ansible/ansible-lint@v26.11.0   # 버전을 고정
 ```
 
 공식 예시는 `@main`을 쓰지만, 검사 결과가 예고 없이 바뀌지 않도록 release tag로 고정하는 편이 안전합니다.
@@ -369,6 +369,6 @@ repos:
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

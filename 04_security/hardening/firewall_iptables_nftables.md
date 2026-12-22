@@ -149,7 +149,7 @@ table <family> <name> {
 
 ## 4. nftables 실전 룰셋
 
-```bash
+```nft
 # /etc/nftables.conf
 
 flush ruleset

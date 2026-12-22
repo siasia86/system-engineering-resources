@@ -174,7 +174,8 @@ ipcs -m
 #include <sys/shm.h>
 
 // 생성 (key, size, flags)
-int shmid = shmget(IPC_PRIVATE, 4096, IPC_CREAT | 0666);
+// 0600: 소유자만. 다른 사용자와 공유할 때만 권한을 넓힘
+int shmid = shmget(IPC_PRIVATE, 4096, IPC_CREAT | 0600);
 
 // 연결 (attach)
 void *ptr = shmat(shmid, NULL, 0);
@@ -206,7 +207,7 @@ ipcs -s
 ```c
 #include <sys/sem.h>
 
-int semid = semget(IPC_PRIVATE, 1, IPC_CREAT | 0666);
+int semid = semget(IPC_PRIVATE, 1, IPC_CREAT | 0600);
 semctl(semid, 0, SETVAL, 1);    // 초기값 1. Linux는 0으로 만들므로 설정 없이 P 연산하면 계속 대기
 
 struct sembuf sb = {0, -1, 0};  // 세마포어 0번, -1 (P 연산, 잠금)
@@ -238,7 +239,7 @@ struct msgbuf {
     char mtext[256];
 };
 
-int msqid = msgget(IPC_PRIVATE, IPC_CREAT | 0666);
+int msqid = msgget(IPC_PRIVATE, IPC_CREAT | 0600);
 
 // 전송
 struct msgbuf msg = {1, "hello"};
@@ -281,7 +282,7 @@ os.close(fd)
 #include <sys/mman.h>
 
 // 생성
-int fd = shm_open("/myshm", O_CREAT | O_RDWR, 0666);
+int fd = shm_open("/myshm", O_CREAT | O_RDWR, 0600);
 ftruncate(fd, 4096);
 
 // 매핑
@@ -297,8 +298,8 @@ shm_unlink("/myshm");
 # 메시지 큐 목록 (/dev/mqueue 마운트 필요)
 ls /dev/mqueue/
 
-# 마운트
-mount -t mqueue none /dev/mqueue
+# 마운트 (systemd 환경은 보통 이미 마운트되어 있음)
+sudo mount -t mqueue none /dev/mqueue
 ```
 
 ### System V vs POSIX 비교

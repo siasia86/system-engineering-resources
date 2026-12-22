@@ -40,7 +40,7 @@ export PATH="$HOME/.venvs/yamllint/bin:$PATH"
 # pipx
 pipx install yamllint
 
-# 배포판 패키지 (배포판 판이라 오래될 수 있음)
+# 배포판 패키지 (배포판 버전이라 오래될 수 있음)
 sudo apt-get install -y yamllint      # Ubuntu / Debian
 sudo dnf install -y yamllint          # Fedora, RHEL 계열은 EPEL
 ```

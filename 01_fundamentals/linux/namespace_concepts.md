@@ -124,7 +124,7 @@ cat /proc/<host_pid>/status | grep NSpid
 네트워크 인터페이스, IP, 라우팅 테이블, iptables를 격리합니다.
 
 ```
-Host:       eth0 (192.168.1.10)
+Host:       docker0 (172.17.0.1)
             └── veth0 (host side)
                     │  veth pair (virtual cable)
 Container:          └── eth0 (172.17.0.2) <- container side
@@ -210,7 +210,7 @@ cat /proc/self/cgroup
 # /sys/fs/cgroup/system.slice/docker-<id>.scope/
 ```
 
-`--cgroupns host`(Compose `cgroup: host`) 설정 시 호스트 cgroup 트리 전체가 보입니다. systemd 컨테이너에 필요합니다.
+`--cgroupns host`(Compose `cgroup: host`) 설정 시 호스트 cgroup 트리 전체가 보여 격리가 약해집니다. systemd 컨테이너는 `--privileged --cgroupns=private`로도 동작하므로 필수가 아닙니다([systemd 포함 컨테이너](../../02_infrastructure/containers/systemd_container.md)).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -482,16 +482,16 @@ Container view (with cgroup ns isolation):
 
 ### cgroupns host vs private
 
-| 모드      | 동작                                      | 용도                 |
-|-----------|-------------------------------------------|----------------------|
-| `host`    | 호스트의 cgroup 트리 전체가 보임          | systemd 컨테이너     |
-| `private` | 자신의 cgroup 경로가 루트로 보임 (기본값) | 일반 컨테이너 (보안) |
+| 모드      | 동작                                              | 용도                    |
+|-----------|---------------------------------------------------|-------------------------|
+| `host`    | 호스트의 cgroup 트리 전체가 보임                  | 호스트 트리가 필요할 때 |
+| `private` | 자신의 cgroup 경로가 루트로 보임 (cgroup v2 기본) | 일반 컨테이너 (보안)    |
 
 ```bash
-# host 모드 (systemd 실행 필요 시)
+# host 모드 (호스트 트리가 보임. systemd 컨테이너에도 필수는 아님)
 docker run --cgroupns host --privileged ...
 
-# private 모드 (기본값, 격리)
+# private 모드 (cgroup v2 호스트의 기본값, 격리)
 docker run --cgroupns private ...
 ```
 

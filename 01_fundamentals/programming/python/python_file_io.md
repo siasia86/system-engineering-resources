@@ -409,6 +409,7 @@ print(f'총 {total}줄')
 
 ```python
 from pathlib import Path
+import shutil
 
 def copy_file(src, dst):
     src_path = Path(src)
@@ -417,7 +418,7 @@ def copy_file(src, dst):
     if not src_path.exists():
         raise FileNotFoundError(f'{src} 파일이 없습니다')
     
-    dst_path.write_bytes(src_path.read_bytes())
+    shutil.copyfile(src_path, dst_path)  # 파일 전체를 메모리에 올리지 않고 복사
 
 copy_file('source.txt', 'destination.txt')
 ```

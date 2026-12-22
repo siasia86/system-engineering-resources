@@ -103,12 +103,12 @@ FROM users;
 View를 통한 DML 시 View 조건을 벗어나는 데이터 변경을 차단합니다.
 
 ```sql
-CREATE VIEW active_users AS
+CREATE VIEW active_users_checked AS
 SELECT * FROM users WHERE status = 'active'
 WITH CHECK OPTION;
 
 -- 아래 UPDATE는 실패 (status = 'inactive'로 변경 시 View 조건 위반)
-UPDATE active_users SET status = 'inactive' WHERE user_id = 1;
+UPDATE active_users_checked SET status = 'inactive' WHERE user_id = 1;
 -- ERROR: CHECK OPTION failed
 ```
 
@@ -120,14 +120,14 @@ UPDATE active_users SET status = 'inactive' WHERE user_id = 1;
 
 ### DML 가능 조건 (Simple View 기준)
 
-| 조건                      | INSERT | UPDATE | DELETE |
-|---------------------------|--------|--------|--------|
-| 단일 테이블 기반          | ✅     | ✅     | ✅     |
-| DISTINCT 없음             | ✅     | ✅     | ✅     |
-| 집계 함수 없음            | ✅     | ✅     | ✅     |
-| GROUP BY / HAVING 없음    | ✅     | ✅     | ✅     |
-| UNION 없음                | ✅     | ✅     | ✅     |
-| 기본값 없는 NOT NULL 포함 | ✅     | -      | -      |
+| 조건                           | INSERT | UPDATE | DELETE |
+|--------------------------------|--------|--------|--------|
+| 단일 테이블 기반               | ✅     | ✅     | ✅     |
+| DISTINCT 없음                  | ✅     | ✅     | ✅     |
+| 집계 함수 없음                 | ✅     | ✅     | ✅     |
+| GROUP BY / HAVING 없음         | ✅     | ✅     | ✅     |
+| UNION 없음                     | ✅     | ✅     | ✅     |
+| 기본값 없는 NOT NULL 모두 포함 | ✅     | -      | -      |
 
 ### INSTEAD OF Trigger (Complex View DML 우회)
 
@@ -201,7 +201,7 @@ WITH SEQUENCE, ROWID (product_id, amount)
 INCLUDING NEW VALUES;
 
 -- 자동 갱신 설정 (FAST 갱신 집계에는 COUNT(*)와 COUNT(컬럼) 필요)
-CREATE MATERIALIZED VIEW monthly_sales
+CREATE MATERIALIZED VIEW product_sales
 BUILD IMMEDIATE
 REFRESH FAST ON COMMIT
 AS
@@ -306,7 +306,7 @@ SELECT
     COUNT(*)                    AS orders,       -- 일별 주문 수
     COUNT(DISTINCT o.user_id)   AS buyers,       -- 일별 구매자 수
     SUM(o.order_amount)         AS revenue
-FROM orders o                   -- users와 JOIN하면 COUNT(*)가 주문 수가 되고 created_at이 모호해짐
+FROM orders o                   -- 주문 기준 집계이므로 users와 JOIN하지 않음
 GROUP BY 1;
 
 -- CONCURRENTLY 갱신에 필요한 UNIQUE 인덱스

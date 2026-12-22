@@ -162,13 +162,13 @@ sources:
 - 요구 사항: Node.js 20 이상, Ubuntu 20.04+·macOS 15+·Windows 11 24H2+, RAM 4GB 이상.
 - 설치: `npm install -g @google/gemini-cli`(`@preview`, `@nightly`), `npx @google/gemini-cli`, `brew install gemini-cli`, macOS MacPorts `sudo port install gemini-cli`. 갱신 `gemini update`.
 - 인증 자동 판정 순서(v0.72.1 소스 기준): `GOOGLE_GENAI_USE_GCA=true` → `GOOGLE_GENAI_USE_VERTEXAI=true` → `GOOGLE_GEMINI_BASE_URL` → `GEMINI_API_KEY` → Cloud Shell·Compute ADC.
-- `.env`: 현재 디렉토리에서 위로 `.gemini/.env`·`.env`를 찾고, 없으면 `~/.gemini/.env`·`~/.env`. 처음 찾은 파일 하나만 씁니다.
-- 지침 파일: `~/.gemini/GEMINI.md` → 작업 디렉토리와 상위의 `GEMINI.md` → 도구가 건드린 디렉토리의 `GEMINI.md`(JIT). `@./file.md` 가져오기. 이름은 `context.fileName`(예: `["AGENTS.md", "GEMINI.md"]`)으로 바꿀 수 있습니다.
+- `.env`: 현재 디렉터리에서 위로 `.gemini/.env`·`.env`를 찾고, 없으면 `~/.gemini/.env`·`~/.env`. 처음 찾은 파일 하나만 씁니다.
+- 지침 파일: `~/.gemini/GEMINI.md` → 작업 디렉터리와 상위의 `GEMINI.md` → 도구가 건드린 디렉터리의 `GEMINI.md`(JIT). `@./file.md` 가져오기. 이름은 `context.fileName`(예: `["AGENTS.md", "GEMINI.md"]`)으로 바꿀 수 있습니다.
 - 설정 우선순위(낮음→높음): 기본값 → `/etc/gemini-cli/system-defaults.json` → `~/.gemini/settings.json` → `.gemini/settings.json` → `/etc/gemini-cli/settings.json` → 환경 변수 → 명령줄 인자.
 - 승인 모드: `--approval-mode default|auto_edit|plan|yolo`. `-y/--yolo`는 deprecated. YOLO는 설정의 기본값이 될 수 없고 `security.disableYoloMode`로 막을 수 있습니다.
 - 정책 엔진: `~/.gemini/policies/*.toml`의 `[[rule]]`(`toolName`, `commandPrefix`, `decision` allow/deny/ask_user, `priority`). 작업 공간 정책은 꺼져 있고, 관리자 정책은 `/etc/gemini-cli/policies`. 비대화형에서 `ask_user`는 deny로 처리됩니다. `--allowed-tools`·`tools.exclude`는 정책으로 대체 중입니다.
 - 신뢰 폴더: `~/.gemini/trustedFolders.json`. 신뢰하지 않은 폴더는 작업 공간 설정을 무시합니다. 문서는 "disabled by default", 설정 스키마 기본값은 `true`로 서로 다릅니다(미확인).
-- 샌드박스: `-s/--sandbox`, `GEMINI_SANDBOX=true|docker|podman|runsc|lxc`, `tools.sandbox`. Docker·Podman 기본 이미지와 현재 디렉토리 마운트. 네트워크 기본 차단(`tools.sandboxNetworkAccess` 기본 false).
+- 샌드박스: `-s/--sandbox`, `GEMINI_SANDBOX=true|docker|podman|runsc|lxc`, `tools.sandbox`. Docker·Podman 기본 이미지와 현재 디렉터리 마운트. 네트워크 기본 차단(`tools.sandboxNetworkAccess` 기본 false).
 - 비대화형: `-p/--prompt` 또는 TTY 없음. `-o text|json|stream-json`. 종료 코드 0 성공, 1 일반·API 오류, 42 입력 오류, 53 턴 한도 초과. 확인이 필요한 도구는 승인 모드나 정책으로 허용하지 않으면 거부됩니다.
 - 모델: `--model` → `GEMINI_MODEL` → `model.name` → 기본 `auto`. 별칭 `auto`, `pro`, `flash`, `flash-lite`. 별칭이 가리키는 실제 모델은 문서 표와 소스가 달라 버전에 따라 다릅니다(미확인).
 - 확장: MCP(`mcpServers`, `gemini mcp add`), extensions(`gemini-extension.json`, `gemini extensions install`), 사용자 명령(`.gemini/commands/*.toml`), checkpointing(`general.checkpointing.enabled`, `/restore`), hooks(`BeforeTool` 등, 종료 코드 2면 차단), subagents(`.gemini/agents/*.md`), skills.

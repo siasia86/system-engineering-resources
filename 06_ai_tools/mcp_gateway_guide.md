@@ -90,7 +90,7 @@ gateway를 두면 클라이언트는 gateway 하나만 신뢰하면 되지만, g
 
 ## 4. 오픈소스 gateway
 
-GitHub API와 각 README로 확인한 값입니다(확인일 2026-12-14, 별 수는 근사치). 2026-12-21에 GitHub 릴리스 API로 다시 조회했을 때 표의 버전은 모두 그대로였습니다.
+GitHub API와 각 README로 확인한 값입니다(확인일 2026-12-14, 별 수는 근사치). 2026-12-22에 GitHub 릴리스 API로 다시 조회해 mcp-proxy 버전만 바꿨습니다.
 
 | 프로젝트               | 라이선스   | 최신 버전(날짜)                   | 언어       | 특징                                                                                                                           |
 |------------------------|------------|-----------------------------------|------------|--------------------------------------------------------------------------------------------------------------------------------|
@@ -99,7 +99,7 @@ GitHub API와 각 README로 확인한 값입니다(확인일 2026-12-14, 별 수
 | Docker MCP Gateway     | MIT        | v0.44.3 (2026-10-26, 시험판 표시) | Go         | `docker mcp` CLI plugin. 서버별 컨테이너 격리, 비밀 검사, 이미지 서명 검증, 도구 켜고 끄기                                     |
 | Agent Router           | Apache-2.0 | v1.3.0 (2026-11-18)               | Go         | 옛 Envoy AI Gateway. Envoy 기반, `MCPRoute`로 집계·도구 필터·OAuth, CEL 권한                                                   |
 | Microsoft MCP Gateway  | MIT        | v1.0.1 (2026-11-16)               | C#         | Kubernetes용 reverse proxy와 서버 수명주기 관리, Entra ID 인증과 앱 역할 RBAC                                                  |
-| mcp-proxy (sparfenyuk) | MIT        | v0.15.2 (2026-12-01)              | Python     | stdio ↔ Streamable HTTP·SSE 전송 브리지, 이름 붙인 서버 여러 개 노출                                                           |
+| mcp-proxy (sparfenyuk) | MIT        | v0.15.3 (2026-12-21)              | Python     | stdio ↔ Streamable HTTP·SSE 전송 브리지, 이름 붙인 서버 여러 개 노출                                                           |
 | Unla (AmoyLab)         | MIT        | v0.10.0 (2026-08-04)              | TypeScript | 기존 MCP 서버와 REST API를 코드 수정 없이 MCP로 노출, 관리 UI                                                                  |
 
 알아 둘 점은 다음과 같습니다.
@@ -179,10 +179,10 @@ GitHub API와 각 README로 확인한 값입니다(확인일 2026-12-14, 별 수
 ```bash
 uv tool install mcp-proxy
 
-# 기본 바인드 주소는 127.0.0.1, 기본 서버는 루트 경로에 노출
+# 기본 바인드 주소는 127.0.0.1, 기본 서버는 루트 경로에 노출(Streamable HTTP는 /mcp, SSE는 /sse)
 mcp-proxy --port=8080 uvx mcp-server-fetch
 
-# 이름 붙인 서버 여러 개는 /servers/<이름>/ 아래에 노출
+# 이름 붙인 서버 여러 개는 /servers/<이름>/ 아래에 노출(Streamable HTTP는 /servers/<이름>/mcp)
 mcp-proxy --port=8080 --named-server fetch 'uvx mcp-server-fetch' --named-server fetch2 'uvx mcp-server-fetch'
 ```
 
@@ -267,7 +267,7 @@ Gemini CLI는 `settings.json`의 `mcpServers`에 `httpUrl`로 등록합니다.
 - 공식 커뮤니티의 Gateways 관심 그룹은 다른 작업 그룹 페이지에서 언급만 확인했고 독립 소개 페이지는 확인하지 못했습니다.
 - AWS AgentCore Gateway 단독의 정식 출시일, Cloudflare MCP Server Portals의 요금제 조건, Apigee의 기존 MCP 서버 통과 지원 여부는 확인하지 못했습니다.
 - Azure API Management의 정식 출시 공지는 Microsoft 원문이 아니라 공지 모음 사이트에서만 확인했습니다.
-- Docker MCP Gateway의 OpenTelemetry 지원 내용, mcp-proxy의 Streamable HTTP 접속 경로, Agent Router의 MCP 전용 단독 실행 명령은 README에서 확인하지 못했습니다.
+- Docker MCP Gateway의 OpenTelemetry 지원 내용, Agent Router의 MCP 전용 단독 실행 명령은 README에서 확인하지 못했습니다.
 - 공식 MCP Registry v0.1 API의 동결 시점은 공식 원문으로 확인하지 못했습니다.
 - 어떤 제품도 설치·실행해 보지 않았습니다.
 

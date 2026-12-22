@@ -161,7 +161,7 @@ sources:
   - 권한 규칙은 deny → ask → allow 순서로 평가하고 처음 일치한 것이 결과입니다. 어느 층의 deny든 다른 층의 allow보다 앞섭니다.
   - 공유 `.claude/settings.json`의 `permissions.allow`·`additionalDirectories`·대부분의 `env`는 폴더 신뢰 수락 뒤 적용되고, deny·ask는 바로 적용됩니다. 공유 파일의 hook은 신뢰 전에도 실행됩니다.
   - `permissions.defaultMode`의 `auto`·`bypassPermissions`는 프로젝트·개인 프로젝트 파일에서 적용되지 않습니다(v2.1.257 이후).
-  - Bash 규칙: `*`는 공백 포함 아무 글자. 끝의 ` *`는 인수 없는 명령도 일치. `:*`는 끝에 올 때만 ` *`와 같음. 연결 명령은 나눠 평가하고, deny·ask는 하위 셸·명령 치환 안까지 적용. 명령 글자 비교라서 `git -C . push`, 절대 경로, `sh -c`는 막지 못함.
+  - Bash 규칙: `*`는 공백 포함 아무 글자. 끝의 ` *`는 인수 없는 명령도 일치. `:*`는 끝에 올 때만 ` *`와 같음. 연결 명령은 나눠 평가하고, deny·ask는 하위 쉘·명령 치환 안까지 적용. 명령 글자 비교라서 `git -C . push`, 절대 경로, `sh -c`는 막지 못함.
   - Read·Edit 경로: `//`는 절대 경로, `~/`는 홈, `/`는 설정 파일 기준(사용자 파일은 `~/.claude`), 상대 경로는 현재 폴더. `.claudeignore`는 효과 없음.
   - hook 종료 코드: 0은 결정 없음 또는 JSON 적용, 2는 차단, 그 밖의 코드·실행 실패·시간 초과는 차단하지 않는 오류로 작업이 진행됩니다. `onFailure: "block"`(v2.1.295 이상)이면 실패 시 차단합니다. 기본 `timeout`은 command hook 600초입니다.
   - `permissions.disableBypassPermissionsMode: "disable"`은 어느 파일에서나 적용됩니다. `includeCoAuthoredBy`는 v2.0.62부터 사용 중단 예정이며 `attribution`으로 대체됩니다. `cleanupPeriodDays` 기본값은 30입니다.
@@ -184,7 +184,7 @@ sources:
 ### Hooks (hooks-guide)
 
 - 이벤트 예: `SessionStart`, `UserPromptSubmit`, `PreToolUse`(차단 가능), `PermissionRequest`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `SubagentStart`·`SubagentStop`, `Stop`, `PreCompact`·`PostCompact`, `ConfigChange`, `FileChanged`, `SessionEnd` 등 34종(hooks 문서 표 기준).
-- hook 유형: `command`(셸), `http`(URL로 POST), `mcp_tool`, `prompt`(단일 LLM 평가), `agent`(실험적).
+- hook 유형: `command`(쉘), `http`(URL로 POST), `mcp_tool`, `prompt`(단일 LLM 평가), `agent`(실험적).
 
 ### Subagents (sub-agents)
 
@@ -235,6 +235,7 @@ sources:
 
 - Projects (claude-projects, 확인일 2026-12-08): Pro·Max·Ultra·Team·Enterprise 공개 beta. Pro·Max·Ultra는 단계적 제공(대기 목록), Team·Enterprise는 Owner가 Cloud sessions → Chat and Cowork unified → Project coordinator를 켜야 하며 Enterprise Lite 좌석은 불가. 대화 하나가 스레드(기본 클라우드 세션)를 시작·추적하고 프로젝트 지침·메모리를 공유합니다. claude.ai/code·데스크톱 앱·모바일 앱에서만 쓰며 터미널 CLI·VS Code·JetBrains·Bedrock·Agent Platform·Foundry에서는 쓸 수 없습니다. 직접 시작한 로컬 세션은 프로젝트에 넣을 수 없고, 로컬 폴더 작업은 Remote Control(v2.1.302 이상, 데스크톱 앱 **Let your phone and claude.ai start sessions here**)로 연결한 폴더에서 **Work locally** 스레드로 실행합니다(auto 모드, 프로젝트 지침은 적용·메모리 파일은 미적용). 채팅·클라우드 세션은 **Move to project**로 옮길 수 있습니다(단계적 제공). 클라우드 sandbox를 다시 열지 못하면 새 clone에서 이어가 commit하지 않은 변경이 사라질 수 있습니다. 한 사용자 전용이며 공유할 수 없습니다. 코드 작업은 github.com 저장소와 Claude GitHub App·push 권한이 필요합니다. 프로젝트 지침 최대 16,000자, 업로드 1,000개·2GB·파일 480MB·폴더 10개, 클라우드 스레드는 저장소 `CLAUDE.md`·`.claude/rules/`·skill을 읽고 `.mcp.json`·settings의 hook·권한·`env`는 읽지 않음. 하루 스레드 상한과 새 프로젝트 기본 모델·effort는 현재 문서에 수치가 없어 미확인. 문서: [Projects](../06_ai_tools/claude/claude_code_projects.md).
 
+- 갱신(2026-12-22): 현재 Projects 문서는 로컬 폴더 연결에 데스크톱 앱의 **Remote Control** 드롭다운을 **Continue and start new sessions** 또는 **Only start new sessions**로 두라고 안내합니다. 위 설정 이름은 2026-12-08 기준입니다(https://code.claude.com/docs/en/claude-projects).
 - Code Mode (code-mode, 확인일 2026-12-08): 실험 기능, 기본 꺼짐. Claude가 여러 도구 호출을 담은 JavaScript를 쓰고 `REPL` 도구가 실행. 요구: v2.1.323 이상(클라우드 제공자 v2.1.331), 터미널 대화형 `claude`만(VS Code·데스크톱 앱·클라우드 세션 불가), 모델 Opus 5.5·Sonnet 5.5·Haiku 5.5·Fable 5.2, gateway·Claude for Government·HIPAA·ZDR 불가. 켜기 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`(프로젝트 설정에서는 무시, 어디든 `0`이면 꺼짐, managed settings로 막기만 가능). auto 분류기는 코드 단위로 검토. 함께 쓸 때 OpenTelemetry 이벤트·지표 v2.1.329 이상, tracing v2.1.333 이상. 코드는 10분 제한, 백그라운드 최대 2시간. Remote Control·Chrome·computer use·connector 파일 전송과 함께 못 씀. 문서: [Code Mode](../06_ai_tools/claude/claude_code_mode.md). 실행 시험 없음.
 
 ## 12. 검증 기록

@@ -502,6 +502,7 @@ Hook 스크립트는 JSON 형식의 이벤트 데이터를 STDIN으로 받습니
 #!/bin/bash
 # ~/.kiro/hooks/block-prd-write.sh
 # 저장 후 chmod +x 필요. 실행 권한이 없으면 차단되지 않고 경고만 남은 채 도구가 실행됨
+command -v jq >/dev/null || { echo "jq가 없어 차단합니다" >&2; exit 2; }  # 없으면 값이 비어 통과됨
 EVENT=$(cat)
 PATH_VALUE=$(echo "$EVENT" | jq -r '.tool_input.path // empty')
 
@@ -533,6 +534,7 @@ exit 0
 #!/bin/bash
 # ~/.kiro/hooks/block-dangerous-cmd.sh
 # 저장 후 chmod +x 필요. 실행 권한이 없으면 차단되지 않고 경고만 남은 채 도구가 실행됨
+command -v jq >/dev/null || { echo "jq가 없어 차단합니다" >&2; exit 2; }  # 없으면 값이 비어 통과됨
 EVENT=$(cat)
 CMD=$(echo "$EVENT" | jq -r '.tool_input.command // empty')
 
@@ -552,6 +554,7 @@ exit 0
 #!/bin/bash
 # ~/.kiro/hooks/audit-log.sh
 # 저장 후 chmod +x 필요
+umask 077  # tool_input에 파일 내용·비밀이 섞일 수 있어 새 로그는 본인만 읽게 함
 EVENT=$(cat)
 TOOL=$(echo "$EVENT" | jq -r '.tool_name')
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
@@ -643,13 +646,13 @@ kiro-cli settings chat.enableCheckpoint true
 
 ### 7.3 자주 발생하는 문제
 
-| 증상                              | 원인                             | 해결                               |
-|-----------------------------------|----------------------------------|------------------------------------|
-| Skill이 적용되지 않음             | `description`에 트리거 조건 누락 | `Use when ...` 조건 명시           |
-| Agent 전환이 안 됨                | JSON 문법 오류                   | `jq . agent.json` 으로 검증        |
-| Hook이 실행되지 않음              | 스크립트 실행 권한 없음          | `chmod +x ~/.kiro/hooks/*.sh`      |
-| allowedTools 없이 도구 실행 안 됨 | `tools`에 도구 이름 미등록       | `tools` 배열에 해당 도구 이름 추가 |
-| prd 차단 hook이 동작 안 함        | exit 2 미반환 or jq 미설치       | `jq` 설치 후 스크립트 로직 확인    |
+| 증상                       | 원인                             | 해결                               |
+|----------------------------|----------------------------------|------------------------------------|
+| Skill이 적용되지 않음      | `description`에 트리거 조건 누락 | `Use when ...` 조건 명시           |
+| Agent 전환이 안 됨         | JSON 문법 오류                   | `jq . agent.json` 으로 검증        |
+| Hook이 실행되지 않음       | 스크립트 실행 권한 없음          | `chmod +x ~/.kiro/hooks/*.sh`      |
+| 도구를 아예 호출하지 못함  | `tools`에 도구 이름 미등록       | `tools` 배열에 해당 도구 이름 추가 |
+| prd 차단 hook이 동작 안 함 | exit 2 미반환 or 실행 권한 없음  | `chmod +x` 뒤 스크립트 로직 확인   |
 
 [⬆ 목차로 돌아가기](#목차)
 

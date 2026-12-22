@@ -278,11 +278,11 @@ sudo systemctl restart postgrey && sudo systemctl reload postfix
 
 검사를 건너뛸 믿을 수 있는 발신원 목록입니다. 남용하면 그 경로가 우회로가 되므로 좁게 둡니다.
 
-| 대상                   | 방법                                                                                         |
-|------------------------|----------------------------------------------------------------------------------------------|
-| 그레이 리스트 제외     | `/etc/postgrey/whitelist_clients.local`(호스트·도메인), `whitelist_recipients.local`(수신자) |
-| Postfix 검사 전체 제외 | `check_client_access hash:/etc/postfix/client_allow`를 제한 목록 앞쪽에 두고 `OK`            |
-| 인증 사용자            | `permit_sasl_authenticated` (이미 위 예에 포함)                                              |
+| 대상                        | 방법                                                                                                                                                              |
+|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 그레이 리스트 제외          | `/etc/postgrey/whitelist_clients.local`(호스트·도메인), `whitelist_recipients.local`(수신자)                                                                      |
+| Postfix 수신 제한 검사 제외 | `reject_unauth_destination` 뒤에 `check_client_access hash:/etc/postfix/client_allow`를 두고 `OK` (그 앞에 두면 릴레이 제한까지 통과할 수 있음. 밀터 검사는 유지) |
+| 인증 사용자                 | `permit_sasl_authenticated` (이미 위 예에 포함)                                                                                                                   |
 
 ```text
 # /etc/postfix/client_allow  (postmap 으로 hash 생성)
@@ -322,7 +322,7 @@ python3 -c 'import spf; print(spf.check2(i="192.0.2.10", s="alice@example.com", 
 # 봉투 발신자를 내 도메인으로 위조 → SPF fail
 swaks -s mail.example.com -p 25 -f alice@example.com -t bob@example.com
 
-# 헤더 From만 위조 → DMARC 거부
+# 헤더 From만 위조 → DMARC 거부 (--h-From 도메인의 정책이 p=reject일 때)
 swaks -s mail.example.com -p 25 -f someone@example.net -t bob@example.com --h-From ceo@example.com
 ```
 

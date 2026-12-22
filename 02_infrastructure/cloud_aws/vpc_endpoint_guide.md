@@ -393,6 +393,7 @@ curl -s -o /dev/null -m 10 -w '%{http_code}\n' https://sts.<리전>.amazonaws.co
 aws sts get-caller-identity --region <리전>
 
 # 4. S3 업로드 (쓰기 권한이 있는 버킷과 경로)
+echo test > test.txt
 aws s3 cp test.txt s3://<버킷>/<경로>/test-$(date +%s).txt --region <리전>
 ```
 
@@ -587,6 +588,6 @@ aws ec2 delete-security-group --group-id sg-zzzzzzzz --region <리전>
 
 **작성일**: 2026-12-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

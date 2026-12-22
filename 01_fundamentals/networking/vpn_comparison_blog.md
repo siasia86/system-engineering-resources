@@ -38,18 +38,18 @@
 
 출처: `_reference/vpn_protocol_official_notes.md`, `_reference/softether_official_notes.md`
 
-| 항목           | PPTP       | L2TP/IPsec       | IKEv2/IPsec  | OpenVPN     | WireGuard         | SoftEther SSL-VPN |
-|----------------|------------|------------------|--------------|-------------|-------------------|-------------------|
-| 암호화         | RC4 (취약) | AES-CBC/GCM      | AES-GCM      | AES-256-GCM | ChaCha20-Poly1305 | AES (TLS 1.3)     |
-| 키 교환        | 없음       | DH (구성 의존)   | DH Group 14+ | DH (TLS)    | Curve25519        | TLS 핸드셰이크    |
-| PFS            | ❌         | 설정 시 가능     | 설정 시 가능 | TLS 모드 ✅ | ✅ 항상           | ✅ TLS 기반       |
-| 인증서 인증    | ❌         | 가능             | ✅           | ✅          | 공개키            | ✅ X.509          |
-| 알려진 취약점  | 크랙됨     | 구성에 따라 다름 | 없음         | 없음        | 없음              | L2TP 모드 시 동일 |
-| 보안 감사 이력 | -          | -                | RFC 표준     | 20년+ 이력  | 2017 논문 공개    | 제한적            |
+| 항목          | PPTP       | L2TP/IPsec       | IKEv2/IPsec  | OpenVPN     | WireGuard         | SoftEther SSL-VPN |
+|---------------|------------|------------------|--------------|-------------|-------------------|-------------------|
+| 암호화        | RC4 (취약) | AES-CBC/GCM      | AES-GCM      | AES-256-GCM | ChaCha20-Poly1305 | AES (TLS 1.3)     |
+| 키 교환       | 없음       | DH (구성 의존)   | DH Group 14+ | DH (TLS)    | Curve25519        | TLS 핸드셰이크    |
+| PFS           | ❌         | 설정 시 가능     | 설정 시 가능 | TLS 모드 ✅ | ✅ 항상           | ✅ TLS 기반       |
+| 인증서 인증   | ❌         | 가능             | ✅           | ✅          | 공개키            | ✅ X.509          |
+| 알려진 취약점 | 크랙됨     | 구성에 따라 다름 | 없음         | 없음        | 없음              | L2TP 모드 DH 약함 |
+| 검증 근거     | -          | -                | RFC 표준     | 20년+ 이력  | 2017 논문 공개    | 제한적            |
 
 🔵 OpenVPN의 PFS는 TLS 모드에서 TLS 핸드셰이크가 임시 DH/ECDH 키 교환을 쓸 때 성립하며, TLS 1.2에서는 cipher suite에 따라 달라집니다. 정적 키 모드(`--secret`)에는 PFS가 없습니다. 자세한 내용은 [VPN 프로토콜 개념](vpn_protocol_concepts.md#보안--성능--운용성-종합-비교)을 참고합니다.
 
-🟡 SoftEther의 L2TP/IPsec 모드는 DH Group 1/2/5 (MODP 768~1536, 2048bit 미만)를 사용합니다. SoftEther를 L2TP 모드로 운영할 경우 동일한 취약점이 있습니다. SSL-VPN 모드(TLS 1.3)를 사용하면 이 문제가 없습니다.
+🟡 SoftEther의 L2TP/IPsec 모드는 DH Group 1/2/5 (MODP 768~1536, 2048bit 미만)를 사용합니다. SoftEther를 L2TP 모드로 운영하면 이 약한 DH Group 제약이 그대로 적용됩니다. SSL-VPN 모드(TLS 1.3)를 사용하면 이 문제가 없습니다.
 
 ---
 
@@ -162,7 +162,7 @@ SoftEther는 단일 서버에서 여러 VPN 프로토콜을 동시에 수신하�
 
 - **성능**: TLS 기반 유저 공간 처리라 WireGuard 대비 CPU 부하가 높습니다.
 - **L2TP 모드 보안**: 내장 L2TP/IPsec은 DH Group 1/2/5 (2048bit 미만)로, 보안 민감 환경에는 부적합합니다.
-- **OpenVPN 호환**: OpenVPN 클론 방식이며, BF-CBC 등 취약 cipher 포함 협상 가능성이 있습니다. cipher를 명시적으로 지정해야 합니다.
+- **OpenVPN 호환**: OpenVPN 클론 방식이며, cipher를 협상하지 않고 클라이언트가 요청한 값을 그대로 쓰므로 BF-CBC 같은 취약 cipher가 선택될 수 있습니다. 클라이언트에 cipher를 명시합니다.
 - **감사 이력**: WireGuard, OpenVPN 대비 독립적인 보안 감사 이력이 적습니다.
 
 ### SoftEther vs 다른 솔루션

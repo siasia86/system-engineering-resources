@@ -44,13 +44,13 @@ sources:
 
 | 항목                        | 값                                                     | 출처        |
 |-----------------------------|--------------------------------------------------------|-------------|
-| 인터랙티브 셸 판별          | `$-`에 `i` 포함 여부 또는 `$PS1` 설정 여부로 확인      | bash manual |
+| 인터랙티브 쉘 판별          | `$-`에 `i` 포함 여부 또는 `$PS1` 설정 여부로 확인      | bash manual |
 | 인터랙티브 판별 방법 (공식) | `bash -i`, `-c` 없이 터미널 연결 시 인터랙티브         | bash manual |
-| PS1 설정                    | 인터랙티브 셸에서만 기본 설정됨                        | bash manual |
+| PS1 설정                    | 인터랙티브 쉘에서만 기본 설정됨                        | bash manual |
 | BASH_ENV 사용               | 쉘 스크립트 실행 시 참조 (비인터랙티브 스크립트)       | bash manual |
 | 인터랙티브 동작             | job control, history, `interactive_comments` 옵션 활성 | bash manual |
 | SIGHUP 처리                 | SIGHUP 수신 시 종료 전 모든 job에 SIGHUP 재전송        | bash manual |
-| 에러 처리 차이              | 비인터랙티브 셸에서 syntax error 발생 시 종료          | bash manual |
+| 오류 처리 차이              | 비인터랙티브 쉘에서 syntax error 발생 시 종료          | bash manual |
 
 ## 3. Bash 시작 옵션 (bash.1 man page 기반)
 
@@ -66,15 +66,15 @@ sources:
 |---------------|------------------------------------------------|--------|
 | `-c <string>` | 문자열을 명령어로 실행 (비인터랙티브)          | bash.1 |
 | `-i`          | 인터랙티브 모드로 강제 실행                    | bash.1 |
-| `-l`          | 로그인 셸로 동작                               | bash.1 |
+| `-l`          | 로그인 쉘로 동작                               | bash.1 |
 | `-s`          | 표준 입력에서 명령어 읽기                      | bash.1 |
 | `-n`          | 명령어 읽기만 하고 실행하지 않음 (문법 검사용) | bash.1 |
 | `-x`          | 실행 전 명령어 출력 (디버깅용)                 | bash.1 |
 | `-e`          | 명령어 실패(exit code != 0) 시 즉시 종료       | bash.1 |
-| `-u`          | 미설정 변수 참조 시 에러                       | bash.1 |
+| `-u`          | 미설정 변수 참조 시 오류                       | bash.1 |
 | `-o pipefail` | 파이프라인 중 하나라도 실패 시 전체 실패       | bash.1 |
 | `--norc`      | `~/.bashrc` 읽지 않음 (비로그인 인터랙티브)    | bash.1 |
-| `--noprofile` | `~/.bash_profile` 등 읽지 않음 (로그인 셸)     | bash.1 |
+| `--noprofile` | `~/.bash_profile` 등 읽지 않음 (로그인 쉘)     | bash.1 |
 
 ## 4. 파일 리다이렉션 (bash manual §3.6 기반)
 

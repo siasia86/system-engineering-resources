@@ -89,6 +89,8 @@ chmod 600 pw.txt
 kubectl -n app create secret generic db \
   --from-file=password=pw.txt --dry-run=client -o yaml > db.yaml
 rm -f pw.txt                               # 평문 파일 삭제
+kubeseal -f db.yaml -w db-sealed.yaml      # 위 블록처럼 봉인한 뒤
+rm -f db.yaml                              # 평문 매니페스트도 삭제
 ```
 
 - 시험에서 적용 뒤 Secret `db`가 만들어졌고 원래 값으로 복원됐으며, SealedSecret 상태는 `Synced=True`였습니다.
@@ -293,6 +295,6 @@ Secrets Store CSI Driver는 외부 저장소의 비밀값을 pod에 볼륨(파�
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

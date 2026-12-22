@@ -31,7 +31,7 @@ sources:
 terraform {
   required_version = ">= 1.9.0"  # 최소 버전 지정
   # 또는
-  required_version = "~> 1.9"    # 1.9 이상 2.0 미만 허용 (pessimistic constraint)
+  # required_version = "~> 1.9"  # 1.9 이상 2.0 미만 허용 (pessimistic constraint)
 }
 ```
 

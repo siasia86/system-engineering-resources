@@ -149,7 +149,7 @@ kubectl cp ./config.yaml my-pod:/app/config.yaml
 ```bash
 # 적용 (생성 또는 업데이트)
 kubectl apply -f deployment.yaml
-kubectl apply -f ./k8s/                  # 디렉토리 전체
+kubectl apply -f ./k8s/                  # 디렉터리 전체
 
 # 즉시 생성 (테스트용)
 kubectl run nginx --image=nginx:1.25

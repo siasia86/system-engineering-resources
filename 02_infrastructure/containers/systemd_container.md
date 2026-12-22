@@ -269,7 +269,7 @@ ansible -i inventory.ini nodes -m ansible.builtin.systemd -a "name=dbus"
 | Ansible이 `UNREACHABLE`, `Failed to create temporary directory`                        | 인벤토리 이름이 실제 컨테이너 이름과 다름(Compose는 `<프로젝트>-<서비스>-1`) | `docker ps --format '{{.Names}}'`로 확인한 이름을 인벤토리에 씀 (7절) |
 | `docker logs`에 아무것도 없음                                                          | systemd가 터미널이 없으면 콘솔 출력을 줄임                                   | 원인 확인 때만 `docker run --rm -t ...`로 출력 보기                   |
 
-inotify 한도는 systemd 인스턴스마다 여러 개씩 쓰므로, systemd 컨테이너를 여러 대 띄우면 기본값(배포판에 따라 128)을 넘기 쉽습니다. 컨테이너 한 대가 inotify 인스턴스를 대략 6~7개 쓰므로, 호스트의 다른 프로그램이 쓰는 몫까지 더하면 한도 128에서는 십여 대 안팎에서 이 오류가 납니다. 아래처럼 한도를 512([kind 안내](kind.md)와 같은 값)로 올리면 20대 넘게 동시에 띄워도 여유가 있습니다. 현재 사용량은 `find /proc/*/fd -lname 'anon_inode:inotify' 2>/dev/null | wc -l`로 봅니다. 호스트 설정이므로 영향 범위를 확인한 뒤 바꿉니다.
+systemd는 인스턴스마다 inotify를 여러 개씩 쓰므로, systemd 컨테이너를 여러 대 띄우면 기본값(배포판에 따라 128)을 넘기 쉽습니다. 컨테이너 한 대가 inotify 인스턴스를 대략 6~7개 쓰므로, 호스트의 다른 프로그램이 쓰는 몫까지 더하면 한도 128에서는 십여 대 안팎에서 이 오류가 납니다. 아래처럼 한도를 512([kind 안내](kind.md)와 같은 값)로 올리면 20대 넘게 동시에 띄워도 여유가 있습니다. 현재 사용량은 `find /proc/*/fd -lname 'anon_inode:inotify' 2>/dev/null | wc -l`로 봅니다. 호스트 설정이므로 영향 범위를 확인한 뒤 바꿉니다.
 
 ```bash
 sysctl fs.inotify.max_user_instances fs.inotify.max_user_watches      # 현재 값
@@ -316,6 +316,6 @@ echo 'fs.inotify.max_user_instances = 512' | sudo tee /etc/sysctl.d/99-inotify.c
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

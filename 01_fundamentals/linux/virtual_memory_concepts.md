@@ -57,6 +57,8 @@ cat /proc/meminfo | grep Huge
 # Hugepagesize:    2048 kB  (2MB)
 ```
 
+> TLB(Translation Lookaside Buffer): MMU가 최근의 가상 → 물리 주소 변환을 담아 두는 캐시입니다. TLB에 없으면 페이지 테이블을 다시 따라가야 합니다. Huge Page는 TLB 항목 하나가 덮는 범위를 넓혀 TLB miss를 줄입니다.
+
 ### 프로세스 메모리 맵
 
 ```bash
@@ -170,7 +172,7 @@ sync && echo 3 > /proc/sys/vm/drop_caches
 swapon --show
 free -h
 
-# swap 파일 생성
+# swap 파일 생성 (Btrfs 등에서 swapon이 "holes" 오류를 내면 oom_hang.md의 방법 사용)
 fallocate -l 2G /swapfile
 chmod 600 /swapfile
 mkswap /swapfile
@@ -307,6 +309,6 @@ cat /proc/pressure/memory
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

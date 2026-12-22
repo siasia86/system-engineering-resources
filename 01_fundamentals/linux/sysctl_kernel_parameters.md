@@ -55,7 +55,7 @@ sysctl -a -r '^vm\.dirty'
 
 ```bash
 # 변경 전 값 기록
-sysctl vm.swappiness > /root/sysctl_before_$(date +%F).txt
+sysctl vm.swappiness | sudo tee /root/sysctl_before_$(date +%F).txt
 
 # 임시 변경 (재부팅하면 원래 값)
 sudo sysctl -w vm.swappiness=10
@@ -100,7 +100,7 @@ EOF
 # 한 파일만 적용
 sudo sysctl -p /etc/sysctl.d/90-app-tuning.conf
 
-# 전체 설정 다시 적용 (부팅 때와 같은 순서)
+# 전체 설정 다시 적용 (/etc/sysctl.conf 처리는 부팅 때와 다름, 3.1)
 sudo sysctl --system
 
 # 적용 확인

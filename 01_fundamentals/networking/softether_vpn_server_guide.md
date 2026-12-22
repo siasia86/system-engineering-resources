@@ -42,6 +42,7 @@ SoftEther VPN Server(`vpnserver`)는 단일 프로세스로 여러 VPN 프로토
             │  TCP 443/992/1194     │
             │  TCP 5555 (vpncmd)    │
             │  UDP 500/4500 (L2TP)  │
+            │  UDP 1194 (OpenVPN)   │
             └───────────────────────┘
 ```
 
@@ -188,7 +189,7 @@ VPN Server/VPN> SecureNatStatusGet
 
 ## 5. L2TP/IPsec 활성화
 
-Windows, iOS, Android 기본 내장 VPN 클라이언트와 호환됩니다.
+Windows, macOS, iOS 기본 내장 VPN 클라이언트와 호환됩니다. Android 12 이상에는 내장 L2TP 클라이언트가 없습니다.
 
 ### vpncmd에서 활성화
 
@@ -280,6 +281,7 @@ iptables -A INPUT -p tcp --dport 443  -j ACCEPT
 iptables -A INPUT -p tcp --dport 992  -j ACCEPT
 iptables -A INPUT -p tcp --dport 1194 -j ACCEPT
 iptables -A INPUT -p tcp --dport 5555 -s 198.51.100.25 -j ACCEPT   # 관리 포트: 관리자 IP만 (예시 주소)
+iptables -A INPUT ! -i lo -p tcp --dport 5555 -j DROP              # 기본 정책이 ACCEPT여도 나머지는 차단 (로컬 vpncmd는 허용)
 
 # L2TP/IPsec
 iptables -A INPUT -p udp --dport 500  -j ACCEPT

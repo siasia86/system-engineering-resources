@@ -25,7 +25,7 @@ Play 전체에 적용되는 설정입니다.
   vars_files:              # 외부 변수 파일 로드
     - vars/secrets.yml
   environment:             # 환경변수 설정
-    PATH: /usr/local/bin
+    PATH: "/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"   # 기존 PATH 앞에 추가(fact 수집 필요)
 ```
 
 | 필드           | 기본값 | 설명                           |
@@ -251,7 +251,7 @@ handlers:
 
 ```bash
 ansible-playbook playbook.yml --check    # 실제 변경 없이 시뮬레이션
-ansible-playbook playbook.yml --diff     # 변경 전후 diff 출력
+ansible-playbook playbook.yml --check --diff    # 변경하지 않고 diff 확인 (--check 없이 --diff만 주면 실제로 적용)
 ```
 
 ---

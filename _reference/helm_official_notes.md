@@ -37,7 +37,7 @@ sources:
 | Values     | Chart 동작을 커스터마이징하는 변수 (`values.yaml`) |
 | Template   | Go 템플릿으로 작성된 K8s YAML                      |
 
-## 4. Chart 디렉토리 구조
+## 4. Chart 디렉터리 구조
 
 ```
 mychart/

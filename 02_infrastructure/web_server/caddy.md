@@ -105,7 +105,8 @@ Caddyfile은 들여쓰기에 탭을 씁니다. `caddy fmt --overwrite`로 형식
 ## 5. 운영
 
 ```bash
-caddy validate --config /etc/caddy/Caddyfile      # 문법 검사
+# 로그 파일이 root 소유로 생기지 않도록 서비스 계정으로 검사
+sudo -u caddy caddy validate --config /etc/caddy/Caddyfile   # 문법 검사
 sudo systemctl reload caddy                       # 무중단 반영 (= caddy reload)
 journalctl -u caddy -f                            # 로그
 ```
@@ -116,14 +117,14 @@ journalctl -u caddy -f                            # 로그
 
 ## 6. 검증
 
-| 순서 | 확인 내용      | 명령                                           | 기대 결과                     |
-|------|----------------|------------------------------------------------|-------------------------------|
-| 1    | 버전           | `caddy version`                                | `v2.x`                        |
-| 2    | 설정 문법      | `caddy validate --config /etc/caddy/Caddyfile` | `Valid configuration`         |
-| 3    | 정적 파일      | `curl http://127.0.0.1:8080/`                  | 파일 내용                     |
-| 4    | 리버스 프록시  | `curl http://127.0.0.1:8081/`                  | 뒤쪽 서버 응답                |
-| 5    | HTTPS (도메인) | `curl -sI https://app.example.com/`            | `HTTP/2 200`, 유효한 인증서   |
-| 6    | HTTP 전환      | `curl -sI http://app.example.com/`             | `308` 또는 `301`로 HTTPS 안내 |
+| 순서 | 확인 내용      | 명령                                                         | 기대 결과                     |
+|------|----------------|--------------------------------------------------------------|-------------------------------|
+| 1    | 버전           | `caddy version`                                              | `v2.x`                        |
+| 2    | 설정 문법      | `sudo -u caddy caddy validate --config /etc/caddy/Caddyfile` | `Valid configuration`         |
+| 3    | 정적 파일      | `curl http://127.0.0.1:8080/`                                | 파일 내용                     |
+| 4    | 리버스 프록시  | `curl http://127.0.0.1:8081/`                                | 뒤쪽 서버 응답                |
+| 5    | HTTPS (도메인) | `curl -sI https://app.example.com/`                          | `HTTP/2 200`, 유효한 인증서   |
+| 6    | HTTP 전환      | `curl -sI http://app.example.com/`                           | `308` 또는 `301`로 HTTPS 안내 |
 
 [⬆ 목차로 돌아가기](#목차)
 

@@ -1,6 +1,8 @@
 # vim-airline
 <!-- reference: _reference/vim_official_notes.md -->
 
+> 본문은 [vim-airline](https://github.com/vim-airline/vim-airline) 저장소의 README를 옮긴 것이며 MIT License(Copyright (c) 2013-2019 Bailey Ling & Contributors)를 따릅니다.
+
 ## 목차
 
 | 섹션                                                                                                                                |
@@ -416,6 +418,6 @@ If you are interested in becoming a maintainer (we always welcome more maintaine
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-11-16
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

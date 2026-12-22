@@ -312,7 +312,7 @@ ImmutableList<int> immutable = builder.ToImmutable();
 | 연산        | `T[]` | `List<T>` | `LinkedList<T>` | `Dictionary<K,V>` | `SortedDictionary` | `HashSet<T>` |
 |-------------|-------|-----------|-----------------|-------------------|--------------------|--------------|
 | 인덱스 접근 | O(1)  | O(1)      | O(n)            | —***              | —***               | —            |
-| 끝에 추가   | —     | O(1)*     | O(1)            | —                 | —                  | O(1)*        |
+| 추가(끝)    | —     | O(1)*     | O(1)            | O(1)*             | O(log n)           | O(1)*        |
 | 중간 삽입   | —     | O(n)      | O(1)**          | —                 | —                  | —            |
 | 삭제        | —     | O(n)      | O(1)**          | O(1)*             | O(log n)           | O(1)*        |
 | 키/값 조회  | —     | O(n)      | O(n)            | O(1)*             | O(log n)           | O(1)*        |
@@ -372,6 +372,6 @@ Span<Order> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(list
 
 **작성일**: 2026-08-08
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -111,7 +111,7 @@ MSBuild XML 기반입니다. 수동 편집 가능합니다.
 ### 멀티 대상 프레임워크
 
 ```xml
-<!-- 여러 프레임워크 동시 타겟 -->
+<!-- 여러 대상 프레임워크 동시 빌드 (net8.0은 지원 종료, 이전 대상이 필요할 때의 예) -->
 <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
 ```
 
@@ -169,7 +169,7 @@ dotnet build
 # Release 빌드 (최적화)
 dotnet build -c Release
 
-# 출력 디렉토리 지정
+# 출력 디렉터리 지정
 dotnet build -o ./output
 ```
 

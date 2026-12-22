@@ -213,7 +213,7 @@ node('linux') {
         }
 
         stage('Deploy') {
-            if (env.BRANCH_NAME == 'main') {
+            if (env.BRANCH_NAME == 'main') {   // BRANCH_NAME은 Multibranch Pipeline에만 있음
                 sh "kubectl set image deployment/myapp myapp=myapp:${env.VERSION}"
             } else {
                 echo "Skipping deploy for branch: ${env.BRANCH_NAME}"
@@ -498,7 +498,7 @@ stage('Deploy') {
 
 ### 운영
 
-- JENKINS_HOME 정기 백업 필수 (jobs/, credentials.xml, config.xml).
+- JENKINS_HOME 정기 백업 필수 (`jobs/`·`users/`·`*.xml`·`plugins/`·`secrets/`, `secrets/master.key`는 따로 보관). 절차는 [Jenkins 설치 9절](./jenkins_install.md#9-백업과-복원).
 - 오래된 빌드 자동 삭제: `buildDiscarder(logRotator(numToKeepStr: '30'))`.
 - 플러그인 업데이트는 스테이징 환경에서 먼저 검증.
 - Jenkinsfile을 SCM에 저장: 파이프라인 변경 이력 관리.

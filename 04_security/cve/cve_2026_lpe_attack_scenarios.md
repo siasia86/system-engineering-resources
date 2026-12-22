@@ -142,6 +142,8 @@ sudo yum update kernel -y && sudo reboot
 sudo dnf update kernel --releasever=latest -y && sudo reboot
 ```
 
+패치 전 임시 완화(모듈 blacklist)는 각 CVE 문서의 "임시 완화" 절을 따릅니다. 완화 파일 구성은 [README 관계도](./README.md#3-관계도-현재-등록-cve-기준)를 봅니다.
+
 ### 컨테이너 환경 추가 대응
 
 ```bash
@@ -214,14 +216,14 @@ sudo dpkg --verify 2>/dev/null | grep -v "^$"
 # 출력 없으면 정상, 변조된 파일은 경고 출력
 
 # 특정 패키지 파일 검사
-sudo dpkg --verify openssh-server sudo bash 2>/dev/null
+sudo dpkg --verify openssh-server sudo bash util-linux 2>/dev/null   # /usr/bin/su = util-linux
 
 # RHEL / CentOS — rpm으로 설치 파일 무결성 검사
 sudo rpm -Va 2>/dev/null | grep -v "^$"
 # S: 파일 크기 다름, M: 모드(권한·파일 형식) 다름, 5: digest(이전 MD5) 다름
 
 # 핵심 바이너리만 검사
-sudo rpm -V openssh-server sudo bash coreutils 2>/dev/null
+sudo rpm -V openssh-server sudo bash coreutils util-linux 2>/dev/null
 ```
 
 🟡 page-cache write 특성상 **디스크에 흔적을 남기지 않습니다.** 재부팅하면 page cache가 초기화되므로 익스플로잇 실행 흔적은 사라집니다. 단, 공격자가 재부팅 후에도 유지되는 백도어(crontab, systemd unit, SUID 파일 등)를 심었다면 디스크에 남습니다.

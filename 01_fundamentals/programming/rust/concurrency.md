@@ -73,7 +73,7 @@ fn main() {
         }
     });
 
-    // println!("{:?}", servers); // 에러! 소유권 이동됨
+    // println!("{:?}", servers); // 오류! 소유권 이동됨
     handle.join().unwrap();
 }
 ```

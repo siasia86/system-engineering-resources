@@ -109,6 +109,8 @@ HAProxy는 `timeout client`·`timeout server`·`timeout connect`를 지정하지
 
 ### 명령 예시
 
+아래 주소는 문서용 예시입니다. 부하 명령(`h2load`, k6)은 소유자가 승인한 테스트 대상에만 실행합니다.
+
 ```bash
 # 요청 구간별 시간 분해
 curl -sS -o /dev/null -w \
@@ -207,6 +209,6 @@ export default function () {
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

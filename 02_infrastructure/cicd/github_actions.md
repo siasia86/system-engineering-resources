@@ -157,14 +157,14 @@ on:
         type: choice
         options: [dev, stg, prod]
 
-  # 다른 워크플로우에서 호출
+  # 다른 워크플로에서 호출
   workflow_call:
     inputs:
       image_tag:
         required: true
         type: string
 
-  # 릴리즈
+  # 릴리스
   release:
     types: [published]
 ```
@@ -363,6 +363,7 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ap-northeast-1
 
+      # image_tag는 아래 명령에 반영되지 않음. 새 태그를 배포하려면 9절의 task definition 방식을 씀
       - name: Deploy to ECS
         run: |
           aws ecs update-service \
@@ -600,7 +601,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
-      # ECR 로그인 step(9절 configure-aws-credentials, amazon-ecr-login)은 생략
+      # ECR 로그인 step(9절 configure-aws-credentials, amazon-ecr-login)은 생략. OIDC를 쓰면 이 job에도 permissions: id-token: write 필요
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
@@ -654,7 +655,7 @@ steps:
 
 🟡 AWS 자격증명은 장기 키(Access Key) 대신 OIDC를 사용합니다.
 
-🟡 `run:`에 `${{ github.event.pull_request.title }}`·`${{ github.head_ref }}`처럼 사용자가 정할 수 있는 값을 직접 넣으면 셸 명령 주입이 됩니다. 값은 `env:`로 넘기고 셸에서 `"$TITLE"`처럼 따옴표로 씁니다.
+🟡 `run:`에 `${{ github.event.pull_request.title }}`·`${{ github.head_ref }}`처럼 사용자가 정할 수 있는 값을 직접 넣으면 쉘 명령 주입이 됩니다. 값은 `env:`로 넘기고 쉘에서 `"$TITLE"`처럼 따옴표로 씁니다.
 
 🟡 `pull_request_target`은 base 저장소 권한과 시크릿으로 실행됩니다. 이 트리거에서 fork PR의 코드를 checkout해 빌드·실행하지 않습니다.
 

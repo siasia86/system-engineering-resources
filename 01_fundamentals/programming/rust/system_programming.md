@@ -113,7 +113,7 @@ fn file_info(path: &str) -> io::Result<()> {
     let meta = fs::metadata(path)?;
     println!("size: {} bytes", meta.len());
     println!("modified: {:?}", meta.modified()?);
-    println!("permissions: {:o}", meta.mode());
+    println!("permissions: {:o}", meta.mode() & 0o7777);
     println!("uid: {}, gid: {}", meta.uid(), meta.gid());
     Ok(())
 }
@@ -205,15 +205,16 @@ use std::io;
 use std::process::{Command, Stdio};
 
 fn grep_logs(pattern: &str, logfile: &str) -> io::Result<String> {
-    let cat = Command::new("cat")
+    let mut cat = Command::new("cat")
         .arg(logfile)
         .stdout(Stdio::piped())
         .spawn()?;
 
     let grep = Command::new("grep")
         .arg(pattern)
-        .stdin(cat.stdout.unwrap())
+        .stdin(cat.stdout.take().unwrap())
         .output()?;
+    cat.wait()?; // 자식을 거두지 않으면 좀비 프로세스가 남음
 
     Ok(String::from_utf8_lossy(&grep.stdout).to_string())
 }
@@ -291,6 +292,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### ctrlc 크레이트 (간단)
 
+```toml
+[dependencies]
+# 기본은 SIGINT(Ctrl+C)만 처리. termination을 켜야 SIGTERM(systemctl stop, docker stop)·SIGHUP도 처리
+ctrlc = { version = "3", features = ["termination"] }
+```
+
 ```rust
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -333,6 +340,9 @@ struct CpuTimes {
     system: u64,
     idle: u64,
     iowait: u64,
+    irq: u64,
+    softirq: u64,
+    steal: u64,
 }
 
 fn read_cpu_times() -> io::Result<CpuTimes> {
@@ -340,13 +350,14 @@ fn read_cpu_times() -> io::Result<CpuTimes> {
     let line = content.lines().next().unwrap(); // "cpu  user nice sys idle..."
     let parts: Vec<u64> = line.split_whitespace()
         .skip(1) // "cpu" 건너뜀
-        .take(5)
+        .take(8) // 뒤의 guest·guest_nice는 user·nice에 이미 포함됨
         .map(|s| s.parse().unwrap_or(0))
         .collect();
 
     Ok(CpuTimes {
         user: parts[0], nice: parts[1], system: parts[2],
         idle: parts[3], iowait: parts[4],
+        irq: parts[5], softirq: parts[6], steal: parts[7],
     })
 }
 
@@ -355,10 +366,12 @@ fn cpu_usage_percent() -> io::Result<f64> {
     thread::sleep(Duration::from_secs(1));
     let t2 = read_cpu_times()?;
 
-    let total1 = t1.user + t1.nice + t1.system + t1.idle + t1.iowait;
-    let total2 = t2.user + t2.nice + t2.system + t2.idle + t2.iowait;
-    let idle_diff = (t2.idle + t2.iowait) - (t1.idle + t1.iowait);
-    let total_diff = total2 - total1;
+    let total = |t: &CpuTimes| {
+        t.user + t.nice + t.system + t.idle + t.iowait + t.irq + t.softirq + t.steal
+    };
+    // iowait는 줄어들 수 있어 saturating_sub 사용
+    let idle_diff = (t2.idle + t2.iowait).saturating_sub(t1.idle + t1.iowait);
+    let total_diff = total(&t2) - total(&t1);
 
     Ok(100.0 * (1.0 - idle_diff as f64 / total_diff as f64))
 }

@@ -32,7 +32,7 @@
 
 ## 관련 섹션
 
-- 디버깅 도구 실습: [02_infrastructure/monitoring/](../02_infrastructure/monitoring/)
+- 인프라 모니터링: [02_infrastructure/monitoring/](../02_infrastructure/monitoring/)
 - 보안 강화 적용: [04_security/hardening/](../04_security/hardening/)
 
 [⬆ 루트 README로 돌아가기](../README.md)
@@ -41,6 +41,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

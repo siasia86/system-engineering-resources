@@ -1,6 +1,6 @@
 ---
 name: acl-setfacl-official-notes
-description: POSIX ACL과 setfacl·getfacl·gpasswd의 공식 동작 및 파일·디렉토리 권한 상속 참조 노트
+description: POSIX ACL과 setfacl·getfacl·gpasswd의 공식 동작 및 파일·디렉터리 권한 상속 참조 노트
 tags:
   - linux
   - acl
@@ -23,7 +23,7 @@ sources:
 
 ## 1. 확인 범위
 
-2026-09-16에 POSIX Access Control List(ACL), `setfacl`, `getfacl`, 파일·디렉토리 Default ACL 상속, ACL mask, `gpasswd`의 공식 동작을 확인했습니다. 이후 2026-11-09에 ACL entry 인수 분리 동작을 `setfacl 2.3.2`로 재현했고, 2026-11-16에 Savannah 배포 목록에서 최신 배포 버전(`acl-2.4.0`)을 다시 확인했습니다.
+2026-09-16에 POSIX Access Control List(ACL), `setfacl`, `getfacl`, 파일·디렉터리 Default ACL 상속, ACL mask, `gpasswd`의 공식 동작을 확인했습니다. 이후 2026-11-09에 ACL entry 인수 분리 동작을 `setfacl 2.3.2`로 재현했고, 2026-11-16에 Savannah 배포 목록에서 최신 배포 버전(`acl-2.4.0`)을 다시 확인했습니다.
 
 실제 사용자명·그룹명·운영 경로는 reference note에 포함하지 않습니다. 예시는 `example_user`, `example_read_only_group`, `/srv/example_data` 같은 비민감 placeholder만 사용합니다.
 
@@ -48,13 +48,13 @@ sources:
 
 | 종류        | 적용 대상     | 역할                                            |
 |-------------|---------------|-------------------------------------------------|
-| Access ACL  | 파일·디렉토리 | 현재 객체에 대한 접근 권한                      |
-| Default ACL | 디렉토리만    | 해당 디렉토리에서 생성되는 객체의 초기 ACL 기준 |
+| Access ACL  | 파일·디렉터리 | 현재 객체에 대한 접근 권한                      |
+| Default ACL | 디렉터리만    | 해당 디렉터리에서 생성되는 객체의 초기 ACL 기준 |
 
-파일에는 Default ACL을 설정할 수 없습니다. Default ACL은 디렉토리에 설정하며, 새 파일 또는 새 디렉토리가 생성될 때 새 객체의 Access ACL을 초기화하는 데 사용됩니다.
+파일에는 Default ACL을 설정할 수 없습니다. Default ACL은 디렉터리에 설정하며, 새 파일 또는 새 디렉터리가 생성될 때 새 객체의 Access ACL을 초기화하는 데 사용됩니다.
 
 ```bash
-# 현재 Access ACL과 디렉토리의 Default ACL을 함께 확인
+# 현재 Access ACL과 디렉터리의 Default ACL을 함께 확인
 getfacl -p /srv/example_data
 ```
 
@@ -122,7 +122,7 @@ setfacl -m d:g:example_read_only_group:r-x,d:m:r-x /srv/example_data
 | `-m`, `--modify`         | 기존 ACL entry를 수정하거나 추가        |
 | `-x`, `--remove`         | ACL entry를 제거                        |
 | `-d`, `--default`        | 모든 작업을 Default ACL에 적용          |
-| `-R`, `--recursive`      | 파일·디렉토리 트리 전체에 재귀 적용     |
+| `-R`, `--recursive`      | 파일·디렉터리 트리 전체에 재귀 적용     |
 | `-n`, `--no-mask`        | effective rights mask 자동 재계산 억제  |
 | `--mask`                 | mask를 다시 계산                        |
 | `-k`, `--remove-default` | Default ACL 제거                        |
@@ -131,13 +131,13 @@ setfacl -m d:g:example_read_only_group:r-x,d:m:r-x /srv/example_data
 | `-P`, `--physical`       | 심볼릭 링크를 따라가지 않는 물리적 순회 |
 | `-L`, `--logical`        | 심볼릭 링크를 따라가는 논리적 순회      |
 
-`-R`은 기존 객체에 작업을 재귀 적용하는 옵션입니다. 앞으로 생성되는 객체의 권한 상속을 설정하려면 디렉토리에 Default ACL을 별도로 설정해야 합니다.
+`-R`은 기존 객체에 작업을 재귀 적용하는 옵션입니다. 앞으로 생성되는 객체의 권한 상속을 설정하려면 디렉터리에 Default ACL을 별도로 설정해야 합니다.
 
-## 7. 파일·디렉토리 권한에 `X` 사용
+## 7. 파일·디렉터리 권한에 `X` 사용
 
 권한 문자열의 대문자 `X`는 다음 조건에서만 execute/search 권한으로 해석됩니다.
 
-- 대상이 디렉토리인 경우
+- 대상이 디렉터리인 경우
 - 대상 파일에 기존 execute 권한이 하나라도 있는 경우
 
 ```bash
@@ -148,36 +148,36 @@ setfacl -R -m g:example_read_only_group:r-X /srv/example_data
 
 | 대상                       | `r-X`의 일반적 결과 |
 |----------------------------|---------------------|
-| 디렉토리                   | `r-x`               |
+| 디렉터리                   | `r-x`               |
 | 실행 권한이 없는 일반 파일 | `r--`               |
 | 기존 실행 파일             | `r-x` 가능          |
 
-따라서 읽기 전용 파일 트리에 디렉토리 탐색 권한을 함께 부여할 때 소문자 `x`보다 대문자 `X`가 파일별 실행 권한 변화를 줄일 수 있습니다.
+따라서 읽기 전용 파일 트리에 디렉터리 탐색 권한을 함께 부여할 때 소문자 `x`보다 대문자 `X`가 파일별 실행 권한 변화를 줄일 수 있습니다.
 
 ## 8. 기존 객체와 신규 객체를 함께 설정하는 패턴
 
-기존 파일·디렉토리와 신규 파일·디렉토리를 모두 대상으로 하려면 Access ACL과 Default ACL을 나누어 설정합니다.
+기존 파일·디렉터리와 신규 파일·디렉터리를 모두 대상으로 하려면 Access ACL과 Default ACL을 나누어 설정합니다.
 
 ```bash
 BASE=/srv/example_data
 
-# 기존 파일·디렉토리의 Access ACL
+# 기존 파일·디렉터리의 Access ACL
 setfacl -R -m g:example_read_only_group:r-X "$BASE"
 
-# 기존 모든 디렉토리의 Default ACL
+# 기존 모든 디렉터리의 Default ACL
 find "$BASE" -type d \
   -exec setfacl -m d:g:example_read_only_group:r-x,d:m:r-x {} +
 ```
 
-첫 번째 명령만 사용하면 기존 객체만 변경되고 신규 객체의 상속 정책은 설정되지 않습니다. 두 번째 명령을 최상위 디렉토리에만 실행하면 이미 존재하는 하위 디렉토리에는 Default ACL이 없을 수 있으므로, 기존 하위 디렉토리까지 대상으로 하려면 `find -type d`를 사용합니다.
+첫 번째 명령만 사용하면 기존 객체만 변경되고 신규 객체의 상속 정책은 설정되지 않습니다. 두 번째 명령을 최상위 디렉터리에만 실행하면 이미 존재하는 하위 디렉터리에는 Default ACL이 없을 수 있으므로, 기존 하위 디렉터리까지 대상으로 하려면 `find -type d`를 사용합니다.
 
-새 객체의 Access ACL은 부모 디렉토리의 Default ACL과 생성 시스템 호출의 mode parameter를 사용하여 결정됩니다. Default ACL이 있어도 생성 mode에 없는 권한은 새 객체에 포함되지 않습니다.
+새 객체의 Access ACL은 부모 디렉터리의 Default ACL과 생성 시스템 호출의 mode parameter를 사용하여 결정됩니다. Default ACL이 있어도 생성 mode에 없는 권한은 새 객체에 포함되지 않습니다.
 
 ## 9. Default ACL과 `umask`
 
-부모 디렉토리에 Default ACL이 있으면 Linux는 새 객체의 ACL을 Default ACL과 생성 mode parameter로 결정합니다. 이 경우 일반적인 ACL 초기화 규칙이 적용되며, mode parameter에 없는 권한은 제거됩니다.
+부모 디렉터리에 Default ACL이 있으면 Linux는 새 객체의 ACL을 Default ACL과 생성 mode parameter로 결정합니다. 이 경우 일반적인 ACL 초기화 규칙이 적용되며, mode parameter에 없는 권한은 제거됩니다.
 
-`umask(2)`는 부모 디렉토리에 Default ACL이 없는 경우의 파일 생성 권한 결정과 구분해야 합니다. Default ACL이 있으면 `umask` 대신 Default ACL이 사용되며, mode parameter에 없는 권한은 여전히 제거됩니다.
+`umask(2)`는 부모 디렉터리에 Default ACL이 없는 경우의 파일 생성 권한 결정과 구분해야 합니다. Default ACL이 있으면 `umask` 대신 Default ACL이 사용되며, mode parameter에 없는 권한은 여전히 제거됩니다.
 
 ```text
 Default ACL: group:example_read_only_group:r-x
@@ -189,7 +189,7 @@ Default ACL: group:example_read_only_group:r-x
 
 ## 10. `getfacl` 확인과 ACL 백업
 
-`getfacl`은 파일명·소유자·소유 그룹·Access ACL을 표시하며, 디렉토리에 Default ACL이 있으면 함께 표시합니다. `-p`는 절대 경로를 보존하고, `-R`은 하위 트리를 재귀적으로 표시합니다.
+`getfacl`은 파일명·소유자·소유 그룹·Access ACL을 표시하며, 디렉터리에 Default ACL이 있으면 함께 표시합니다. `-p`는 절대 경로를 보존하고, `-R`은 하위 트리를 재귀적으로 표시합니다.
 
 ```bash
 BASE=/srv/example_data
@@ -208,18 +208,18 @@ setfacl --restore="$BACKUP"
 백업 전에 대상 경로가 맞는지 확인하고, 출력 파일이 비어 있거나 명령이 실패한 경우 권한 변경을 진행하지 않습니다. 백업에는 실제 경로·소유자·그룹 정보가 포함될 수 있으므로 접근 권한을 제한합니다.
 
 ```bash
-# 단일 디렉토리의 Access ACL과 Default ACL 확인
+# 단일 디렉터리의 Access ACL과 Default ACL 확인
 getfacl -p /srv/example_data
 
 # 특정 파일은 Access ACL만 확인
 getfacl -p /srv/example_data/example_file
 ```
 
-일반 파일에는 Default ACL이 존재하지 않습니다. `getfacl` 출력에서 `default:` 항목은 디렉토리에서만 확인할 수 있습니다.
+일반 파일에는 Default ACL이 존재하지 않습니다. `getfacl` 출력에서 `default:` 항목은 디렉터리에서만 확인할 수 있습니다.
 
-## 11. `find`로 디렉토리와 파일을 분리하는 이유
+## 11. `find`로 디렉터리와 파일을 분리하는 이유
 
-다음 두 명령은 파일과 디렉토리에 서로 다른 정책을 적용하는 패턴입니다.
+다음 두 명령은 파일과 디렉터리에 서로 다른 정책을 적용하는 패턴입니다.
 
 ```bash
 find "$BASE" -type d \
@@ -229,7 +229,7 @@ find "$BASE" -type f \
   -exec setfacl -m g:example_group:rw- {} +
 ```
 
-- `-type d`: 디렉토리만 선택
+- `-type d`: 디렉터리만 선택
 - `-type f`: 일반 파일만 선택
 - `g:...`: 현재 객체의 Access ACL
 - `d:g:...`: 신규 객체에 상속할 Default ACL
@@ -238,7 +238,7 @@ find "$BASE" -type f \
 - `+`: 여러 경로를 묶어 명령 실행
 - ACL entry 목록은 쉼표로 이어 한 인수로 전달합니다. 쉼표 뒤에서 `\`로 줄을 나누면 다음 줄 entry가 별도 인수가 되어 파일 경로로 해석됩니다(2026-11-09 setfacl 2.3.2 재현: `setfacl: d:m:r-x: No such file or directory`, 종료 코드 1).
 
-`setfacl -R`은 기존 파일·디렉토리 전체에 같은 ACL 작업을 적용할 때 편리합니다. `find -type d`와 `find -type f`는 파일·디렉토리별 정책을 명확하게 분리할 때 사용합니다.
+`setfacl -R`은 기존 파일·디렉터리 전체에 같은 ACL 작업을 적용할 때 편리합니다. `find -type d`와 `find -type f`는 파일·디렉터리별 정책을 명확하게 분리할 때 사용합니다.
 
 ## 12. 그룹 구성원 관리와 ACL의 관계
 
@@ -254,20 +254,20 @@ gpasswd -d example_user example_read_only_group
 
 이 작업은 ACL entry를 추가하거나 삭제하지 않습니다. 사용자를 그룹에서 제거해도 다른 그룹 구성원에게 적용되는 `group:example_read_only_group:...` ACL은 그대로 남습니다.
 
-`gpasswd`는 NIS·LDAP 그룹을 변경하지 않습니다. 중앙 디렉토리 그룹을 사용하는 환경에서는 해당 디렉토리 서비스에서 그룹 구성원을 관리합니다.
+`gpasswd`는 NIS·LDAP 그룹을 변경하지 않습니다. 중앙 디렉터리 그룹을 사용하는 환경에서는 해당 디렉터리 서비스에서 그룹 구성원을 관리합니다.
 
 ## 13. 권한 변경 전후 점검 항목
 
 | 점검 항목                    | 확인 방법                                  |
 |------------------------------|--------------------------------------------|
 | 대상 경로 확인               | `readlink -f /srv/example_data`            |
-| 상위 디렉토리 탐색 권한      | `namei -l /srv/example_data/example_file`  |
+| 상위 디렉터리 탐색 권한      | `namei -l /srv/example_data/example_file`  |
 | 그룹 존재 여부               | `getent group example_read_only_group`     |
 | 현재 ACL 백업                | `getfacl -R -p ... > backup.acl`           |
-| 디렉토리 Access ACL          | `getfacl -p directory`                     |
-| 디렉토리 Default ACL         | `getfacl -p directory`                     |
+| 디렉터리 Access ACL          | `getfacl -p directory`                     |
+| 디렉터리 Default ACL         | `getfacl -p directory`                     |
 | 파일 Access ACL              | `getfacl -p file`                          |
-| 신규 파일 상속 결과          | 테스트 디렉토리에서 생성 후 `getfacl` 확인 |
+| 신규 파일 상속 결과          | 테스트 디렉터리에서 생성 후 `getfacl` 확인 |
 | 적용 대상의 심볼릭 링크 정책 | `setfacl -P` 또는 `setfacl -L` 선택 확인   |
 | ACL mask의 effective 권한    | `getfacl`의 `#effective:` 확인             |
 

@@ -133,14 +133,22 @@ sudo dnf module list mysql
 # EL8: mysql:8.0 모듈 (Oracle 지원은 2026-04-30 종료, 배포판 패키지 지원 기간은 배포판 수명 주기를 따름)
 sudo dnf module enable mysql:8.0 -y
 sudo dnf install mysql-server -y
+```
 
+```bash
 # EL9: 기본 mysql-server 패키지가 8.0, 8.4는 mysql:8.4 모듈 스트림
 sudo dnf module enable mysql:8.4 -y   # 8.4가 필요할 때
 sudo dnf install mysql-server -y
+```
 
+```bash
 # EL10: 모듈 없음, 8.4 패키지 이름으로 설치
 sudo dnf install mysql8.4-server -y
+```
 
+서버의 EL 버전에 맞는 위 블록 하나만 실행한 뒤 서비스를 시작합니다.
+
+```bash
 sudo systemctl enable --now mysqld
 ```
 
@@ -149,14 +157,22 @@ sudo systemctl enable --now mysqld
 ```bash
 # EL10 (Rocky 10 / Alma 10 / RHEL 10)
 sudo dnf install -y https://dev.mysql.com/get/mysql84-community-release-el10-3.noarch.rpm
+```
 
+```bash
 # EL9 (Rocky 9 / Alma 9 / RHEL 9 / CentOS Stream 9)
 sudo dnf install -y https://dev.mysql.com/get/mysql84-community-release-el9-4.noarch.rpm
+```
 
+```bash
 # EL8 (Rocky 8 / Alma 8 / RHEL 8)
 sudo dnf install -y https://dev.mysql.com/get/mysql84-community-release-el8-3.noarch.rpm
 sudo dnf module disable mysql -y   # EL8만: 기본 mysql 모듈이 공식 저장소 패키지를 가림
+```
 
+서버의 EL 버전에 맞는 위 저장소 블록 하나만 실행한 뒤 설치합니다.
+
+```bash
 sudo dnf install mysql-community-server -y
 sudo systemctl enable --now mysqld
 ```
@@ -274,7 +290,7 @@ sudo vi /etc/my.cnf
 [mysqld]
 # 기본
 server_id        = 1
-bind-address     = 0.0.0.0          # 원격 접속 허용 시 (기본: 127.0.0.1)
+bind-address     = 0.0.0.0          # 원격 접속 허용 시. Ubuntu 기본 저장소 설정은 127.0.0.1, MySQL 자체 기본값은 *(전체)라 로컬만 쓰면 127.0.0.1을 명시
 port             = 3306
 datadir          = /var/lib/mysql
 # socket 경로는 배포판 패키지 기본값을 그대로 둡니다

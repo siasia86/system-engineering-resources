@@ -361,7 +361,7 @@ sudo tcpdump 'ip[2:2] < 100'
 ### TCP 플래그 필터
 
 ```bash
-# SYN 패킷
+# SYN 플래그 패킷 (SYN-ACK 포함)
 sudo tcpdump 'tcp[tcpflags] & tcp-syn != 0'
 
 # FIN 패킷
@@ -405,7 +405,7 @@ tshark -r loss.pcap -Y tcp.analysis.duplicate_ack | wc -l
 
 ```bash
 # 의심스러운 포트 스캔
-sudo tcpdump -i eth0 -nn -c 1000 'tcp[tcpflags] & tcp-syn != 0' | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn
+sudo tcpdump -i eth0 -nn -c 1000 'tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn' | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn
 
 # 외부 연결 모니터링
 sudo tcpdump -i eth0 'not src net 192.168.0.0/16'
@@ -546,7 +546,7 @@ sudo tcpdump -s 96  # 헤더만
 
 ```bash
 # tcpdump로 캡처, Wireshark로 분석
-sudo tcpdump -i eth0 -w - | wireshark -k -i -
+sudo tcpdump -i eth0 -U -w - | wireshark -k -i -
 
 # 파일 변환 (tcpdump -w는 pcap 형식으로만 저장하므로 editcap 사용)
 editcap -F pcapng capture.pcap capture.pcapng

@@ -4,7 +4,7 @@
 빌드 결과물(jar·whl·컨테이너 이미지 등)을 보관하고, 외부 패키지 저장소(Maven Central·PyPI·Docker Hub)를 대신 받아 캐시하는 저장소 관리자입니다. 이 문서만으로 Docker 설치 → 초기 설정 → 저장소 만들기 → 클라이언트 연결 → 백업·정리 → 검증까지 따라 할 수 있게 썼습니다.
 
 - 기준 버전: Sonatype Nexus Repository 3.98.3 Community Edition (2026-11-24 확인)
-- 예제 시험: 2026-11-24, `sonatype/nexus3:latest`(3.98.3-01) 컨테이너로 확인. H2 단독 기동과 PostgreSQL 17 연결(2.2절 환경 변수, Compose 파일 자체는 미실행), 3절 초기 설정, 4.1~4.3절 저장소 생성, 5.1절 raw, pip 받기, Docker 올리기(crane), 6.1~6.2절 작업과 복원을 실행. Maven·twine·`docker login`, 클라우드 blob, LDAP, HTTPS 앞단은 시험하지 않았음
+- 예제 시험: 2026-11-24, `sonatype/nexus3:latest`(3.98.3-01) 컨테이너로 확인. H2 단독 기동과 PostgreSQL 17 연결(2.2절 환경 변수, Compose 파일 자체는 미실행), 3절 초기 설정, 4.1~4.3절 저장소 생성(4.2절 `pypi-hosted` 생성 명령은 나중에 더해 실행하지 않음), 5.1절 raw, pip 받기, Docker 올리기(crane), 6.1~6.2절 작업과 복원을 실행. Maven·twine·`docker login`, 클라우드 blob, LDAP, HTTPS 앞단은 시험하지 않았음
 
 ## 목차
 

@@ -49,7 +49,7 @@ dotnet add package Google.GenAI       # .NET
 - SDK는 `GEMINI_API_KEY`나 `GOOGLE_API_KEY`를 자동으로 읽습니다. 둘 다 있으면 `GOOGLE_API_KEY`가 우선합니다.
 
 ```bash
-# 셸 기록에 남지 않게 입력 받아 설정
+# 쉘 기록에 남지 않게 입력 받아 설정
 read -rs GEMINI_API_KEY && export GEMINI_API_KEY
 ```
 
@@ -305,6 +305,6 @@ gcloud auth application-default login     # 로컬 개발. 서버는 서비스 �
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

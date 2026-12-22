@@ -19,11 +19,11 @@ sources:
 
 ### 공식 소스
 
-| 소스     | URL                                                 | 용도                |
-|----------|-----------------------------------------------------|---------------------|
-| fork.2   | https://man7.org/linux/man-pages/man2/fork.2.html   | fork 동작, 에러코드 |
-| execve.2 | https://man7.org/linux/man-pages/man2/execve.2.html | exec 계열 동작      |
-| wait.2   | https://man7.org/linux/man-pages/man2/wait.2.html   | wait/zombie 상태    |
+| 소스     | URL                                                 | 용도                 |
+|----------|-----------------------------------------------------|----------------------|
+| fork.2   | https://man7.org/linux/man-pages/man2/fork.2.html   | fork 동작, 오류 코드 |
+| execve.2 | https://man7.org/linux/man-pages/man2/execve.2.html | exec 계열 동작       |
+| wait.2   | https://man7.org/linux/man-pages/man2/wait.2.html   | wait/zombie 상태     |
 
 ### 검증된 사실 (2026-08-01)
 

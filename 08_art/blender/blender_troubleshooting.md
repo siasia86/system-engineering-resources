@@ -62,7 +62,7 @@ blender() [0x14ba56d]
 ...
 ```
 
-- 시험에서 강제로 충돌시키자 종료 코드 139(Segmentation fault)와 함께 위 파일이 생겼습니다. 위치는 Linux 임시 폴더의 `/tmp/blender.crash.txt`입니다(저장하지 않은 새 장면에서 시험).
+- 시험에서 강제로 충돌시키자 종료 코드 139(Segmentation fault)와 함께 위 파일이 생겼습니다. 위치는 Linux 임시 폴더의 `/tmp/blender.crash.txt`입니다(저장하지 않은 새 장면에서 시험). 저장한 `.blend`를 열고 있었다면 파일 이름이 `<파일 이름>.crash.txt`가 됩니다(5.3.0 소스 확인).
 - 버그를 보고할 때는 버전·해시가 있는 이 파일과 재현 순서, `Help > Report a Bug`에서 모이는 시스템 정보를 함께 냅니다.
 
 로그 옵션(5.3 도움말):
@@ -172,18 +172,18 @@ Warning: Path '/w/out/tex_missing.png' not found, from local data-block 'IMtex_m
 
 ## 8. 증상별 표
 
-| 증상                                         | 원인                              | 조치                                                 |
-|----------------------------------------------|-----------------------------------|------------------------------------------------------|
-| 켜지지 않음, 라이브러리 오류                 | 시스템 라이브러리 없음            | 2절                                                  |
-| 사용 중 갑자기 꺼짐                          | 충돌                              | `/tmp/blender.crash.txt` 확인, `File > Recover`      |
-| 설정을 바꾼 뒤 이상해짐                      | 사용자 설정·애드온                | `--factory-startup`, 애드온 하나씩 끄기              |
-| 남이 준 파일에서 리그가 움직이지 않음        | 스크립트 자동 실행 꺼짐           | 믿는 파일만 `--enable-autoexec`                      |
-| 분홍색 재질                                  | 텍스처 경로 깨짐                  | `Find Missing Files`, `Pack Resources`               |
-| 스크립트 실패를 CI가 못 잡음                 | `--python-exit-code` 없음         | [Python 스크립트](./blender_python_scripting.md) 2절 |
-| `poll() failed, context is incorrect`        | 화면 없는 실행에 편집기 문맥 없음 | [Python 스크립트](./blender_python_scripting.md) 4절 |
-| `EGL Error (0x3009): EGL_BAD_MATCH`          | GPU 없는 환경의 Workbench·EEVEE   | 결과 파일이 있으면 무시 가능                         |
-| 애드온이 렌더 서버에서 꺼져 있음             | `--factory-startup`               | [Blender 애드온](./blender_addons.md) 6절            |
-| 새 버전에서 저장한 파일이 옛 버전에서 이상함 | 옛 버전은 새 기능을 모름          | 같은 버전으로 맞추거나, 내보내기 형식으로 전달       |
+| 증상                                         | 원인                              | 조치                                                  |
+|----------------------------------------------|-----------------------------------|-------------------------------------------------------|
+| 켜지지 않음, 라이브러리 오류                 | 시스템 라이브러리 없음            | 2절                                                   |
+| 사용 중 갑자기 꺼짐                          | 충돌                              | 임시 폴더의 `*.crash.txt` 확인(3절), `File > Recover` |
+| 설정을 바꾼 뒤 이상해짐                      | 사용자 설정·애드온                | `--factory-startup`, 애드온 하나씩 끄기               |
+| 남이 준 파일에서 리그가 움직이지 않음        | 스크립트 자동 실행 꺼짐           | 믿는 파일만 `--enable-autoexec`                       |
+| 분홍색 재질                                  | 텍스처 경로 깨짐                  | `Find Missing Files`, `Pack Resources`                |
+| 스크립트 실패를 CI가 못 잡음                 | `--python-exit-code` 없음         | [Python 스크립트](./blender_python_scripting.md) 2절  |
+| `poll() failed, context is incorrect`        | 화면 없는 실행에 편집기 문맥 없음 | [Python 스크립트](./blender_python_scripting.md) 4절  |
+| `EGL Error (0x3009): EGL_BAD_MATCH`          | GPU 없는 환경의 Workbench·EEVEE   | 결과 파일이 있으면 무시 가능                          |
+| 애드온이 렌더 서버에서 꺼져 있음             | `--factory-startup`               | [Blender 애드온](./blender_addons.md) 6절             |
+| 새 버전에서 저장한 파일이 옛 버전에서 이상함 | 옛 버전은 새 기능을 모름          | 같은 버전으로 맞추거나, 내보내기 형식으로 전달        |
 
 [⬆ 목차로 돌아가기](#목차)
 

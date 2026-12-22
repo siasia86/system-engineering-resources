@@ -160,7 +160,7 @@ AWS Step Functions는 AWS 서비스와 Lambda 등을 **시각적 워크플로**�
 
 ### SDK Integration (권장)
 
-Lambda 호출 없이 AWS 서비스를 직접 호출.
+Lambda 호출 없이 AWS 서비스를 직접 호출. 아래 예시는 최적화 통합(optimized integration)이며, 최적화 통합이 없는 API는 AWS SDK 통합(`arn:aws:states:::aws-sdk:<서비스>:<API>`)을 씁니다.
 
 ```json
 {
@@ -182,6 +182,8 @@ Lambda 호출 없이 AWS 서비스를 직접 호출.
 | Request-Response (기본) | 호출 후 즉시 다음 상태로 | 비동기 작업              |
 | `.sync`                 | 작업 완료까지 대기       | ECS Task, Glue Job 등    |
 | `.waitForTaskToken`     | 외부 시스템 콜백 대기    | 사람 승인, 외부 API 연동 |
+
+🟡 Express 워크플로는 `.sync`·`.waitForTaskToken` 패턴을 지원하지 않습니다(Distributed Map·Activities도 미지원). 완료 대기나 콜백이 필요하면 Standard를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -498,7 +500,7 @@ const choice = new sfn.Choice(this, 'CheckStatus')
   .when(sfn.Condition.stringEquals('$.status', 'approved'), deployTask)
   .otherwise(rejectTask);
 
-// 에러 처리
+// 오류 처리
 processTask.addRetry({
   errors: ['Lambda.TooManyRequestsException'],
   interval: cdk.Duration.seconds(2),
@@ -689,6 +691,9 @@ Step Functions Local에서 Lambda를 Mock으로 대체합니다. 아래 내용�
 ```bash
 # Mock 설정 파일과 함께 실행 (앞 컨테이너를 먼저 중지. 새 컨테이너에는 상태 머신이 없으므로 create-state-machine을 다시 실행)
 docker run -p 8083:8083 \
+  -e AWS_DEFAULT_REGION=ap-northeast-1 \
+  -e AWS_ACCESS_KEY_ID=local \
+  -e AWS_SECRET_ACCESS_KEY=local \
   -e SFN_MOCK_CONFIG=/MockConfigFile.json \
   -v "$(pwd)/MockConfigFile.json:/MockConfigFile.json" \
   amazon/aws-stepfunctions-local

@@ -386,6 +386,7 @@ GraphQL은 client가 중첩 구조와 alias를 조합할 수 있으므로 고정
 - field별 접근 제어가 필요한 경우 `null`, 오류, 객체 필터링 중 어떤 결과를 반환할지 계약에 명시합니다.
 - tenant ID, user ID, role을 client 입력만으로 신뢰하지 말고 인증 context와 서버 측 정책에서 결정합니다.
 - 오류 message·path·extensions에 내부 table명, stack trace, token, secret, 다른 tenant의 식별자를 포함하지 않습니다.
+- 쿠키처럼 브라우저가 자동으로 붙이는 인증을 쓰면 CSRF를 막아야 합니다. `multipart/form-data`·`application/x-www-form-urlencoded`·`text/plain` POST는 preflight 없이 전송되므로 거부하고 `application/json`만 받거나 사용자 정의 헤더를 요구하며, GET으로는 mutation을 실행하지 않습니다.
 
 ### 캐시와 파일 업로드
 
@@ -569,6 +570,6 @@ curl --fail-with-body --silent --show-error \
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

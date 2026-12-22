@@ -292,13 +292,13 @@ sudo mdadm --zero-superblock /dev/sdb1 /dev/sdc1
 
 ## 9. 트러블슈팅
 
-| 증상                           | 확인                                  | 대응                                          |
-|--------------------------------|---------------------------------------|-----------------------------------------------|
-| 부팅 후 `md127`로 이름이 바뀜  | `mdadm.conf`에 ARRAY 줄 유무          | 설정 추가 후 initramfs 갱신                   |
-| 배열이 `inactive`              | `cat /proc/mdstat`, `mdadm --examine` | `mdadm --assemble --scan`으로 재조립          |
-| 재구축이 매우 느림             | `speed_limit_*`, 서비스 I/O           | 업무 외 시간에 `speed_limit_min` 상향         |
-| 같은 디스크가 반복해서 `(F)`   | `smartctl -a`, `dmesg`                | 케이블·포트 교체 후에도 반복되면 디스크 교체  |
-| `mismatch_cnt`가 점검마다 증가 | 디스크 SMART, 메모리 오류 로그        | 하드웨어 점검. 원인 확인 전 `repair`는 신중히 |
+| 증상                           | 확인                                  | 대응                                                   |
+|--------------------------------|---------------------------------------|--------------------------------------------------------|
+| 부팅 후 `md127`로 이름이 바뀜  | `mdadm.conf`에 ARRAY 줄 유무          | 설정 추가 후 initramfs 갱신                            |
+| 배열이 `inactive`              | `cat /proc/mdstat`, `mdadm --examine` | `mdadm --stop /dev/md<N>` 후 `mdadm --assemble --scan` |
+| 재구축이 매우 느림             | `speed_limit_*`, 서비스 I/O           | 업무 외 시간에 `speed_limit_min` 상향                  |
+| 같은 디스크가 반복해서 `(F)`   | `smartctl -a`, `dmesg`                | 케이블·포트 교체 후에도 반복되면 디스크 교체           |
+| `mismatch_cnt`가 점검마다 증가 | 디스크 SMART, 메모리 오류 로그        | 하드웨어 점검. 원인 확인 전 `repair`는 신중히          |
 
 🟡 구성원 여러 개가 동시에 빠져 배열이 조립되지 않을 때 `--assemble --force`나 `--create --assume-clean`으로 강제 복구하는 방법이 알려져 있지만, 순서나 옵션이 틀리면 복구 가능성이 사라집니다. 먼저 모든 구성원의 `mdadm --examine` 출력을 저장하고, 가능하면 디스크 이미지를 떠 둔 뒤 진행합니다.
 

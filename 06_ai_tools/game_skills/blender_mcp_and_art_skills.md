@@ -89,7 +89,7 @@ AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D �
 
 ## 5. Blender 없이 코드로 모델링하는 엔진
 
-[wrong-nebula/sculta][sculta]는 화면 없는 Blender와 Python `bpy`로 하던 모델링·불리언·미리보기 렌더를 순수 Rust 실행 파일 하나로 대신하려는 엔진입니다. Blender를 조작하는 MCP가 아니라 Blender 자리를 대신합니다. 옛 이름은 Forma이고, 지금 명령은 `sculta`, npm 패키지는 `sculta-3d`입니다. 아래는 2026-12-08에 저장소 README·ROADMAP·commit 기록으로 확인한 값입니다.
+[wrong-nebula/sculta][sculta]는 화면 없는 Blender와 Python `bpy`로 하던 모델링·불리언·미리보기 렌더를 순수 Rust 실행 파일 하나로 대신하려는 엔진입니다. Blender를 조작하는 MCP가 아니라 Blender 자리를 대신합니다. 옛 이름은 Forma이고, 지금 명령은 `sculta`, npm 패키지는 `sculta-3d`입니다. 아래는 2026-12-08에 저장소 README·ROADMAP·commit 기록으로 확인한 값이며, 버전과 별 수는 2026-12-21에 다시 확인한 값입니다.
 
 | 항목       | 내용                                                                                                  |
 |------------|-------------------------------------------------------------------------------------------------------|

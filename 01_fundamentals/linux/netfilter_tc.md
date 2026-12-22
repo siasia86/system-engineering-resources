@@ -186,6 +186,10 @@ ip link set ifb0 up
 tc qdisc add dev eth0 ingress
 tc filter add dev eth0 parent ffff: protocol ip u32 match u32 0 0 action mirred egress redirect dev ifb0
 tc qdisc add dev ifb0 root tbf rate 10mbit burst 16kb latency 400ms
+
+# 수신 제한 제거
+tc qdisc del dev eth0 ingress
+tc qdisc del dev ifb0 root
 ```
 
 ### 네트워크 장애 시뮬레이션 (netem)
@@ -227,6 +231,7 @@ tc class add dev eth0 parent 1:1 classid 1:10 htb rate 60mbit ceil 100mbit
 tc class add dev eth0 parent 1:1 classid 1:20 htb rate 40mbit ceil 100mbit
 
 # 필터로 트래픽 분류
+# dport는 나가는 패킷의 목적지 포트(상대 서버의 80·5432). 이 장비가 web·DB 서버라 응답을 제한하려면 sport로 바꿈
 tc filter add dev eth0 parent 1: protocol ip prio 1 u32 \
   match ip dport 80 0xffff flowid 1:10
 tc filter add dev eth0 parent 1: protocol ip prio 1 u32 \
@@ -243,6 +248,7 @@ tc filter add dev eth0 parent 1: protocol ip prio 1 u32 \
 
 ```bash
 # 백업 실행 전 대역폭 제한
+# 주의: SSH를 포함한 eth0의 모든 송신이 제한되고, 중간에 중단하면 제한이 남음. rsync만 제한하려면 rsync --bwlimit=6m
 tc qdisc add dev eth0 root tbf rate 50mbit burst 64kb latency 400ms
 rsync -av /data/ backup@remote:/backup/
 tc qdisc del dev eth0 root
@@ -266,7 +272,7 @@ dmesg | grep "nf_conntrack: table full"
 # 한도 증가
 echo 1000000 > /proc/sys/net/netfilter/nf_conntrack_max
 echo "net.netfilter.nf_conntrack_max = 1000000" > /etc/sysctl.d/90-conntrack.conf
-# nf_conntrack 모듈이 sysctl 적용보다 늦게 적재되면 부팅 때 값이 빠질 수 있음 (sysctl 문서 9절)
+# nf_conntrack 모듈이 sysctl 적용보다 늦게 적재되면 부팅 때 값이 빠질 수 있음 ([sysctl 문서 9절](./sysctl_kernel_parameters.md#9-장애-점검))
 
 # 타임아웃 단축 (기본 432000초 = 5일). 아래는 1일(86400초) 예
 # 주의: 이 시간 넘게 패킷이 없는 연결은 conntrack 항목이 지워져 NAT·상태 기반 방화벽에서 끊길 수 있음

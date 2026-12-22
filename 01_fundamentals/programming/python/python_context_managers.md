@@ -6,7 +6,7 @@ Python 컨텍스트 매니저의 개념부터 고급 활용까지 다루는 가�
 
 | 섹션                                                                                                                                          |
 |-----------------------------------------------------------------------------------------------------------------------------------------------|
-| [컨텍스트 매니저란?](#1-컨텍스트-매니저란) / [with 문 기본](#2-with-문-기본) / [__enter__와 __exit__](#3-__enter__와-__exit__)                |
+| [컨텍스트 매니저란?](#1-컨텍스트-매니저란) / [with 문 기본](#2-with-문-기본) / [`__enter__`와 `__exit__`](#3-__enter__와-__exit__)            |
 | [contextlib 모듈](#4-contextlib-모듈) / [중첩과 다중 컨텍스트](#5-중첩과-다중-컨텍스트) / [비동기 컨텍스트 매니저](#6-비동기-컨텍스트-매니저) |
 | [실전 예제](#7-실전-예제) / [실전 팁](#8-실전-팁) / [자주하는 실수](#9-자주하는-실수)                                                         |
 | [요약](#10-요약)                                                                                                                              |
@@ -88,7 +88,7 @@ with lock:
 
 ---
 
-## 3. __enter__와 __exit__
+## 3. `__enter__`와 `__exit__`
 
 ### 기본 구현
 
@@ -205,9 +205,11 @@ import time
 @contextmanager
 def timer(name):
     start = time.perf_counter()
-    yield
-    elapsed = time.perf_counter() - start
-    print(f"{name}: {elapsed:.4f}초")
+    try:
+        yield
+    finally:
+        elapsed = time.perf_counter() - start
+        print(f"{name}: {elapsed:.4f}초")
 
 with timer("작업"):
     time.sleep(0.1)
@@ -479,14 +481,15 @@ def monitor_performance(name):
     start_time = time.perf_counter()
     start_memory = process.memory_info().rss / 1024 / 1024
     
-    yield
-    
-    end_time = time.perf_counter()
-    end_memory = process.memory_info().rss / 1024 / 1024
-    
-    print(f"\n=== {name} 성능 ===")
-    print(f"시간: {end_time - start_time:.4f}초")
-    print(f"메모리: {end_memory - start_memory:.2f}MB")
+    try:
+        yield
+    finally:
+        end_time = time.perf_counter()
+        end_memory = process.memory_info().rss / 1024 / 1024
+
+        print(f"\n=== {name} 성능 ===")
+        print(f"시간: {end_time - start_time:.4f}초")
+        print(f"메모리: {end_memory - start_memory:.2f}MB")
 
 with monitor_performance("데이터 처리"):
     data = [i ** 2 for i in range(1000000)]
@@ -596,7 +599,7 @@ def safe_context():
         release_resource(resource)
 ```
 
-### Tip 2: __exit__ 반환값 주의
+### Tip 2: `__exit__` 반환값 주의
 
 ```python
 def __exit__(self, exc_type, exc_val, exc_tb):
@@ -612,8 +615,10 @@ def __exit__(self, exc_type, exc_val, exc_tb):
 @contextmanager
 def simple_context():
     setup()
-    yield
-    cleanup()
+    try:
+        yield
+    finally:
+        cleanup()
 
 # 복잡한 경우 클래스 사용
 class ComplexContext:
@@ -830,8 +835,8 @@ class GoodContext:
 | 개념            | 설명                 | 예시                       |
 |-----------------|----------------------|----------------------------|
 | with 문         | 컨텍스트 매니저 사용 | `with open(...) as f:`     |
-| __enter__       | 리소스 획득          | `def __enter__(self):`     |
-| __exit__        | 리소스 해제          | `def __exit__(self, ...):` |
+| `__enter__`     | 리소스 획득          | `def __enter__(self):`     |
+| `__exit__`      | 리소스 해제          | `def __exit__(self, ...):` |
 | @contextmanager | 간단한 구현          | `@contextmanager`          |
 | suppress        | 예외 무시            | `with suppress(Error):`    |
 | ExitStack       | 동적 관리            | `with ExitStack():`        |

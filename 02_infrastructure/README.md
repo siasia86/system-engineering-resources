@@ -19,7 +19,7 @@
 ## 주요 문서
 
 - [container_architecture.md](./containers/container_architecture.md) — namespace/cgroup 기반 컨테이너 구조
-- [ansible_basic_guide.md](./iac/ansible_basic_guide.md) — Ansible 기초부터 팀 운영까지
+- [ansible_basic_guide.md](./iac/ansible_basic_guide.md) — Ansible 설치, 인벤토리, playbook, 검증
 - [prometheus_grafana_concepts.md](./monitoring/prometheus_grafana_concepts.md) — Prometheus + Grafana 아키텍처
 - [kafka.md](./data_pipeline/kafka.md) — Kafka 클러스터 구성과 운영
 - [argocd.md](./cicd/argocd.md) — GitOps 기반 배포
@@ -45,6 +45,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

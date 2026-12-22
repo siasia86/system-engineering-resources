@@ -170,7 +170,7 @@ Microsoft Learn 공식 문서(Identify VMM ports and protocols) 기준입니다.
 7. Hyper-V 호스트 등록
 ```
 
-### 1단계: SQL Server 준비
+### 2단계: SQL Server 준비
 
 ```powershell
 # SQL Server 설치 후 방화벽 포트 허용
@@ -187,7 +187,7 @@ New-NetFirewallRule `
 # Start-Service SQLBrowser
 ```
 
-### 2단계: Windows ADK 설치
+### 3단계: Windows ADK 설치
 
 ```powershell
 # ADK 다운로드 후 무인 설치 (Deployment Tools)
@@ -197,7 +197,7 @@ New-NetFirewallRule `
 .\adkwinpesetup.exe /quiet /norestart /features OptionId.WindowsPreinstallationEnvironment
 ```
 
-### 3단계: 서비스 계정 생성
+### 4단계: 서비스 계정 생성
 
 ```powershell
 # 도메인 컨트롤러에서 실행
@@ -214,7 +214,7 @@ New-ADUser `
 Add-LocalGroupMember -Group "Administrators" -Member "DOMAIN\svc-scvmm"
 ```
 
-### 4단계: SCVMM 서버 무인 설치
+### 5단계: SCVMM 서버 무인 설치
 
 설치 미디어의 응답 파일 `VMServer.ini`를 편집한 후 설치합니다. 서비스 계정 암호는 INI가 아니라 setup.exe 인자로 전달합니다.
 
@@ -244,16 +244,17 @@ ProgramFiles=C:\Program Files\Microsoft System Center\Virtual Machine Manager
     /IACCEPTSCEULA
 ```
 
-### 5단계: 콘솔 설치 (관리자 PC)
+### 6단계: 콘솔 설치 (관리자 PC)
 
 ```powershell
 # 콘솔만 설치
 .\setup.exe /client /i /IACCEPTSCEULA /f C:\Temp\VMClient.ini
 ```
 
-### 6단계: 방화벽 규칙 일괄 등록
+### 방화벽 규칙 일괄 등록
 
 ```powershell
+# VMM 서버에서는 8100~8103, Hyper-V 호스트(Agent)에서는 443·5985·5986만 남겨 실행 (2절 통신 포트의 방향 기준)
 $ports = @(8100, 8101, 8102, 8103, 443, 5985, 5986)
 foreach ($port in $ports) {
     New-NetFirewallRule `
@@ -342,6 +343,7 @@ New-SCVMHost `
 
 ```powershell
 # VM을 다른 호스트로 이동
+# -Path 없는 아래 형태는 클러스터 노드 사이 라이브 마이그레이션 등에 해당. 네트워크 전송 방식이면 -Path 지정 필요
 Move-SCVirtualMachine `
     -VM (Get-SCVirtualMachine -Name "web-server-01") `
     -VMHost (Get-SCVMHost -ComputerName "hyperv-host02.example.com")
@@ -380,8 +382,8 @@ Get-SCVirtualMachine | Select-Object Name, Status, HostName
 # VM 시작/재시작/중지 (-VM에는 VM 개체를 넘김)
 $vm = Get-SCVirtualMachine -Name "web-server-01"
 Start-SCVirtualMachine -VM $vm
-Reset-SCVirtualMachine -VM $vm    # 실행 중인 VM을 강제로 껐다 켬. 정상 재부팅은 Stop 후 Start
-Stop-SCVirtualMachine  -VM $vm    # 게스트 종료 (강제 전원 끄기는 -Force)
+Reset-SCVirtualMachine -VM $vm    # 실행 중인 VM을 강제로 껐다 켬. 정상 재부팅은 Stop -Shutdown 후 Start
+Stop-SCVirtualMachine  -VM $vm -Shutdown    # 게스트 OS를 통한 정상 종료 (강제 전원 끄기는 -Force)
 
 # VM 스냅샷 생성
 New-SCVMCheckpoint -VM $vm -Name "before-patch"

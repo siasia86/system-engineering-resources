@@ -24,7 +24,7 @@ coding agent를 오래, 여러 개 쓰기 시작하면 agent 성능보다 운영
     │
 [Orchestrator] Orca                                         - worktree 병렬 실행, 결과 비교, 리뷰
     │
-[Isolation]    git worktree, container-use                  - 작업 파일·실행 환경 분리
+[Isolation]    git worktree, 컨테이너                       - 작업 파일·실행 환경 분리
     │
 [Observe]      ccusage                                      - 토큰 사용량·비용 확인
 ```
@@ -202,6 +202,6 @@ Orca는 여러 coding agent를 각자의 git worktree에서 병렬로 돌리고 
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

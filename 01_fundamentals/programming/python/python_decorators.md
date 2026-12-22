@@ -344,7 +344,7 @@ delete_user(admin, 123)  # 사용자 123 삭제
 ### 캐시 크기 제한
 
 ```python
-def cache_with_limit(max_size):
+def cache_with_limit(max_size):  # 가득 차면 먼저 넣은 항목부터 버림(FIFO). lru_cache(LRU)와 다름
     def decorator(func):
         cache = {}
         

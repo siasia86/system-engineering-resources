@@ -88,7 +88,7 @@ ERROR:root:보임
 
 ## 3. basicConfig 매개변수
 
-### 전체 매개변수
+### 매개변수 예시
 ```python
 logging.basicConfig(
     filename="app.log",      # 로그 파일 경로

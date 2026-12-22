@@ -106,6 +106,7 @@ loki.write "default" {
 ```
 
 ```bash
+# 먼저 5절의 loki-config.yaml을 같은 폴더에 만듭니다 (없으면 Docker가 그 이름의 디렉터리를 만들어 Loki가 시작하지 못함)
 docker compose up -d
 curl -s http://127.0.0.1:3100/ready        # ready
 ```
@@ -252,6 +253,6 @@ limits_config:
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -44,14 +44,14 @@ Ansible은 제어 노드(명령을 실행하는 PC)에만 설치합니다. 대�
 pip는 설치된 Python이 지원하는 가장 새 버전을 고릅니다. 예를 들어 Python 3.12에서는 core 2.22 대신 2.21이 설치됩니다.
 
 ```bash
-# 방법 A: Python 가상환경 + pip (배포판과 무관, 판 고정 쉬움)
+# 방법 A: Python 가상환경 + pip (배포판과 무관, 버전 고정 쉬움)
 python3 -m venv ~/.venvs/ansible
 ~/.venvs/ansible/bin/pip install --upgrade pip
 ~/.venvs/ansible/bin/pip install ansible        # 컬렉션까지 필요 없으면 ansible-core
 export PATH="$HOME/.venvs/ansible/bin:$PATH"    # 셸 설정 파일에 넣어 두면 편함
 
 # 방법 B: 배포판 패키지
-sudo apt-get install -y ansible                 # Ubuntu / Debian (배포판 판이라 오래될 수 있음)
+sudo apt-get install -y ansible                 # Ubuntu / Debian (배포판 버전이라 오래될 수 있음)
 sudo dnf install -y ansible-core                # RHEL / Rocky (AppStream)
 ```
 
@@ -102,7 +102,7 @@ export ANSIBLE_CONFIG=/opt/ansible/ansible.cfg
 [defaults]
 inventory = /opt/ansible/inventory/dev
 remote_user = ansible
-host_key_checking = False
+host_key_checking = True
 log_path = /var/log/ansible/ansible.log
 forks = 10
 roles_path = /opt/ansible/roles
@@ -125,7 +125,7 @@ ssh_args = -o ControlMaster=auto -o ControlPersist=60s
 |------------------------|-------------------------------------------------------------|
 | forks                  | 동시 접속 수 (기본 5, 서버 많으면 20~50)                    |
 | pipelining             | 모듈 파일 전송 생략으로 SSH 작업 감소                       |
-| host_key_checking      | SSH 호스트 키 확인 끄기 (시험용, 운영은 True)               |
+| host_key_checking      | SSH 호스트 키 확인 (False는 일회용 시험 환경에서만)         |
 | callbacks_enabled      | timer 추가 시 실행 시간 표시                                |
 | display_args_to_stdout | 실행 인자를 출력·로그에 기록 (비밀값 task는 `no_log: true`) |
 
@@ -193,6 +193,7 @@ ubuntu24  ansible_connection=docker ansible_host=lab-ubuntu24-1
 docker_ubuntu
 
 [docker:vars]
+# Python을 /usr/local에 따로 설치한 컨테이너 예시. 배포판 패키지면 /usr/bin/python3
 ansible_remote_tmp=/tmp/.ansible/tmp
 ansible_python_interpreter=/usr/local/bin/python3
 ```
@@ -477,6 +478,15 @@ roles/
 ```
 
 ```yaml
+# roles/common/handlers/main.yml
+---
+- name: restart chronyd
+  service:
+    name: chronyd
+    state: restarted
+```
+
+```yaml
 # roles/common/tasks/main.yml
 ---
 - name: 기본 패키지 설치
@@ -637,8 +647,8 @@ ansible-doc -s service
         state: present
         update_cache: true
 
-    # file 모듈 - 디렉토리 생성
-    - name: 웹 루트 디렉토리 생성
+    # file 모듈 - 디렉터리 생성
+    - name: 웹 루트 디렉터리 생성
       file:
         path: /var/www/{{ server_name }}
         state: directory
@@ -723,12 +733,12 @@ ansible-doc -s service
         msg: "{{ inventory_hostname }} 메모리 사용률: {{ mem_result.stdout }}"
 
     # stat 모듈 - 파일 존재 여부 확인
-    - name: 백업 디렉토리 확인
+    - name: 백업 디렉터리 확인
       stat:
         path: /backup
       register: backup_dir
 
-    - name: 백업 디렉토리 상태
+    - name: 백업 디렉터리 상태
       debug:
         msg: "{{ '/backup 존재' if backup_dir.stat.exists else '/backup 없음' }}"
 ```
@@ -745,7 +755,7 @@ ansible-doc -s service
     deploy_users:
       - name: deploy
         shell: /bin/bash
-        groups: sudo
+        groups: sudo          # RHEL 계열은 sudo 그룹이 없으므로 wheel
         key: "ssh-ed25519 AAAA... deploy@server"
       - name: monitor
         shell: /bin/bash
@@ -763,7 +773,7 @@ ansible-doc -s service
         state: present
       loop: "{{ deploy_users }}"
 
-    # authorized_key 모듈 - SSH 키 등록
+    # authorized_key 모듈 - SSH 키 등록 (ansible.posix 컬렉션. ansible-core만 설치했으면 ansible-galaxy collection install ansible.posix)
     - name: SSH 키 등록
       authorized_key:
         user: "{{ item.name }}"
@@ -847,12 +857,12 @@ raw 모듈
   Controller → SSH → 대상 서버에서 shell 명령 직접 실행              (Python 불필요)
 ```
 
-| 항목             | `raw`                     | `command` / `shell`           |
-|------------------|---------------------------|-------------------------------|
-| Python 필요      | ❌                        | ✅                            |
-| 파이프 사용      | ✅                        | `shell`만 가능 (`raw`도 가능) |
-| 멱등성 자동 보장 | ❌                        | ❌                            |
-| 주요 용도        | Python 설치 전 부트스트랩 | 일반 명령 실행                |
+| 항목             | `raw`                     | `command` / `shell` |
+|------------------|---------------------------|---------------------|
+| Python 필요      | ❌                        | ✅                  |
+| 파이프 사용      | ✅                        | `shell`만 가능      |
+| 멱등성 자동 보장 | ❌                        | ❌                  |
+| 주요 용도        | Python 설치 전 부트스트랩 | 일반 명령 실행      |
 
 ```yaml
 # Python 없는 서버에 Python 설치
@@ -1138,7 +1148,7 @@ inventory/
 ```
 
 ```bash
-# 디렉토리 전체를 인벤토리로 지정하면 자동으로 혼합 처리
+# 디렉터리 전체를 인벤토리로 지정하면 자동으로 혼합 처리
 ansible-playbook -i inventory/ site.yml
 ```
 

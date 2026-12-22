@@ -2,6 +2,20 @@
 
 SE 업무에서 바로 사용할 수 있는 Rust 코드 예제를 모아 정리합니다.
 
+예제가 쓰는 외부 크레이트는 아래처럼 `Cargo.toml`에 둡니다. 버전을 지정하지 않고 `cargo add`로 받으면 더 새 major 버전이 들어와 API가 다를 수 있습니다.
+
+```toml
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tokio = { version = "1", features = ["full"] }
+walkdir = "2"
+```
+
 ## 목차
 
 | 섹션                                                                                                                                             |

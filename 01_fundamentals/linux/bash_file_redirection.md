@@ -83,7 +83,7 @@ command >> file.txt
 
 ```bash
 set -o noclobber
-echo "test" > file.txt        # file.txt 이미 존재하면 에러
+echo "test" > file.txt        # file.txt 이미 존재하면 오류
 echo "test" >| file.txt       # noclobber 무시하고 강제 덮어쓰기
 set +o noclobber              # 해제
 ```
@@ -555,7 +555,7 @@ min hour day month weekday command
 # 모든 출력 버리기 (가장 흔함)
 0 3 * * * /usr/local/bin/backup.sh > /dev/null 2>&1
 
-# 에러만 메일로 받기 (stdout만 버림)
+# 오류만 메일로 받기 (stdout만 버림)
 0 3 * * * /usr/local/bin/backup.sh > /dev/null
 
 # 로그 파일에 기록 (덮어쓰기)
@@ -597,7 +597,7 @@ MAILTO=""
 LOG_FILE="/var/log/deploy.log"
 exec >> "${LOG_FILE}" 2>&1
 echo "deploy start"       # 파일로
-ls /nonexist 2>&1         # 에러도 파일로
+ls /nonexist 2>&1         # 오류도 파일로
 ```
 
 ### 오류만 별도 파일로 분리
@@ -660,6 +660,6 @@ echo "$(date) script end"
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

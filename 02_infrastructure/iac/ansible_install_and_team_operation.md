@@ -158,7 +158,7 @@ sudo chmod 440 /etc/sudoers.d/ansible
 
 ```bash
 # Control Node 에서 실행
-su - ansible
+sudo su - ansible                       # ansible 계정은 비밀번호가 없으므로 sudo로 전환
 ssh-keygen -t ed25519 -C "ansible-control" -N ""
 
 # Managed Node 로 키 배포
@@ -206,7 +206,7 @@ sudo vi /etc/ansible/ansible.cfg
 [defaults]
 inventory = /etc/ansible/hosts
 remote_user = ansible
-host_key_checking = False
+host_key_checking = True
 log_path = /var/log/ansible.log
 forks = 10
 interpreter_python = auto
@@ -230,7 +230,7 @@ ssh_args = -o ControlMaster=auto -o ControlPersist=600s
 |----------------------|------------------------|---------------------------------------------------------------------------------------------------------------|
 | `inventory`          | `/etc/ansible/hosts`   | 기본 inventory 파일 경로. `-i` 옵션으로 덮어쓸 수 있습니다.                                                   |
 | `remote_user`        | `ansible`              | SSH 접속 시 사용할 원격 계정. 각 호스트에 동일 계정이 있어야 합니다.                                          |
-| `host_key_checking`  | `False`                | 최초 접속 시 SSH host key 확인 생략. 운영 환경에서는 `True` 권장합니다.                                       |
+| `host_key_checking`  | `True`                 | SSH host key 확인. 새 호스트는 fingerprint를 확인한 뒤 `known_hosts`에 등록합니다(10-3 참고).                 |
 | `log_path`           | `/var/log/ansible.log` | 실행 로그 저장 경로. 실행 계정에 쓰기 권한이 없으면 기록되지 않으므로 파일을 미리 만들어 소유자를 지정합니다. |
 | `forks`              | `10`                   | 동시 접속 호스트 수. 호스트가 많을수록 높게 설정하면 속도가 향상됩니다.                                       |
 | `interpreter_python` | `auto`                 | 원격 호스트에서 Python 자동 탐색. 경로가 다른 호스트는 inventory에서 개별 지정합니다.                         |
@@ -690,7 +690,7 @@ sudo chmod 755 /opt/ansible/bin/run-playbook.sh
 ### 12-1. 감사 로그 설정
 
 ```bash
-# 로그 디렉토리 생성
+# 로그 디렉터리 생성
 sudo mkdir -p /var/log/ansible
 sudo chown ansible-admin:ansible-team /var/log/ansible
 sudo chmod 2775 /var/log/ansible

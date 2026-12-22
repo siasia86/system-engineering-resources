@@ -367,7 +367,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "terraform_state" 
   }
 }
 
-# v1.10+ use_lockfile 사용 시 아래 DynamoDB 테이블 불필요
+# v1.11+ use_lockfile 사용 시 아래 DynamoDB 테이블 불필요
 resource "aws_dynamodb_table" "terraform_lock" {
   name         = "terraform-lock"
   billing_mode = "PAY_PER_REQUEST"
@@ -503,7 +503,7 @@ locals {
     }
   }
 
-  config = local.env_config[terraform.workspace]
+  config = local.env_config[terraform.workspace]   # default 워크스페이스는 키가 없어 plan 오류(dev·prod에서 실행)
 }
 
 resource "aws_instance" "web" {

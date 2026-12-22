@@ -83,8 +83,8 @@ print(when.timestamp())                        # 1700000000.0
 ```bash
 # 시스템 시간대 데이터 확인 (Debian/Ubuntu)
 ls /usr/share/zoneinfo/Asia/Seoul
-# 없으면 OS 패키지 또는 Python 패키지로 보충
-python3 -m pip install tzdata
+# 없으면 OS 패키지로 보충 (가상환경 안에서는 python -m pip install tzdata도 가능)
+sudo apt install tzdata
 ```
 
 ### 변환
@@ -364,6 +364,6 @@ for p in Path("/backup").glob("db_*.sql.gz"):
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

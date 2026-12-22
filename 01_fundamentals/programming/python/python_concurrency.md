@@ -257,6 +257,8 @@ for fut in not_done:
 
 🟡 주의: 이미 실행 중인 스레드 작업은 `cancel()`로 멈추지 않습니다. 작업 함수 안에서 `threading.Event`를 확인하는 방식으로 직접 멈춤 신호를 처리합니다.
 
+🟡 주의: `with` 블록을 빠져나갈 때는 `shutdown(wait=True)`가 호출되므로 Ctrl+C를 눌러도 대기 중인 작업까지 실행한 뒤에 끝납니다. 대기 작업을 버리려면 `with` 블록 안에서 `except KeyboardInterrupt:`로 받아 `pool.shutdown(cancel_futures=True)`를 호출한 뒤 예외를 다시 던집니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---

@@ -21,15 +21,15 @@ Packer로 만든 VM 이미지를 버전 번호로 보관하고, Vagrant box cata
 ## 1. 구성 개요
 
 ```text
-Packer 빌드 (판 1.1.0, commit 3f2a9c1)
+Packer 빌드 (버전 1.1.0, commit 3f2a9c1)
   ├─ app-1.1.0-libvirt-amd64.box
   ├─ app-1.1.0.sha256          (checksum 후처리기)
-  └─ packer-manifest.json      (manifest 후처리기: 판·commit·시각)
+  └─ packer-manifest.json      (manifest 후처리기: 버전·commit·시각)
         |
         v
 파일 저장소 (HTTP)
   ├─ boxes/app/1.1.0/app-1.1.0-libvirt-amd64.box   ← 한 번 올리면 바꾸지 않음
-  └─ box-catalog/app/metadata.json                 ← 판이 늘 때마다 갱신
+  └─ box-catalog/app/metadata.json                 ← 버전이 늘 때마다 갱신
         |
         v
 Vagrant 사용자
@@ -46,11 +46,11 @@ Vagrant 사용자
 
 ## 2. box 파일 구조
 
-| 구분      | box 안의 `metadata.json`                  | catalog `metadata.json`                       |
-|-----------|-------------------------------------------|-----------------------------------------------|
-| 위치      | box 압축 파일 안                          | 저장소의 별도 파일                            |
-| 내용      | 이 box의 `provider`(필수), `architecture` | box 이름, 버전 목록, 판별 provider·URL·체크섬 |
-| 바뀌는 때 | 바뀌지 않음                               | 새 버전을 올릴 때마다                         |
+| 구분      | box 안의 `metadata.json`                  | catalog `metadata.json`                         |
+|-----------|-------------------------------------------|-------------------------------------------------|
+| 위치      | box 압축 파일 안                          | 저장소의 별도 파일                              |
+| 내용      | 이 box의 `provider`(필수), `architecture` | box 이름, 버전 목록, 버전별 provider·URL·체크섬 |
+| 바뀌는 때 | 바뀌지 않음                               | 새 버전을 올릴 때마다                           |
 
 box 파일은 tar, tar.gz, zip이며 VM 디스크 파일과 `metadata.json`(필수), 선택으로 `Vagrantfile`·`info.json`이 들어갑니다.
 
@@ -136,7 +136,7 @@ Vagrant.configure("2") do |config|
   config.vm.box         = "example/app"
   config.vm.box_url     = "https://boxes.example.com/box-catalog/app/metadata.json"
   config.vm.box_version = "~> 1.1.0"      # 1.1.x 중 최신
-  config.vm.box_check_update = true       # vagrant up 때 새 판 알림만, 자동 갱신 안 함
+  config.vm.box_check_update = true       # vagrant up 때 새 버전 알림만, 자동 갱신 안 함
 end
 ```
 
@@ -165,7 +165,7 @@ vagrant box list                            # example/app (libvirt, 1.1.0, (amd6
 vagrant box outdated                        # 현재 Vagrantfile 조건 기준
 vagrant box outdated --global               # 설치된 모든 box, 조건 무시
 vagrant box update                          # 현재 환경의 box를 조건 안 최신으로
-vagrant box prune --dry-run                 # 지울 이전 판 목록만 출력
+vagrant box prune --dry-run                 # 지울 이전 버전 목록만 출력
 vagrant box remove example/app --box-version 1.0.0 --provider libvirt
 ```
 
@@ -245,7 +245,7 @@ manifest 결과(시험 출력 일부):
 ```
 
 - `post-processors` 블록 안의 후처리기는 앞 단계 결과를 이어 받습니다. 위 예에서 checksum과 manifest는 box 파일을 대상으로 합니다.
-- manifest는 다시 빌드하면 항목을 덧붙이고, `packer build -force`면 비우고 새로 씁니다(시험 확인). CI에서는 빌드마다 새 작업 폴더를 쓰거나 판별로 manifest 파일 이름을 나눕니다.
+- manifest는 다시 빌드하면 항목을 덧붙이고, `packer build -force`면 비우고 새로 씁니다(시험 확인). CI에서는 빌드마다 새 작업 폴더를 쓰거나 버전별로 manifest 파일 이름을 나눕니다.
 - checksum 파일은 "해시, 탭, 파일 이름" 한 줄이고 `sha256sum -c`로 확인됩니다. 같은 output 이름으로 다시 빌드하면 줄이 덧붙으므로, 이 파일을 읽는 스크립트는 마지막 줄이나 파일 이름이 맞는 줄을 고릅니다.
 - 시험은 VM 빌더를 쓸 수 없어 `file` 빌더 → `shell-local`(box 묶기) → `artifice`(결과물 교체) → `checksum` → `manifest` 순서로 했습니다. `file` 빌더 결과에 `vagrant` 후처리기를 바로 쓰면 plugin v1.1.7이 panic으로 끝났습니다. `vagrant` 후처리기는 실제 VM 빌더 결과와 함께 씁니다.
 
@@ -259,7 +259,7 @@ manifest 결과(시험 출력 일부):
 
 ```python
 #!/usr/bin/env python3
-"""Vagrant box catalog(metadata.json)에 새 판을 추가합니다. 같은 판·provider·아키텍처가 있으면 거부합니다."""
+"""Vagrant box catalog(metadata.json)에 새 버전을 추가합니다. 같은 버전·provider·아키텍처가 있으면 거부합니다."""
 import argparse
 import json
 import re
@@ -290,7 +290,7 @@ def main() -> int:
         if prov["name"] == a.provider and prov.get("architecture") == a.arch:
             print(f"error: {a.version} {a.provider} {a.arch} already exists", file=sys.stderr)
             return 1
-    # 같은 판·provider에 기본 아키텍처가 이미 있으면 새 항목은 기본으로 표시하지 않음
+    # 같은 버전·provider에 기본 아키텍처가 이미 있으면 새 항목은 기본으로 표시하지 않음
     has_default = any(pr["name"] == a.provider and pr.get("default_architecture") for pr in entry["providers"])
     entry["providers"].append({
         "name": a.provider, "architecture": a.arch, "default_architecture": not has_default,
@@ -343,15 +343,15 @@ images/app/1.1.0/packer-manifest.json
 
 ## 10. 검증
 
-| 순서 | 확인 내용      | 방법                                               | 기대 결과                      |
-|------|----------------|----------------------------------------------------|--------------------------------|
-| 1    | 체크섬         | `sha256sum -c app-1.1.0.sha256`                    | `OK`                           |
-| 2    | box 구조       | `tar -xzOf <box> metadata.json`                    | `provider` 키 있음             |
-| 3    | catalog 문법   | `python3 -m json.tool metadata.json`               | 오류 없음                      |
-| 4    | 버전 고정 설치 | `vagrant box add <catalog URL> --box-version <판>` | 체크섬 확인 뒤 추가            |
-| 5    | 조건 안 갱신   | Vagrantfile 폴더에서 `vagrant box outdated`        | 조건 안 최신 버전만 알림       |
-| 6    | manifest 기록  | `packer-manifest.json`의 `custom_data`             | 버전·commit 값                 |
-| 7    | 덮어쓰기 금지  | box 저장소에 같은 경로 다시 올리기                 | 거부(Nexus `allow_once`면 409) |
+| 순서 | 확인 내용      | 방법                                                 | 기대 결과                      |
+|------|----------------|------------------------------------------------------|--------------------------------|
+| 1    | 체크섬         | `sha256sum -c app-1.1.0.sha256`                      | `OK`                           |
+| 2    | box 구조       | `tar -xzOf <box> metadata.json`                      | `provider` 키 있음             |
+| 3    | catalog 문법   | `python3 -m json.tool metadata.json`                 | 오류 없음                      |
+| 4    | 버전 고정 설치 | `vagrant box add <catalog URL> --box-version <버전>` | 체크섬 확인 뒤 추가            |
+| 5    | 조건 안 갱신   | Vagrantfile 폴더에서 `vagrant box outdated`          | 조건 안 최신 버전만 알림       |
+| 6    | manifest 기록  | `packer-manifest.json`의 `custom_data`               | 버전·commit 값                 |
+| 7    | 덮어쓰기 금지  | box 저장소에 같은 경로 다시 올리기                   | 거부(Nexus `allow_once`면 409) |
 
 [⬆ 목차로 돌아가기](#목차)
 

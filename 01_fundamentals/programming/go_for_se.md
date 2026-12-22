@@ -242,13 +242,13 @@ GOOS=linux   GOARCH=arm64 go build -o hostlist-arm64 .
 
 ## 9. 트러블슈팅
 
-| 증상                                | 원인                                                              | 조치                                   |
-|-------------------------------------|-------------------------------------------------------------------|----------------------------------------|
-| `go: cannot find main module`       | `go.mod` 없음                                                     | `go mod init <모듈 경로>`              |
-| `go mod init` 뒤 `go mod tidy` 안내 | 디렉터리에 `.go` 파일이 있으면 외부 패키지가 없어도 출력되는 안내 | `go mod tidy`(외부 패키지를 쓰면 필수) |
-| 다른 서버에서 `GLIBC_... not found` | cgo로 동적 링크됨                                                 | `CGO_ENABLED=0`으로 빌드               |
-| `declared and not used`             | 쓰지 않는 변수·import는 컴파일 오류                               | 지우거나 `_`로 받기                    |
-| HTTP 요청이 끝나지 않음             | `http.Client` 기본 제한 시간 없음                                 | `Timeout` 지정                         |
+| 증상                                                                     | 원인                                                              | 조치                                   |
+|--------------------------------------------------------------------------|-------------------------------------------------------------------|----------------------------------------|
+| `go: go.mod file not found in current directory or any parent directory` | `go.mod` 없음                                                     | `go mod init <모듈 경로>`              |
+| `go mod init` 뒤 `go mod tidy` 안내                                      | 디렉터리에 `.go` 파일이 있으면 외부 패키지가 없어도 출력되는 안내 | `go mod tidy`(외부 패키지를 쓰면 필수) |
+| 다른 서버에서 `GLIBC_... not found`                                      | cgo로 동적 링크됨                                                 | `CGO_ENABLED=0`으로 빌드               |
+| `declared and not used`                                                  | 쓰지 않는 변수·import는 컴파일 오류                               | 지우거나 `_`로 받기                    |
+| HTTP 요청이 끝나지 않음                                                  | `http.Client` 기본 제한 시간 없음                                 | `Timeout` 지정                         |
 
 [⬆ 목차로 돌아가기](#목차)
 

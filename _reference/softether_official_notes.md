@@ -113,14 +113,14 @@ sources:
 
 출처: softether.org/3-spec
 
-| 프로토콜                | 모드              | 호환 클라이언트                              |
-|-------------------------|-------------------|----------------------------------------------|
-| SoftEther VPN (SSL-VPN) | L2 (Ethernet)     | SoftEther VPN Client (Windows/Linux)         |
-| OpenVPN                 | L2 및 L3          | OpenVPN for Windows/Linux/Mac/iOS/Android    |
-| L2TP/IPsec              | L2                | Windows/Mac/iOS/Android 기본 내장 클라이언트 |
-| MS-SSTP                 | L2                | Windows Vista/7/8/10/11 기본 내장            |
-| L2TPv3/IPsec            | L2 (Site-to-Site) | Cisco IOS                                    |
-| EtherIP/IPsec           | L2 (Site-to-Site) | EtherIP 호환 OS                              |
+| 프로토콜                | 모드              | 호환 클라이언트                                       |
+|-------------------------|-------------------|-------------------------------------------------------|
+| SoftEther VPN (SSL-VPN) | L2 (Ethernet)     | SoftEther VPN Client (Windows/Linux)                  |
+| OpenVPN                 | L2 및 L3          | OpenVPN for Windows/Linux/Mac/iOS/Android             |
+| L2TP/IPsec              | L2                | Windows/Mac/iOS/Android(11 이하) 기본 내장 클라이언트 |
+| MS-SSTP                 | L2                | Windows Vista/7/8/10/11 기본 내장                     |
+| L2TPv3/IPsec            | L2 (Site-to-Site) | Cisco IOS                                             |
+| EtherIP/IPsec           | L2 (Site-to-Site) | EtherIP 호환 OS                                       |
 
 ---
 

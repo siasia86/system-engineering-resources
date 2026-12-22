@@ -156,7 +156,7 @@ ansible-playbook -i <inventory 파일> setup_webshell_lab.yml --limit <대상 �
 
 ```ini
 ; 위험 함수 비활성화
-disable_functions = shell_exec,system,exec,passthru,popen,proc_open
+disable_functions = shell_exec,system,exec,passthru,popen,proc_open,pcntl_exec
 
 ; 파일 시스템 제한
 open_basedir = /var/www/html:/tmp

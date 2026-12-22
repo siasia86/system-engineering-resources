@@ -153,6 +153,7 @@ pidfile = /var/run/postgresql/pgbouncer.pid
 
 ```bash
 sudo systemctl enable --now pgbouncer
+# 접속 확인은 4절의 인증 설정(userlist.txt)을 마친 뒤 실행
 psql -h 127.0.0.1 -p 6432 -U app appdb -c 'SELECT 1'
 ```
 
@@ -171,7 +172,7 @@ PgBouncer는 클라이언트를 직접 인증한 뒤, 같은 사용자로 Postgr
 "app" "SCRAM-SHA-256$4096:<SALT>$<STORED_KEY>:<SERVER_KEY>"
 ```
 
-SCRAM 비밀값은 PostgreSQL의 `pg_authid.rolpassword` 값을 그대로 씁니다(superuser로 조회). 평문 비밀번호를 파일에 두지 않습니다.
+SCRAM 비밀값은 PostgreSQL의 `pg_authid.rolpassword` 값을 그대로 씁니다(superuser로 조회). 평문 비밀번호를 파일에 두지 않습니다. 6절 관리 콘솔에 접속하는 `admin_users`·`stats_users` 계정(예: `pgb_admin`, `pgb_monitor`)도 이 파일에 줄이 있어야 합니다. PostgreSQL에 같은 이름의 롤을 만들고 그 비밀값을 복사해 넣습니다.
 
 ```sql
 SELECT rolname, rolpassword FROM pg_authid WHERE rolname = 'app';

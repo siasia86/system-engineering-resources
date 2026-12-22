@@ -229,7 +229,7 @@ lsmod | grep -E "^esp4|^esp6|^rxrpc"
 sudo dpkg --verify sudo bash util-linux 2>/dev/null        # Ubuntu/Debian (/usr/bin/su = util-linux)
 sudo rpm -V sudo bash coreutils util-linux 2>/dev/null     # RHEL/CentOS
 
-# page cache 초기화 (익스플로잇 흔적 제거)
+# page cache 초기화 (변조된 캐시를 버림. 위 검증에서 불일치가 나오면 먼저 침해 대응 절차로 증거를 확보)
 echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
 ```
 

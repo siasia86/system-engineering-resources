@@ -28,6 +28,7 @@ sources:
 ## 1. AWS (2026-11-27)
 
 - "The AWS Cloud spans 124 Availability Zones within 39 Geographic Regions, with announced plans for 7 more Availability Zones and 2 more AWS Regions in the Kingdom of Saudi Arabia, and Chile." 리전마다 최소 3개 AZ. Wavelength Zone 33개.
+- 2026-12-22 확인(글로벌 인프라 페이지): 40 리전·127 AZ, 예정은 사우디아라비아 리전 1개와 AZ 4개입니다.
 - 프리 티어: "you get $100 in credits immediately ... you can earn up to $100 more. That's up to $200 over 6 months". 계정은 6개월 뒤 또는 크레딧 소진 시 닫힘. Free 플랜(일부 서비스, 업그레이드 전 청구 없음)과 Paid 플랜. "30+ AWS services are always free within monthly usage limits".
 - 책임 분담: Security "of" the Cloud(AWS) / "in" the Cloud(고객, 고른 서비스에 따라 범위가 정해짐).
 - Organizations: 조직을 만든 계정이 관리 계정. OU, SCP(서비스·리소스·리전 접근 제어), RCP(리소스 의도하지 않은 사용 차단).

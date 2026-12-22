@@ -139,7 +139,7 @@ Example:
 54%  │                                      
      │         Normal operation
      │         (gradual degradation)
-20%  │─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─  Warning (20%)
+20%  │─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─  Critical(20%)
      │
  0%  └───────────────────────────────────────── Budget Exhausted
      Day 1                                Month End

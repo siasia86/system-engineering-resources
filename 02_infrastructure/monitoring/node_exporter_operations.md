@@ -300,7 +300,7 @@ node_exporter의 `/metrics`에는 호스트 이름, 커널 버전, 마운트 경
 | 전용 계정        | root가 아닌 시스템 계정으로 실행                                      |
 
 ```yaml
-# web-config.yml 예 (bcrypt 해시는 htpasswd -nBC 10 "" 등으로 생성)
+# web-config.yml 예 (bcrypt 해시는 htpasswd -nBC 10 "" | tr -d ':\n' 로 생성)
 tls_server_config:
   cert_file: /etc/node_exporter/node.crt
   key_file: /etc/node_exporter/node.key

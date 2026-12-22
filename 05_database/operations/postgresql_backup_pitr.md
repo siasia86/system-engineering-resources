@@ -209,8 +209,8 @@ SELECT pg_switch_wal();
 `pg_basebackup`은 복제 프로토콜로 실행 중인 클러스터 전체를 복사합니다. 접속 사용자는 `REPLICATION` 권한이나 superuser여야 하고, `pg_hba.conf`에 replication 연결 허용 줄이 있어야 합니다.
 
 ```text
-# pg_hba.conf
-host  replication  backup_user  192.0.2.10/32  scram-sha-256
+# pg_hba.conf (DB 서버에 설정. 주소는 백업을 받는 서버, 즉 접속하는 쪽의 IP)
+host  replication  backup_user  192.0.2.20/32  scram-sha-256
 ```
 
 ```sql

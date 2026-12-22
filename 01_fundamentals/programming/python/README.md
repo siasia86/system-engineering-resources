@@ -36,7 +36,7 @@ Python 기초부터 고급 기능까지 다루는 학습 자료입니다.
 ### 고급
 - **[데코레이터](python_decorators.md)** - 데코레이터 개념과 활용, functools
 - **[제너레이터](python_generators.md)** - 제너레이터, yield, 이터레이터
-- **[컨텍스트 매니저](python_context_managers.md)** - with문, __enter__/__exit__, contextlib
+- **[컨텍스트 매니저](python_context_managers.md)** - with문, `__enter__`/`__exit__`, contextlib
 
 ### 타입 시스템
 - **[타입 힌트](python_typing.md)** - typing 모듈, dataclass, TypedDict, Protocol, Generic
@@ -46,7 +46,7 @@ Python 기초부터 고급 기능까지 다루는 학습 자료입니다.
 - **[동시성](python_concurrency.md)** - threading, concurrent.futures, multiprocessing, GIL
 
 ### 실전
-- **[패키지](python_packages.md)** - 패키지 구조, __init__.py, import
+- **[패키지](python_packages.md)** - 패키지 구조, `__init__.py`, import
 - **[Python 로깅](python_logging.md)** - logging 모듈 가이드
 - **[subprocess](python_subprocess.md)** - 외부 명령 실행, 프로세스 관리
 - **[HTTP 클라이언트](python_http_client.md)** - urllib.request, requests, timeout, 재시도, TLS
@@ -80,6 +80,7 @@ Python 기초부터 고급 기능까지 다루는 학습 자료입니다.
 5. [컴프리헨션](python_comprehensions.md) - 간결한 코드 작성
 6. [정규표현식](python_regex.md) - 패턴 매칭
 7. [Python 로깅](python_logging.md) - 실무 로깅
+8. [날짜·시간 처리](python_datetime.md) - datetime, zoneinfo
 
 ### 고급자
 1. [데코레이터](python_decorators.md) - 함수 확장
@@ -94,6 +95,10 @@ Python 기초부터 고급 기능까지 다루는 학습 자료입니다.
 10. [argparse](python_argparse.md) - CLI 도구 제작
 11. [가상환경](python_virtual_env.md) - 환경 관리
 12. [uv](python_uv.md) - Python 버전·가상환경 통합 관리
+13. [동시성](python_concurrency.md) - 스레드·프로세스 풀
+14. [HTTP 클라이언트](python_http_client.md) - API 호출, timeout, 재시도
+15. [테스트](python_testing.md) - pytest, unittest
+16. [디버깅·프로파일링](python_debugging_profiling.md) - pdb, cProfile, tracemalloc
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -249,6 +254,6 @@ logging.info("작업 시작")
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

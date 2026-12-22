@@ -34,7 +34,7 @@ INNER JOIN     LEFT JOIN      RIGHT JOIN     FULL OUTER JOIN
 | RIGHT JOIN      | 오른쪽 전체 + 왼쪽 일치 | 왼쪽 불일치 시 NULL   |
 | FULL OUTER JOIN | 양쪽 전체               | 불일치 시 양쪽 NULL   |
 | CROSS JOIN      | 카테시안 곱 (A행 × B행) | 없음                  |
-| SELF JOIN       | 같은 테이블 자기 참조   | 없음                  |
+| SELF JOIN       | 같은 테이블 자기 참조   | JOIN 방식에 따름      |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -329,6 +329,6 @@ SELECT * FROM category_tree ORDER BY depth, id;
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

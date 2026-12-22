@@ -31,7 +31,7 @@ sources:
 - 보존 기간은 `limits_config`의 `retention_period`(전체) 또는 `retention_stream`(선택자별)로 정합니다. `retention_stream` 규칙은 24시간 이상이어야 합니다.
 - 보존은 Compactor가 처리하며 `compactor.retention_enabled: true`가 필요하고, 인덱스 주기가 24h일 때만 동작합니다.
 - 이미지 기본 설정(`/etc/loki/local-config.yaml`)으로 띄우면 `/config`에서 `retention_enabled: false`, `retention_period: 0s`였습니다. 스키마는 `tsdb`·`filesystem`·`v13`, 인덱스 주기 `1d`.
-- 3.7.10 이미지에는 `cat` 같은 셸 도구가 없어 `docker exec`로 파일을 볼 수 없고, 실제 값은 HTTP `/config`로 확인했습니다.
+- 3.7.10 이미지에는 `cat` 같은 쉘 도구가 없어 `docker exec`로 파일을 볼 수 없고, 실제 값은 HTTP `/config`로 확인했습니다.
 
 ## 3. 컨테이너 시험 (2026-11-23)
 

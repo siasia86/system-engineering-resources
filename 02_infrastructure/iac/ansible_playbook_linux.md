@@ -110,7 +110,7 @@ ansible_remote_tmp=/tmp/.ansible/tmp
 - ansible.builtin.user:
     name: ansible
     shell: /bin/bash
-    groups: sudo
+    groups: sudo        # RedHat 계열은 wheel
     append: true
 
 # authorized_key는 ansible.posix 컬렉션 모듈 (ansible.builtin.authorized_key는 이 모듈로 재지정되는 이름)

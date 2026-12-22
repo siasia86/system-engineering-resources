@@ -54,7 +54,8 @@ Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
 MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
 # 양자 내성 키 교환: OpenSSH 9.0+ sntrup761x25519-sha512@openssh.com, 9.9+ mlkem768x25519-sha256(10.0부터 기본)
 # 지원하는 판이면 아래 KexAlgorithms 앞쪽에 추가 (10.1부터 양자 내성이 아닌 키 교환 시 클라이언트 경고)
-KexAlgorithms curve25519-sha256,diffie-hellman-group16-sha512
+# 지정하면 기본값(양자 내성 키 교환 포함)을 덮어쓰므로 기본값 유지를 권장. 꼭 제한할 때만 주석 해제
+# KexAlgorithms curve25519-sha256,diffie-hellman-group16-sha512
 ```
 
 🟡 reload 전에 접속이 끊기지 않는지 확인합니다. 2절의 공개 키 등록과 키 로그인 시험을 먼저 하고, 새 포트를 방화벽(SELinux 사용 시 `semanage port -a -t ssh_port_t -p tcp 2222` 포함)에서 허용하며, `AllowUsers`에 자신의 계정이 있는지 봅니다. 기존 세션을 닫지 않은 채 새 세션으로 로그인을 시험합니다.
@@ -174,7 +175,9 @@ google-authenticator
 # PAM 설정 (/etc/pam.d/sshd 상단에 추가)
 auth required pam_google_authenticator.so
 
-# sshd_config 수정 (OpenSSH 8.7+ 키 이름. 구버전은 ChallengeResponseAuthentication yes)
+# sshd_config 수정: 기존 KbdInteractiveAuthentication no 줄(1절 설정·배포판 기본값)을 yes로 바꿈
+# (아래에 덧붙이면 먼저 읽은 no가 적용돼 sshd -t가 실패함)
+# OpenSSH 8.7+ 키 이름. 구버전은 ChallengeResponseAuthentication yes
 KbdInteractiveAuthentication yes
 AuthenticationMethods publickey,keyboard-interactive
 ```

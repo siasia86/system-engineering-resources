@@ -246,8 +246,8 @@ if __name__ == "__main__":
 
 ```
 Input : a b c a b c a b c d
-                    ^ current position
-        <-- window -->
+              ^ current position
+        <---> window
 
 Output: a b c <length=6, distance=3> d
 
@@ -405,7 +405,7 @@ $ python3 -c "import zlib;print(hex(zlib.crc32(open('a.txt','rb').read())))"
 
 ### 압축 레벨
 
-`-1` 부터 `-9` 까지이며 기본값은 `-6` 입니다. 벤치마크에서 확인했듯 `-9` 는 압축 속도를 크게 희생하면서 크기는 소폭만 줄입니다.
+`-1` 부터 `-9` 까지이며 기본값은 `-6` 입니다. [9절](#9-도구-비교-벤치마크) 벤치마크에서 보듯 `-9` 는 압축 속도를 크게 희생하면서 크기는 소폭만 줄입니다.
 
 ### 한계
 

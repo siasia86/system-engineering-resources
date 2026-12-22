@@ -187,21 +187,21 @@ packer build file.hcl  # 빌드 실행
 
 boot_command는 VM 콘솔에 키스트로크를 전송합니다. 특수 키 표기:
 
-| 키              | 설명                         |
-|-----------------|------------------------------|
-| `<enter>`       | Enter 키                     |
-| `<tab>`         | Tab 키 (GRUB 편집 모드 진입) |
-| `<up>` `<down>` | 방향키 (메뉴 선택)           |
-| `<wait>`        | 1초 대기                     |
-| `<wait10>`      | 10초 대기                    |
-| `<wait30s>`     | 30초 대기                    |
-| `<esc>`         | Esc 키                       |
-| `<spacebar>`    | 스페이스바                   |
+| 키              | 설명                                                                 |
+|-----------------|----------------------------------------------------------------------|
+| `<enter>`       | Enter 키                                                             |
+| `<tab>`         | Tab 키 (isolinux BIOS 메뉴에서 커널 인자 편집. GRUB 메뉴 편집은 `e`) |
+| `<up>` `<down>` | 방향키 (메뉴 선택)                                                   |
+| `<wait>`        | 1초 대기                                                             |
+| `<wait10>`      | 10초 대기                                                            |
+| `<wait30s>`     | 30초 대기                                                            |
+| `<esc>`         | Esc 키                                                               |
+| `<spacebar>`    | 스페이스바                                                           |
 
 #### OS별 boot_command 패턴
 
 ```hcl
- # Rocky/RHEL Gen1 BIOS — GRUB 메뉴에서 tab으로 커널 파라미터 편집
+ # Rocky/RHEL 8·9 Gen1 BIOS — isolinux 부트 메뉴에서 tab으로 커널 파라미터 편집
 boot_command = ["<wait10><tab> inst.ks=cdrom:/dev/sr1:/ks.cfg<enter>"]
 
  # Ubuntu Gen2 UEFI — GRUB command line 진입
@@ -265,7 +265,7 @@ dnf install -y hyperv-daemons || true
 
 ### Ubuntu autoinstall (cloud-init)
 
-Ubuntu 20.04+ live-server ISO는 kickstart 대신 cloud-init autoinstall을 사용합니다.
+Ubuntu 20.04+ live-server ISO는 kickstart 대신 cloud-init autoinstall을 사용합니다. 4절 `boot_command`의 `{{ .HTTPIP }}`·`{{ .HTTPPort }}`를 쓰려면 `source` 블록에 `http_directory = "http"`를 넣습니다. 없으면 Packer의 HTTP 서버가 뜨지 않습니다.
 
 #### 필요 파일
 

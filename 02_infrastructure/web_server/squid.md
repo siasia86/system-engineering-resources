@@ -108,7 +108,7 @@ apt는 `/etc/apt/apt.conf.d/95proxy`에 `Acquire::http::Proxy "http://proxy.exam
 | 1    | 버전      | `squid -v`                                                             | 버전 번호                |
 | 2    | 설정 문법 | `squid -k parse`                                                       | 오류 없음                |
 | 3    | 허용 요청 | 내부 클라이언트에서 `curl -x http://<프록시>:3128 http://example.com/` | `200`                    |
-| 4    | 거부 요청 | 허용 목록 밖 도메인으로 같은 요청                                      | `403`                    |
+| 4    | 거부 요청 | (3절 도메인 목록 적용 시) 목록 밖 도메인 요청                          | `403`                    |
 | 5    | 외부 노출 | 외부에서 `nmap -sT -p 3128 <프록시 공인 주소>`                         | `filtered` 또는 `closed` |
 | 6    | 기록      | `tail /var/log/squid/access.log`                                       | 요청 기록                |
 

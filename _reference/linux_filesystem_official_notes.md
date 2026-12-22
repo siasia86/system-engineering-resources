@@ -91,7 +91,7 @@ sources:
 | 온라인 축소        | 미지원                                     | xfs.wiki.kernel.org |
 | reflink (CoW)      | 지원 (mkfs.xfs -m reflink=1, RHEL 8+ 기본) | docs.kernel.org/xfs |
 | 기본 블록 크기     | 4096 bytes                                 | mkfs.xfs 기본값     |
-| RHEL/Rocky 기본 FS | XFS (RHEL 7+)                              | Red Hat 릴리즈 노트 |
+| RHEL/Rocky 기본 FS | XFS (RHEL 7+)                              | Red Hat 릴리스 노트 |
 
 ## 4. Btrfs
 
@@ -114,7 +114,7 @@ sources:
 | RAID 레벨        | 0, 1, 10, 5/6 (5/6은 불안정)     | btrfs.readthedocs.io  |
 | 투명 압축        | zlib, lzo, zstd                  | docs.kernel.org/btrfs |
 | 온라인 확장/축소 | 둘 다 지원                       | btrfs.readthedocs.io  |
-| SUSE 기본 FS     | Btrfs (openSUSE 13.2+, SLES 12+) | SUSE 릴리즈 노트      |
+| SUSE 기본 FS     | Btrfs (openSUSE 13.2+, SLES 12+) | SUSE 릴리스 노트      |
 
 ## 5. 핵심 명령어
 
@@ -170,7 +170,7 @@ sources:
 fsck /dev/sdb          # 파일시스템 자동 감지 → fsck.<종류> 호출 (XFS의 fsck.xfs는 아무것도 안 하므로 xfs_repair를 직접 실행)
 fsck -t ext4 /dev/sdb  # 명시적 타입 지정
 fsck -A                # fstab의 모든 파일시스템 검사 (pass > 0)
-fsck -AR -y            # 부팅 시 자동 검사 (initscripts 사용)
+fsck -AR -M -y         # 부팅 시 자동 검사 (initscripts 사용). -M: 마운트된 파일시스템은 건너뜀
 ```
 
 ### e2fsck (ext2/ext3/ext4) 옵션
@@ -185,7 +185,7 @@ fsck -AR -y            # 부팅 시 자동 검사 (initscripts 사용)
 | `-p`            | 자동 복구 (안전한 것만, preen)      | 부팅 시 자동 fsck      |
 | `-v`            | 상세 출력                           |                        |
 | `-C 0`          | 진행률 표시 (fd 0은 화면 진행 막대) | 대용량 볼륨            |
-| `-D`            | 디렉토리 최적화 (re-indexing)       |                        |
+| `-D`            | 디렉터리 최적화 (re-indexing)       |                        |
 | `-b superblock` | 대체 superblock 사용                | primary 손상 시        |
 | `-B blocksize`  | 블록 크기 강제 지정                 |                        |
 | `-c`            | badblocks 검사 (시간 소요)          |                        |
@@ -222,7 +222,7 @@ fsck -AR -y            # 부팅 시 자동 검사 (initscripts 사용)
 | 32   | E2fsck canceled by user request      |
 | 128  | Shared library error                 |
 
-🟡 Exit code는 OR 합산입니다. 예: 1+2=3 → "에러 수정 + 재부팅 필요".
+🟡 Exit code는 OR 합산입니다. 예: 1+2=3 → "오류 수정 + 재부팅 필요".
 
 ### xfs_repair (XFS)
 

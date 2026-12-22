@@ -113,7 +113,7 @@ Verify:
 
 ### 일관성 증명
 
-일관성 증명(Consistency Proof)은 이전 트리가 현재 트리의 접두 부분이며 기존 항목이 변경·삭제되지 않았음을 검증합니다. RFC 9162의 Certificate Transparency는 append-only 로그가 과거 기록을 바꾸지 않았는지 확인하는 데 사용합니다.
+일관성 증명(Consistency Proof)은 이전 트리가 현재 트리의 접두 부분이며 기존 항목이 변경·삭제되지 않았음을 검증합니다. RFC 9162의 Certificate Transparency는 이 증명을 append-only 로그가 과거 기록을 바꾸지 않았는지 확인하는 데 사용합니다.
 
 ### 증명이 보장하지 않는 것
 
@@ -387,6 +387,6 @@ git diff-tree --no-commit-id --name-status -r 'HEAD^1' HEAD
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

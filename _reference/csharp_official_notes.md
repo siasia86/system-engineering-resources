@@ -139,7 +139,7 @@ sources:
 | 프로젝트 파일    | `.csproj` (MSBuild XML 기반)                                       | msbuild-props |
 | 패키지 관리자    | NuGet (`dotnet add package`)                                       | dotnet CLI    |
 | `dotnet new`     | 프로젝트 템플릿 생성 (console/web/classlib 등)                     | dotnet CLI    |
-| `dotnet build`   | 컴파일 + 출력 디렉토리 생성 (`bin/`)                               | dotnet CLI    |
+| `dotnet build`   | 컴파일 + 출력 디렉터리 생성 (`bin/`)                               | dotnet CLI    |
 | `dotnet run`     | 빌드 + 실행                                                        | dotnet CLI    |
 | `dotnet test`    | 테스트 실행 (xUnit/NUnit/MSTest 지원)                              | dotnet CLI    |
 | `dotnet publish` | 배포용 출력 생성 (self-contained 가능)                             | dotnet CLI    |

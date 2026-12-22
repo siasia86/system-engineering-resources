@@ -269,14 +269,15 @@ uv의 대체 도구 표, 시스템 Python을 바꾸지 않는 설치, 프로젝�
 
 ```bash
 # 설치 (공식 독립 설치기. PEP 668 배포판은 venv 밖 pip install이 막힘)
+# 서버·공용 계정에서는 uv 문서 4절의 sha256 대조 설치를 권장
 curl -LsSf https://astral.sh/uv/install.sh | sh
 # pipx install uv                     # 또는 PyPI에서 격리 설치
 
-# 가상환경 생성 (pip보다 10~100배 빠름)
+# 가상환경 생성
 uv venv .venv
 source .venv/bin/activate
 
-# 패키지 설치
+# 패키지 설치 (pip보다 10~100배 빠름: uv 공식 설명)
 uv pip install requests pyyaml
 uv pip install -r requirements.txt
 

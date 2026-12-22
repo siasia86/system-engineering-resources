@@ -281,6 +281,8 @@ project/
 # scripts/lint-arch.sh — Architecture boundary linter
 set -euo pipefail
 
+[ -d src ] || { echo "ERROR: src/ not found" >&2; exit 1; }
+
 # Detect cross-domain direct imports
 VIOLATIONS=$(grep -rn "from.*domains/" src/ \
   | grep -v "from.*domains/shared" \
