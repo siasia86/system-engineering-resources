@@ -5,7 +5,7 @@ tags:
   - openbao
   - vault
   - secrets
-last_checked: 2026-12-21
+last_checked: 2026-12-22
 sources:
   - https://openbao.org/
   - https://github.com/openbao/openbao/releases
@@ -21,7 +21,17 @@ sources:
   - https://openbao.org/docs/commands/
   - https://openbao.org/docs/api/libraries/
   - https://openbao.org/docs/concepts/dev-server/
+  - https://openbao.org/docs/audit/
+  - https://openbao.org/docs/api/auth/approle/
+  - https://openbao.org/docs/concepts/seal/
   - https://openssf.org/blog/2025/06/17/openbao-joins-the-openssf-to-advance-secure-secrets-management-in-open-source/
+
+## 운영 확인 항목 (v2.7.4 문서 원본, 2026-12-22)
+
+- Seal 개념: 서버는 시작하면 sealed 상태.
+- AppRole API: `secret_id_bound_cidrs`는 로그인할 수 있는 주소를 제한. `secret-id/destroy`·`secret-id-accessor/destroy`로 폐기.
+- Audit: 켜진 장치가 모두 기록하지 못하면 요청에 응답하지 않음. 비차단 실패는 하나라도 기록하면 처리하지만, 차단(blocking) 실패가 있으면 풀릴 때까지 요청이 멈춤.
+
 ---
 
 # OpenBao 공식 문서 참조 노트

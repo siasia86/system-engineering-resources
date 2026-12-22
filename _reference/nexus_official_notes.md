@@ -7,9 +7,14 @@ tags:
   - artifact-repository
   - docker-registry
   - rest-api
-last_checked: 2026-11-24
+last_checked: 2026-12-22
 sources:
   - https://help.sonatype.com/en/sonatype-nexus-repository-3-98-0-release-notes.html
+  - https://help.sonatype.com/en/sonatype-nexus-repository-3-99-0-release-notes.html
+  - https://help.sonatype.com/en/download.html
+  - https://help.sonatype.com/en/configuring-the-runtime-environment.html
+  - https://help.sonatype.com/en/run-as-a-service.html
+  - https://help.sonatype.com/en/raw-repositories.html
   - https://hub.docker.com/r/sonatype/nexus3
   - https://raw.githubusercontent.com/sonatype/docker-nexus3/main/README.md
   - https://help.sonatype.com/en/nexus-repository-tiers-and-feature-availability.html
@@ -115,3 +120,11 @@ sources:
 
 - `restore-from-backup` 디렉터리 방식은 기동 로그로 동작을 확인했지만 이번에 확인한 공식 복원 절차에는 나오지 않습니다. 문서에는 공식 절차(`db` 교체)를 적었습니다.
 - 원격 측정 확인(`/v1/system/mandatory-telemetry-acknowledgement`)은 별도 동의라서 시험하지 않았습니다.
+
+## 7. Linux 번들 설치 (3.99, 2026-12-22)
+
+- 3.99.0(2026-12-01)·3.99.1(12-08)·3.99.2(12-10). 3.99.0부터 Java 25 필요. 다운로드 파일은 `nexus-3.99.2-01-linux-x86_64.tar.gz`와 `.sha256`.
+- 메모리는 `$install-dir/bin/nexus.vmoptions`의 `-Xms`·`-Xmx`·`-XX:MaxDirectMemorySize` 세 값. 3.78부터 컨테이너 이미지에는 이 파일 대신 `INSTALL4J_ADD_VM_PARAMS`를 씀.
+- 공식 systemd 예시는 `Type=forking`, `bin/nexus start`·`stop`.
+- raw 저장소 문서: MIME 형식 문제가 있으면 Strict Content Type Validation을 끄라고 안내.
+- 관찰(별도 시험 환경, 공식 근거 아님): 번들에서 `INSTALL4J_ADD_VM_PARAMS` 값 뒤에 `nexus.vmoptions` 값이 붙음, `run` 실행의 정상 종료 코드 143, gzip 형식 Vagrant box의 400.

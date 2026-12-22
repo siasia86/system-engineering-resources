@@ -350,6 +350,39 @@ sudo cp -a /var/lib/rancher/k3s/server/token ~/k3s-backup-token
 sudo k3s etcd-snapshot save --name k3s-snapshot
 ```
 
+### 서비스 서버로 둘 때
+
+단일 노드를 사내 서비스용으로 둘 때 확인하는 항목입니다.
+
+**열린 포트.** 6443(API)·10250(kubelet)·8472/udp(Flannel VXLAN)는 노드 사이에서만 필요합니다. 바깥에서 443만 쓰면 네트워크 방화벽(보안 그룹 등)에서 443만 허용하고, **다른 서버에서** 22·80·6443·10250·NodePort(30000~32767)가 막히는지 확인합니다. ServiceLB와 NodePort는 iptables 규칙으로 트래픽을 넘기므로 호스트 방화벽 설정만 보고 막혔다고 판단하지 않습니다. k3s 공식 문서는 `ufw`를 끄도록 권하며, 켜 두면 6443과 Pod(`10.42.0.0/16`)·Service(`10.43.0.0/16`) 대역 허용이 필요합니다.
+
+**Secret 저장 암호화.** 처음 설치할 때 켭니다. 이미 설치한 서버는 설정을 더한 뒤 다시 시작해야 합니다.
+
+```yaml
+# /etc/rancher/k3s/config.yaml
+secrets-encryption: true
+```
+
+```bash
+sudo k3s secrets-encrypt status      # Encryption Status: Enabled
+```
+
+**사설 레지스트리와 사설 CA.** `/etc/rancher/k3s/registries.yaml`에 적고 k3s를 다시 시작합니다. 이미지를 받는 모든 노드에 둡니다.
+
+```yaml
+# /etc/rancher/k3s/registries.yaml
+mirrors:
+  registry.example.com:
+    endpoint:
+      - "https://registry.example.com"
+configs:
+  registry.example.com:
+    tls:
+      ca_file: /etc/rancher/k3s/registry-ca.crt
+```
+
+**`kubectl apply`의 변경 판정.** 자동화 도구가 `configured` 출력으로 변경 여부를 정할 때, Secret에 `stringData`를 쓰면 값이 같아도 매번 `configured`가 나온 관찰이 있습니다(v1.37.4+k3s1). `data`(base64)를 쓰면 `unchanged`였습니다. 큰 정의는 `kubectl diff -f <파일>`로 먼저 비교합니다(차이가 있으면 종료 코드 1).
+
 ### 주의사항
 
 🟡 단일 노드 SQLite 구성은 HA가 아닙니다. 프로덕션에서는 임베디드 etcd 또는 외부 데이터스토어를 사용합니다.
@@ -375,6 +408,8 @@ sudo k3s etcd-snapshot save --name k3s-snapshot
 - k3s Requirements: [docs.k3s.io/installation/requirements](https://docs.k3s.io/installation/requirements) — ★★★☆☆
 - k3s Networking Services (Traefik 비활성화): [docs.k3s.io/networking/networking-services](https://docs.k3s.io/networking/networking-services) — ★★★☆☆
 - k3s Backup and Restore: [docs.k3s.io/datastore/backup-restore](https://docs.k3s.io/datastore/backup-restore) — ★★★☆☆ (확인일 2026-11-16)
+- k3s Secrets Encryption: [docs.k3s.io/security/secrets-encryption](https://docs.k3s.io/security/secrets-encryption) — ★★★☆☆ (확인일 2026-12-22)
+- k3s Private Registry: [docs.k3s.io/installation/private-registry](https://docs.k3s.io/installation/private-registry) — ★★★☆☆ (확인일 2026-12-22)
 - Longhorn Releases (1.12 안정판): [github.com/longhorn/longhorn](https://github.com/longhorn/longhorn#releases) — ★★★☆☆ (확인일 2026-11-16)
 - [kubernetes_basic.md](./kubernetes_basic.md)
 

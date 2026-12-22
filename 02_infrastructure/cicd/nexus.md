@@ -4,6 +4,7 @@
 빌드 결과물(jar·whl·컨테이너 이미지 등)을 보관하고, 외부 패키지 저장소(Maven Central·PyPI·Docker Hub)를 대신 받아 캐시하는 저장소 관리자입니다. 이 문서만으로 Docker 설치 → 초기 설정 → 저장소 만들기 → 클라이언트 연결 → 백업·정리 → 검증까지 따라 할 수 있게 썼습니다.
 
 - 기준 버전: Sonatype Nexus Repository 3.98.3 Community Edition (2026-11-24 확인)
+- 2.3절(Linux 번들·systemd)과 6.2절의 정지 백업은 3.99.2 기준(2026-12-22 공식 문서 대조). 이 저장소에서 실행하지 않았고, 다른 시험 환경(Ubuntu 24.04 VM)의 한 번 설치 관찰을 함께 적음
 - 예제 시험: 2026-11-24, `sonatype/nexus3:latest`(3.98.3-01) 컨테이너로 확인. H2 단독 기동과 PostgreSQL 17 연결(2.2절 환경 변수, Compose 파일 자체는 미실행), 3절 초기 설정, 4.1~4.3절 저장소 생성(4.2절 `pypi-hosted` 생성 명령은 나중에 더해 실행하지 않음), 5.1절 raw, pip 받기, Docker 올리기(crane), 6.1~6.2절 작업과 복원을 실행. Maven·twine·`docker login`, 클라우드 blob, LDAP, HTTPS 앞단은 시험하지 않았음
 
 ## 목차
@@ -135,6 +136,79 @@ docker compose logs nexus | grep -E 'edition|data store configuration'
 
 DB 연결 설정은 환경 변수 → JVM 인수(`-Dnexus.datastore.nexus.*`) → `/nexus-data/etc/fabric/nexus-store.properties` 순으로 우선합니다.
 
+### 2.3 Linux 번들 설치 (systemd)
+
+컨테이너 없이 배포 압축 파일로 설치합니다. 압축 파일에는 Java가 함께 들어 있습니다(3.99.x는 Java 25). 내장 H2를 쓰는 단일 서버 기준입니다.
+
+```bash
+sudo useradd --system --home-dir /opt/sonatype --shell /usr/sbin/nologin nexus
+curl -fLO https://download.sonatype.com/nexus/3/nexus-3.99.2-01-linux-x86_64.tar.gz
+curl -fLO https://download.sonatype.com/nexus/3/nexus-3.99.2-01-linux-x86_64.tar.gz.sha256
+echo "$(awk '{print $1}' nexus-3.99.2-01-linux-x86_64.tar.gz.sha256)  nexus-3.99.2-01-linux-x86_64.tar.gz" | sha256sum -c -
+
+sudo mkdir -p /opt/sonatype
+sudo tar -xzf nexus-3.99.2-01-linux-x86_64.tar.gz -C /opt/sonatype   # nexus-3.99.2-01/ 과 sonatype-work/
+sudo ln -s /opt/sonatype/nexus-3.99.2-01 /opt/sonatype/nexus
+sudo chown -R nexus:nexus /opt/sonatype/nexus-3.99.2-01 /opt/sonatype/sonatype-work
+```
+
+메모리는 `bin/nexus.vmoptions`에서 정합니다. `-Xms`·`-Xmx`·`-XX:MaxDirectMemorySize` 세 값을 함께 바꾸고 `-Xms`와 `-Xmx`는 같게 둡니다.
+
+```bash
+sudo sed -i -E 's/^-Xms.*/-Xms4g/; s/^-Xmx.*/-Xmx4g/; s/^-XX:MaxDirectMemorySize=.*/-XX:MaxDirectMemorySize=4g/' \
+  /opt/sonatype/nexus/bin/nexus.vmoptions
+```
+
+번들 설치에서 `INSTALL4J_ADD_VM_PARAMS`로 준 heap 값은 뒤에 붙는 `nexus.vmoptions` 값에 밀려 적용되지 않은 관찰이 있습니다. 파일을 고치고 기동 뒤 실제 인수를 확인합니다. 업그레이드하면 새 설치 디렉터리의 파일이 기본값이므로 다시 고칩니다.
+
+```ini
+# /etc/systemd/system/nexus.service
+[Unit]
+Description=Sonatype Nexus Repository
+After=network.target
+
+[Service]
+Type=simple
+User=nexus
+LimitNOFILE=65536
+ExecStart=/opt/sonatype/nexus/bin/nexus run
+SuccessExitStatus=143
+Restart=on-failure
+TimeoutSec=600
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now nexus
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8081/service/rest/v1/status/writable   # 200 (몇 분 걸림)
+ps -o args= -u nexus | tr ' ' '\n' | grep -E '^-Xm|MaxDirect'                                   # 뒤에 나온 값이 적용됨
+```
+
+- 공식 문서의 systemd 예시는 `Type=forking`과 `nexus start`·`stop`을 씁니다. 위처럼 `run`을 직접 실행하면 정상 종료의 종료 코드가 143(SIGTERM)이라 `SuccessExitStatus=143`이 없으면 systemd가 실패로 기록합니다.
+- 초기 비밀번호는 `/opt/sonatype/sonatype-work/nexus3/admin.password`에 있고, 3절의 설정은 같습니다(`docker exec nexus cat` 대신 `sudo cat`).
+
+TLS는 앞단 리버스 프록시에서 끝냅니다. 8081을 바깥에 열지 않으려면 `sonatype-work/nexus3/etc/nexus.properties`에 `application-host=127.0.0.1`을 두고 다시 시작합니다.
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name nexus.example.com;
+    ssl_certificate     /etc/nginx/tls/nexus.crt;
+    ssl_certificate_key /etc/nginx/tls/nexus.key;
+    client_max_body_size 0;
+
+    location / {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -203,6 +277,8 @@ curl -fsS -u "$AUTH" -H 'Content-Type: application/json' \
 ```
 
 `writePolicy`는 `allow`(덮어쓰기 허용), `allow_once`(한 번만, 릴리스 저장소에 맞음), `deny`(읽기 전용)입니다.
+
+`strictContentTypeValidation`이 켜져 있으면 확장자와 내용 형식이 다르게 판정되는 파일이 거부될 수 있습니다. 예를 들어 gzip 형식의 Vagrant box를 raw 저장소에 올리면 400이 난 관찰이 있습니다. 그런 파일을 담는 저장소만 `false`로 두고, 받는 쪽에서 SHA-256으로 확인합니다.
 
 ### 4.2 PyPI proxy와 group
 
@@ -368,6 +444,17 @@ docker exec nexus ls -l /nexus-data/backup                   # nexus-<날짜-시
 3. 같은 시점의 blob 저장소와 노드 ID를 같은 위치로 복원합니다.
 4. 시작한 뒤 `status/writable`, 저장소 목록, 파일 받기를 확인합니다. DB와 blob 시점이 어긋나면 복구(reconcile) 작업을 실행합니다.
 
+번들 설치의 정지 백업은 서비스를 멈추고 `sonatype-work`(DB·blob·노드 ID)를 한 번에 묶습니다. 멈춘 동안 저장소를 쓸 수 없습니다.
+
+```bash
+sudo systemctl stop nexus
+sudo sh -c 'umask 077; tar -C /opt/sonatype -czf /var/backups/nexus-$(date +%F).tar.gz sonatype-work'
+sudo systemctl start nexus
+```
+
+- 묶음에는 저장소의 모든 파일과 설정·암호화 자료가 들어 있으므로 `600`으로 두고 서버 밖으로 복사합니다.
+- 복원 시험은 별도 서버나 별도 디렉터리에 풀어서 합니다. 같은 서버에서 할 때는 시험 인스턴스가 운영 `sonatype-work`를 읽지 못하게 막은 상태로 띄우고, 저장소 목록·파일 목록·이미지 digest를 원본과 비교합니다.
+
 ### 6.3 상태 감시
 
 | 경로                                   | 의미                                       | 인증   |
@@ -420,6 +507,9 @@ docker exec nexus ls -l /nexus-data/backup                   # nexus-<날짜-시
 | 기동 실패, 데이터 디렉터리 권한 오류                                | 호스트 디렉터리 소유자가 UID 200이 아님                  | `chown -R 200:200 <디렉터리>`                            |
 | DB가 읽기 전용, `status/writable` 503                               | 빈 디스크 4GB 미만                                       | 공간 확보, 정리 정책·압축 작업 점검                      |
 | CE에서 새 컴포넌트가 안 올라감                                      | 사용량 한도(40,000개·하루 100,000건) 초과                | 정리로 줄이거나 Pro 검토                                 |
+| raw 저장소 올리기 400, 파일은 정상                                  | 엄격한 형식 검사(strict content type)                    | 그 저장소만 검사를 끄고 SHA-256으로 확인                 |
+| 번들 설치에서 heap이 지정한 값과 다름                               | `nexus.vmoptions` 값이 뒤에 붙음                         | 2.3절대로 파일 수정                                      |
+| 정지했는데 systemd에 `failed`, 종료 코드 143                        | SIGTERM 종료                                             | `SuccessExitStatus=143`                                  |
 | proxy 저장소가 받지 못함                                            | 외부 연결 차단, 원격 저장소 자동 차단(autoBlock)         | 나가는 HTTPS·프록시 설정 확인, 저장소 상태에서 차단 해제 |
 | `docker push`가 큰 층에서 실패                                      | 앞단 프록시의 본문 크기·시간 제한                        | 리버스 프록시 제한 해제, 시간 제한 연장                  |
 
@@ -444,6 +534,8 @@ docker exec nexus ls -l /nexus-data/backup                   # nexus-<날짜-시
 - Sonatype Help: [Install with a PostgreSQL Database](https://help.sonatype.com/en/install-nexus-repository-with-a-postgresql-database.html) · [Backup and Restore H2](https://help.sonatype.com/en/configure-and-run-the-backup-task.html) — ★★★☆☆
 - Sonatype Help: [Docker Registry](https://help.sonatype.com/en/docker-registry.html) · [Docker Authentication](https://help.sonatype.com/en/docker-authentication.html) — ★★★☆☆
 - Sonatype Help: [Status API](https://help.sonatype.com/en/status-api.html) · [Components API](https://help.sonatype.com/en/components-api.html) · [Cleanup Policies](https://help.sonatype.com/en/cleanup-policies.html) — ★★★☆☆
+- Sonatype Help: [Download](https://help.sonatype.com/en/download.html) · [Configuring the Runtime Environment](https://help.sonatype.com/en/configuring-the-runtime-environment.html) · [Run as a Service](https://help.sonatype.com/en/run-as-a-service.html) — ★★★☆☆
+- Sonatype Help: [3.99.0 – 3.99.2 Release Notes](https://help.sonatype.com/en/sonatype-nexus-repository-3-99-0-release-notes.html) · [Raw Repositories](https://help.sonatype.com/en/raw-repositories.html) — ★★★☆☆
 - GitHub: [sonatype/docker-nexus3](https://github.com/sonatype/docker-nexus3) — 이미지 README, 3.98.3 확인 2026-11-24 — ★★★☆☆
 
 ---

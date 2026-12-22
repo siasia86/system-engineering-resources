@@ -3,13 +3,13 @@
 
 ## 목차
 
-| 단계 | 섹션                                                                                                 |
-|------|------------------------------------------------------------------------------------------------------|
-| 기본 | [1. 개요](#1-개요) / [2. Vault와의 관계](#2-vault와의-관계)                                          |
-| 비교 | [3. Vault와 달라진 점](#3-vault와-달라진-점) / [4. 호환성](#4-호환성)                                |
-| 구성 | [5. 설치](#5-설치) / [6. Storage와 Seal 선택](#6-storage와-seal-선택) / [7. 빠른 시작](#7-빠른-시작) |
-| 운영 | [8. Vault에서 옮기기](#8-vault에서-옮기기) / [9. 도입 판단 기준](#9-도입-판단-기준)                  |
-| 참고 | [10. 관련 문서](#10-관련-문서) / [11. 용어 정리](#11-용어-정리)                                      |
+| 단계 | 섹션                                                                                                                                   |
+|------|----------------------------------------------------------------------------------------------------------------------------------------|
+| 기본 | [1. 개요](#1-개요) / [2. Vault와의 관계](#2-vault와의-관계)                                                                            |
+| 비교 | [3. Vault와 달라진 점](#3-vault와-달라진-점) / [4. 호환성](#4-호환성)                                                                  |
+| 구성 | [5. 설치](#5-설치) / [6. Storage와 Seal 선택](#6-storage와-seal-선택) / [7. 빠른 시작](#7-빠른-시작)                                   |
+| 운영 | [8. Vault에서 옮기기](#8-vault에서-옮기기) / [9. 도입 판단 기준](#9-도입-판단-기준) / [10. 운영에서 확인할 것](#10-운영에서-확인할-것) |
+| 참고 | [11. 관련 문서](#11-관련-문서) / [12. 용어 정리](#12-용어-정리)                                                                        |
 
 ---
 
@@ -247,7 +247,38 @@ read -rsp 'Password: ' PW; echo; printf '%s' "$PW" | bao write auth/userpass/use
 
 ---
 
-## 10. 관련 문서
+## 10. 운영에서 확인할 것
+
+Shamir Seal과 AppRole을 쓰는 서버에서 놓치기 쉬운 항목입니다. 2.7.4 시험 환경의 관찰을 공식 문서와 맞춰 적었습니다(2026-12-22). 이 저장소에서는 실행하지 않았습니다.
+
+### 재시작하면 봉인됩니다
+
+서비스나 서버를 다시 시작하면 OpenBao는 봉인 상태로 뜹니다. systemd가 자동 시작해도 사람이 Unseal하기 전에는 Secret을 읽을 수 없습니다. 봉인 상태를 감시하고, Unseal 담당자와 절차를 정해 둡니다. 자동 Unseal은 [6절](#6-storage와-seal-선택)의 Seal 방식을 봅니다.
+
+### AppRole secret_id 교체
+
+- 옛 `secret_id`를 폐기(`secret-id/destroy` 또는 `secret-id-accessor/destroy`)하면 그 값으로는 로그인할 수 없습니다(400).
+- **이미 발급된 token은 남습니다.** 바로 끊어야 하면 token도 폐기합니다(`bao token revoke -accessor <accessor>`). 폐기한 token의 요청은 403입니다.
+
+### 로그인 주소 제한
+
+`secret_id_bound_cidrs`를 두면 목록 밖 주소의 로그인은 400입니다. 교체 도구가 있는 서버가 목록 밖이면 새 `secret_id`로 로그인해 보는 확인을 할 수 없으므로, 실제 사용하는 서버에서 확인한 뒤 옛 값을 폐기하는 순서를 따로 정합니다.
+
+### 감사 장치는 두 개 이상
+
+| 상황                                          | 결과                         |
+|-----------------------------------------------|------------------------------|
+| 켜진 감사 장치가 모두 기록에 실패             | 요청에 응답하지 않음         |
+| 여러 장치 중 일부가 오류를 내며 실패          | 하나라도 기록하면 요청 처리  |
+| 어떤 장치의 쓰기가 끝나지 않고 멈춤(blocking) | 풀릴 때까지 요청이 함께 멈춤 |
+
+장치를 두 개 두면 한쪽 디스크·권한 오류에는 견디지만, 네트워크 대상이 응답 없이 멈추는 경우까지 막지는 못합니다. 감사 로그의 디스크 여유와 기록 지연을 감시합니다.
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 11. 관련 문서
 
 - OpenBao 고유 개념(Storage·Seal·플러그인·Namespaces·선언형 구성): [OpenBao 개념](openbao_concepts.md)
 - 단일 서버 따라 하는 설치: [OpenBao 설치 가이드](openbao_install.md)
@@ -257,7 +288,7 @@ read -rsp 'Password: ' PW; echo; printf '%s' "$PW" | bao write auth/userpass/use
 - Kubernetes에서 외부 Secret 저장소 연결: [Kubernetes 시크릿 관리](../cloud/kubernetes_secrets_management.md)
 - 공식 문서 검증 노트: [_reference/openbao_official_notes.md](../../_reference/openbao_official_notes.md)
 
-## 11. 용어 정리
+## 12. 용어 정리
 
 | 용어                  | 정의                                                                       |
 |-----------------------|----------------------------------------------------------------------------|
@@ -286,6 +317,8 @@ read -rsp 'Password: ' PW; echo; printf '%s' "$PW" | bao write auth/userpass/use
 - 이전 방침: [openbao.org/community/policies/migration](https://openbao.org/community/policies/migration/) — ★★★☆☆
 - 플러그인 방침: [openbao.org/community/policies/plugins](https://openbao.org/community/policies/plugins/) — ★★★☆☆
 - Vault CE에서 옮기기: [openbao.org/docs/guides/migration](https://openbao.org/docs/guides/migration/) — ★★★☆☆
+- Audit Device(막힌 장치의 동작): [openbao.org/docs/audit](https://openbao.org/docs/audit/) — ★★★☆☆
+- AppRole API: [openbao.org/docs/api/auth/approle](https://openbao.org/docs/api/auth/approle/) — ★★★☆☆
 - dev 서버: [openbao.org/docs/concepts/dev-server](https://openbao.org/docs/concepts/dev-server/) — ★★★☆☆
 - OpenSSF 이관 발표(2025-06-17): [openssf.org](https://openssf.org/blog/2025/06/17/openbao-joins-the-openssf-to-advance-secure-secrets-management-in-open-source/) — ★★★☆☆
 

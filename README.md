@@ -200,6 +200,8 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 
 | 문서                                                                                       | 설명                                                  |
 |--------------------------------------------------------------------------------------------|-------------------------------------------------------|
+| [Ascender 설치](02_infrastructure/cicd/ascender_install.md)                                | k3s 단일 서버, Operator, TLS                          |
+| [Ascender 가이드](02_infrastructure/cicd/ascender_guide.md)                                | AWX 계열 웹 UI, 승인, 비밀값 연결                     |
 | [Jenkins 설치](02_infrastructure/cicd/jenkins_install.md)                                  | 설치, 플러그인, 초기 설정                             |
 | [Jenkins Pipeline](02_infrastructure/cicd/jenkins_pipeline.md)                             | Declarative/Scripted                                  |
 | [GitHub Actions](02_infrastructure/cicd/github_actions.md)                                 | 워크플로, Runner                                      |

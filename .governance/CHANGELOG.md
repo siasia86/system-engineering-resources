@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- DO-18 Ascender 문서 신규와 Nexus·k3s·OpenBao 보강 (2026-12-22, 다른 세션의 직접 요청, 이 세션 사용자 확인 "모두 진행"): [Ascender 설치](../02_infrastructure/cicd/ascender_install.md)·[가이드](../02_infrastructure/cicd/ascender_guide.md)·[검증 노트](../_reference/ascender_official_notes.md)를 새로 씀. 25.7.1 Operator의 새 설치 결함은 공식 저장소 원본과 issue·PR로 확인하고 고친 이미지를 만드는 절차를 둠. [Nexus](../02_infrastructure/cicd/nexus.md)에 Linux 번들·systemd·정지 백업, [k3s](../02_infrastructure/containers/k3s.md)에 서비스 서버 점검, [OpenBao 가이드](../04_security/hardening/openbao_guide.md)에 운영 확인 절을 더함. 설치 명령은 실행하지 않았고, 동작 관찰은 요청 쪽 시험 환경의 것으로 구분해 적음. 요청 쪽이 이어 보낸 승인 흐름·재부팅·secret_id 교체·백업 완료 관찰을 반영하고, 소스와 Django 문서를 근거로 설치 예시에 `CSRF_TRUSTED_ORIGINS`를 더함
 - 옮김 기록 `backup_tools_comparison.md` 행 닫음 (2026-12-22, 사용자 결정 "링크 고치기"): 비공개 저장소 문서의 옛 경로 링크 2건을 그 저장소에서 새 경로로 고치고 [옮김 기록](MOVED.md) 행을 정리됨으로 바꿈. [TODO](TODO.md)의 결정 행 삭제
 - 관리 기록 정리 (2026-12-22, 05 총괄 요청): [옮김 기록](MOVED.md)의 `tcpdump_examples.md` 행을 정리됨으로 닫고 `backup_tools_comparison.md` 행은 옛 링크 2건이 있어 열어 둠. [인계](HANDOFF.md)의 기준·최근 완료·대기 결정·승인 범위를 현재 상태로 고치고, [TODO](TODO.md)에 결정 1건과 대기 1건을 더하고, [적용 기록](APPLICATION.md)에 지침 병합과 검사 설정 교체를 추가. 지침 변경과 파일 삭제는 없음
 - 검사 설정 공통 허용식 교체 (2026-12-22, `d4e94b2`): `.gitleaks.toml`의 공통 구간 9개 식을 공통 원본의 12개 전체 일치 식으로 바꿔, 자리표시자를 일부로 포함한 값이 통과하지 않게 함. 현장 구간은 그대로. gitleaks 8.30.1 이력 12건(교체 전과 같음)·현재 파일 0건, CI 성공
