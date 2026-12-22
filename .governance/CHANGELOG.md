@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- DO-18 Ascender 복원 관찰 반영 (2026-12-22, 요청 세션의 시험 결과 알림): [Ascender 설치](../02_infrastructure/cicd/ascender_install.md) 9절에 복원 순서·`AscenderRestore` 예시·시험 결과를 더하고 [검증 노트](../_reference/ascender_official_notes.md)를 맞춤. 필드 이름·백업 파일 이름·기본 Secret 이름은 25.7.1 Operator 소스로 대조함. 문서의 명령과 YAML은 실행하지 않았고, 브라우저 로그인·다른 클러스터 복원·업그레이드는 미확인
 - DO-18 Ascender 문서 신규와 Nexus·k3s·OpenBao 보강 (2026-12-22, 다른 세션의 직접 요청, 이 세션 사용자 확인 "모두 진행"): [Ascender 설치](../02_infrastructure/cicd/ascender_install.md)·[가이드](../02_infrastructure/cicd/ascender_guide.md)·[검증 노트](../_reference/ascender_official_notes.md)를 새로 씀. 25.7.1 Operator의 새 설치 결함은 공식 저장소 원본과 issue·PR로 확인하고 고친 이미지를 만드는 절차를 둠. [Nexus](../02_infrastructure/cicd/nexus.md)에 Linux 번들·systemd·정지 백업, [k3s](../02_infrastructure/containers/k3s.md)에 서비스 서버 점검, [OpenBao 가이드](../04_security/hardening/openbao_guide.md)에 운영 확인 절을 더함. 설치 명령은 실행하지 않았고, 동작 관찰은 요청 쪽 시험 환경의 것으로 구분해 적음. 요청 쪽이 이어 보낸 승인 흐름·재부팅·secret_id 교체·백업 완료 관찰을 반영하고, 소스와 Django 문서를 근거로 설치 예시에 `CSRF_TRUSTED_ORIGINS`를 더함
 - 옮김 기록 `backup_tools_comparison.md` 행 닫음 (2026-12-22, 사용자 결정 "링크 고치기"): 비공개 저장소 문서의 옛 경로 링크 2건을 그 저장소에서 새 경로로 고치고 [옮김 기록](MOVED.md) 행을 정리됨으로 바꿈. [TODO](TODO.md)의 결정 행 삭제
 - 관리 기록 정리 (2026-12-22, 05 총괄 요청): [옮김 기록](MOVED.md)의 `tcpdump_examples.md` 행을 정리됨으로 닫고 `backup_tools_comparison.md` 행은 옛 링크 2건이 있어 열어 둠. [인계](HANDOFF.md)의 기준·최근 완료·대기 결정·승인 범위를 현재 상태로 고치고, [TODO](TODO.md)에 결정 1건과 대기 1건을 더하고, [적용 기록](APPLICATION.md)에 지침 병합과 검사 설정 교체를 추가. 지침 변경과 파일 삭제는 없음

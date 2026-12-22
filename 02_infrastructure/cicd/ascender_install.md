@@ -8,7 +8,8 @@ Ascender(AWX를 바탕으로 만든 Ansible 웹 UI·API)를 Linux 서버 한 대
 > - 25.7.1 Operator 이미지는 새 설치에서 관리자 계정이 만들어지지 않는 결함이 있어, 이 문서는 고친 이미지를 직접 만들어 씁니다([4절](#4-operator-이미지-고치기)). 새 판이 나왔으면 [릴리스 목록](https://github.com/ctrliq/ascender-operator/releases)을 먼저 확인합니다.
 > - 같은 구성(k3s 단일 노드, 고친 Operator 이미지, PostgreSQL 18, Traefik 443)은 Ubuntu 24.04 VM(4 vCPU·8GB)에서 한 번 설치에 성공한 관찰이 있습니다. 이 문서의 명령을 그대로 실행해 확인한 것은 아니므로 버려도 되는 시험 VM에서 먼저 따라 합니다.
 > - 같은 시험에서 재부팅 뒤 34초 만에 API가 응답하고 작업 1건이 성공한 것(한 번), `AscenderBackup`이 약 1분에 끝나고 서버 밖 사본의 SHA-256과 DB 목록이 맞은 것을 관찰했습니다.
-> - 확인하지 않음: 브라우저 로그인, 백업 복원, 업그레이드
+> - 같은 시험에서 네임스페이스를 지운 뒤 백업으로 되살리는 복원이 한 번 성공한 것을 관찰했습니다([9절 복원](#복원)).
+> - 확인하지 않음: 브라우저 로그인, 다른 클러스터로의 복원, 업그레이드
 
 ## 목차
 
@@ -263,7 +264,42 @@ spec:
 
 - 시험 관찰에서는 약 1분에 끝났습니다. `sudo k3s kubectl -n ascender get ascenderbackup <이름> -o yaml`의 상태를 확인합니다.
 - 백업이 같은 서버의 디스크에 남으므로 서버 밖으로 복사합니다. 백업에는 암호화 키가 들어 있어 접근 권한을 좁힙니다.
-- 복원은 `AscenderRestore` 리소스를 씁니다. 25.7.1에는 dump가 다 들어간 뒤에도 `pg_restore` 단계가 141로 실패해 복원이 반복될 수 있는 문제([ascender-operator#85](https://github.com/ctrliq/ascender-operator/issues/85), 확인일 현재 열림)가 있습니다. **복원을 시험해 보기 전에는 백업이 있다고 보지 않습니다.**
+- 복원은 `AscenderRestore` 리소스를 씁니다. **복원을 시험해 보기 전에는 백업이 있다고 보지 않습니다.**
+
+### 복원
+
+아래 순서는 k3s 단일 노드, 같은 클러스터, 같은 판(25.7.1)에서 네임스페이스를 지운 뒤 되살린 시험 한 번의 관찰입니다. 이 문서의 명령과 YAML을 그대로 실행해 확인한 것은 아닙니다. **네임스페이스를 지우면 DB와 백업 PVC가 함께 사라지므로** 운영 서버에서 연습하지 않습니다.
+
+1. 백업의 `status.backupDirectory`를 적고, 그 디렉터리의 파일 3개(`awx_object`, `secrets.yml`, `tower.db`)를 서버 밖에 복사했는지 확인합니다. `ascender.yaml`도 보관합니다.
+2. Operator가 켜진 상태에서 `AscenderBackup`, `Ascender`, 네임스페이스 순으로 삭제합니다. 시험에서는 멈춤 없이 17초에 끝났습니다.
+3. [5절](#5-operator-설치)대로 네임스페이스와 Operator만 다시 만듭니다. `Ascender` 리소스와 [6절](#6-인증서와-비밀값-만들기)의 비밀값은 만들지 않습니다. 백업에 Ingress TLS Secret까지 들어 있습니다.
+4. 새 PVC를 만들고 백업 디렉터리째 파일 3개를 넣습니다. 넣는 방법은 저장소 종류에 따라 다릅니다(예: PVC를 mount한 임시 Pod에 `kubectl cp`).
+5. `AscenderRestore`를 적용합니다. `backup_dir`은 복원 Pod에서 보이는 경로이며 PVC는 `/backups`에 mount됩니다.
+
+```yaml
+apiVersion: ascender.ansible.com/v1beta1
+kind: AscenderRestore
+metadata:
+  name: ascender-restore
+  namespace: ascender
+spec:
+  deployment_name: ascender
+  backup_pvc: <백업 파일을 넣은 PVC 이름>
+  backup_dir: /backups/<백업 디렉터리 이름>
+```
+
+시험 결과(덤프 약 2MB의 작은 DB, 이미지를 이미 받아 둔 상태):
+
+| 항목            | 관찰                                                            |
+|-----------------|-----------------------------------------------------------------|
+| 걸린 시간       | 복원 1분 21초, 삭제 시작부터 API가 200을 돌려줄 때까지 2분 22초 |
+| 되살아난 것     | 조직·팀·사용자·자격증명·템플릿·승인 흐름·팀 권한·실행 기록      |
+| 백업 뒤 추가분  | 되살아나지 않음                                                 |
+| 저장된 자격증명 | 그 자격증명으로 작업 1건 성공                                   |
+
+- 복원된 `Ascender` 리소스에는 `secret_key_secret`, `postgres_configuration_secret`, `broadcast_websocket_secret`이 추가되어 원래 `ascender.yaml`과 차이가 납니다. 25.7.1 Operator 코드에서는 이 필드가 없어도 기본 이름의 Secret이 있으면 그것을 씁니다(원래 정의를 다시 적용해 보지는 않았습니다).
+- 복원에 쓴 PVC에는 암호화 키가 든 평문 백업이 남습니다. 복원을 확인한 뒤 지웁니다.
+- 25.7.1에는 dump가 다 들어간 뒤에도 `pg_restore` 단계가 141로 실패해 복원이 반복될 수 있는 문제([ascender-operator#85](https://github.com/ctrliq/ascender-operator/issues/85), 확인일 현재 열림)가 보고되어 있습니다. 이 시험에서는 나타나지 않았지만 큰 DB에서도 괜찮다는 근거는 아닙니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

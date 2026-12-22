@@ -36,6 +36,8 @@ sources:
 | #80  | `devel` 병합 (2026-12-14), 미릴리스 | `return_code` 6곳을 `rc`로 바꾸고 collection 판 고정                                       |
 | #85  | 열림 (2026-12-19)                   | 복원의 `cat tower.db \| pg_restore`가 `pipefail` 아래에서 141로 실패                       |
 
+25.7.1의 복원 역할은 `AscenderRestore`의 `deployment_name`·`backup_pvc`·`backup_dir`로 동작하고 관리 Pod는 PVC를 `/backups`에 mount합니다. 백업 파일은 `awx_object`·`secrets.yml`·`tower.db`이며, Secret 이름 필드가 없으면 `<리소스 이름>-secret-key` 같은 기본 이름을 확인합니다.
+
 25.7.1 태그 원본에서 `return_code`는 `roles/installer/tasks/drain_control_nodes.yml`(2곳), `roles/installer/tasks/initialize_django.yml`(3곳), `roles/restore/tasks/init.yml`(1곳)에 있습니다.
 
 ## 3. 설치 방식
@@ -58,8 +60,8 @@ sources:
 
 ## 6. 이 노트의 범위 밖
 
-- 설치·실행은 하지 않았습니다. 설치 성공, 직접 실행 403, 승인·거부 흐름, AppRole 조회와 secret_id 교체, 재부팅 뒤 기동, 백업 완료는 별도 시험 환경에서 받은 관찰이며 공식 근거가 아닙니다.
-- 화면 메뉴 이름, 브라우저 로그인, 업그레이드, 복원 동작은 확인하지 않았습니다.
+- 설치·실행은 하지 않았습니다. 설치 성공, 직접 실행 403, 승인·거부 흐름, AppRole 조회와 secret_id 교체, 재부팅 뒤 기동, 백업 완료, 같은 클러스터·같은 판의 복원 1회는 별도 시험 환경에서 받은 관찰이며 공식 근거가 아닙니다.
+- 화면 메뉴 이름, 브라우저 로그인, 업그레이드, 다른 클러스터로의 복원은 확인하지 않았습니다.
 
 ---
 
