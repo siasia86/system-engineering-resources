@@ -3,7 +3,12 @@
 
 처음 OpenBao를 설치하는 사람이 Linux 서버 한 대에 설치하고, 첫 Secret을 넣고 읽을 때까지 따라 하는 문서입니다. 개념은 [OpenBao 개념](openbao_concepts.md), Vault와의 차이는 [OpenBao 가이드](openbao_guide.md)를 봅니다.
 
-> 이 문서의 명령은 공식 문서와 v2.7.4 패키지 원본(설정 파일·systemd unit·설치 스크립트)을 대조해 썼습니다(확인일 2026-12-21). 같은 순서(검증 → 패키지 설치 → SAN 인증서 → 서비스 시작)를 자동화한 설치 스크립트로 Rocky Linux 10.2와 Ubuntu 26.04 시험 VM에 설치해 서비스 기동과 `bao status`(Initialized false·Sealed true)까지 확인했습니다. 7절 이후(초기화·Unseal·Secret)와 SAN 없는 기본 인증서의 접속 실패는 실행해 확인하지 않았습니다. 처음에는 버려도 되는 시험 VM에서 따라 합니다.
+> 이 문서의 명령은 공식 문서와 v2.7.4 패키지 원본(설정 파일·systemd unit·설치 스크립트)을 대조해 썼습니다(확인일 2026-12-21). 같은 순서(검증 → 패키지 설치 → SAN 인증서 → 서비스 시작)를 자동화한 설치 스크립트로 아래 x86_64 시험 VM에서 서비스 기동과 `bao status`(Initialized false·Sealed true)까지 확인했습니다(2026-12-21~22). 7절 이후(초기화·Unseal·Secret)와 SAN 없는 기본 인증서의 접속 실패는 실행해 확인하지 않았습니다. 처음에는 버려도 되는 시험 VM에서 따라 합니다.
+>
+> - 설치·서비스 기동: Rocky Linux 9.8·10.2, Ubuntu 22.04·24.04·26.04
+> - 방화벽(6절과 같은 명령): Ubuntu 24.04(ufw)와 Rocky Linux 10.2(firewalld)에서 허용한 대역은 응답, 대역 밖은 차단. Rocky Linux 9.8(firewalld)은 규칙 추가까지
+> - SELinux Enforcing: Rocky Linux 9.8에서 AVC 거부 0건. 서비스 프로세스는 `unconfined_service_t`로 실행되므로 전용 정책으로 격리되지는 않음
+> - 시험하지 않음: Debian, Fedora, RHEL과 그 밖의 호환 배포판
 
 ## 목차
 
