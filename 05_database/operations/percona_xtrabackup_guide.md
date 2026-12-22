@@ -386,7 +386,7 @@ cat /backup/inc/20240101-01/xtrabackup_checkpoints
 7. MySQL 시작
 ```
 
-🟡 아래 명령과 7절 스크립트의 서비스 이름(`mysqld`)·에러 로그 경로는 RHEL 계열 기준입니다. Debian·Ubuntu는 서비스가 `mysql`, 에러 로그가 `/var/log/mysql/error.log`이므로 바꿔서 씁니다. 서비스 중지에 실패하면 datadir을 옮기지 않습니다.
+🟡 아래 명령과 7절 스크립트의 서비스 이름(`mysqld`)·오류 로그 경로는 RHEL 계열 기준입니다. Debian·Ubuntu는 서비스가 `mysql`, 오류 로그가 `/var/log/mysql/error.log`이므로 바꿔서 씁니다. 서비스 중지에 실패하면 datadir을 옮기지 않습니다.
 
 ### 6.2 Full Backup만 복원
 

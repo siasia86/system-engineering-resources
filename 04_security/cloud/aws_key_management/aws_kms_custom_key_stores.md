@@ -296,7 +296,7 @@ aws kms create-custom-key-store \
 
 `--custom-key-store-type`을 생략하면 기본값 `AWS_CLOUDHSM`이 적용됩니다. `--key-store-password`는 클러스터의 `kmsuser` 암호를 KMS에 알려 줄 뿐이며 클러스터의 암호를 바꾸지 않습니다.
 
-위 형식은 암호가 셸 기록과 프로세스 목록에 남습니다. 운영에서는 암호를 권한 600인 JSON 파일에 두고 `--cli-input-json`으로 넘깁니다. 파일 안에서는 `file://`을 쓸 수 없으므로 `TrustAnchorCertificate`에는 `customerCA.crt` 내용을 줄바꿈을 `\n`으로 바꾼 PEM 문자열로 넣습니다. 키 이름은 `aws kms create-custom-key-store --generate-cli-skeleton input`으로 확인할 수 있습니다.
+위 형식은 암호가 쉘 기록과 프로세스 목록에 남습니다. 운영에서는 암호를 권한 600인 JSON 파일에 두고 `--cli-input-json`으로 넘깁니다. 파일 안에서는 `file://`을 쓸 수 없으므로 `TrustAnchorCertificate`에는 `customerCA.crt` 내용을 줄바꿈을 `\n`으로 바꾼 PEM 문자열로 넣습니다. 키 이름은 `aws kms create-custom-key-store --generate-cli-skeleton input`으로 확인할 수 있습니다.
 
 ```bash
 umask 077                      # 새 파일을 600 권한으로 만듦
@@ -329,7 +329,7 @@ VPC 엔드포인트 서비스 연결이면 `--xks-proxy-connectivity VPC_ENDPOIN
 - `--xks-proxy-uri-path`는 `/`로 시작하고 `/kms/xks/v1`로 끝나야 합니다.
 - 엔드포인트 서비스가 다른 계정 소유이면 `--xks-proxy-vpc-endpoint-service-owner`로 그 계정 ID를 지정합니다.
 - AWS CLI 1.x는 HTTP·HTTPS 값을 URL 내용으로 바꿔 읽을 수 있으므로 먼저 `aws configure set cli_follow_urlparam false`를 실행합니다.
-- 위 예시의 `RawSecretAccessKey`도 셸 기록에 남으므로, 운영에서는 CloudHSM 예시와 같이 권한 600 JSON 파일의 `XksProxyAuthenticationCredential` 항목에 넣고 `--cli-input-json file://...`로 넘깁니다.
+- 위 예시의 `RawSecretAccessKey`도 쉘 기록에 남으므로, 운영에서는 CloudHSM 예시와 같이 권한 600 JSON 파일의 `XksProxyAuthenticationCredential` 항목에 넣고 `--cli-input-json file://...`로 넘깁니다.
 
 ### 연결·상태 확인·연결 해제
 

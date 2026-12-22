@@ -199,7 +199,7 @@ bao auth enable userpass
 read -rsp 'Password: ' PW; echo; printf '%s' "$PW" | bao write auth/userpass/users/<user-name> password=-; unset PW
 ```
 
-- 값을 명령 인자로 넘기지 않고 `-`(표준 입력)로 받습니다. 인자는 셸 기록과 프로세스 목록에 남습니다([스크립트의 비밀 값 처리](secret_safe_script_patterns.md)).
+- 값을 명령 인자로 넘기지 않고 `-`(표준 입력)로 받습니다. 인자는 쉘 기록과 프로세스 목록에 남습니다([스크립트의 비밀 값 처리](secret_safe_script_patterns.md)).
 - dev root token은 시험이 끝나면 서버와 함께 사라집니다. 운영 서버의 root token은 초기 설정 뒤 폐기합니다.
 
 [⬆ 목차로 돌아가기](#목차)

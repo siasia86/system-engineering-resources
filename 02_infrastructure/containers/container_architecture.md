@@ -384,7 +384,7 @@ sudo rmdir /sys/fs/cgroup/myapp
 
 - 자식 cgroup은 부모의 `cgroup.subtree_control`에 켜진 controller의 파일만 가집니다. systemd 환경에서는 root에 보통 이미 켜져 있으므로 `cat`으로 먼저 확인합니다.
 - 프로세스나 자식이 남은 cgroup은 `rmdir`로 지울 수 없습니다.
-- 위 예제는 셸 자체를 cgroup에 넣으므로, 이후 그 셸에서 실행하는 명령도 같은 제한을 받습니다. 시험은 별도 셸에서 합니다.
+- 위 예제는 쉘 자체를 cgroup에 넣으므로, 이후 그 쉘에서 실행하는 명령도 같은 제한을 받습니다. 시험은 별도 쉘에서 합니다.
 
 #### Docker 컨테이너 Cgroup 실시간 수정
 

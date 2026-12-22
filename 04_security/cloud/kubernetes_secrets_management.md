@@ -80,7 +80,7 @@ git add db-sealed.yaml                     # 암호문만 커밋
 kubectl apply -f db-sealed.yaml            # 컨트롤러가 Secret db 생성
 ```
 
-`--from-literal`에 실제 값을 쓰면 명령 전체가 셸 history에 남습니다. 값을 파일로 넘기면 history에는 파일 경로만 남습니다. `--from-file=키=경로`는 파일 내용을 그 키의 값으로 쓰며, 파일 끝 줄바꿈도 값에 들어가므로 `printf '%s'`로 줄바꿈 없이 씁니다([kubectl create secret generic](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/kubectl_create_secret_generic/), [Managing Secrets using kubectl](https://kubernetes.io/docs/tasks/configmap-secret/managing-secret-using-kubectl/), 확인일 2026-12-21).
+`--from-literal`에 실제 값을 쓰면 명령 전체가 쉘 history에 남습니다. 값을 파일로 넘기면 history에는 파일 경로만 남습니다. `--from-file=키=경로`는 파일 내용을 그 키의 값으로 쓰며, 파일 끝 줄바꿈도 값에 들어가므로 `printf '%s'`로 줄바꿈 없이 씁니다([kubectl create secret generic](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_create/kubectl_create_secret_generic/), [Managing Secrets using kubectl](https://kubernetes.io/docs/tasks/configmap-secret/managing-secret-using-kubectl/), 확인일 2026-12-21).
 
 ```bash
 umask 077                                  # 새 파일 권한 600
