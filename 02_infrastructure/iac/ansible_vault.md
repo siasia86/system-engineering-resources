@@ -86,6 +86,9 @@ api_key: "{{ vault_api_key }}"
 ```bash
 # 값 암호화 (출력을 복사하여 yml에 붙여넣기)
 ansible-vault encrypt_string '<PASSWORD>' --name 'db_password'
+
+# 실제 값은 셸 기록에 남지 않게 표준 입력으로 (입력 후 Ctrl-D 두 번)
+ansible-vault encrypt_string --stdin-name 'db_password'
 ```
 
 출력 예시:
@@ -255,14 +258,7 @@ group_vars/
 ### 비밀번호 변경 절차
 
 ```bash
-# 1. 기존 비밀번호로 복호화
-ansible-vault decrypt group_vars/all/vault.yml
-
-# 2. 새 비밀번호로 재암호화
-ansible-vault encrypt group_vars/all/vault.yml
-# (새 비밀번호 입력)
-
-# 또는 rekey 로 한 번에
+# rekey 로 한 번에 교체 (decrypt 후 encrypt 하면 평문이 디스크에 남아 실수로 commit될 수 있음)
 ansible-vault rekey group_vars/all/vault.yml
 # (기존 비밀번호 → 새 비밀번호 입력)
 ```
@@ -270,8 +266,9 @@ ansible-vault rekey group_vars/all/vault.yml
 ### 여러 파일 일괄 재암호화
 
 ```bash
-find . -name "vault.yml" | xargs ansible-vault rekey \
-  --new-vault-password-file ~/.vault_pass_new
+find . -name "vault.yml" -exec ansible-vault rekey \
+  --vault-password-file ~/.vault_pass \
+  --new-vault-password-file ~/.vault_pass_new {} +
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -330,6 +327,6 @@ ansible localhost -m debug -a "var=vault_db_password" \
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

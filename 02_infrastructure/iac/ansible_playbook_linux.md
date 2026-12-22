@@ -252,12 +252,13 @@ ansible all -m ansible.builtin.copy -a "src=/tmp/test.txt dest=/tmp/test.txt"
         path: /etc/ssh/sshd_config
         regexp: '^#?PermitRootLogin'
         line: 'PermitRootLogin no'
+        validate: /usr/sbin/sshd -t -f %s
       notify: restart sshd
 
   handlers:
     - name: restart sshd
       ansible.builtin.service:
-        name: sshd
+        name: "{{ 'ssh' if ansible_facts['os_family'] == 'Debian' else 'sshd' }}"
         state: restarted
 ```
 
@@ -290,6 +291,6 @@ ansible all -m ansible.builtin.copy -a "src=/tmp/test.txt dest=/tmp/test.txt"
 
 **작성일**: 2026-05-19
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -31,19 +31,19 @@ sources:
 terraform {
   required_version = ">= 1.9.0"  # 최소 버전 지정
   # 또는
-  required_version = "~> 1.9"    # 1.9.x 허용, 2.0 차단 (pessimistic constraint)
+  required_version = "~> 1.9"    # 1.9 이상 2.0 미만 허용 (pessimistic constraint)
 }
 ```
 
 ### version constraint 연산자
 
-| 연산자 | 예시       | 의미                               |
-|--------|------------|------------------------------------|
-| `=`    | `= 1.9.0`  | 정확히 해당 버전만                 |
-| `!=`   | `!= 1.8.0` | 해당 버전 제외                     |
-| `>=`   | `>= 1.9.0` | 이상                               |
-| `~>`   | `~> 1.9`   | 1.9.x 허용, 2.0 차단 (pessimistic) |
-| `~>`   | `~> 1.9.0` | 1.9.0~1.9.x 허용, 1.10 차단        |
+| 연산자 | 예시       | 의미                            |
+|--------|------------|---------------------------------|
+| `=`    | `= 1.9.0`  | 정확히 해당 버전만              |
+| `!=`   | `!= 1.8.0` | 해당 버전 제외                  |
+| `>=`   | `>= 1.9.0` | 이상                            |
+| `~>`   | `~> 1.9`   | 1.9 이상 2.0 미만 (pessimistic) |
+| `~>`   | `~> 1.9.0` | 1.9.0~1.9.x 허용, 1.10 차단     |
 
 ## 3. S3 Backend 권장 설정
 
@@ -65,17 +65,17 @@ terraform {
 
 ## 4. 버전별 주요 변경사항
 
-| 버전 | 주요 변경                                                   |
-|------|-------------------------------------------------------------|
-| 1.15 | `variable`/`output`에 `deprecated` 속성 추가                |
-| 1.14 | `terraform query` 명령어 추가                               |
-| 1.11 | Write-only attributes 추가, S3 `use_lockfile` 정식(GA)      |
-| 1.10 | Ephemeral resources·values 추가, S3 `use_lockfile` 추가     |
-| 1.9  | Input variable validation이 다른 객체 참조 가능             |
-| 1.8  | Provider-defined functions 지원                             |
-| 1.7  | `removed` 블록 추가 (state에서 리소스 제거, 실제 삭제 없음) |
-| 1.6  | `terraform test` 정식(GA)                                   |
-| 1.5  | `import` 블록 추가 (HCL로 import 선언), `check` 블록 추가   |
+| 버전 | 주요 변경                                                               |
+|------|-------------------------------------------------------------------------|
+| 1.15 | `variable`/`output`에 `deprecated` 속성 추가                            |
+| 1.14 | `terraform query` 명령어 추가                                           |
+| 1.11 | Write-only attributes 추가, S3 `use_lockfile` 정식(GA)                  |
+| 1.10 | Ephemeral resources·values 추가, S3 `use_lockfile` 추가                 |
+| 1.9  | Input variable validation이 다른 객체 참조 가능                         |
+| 1.8  | Provider-defined functions 지원                                         |
+| 1.7  | `removed` 블록 추가 (`destroy = false`면 실제 삭제 없이 state에서 제거) |
+| 1.6  | `terraform test` 정식(GA)                                               |
+| 1.5  | `import` 블록 추가 (HCL로 import 선언), `check` 블록 추가               |
 
 ## 5. 코드 스타일 권장사항 (공식)
 

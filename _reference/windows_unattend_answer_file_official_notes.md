@@ -89,7 +89,7 @@ sources:
 ## 7. 로그 (troubleshooting and log files)
 
 - windowsPE 단계 로그는 메모리에 쓰며 임시입니다. "Log files created during the Windows PE phase are temporary."
-- `Setupact.log`: specialize는 `X:\Windows\panther`, OOBE·LogonUI는 `%windir%\panther`, OOBE 무인 처리는 `%windir%\panther\unattendGC`.
+- `Setupact.log`: specialize는 `X:\Windows\panther`(원문 표기. specialize는 설치된 OS에서 실행되므로 `%windir%\panther`도 확인), OOBE·LogonUI는 `%windir%\panther`, OOBE 무인 처리는 `%windir%\panther\unattendGC`.
 - `Setuperr.log`(`%windir%\panther`): 오류 요약만 있으므로 "review the entries in the Setuperr.log file first, then the Setupact.log file second".
 - 그 밖에 `%windir%\inf\Setupapi.dev.log`, `%windir%\panther\Cbs_unattend.log`.
 

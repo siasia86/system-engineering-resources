@@ -66,7 +66,7 @@ kube-controller-manager          (containerd / CRI-O)
 
 - v1.24+: dockershim 제거, CRI 표준 런타임 필수
 - v1.26+: CRI API v1 필수
-- v1.36+: containerd 1.x 지원 종료 (v1.35가 마지막 지원 판, RuntimeConfig CRI RPC를 지원하는 containerd 2.0 이상 필요, `kubelet_cri_losing_support` 지표로 사전 확인)
+- containerd 1.x: 2025-09 블로그는 v1.35를 마지막 지원 판으로 안내했으나, RuntimeConfig CRI RPC가 없는 런타임을 위한 kubelet의 대체 동작 제거는 v1.38로 연기됨(CHANGELOG-1.37 #139121, KEP-4033). containerd 2.0 이상 사용, `kubelet_cri_losing_support` 지표로 사전 확인
 
 ## 7. 주의사항
 

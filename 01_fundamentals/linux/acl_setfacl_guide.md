@@ -226,6 +226,8 @@ find "$BASE" -type d \
   -exec setfacl -m d:g:example_read_only_group:r-x,d:m:r-x {} +
 ```
 
+🟡 `d:m:r-x`는 Default ACL의 mask를 `r-x`로 고정합니다. 소유 그룹이나 다른 named entry에 쓰기 권한이 있는 디렉터리(팀 공유 디렉터리 등)에 그대로 쓰면, 이후 만들어지는 파일·디렉터리에서 그 쓰기 권한이 막힙니다. 이런 디렉터리에서는 `d:m:r-x`를 빼서 mask가 entry 권한의 합집합으로 계산되게 하고, 새 파일의 `#effective:`를 확인합니다.
+
 ### 5.3 생성 mode와 최종 권한
 
 새 객체의 Access ACL은 부모 디렉터리의 Default ACL과 생성 호출의 mode parameter로 결정됩니다. Default ACL에 `x`가 있어도 생성 mode에 execute 권한이 없으면 새 객체의 해당 권한이 제거될 수 있습니다.
@@ -585,6 +587,6 @@ namei -l "$BASE"
 
 **작성일**: 2026-09-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

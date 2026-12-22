@@ -290,7 +290,7 @@ echo "show table lb_peers/rate" | sudo socat stdio /run/haproxy/admin.sock | hea
 # 0. 클라이언트에서 끊김 측정 루프 (별도 터미널)
 while true; do
   printf '%s ' "$(date +%T)"
-  curl -s -o /dev/null -w '%{http_code}\n' --max-time 2 http://192.0.2.100/healthz
+  curl -s -o /dev/null -w '%{http_code}\n' --max-time 2 -k https://192.0.2.100/healthz
   sleep 0.5
 done
 
@@ -415,6 +415,6 @@ diff <(ssh lb1 'sudo cat /etc/haproxy/haproxy.cfg /etc/haproxy/conf.d/*.cfg') \
 
 **작성일**: 2026-11-06
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

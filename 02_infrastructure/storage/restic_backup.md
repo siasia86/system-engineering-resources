@@ -65,7 +65,7 @@ Restic은 다음 용도로 사용하지 않습니다.
 
 ### 최신 버전
 
-공식 GitHub Releases에서 2026-11-16에 확인한 최신 릴리스는 `v0.19.1`(2026-07-05 공개)입니다. 설치 후 실제 실행 파일의 버전을 확인합니다.
+공식 GitHub Releases에서 2026-12-22에 확인한 최신 릴리스는 `v0.20.0`(2026-11-19 공개)입니다. 이 버전은 `restore`의 보안 수정 2건(`--ownership-by-name`에서 소유자가 root로 바뀌는 문제, 복구 대상 밖에 쓰는 문제)을 포함합니다. 설치 후 실제 실행 파일의 버전을 확인합니다.
 
 ```bash
 restic version
@@ -242,7 +242,7 @@ sudo install -o root -g root -m 600 \
   /dev/null /etc/restic/server-a.password
 ```
 
-비밀번호는 쉘 History·Git·일반 로그에 남기지 않습니다.
+비밀번호는 쉘 History·Git·일반 로그에 남기지 않습니다. 위 명령은 빈 파일만 만들므로 `sudoedit /etc/restic/server-a.password`로 긴 비밀번호 한 줄을 넣고 사본을 서버 밖에 보관합니다. 파일이 root 전용이므로 이후 `restic` 명령은 root 쉘(`sudo -i`)에서 환경 변수를 설정해 실행합니다.
 
 ### Repository 초기화
 
@@ -497,6 +497,8 @@ Backup maintenance role
 └── 정책 변경
 ```
 
+Restic은 작업 중 `locks/`에 Lock 객체를 만들고 끝나면 지웁니다. 삭제를 막더라도 `<prefix>/locks/*`의 `s3:DeleteObject`는 허용해야 stale Lock이 쌓이지 않습니다.
+
 A 서버가 침해되었을 때 공격자가 S3의 과거 백업까지 삭제하거나 Restic `forget`·`prune`을 수행할 수 있으면 백업 복구력이 약해집니다.
 
 ### Versioning과 Object Lock
@@ -690,6 +692,6 @@ Restic은 파일 동기화나 데이터베이스 전용 백업을 단순히 대�
 
 **작성일**: 2026-09-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

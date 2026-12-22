@@ -77,7 +77,7 @@ AWS를 처음 맡을 때 알아야 할 바탕(리전·가용 영역, 계정 구�
 ## 5. 요금
 
 - 쓴 만큼 냅니다. 장기 계약 없이 서비스별로 쓴 시간·양만큼 청구됩니다.
-- Savings Plans: 1년·3년 동안 시간당 사용 금액($/hour)을 약정하면 온디맨드보다 할인됩니다([Compute·EC2 Instance·Database·SageMaker AI 네 종류](https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html)).
+- Savings Plans: 1년·3년(Database Savings Plans는 1년만) 동안 시간당 사용 금액($/hour)을 약정하면 온디맨드보다 할인됩니다([Compute·EC2 Instance·Database·SageMaker AI 네 종류](https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html)).
 - 데이터 전송: 들어오는 전송(IN)은 무료, EC2에서 나가는 전송(OUT)은 구간 요금입니다. 나가는 트래픽이 많은 서비스는 CloudFront·같은 리전 배치로 줄입니다.
 - 프리 티어: 새 계정은 가입 즉시 크레딧 $100, 주요 서비스를 써 보며 최대 $100을 더 받아 6개월 동안 최대 $200입니다. Free 플랜은 일부 서비스만 쓰고 유료 플랜으로 올리기 전에는 청구되지 않으며, 계정은 6개월이 지나거나 크레딧을 다 쓰면 닫힙니다. 30개 이상 서비스는 월 사용 한도 안에서 항상 무료입니다.
 - 예산 알림(AWS Budgets)과 비용 탐색기를 계정을 만들자마자 켜 둡니다.
@@ -159,6 +159,6 @@ Well-Architected Framework의 6개 기둥으로 설계를 점검합니다.
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

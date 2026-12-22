@@ -148,6 +148,11 @@ sudo cat /var/lib/jenkins/secrets/initialAdminPassword
 
 ```nginx
 # /etc/nginx/sites-available/jenkins
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
 server {
     listen 80;
     server_name jenkins.example.com;
@@ -160,6 +165,9 @@ server {
         proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
         proxy_set_header   X-Forwarded-Proto $scheme;
         proxy_read_timeout 90s;
+        proxy_set_header   Upgrade           $http_upgrade;        # WebSocket 에이전트·CLI
+        proxy_set_header   Connection        $connection_upgrade;
+        client_max_body_size 100m;                                  # 기본 1m이면 플러그인 업로드가 413
     }
 }
 ```
@@ -204,7 +212,7 @@ pipeline {
 
     environment {
         APP_NAME = 'myapp'
-        DOCKER_IMAGE = "myregistry/${APP_NAME}:${BUILD_NUMBER}"
+        DOCKER_IMAGE = "registry.example.com/${APP_NAME}:${BUILD_NUMBER}"
     }
 
     stages {
@@ -229,9 +237,7 @@ pipeline {
         }
 
         stage('Deploy') {
-            when {
-                branch 'main'
-            }
+            // when { branch 'main' }은 Multibranch Pipeline에서만 맞음(일반 Pipeline 작업에서는 항상 건너뜀)
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'registry-cred',
@@ -239,10 +245,11 @@ pipeline {
                     passwordVariable: 'REGISTRY_PASS'
                 )]) {
                     sh '''
-                        printf '%s' "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin myregistry
+                        printf '%s' "$REGISTRY_PASS" | docker login -u "$REGISTRY_USER" --password-stdin registry.example.com
                         docker push ${DOCKER_IMAGE}
                     '''
                 }
+                // compose.yaml의 image를 registry.example.com/myapp:${BUILD_NUMBER}로 적어야 새 이미지가 배포됨
                 sh 'docker compose -f /opt/myapp/compose.yaml up -d --no-deps app'
             }
         }
@@ -385,6 +392,7 @@ docker run -d --name jenkins -p 8080:8080 -v jenkins_home:/var/jenkins_home \
 | 현재 설정 내보내기                     | `POST /configuration-as-code/export`                                                         |
 
 - JCasC는 YAML 안의 `${이름}`을 환경 변수로 바꿉니다. Pipeline 스크립트 안의 `${BUILD_NUMBER}`·`${params.WHO}`도 바뀌어 빈 값이 됩니다. 시험에서 이스케이프 없이 넣자 저장된 스크립트에서 변수가 모두 지워졌고, `^${...}`로 쓰자 그대로 남아 `build 4`, `hello world`가 출력되었습니다.
+- 위 Dockerfile은 `casc.yaml`을 `JENKINS_HOME` 안에 복사하므로, 이미 만든 `jenkins_home` 볼륨에는 새 이미지의 파일이 반영되지 않습니다. 설정을 바꿔 다시 배포하려면 볼륨 밖 경로(예: `/usr/share/jenkins/casc.yaml`)에 복사하고 `CASC_JENKINS_CONFIG`를 그 경로로 지정합니다.
 - Pipeline 스크립트가 길면 YAML에 넣지 말고 `cpsScm`으로 저장소의 `Jenkinsfile`을 가리키게 합니다. 이스케이프 문제도 피할 수 있습니다.
 - 비밀번호·토큰은 YAML에 쓰지 않고 환경 변수나 비밀 파일(Docker secret 등)로 넘깁니다.
 - 내보내기 결과는 지금 설정을 YAML로 옮길 때 출발점으로 씁니다. 그대로 다시 넣으면 오류가 나는 항목도 있어 필요한 부분만 골라 씁니다.
@@ -464,7 +472,7 @@ options {
 반복되는 파이프라인 코드를 라이브러리로 분리합니다.
 
 ```
-Jenkins → Manage Jenkins → System → Global Pipeline Libraries
+Jenkins → Manage Jenkins → System → Global Trusted Pipeline Libraries
 → Name: my-shared-lib
 → Source: Git repository URL
 ```
@@ -542,6 +550,6 @@ sudo journalctl -u jenkins -f
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

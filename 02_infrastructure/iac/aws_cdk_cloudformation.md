@@ -164,7 +164,7 @@ cdk deploy           # 변경 적용 (미실행)
 - `cdk.out`에는 템플릿 외에 `manifest.json`, `tree.json`, `AppStack.assets.json`, `validation-report.json`이 생겼습니다.
 - `bin/app.ts`에 `env: { account, region }`을 적어도 synth는 자격 증명 없이 됐지만, `cdk diff`는 `Need to perform AWS calls for account 111111111111, but no credentials have been configured`로 실패했습니다.
 - CloudFormation 템플릿을 직접 배포할 때는 `aws cloudformation deploy --template-file template.yaml --stack-name <이름> --parameter-overrides Env=dev`를 씁니다(미실행).
-- 운영 스택은 변경 세트(change set)로 바뀔 리소스, 특히 교체(Replacement)되는 리소스를 먼저 확인합니다(미실행).
+- 운영 스택은 변경 세트(change set)로 바뀔 리소스, 특히 교체(Replacement)되는 리소스를 먼저 확인합니다(미실행). `aws cloudformation deploy`에 `--no-execute-changeset`을 붙이면 변경 세트만 만들고 실행하지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -241,6 +241,6 @@ cdk deploy           # 변경 적용 (미실행)
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

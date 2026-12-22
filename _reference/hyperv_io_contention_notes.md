@@ -43,9 +43,9 @@ sources:
 
 ```text
 [Guest VM]
-  VSC (Virtual Storage Client)   <- 게스트 측 드라이버 (Linux: storvsc)
+  VSC (Virtualization Service Client)   <- 게스트 측 드라이버 (Linux: storvsc)
        |  VMBus (고속 내부 버스)
-  VSP (Virtual Storage Provider) <- 호스트 측 드라이버
+  VSP (Virtualization Service Provider) <- 호스트 측 드라이버
        |
   Host Storage Stack (NTFS, ReFS, CSV, 드라이버)
        |
@@ -212,7 +212,7 @@ Get-VM "VM02" | Get-VMHardDiskDrive | Set-VMHardDiskDrive -QoSPolicyID $policy.P
 
 # flow별 IOPS·상태 확인
 Get-StorageQosFlow | Sort-Object -Property StorageNodeIOPS -Descending |
-    Format-Table VMName, FilePath, InitiatorIOPS, InitiatorLatency, StorageNodeIOPS, Status
+    Format-Table InitiatorName, FilePath, InitiatorIOPS, InitiatorLatency, StorageNodeIOPS, Status
 
 # 정책 Min/Max와 flow 상태 함께 확인
 Get-StorageQosFlow | Format-Table InitiatorName, MinimumIOPS, MaximumIOPS, StorageNodeIOPS, Status
@@ -307,20 +307,20 @@ Get-VM | Get-VMHardDiskDrive | ForEach-Object {
 - 2026-07-16 기준, Microsoft 공식 지원 매트릭스(Supported CentOS and RHEL VMs on Hyper-V)에서 CentOS/RHEL 5.x, 6.x 항목이 제거되었습니다.
 - 현재 나열된 버전은 **7.x, 8.x, 9.x, 10.x** 입니다.
 - 2026-11-09 확인: Microsoft Download Center의 LIS 4.3.5(2024-07-15 게시)는 RHEL/CentOS 5.2~5.11을 대상으로 안내하며 호스트는 Windows Server 2008 R2~2019입니다.
-- CentOS 5.11은 Generation 1만 가능합니다. LIS가 없으면 synthetic 드라이버 대신 IDE 에뮬레이션 경로를 사용합니다.
+- CentOS 5.11은 Generation 1만 가능합니다. RHEL/CentOS 5.9부터는 Hyper-V 드라이버(`hv_vmbus`·`hv_storvsc`·`hv_netvsc` 등)가 커널에 들어 있어 LIS를 설치하지 않아도 synthetic 드라이버를 쓸 수 있습니다(게스트에서 `lsmod | grep hv_`로 확인). 내장 드라이버도 LIS도 없는 5.8 이하에서는 IDE 에뮬레이션 경로를 사용합니다.
 
 ### CentOS 5.11 기술 제약
 
-| 항목                       | CentOS 5.11 상태                  | 최신 Linux (7.x+)   |
-|----------------------------|-----------------------------------|---------------------|
-| 커널 버전                  | 2.6.18                            | 3.10+ / 4.x+        |
-| LIS (Integration Services) | 매트릭스에서 삭제, LIS 4.3.5 대상 | Built-in            |
-| 디스크 드라이버            | IDE 에뮬레이션 (LIS 미설치 시)    | storvsc (synthetic) |
-| 네트워크 드라이버          | 에뮬레이션 (legacy NIC)           | netvsc (synthetic)  |
-| I/O scheduler              | CFQ (단일 큐)                     | blk-mq (멀티큐)     |
-| Generation                 | 1만 가능                          | 1 또는 2            |
-| 동적 메모리                | 미지원                            | 지원                |
-| SCSI 부팅                  | 불가                              | Generation 2 가능   |
+| 항목                       | CentOS 5.11 상태               | 최신 Linux (7.x+)   |
+|----------------------------|--------------------------------|---------------------|
+| 커널 버전                  | 2.6.18                         | 3.10+ / 4.x+        |
+| LIS (Integration Services) | 5.9+ 커널 내장, LIS 4.3.5 선택 | Built-in            |
+| 디스크 드라이버            | storvsc (5.9+ 내장)            | storvsc (synthetic) |
+| 네트워크 드라이버          | netvsc (5.9+ 내장)             | netvsc (synthetic)  |
+| I/O scheduler              | CFQ (단일 큐)                  | blk-mq (멀티큐)     |
+| Generation                 | 1만 가능                       | 1 또는 2            |
+| 동적 메모리                | 미지원                         | 지원                |
+| SCSI 부팅                  | 불가                           | Generation 2 가능   |
 
 ### IDE 에뮬레이션과 synthetic 드라이버 비교
 
@@ -388,7 +388,7 @@ Filesystem remount read-only or kernel panic
 ### I/O timeout 조정 (게스트 내)
 
 ```bash
-# 현재 timeout 확인 (기본 30초)
+# 현재 timeout 확인 (기본 30초). 디스크가 sdX일 때만 해당하며 에뮬레이션 IDE(hdX)에는 이 파일이 없음
 cat /sys/block/sda/device/timeout
 
 # 임시 변경 (120초)

@@ -76,6 +76,8 @@ sudo aideinit                 # /var/lib/aide/aide.db.new 생성 후 교체 여�
 
 설정은 `/etc/aide/aide.conf`와 `/etc/aide/aide.conf.d/` 아래 조각 파일로 나뉩니다. 기준 DB 기본 위치는 `/var/lib/aide/aide.db`, 새로 만든 DB는 `/var/lib/aide/aide.db.new`입니다.
 
+🟡 Debian·Ubuntu의 `aide`는 기본 설정 파일 없이 빌드되어 있어 `--config`를 빼면 동작하지 않습니다. 이 문서의 `--check`·`--config-check`·`--dry-init`·`--update` 명령에는 `--config /etc/aide/aide.conf`를 붙입니다(예: `sudo aide --config /etc/aide/aide.conf --check`).
+
 ### 초기화 전 확인
 
 ```bash
@@ -185,6 +187,7 @@ v0.19에서 `R`의 기본 해시가 md5에서 sha3_256으로 바뀌었고, md5·
 ### 예시 설정
 
 ```text
+# database_in은 v0.17 이상 (이전 판은 database)
 @@define DBDIR /var/lib/aide
 database_in=file:@@{DBDIR}/aide.db.gz
 database_out=file:@@{DBDIR}/aide.db.new.gz
@@ -205,8 +208,8 @@ LOGS = p+ftype+u+g+i+n+growing+s
 
 # 자주 바뀌어 오탐을 만드는 경로는 제외
 !/etc/mtab$
--/var/log/journal
--/var/cache
+!/var/log/journal
+!/var/cache
 ```
 
 경로 정규식에서 `.`은 "아무 글자"이므로 실제 점은 `\.`로 씁니다. 한 파일만 정확히 가리킬 때는 끝에 `$`를 붙입니다.
@@ -217,7 +220,7 @@ LOGS = p+ftype+u+g+i+n+growing+s
 |--------------------------------|--------------------------------------|
 | 내용이 자주 바뀌는 설정        | `L` 계열로 내리고 소유자·권한만 감시 |
 | 회전되는 로그                  | `growing` 속성 그룹 또는 제외        |
-| 캐시·임시 디렉터리             | `-`로 하위까지 제외                  |
+| 캐시·임시 디렉터리             | `!`로 제외(v0.19 이상은 `-`)         |
 | 배포 도구가 매번 덮어쓰는 파일 | 배포 후 DB 갱신 절차에 포함(7절)     |
 
 제외를 넓게 잡으면 그 경로는 감시하지 않는 것과 같습니다. 제외 사유를 설정 주석에 남깁니다.
@@ -440,6 +443,6 @@ aide 실행 파일과 설정 파일(`/etc/aide.conf` 또는 `/etc/aide/`)도 감
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

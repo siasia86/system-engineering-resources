@@ -129,6 +129,9 @@ nft add table inet filter
 nft add chain inet filter input { type filter hook input priority 0 \; policy drop \; }
 
 # 규칙 추가
+nft add rule inet filter input iifname lo accept          # 없으면 127.0.0.1 통신(로컬 DNS 스텁 등)까지 막힘
+# IPv6 이웃 탐색을 허용하지 않으면 inet 테이블의 drop 정책에서 IPv6 통신이 끊김
+nft add rule inet filter input icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
 nft add rule inet filter input tcp dport 22 accept
 nft add rule inet filter input tcp dport { 80, 443 } accept
 nft add rule inet filter input ct state established,related accept
@@ -265,9 +268,10 @@ echo 1000000 > /proc/sys/net/netfilter/nf_conntrack_max
 echo "net.netfilter.nf_conntrack_max = 1000000" > /etc/sysctl.d/90-conntrack.conf
 # nf_conntrack 모듈이 sysctl 적용보다 늦게 적재되면 부팅 때 값이 빠질 수 있음 (sysctl 문서 9절)
 
-# 타임아웃 단축 (기본 432000초 = 5일)
-# 주의: 60초 넘게 패킷이 없는 연결은 conntrack 항목이 지워져 NAT·상태 기반 방화벽에서 끊길 수 있음
-echo 60 > /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_established
+# 타임아웃 단축 (기본 432000초 = 5일). 아래는 1일(86400초) 예
+# 주의: 이 시간 넘게 패킷이 없는 연결은 conntrack 항목이 지워져 NAT·상태 기반 방화벽에서 끊길 수 있음
+#       NAT 장비의 확립된 TCP 유휴 시간은 RFC 5382 기준 2시간 4분(7440초) 이상
+echo 86400 > /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_established
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -298,6 +302,6 @@ echo 60 > /proc/sys/net/netfilter/nf_conntrack_tcp_timeout_established
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

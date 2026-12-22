@@ -158,6 +158,7 @@ export PYENV_ROOT="$HOME/.pyenv"
 eval "$(pyenv init - bash)"   # 셸 이름을 지정하면 시작 시간이 줄어듦 (zsh는 pyenv init - zsh)
 
 # Python 버전 설치 (설치 가능한 정확한 버전은 pyenv install --list로 확인)
+# 소스를 컴파일하므로 빌드 의존성 패키지를 먼저 설치: https://github.com/pyenv/pyenv/wiki#suggested-build-environment
 pyenv install 3.15.2
 pyenv install 3.14.10
 
@@ -327,6 +328,6 @@ uv pip freeze > requirements.txt
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

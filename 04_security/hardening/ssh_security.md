@@ -57,6 +57,8 @@ MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
 KexAlgorithms curve25519-sha256,diffie-hellman-group16-sha512
 ```
 
+🟡 reload 전에 접속이 끊기지 않는지 확인합니다. 2절의 공개 키 등록과 키 로그인 시험을 먼저 하고, 새 포트를 방화벽(SELinux 사용 시 `semanage port -a -t ssh_port_t -p tcp 2222` 포함)에서 허용하며, `AllowUsers`에 자신의 계정이 있는지 봅니다. 기존 세션을 닫지 않은 채 새 세션으로 로그인을 시험합니다.
+
 ```bash
 # 설정 검증 및 재시작
 sudo sshd -t
@@ -179,7 +181,7 @@ AuthenticationMethods publickey,keyboard-interactive
 
 sshd_config는 `#`로 시작하는 줄만 주석으로 처리하므로(sshd_config(5)), 설명 주석은 값 뒤가 아니라 윗줄에 둡니다.
 
-🟡 Ubuntu 기본 `/etc/pam.d/sshd`는 `@include common-auth`(pam_unix)를 포함합니다. 위처럼 `pam_google_authenticator.so`만 상단에 추가하면 keyboard-interactive 단계에서 TOTP 코드와 함께 unix 패스워드도 요구됩니다. 공개 키+TOTP만 쓰려면 `/etc/pam.d/sshd`의 `@include common-auth` 줄을 주석 처리하고, 콘솔 등 다른 접속 경로를 남겨 둔 상태에서 새 세션으로 로그인을 시험합니다.
+🟡 Ubuntu 기본 `/etc/pam.d/sshd`는 `@include common-auth`(pam_unix)를 포함합니다. 위처럼 `pam_google_authenticator.so`만 상단에 추가하면 keyboard-interactive 단계에서 TOTP 코드와 함께 unix 패스워드도 요구됩니다. 공개 키+TOTP만 쓰려면 `/etc/pam.d/sshd`의 `@include common-auth` 줄을 주석 처리하고, 콘솔 등 다른 접속 경로를 남겨 둔 상태에서 새 세션으로 로그인을 시험합니다. `google-authenticator`를 실행하지 않은 사용자(자동화 계정 등)는 로그인이 실패하므로, 그런 계정은 `Match User <계정>` 블록에서 `AuthenticationMethods publickey`로 제외합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -229,6 +231,6 @@ sshd_config는 `#`로 시작하는 줄만 주석으로 처리하므로(sshd_conf
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

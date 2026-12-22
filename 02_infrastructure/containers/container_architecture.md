@@ -333,7 +333,7 @@ sudo ip netns exec container1 ping 10.0.0.1
 #### Docker 컨테이너의 Cgroup 확인
 
 ```bash
-# 컨테이너 실행 (CPU 제한)
+# 컨테이너 실행 (CPU 제한). 앞 예제의 test가 남아 있으면 먼저 docker rm -f test
 docker run -d --name test --cpus=0.5 --memory=512m nginx
 
 # Cgroup 경로 확인
@@ -423,6 +423,9 @@ mkdir -p bin lib lib64 proc sys dev etc
 cp /bin/busybox bin/
 ln -s busybox bin/sh
 ln -s busybox bin/ls
+ln -s busybox bin/mount
+ln -s busybox bin/hostname
+ln -s busybox bin/ps
 
 # 2. Namespace 격리 + chroot
 sudo unshare --pid --net --mount --uts --ipc --fork \
@@ -489,8 +492,8 @@ iptables -L -n
 # 네트워크 연결 확인
 ss -tulpn
 
-# DNS 확인
-cat /etc/resolv.conf
+# DNS 확인 (--net만 진입하면 /etc/resolv.conf는 호스트 파일이므로 컨테이너 안에서 읽음)
+docker exec web cat /etc/resolv.conf
 
 # 패킷 캡처
 tcpdump -i eth0 -n
@@ -525,7 +528,7 @@ docker network inspect bridge | grep -A 5 web2
 #### Cgroup 메트릭 직접 읽기
 
 ```bash
-# 컨테이너 실행
+# 컨테이너 실행 (앞 예제의 test가 남아 있으면 먼저 docker rm -f test)
 docker run -d --name test --cpus=1 --memory=512m nginx
 
 CONTAINER_ID=$(docker inspect test -f '{{.Id}}')
@@ -577,6 +580,8 @@ while true; do
   # Memory
   MEM_CURRENT=$(cat $CGROUP_PATH/memory.current)
   MEM_MAX=$(cat $CGROUP_PATH/memory.max)
+  # 제한이 없으면 "max"이므로 호스트 전체 메모리를 기준으로 함
+  [ "$MEM_MAX" = max ] && MEM_MAX=$(awk '/MemTotal/ {printf "%.0f", $2*1024}' /proc/meminfo)
   MEM_PERCENT=$(awk "BEGIN {printf \"%.2f\", ($MEM_CURRENT/$MEM_MAX)*100}")
   echo "Memory: $(($MEM_CURRENT/1024/1024))MB / $(($MEM_MAX/1024/1024))MB ($MEM_PERCENT%)"
   
@@ -602,7 +607,7 @@ docker run --rm --cap-drop=ALL --cap-add=NET_BIND_SERVICE alpine sh -c '
   capsh --print
 '
 
-# 컨테이너 프로세스 capabilities 확인
+# 컨테이너 프로세스 capabilities 확인 (앞 예제의 test가 남아 있으면 먼저 docker rm -f test)
 docker run -d --name test nginx
 PID=$(docker inspect test -f '{{.State.Pid}}')
 grep Cap /proc/$PID/status
@@ -735,9 +740,9 @@ ip addr
 ip route
 iptables -L -n
 
-# DNS 확인
-cat /etc/resolv.conf
-nslookup google.com
+# DNS 확인 (/etc/resolv.conf는 호스트 파일이 보이므로 컨테이너 것을 읽고, 그 nameserver로 질의)
+docker exec container-name cat /etc/resolv.conf
+nslookup google.com NAMESERVER   # NAMESERVER는 위 출력의 nameserver 값
 
 # 호스트와 통신 확인
 ping 172.17.0.1  # Docker bridge IP
@@ -829,10 +834,10 @@ runc run container-id
 ### 커널이 제공 (Low-level)
 ```bash
 # Namespace 생성 (시스템 콜)
-unshare --pid --fork --net --mount /bin/bash
+sudo unshare --pid --fork --net --mount /bin/bash
 
 # Cgroup 설정 (파일시스템, cgroup v1 예시)
-echo 1000000 > /sys/fs/cgroup/cpu/mygroup/cpu.cfs_quota_us
+echo 50000 > /sys/fs/cgroup/cpu/mygroup/cpu.cfs_quota_us   # root, mygroup을 만든 뒤. 기본 period 100000 기준 50%
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -959,8 +964,8 @@ cat $CGROUP_PATH/memory.events | grep oom
 # 3. 메모리 상세 분석
 cat $CGROUP_PATH/memory.stat
 
-# 4. 메모리 제한 증가
-docker update --memory=2g container-name
+# 4. 메모리 제한 증가 (--memory로 시작한 컨테이너는 memory+swap 한도도 함께 올림)
+docker update --memory=2g --memory-swap=4g container-name
 ```
 
 ### 시나리오 4: 보안 감사
@@ -981,7 +986,7 @@ for container in $(docker ps -q); do
   
   # User namespace
   echo "User namespace:"
-  ls -l /proc/$PID/ns/user
+  sudo ls -l /proc/$PID/ns/user
   
   echo
 done
@@ -1099,6 +1104,6 @@ Kernel:      Linux Kernel (기반)
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

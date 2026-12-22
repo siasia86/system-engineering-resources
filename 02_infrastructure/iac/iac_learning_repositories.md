@@ -493,6 +493,8 @@ grep -RInE 'password|token|secret|access_key|private_key' \
 terraform fmt -check -recursive
 terraform init -backend=false
 terraform validate
+# backend 블록이 있는 구성은 -backend=false 상태에서 plan이 실패하므로 다시 초기화
+terraform init
 terraform plan
 ```
 
@@ -645,6 +647,6 @@ kubectl get nodes \
 
 **작성일**: 2026-09-17
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -102,7 +102,7 @@ svn co --depth empty https://svn.example.com/repos/myrepo/trunk ./myproject
 svn update --set-depth infinity ./myproject/src   # 특정 하위만 확장
 
 # 인증 정보 포함 (비밀번호는 명령줄 대신 표준 입력으로, SVN 1.10+)
-printf '%s' "${SVN_PASSWORD}" | svn co --username Secureuser123 --password-from-stdin \
+printf '%s' "${SVN_PASSWORD}" | svn co --non-interactive --username Secureuser123 --password-from-stdin \
     https://svn.example.com/repos/myrepo/trunk ./myproject
 ```
 
@@ -216,7 +216,7 @@ svn ci --force-log -m ""
 # 단일 파일 되돌리기
 svn revert main.py
 
-# 전체 Working Copy 되돌리기 (재귀)
+# 전체 Working Copy 되돌리기 (재귀). 커밋하지 않은 변경은 복구할 수 없음
 svn revert -R .
 
 # 추가 예정(A) 파일 취소 (파일은 유지)
@@ -247,14 +247,14 @@ svn diff -r 100
 # 리비전 간 특정 파일 비교
 svn diff -r 100:HEAD main.py
 
-# 외부 diff 도구 사용
-svn diff --diff-cmd vimdiff
+# 외부 diff 도구 사용 (svn은 -u -L 등의 인수를 넘기므로 diff 호환 도구만 가능. vimdiff는 래퍼 스크립트 필요)
+svn diff --diff-cmd colordiff
 ```
 
 ### `svn log` — 커밋 이력 조회
 
 ```bash
-# 전체 로그 (최신순)
+# 전체 로그 (최신순). Working Copy에서는 BASE까지만 나오며 최신까지 보려면 svn log -r HEAD:1
 svn log
 
 # 최근 N개
@@ -356,6 +356,9 @@ svn delete https://svn.example.com/repos/myrepo/branches/feature-login \
 # trunk Working Copy로 이동
 cd /path/to/trunk-workingcopy
 
+# 최신으로 맞춤 (커밋 직후처럼 리비전이 섞인 상태면 병합이 E195020으로 거부됨)
+svn update
+
 # 브랜치의 변경사항 병합
 svn merge https://svn.example.com/repos/myrepo/branches/feature-login
 
@@ -373,7 +376,7 @@ svn ci -m "merge: feature-login 병합"
 # 리비전 r205 하나만 trunk로 병합 (trunk Working Copy에서 실행)
 svn merge -c 205 https://svn.example.com/repos/myrepo/branches/feature-login
 
-# 리비전 범위 병합
+# 리비전 범위 병합 (r201~r210의 변경. 시작 번호 r200의 변경은 빠짐)
 svn merge -r 200:210 https://svn.example.com/repos/myrepo/branches/feature-login
 
 # 리비전 제외 (역방향 병합)
@@ -595,11 +598,12 @@ svnadmin create /srv/svn/myrepo
 # 덤프 (백업)
 svnadmin dump /srv/svn/myrepo > /backup/myrepo_$(date +%Y%m%d).svndump
 
-# 증분 덤프 (r200 이후만)
-svnadmin dump /srv/svn/myrepo -r 200:HEAD --incremental >> /backup/myrepo_incr.svndump
+# 증분 덤프 (r200부터. >>로 같은 파일에 이어 붙이면 리비전이 중복됨)
+svnadmin dump /srv/svn/myrepo -r 200:HEAD --incremental > /backup/myrepo_r200_$(date +%Y%m%d).svndump
 
-# 복원
-svnadmin load /srv/svn/myrepo < /backup/myrepo_20260729.svndump
+# 복원 (빈 저장소에 load. 이력이 있는 저장소에 load하면 리비전이 덧붙거나 충돌로 실패)
+svnadmin create /srv/svn/myrepo_restore
+svnadmin load /srv/svn/myrepo_restore < /backup/myrepo_20260729.svndump
 
 # 핫카피 (운영 중 백업)
 svnadmin hotcopy /srv/svn/myrepo /backup/myrepo_hotcopy
@@ -746,7 +750,7 @@ printf '%s' "${SVN_PASSWORD}" | svn checkout \
     ./workspace
 
 # 현재 리비전 번호 추출 (빌드 버전 태깅용)
-REVISION=$(svn info --show-item revision)
+REVISION=$(svn info --show-item revision ./workspace)
 echo "Build revision: ${REVISION}"
 ```
 
@@ -776,6 +780,6 @@ echo "Build revision: ${REVISION}"
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -215,7 +215,9 @@ metadata:
   labels:
     {{- include "my-app.labels" . | nindent 4 }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "my-app.selectorLabels" . | nindent 6 }}
@@ -301,7 +303,7 @@ kind: Ingress
 {{- end }}
 
 # 조건부 값
-replicas: {{ if eq .Values.env "prod" }}3{{ else }}1{{ end }}
+replicas: {{ if eq .Values.environment "prod" }}3{{ else }}1{{ end }}
 
 # 반복문 (리스트)
 {{- range .Values.ingress.hosts }}
@@ -408,8 +410,7 @@ env:
 ```bash
 # 환경별 배포
 helm upgrade --install my-app ./my-app \
-  -f values.yaml \
-  -f values-prod.yaml \
+  -f ./my-app/values-prod.yaml \
   --namespace production
 ```
 
@@ -445,7 +446,7 @@ helm dependency list ./my-app
 redis:
   enabled: true
   auth:
-    password: SecurePassword123
+    existingSecret: redis-auth   # 비밀번호는 values에 적지 않고 미리 만든 Secret(redis-password 키)을 참조
   master:
     persistence:
       size: 8Gi
@@ -483,13 +484,17 @@ helm create my-app
 helm lint ./my-app
 
 # 렌더링 테스트
-helm template my-app ./my-app -f values-prod.yaml
+helm template my-app ./my-app -f ./my-app/values-prod.yaml
 
 # Chart 패키징
 helm package ./my-app
 
 # OCI 레지스트리(ECR)에 푸시
 aws ecr create-repository --repository-name helm-charts/my-app --region ap-northeast-1
+
+# ECR 로그인 (없으면 push·install이 인증 오류)
+aws ecr get-login-password --region ap-northeast-1 \
+  | helm registry login --username AWS --password-stdin 123456789012.dkr.ecr.ap-northeast-1.amazonaws.com
 
 helm push my-app-1.2.3.tgz oci://123456789012.dkr.ecr.ap-northeast-1.amazonaws.com/helm-charts
 
@@ -507,15 +512,16 @@ helm install my-app oci://123456789012.dkr.ecr.ap-northeast-1.amazonaws.com/helm
 
 ```bash
 # 설치 전 렌더링 확인
-helm template my-app ./my-app -f values-prod.yaml | kubectl apply --dry-run=client -f -
+helm template my-app ./my-app -f ./my-app/values-prod.yaml | kubectl apply --dry-run=client -f -
 
 # 현재 배포된 Values와 새 Values 비교
-helm get values my-app > current-values.yaml
+helm get values my-app -o yaml > current-values.yaml
 diff current-values.yaml new-values.yaml
 
 # 업그레이드 전 변경 사항 확인 (helm-diff 플러그인)
-helm plugin install https://github.com/databus23/helm-diff
-helm diff upgrade my-app ./my-app -f values-prod.yaml
+# Helm 4는 플러그인 서명을 기본 검증하며 git 저장소 주소는 검증을 지원하지 않아 --verify=false 필요 (Helm 3에서는 빼고 실행)
+helm plugin install https://github.com/databus23/helm-diff --verify=false
+helm diff upgrade my-app ./my-app -f ./my-app/values-prod.yaml
 ```
 
 ### 주의사항
@@ -555,6 +561,6 @@ helm diff upgrade my-app ./my-app -f values-prod.yaml
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

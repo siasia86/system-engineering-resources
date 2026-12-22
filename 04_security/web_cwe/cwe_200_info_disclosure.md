@@ -132,6 +132,7 @@ expose_php = Off
 ; 에러 표시 끄기 (로그에만 기록)
 display_errors = Off
 log_errors = On
+; 디렉터리를 먼저 만들고 PHP 실행 사용자에게 쓰기 권한을 줌 (SELinux enforcing이면 httpd_log_t 문맥도 필요)
 error_log = /var/log/php/error.log
 ```
 
@@ -198,6 +199,6 @@ Header always unset X-Powered-By
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

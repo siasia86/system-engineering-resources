@@ -119,7 +119,9 @@ wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key \
 echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" \
   | sudo tee /etc/apt/sources.list.d/trivy.list
 sudo apt-get update
-sudo apt-get install trivy=0.76.2
+# 저장소에는 최신 버전만 남으므로(2026-12-22 확인: 0.77.0) 목록을 보고 검토한 버전을 지정
+apt-cache madison trivy
+sudo apt-get install trivy=0.77.0
 ```
 
 🟡 패키지 저장소는 갱신할 때 새 버전이 바로 설치될 수 있습니다. 운영 서버는 버전을 지정해 설치하고 `apt-mark hold trivy`처럼 자동 갱신을 막은 뒤, 검토한 버전만 올립니다.
@@ -389,7 +391,7 @@ jobs:
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
-          trivyignores: .trivyignore.yaml
+          trivyignores: .trivyignore.yaml  # 저장소에 이 파일이 없으면 action이 실패
 ```
 
 - `trivy-action` v0.36.0의 기본 Trivy 버전은 v0.70.0이라 이후 보안 수정이 빠집니다. `version` 입력으로 검토한 버전을 지정합니다.
@@ -526,6 +528,6 @@ Trivy 바이너리에는 검사 엔진만 들어 있고 검사 자료는 실행 
 
 **작성일**: 2026-11-05
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

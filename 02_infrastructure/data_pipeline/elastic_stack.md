@@ -197,8 +197,8 @@ curl -s -u "elastic:$ELASTIC_PASSWORD" -X PUT http://127.0.0.1:9200/_ilm/policy/
 | 순서 | 확인 내용     | 명령                                                                       | 기대 결과                         |
 |------|---------------|----------------------------------------------------------------------------|-----------------------------------|
 | 1    | 클러스터 상태 | `curl -s -u elastic:… http://127.0.0.1:9200/_cluster/health`               | `green` 또는 `yellow`(단일 노드)  |
-| 2    | 설정 문법     | `docker compose exec filebeat filebeat test config`                        | `Config OK`                       |
-| 3    | 출력 연결     | `docker compose exec filebeat filebeat test output`                        | `talk to server... OK`            |
+| 2    | 설정 문법     | `docker compose exec filebeat filebeat test config --strict.perms=false`   | `Config OK`                       |
+| 3    | 출력 연결     | `docker compose exec filebeat filebeat test output --strict.perms=false`   | `talk to server... OK`            |
 | 4    | data stream   | `curl … /_data_stream/filebeat-*`                                          | `filebeat-9.5.6`, 정책 `filebeat` |
 | 5    | 색인 건수     | `curl … /filebeat-*/_count`                                                | 넣은 로그 줄 수                   |
 | 6    | 검색          | `curl … /filebeat-*/_search` 에 `{"query":{"term":{"log.level":"error"}}}` | error 줄만 나옴                   |
@@ -255,6 +255,6 @@ curl -s -u "elastic:$ELASTIC_PASSWORD" -X PUT http://127.0.0.1:9200/_ilm/policy/
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

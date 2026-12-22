@@ -286,6 +286,10 @@ GRANT USAGE ON SCHEMA public TO secureuser123;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO secureuser123;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO secureuser123;
+-- SERIAL 열에 INSERT하려면 시퀀스 권한도 필요
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO secureuser123;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+    GRANT USAGE, SELECT ON SEQUENCES TO secureuser123;
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -364,6 +368,7 @@ local   all        all                             scram-sha-256
 
 # 로컬 TCP 접속
 host    all        all            127.0.0.1/32     scram-sha-256
+host    all        all            ::1/128          scram-sha-256
 
 # 애플리케이션 서버 접속 허용
 host    mydb       secureuser123  10.0.1.0/24      scram-sha-256
@@ -407,11 +412,17 @@ wal_keep_size       = 1GB
 ### Standby 초기화
 
 ```bash
-pg_basebackup \
+# Standby에서 실행. 대상 디렉터리는 비어 있어야 하므로 기존 것은 이름을 바꿔 보존
+sudo systemctl stop postgresql
+sudo -u postgres mv /var/lib/postgresql/18/main /var/lib/postgresql/18/main.bak
+
+sudo -u postgres pg_basebackup \
     -h 10.0.1.10 \
     -U repl \
     -D /var/lib/postgresql/18/main \
     -P -Xs -R
+
+sudo systemctl start postgresql
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -491,8 +502,8 @@ WHERE state IS NOT NULL;
 ```bash
 # 에러 로그 확인
 # logging_collector = on (5절) 기준: data_directory 아래 log/
-sudo tail -100 /var/lib/postgresql/18/main/log/postgresql-*.log  # Ubuntu
-sudo tail -100 /var/lib/pgsql/18/data/log/postgresql-*.log       # RHEL 계열
+sudo sh -c 'tail -n 100 /var/lib/postgresql/18/main/log/postgresql-*.log'  # Ubuntu
+sudo sh -c 'tail -n 100 /var/lib/pgsql/18/data/log/postgresql-*.log'       # RHEL 계열
 # Ubuntu에서 logging_collector = off이면 /var/log/postgresql/postgresql-18-main.log
 
 # 현재 Lock 대기 확인
@@ -544,9 +555,9 @@ psql -h 10.0.1.10 -U secureuser123 -d mydb
 ### DB / 테이블 기본 조작
 
 ```sql
--- DB 생성 / 삭제
-CREATE DATABASE mydb ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;
-DROP DATABASE mydb;
+-- DB 생성 / 삭제 (DROP DATABASE는 되돌릴 수 없으므로 예시는 별도 이름 사용)
+CREATE DATABASE testdb ENCODING 'UTF8' LOCALE 'C.UTF-8' TEMPLATE template0;
+DROP DATABASE testdb;
 
 -- 테이블 생성
 CREATE TABLE users (
@@ -582,26 +593,27 @@ DROP USER secureuser123;
 ### 백업 / 복원
 
 ```bash
+# 로컬 소켓은 peer 인증이라 OS postgres 계정으로 실행 (파일은 현재 사용자가 만들고 읽음)
 # 단일 DB 백업 (plain SQL)
-pg_dump -U postgres mydb > mydb_$(date +%Y%m%d).sql
+sudo -u postgres pg_dump mydb > mydb_$(date +%Y%m%d).sql
 
 # 단일 DB 백업 (custom 형식, 압축)
-pg_dump -U postgres -Fc mydb > mydb_$(date +%Y%m%d).dump
+sudo -u postgres pg_dump -Fc mydb > mydb_$(date +%Y%m%d).dump
 
 # 전체 백업
-pg_dumpall -U postgres > all_$(date +%Y%m%d).sql
+sudo -u postgres pg_dumpall > all_$(date +%Y%m%d).sql
 
 # 복원 (plain SQL)
-psql -U postgres -d mydb < mydb_20260504.sql
+sudo -u postgres psql -d mydb < mydb_20260504.sql
 
 # 복원 (custom 형식)
-pg_restore -U postgres -d mydb mydb_20260504.dump
+sudo -u postgres pg_restore -d mydb < mydb_20260504.dump
 ```
 
 ### 서비스 관리
 
 ```bash
-sudo systemctl start|stop|restart|status postgresql
+sudo systemctl status postgresql   # status 자리에 start·stop·restart
 
 # 설정 반영 (재시작 없이)
 sudo -u postgres psql -c "SELECT pg_reload_conf();"
@@ -644,6 +656,6 @@ sudo -u postgres psql -c "SELECT pid, usename, datname, state, query FROM pg_sta
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

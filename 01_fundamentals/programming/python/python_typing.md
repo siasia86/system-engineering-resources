@@ -449,7 +449,7 @@ result = add("3", "5")   # "35" 반환, 예외 없음
 pip install mypy
 mypy script.py
 
-# pyright (Microsoft, VS Code 기본 사용)
+# pyright (Microsoft, VS Code Pylance의 타입 검사 엔진)
 pip install pyright
 pyright script.py
 ```
@@ -526,6 +526,6 @@ print(Config.instance_count())  # 2
 
 **작성일**: 2026-08-09
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

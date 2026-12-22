@@ -82,13 +82,16 @@ ansible-core를 설치하면 Jinja2가 함께 설치되므로 Ansible 사용자�
 # {{ ansible_managed | default('managed by template') }}
 worker_processes {{ workers | default('auto') }};
 
+events {}
+
 http {
 {% for site in sites %}
     server {
-        listen {{ site.port | default(80) }};
+        listen {{ site.port | default(80) }}{{ ' ssl' if site.tls | default(false) else '' }};
         server_name {{ site.name | lower }};
 {% if site.tls | default(false) %}
         ssl_certificate /etc/ssl/{{ site.name }}.crt;
+        ssl_certificate_key /etc/ssl/{{ site.name }}.key;
 {% endif %}
     }
 {% endfor %}
@@ -102,6 +105,7 @@ sites:
   - name: WWW.example.com
     port: 8080
   - name: api.example.com
+    port: 443
     tls: true
 ```
 
@@ -111,15 +115,18 @@ sites:
 # managed by template
 worker_processes auto;
 
+events {}
+
 http {
     server {
         listen 8080;
         server_name www.example.com;
     }
     server {
-        listen 80;
+        listen 443 ssl;
         server_name api.example.com;
         ssl_certificate /etc/ssl/api.example.com.crt;
+        ssl_certificate_key /etc/ssl/api.example.com.key;
     }
 }
 ```
@@ -271,7 +278,7 @@ name = app
 ```
 
 - `src`는 role 안에서는 `templates/` 기준 상대 경로입니다.
-- `validate`를 쓰면 문법이 틀린 설정이 대상 서버에 놓이지 않습니다.
+- `validate`를 쓰면 문법이 틀린 설정이 대상 서버에 놓이지 않습니다. `nginx -t`는 인증서·키 파일도 읽으므로 `tls` 사이트는 대상 서버에 파일이 먼저 있어야 통과합니다.
 - `ansible_managed` 변수는 "Ansible이 관리하는 파일" 표시 문구로, 4-1처럼 첫 줄 주석에 넣습니다.
 
 ### 8-2. YAML 안의 식은 따옴표로 감싸기
@@ -373,6 +380,6 @@ Ansible로 확인할 때는 대상에 쓰기 전에 `ansible-playbook site.yml -
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

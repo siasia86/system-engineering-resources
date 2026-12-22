@@ -195,7 +195,8 @@ vault auth enable userpass
 vault write auth/userpass/users/Secureuser123 \
     password=SecurePassword123 \
     policies=myapp-policy
-vault login -method=userpass username=Secureuser123
+# -no-store: 로그인만 확인하고 root token 로그인을 유지 (이후 관리 명령에 필요)
+vault login -method=userpass -no-store username=Secureuser123
 ```
 
 🟡 예시 패스워드는 플레이스홀더입니다. 실제 패스워드를 명령행에 직접 입력하면 쉘 히스토리나 프로세스 목록에 노출될 수 있으므로 승인된 시크릿 주입 절차를 사용합니다. `vault write`와 `vault kv put`은 값 자리에 `-`를 쓰면 표준 입력에서, `@파일`을 쓰면 파일에서 값을 읽습니다(예: `printf '%s' "$PW" | vault write auth/userpass/users/<user> password=- policies=myapp-policy`).
@@ -378,7 +379,7 @@ vault audit list
 |--------------------------------|-----------------------------|------------------------------------------------------|
 | `Error initializing core: ...` | 스토리지 경로 권한 오류     | `chown -R vault:vault /opt/vault`                    |
 | `Vault is sealed`              | Unseal threshold 미충족     | 설정된 threshold 수만큼 `vault operator unseal` 실행 |
-| `permission denied`            | 토큰 정책 미설정            | `vault token capabilities <token> <path>` 확인       |
+| `permission denied`            | 토큰 정책 미설정            | `vault token capabilities <path>`(현재 token) 확인   |
 | `connection refused`           | Vault 미실행 또는 포트 오류 | `systemctl status vault`, `VAULT_ADDR` 확인          |
 
 ```bash
@@ -429,6 +430,6 @@ Unseal Key를 명령행 인자로 전달하지 말고 `vault operator unseal`을
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

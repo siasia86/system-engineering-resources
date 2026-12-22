@@ -529,6 +529,8 @@ const stateMachine = new sfn.StateMachine(this, 'MyStateMachine', {
 resource "aws_sfn_state_machine" "my_machine" {
   name     = "my-state-machine"
   role_arn = aws_iam_role.sfn_role.arn
+  # 로그 권한 정책이 붙기 전에 만들면 생성이 실패할 수 있음
+  depends_on = [aws_iam_role_policy.sfn_role]
 
   definition = jsonencode({
     Comment = "My workflow"
@@ -640,6 +642,7 @@ aws stepfunctions create-state-machine \
 aws stepfunctions start-execution \
   --endpoint-url http://localhost:8083 \
   --state-machine-arn "arn:aws:states:ap-northeast-1:123456789012:stateMachine:TestMachine" \
+  --name "exec-1" \
   --input '{"orderId": "ORD-001"}'
 
 # 실행 결과 확인
@@ -684,7 +687,7 @@ Step Functions Local에서 Lambda를 Mock으로 대체합니다. 아래 내용�
 ```
 
 ```bash
-# Mock 설정 파일과 함께 실행
+# Mock 설정 파일과 함께 실행 (앞 컨테이너를 먼저 중지. 새 컨테이너에는 상태 머신이 없으므로 create-state-machine을 다시 실행)
 docker run -p 8083:8083 \
   -e SFN_MOCK_CONFIG=/MockConfigFile.json \
   -v "$(pwd)/MockConfigFile.json:/MockConfigFile.json" \
@@ -732,6 +735,6 @@ aws stepfunctions validate-state-machine-definition \
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

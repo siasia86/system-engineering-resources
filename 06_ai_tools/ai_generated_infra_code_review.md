@@ -105,6 +105,7 @@ checkov -f tfplan.json
 - `terraform validate`는 문법과 내부 일관성을 검사하지만 원격 상태나 실제 리소스는 확인하지 않습니다.
 - TFLint는 provider별 규칙으로 잘못된 인스턴스 유형 같은 오류를 찾습니다.
 - Checkov는 Terraform 코드나 plan JSON을 정책 규칙(공개 버킷, 암호화 누락 등)으로 검사합니다.
+- 🟠 plan 파일과 `tfplan.json`에는 비밀 값이 평문으로 들어갈 수 있습니다. 저장소에 커밋하거나 AI 대화에 붙여 넣지 않고 검사 뒤 삭제합니다.
 
 plan 결과에서 삭제·교체 항목만 골라 보는 예입니다(`jq` 필요).
 
@@ -138,8 +139,8 @@ checkov -d k8s/ --framework kubernetes
 ### 비밀 정보
 
 ```bash
-gitleaks dir -v .           # 작업 디렉터리 검사
-gitleaks git -v .           # 저장소 이력 검사
+gitleaks dir -v --redact .  # 작업 디렉터리 검사 (--redact: 찾은 값을 출력에서 가림)
+gitleaks git -v --redact .  # 저장소 이력 검사
 ```
 
 Gitleaks 공식 저장소는 v8.19.0부터 `detect`·`protect` 하위 명령이 폐기 예정이 되었고 `git`·`dir`·`stdin`을 쓰라고 안내합니다(확인일 2026-12-08).
@@ -277,6 +278,6 @@ rm -rf "${TARGET:?TARGET is empty}/"
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

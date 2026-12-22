@@ -171,6 +171,7 @@ reqwest = { version = "0.13", features = ["json"] }
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+anyhow = "1"
 ```
 
 ### 기본 GET/POST
@@ -478,7 +479,7 @@ async fn main() {
 ### 간단한 TCP 프록시
 
 ```rust
-use tokio::io::{copy, split};
+use tokio::io::copy_bidirectional;
 use tokio::net::{TcpListener, TcpStream};
 
 async fn proxy(listen: &str, target: &str) -> anyhow::Result<()> {
@@ -486,24 +487,18 @@ async fn proxy(listen: &str, target: &str) -> anyhow::Result<()> {
     println!("Proxy {} -> {}", listen, target);
 
     loop {
-        let (client, addr) = listener.accept().await?;
+        let (mut client, addr) = listener.accept().await?;
         let target = target.to_string();
 
         tokio::spawn(async move {
-            let server = match TcpStream::connect(&target).await {
+            let mut server = match TcpStream::connect(&target).await {
                 Ok(s) => s,
                 Err(e) => { eprintln!("{}: connect error: {}", addr, e); return; }
             };
 
-            let (mut cr, mut cw) = split(client);
-            let (mut sr, mut sw) = split(server);
-
-            let c2s = copy(&mut cr, &mut sw);
-            let s2c = copy(&mut sr, &mut cw);
-
-            tokio::select! {
-                _ = c2s => {},
-                _ = s2c => {},
+            // 한쪽이 보내기를 끝내도(half-close) 반대 방향 전송은 끝까지 이어짐
+            if let Err(e) = copy_bidirectional(&mut client, &mut server).await {
+                eprintln!("{}: proxy error: {}", addr, e);
             }
         });
     }
@@ -555,6 +550,6 @@ async fn proxy(listen: &str, target: &str) -> anyhow::Result<()> {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

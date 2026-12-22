@@ -256,7 +256,7 @@ users:
 # 키에 특수문자 포함
 "host:port": "192.0.2.1:8080"
 
-# 복합 키 (? 사용)
+# 복합 키 (? 사용). PyYAML(Ansible)은 목록 키를 읽지 못해 오류
 ? [key1, key2]
 : value
 ```
@@ -391,7 +391,7 @@ countries:
   - "DE"
 ```
 
-🟡 YAML 1.2 (Python `ruamel.yaml`, Go)에서는 `true`/`false`만 boolean입니다. 그러나 Ansible은 YAML 1.1 기반이므로 주의가 필요합니다.
+🟡 YAML 1.2 (Python `ruamel.yaml` 등)에서는 `true`/`false`만 boolean입니다. 그러나 Ansible(PyYAML)과 Kubernetes(`sigs.k8s.io/yaml`, go-yaml v2)는 `yes`·`no`·`on`·`off`도 boolean으로 읽으므로 문자열은 따옴표로 씁니다.
 
 ### 숫자로 해석되는 문자열
 
@@ -437,21 +437,21 @@ host: {{ db_host }}
 host: "{{ db_host }}"
 
 # 문자열 중간은 따옴표 없어도 가능
-msg: "DB host is {{ db_host }}"
+msg: DB host is {{ db_host }}
 ```
 
 🟡 값이 `{{`로 시작하면 반드시 따옴표로 감싸야 합니다. YAML 파서가 `{`를 Flow Mapping 시작으로 해석합니다.
 
 ### YAML 1.1 vs 1.2 비교
 
-| 항목           | YAML 1.1 (PyYAML/Ansible) | YAML 1.2 (ruamel.yaml/Go) |
+| 항목           | YAML 1.1 (PyYAML/Ansible) | YAML 1.2 (ruamel.yaml 등) |
 |----------------|---------------------------|---------------------------|
 | Boolean        | yes/no/on/off/true/false  | true/false 만             |
 | 8진수          | `0777` (leading zero)     | `0o777` (접두사 필수)     |
 | 숫자 `3.10`    | float 3.1                 | float 3.1                 |
 | Merge Key `<<` | ✅ 지원                   | ❌ 비표준 (일부 구현만)   |
 | 파서           | PyYAML, libyaml           | ruamel.yaml, go-yaml v3   |
-| 사용처         | Ansible, Salt, 구형 도구  | K8s, GitHub Actions, 신규 |
+| 사용처         | Ansible, Salt, Kubernetes | GitHub Actions 등         |
 
 🟡 Ansible playbook 작성 시 YAML 1.1 규칙을 기준으로 합니다.
 
@@ -466,7 +466,7 @@ msg: "DB host is {{ db_host }}"
 ```yaml
 - name: SSH 설정
   ansible.builtin.raw: |
-    sed -i 's/#PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+    sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
     systemctl restart sshd
   changed_when: false
 ```
@@ -613,6 +613,6 @@ volumes:
 
 **작성일**: 2026-05-26
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

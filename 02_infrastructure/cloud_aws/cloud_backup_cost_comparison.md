@@ -195,7 +195,7 @@ Restic 후: 200GB/월
 - ✅ **낮은 메모리** (Restic보다 효율적)
 
 #### 단점
-- ❌ **클라우드 직접 미지원** (SSH 또는 rclone mount 필요)
+- ❌ **클라우드 직접 미지원** (SSH 서버, 또는 로컬 저장소를 rclone으로 복제)
 - ❌ **Windows 미지원**
 - ❌ **설정 복잡**
 - ❌ **학습 곡선 높음**
@@ -208,9 +208,8 @@ borg create /mnt/backup::daily-{now} /data
 # SSH 백업
 borg create user@server:/backup::daily /data
 
-# S3 백업 (rclone mount)
-rclone mount s3:bucket /mnt/s3 &
-borg create /mnt/s3::daily /data
+# S3 보관 (로컬 저장소에 백업한 뒤 복제)
+borg create /mnt/backup::daily-{now} /data && rclone sync /mnt/backup s3:bucket/borg
 ```
 
 #### 리소스 프로파일
@@ -423,7 +422,7 @@ aws s3 sync /var/log s3://bucket/realtime/
 #### 장기 백업
 ```bash
 # 새벽 시간대 Restic
-0 4 * * * nice -n 19 restic backup /var/log
+0 4 * * * nice -n 19 restic -r s3:s3.ap-northeast-2.amazonaws.com/bucket --password-file /etc/restic/password backup /var/log
 
 # 리소스: CPU 30% (한가할 때)
 # 비용: $5/월 (vs AWS CLI $37.5/월)
@@ -435,9 +434,8 @@ aws s3 sync /var/log s3://bucket/realtime/
 
 #### 대용량 (TB 단위)
 ```bash
-# BorgBackup + rclone mount
-rclone mount s3:bucket /mnt/s3 &
-borg create /mnt/s3::backup-{now} /data
+# BorgBackup 로컬 저장소 + rclone 복제
+borg create /mnt/backup::backup-{now} /data && rclone sync /mnt/backup s3:bucket/borg
 
 # 높은 압축률 + 중복 제거
 # 비용 절감: 90%+
@@ -577,12 +575,12 @@ BorgBackup (lz4): 20GB/일
 # 8-97일: S3 Glacier Flexible Retrieval (저렴, 최소 보관 90일)
 # 98일+: Deep Archive (장기 보관, 최소 보관 180일)
 
-# Restic + Lifecycle
-restic forget --keep-daily 7
-# + S3 Lifecycle 정책
+# 위 단계 구분은 파일을 그대로 올린 백업용 (restic 저장소는 아래 주의 참고)
 ```
 
 🟡 S3 Glacier Flexible Retrieval은 최소 보관 기간이 90일, S3 Glacier Deep Archive는 180일입니다. 최소 기간 전에 다른 클래스로 전환하거나 삭제·덮어쓰면 남은 기간만큼 요금이 부과되므로, Deep Archive 전환은 Glacier 전환 후 90일이 지난 뒤로 잡습니다([Transitioning objects using Amazon S3 Lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)).
+
+🟡 restic 저장소에는 버킷 전체 Lifecycle 전환을 걸지 않습니다. 인덱스·스냅샷 파일까지 Glacier로 옮겨지면 백업·복원 명령이 실패합니다. restic은 콜드 스토리지를 정식 지원하지 않습니다([restic FAQ](https://restic.readthedocs.io/en/stable/faq.html)).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -625,7 +623,7 @@ borg create --upload-ratelimit 10240 /backup::data /data
 0 9-18 * * * aws s3 sync /data s3://bucket
 
 # 새벽: 무거운 백업
-0 4 * * * borg create /backup::daily /data
+0 4 * * * borg create /backup::daily-{now} /data
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -823,9 +821,9 @@ logrotate /etc/logrotate.d/backup
 
 ### Q4. S3 Glacier로 바로 백업할 수 있나요?
 **A:** 
-- Restic: 정식 기능으로는 Glacier 클래스 직접 백업·복원을 지원하지 않음 (Standard → Lifecycle 사용, cold storage 복원은 alpha 기능 플래그 단계)
+- Restic: 정식 기능으로는 Glacier 클래스 직접 백업·복원을 지원하지 않음 (저장소에는 Lifecycle 전환을 걸지 않음, cold storage 복원은 alpha 기능 플래그 단계)
 - AWS CLI: Glacier 직접 업로드 가능하지만 복원 느림 (3-5시간)
-- 권장: Standard → Lifecycle 자동 이관
+- 권장(파일을 그대로 올리는 백업): Standard → Lifecycle 자동 이관
 
 ### Q5. 백업 중 파일이 변경되면 어떻게 되나요?
 **A:**
@@ -890,7 +888,7 @@ restic backup /data --cache-dir /tmp/restic-cache
 
 #### 문제: "Failed to create/acquire the lock"
 ```bash
-# 해결: 잠금 해제
+# 해결: 잠금 해제 (다른 borg 프로세스가 이 저장소를 쓰지 않을 때만)
 borg break-lock /backup
 
 # 예방: 타임아웃 설정
@@ -899,7 +897,7 @@ borg create --lock-wait 300 /backup::data /data
 
 #### 문제: 저장소 손상
 ```bash
-# 복구 시도
+# 복구 시도 (🟡 데이터를 잃을 수 있는 작업. 저장소 사본을 먼저 만듦)
 borg check --repair /backup
 ```
 
@@ -1013,6 +1011,6 @@ rclone sync /data remote: --buffer-size 256M
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

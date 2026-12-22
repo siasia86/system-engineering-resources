@@ -39,7 +39,8 @@ Linux PC·시험 VM에서 비밀번호·토큰·키를 평문 파일이나 환�
 
 ```bash
 # 방법 1: 처음부터 600으로 생성
-install -m 600 /dev/null ~/.config/myapp/token
+install -d -m 700 ~/.config/myapp
+install -m 600 /dev/null ~/.config/myapp/token   # 기존 파일이 있으면 빈 파일로 덮어씀
 
 # 방법 2: 이 셸에서 만드는 파일을 소유자 전용으로
 ( umask 077; mkdir -p ~/.config/myapp && : > ~/.config/myapp/token )
@@ -68,11 +69,11 @@ ssh-add -x                        # 비밀번호로 에이전트 잠금 (해제�
 ssh-add -D                        # 올린 키 모두 제거
 ```
 
-| 옵션 | man 페이지 설명                                             |
-|------|-------------------------------------------------------------|
-| `-t` | "Set a maximum lifetime when adding identities to an agent" |
-| `-c` | 인증에 쓰기 전에 확인을 받음("subject to confirmation")     |
-| `-x` | "Lock the agent with a password"                            |
+| 옵션 | man 페이지 설명                                                             |
+|------|-----------------------------------------------------------------------------|
+| `-t` | "Set a maximum lifetime when adding identities to an agent"                 |
+| `-c` | 인증에 쓰기 전에 확인을 받음("subject to confirmation", `ssh-askpass` 필요) |
+| `-x` | "Lock the agent with a password"                                            |
 
 - 개인 키 자체에는 passphrase를 둡니다. 에이전트는 passphrase 입력을 한 번으로 줄이는 장치이지 대신하는 장치가 아닙니다.
 - 에이전트 전달(`ForwardAgent`)은 원격 호스트의 root가 내 에이전트를 쓸 수 있게 합니다. 점프 호스트는 `ProxyJump`를 씁니다.
@@ -124,7 +125,7 @@ pass git init                      # 변경 이력 관리(암호화된 파일만
 
 ## 6. systemd credential
 
-systemd 250부터 서비스에 비밀 값을 환경 변수 대신 암호화된 credential로 넘길 수 있습니다. 값은 서비스 실행 시 `$CREDENTIALS_DIRECTORY`(unit 안에서는 `%d`) 아래 파일 하나로 놓이고, 그 서비스 사용자만 읽습니다.
+systemd 250부터 서비스에 비밀 값을 환경 변수 대신 암호화된 credential로 넘길 수 있습니다. 값은 서비스 실행 시 `$CREDENTIALS_DIRECTORY`(unit 안에서는 `%d`, systemd 251부터) 아래 파일 하나로 놓이고, 그 서비스 사용자만 읽습니다.
 
 ```bash
 # 값을 프롬프트로 받아 암호화하고, unit에 붙일 줄을 출력
@@ -136,6 +137,8 @@ systemd-ask-password -n | sudo systemd-creds encrypt --name=db-password -p - -
 [Service]
 SetCredentialEncrypted=db-password: \
         <base64-output-of-systemd-creds-encrypt>
+# drop-in에서 ExecStart를 바꿀 때는 빈 값으로 먼저 비움
+ExecStart=
 ExecStart=/usr/local/bin/myapp --password-file=%d/db-password
 ```
 
@@ -154,8 +157,9 @@ ExecStart=/usr/local/bin/myapp --password-file=%d/db-password
 `keyctl`은 값을 커널 메모리에 두고 만료 시간을 줄 수 있습니다. 한 로그인 세션 동안만 쓰는 토큰에 맞습니다.
 
 ```bash
-# 표준 입력으로 값을 받아 사용자 keyring(@u)에 저장, 키 ID 출력
-id=$(keyctl padd user test-token @u)
+# 화면에 표시하지 않고 받은 값을 표준 입력으로 사용자 keyring(@u)에 저장 (키 ID는 id에 담음)
+read -rsp 'token: ' t; echo
+id=$(printf '%s' "$t" | keyctl padd user test-token @u); unset t
 keyctl timeout "$id" 3600          # 1시간 뒤 만료
 keyctl pipe "$id" | some-cli --token-stdin
 keyctl unlink "$id" @u
@@ -176,10 +180,10 @@ keyctl unlink "$id" @u
 
 ## 8. 도구별 자격증명 helper
 
-| 도구   | 피할 방식                                            | 권장 방식                                                               |
-|--------|------------------------------------------------------|-------------------------------------------------------------------------|
-| Git    | `credential.helper store`(평문 `~/.git-credentials`) | `cache`(메모리, 기본 900초), Git Credential Manager + secretservice·gpg |
-| Docker | 저장소 미설정(`~/.docker/config.json`에 Base64)      | `credsStore`를 `pass`·`secretservice`로 설정                            |
+| 도구   | 피할 방식                                            | 권장 방식                                                                            |
+|--------|------------------------------------------------------|--------------------------------------------------------------------------------------|
+| Git    | `credential.helper store`(평문 `~/.git-credentials`) | `cache`(메모리, 기본 900초), Git Credential Manager + secretservice·gpg              |
+| Docker | 저장소 미설정(`~/.docker/config.json`에 Base64)      | `credsStore`를 `pass`·`secretservice`로 설정(`docker-credential-*` helper 설치 필요) |
 
 - Git store 경고 원문: "Using this helper will store your passwords unencrypted on disk, protected only by filesystem permissions."
 - Git Credential Manager는 "GCM comes without a default store on Linux"이므로 `credential.credentialStore`를 직접 정합니다. `plaintext`는 고르지 않습니다.
@@ -232,6 +236,6 @@ keyctl unlink "$id" @u
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

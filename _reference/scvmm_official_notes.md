@@ -26,7 +26,7 @@ sources:
 
 - SCVMM은 Microsoft System Center 제품군의 인프라 관리 컴포넌트입니다.
 - Hyper-V 호스트, 물리 서버(Bare Metal), 스토리지(SAN/NAS), 가상 네트워크(SDN)를 단일 콘솔에서 통합 관리합니다.
-- VMware ESXi는 제한적으로 지원합니다 (VM 조회, 시작/중지, V2V 마이그레이션).
+- VMware ESXi는 vCenter를 거쳐 지원합니다 (VM 생성·배포·관리, V2V 마이그레이션. 호스트·vSwitch 같은 고급 구성은 vCenter에서 합니다).
 - KVM, Proxmox, Docker, Kubernetes는 지원하지 않습니다.
 
 ## 2. 설치 사전 요구사항
@@ -84,7 +84,7 @@ sources:
 ## 8. VMware 연동 제한
 
 - `Add-SCVirtualizationManager`로 vCenter를 등록하고, `Add-SCVMHost -VirtualizationManager`로 그 vCenter의 ESXi 호스트를 추가합니다.
-- VMware VM 생성/삭제는 불가합니다.
+- vSphere 호스트에 VM을 만들고 배포할 수 있으며 VMware 템플릿도 가져와 씁니다. vApp 배포는 지원하지 않습니다.
 - VM 시작/중지, 모니터링, V2V 변환(VMware → Hyper-V)은 가능합니다.
 - 라이브 마이그레이션은 제한적으로 지원합니다.
 
@@ -92,7 +92,7 @@ sources:
 
 - SCVMM + Azure Arc 연동 시 온프레미스 Hyper-V VM을 Azure 포털에서 관리할 수 있습니다.
 - Azure Policy, Azure Monitor 적용이 가능합니다.
-- Azure Arc for SCVMM은 별도 Arc 에이전트 설치가 필요합니다.
+- 연결에는 VMM 환경에 Azure Arc resource bridge를 배포해야 하며, Azure Policy·Monitor 같은 게스트 관리에는 각 VM에 Azure Connected Machine 에이전트를 설치합니다.
 
 ## 10. System Center 제품군 관계
 

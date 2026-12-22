@@ -101,7 +101,7 @@ sudo firewall-cmd --reload
 # SELinux: 리버스 프록시 사용 시
 sudo setsebool -P httpd_can_network_connect 1
 
-# SELinux: 비표준 DocumentRoot 사용 시
+# SELinux: 비표준 DocumentRoot 사용 시 (semanage가 없으면 policycoreutils-python-utils 설치)
 sudo semanage fcontext -a -t httpd_sys_content_t "/data/www(/.*)?"
 sudo restorecon -Rv /data/www
 ```
@@ -291,7 +291,7 @@ ps aux | grep apache2 | awk '{sum += $6} END {print sum/1024 " MB"}'
 # PHP-FPM 사용 시 (worker/event 권장)
 sudo apt install php-fpm -y
 sudo a2enmod proxy_fcgi setenvif
-sudo a2enconf php8.3-fpm
+sudo a2enconf php8.3-fpm            # 24.04 기준. 22.04는 php8.1-fpm
 sudo systemctl restart apache2
 
 # mod_php 사용 시 (prefork 필요)
@@ -345,6 +345,8 @@ ServerSignature Off
     Require all granted
 </Directory>
 ```
+
+Ubuntu는 나중에 읽는 `conf-enabled/security.conf`가 `ServerTokens`·`ServerSignature`를 다시 정합니다. 이 두 값은 `/etc/apache2/conf-available/security.conf`에서 바꿉니다.
 
 ### 모듈 관리
 
@@ -553,16 +555,16 @@ sudo systemctl restart apache2
 
 ## 9. 트러블슈팅
 
-| 증상                                | 원인                             | 해결 방법                                                     |
-|-------------------------------------|----------------------------------|---------------------------------------------------------------|
-| `apache2ctl configtest` 실패        | 설정 문법 오류                   | 오류 메시지 라인 확인 후 수정                                 |
-| 403 Forbidden                       | 파일 권한 또는 `Require` 설정    | `chmod`, `chown` 확인 / `Require all granted` 추가            |
-| 404 Not Found                       | DocumentRoot 또는 파일 경로 오류 | `DocumentRoot` 경로 확인                                      |
-| 500 Internal Server Error           | PHP 오류 또는 .htaccess 문제     | `error.log` 확인                                              |
-| `could not bind to address`         | 포트 충돌                        | `ss -tlnp \| grep 80` 확인                                    |
-| mod_php + event MPM 충돌            | libphp는 prefork 전용            | `a2dismod mpm_event && a2enmod mpm_prefork` 또는 PHP-FPM 사용 |
-| RHEL: DocumentRoot 접근 거부        | SELinux 컨텍스트 불일치          | `semanage fcontext` + `restorecon`                            |
-| `Could not reliably determine FQDN` | ServerName 미설정                | `apache2.conf` 에 `ServerName localhost` 추가                 |
+| 증상                                | 원인                                 | 해결 방법                                                     |
+|-------------------------------------|--------------------------------------|---------------------------------------------------------------|
+| `apache2ctl configtest` 실패        | 설정 문법 오류                       | 오류 메시지 라인 확인 후 수정                                 |
+| 403 Forbidden                       | 파일 권한 또는 `Require` 설정        | `chmod`, `chown` 확인 / `Require all granted` 추가            |
+| 404 Not Found                       | DocumentRoot 또는 파일 경로 오류     | `DocumentRoot` 경로 확인                                      |
+| 500 Internal Server Error           | PHP 오류 또는 .htaccess 문제         | `error.log` 확인                                              |
+| `could not bind to address`         | 포트 충돌                            | `ss -tlnp \| grep 80` 확인                                    |
+| mod_php + event MPM 충돌            | 배포판 libphp(비 ZTS)는 prefork 필요 | `a2dismod mpm_event && a2enmod mpm_prefork` 또는 PHP-FPM 사용 |
+| RHEL: DocumentRoot 접근 거부        | SELinux 컨텍스트 불일치              | `semanage fcontext` + `restorecon`                            |
+| `Could not reliably determine FQDN` | ServerName 미설정                    | `apache2.conf` 에 `ServerName localhost` 추가                 |
 
 ```bash
 # 에러 로그 확인
@@ -604,6 +606,6 @@ apache2ctl status 2>/dev/null || curl -s http://localhost/server-status?auto
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

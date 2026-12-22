@@ -297,6 +297,8 @@ Port: 27015
 Protocol: TCP/UDP
 ```
 
+> HAProxy는 일반 UDP 데이터그램을 중계하지 않습니다(UDP 부하 분산은 Enterprise 모듈). UDP 게임 트래픽에는 nftables NAT나 UDP를 지원하는 프록시 같은 별도 경로가 필요합니다([HAProxy introduction](https://github.com/haproxy/haproxy/blob/master/doc/intro.txt)).
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -495,7 +497,7 @@ ip -s link show dev eth0
 
 # nftables 통계
 nft list table ip crowdsec    # 차단 set은 origin별(crowdsec-blacklists-<origin>)로 생성
-nft list chain inet filter input -a
+nft -a list chain inet filter input
 
 # CrowdSec 상태
 sudo cscli metrics
@@ -554,6 +556,6 @@ redis-cli -h redis.xxxxx.cache.amazonaws.com SMEMBERS blocked_ips
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -659,8 +659,9 @@ http {
         
         location / {
             proxy_pass http://backend;
-            proxy_set_header X-Real-IP $proxy_protocol_addr;
-            proxy_set_header X-Forwarded-For $proxy_protocol_addr;
+            # $remote_addr: set_real_ip_from 대역에서 온 연결만 PROXY 헤더의 주소로 바뀜
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $remote_addr;
         }
     }
 }
@@ -867,6 +868,6 @@ tcpdump -i eth0 'tcp[tcpflags] & tcp-rst != 0'     # RST
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

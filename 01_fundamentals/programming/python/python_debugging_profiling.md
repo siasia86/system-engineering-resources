@@ -173,6 +173,8 @@ kill -USR1 12345                            # 표준 에러(또는 지정 파일
 journalctl -u myworker.service -n 100       # systemd 서비스라면 로그에서 확인
 ```
 
+🟡 주의: `faulthandler.register(signal.SIGUSR1)`를 등록하지 않은 프로세스에 `SIGUSR1`을 보내면 시그널 기본 동작으로 프로세스가 종료됩니다. 등록 코드가 있는지 확인한 뒤 보냅니다. `-X faulthandler`·`PYTHONFAULTHANDLER`만으로는 `SIGUSR1`이 등록되지 않습니다.
+
 ### 일정 시간 넘으면 자동 출력
 
 ```python
@@ -330,6 +332,6 @@ python3 -X tracemalloc=10 app.py
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

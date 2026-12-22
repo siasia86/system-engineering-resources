@@ -168,7 +168,7 @@ Hooks는 특정 이벤트에서 쉘 명령 등을 실행합니다. 설정 파일
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
-        "hooks": [{ "type": "command", "command": "jq -r '.tool_input.file_path' | xargs npx markdownlint-cli2" }]
+        "hooks": [{ "type": "command", "command": "jq -r '.tool_input.file_path | select(endswith(\".md\"))' | xargs -r -d '\\n' npx markdownlint-cli2" }]
       }
     ]
   }
@@ -232,7 +232,7 @@ permissionMode: plan
 claude mcp add --transport http notion https://mcp.notion.com/mcp
 
 # 로컬 stdio 서버, 환경 변수 전달
-claude mcp add --transport stdio --env API_KEY=... myserver -- npx my-mcp-server
+claude mcp add --env API_KEY=... --transport stdio myserver -- npx my-mcp-server
 
 # 팀 공유용으로 .mcp.json에 기록
 claude mcp add --transport http shared-server --scope project https://example.com/mcp
@@ -310,6 +310,6 @@ claude plugin install commit-commands@claude-plugins-official
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

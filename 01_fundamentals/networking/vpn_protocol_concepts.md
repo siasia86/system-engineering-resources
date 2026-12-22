@@ -88,11 +88,11 @@ IPsec (ESP):
 
 L2TP/IPsec:
   [ Outer IP | UDP/4500 | ESP | UDP/1701 | L2TP | PPP | IP | TCP | HTTP ]
-  └─────────── IPsec encryption scope ──────────────────────────┘
+                                └─────── IPsec encryption scope ────────┘
 
 OpenVPN (UDP):
   [ Outer IP | UDP/1194 | OpenVPN Hdr | Packet ID | TAG | * Encrypted payload * ]
-  (2.5+ default: AEAD — AES-256-GCM / ChaCha20-Poly1305; non-AEAD: [ HMAC | IV | Packet ID | * payload * ])
+  (2.5+ default: AEAD — AES-256-GCM / ChaCha20-Poly1305; non-AEAD: [ HMAC | IV | * Packet ID | payload * ])
 
 WireGuard:
   [ Outer IP | UDP/51820 | WG Hdr | ChaCha20(IP | TCP | HTTP) | Auth Tag ]
@@ -306,7 +306,7 @@ PPTP의 확장 GRE 헤더에는 협상된 플래그에 따라 Key, Sequence Numb
 
 ```
 MS-CHAPv2 Challenge-Response structure:
-Server Challenge (8 bytes)
+Challenge Hash (8 bytes)
        │
        v
 Client NTLM Hash (16 bytes)
@@ -592,7 +592,7 @@ L2TP/IPsec은 IPsec이 먼저 수립된 후 그 안에서 L2TP가 동작합니�
 | OS 기본 지원 (추가 설치 없음) | 이중 캡슐화로 오버헤드 증가    |
 | IPsec 수준의 암호화           | UDP 500/4500 차단 시 연결 불가 |
 | 20년+ 검증된 안정성           | NAT 환경에서 설정 복잡         |
-| PSK 방식으로 간편 배포 가능   | 연결 수립 시간 길음 (3단계)    |
+| PSK 방식으로 간편 배포 가능   | 연결 수립이 느림 (3단계)       |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -696,7 +696,7 @@ Initiator <── CREATE_CHILD_SA (response)   ─── Responder
 
 ## 7. OpenVPN
 
-SSL/TLS 기반 오픈소스 VPN 소프트웨어입니다. IETF 표준 프로토콜이 아니라 OpenVPN Technologies가 정의한 독자 터널 포맷을 사용하며, 호환 공개 사양이 없어 구현체가 사양을 정의합니다. 일반적으로 유저스페이스에서 동작하며 Control Channel과 Data Channel을 분리합니다. TCP 443을 사용할 수 있어 일부 방화벽 환경에서 도달성이 좋아질 수 있지만, HTTPS와 동일하거나 DPI를 항상 우회하는 것은 아닙니다.
+SSL/TLS 기반 오픈소스 VPN 소프트웨어입니다. IETF 표준 프로토콜이 아니라 OpenVPN Technologies가 정의한 독자 터널 포맷을 사용하며, 호환 공개 사양이 없어 구현체가 사양을 정의합니다. 일반적으로 유저스페이스에서 동작하지만 2.6부터는 DCO(Data Channel Offload)로 데이터 채널을 커널에서 처리할 수 있습니다(TUN 모드·AEAD cipher·압축 미사용 조건). Control Channel과 Data Channel은 분리합니다. TCP 443을 사용할 수 있어 일부 방화벽 환경에서 도달성이 좋아질 수 있지만, HTTPS와 동일하거나 DPI를 항상 우회하는 것은 아닙니다.
 
 | 항목      | 값                                                       |
 |-----------|----------------------------------------------------------|
@@ -774,7 +774,7 @@ OpenVPN 2.7 문서 기준으로 비-AEAD data cipher는 Encrypt-then-MAC을 사�
 
 | 장점                                       | 단점                                          |
 |--------------------------------------------|-----------------------------------------------|
-| TCP 443 사용으로 일부 환경에서 도달성 개선 | 유저스페이스 동작 — 처리량은 구성·플랫폼 의존 |
+| TCP 443 사용으로 일부 환경에서 도달성 개선 | DCO 미사용 시 유저스페이스 처리 — 처리량 제약 |
 | 다양한 OS 지원                             | 클라이언트 소프트웨어 설치 필요               |
 | 유연한 인증 연동                           | TCP 모드 시 TCP-over-TCP 문제                 |
 | tls-crypt으로 제어 채널 보호               | 설정과 구현 범위가 커질 수 있음               |
@@ -867,14 +867,14 @@ Address    = 10.0.0.2/24
 [Peer]
 PublicKey  = <server-public-key>
 Endpoint   = vpn.example.com:51820
-AllowedIPs = 0.0.0.0/0   # route all traffic through VPN
+AllowedIPs = 0.0.0.0/0   # route all IPv4 traffic (add ::/0 for IPv6)
 ```
 
-AllowedIPs = `0.0.0.0/0`이면 모든 트래픽이 VPN을 통과하고, 특정 CIDR만 지정하면 Split Tunnel로 동작합니다.
+AllowedIPs = `0.0.0.0/0`이면 모든 IPv4 트래픽이 VPN을 통과하고, 특정 CIDR만 지정하면 Split Tunnel로 동작합니다. IPv6는 터널 밖으로 나가므로 전체 터널이 필요하면 `::/0`을 함께 지정하고 터널의 IPv6 주소도 구성합니다.
 
 ### Silent Peer / Roaming
 
-WireGuard는 명시적 세션 개념이 없습니다. 패킷을 수신하면 소스 IP와 포트를 Endpoint로 갱신합니다. 클라이언트 IP가 변경되어도 다음 패킷 수신 시 Roaming이 동작합니다.
+WireGuard는 명시적 세션 개념이 없습니다. 인증에 성공한 패킷을 수신하면 소스 IP와 포트를 Endpoint로 갱신합니다. 클라이언트 IP가 변경되어도 다음 패킷 수신 시 Roaming이 동작합니다.
 
 ```
 Client (IP: 198.51.100.4) ── Data Packet ──> Server
@@ -900,13 +900,13 @@ Initiator ── Handshake Initiation (with MAC2) ──> Responder
 
 ### 장단점
 
-| 장점                       | 단점                                   |
-|----------------------------|----------------------------------------|
-| 단순한 설계                | 고정 암호 스위트 (알고리즘 선택 불가)  |
-| 커널 공간 처리 — 높은 성능 | UDP only — 일부 방화벽/DPI 차단 가능   |
-| 1-RTT 핸드셰이크           | 동적 IP 할당 미내장 (wg-quick 등 별도) |
-| Roaming 지원               | TCP 443 위장 불가                      |
-| PFS 자동 보장 (세션 재키)  | 연결 상태 없음 — 로깅/감사 어려움      |
+| 장점                       | 단점                                  |
+|----------------------------|---------------------------------------|
+| 단순한 설계                | 고정 암호 스위트 (알고리즘 선택 불가) |
+| 커널 공간 처리 — 높은 성능 | UDP only — 일부 방화벽/DPI 차단 가능  |
+| 1-RTT 핸드셰이크           | 동적 IP 할당 미내장 (주소 정적 설정)  |
+| Roaming 지원               | TCP 443 위장 불가                     |
+| PFS 자동 보장 (세션 재키)  | 연결 상태 없음 — 로깅/감사 어려움     |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -943,8 +943,8 @@ Initiator ── Handshake Initiation (with MAC2) ──> Responder
 | VPN 프로토콜 | 필요 포트 / 프로토콜             | 방화벽 규칙                                   |
 |--------------|----------------------------------|-----------------------------------------------|
 | PPTP         | TCP 1723 + GRE (IP Protocol 47)  | GRE 허용 필요 — NAT 통과 어려움               |
-| L2TP/IPsec   | UDP 500, 4500; 1701은 IPsec 내부 | NAT 환경에서 500/4500 허용                    |
-| IKEv2        | UDP 500, 4500                    | 2개 포트 허용                                 |
+| L2TP/IPsec   | UDP 500, 4500; 1701은 IPsec 내부 | UDP 500/4500, NAT 없으면 ESP(50)도            |
+| IKEv2        | UDP 500, 4500                    | UDP 500/4500, NAT 없으면 ESP(50)도            |
 | OpenVPN      | UDP 1194 또는 TCP 443            | 단일 포트 (TCP 443이 HTTPS와 동일하지는 않음) |
 | WireGuard    | UDP 51820 (변경 가능)            | 단일 UDP 포트 허용                            |
 
@@ -1001,12 +1001,12 @@ New deployment?
 
 ### AWS VPN 연동
 
-| AWS 서비스       | 지원 프로토콜                   | 비고                               |
-|------------------|---------------------------------|------------------------------------|
-| Site-to-Site VPN | IKEv1/IKEv2 + IPsec             | BGP 또는 Static 라우팅             |
-| Client VPN       | OpenVPN 기반                    | 인증서·사용자 인증 등 구성 지원    |
-| EC2 자체 구축    | WireGuard, OpenVPN 등           | AMI에 직접 설치, SG 포트 허용 필요 |
-| Transit Gateway  | VPN attachment 또는 TGW Connect | VPN은 IPsec, Connect는 GRE/BGP     |
+| AWS 서비스       | 지원 프로토콜                   | 비고                                                 |
+|------------------|---------------------------------|------------------------------------------------------|
+| Site-to-Site VPN | IKEv1/IKEv2 + IPsec             | BGP 또는 Static 라우팅                               |
+| Client VPN       | OpenVPN 기반                    | 인증서·사용자 인증 등 구성 지원                      |
+| EC2 자체 구축    | WireGuard, OpenVPN 등           | 직접 설치, SG 허용(라우팅 시 source/dest check 해제) |
+| Transit Gateway  | VPN attachment 또는 TGW Connect | VPN은 IPsec, Connect는 GRE/BGP                       |
 
 ### 보안 수준 요약
 
@@ -1064,6 +1064,6 @@ PPTP              ── ❌ 신규 사용 금지
 
 **작성일**: 2026-06-29
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -142,7 +142,7 @@ TCP 결과의 `sender`와 `receiver` throughput 차이가 크거나 `Retr` 값�
 1..10 | ForEach-Object {
     $Start = Get-Date
     iperf3.exe -c 192.0.2.10 -p 5201 -t 10 -i 1
-    Write-Host "finished: $Start"
+    Write-Host "started: $Start, finished: $(Get-Date)"
     Start-Sleep -Seconds 5
 }
 ```
@@ -306,7 +306,7 @@ Parallel stream에서만 성능 증가
 → 단일 stream window·호스트 처리 한계 가능성
 ```
 
-TCP의 `Retr` 값은 iperf3가 관찰한 sender 측 retransmission입니다. 이것만으로 특정 장비의 packet loss 위치를 확정할 수 없습니다.
+TCP의 `Retr` 값은 iperf3가 관찰한 sender 측 retransmission입니다. 이것만으로 특정 장비의 packet loss 위치를 확정할 수 없습니다. `Retr` 열은 송신 측이 Linux·FreeBSD·macOS처럼 TCP 정보를 제공하는 OS일 때만 나오며 Windows에서 보내면 표시되지 않습니다. 이때는 Linux server에 `-R`로 보내게 하여 확인합니다.
 
 ### UDP 결과
 
@@ -409,6 +409,6 @@ iperf3 -c 192.0.2.10 -u -b 10M -t 60 --json > iperf3-20260828-udp.json
 
 **작성일**: 2026-08-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

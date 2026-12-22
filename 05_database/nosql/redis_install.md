@@ -299,6 +299,7 @@ SCAN 0 MATCH user:* COUNT 100
 ### 서버 정보 확인
 
 ```bash
+# 4-1에서 requirepass를 설정했으면 아래 redis-cli 명령에 --askpass를 붙임 (없으면 NOAUTH)
 redis-cli info server    # 서버 정보
 redis-cli info memory    # 메모리 사용량
 redis-cli info stats     # 통계
@@ -349,6 +350,7 @@ redis-cli --memkeys
 
 ```bash
 # 슬로우 쿼리 기준 설정 (마이크로초, 기본 10000 = 10ms)
+# 4-2에서 CONFIG 이름을 바꿨으면 바꾼 이름으로 실행 (CONFIG는 unknown command)
 redis-cli CONFIG SET slowlog-log-slower-than 1000
 
 # 슬로우 로그 조회
@@ -410,6 +412,6 @@ redis-cli info clients | grep connected_clients
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

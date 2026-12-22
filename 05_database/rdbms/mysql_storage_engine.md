@@ -83,7 +83,7 @@ MySQL 8.4 기본 Storage Engine. ACID 트랜잭션을 지원하며, 범용 OLTP 
 │                 InnoDB Architecture              │
 │                                                  │
 │  ┌──────────────────────────────────────┐        │
-│  │         Buffer Pool (Memory)         │        │
+│  │         In-Memory Structures         │        │
 │  │  ┌──────────┐  ┌──────────────────┐  │        │
 │  │  │Data Pages│  │ Change Buffer    │  │        │
 │  │  └──────────┘  └──────────────────┘  │        │
@@ -635,7 +635,7 @@ MySQL NDB Cluster의 Storage Engine. 99.999% 가용성을 목표로 하며, shar
 |-------------|-----------------|---------------------------|
 | 가용성      | 단일 서버 의존  | 자동 failover (99.999%)   |
 | 데이터 분산 | 수동 (sharding) | 자동 (hash partitioning)  |
-| 메모리 의존 | Buffer Pool     | 전체 데이터 메모리 상주   |
+| 메모리 의존 | Buffer Pool     | 메모리 상주 (일부 디스크) |
 | 적합 규모   | 단일~Replica    | 대규모 분산 시스템        |
 | 복잡도      | 낮음            | 높음 (별도 클러스터 관리) |
 
@@ -659,7 +659,7 @@ MySQL NDB Cluster의 Storage Engine. 99.999% 가용성을 목표로 하며, shar
 | ARCHIVE   | ❌       | Row   | ❌ | ❌       | ✅   | 무제한    | 로그 아카이브    |
 | CSV       | ❌       | Table | ❌ | ❌       | ❌   | OS        | 데이터 교환      |
 | BLACKHOLE | ❌       | Row   | ❌ | ❌       | ❌   | 무제한    | Replication 필터 |
-| MERGE     | ❌       | Table | ❌ | ✅       | ✅ † | 256 TB    | MyISAM 논리 결합 |
+| MERGE     | ❌       | Table | ❌ | ❌       | ✅ † | 256 TB    | MyISAM 논리 결합 |
 | FEDERATED | ❌       | Row   | ❌ | ❌       | ❌   | OS        | 원격 접근        |
 | NDB       | ✅       | Row   | ✅ | ❌       | ❌   | 384 EB    | 고가용 클러스터  |
 
@@ -844,6 +844,6 @@ SET GLOBAL innodb_io_capacity_max = 20000;
 
 **작성일**: 2026-07-10
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

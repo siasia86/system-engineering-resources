@@ -374,8 +374,8 @@ location ~* \.html$ {
     add_header Cache-Control "no-cache, must-revalidate";
 }
 
-# API - 캐시 안 함
-location /api/ {
+# API - 캐시 안 함 (^~ 가 없으면 /api/ 아래 .png 등은 위 정규식 location이 처리)
+location ^~ /api/ {
     add_header Cache-Control "no-store";
 }
 ```
@@ -466,13 +466,13 @@ location /api/ {
     add_header Access-Control-Allow-Origin $http_origin;
     add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
     add_header Access-Control-Allow-Headers "Content-Type, Authorization";
-    add_header Vary Origin;  # 중요: CDN이 Origin별로 캐시하도록
+    add_header Vary Origin;  # 브라우저·중간 캐시가 Origin별로 구분 (CloudFront는 캐시 정책도 필요)
 }
 ```
 
 ### 핵심 팁
 
-- `Vary: Origin` 헤더를 반드시 포함 → CDN이 Origin 헤더 값별로 별도 캐싱
+- `Vary: Origin` 헤더를 포함. 다만 CloudFront는 `Vary`만으로 캐시를 나누지 않으므로 위 1번처럼 캐시 정책에 `Origin`을 넣어야 함 (다른 CDN도 `Vary` 처리 방식을 확인)
 - `Access-Control-Allow-Origin: *`은 간단하지만 인증 요청에는 사용 불가
 - 위 예시처럼 `$http_origin`을 그대로 돌려주면 모든 출처를 허용하는 것과 같음. 운영에서는 `map` 등으로 허용 목록에 있는 Origin만 돌려줌
 
@@ -556,7 +556,7 @@ Edge 인증서:
   - 도메인: example.com, *.example.com
 
 Origin 인증서:
-  - ACM, Let's Encrypt, 또는 자체 인증서
+  - 공인 CA 인증서 (Let's Encrypt 등, self-signed 불가). ACM 인증서는 ALB 같은 ELB Origin에서 사용
   - CloudFront Origin SSL Protocol: TLSv1.2 권장
 ```
 
@@ -572,7 +572,7 @@ Origin 인증서:
 
 - CloudFront용 ACM 인증서는 반드시 `us-east-1`에서 발급
 - Origin 인증서가 만료되면 CDN → Origin 통신이 끊김 → 모니터링 필수
-- Self-signed 인증서 사용 시 CloudFront에서 검증 비활성화 가능하나 비권장
+- CloudFront는 Origin의 self-signed·만료 인증서를 받지 않고 502를 반환하며, 검증을 끄는 설정은 없음. 중간 인증서를 포함한 전체 체인을 설치
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -595,7 +595,7 @@ CDN 접속 로그를 통해 캐시 효율, 트래픽 패턴, 이상 접근을 �
 #### 1. 캐시 적중률
 
 ```bash
-# S3에서 로그 다운로드 후 분석
+# S3에서 로그 다운로드 후 분석 (로그는 gzip: gunzip -c *.gz > cloudfront-log.tsv)
 # 캐시 HIT/MISS 비율 확인 (x-edge-result-type: 14번째 필드)
 # 주석 행(#으로 시작) 제외
 awk '!/^#/ {print $14}' cloudfront-log.tsv | sort | uniq -c | sort -rn
@@ -687,6 +687,7 @@ LIMIT 20;
 - 각 CDN마다 캐시 설정, SSL 인증서를 별도 관리해야 함
 - 캐시 무효화를 모든 CDN에 동시 수행 필요
 - 모니터링/로그 형식이 CDN마다 다름 → 통합 대시보드 필요
+- Route53을 권한 DNS로 둔 채 Cloudflare를 함께 쓰려면 Cloudflare CNAME(partial) setup이 필요하며 Business 이상 플랜에서 지원
 - 비용이 증가하므로 서비스 규모와 가용성 요구사항에 따라 판단
 
 
@@ -715,6 +716,6 @@ LIMIT 20;
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

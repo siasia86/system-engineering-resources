@@ -60,6 +60,8 @@ Windows Server 2022 (Hyper-V 호스트 포함) 환경에서 CPU, Memory, Disk I/
 | `\Hyper-V Hypervisor Virtual Processor(*)\% Total Run Time`           | VM별 vCPU         | < 80% | > 95% |
 | `\Hyper-V Hypervisor Root Virtual Processor(_Total)\% Total Run Time` | 호스트 자체       | < 30% | > 50% |
 
+🟡 Hyper-V 호스트의 `\Processor(...)` 카운터와 작업 관리자 값은 루트 파티션의 가상 프로세서만 보여 주며 물리 CPU 사용률이 아닙니다. 물리 CPU는 `\Hyper-V Hypervisor Logical Processor(*)\% Total Run Time`으로 판단합니다.
+
 ### 분석 명령어
 
 ```powershell
@@ -81,7 +83,7 @@ Where-Object {$_.InstanceName -ne '_total'} |
 Sort-Object CookedValue -Descending |
 Format-Table InstanceName, @{N='%CPU';E={[math]::Round($_.CookedValue,1)}} -AutoSize
 
-# 프로세스별 CPU (상위 10)
+# 프로세스별 CPU (상위 10). CPU 열은 시작 뒤 누적 CPU 시간(초)이며 현재 사용률이 아님
 Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name, CPU, Id
 ```
 
@@ -113,10 +115,10 @@ Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name, CPU, I
 
 ### Hyper-V 메모리
 
-| 카운터                                              | 설명               | 용도            |
-|-----------------------------------------------------|--------------------|-----------------|
-| `\Hyper-V Dynamic Memory Balancer\Available Memory` | 호스트 가용 메모리 | overcommit 확인 |
-| `\Hyper-V Dynamic Memory VM(*)\Physical Memory`     | VM별 실제 할당     | VM 메모리 분배  |
+| 카운터                                                 | 설명               | 용도            |
+|--------------------------------------------------------|--------------------|-----------------|
+| `\Hyper-V Dynamic Memory Balancer(*)\Available Memory` | 호스트 가용 메모리 | overcommit 확인 |
+| `\Hyper-V Dynamic Memory VM(*)\Physical Memory`        | VM별 실제 할당     | VM 메모리 분배  |
 
 ### 분석 명령어
 
@@ -416,6 +418,7 @@ Storport Operational 채널의 Event ID별 의미는 Microsoft 공식 목록을 
 
 ```powershell
 # 서버 상태 한 눈에 확인
+# Hyper-V 호스트에서는 아래 Processor 값이 루트 파티션만 보여 줌 (2절)
 Write-Host "=== CPU ===" -ForegroundColor Cyan
 (Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 1 -MaxSamples 3).CounterSamples |
 Select-Object @{N='CPU%';E={[math]::Round($_.CookedValue,1)}}
@@ -541,6 +544,7 @@ Export-Csv -Path "$dir\event_Storport.csv" -NoTypeInformation -Encoding UTF8
 # 현재 시점 주요 카운터 (10초 간격, 30회 = 5분)
 $counters = @(
     '\Processor(_Total)\% Processor Time',
+    '\Hyper-V Hypervisor Logical Processor(_Total)\% Total Run Time',
     '\Memory\Available MBytes',
     '\PhysicalDisk(*)\Avg. Disk sec/Read',
     '\PhysicalDisk(*)\Avg. Disk sec/Write',
@@ -564,7 +568,8 @@ Get-VM | Get-VMHardDiskDrive | Select VMName, ControllerType, ControllerNumber, 
 Export-Csv -Path "$dir\vm_vhd_path.csv" -NoTypeInformation -Encoding UTF8
 
 # VM별 네트워크
-Get-VM | Get-VMNetworkAdapter | Select VMName, SwitchName, MacAddress, IPAddresses |
+Get-VM | Get-VMNetworkAdapter | Select VMName, SwitchName, MacAddress,
+    @{N='IPAddresses';E={$_.IPAddresses -join ';'}} |
 Export-Csv -Path "$dir\vm_network.csv" -NoTypeInformation -Encoding UTF8
 ```
 
@@ -653,6 +658,6 @@ Export-Csv -Path "$dir\csv_volume.csv" -NoTypeInformation -Encoding UTF8
 
 **작성일**: 2026-07-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -281,7 +281,7 @@ DROP TABLE orders_2023;
 ALTER TABLE orders DETACH PARTITION orders_2023;
 DROP TABLE orders_2023;
 
--- PostgreSQL 14+: 부모 테이블 쿼리를 오래 막지 않고 분리 (트랜잭션 블록 밖에서 실행)
+-- PostgreSQL 14+: 부모 테이블 쿼리를 오래 막지 않고 분리 (트랜잭션 블록 밖에서 실행, 기본 파티션이 있으면 사용 불가)
 ALTER TABLE orders DETACH PARTITION orders_2023 CONCURRENTLY;
 ```
 
@@ -390,6 +390,6 @@ ON orders (order_id, created_at);  -- created_at(파티션 키) 포함
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

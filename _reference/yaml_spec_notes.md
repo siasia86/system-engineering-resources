@@ -57,6 +57,8 @@ Boolean으로 해석되는 값:
 
 출처: https://yaml.org/type/bool.html (YAML 1.1 tag repository)
 
+- PyYAML(Ansible)은 위 목록 중 `y`·`Y`·`n`·`N`은 boolean이 아닌 문자열로 읽음
+
 ### YAML 1.2
 
 Boolean: Core Schema는 `true`·`True`·`TRUE`·`false`·`False`·`FALSE`만 해당 (`yes`·`on` 등은 문자열), JSON Schema는 `true`·`false`만

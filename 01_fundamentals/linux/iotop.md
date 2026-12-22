@@ -85,6 +85,8 @@ Total DISK READ:       2.50 M/s | Total DISK WRITE:       5.00 M/s
 
 SWAPIN·IO 값은 커널 지연 계정(delay accounting)이 꺼져 있으면 `?unavailable?`로 표시됩니다. 지연 계정은 부팅 시 기본으로 꺼져 있으며 `sysctl kernel.task_delayacct=1` 또는 부팅 옵션 `delayacct`로 켭니다.
 
+배치 모드의 첫 표본은 iotop이 시작하며 기준값을 잰 직후라 측정 구간이 매우 짧아 대부분 0.00으로 나오고 실제 속도를 대표하지 않습니다. 값을 한 번만 볼 때도 `-n 2` 이상으로 실행하고 마지막 표본을 봅니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -171,7 +173,7 @@ q: 종료
 # I/O 발생 프로세스만 표시
 sudo iotop -o
 
-# 누적 I/O로 정렬
+# 누적 I/O 표시 (정렬 컬럼은 화살표로 변경)
 sudo iotop -o -a
 
 # 출력:
@@ -186,7 +188,7 @@ sudo iotop -o -a
 # 여러 프로세스 (nginx master·worker를 한 화면에)
 # -p는 값을 하나만 받고 여러 개는 -p를 반복하므로, pgrep 구분자를 ' -p '로 지정
 # (pgrep 결과가 없으면 -p에 값이 없어 iotop이 오류로 끝남)
-sudo iotop -b -n 1 -p $(pgrep -d ' -p ' -x nginx)
+sudo iotop -b -n 2 -p $(pgrep -d ' -p ' -x nginx)
 
 # MySQL I/O 모니터링
 # -p 값은 스레드 ID와 비교하므로 주 PID만 주면 주 스레드만 보임.
@@ -204,7 +206,7 @@ sudo iotop -b -n 60 -d 1 > iotop.log
 # 타임스탬프 포함
 while true; do
     echo "=== $(date) ==="
-    sudo iotop -b -n 1 -o
+    sudo iotop -b -n 2 -o
     sleep 5
 done > iotop_timestamped.log
 ```
@@ -213,10 +215,10 @@ done > iotop_timestamped.log
 
 ```bash
 # I/O 대기가 높은 프로세스
-sudo iotop -b -n 1 -o | awk '$10 > 50 {print}'  # $10 = IO% (지연 계정 활성화 시)
+sudo iotop -b -n 2 -d 5 -o | awk '$1 ~ /^[0-9]+$/ && $10 > 50'  # $10 = IO% (지연 계정 활성화 시)
 
 # 쓰기가 많은 프로세스
-sudo iotop -b -k -n 1 -o | sort -k6 -rn | head -10  # -k로 단위를 K/s로 통일
+sudo iotop -b -k -n 2 -d 5 -o | sort -k6 -rn | head -10  # -k로 단위를 K/s로 통일
 ```
 
 ### 예제 5: 실시간 알림
@@ -228,7 +230,7 @@ sudo iotop -b -k -n 1 -o | sort -k6 -rn | head -10  # -k로 단위를 K/s로 통
 THRESHOLD=100  # MB/s
 
 while true; do
-    WRITE=$(sudo iotop -b -k -n 1 | awk 'NR==1 {printf "%.2f", $10/1024}')  # Total DISK WRITE (K/s → MB/s)
+    WRITE=$(sudo iotop -b -k -n 2 -d 5 | awk '/^Total DISK/ {w=$10} END {printf "%.2f", w/1024}')  # 둘째 표본의 Total DISK WRITE (K/s → MB/s)
     
     if (( $(echo "$WRITE > $THRESHOLD" | bc -l) )); then
         echo "High I/O detected: ${WRITE} MB/s"
@@ -249,13 +251,13 @@ done
 
 ```bash
 # 헤더 제외(-qqq), 단위 K/s(-k), IO%는 지연 계정 활성화 시
-sudo iotop -b -k -qqq -n 1 -P | awk '{print $1","$3","$4","$6","$10","$12}'
+sudo iotop -b -k -qqq -n 2 -d 5 -P -o | awk '{print $1","$3","$4","$6","$10","$12}'
 
 # 스크립트
 #!/bin/bash
 echo "Timestamp,TID,User,Read,Write,IO%,Command"
 while true; do
-    sudo iotop -b -k -qqq -n 1 -P -o | awk -v date="$(date +%s)" '{print date","$1","$3","$4","$6","$10","$12}'
+    sudo iotop -b -k -qqq -n 2 -P -o | awk -v date="$(date +%s)" '{print date","$1","$3","$4","$6","$10","$12}'
     sleep 5
 done > iotop.csv
 ```
@@ -301,7 +303,7 @@ args=(); for t in /proc/$(pgrep -o -x mysqld)/task/*; do args+=(-p "${t##*/}"); 
 sudo iotop "${args[@]}" -b -k -n 600 -d 1 > mysql_io.log
 
 # 분석 (단위 K/s)
-awk '/mysqld/ {read+=$4; write+=$6; count++} END {print "Avg Read:", read/count, "K/s", "Avg Write:", write/count, "K/s"}' mysql_io.log
+awk '/^Total DISK/ {n++} /mysqld/ {read+=$4; write+=$6} END {if (n) print "Avg Read:", read/n, "K/s", "Avg Write:", write/n, "K/s"}' mysql_io.log
 ```
 
 ### 3. 백업 모니터링
@@ -344,7 +346,7 @@ THRESHOLD=500  # MB/s
 EMAIL="user@example.com"
 
 while true; do
-    TOTAL_WRITE=$(sudo iotop -b -k -n 1 | awk '/Total DISK WRITE/ {printf "%.2f", $10/1024}')  # K/s → MB/s
+    TOTAL_WRITE=$(sudo iotop -b -k -n 2 -d 5 | awk '/Total DISK WRITE/ {w=$10} END {printf "%.2f", w/1024}')  # 둘째 표본, K/s → MB/s
     
     if (( $(echo "$TOTAL_WRITE > $THRESHOLD" | bc -l) )); then
         echo "High I/O: $TOTAL_WRITE MB/s" | mail -s "I/O Alert" $EMAIL
@@ -481,7 +483,7 @@ LOG_FILE=$1    # iotop -b -k 로 기록한 로그 (값이 K/s 단위여야 합�
 echo "=== I/O Report ==="
 echo ""
 echo "Top I/O Processes:"
-awk '/Total DISK/ {next} NR>1 {print $12, $4, $6}' $LOG_FILE | \
+awk '$1 ~ /^[0-9]+$/ {print $12, $4, $6}' $LOG_FILE | \
     sort -k2 -rn | head -10
 
 echo ""
@@ -555,6 +557,6 @@ awk '/Total DISK READ/ {read+=$4; write+=$10; count++}
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

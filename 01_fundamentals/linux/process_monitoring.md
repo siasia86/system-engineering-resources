@@ -177,7 +177,7 @@ top -b -n 1 | head -5                             # 2. CPU us/sy/wa/st, 메모�
 ps -eo pid,stat,%cpu,%mem,comm --sort=-%cpu | head -6   # 3. CPU 상위
 ps -eo pid,rss,comm --sort=-rss | head -6         # 4. 메모리 상위
 ps -eo stat= | cut -c1 | sort | uniq -c           # 5. D·Z 상태 개수
-dmesg -T | tail -20                               # 6. OOM·디스크 오류 같은 커널 메시지
+sudo dmesg -T | tail -20                          # 6. OOM·디스크 오류 같은 커널 메시지
 ```
 
 CPU 사용을 시간 간격으로 기록하려면 `pidstat 1 5`(sysstat)를, 시스템 전체 추세는 sysstat의 `sar`를 씁니다.
@@ -249,6 +249,6 @@ CPU 사용을 시간 간격으로 기록하려면 `pidstat 1 5`(sysstat)를, 시
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

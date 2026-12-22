@@ -32,7 +32,7 @@ Go는 정적 타입 컴파일 언어로, 의존성 없는 단일 실행 파일�
 ## 2. 설치
 
 ```bash
-GV=1.27.4
+GV=1.27.5   # 아래 예제 시험은 1.27.4. 1.27.5는 encoding/json·net/http 보안 수정 포함
 curl -sSLO https://go.dev/dl/go${GV}.linux-amd64.tar.gz
 sha256sum go${GV}.linux-amd64.tar.gz      # go.dev/dl 페이지의 SHA256과 대조
 sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go${GV}.linux-amd64.tar.gz
@@ -228,13 +228,13 @@ GOOS=linux   GOARCH=arm64 go build -o hostlist-arm64 .
 
 ## 8. 검증
 
-| 순서 | 확인 내용 | 방법                          | 기대 결과                  |
-|------|-----------|-------------------------------|----------------------------|
-| 1    | 설치      | `go version`                  | `go1.27.4`                 |
-| 2    | 정적 검사 | `go vet ./...`                | 출력 없음                  |
-| 3    | 테스트    | `go test ./...`               | `ok`                       |
-| 4    | 정적 빌드 | `ldd hostlist`                | `not a dynamic executable` |
-| 5    | 오류 처리 | 없는 파일로 실행 뒤 `echo $?` | 1                          |
+| 순서 | 확인 내용 | 방법                          | 기대 결과                    |
+|------|-----------|-------------------------------|------------------------------|
+| 1    | 설치      | `go version`                  | `go1.27.5` (2절에서 받은 판) |
+| 2    | 정적 검사 | `go vet ./...`                | 출력 없음                    |
+| 3    | 테스트    | `go test ./...`               | `ok`                         |
+| 4    | 정적 빌드 | `ldd hostlist`                | `not a dynamic executable`   |
+| 5    | 오류 처리 | 없는 파일로 실행 뒤 `echo $?` | 1                            |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -281,6 +281,6 @@ GOOS=linux   GOARCH=arm64 go build -o hostlist-arm64 .
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

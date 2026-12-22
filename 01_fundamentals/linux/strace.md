@@ -527,7 +527,8 @@ strace -e trace=network curl example.com
 
 ### 3. 성능 분석
 ```bash
-strace -c -S time ls
+# -c의 기본 시간은 커널 CPU 시간. -w는 대기까지 포함한 경과 시간
+strace -c -w -S time ls
 ```
 
 ### 4. 오류 찾기
@@ -664,7 +665,7 @@ strace -e trace=file myapp 2>&1 | grep ENOENT
 
 ### 2. 성능 병목 찾기
 ```bash
-strace -c -S time myapp
+strace -c -w -S time myapp   # -w 없이는 커널 CPU 시간만 집계
 ```
 
 ### 3. 네트워크 연결 문제
@@ -836,8 +837,8 @@ ltrace myapp 2>&1 | tail -30
 
 **디버깅:**
 ```bash
-# 시스템 콜 통계
-strace -c -S time myapp
+# 시스템 콜 통계 (-w: 대기 시간 포함. 없으면 커널 CPU 시간만 집계되어 I/O 대기가 안 보임)
+strace -c -w -S time myapp
 
 # 출력:
 # % time     seconds  usecs/call     calls    errors syscall
@@ -867,13 +868,13 @@ strace -c -S time myapp
 ltrace -e 'malloc+calloc+realloc+free' -o mem.log myapp
 
 # 분석
-echo "Allocations: $(grep -c malloc mem.log)"
+echo "Allocations: $(grep -cE 'malloc|calloc' mem.log)"
 echo "Frees: $(grep -c free mem.log)"
 
 # 출력:
 # Allocations: 1523
 # Frees: 1245
-# → 278개 메모리 블록 누수!
+# → 차이가 계속 커지면 누수 의심 (realloc·free(NULL)은 반영되지 않는 대략값, 확정은 valgrind)
 ```
 
 ### 시나리오 5: 권한 문제
@@ -897,6 +898,7 @@ strace myapp 2>&1 | grep -E "EACCES|EPERM"
 ```bash
 # 앱 실행 계정에 소유권 부여 또는 다른 경로 사용
 # (chmod 666은 모든 사용자에게 쓰기를 열어 로그 변조가 가능해지므로 피함)
+sudo touch /var/log/myapp.log   # 파일이 아직 없으면 chown이 실패하므로 먼저 만듦
 sudo chown myapp:myapp /var/log/myapp.log
 sudo chmod 640 /var/log/myapp.log
 # 또는
@@ -1199,10 +1201,11 @@ strace -e trace=file -p <PID>
 # 2-1. 새로 실행하는 경우 --seccomp-bpf로 추적 대상 시스템 콜에서만 정지 (-f 필요, -p에는 적용 안 됨)
 strace -f --seccomp-bpf -e trace=file myapp
 
-# 3. 시간 제한
+# 3. 시간 제한 (-o 파일이 다른 사용자에게 읽히지 않도록 먼저 umask 077)
+umask 077
 timeout 300 strace -o /tmp/trace.log -p <PID>
 
-# 4. 출력 문자열 길이 제한 (로그 크기도 줄어듦)
+# 4. 출력 문자열 길이 지정 (기본 32. 늘리면 로그가 커지고 민감 정보가 더 남음)
 strace -o /tmp/trace.log -s 128 -p <PID>
 ```
 
@@ -1232,6 +1235,6 @@ strace -o /tmp/trace.log -s 128 -p <PID>
 
 **작성일**: 2026-01-29
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -293,7 +293,8 @@ x86 환경에서 ARM 바이너리를 빌드할 수 있습니다.
 # Go 크로스 컴파일
 GOOS=linux GOARCH=arm64 go build -o app-arm64
 
-# Docker 멀티 플랫폼 빌드
+# Docker 멀티 플랫폼 빌드 (classic 이미지 저장소면 docker-container 빌더 필요,
+# 결과를 레지스트리에 올리려면 레지스트리 경로 태그와 --push 추가)
 docker buildx build --platform linux/amd64,linux/arm64 -t myapp:latest .
 ```
 
@@ -612,6 +613,6 @@ CISC 탄생 --> RISC 등장 --> CISC+RISC --> ARM/RISC-V
 
 **작성일**: 2026-04-24
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

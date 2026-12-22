@@ -108,6 +108,7 @@ TimeoutStopSec=30s
 # 기본 보호 설정
 NoNewPrivileges=yes
 ProtectSystem=strict
+# 아래 경로가 없으면 시작 실패(status=226/NAMESPACE). 미리 만들거나 StateDirectory=myapp 사용
 ReadWritePaths=/var/lib/myapp
 PrivateTmp=yes
 
@@ -190,6 +191,8 @@ Restart=on-failure
 
 ```ini
 [Service]
+# 패키지 nginx 유닛은 Type=forking이므로 포그라운드 실행으로 바꾸면 Type도 함께 바꿈
+Type=exec
 ExecStart=
 ExecStart=/usr/sbin/nginx -g 'daemon off;'
 ```
@@ -298,7 +301,7 @@ sudo -u myapp /opt/myapp/venv/bin/python -m myapp --port 8080
 | `start request repeated too quickly` | 시작 제한 초과. 원인 수정 후 `reset-failed`       |
 | 파일을 고쳤는데 반영 안 됨           | `daemon-reload` 누락, drop-in이 덮어씀            |
 | 수동 실행은 되는데 서비스로는 실패   | 환경 변수·PATH·작업 디렉터리·보호 설정 차이       |
-| `Type=forking`인데 바로 멈춤         | 프로그램이 포그라운드 실행. `Type=exec`로 변경    |
+| `Type=forking`인데 시작 시간 초과    | 프로그램이 포그라운드 실행. `Type=exec`로 변경    |
 
 로그 조회 방법은 [journalctl·logrotate 로그 관리](./journald_logrotate_guide.md)에서 다룹니다.
 
@@ -347,6 +350,6 @@ sudo -u myapp /opt/myapp/venv/bin/python -m myapp --port 8080
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

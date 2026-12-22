@@ -78,7 +78,7 @@ aws ec2 create-subnet \
 ```bash
 aws ec2 describe-route-tables \
   --filters "Name=vpc-id,Values=vpc-xxxxxxxx" \
-  --query "RouteTables[].{Id:RouteTableId,Assoc:Associations[].[SubnetId,GatewayId],Routes:Routes[].[DestinationCidrBlock,GatewayId,NatGatewayId,VpcEndpointId]}" \
+  --query "RouteTables[].{Id:RouteTableId,Assoc:Associations[].[SubnetId,GatewayId],Routes:Routes[].[DestinationCidrBlock,GatewayId,NatGatewayId,TransitGatewayId,NetworkInterfaceId]}" \
   --output json \
   --region ap-northeast-2 > route-tables-before.json
 ```
@@ -650,10 +650,22 @@ aws network-firewall associate-firewall-policy \
 ### 8-3. 멀티 AZ 구성
 
 ```bash
-# AZ별 Firewall Subnet 생성 후 Firewall에 추가
+# 서브넷 변경 보호는 생성 때 TRUE로 시작하므로 먼저 끔
+aws network-firewall update-subnet-change-protection \
+  --firewall-name "main-firewall" \
+  --no-subnet-change-protection \
+  --region ap-northeast-2
+
+# AZ별 Firewall Subnet 생성 후 Firewall에 추가 (Endpoint가 아직 없는 AZ의 서브넷만 지정)
 aws network-firewall associate-subnets \
   --firewall-name "main-firewall" \
   --subnet-mappings SubnetId=subnet-aaaaaaaa SubnetId=subnet-bbbbbbbb \
+  --region ap-northeast-2
+
+# 추가한 뒤 다시 켬
+aws network-firewall update-subnet-change-protection \
+  --firewall-name "main-firewall" \
+  --subnet-change-protection \
   --region ap-northeast-2
 ```
 
@@ -730,10 +742,10 @@ aws network-firewall describe-firewall \
 ### 9-2. 경로 확인
 
 ```bash
-# 각 Route Table에서 Firewall Endpoint로 가는 경로 확인
+# 각 Route Table에서 Firewall Endpoint로 가는 경로 확인 (Endpoint ID는 GatewayId에 vpce-로 표시됨)
 aws ec2 describe-route-tables \
   --filters "Name=vpc-id,Values=vpc-xxxxxxxx" \
-  --query 'RouteTables[].[RouteTableId, Routes[?VpcEndpointId!=`null`].[DestinationCidrBlock,VpcEndpointId]]' \
+  --query 'RouteTables[].[RouteTableId, Routes[?GatewayId && starts_with(GatewayId, `"vpce-"`)].[DestinationCidrBlock,GatewayId]]' \
   --region ap-northeast-2
 ```
 
@@ -1081,6 +1093,6 @@ aws network-firewall delete-rule-group \
 
 **작성일**: 2026-05-12
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

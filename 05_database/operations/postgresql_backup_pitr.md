@@ -239,8 +239,8 @@ CREATE ROLE backup_user WITH LOGIN REPLICATION PASSWORD '<PASSWORD>';
 pg_basebackup -h 192.0.2.10 -U backup_user -D /backup/base_$(date +%Y%m%d) \
   -F t -z -X stream -c fast -P
 
-# 백업 검증 (매니페스트 기준)
-pg_verifybackup /backup/base_20261116
+# 백업 검증 (매니페스트 기준). tar 형식 검증은 18+이며 WAL 확인을 생략하는 -n이 필요
+pg_verifybackup -n /backup/base_20261116
 ```
 
 `-X stream`으로 받은 백업은 그 자체로 시작 가능한 독립 백업이지만, 그것만으로는 백업 종료 이후 시점으로 갈 수 없습니다. PITR에는 4절의 WAL 아카이브가 필요합니다.
@@ -283,14 +283,14 @@ pg_combinebackup -o /restore/data /backup/full /backup/incr1
 ```bash
 # 3단계 예시 (tar 백업)
 sudo -u postgres tar -xzf /backup/base_20261116/base.tar.gz -C /var/lib/postgresql/18/main
-sudo -u postgres rm -rf /var/lib/postgresql/18/main/pg_wal/*
+sudo -u postgres sh -c 'rm -rf /var/lib/postgresql/18/main/pg_wal/*'
 # 5단계
 sudo -u postgres touch /var/lib/postgresql/18/main/recovery.signal
 ```
 
 🟡 주의: 3단계에서 데이터 디렉터리를 비우는 명령은 되돌릴 수 없습니다. 경로를 두 번 확인하고 2단계 보존을 먼저 끝냅니다.
 
-🟡 주의: 기준 백업의 `postgresql.conf`에는 운영 서버의 `archive_mode`·`archive_command`가 그대로 들어 있습니다. 별도 서버에서 복원 연습·데이터 확인을 할 때 이 설정을 그대로 두면, 승격 후 새 타임라인의 WAL이 운영 아카이브에 섞여 들어갑니다. 시작 전에 `archive_mode = off`로 두거나 `archive_command`를 다른 경로로 바꿉니다.
+🟡 주의: 기준 백업의 `postgresql.conf`에는 운영 서버의 `archive_mode`·`archive_command`가 그대로 들어 있습니다. 별도 서버에서 복원 연습·데이터 확인을 할 때 이 설정을 그대로 두면, 승격 후 새 타임라인의 WAL이 운영 아카이브에 섞여 들어갑니다. 시작 전에 `archive_mode = off`로 두거나 `archive_command`를 다른 경로로 바꿉니다. Debian·Ubuntu 패키지는 설정 파일이 `/etc/postgresql/`에 있어 백업에 들어 있지 않으므로, 복원 서버의 설정 파일과 데이터 디렉터리의 `postgresql.auto.conf`를 모두 확인합니다.
 
 ### 복구 설정 (postgresql.conf 또는 postgresql.auto.conf)
 
@@ -419,6 +419,6 @@ PITR이나 승격으로 복구가 끝날 때마다 새 **타임라인(timeline)*
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

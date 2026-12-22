@@ -208,6 +208,7 @@ claude plugin install spritecast@spritecast
 
 ```bash
 npx skills add danielwh2/ply2d
+# 아래 경로는 저장소를 clone한 폴더 기준(npx로 설치했으면 설치된 skill 폴더의 경로를 사용)
 python3 skills/sprite-stacking/scripts/views_to_slices.py views.png slices.png \
   --slices 36 --preview check.png --html viewer.html
 ```
@@ -276,14 +277,14 @@ agent가 Effekseer 실시간 게임 VFX를 Python 레시피 코드로 짜고, �
 
 모델링·UV·텍스처·베이킹·리깅·애니메이션·환경·최적화·내보내기·렌더링·QA까지 Blender 3D 작업 전체를 skill 28개로 나눈 묶음입니다. Blender 자체 사용법은 [Blender 문서 묶음](../../08_art/blender/blender_install.md)에 있습니다.
 
-| 항목      | 내용                                                                  |
-|-----------|-----------------------------------------------------------------------|
-| 저장소    | [`EL4CTEO/blender-skills`](https://github.com/EL4CTEO/blender-skills) |
-| 버전      | v1.4.3(2026-12-07). `blender-core` SKILL.md의 버전 표기는 1.2.0       |
-| 라이선스  | MIT                                                                   |
-| 지원 도구 | Claude Code, Codex, OpenCode, Gemini CLI, Copilot, Cursor             |
-| 요구 사항 | Blender 5.2 LTS 이상(5.3에서 검증). Blender MCP 서버는 선택           |
-| 내보내기  | Roblox, Unity, Unreal, Godot, web, USD                                |
+| 항목      | 내용                                                                                                                                  |
+|-----------|---------------------------------------------------------------------------------------------------------------------------------------|
+| 저장소    | [`EL4CTEO/blender-skills`](https://github.com/EL4CTEO/blender-skills)                                                                 |
+| 버전      | v1.4.3(2026-12-07, 아래 인용 기준). `blender-core` 표기는 1.2.0. 2026-12-16에 v2.1.1 출시(2026-12-22 확인, README·SKILL.md 문구 변경) |
+| 라이선스  | MIT                                                                                                                                   |
+| 지원 도구 | Claude Code, Codex, OpenCode, Gemini CLI, Copilot, Cursor                                                                             |
+| 요구 사항 | Blender 5.2 LTS 이상(5.3에서 검증). Blender MCP 서버는 선택                                                                           |
+| 내보내기  | Roblox, Unity, Unreal, Godot, web, USD                                                                                                |
 
 **원문 인용과 풀이**
 
@@ -384,6 +385,6 @@ npx @el4cteo/blender-skills
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

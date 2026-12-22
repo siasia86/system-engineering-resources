@@ -105,6 +105,7 @@ sudo firewall-cmd --permanent --add-service=ftp --add-port=30000-30009/tcp && su
 
 - 컨테이너에서 포그라운드로 띄울 때는 `background=NO`를 더합니다. 없으면 데몬으로 빠져 컨테이너가 바로 끝납니다.
 - 서버가 NAT 뒤에 있으면 `pasv_address=<공인 IP>`를 지정합니다.
+- SELinux가 enforcing인 RHEL 계열 호스트에서는 로컬 사용자의 업로드가 거부될 수 있습니다(위 컨테이너 시험은 SELinux 적용 환경이 아님). `sudo ausearch -m avc -ts recent`로 확인하고 필요하면 `sudo setsebool -P ftpd_full_access on`을 적용합니다. 이 설정은 vsftpd의 파일 접근을 파일 권한만으로 제한하도록 넓히므로 디렉터리 권한을 함께 점검합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -120,7 +121,7 @@ sudo useradd -m -g sftponly -s /sbin/nologin partner   # -m: Ubuntu·Debian은 �
 sudo mkdir -p /srv/sftp/partner/upload
 sudo chown root:root /srv/sftp/partner && sudo chmod 755 /srv/sftp/partner   # chroot 최상위는 root 소유, 다른 사용자 쓰기 금지
 sudo chown partner:sftponly /srv/sftp/partner/upload                         # 쓰기는 하위 디렉터리에
-# partner의 공개 키를 /home/partner/.ssh/authorized_keys에 등록 (권한 700/600)
+# partner의 공개 키를 /home/partner/.ssh/authorized_keys에 등록 (소유자 partner, 권한 700/600)
 ```
 
 ```text
@@ -205,6 +206,6 @@ curl의 비밀번호 인자는 쉘 이력에 남으므로 실제 계정은 `~/.n
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

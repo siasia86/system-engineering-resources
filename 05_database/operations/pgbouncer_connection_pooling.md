@@ -104,6 +104,8 @@ appdb_report = host=127.0.0.1 port=5432 dbname=appdb pool_mode=session pool_size
 [pgbouncer]
 listen_addr = 0.0.0.0
 listen_port = 6432
+; 아래 소켓·로그·pid 경로와 postgres 소유는 Debian/Ubuntu 기준.
+; PGDG RPM은 pgbouncer 계정으로 실행하므로 /var/run/pgbouncer, /var/log/pgbouncer를 사용
 unix_socket_dir = /var/run/postgresql
 
 auth_type = scram-sha-256
@@ -165,7 +167,7 @@ PgBouncer는 클라이언트를 직접 인증한 뒤, 같은 사용자로 Postgr
 ### 방법 1: auth_file
 
 ```text
-# /etc/pgbouncer/userlist.txt  (chmod 600, owner postgres)
+# /etc/pgbouncer/userlist.txt  (chmod 600, owner postgres; PGDG RPM: pgbouncer)
 "app" "SCRAM-SHA-256$4096:<SALT>$<STORED_KEY>:<SERVER_KEY>"
 ```
 
@@ -368,6 +370,6 @@ WAIT_CLOSE appdb;  -- 옛 연결이 모두 닫힐 때까지 대기
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

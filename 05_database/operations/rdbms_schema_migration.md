@@ -209,6 +209,7 @@ UPDATE users SET email_new = email WHERE email_new IS NULL AND id BETWEEN 1 AND 
 Step 4 (Contract): 구 컬럼 제거
 ALTER TABLE users DROP COLUMN email;
 ALTER TABLE users RENAME COLUMN email_new TO email;
+-- 이 이름 변경은 email_new를 쓰는 배포본을 깨뜨림: 무중단이면 새 이름을 그대로 사용
 ```
 
 ### 패턴 2: 새 테이블 + 이중 쓰기
@@ -269,16 +270,16 @@ ALTER TABLE orders DROP COLUMN old_field;
 
 ```bash
 # 1. 백업 확인
-mysqldump mydb orders > orders_backup_$(date +%Y%m%d).sql
+mysqldump --single-transaction mydb orders > orders_backup_$(date +%Y%m%d).sql
 
 # 2. Dry-run 실행
 pt-online-schema-change --dry-run ...
 
 # 3. Replica 지연 확인
-SHOW REPLICA STATUS\G  # Seconds_Behind_Source = 0
+mysql -e 'SHOW REPLICA STATUS\G' | grep Seconds_Behind_Source   # Replica에서 실행, 0 확인
 
 # 4. 슬로우 쿼리 없는지 확인
-SHOW PROCESSLIST;
+mysql -e 'SHOW PROCESSLIST'
 
 # 5. 롤백 스크립트 준비
 ```
@@ -349,6 +350,6 @@ WHERE table_schema = 'mydb' AND table_name = 'orders';
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

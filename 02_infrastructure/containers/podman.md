@@ -33,14 +33,14 @@ Podman은 Red Hat 주도로 개발되는 오픈소스 컨테이너 엔진입니�
  container                            container
 ```
 
-| 구성 요소     | 역할                                                       |
-|---------------|------------------------------------------------------------|
-| `podman`      | CLI. 이미지·컨테이너·Pod·볼륨 관리                         |
-| `conmon`      | 컨테이너마다 붙는 작은 감시 프로세스. 로그·종료 코드 수집  |
-| `crun`/`runc` | OCI 런타임. 실제로 namespace·cgroup을 설정해 프로세스 실행 |
-| `pasta`       | rootless 컨테이너의 기본 사용자 공간 네트워크              |
-| `buildah`     | 이미지 빌드 라이브러리. `podman build`가 내부적으로 사용   |
-| `skopeo`      | 레지스트리 간 이미지 복사·검사 도구(별도 패키지)           |
+| 구성 요소     | 역할                                                          |
+|---------------|---------------------------------------------------------------|
+| `podman`      | CLI. 이미지·컨테이너·Pod·볼륨 관리                            |
+| `conmon`      | 컨테이너마다 붙는 작은 감시 프로세스. 로그·종료 코드 수집     |
+| `crun`/`runc` | OCI 런타임. 실제로 namespace·cgroup을 설정해 프로세스 실행    |
+| `pasta`       | rootless 컨테이너의 기본 사용자 공간 네트워크(Podman 5.0부터) |
+| `buildah`     | 이미지 빌드 라이브러리. `podman build`가 내부적으로 사용      |
+| `skopeo`      | 레지스트리 간 이미지 복사·검사 도구(별도 패키지)              |
 
 컨테이너가 namespace와 cgroup으로 격리되는 원리는 [컨테이너 아키텍처](./container_architecture.md)와 [namespace 개념](../../01_fundamentals/linux/namespace_concepts.md)을 참고합니다.
 
@@ -214,7 +214,8 @@ podman run -d --pod wp --name wp-db \
   -e MARIADB_ROOT_PASSWORD='<PASSWORD>' -e MARIADB_DATABASE=wp \
   docker.io/library/mariadb:11
 podman run -d --pod wp --name wp-app \
-  -e WORDPRESS_DB_HOST=127.0.0.1 -e WORDPRESS_DB_PASSWORD='<PASSWORD>' \
+  -e WORDPRESS_DB_HOST=127.0.0.1 -e WORDPRESS_DB_USER=root \
+  -e WORDPRESS_DB_PASSWORD='<PASSWORD>' -e WORDPRESS_DB_NAME=wp \
   docker.io/library/wordpress:6
 
 podman pod ps
@@ -227,7 +228,7 @@ podman pod stop wp && podman pod rm wp
 # 실행 중 Pod를 Kubernetes YAML로 내보내기
 podman kube generate wp > wp.yaml
 
-# YAML로 Pod 실행 / 정리
+# YAML로 Pod 실행 / 정리 (같은 이름의 원본 Pod가 남아 있으면 먼저 podman pod rm -f wp)
 podman kube play wp.yaml
 podman kube down wp.yaml
 ```
@@ -240,7 +241,7 @@ podman kube down wp.yaml
 
 ## 7. Quadlet으로 서비스 운영
 
-Quadlet은 `.container` 같은 선언 파일을 읽어 systemd 서비스로 바꿔 주는 systemd generator입니다. 예전 `podman generate systemd` 명령은 지원 중단(deprecated) 상태이며 긴급 버그 수정만 받으므로, 새 구성은 Quadlet으로 만듭니다.
+Quadlet은 `.container` 같은 선언 파일을 읽어 systemd 서비스로 바꿔 주는 systemd generator입니다. 예전 `podman generate systemd` 명령은 지원 중단(deprecated) 상태이며 긴급 버그 수정만 받으므로, 새 구성은 Quadlet으로 만듭니다. Quadlet은 Podman 4.4부터이므로 Ubuntu 22.04(3.4)·Debian 12(4.3) 배포판 패키지에는 없고, `.pod`는 5.0, `.build`는 5.2 이상이 필요합니다.
 
 | 파일 종류    | 만드는 것                         |
 |--------------|-----------------------------------|
@@ -416,6 +417,6 @@ podman inspect <container> --format '{{.State.Status}} {{.State.ExitCode}}'
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

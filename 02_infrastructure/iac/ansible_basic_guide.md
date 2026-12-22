@@ -299,6 +299,8 @@ ansible webservers -i inventory/dev -m service -a "name=nginx state=restarted" -
 
   tasks:
     - name: 작업
+      debug:
+        msg: "작업"
 
   post_tasks:               # tasks 완료 후 항상 실행
     - name: 사후 점검
@@ -803,7 +805,7 @@ ansible-doc -s service
   handlers:
     - name: restart sshd
       service:
-        name: sshd
+        name: "{{ 'ssh' if ansible_facts['os_family'] == 'Debian' else 'sshd' }}"
         state: restarted
 ```
 
@@ -1127,6 +1129,7 @@ inventory = inventory/aws_ec2.yml   ; 기본 인벤토리로 지정 (줄 안 주
 ```
 inventory/
 ├── aws_ec2.yml        # 동적 (AWS EC2)
+├── hosts.ini          # 정적 호스트 (bastion 등)
 ├── group_vars/
 │   ├── all.yml
 │   └── role_webserver.yml
@@ -1223,6 +1226,6 @@ playbook을 새로 쓰거나 고친 뒤 아래 순서로 확인합니다. 앞 �
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

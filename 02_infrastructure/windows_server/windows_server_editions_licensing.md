@@ -164,7 +164,7 @@ VM을 많이 운영하는가?
 | 항목 | 내용                                                                                   |
 |------|----------------------------------------------------------------------------------------|
 | 조건 | 구독 라이선스 또는 **활성 Software Assurance**가 있는 라이선스                         |
-| 계산 | VM에 할당한 가상 코어 수만큼, **VM당 최소 8코어**                                      |
+| 계산 | VM에 할당한 가상 코어 수만큼, **VM당 최소 8코어·고객당 최소 16코어**                   |
 | 용도 | 호스트 전체를 라이선스하기 어려운 환경(타사 하이퍼바이저, 일부 VM만 Windows Server 등) |
 
 ### VM 수에 따른 비용 비교 (16코어 서버, 물리 코어 라이선스)
@@ -617,7 +617,7 @@ Extended 지원 종료 임박?
 ```cmd
 :: 에디션 및 버전
 winver
-systeminfo | findstr /i "OS Name"
+systeminfo | findstr /b "OS"
 
 :: 라이선스 기본 정보
 slmgr /dli
@@ -664,6 +664,7 @@ DISM /online /Get-CurrentEdition
 Get-VM | Select-Object Name, State, Version
 
 # AVMA에 필요한 Data Exchange(KVP) 통합 서비스 상태
+# 서비스 이름은 OS 표시 언어를 따름. 결과가 없으면 -Name을 빼고 전체 목록에서 확인
 Get-VM | Get-VMIntegrationService -Name "Key-Value Pair Exchange" |
     Select-Object VMName, Enabled
 
@@ -721,6 +722,6 @@ Get-WinEvent -FilterHashtable @{LogName = 'Application'; Id = 12309} -MaxEvents 
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

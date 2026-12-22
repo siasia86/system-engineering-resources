@@ -168,7 +168,7 @@ if (!in_array($mime, $allowed_mime)) {
 </Directory>
 ```
 
-> `php_admin_flag`는 mod_php 전용 지시어라 PHP-FPM(`proxy_fcgi`) 환경에서는 httpd 설정 검사에서 오류가 납니다. 배포판 기본 설정은 `<FilesMatch>` 안의 `SetHandler`로 PHP를 연결하므로, 확장자 기준인 `RemoveHandler`·`AddType`으로는 실행이 막히지 않습니다. 적용 후 업로드 경로의 PHP 파일 요청이 실행되지 않는지 확인하고, 아래 저장 분리를 우선 검토합니다.
+> `php_admin_flag`는 mod_php 전용 지시어라 PHP-FPM(`proxy_fcgi`) 환경에서는 httpd 설정 검사에서 오류가 납니다. 배포판 기본 설정은 `<FilesMatch>` 안의 `SetHandler`로 PHP를 연결하므로, 확장자 기준인 `RemoveHandler`·`AddType`으로는 실행이 막히지 않습니다. PHP-FPM에서는 위 `<Directory>` 안에 `<FilesMatch "\.(php|phtml|phar)$">` `Require all denied` `</FilesMatch>`를 넣어 요청 자체를 거부합니다(`php_admin_flag` 줄은 뺌). 적용 후 업로드 경로의 PHP 파일 요청이 실행되지 않는지 확인하고, 아래 저장 분리를 우선 검토합니다.
 
 ### 파일명 랜덤화
 
@@ -216,6 +216,6 @@ $target = $upload_dir . $new_name;
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

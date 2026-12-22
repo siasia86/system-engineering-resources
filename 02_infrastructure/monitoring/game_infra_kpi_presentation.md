@@ -146,7 +146,7 @@ Get-EventLog -LogName System -EntryType Error -After (Get-Date).AddDays(-1) |  W
 Get-WinEvent -FilterHashtable @{LogName='System'; Level=2; StartTime=(Get-Date).AddDays(-1)} | Where-Object { $_.ProviderName -match "Service" }
 
 # 시스템 부팅 시간을 확인합니다.
-systeminfo | findstr "부팅 시간"
+systeminfo | findstr /C:"부팅 시간"
 ```
 
 ### powershell netstat
@@ -253,14 +253,14 @@ Total: 0.211989s
             namelookup       connect                       TTFB             Total 
 ```
 
-| 항목    | curl 변수            | 설명                                                          |
-|---------|----------------------|---------------------------------------------------------------|
-| DNS     | `time_namelookup`    | 도메인 → IP 주소 DNS 조회에 걸린 시간입니다                   |
-| Connect | `time_connect`       | TCP 3-way handshake 완료까지 걸린 시간입니다 (DNS 포함)       |
-| TTFB    | `time_starttransfer` | 요청 후 서버로부터 첫 번째 바이트를 수신하기까지의 시간입니다 |
-| Total   | `time_total`         | 전체 요청~응답 완료까지의 총 소요 시간입니다                  |
+| 항목    | curl 변수            | 설명                                                             |
+|---------|----------------------|------------------------------------------------------------------|
+| DNS     | `time_namelookup`    | 도메인 → IP 주소 DNS 조회에 걸린 시간입니다                      |
+| Connect | `time_connect`       | TCP 3-way handshake 완료까지 걸린 시간입니다 (DNS 포함)          |
+| TTFB    | `time_starttransfer` | 시작부터 첫 응답 바이트까지의 누적 시간입니다 (DNS·TCP·TLS 포함) |
+| Total   | `time_total`         | 전체 요청~응답 완료까지의 총 소요 시간입니다                     |
 
-> TTFB(Time To First Byte)는 서버 응답 성능의 핵심 지표입니다. 이 값이 높으면 서버 처리 지연 또는 네트워크 구간 병목을 의심해야 합니다.
+> TTFB(Time To First Byte)는 서버 응답 성능의 핵심 지표입니다. 이 값이 높으면 서버 처리 지연 또는 네트워크 구간 병목을 의심해야 합니다. HTTPS에서는 Connect와 TTFB 사이에 TLS 핸드셰이크(`%{time_appconnect}`까지)도 들어 있으므로 나눠 봅니다.
 
 ```bash
 
@@ -594,7 +594,7 @@ Get-Counter "\TCPv4\Connections Established" -SampleInterval 5 -MaxSamples 60
 대규모 동시 접속을 처리하기 위해서는 다음과 같은 커널 파라미터 조정이 필요합니다.
 
 ```bash
-# /etc/sysctl.conf 파일에 아래 내용을 추가합니다.
+# /etc/sysctl.d/99-game-server.conf 파일을 만들어 아래 내용을 넣습니다.
 net.core.somaxconn = 65535
 net.ipv4.tcp_max_syn_backlog = 65535
 net.ipv4.ip_local_port_range = 1024 65535
@@ -602,7 +602,7 @@ net.ipv4.tcp_tw_reuse = 1
 fs.file-max = 1000000
 
 # 변경 사항을 적용합니다.
-sysctl -p
+sysctl --system
 
 # /etc/security/limits.conf 파일에서 파일 디스크립터 제한을 설정합니다.
 # gameuser  soft  nofile  1000000
@@ -717,7 +717,7 @@ CloudWatch에 커스텀 메트릭을 게시하면 어떤 값이든 스케일링 
 │                                                    │
 │  3. Predictive Scaling (보조)                      │
 │     - 과거 트래픽 패턴 학습                        │
-│     - 이벤트/업데이트 전 자동 사전 증설            │
+│     - 일회성 이벤트는 Scheduled로 증설             │
 │                                                    │
 │  4. Step Scaling (비상)                            │
 │     - CPU 90% 초과 → 즉시 +5대                     │

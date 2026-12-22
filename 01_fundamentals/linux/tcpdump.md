@@ -193,7 +193,7 @@ sudo tcpdump not port 22 and not port 2222
 # HTTP 트래픽만
 sudo tcpdump 'tcp port 80 and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) != 0)'
 
-# SYN 패킷만
+# SYN 플래그가 켜진 패킷 (SYN-ACK 포함)
 sudo tcpdump 'tcp[tcpflags] & (tcp-syn) != 0'
 
 # HTTP GET 요청
@@ -309,7 +309,7 @@ sudo tcpdump -i eth0 -A -s 0 'tcp port 80 and (tcp[((tcp[12:1] & 0xf0) >> 2):4] 
 sudo tcpdump -i eth0 -n port 53
 
 # 특정 도메인
-sudo tcpdump -i eth0 -n port 53 | grep example.com
+sudo tcpdump -l -i eth0 -n port 53 | grep --line-buffered example.com
 ```
 
 ### 예제 3: 특정 IP 간 통신
@@ -328,8 +328,8 @@ sudo tcpdump -w comm.pcap host 192.168.1.100 and host 192.168.1.101
 # SYN 패킷 모니터링
 sudo tcpdump -i eth0 'tcp[tcpflags] & (tcp-syn) != 0 and tcp[tcpflags] & (tcp-ack) == 0'
 
-# 개수 세기
-sudo tcpdump -i eth0 'tcp[tcpflags] & tcp-syn != 0' | wc -l
+# 10초 동안의 SYN(ACK 제외) 개수 세기
+sudo timeout 10 tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn' | wc -l
 ```
 
 ### 예제 5: 느린 연결 디버깅
@@ -405,7 +405,7 @@ tshark -r loss.pcap -Y tcp.analysis.duplicate_ack | wc -l
 
 ```bash
 # 의심스러운 포트 스캔
-sudo tcpdump -i eth0 'tcp[tcpflags] & tcp-syn != 0' | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn
+sudo tcpdump -i eth0 -nn -c 1000 'tcp[tcpflags] & tcp-syn != 0' | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn
 
 # 외부 연결 모니터링
 sudo tcpdump -i eth0 'not src net 192.168.0.0/16'
@@ -418,7 +418,7 @@ sudo tcpdump -i eth0 'not src net 192.168.0.0/16'
 sudo tcpdump -i eth0 -w - | pv > /dev/null
 
 # 패킷 크기 분포
-sudo tcpdump -i eth0 -nn | awk '{print $NF}' | sort | uniq -c
+sudo tcpdump -i eth0 -nn -q -c 1000 | awk '{print $NF}' | sort | uniq -c
 ```
 
 ### 4. 애플리케이션 디버깅
@@ -434,8 +434,8 @@ sudo tcpdump -i lo -A -s 0 'port 3306'
 ### 5. 실시간 모니터링
 
 ```bash
-# 실시간 통계
-sudo tcpdump -i eth0 -nn | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn
+# 최근 1000개 패킷의 출발지별 개수
+sudo tcpdump -i eth0 -nn -c 1000 | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn
 
 # 대시보드
 watch -n 1 'sudo tcpdump -i eth0 -c 100 -nn 2>/dev/null | tail -20'
@@ -615,6 +615,6 @@ editcap -F pcapng capture.pcap capture.pcapng
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

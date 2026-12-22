@@ -130,7 +130,7 @@ build/**
 !build/important.txt
 ```
 
-🟡 **규칙**: 부모 디렉터리가 `dir/` 형태로 무시되면 그 안의 `!` 예외는 동작하지 않습니다. `dir/**`로 변경해야 합니다.
+🟡 **규칙**: 부모 디렉터리가 `dir/` 형태로 무시되면 그 안의 `!` 예외는 동작하지 않습니다. `dir/**`로 변경해야 합니다. 다만 `dir/**`는 하위 디렉터리도 무시하므로, 하위 디렉터리 안의 파일을 예외로 두려면 `!dir/**/`를 먼저 적고 그 파일의 `!` 규칙을 적습니다.
 
 ---
 
@@ -227,6 +227,7 @@ git status --ignored
 # .gitignore 변경 후 캐시 초기화 (이미 추적 중인 파일 제거)
 git rm -r --cached .
 git add .
+git status    # 의도하지 않은 새 파일(비밀값 등)이 stage되지 않았는지 확인
 git commit -m "apply .gitignore changes"
 ```
 
@@ -254,6 +255,6 @@ git commit -m "apply .gitignore changes"
 
 **작성일**: 2026-06-17
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

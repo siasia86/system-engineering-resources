@@ -35,14 +35,14 @@
 ## 3. 설치
 
 ```bash
-# Ubuntu/Debian
-sudo apt-get install linux-tools-common linux-tools-generic
+# Ubuntu (마지막 패키지는 현재 커널 버전용)
+sudo apt-get install linux-tools-common linux-tools-generic linux-tools-$(uname -r)
+
+# Debian
+sudo apt-get install linux-perf
 
 # RHEL 계열 (Rocky·AlmaLinux·Fedora 포함, 옛 버전은 yum)
 sudo dnf install perf
-
-# 현재 커널 버전용
-sudo apt-get install linux-tools-$(uname -r)
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -168,7 +168,7 @@ perf report
 perf record -g ./myapp
 
 # 실행 중인 프로세스
-perf record -g -p $(pgrep myapp) sleep 30
+perf record -g -p "$(pgrep -d, myapp)" sleep 30
 ```
 
 ### 이벤트 추적
@@ -277,8 +277,8 @@ perf report --sort cpu,comm,dso,symbol
 
 ```bash
 # 함수 진입 추적 (uprobe 그룹 이름은 probe_<실행 파일 이름>)
-perf probe -x /path/to/binary function_name
-perf record -e probe_binary:function_name ./myapp
+sudo perf probe -x ./myapp function_name
+sudo perf record -e probe_myapp:function_name ./myapp
 perf script
 ```
 
@@ -368,13 +368,13 @@ sudo chown $USER perf.data
 ### 1. 샘플링 주파수 조정
 
 ```bash
-# 기본: 4000Hz
+# 1000Hz로 낮춤 (-F를 생략하면 4000Hz)
 perf record -F 1000 ./myapp
 
 # 낮은 오버헤드: 99Hz
 perf record -F 99 ./myapp
 
-# 높은 정확도: 4000Hz
+# 기본값과 같은 4000Hz
 perf record -F 4000 ./myapp
 ```
 
@@ -493,6 +493,6 @@ diff before.txt after.txt
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

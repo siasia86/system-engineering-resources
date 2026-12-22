@@ -281,7 +281,7 @@ docker rm -f web
 ### 시스템 정리
 
 ```bash
-# 중지된 컨테이너, 미사용 네트워크/이미지/익명 볼륨 일괄 삭제
+# 중지된 컨테이너, 미사용 네트워크/이미지/익명 볼륨 일괄 삭제 (되돌릴 수 없음, 운영 서버 주의)
 docker system prune -a --volumes
 
 # 디스크 사용량 확인
@@ -324,7 +324,7 @@ docker volume ls
 docker volume inspect VOLUME
 
 # 컨테이너 로그 파일 크기 (큰 순서, json-file은 *-json.log, local은 local-logs/ 아래)
-sudo du -sh /var/lib/docker/containers/*/*-json.log /var/lib/docker/containers/*/local-logs 2>/dev/null | sort -rh | head -10
+sudo sh -c 'du -sh /var/lib/docker/containers/*/*-json.log /var/lib/docker/containers/*/local-logs 2>/dev/null' | sort -rh | head -10
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -368,6 +368,6 @@ Compose와 네트워크 내용은 기술별 문서로 옮겼습니다.
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

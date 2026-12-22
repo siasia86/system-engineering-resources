@@ -162,11 +162,12 @@ su - ansible
 ssh-keygen -t ed25519 -C "ansible-control" -N ""
 
 # Managed Node 로 키 배포
-ssh-copy-id ansible@<managed-node-ip>
-
-# 여러 서버에 일괄 배포
+# 4-1처럼 ansible 계정에 비밀번호가 없으면 ssh-copy-id ansible@... 는 로그인할 수 없어 실패하므로,
+# sudo 가 되는 기존 관리자 계정으로 공개키를 넣음 (새로 만든 계정 기준: authorized_keys 를 덮어씀)
+ADMIN=ubuntu   # 환경의 관리자 계정으로 바꿈
 for host in 10.0.1.11 10.0.1.12 10.0.2.21; do
-    ssh-copy-id ansible@$host
+    scp ~/.ssh/id_ed25519.pub "$ADMIN@$host:/tmp/ansible.pub"
+    ssh -t "$ADMIN@$host" 'sudo install -d -m 700 -o ansible -g ansible /home/ansible/.ssh && sudo install -m 600 -o ansible -g ansible /tmp/ansible.pub /home/ansible/.ssh/authorized_keys && rm /tmp/ansible.pub'
 done
 
 # 접속 테스트
@@ -225,14 +226,14 @@ ssh_args = -o ControlMaster=auto -o ControlPersist=600s
 
 **[defaults]**
 
-| 항목                 | 값                     | 설명                                                                                  |
-|----------------------|------------------------|---------------------------------------------------------------------------------------|
-| `inventory`          | `/etc/ansible/hosts`   | 기본 inventory 파일 경로. `-i` 옵션으로 덮어쓸 수 있습니다.                           |
-| `remote_user`        | `ansible`              | SSH 접속 시 사용할 원격 계정. 각 호스트에 동일 계정이 있어야 합니다.                  |
-| `host_key_checking`  | `False`                | 최초 접속 시 SSH host key 확인 생략. 운영 환경에서는 `True` 권장합니다.               |
-| `log_path`           | `/var/log/ansible.log` | 실행 로그 저장 경로. 파일이 없으면 자동 생성됩니다.                                   |
-| `forks`              | `10`                   | 동시 접속 호스트 수. 호스트가 많을수록 높게 설정하면 속도가 향상됩니다.               |
-| `interpreter_python` | `auto`                 | 원격 호스트에서 Python 자동 탐색. 경로가 다른 호스트는 inventory에서 개별 지정합니다. |
+| 항목                 | 값                     | 설명                                                                                                          |
+|----------------------|------------------------|---------------------------------------------------------------------------------------------------------------|
+| `inventory`          | `/etc/ansible/hosts`   | 기본 inventory 파일 경로. `-i` 옵션으로 덮어쓸 수 있습니다.                                                   |
+| `remote_user`        | `ansible`              | SSH 접속 시 사용할 원격 계정. 각 호스트에 동일 계정이 있어야 합니다.                                          |
+| `host_key_checking`  | `False`                | 최초 접속 시 SSH host key 확인 생략. 운영 환경에서는 `True` 권장합니다.                                       |
+| `log_path`           | `/var/log/ansible.log` | 실행 로그 저장 경로. 실행 계정에 쓰기 권한이 없으면 기록되지 않으므로 파일을 미리 만들어 소유자를 지정합니다. |
+| `forks`              | `10`                   | 동시 접속 호스트 수. 호스트가 많을수록 높게 설정하면 속도가 향상됩니다.                                       |
+| `interpreter_python` | `auto`                 | 원격 호스트에서 Python 자동 탐색. 경로가 다른 호스트는 inventory에서 개별 지정합니다.                         |
 
 **[privilege_escalation]**
 
@@ -375,14 +376,14 @@ prd-app-web-01 | SUCCESS => {
 │   ├── dev
 │   ├── qa
 │   ├── stg
-│   └── prd
-├── group_vars/
-│   ├── all.yml
-│   ├── webservers.yml
-│   ├── dbservers.yml
-│   └── gameservers.yml
-├── host_vars/
-│   └── prd-db-mysql-01.yml
+│   ├── prd
+│   ├── group_vars/
+│   │   ├── all.yml
+│   │   ├── webservers.yml
+│   │   ├── dbservers.yml
+│   │   └── gameservers.yml
+│   └── host_vars/
+│       └── prd-db-mysql-01.yml
 ├── roles/
 │   ├── common/
 │   ├── webserver/
@@ -405,7 +406,7 @@ prd-app-web-01 | SUCCESS => {
 | `roles/`                      | 재사용 가능한 task 묶음    |
 | `playbooks/site.yml`          | 전체 인프라 적용 진입점    |
 
-🟡 `group_vars/`, `host_vars/`는 inventory 파일 또는 playbook 파일과 **같은 디렉터리**에 있어야 자동으로 로드됩니다. 위 구조를 `-i inventory/dev playbooks/site.yml`로 실행하면 루트의 `group_vars/`는 로드되지 않으므로 `inventory/` 아래로 옮겨야 합니다.
+🟡 `group_vars/`, `host_vars/`는 inventory 파일 또는 playbook 파일과 **같은 디렉터리**에 있어야 자동으로 로드됩니다. 그래서 위 구조는 `inventory/` 아래에 둡니다. 이 위치의 변수는 모든 환경 파일이 함께 읽으므로, 환경마다 값이 다르면 `inventory/dev/`처럼 환경별 디렉터리로 나눕니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -416,7 +417,7 @@ prd-app-web-01 | SUCCESS => {
 | 증상                          | 원인                          | 해결 방법                                                        |
 |-------------------------------|-------------------------------|------------------------------------------------------------------|
 | Host key verification failed  | SSH 호스트 키 불일치          | 재설치 등 정당한 키 변경인지 확인한 뒤 `ssh-keygen -R <host>`    |
-| Permission denied (publickey) | SSH 키 미배포 또는 권한 문제  | `ssh-copy-id` 재실행, 키 파일 권한 600 확인                      |
+| Permission denied (publickey) | SSH 키 미배포 또는 권한 문제  | 공개키 재등록(4-2), 키 파일 권한 600 확인                        |
 | sudo: a password is required  | passwordless sudo 미설정      | `/etc/sudoers.d/ansible` 설정 확인                               |
 | python: command not found     | Managed Node 에 Python 미설치 | `sudo dnf install python3 -y` 또는 `sudo apt install python3 -y` |
 | No hosts matched              | Inventory 호스트명 오타       | `ansible-inventory --list` 로 확인                               |
@@ -572,13 +573,13 @@ sudo chmod 2775 /opt/ansible   # setgid 로 그룹 상속
 │   ├── dev
 │   ├── qa
 │   ├── stg
-│   └── prd
-├── group_vars/
-│   ├── all.yml
-│   ├── webservers.yml
-│   ├── dbservers.yml
-│   └── gameservers.yml
-├── host_vars/
+│   ├── prd
+│   ├── group_vars/                    # inventory 옆에 두어야 로드됨
+│   │   ├── all.yml
+│   │   ├── webservers.yml
+│   │   ├── dbservers.yml
+│   │   └── gameservers.yml
+│   └── host_vars/
 ├── roles/                             # 공용 역할
 │   ├── common/
 │   ├── webserver/
@@ -623,8 +624,9 @@ ssh_args = -o ControlMaster=auto -o ControlPersist=600s
 
 # 방법 B: 개인 SSH 키 (권장, 감사 추적 가능)
 # 각 팀원이 자기 키로 접속, Managed Node 에 각자 키 등록
-ssh-keygen -t ed25519 -C "user-kim@control" -N ""
-ssh-copy-id ansible@<managed-node-ip>
+ssh-keygen -t ed25519 -C "user-kim@control"   # 개인 키는 passphrase 지정
+# 공개키(~/.ssh/id_ed25519.pub)는 접속 권한이 있는 관리자가 Managed Node 의
+# /home/ansible/.ssh/authorized_keys 에 한 줄씩 추가 (ansible 계정은 비밀번호가 없어 ssh-copy-id 불가)
 ```
 
 | 방식    | 장점           | 단점                   | ISMS 적합성 |
@@ -692,6 +694,10 @@ sudo chmod 755 /opt/ansible/bin/run-playbook.sh
 sudo mkdir -p /var/log/ansible
 sudo chown ansible-admin:ansible-team /var/log/ansible
 sudo chmod 2775 /var/log/ansible
+# 처음 만든 사람만 쓰게 되지 않도록 로그 파일을 미리 그룹 쓰기 가능으로 생성
+sudo touch /var/log/ansible/ansible.log /var/log/ansible/audit.log
+sudo chown ansible-admin:ansible-team /var/log/ansible/ansible.log /var/log/ansible/audit.log
+sudo chmod 664 /var/log/ansible/ansible.log /var/log/ansible/audit.log
 ```
 
 로그 기록 형식.
@@ -705,7 +711,9 @@ sudo chmod 2775 /var/log/ansible
 ```bash
 # 초기 Git 설정
 cd /opt/ansible
-git init
+git init -b main --shared=group                # 팀 그룹이 저장소에 쓸 수 있게
+printf '.ssh/\n*.retry\n' >> .gitignore         # 10-4 공용 SSH 키 같은 비밀 파일 제외
+# 소유자가 아닌 팀원은 한 번 실행: git config --global --add safe.directory /opt/ansible
 git add .
 git commit -m "initial ansible project"
 
@@ -780,6 +788,6 @@ git push -u origin main
 
 **작성일**: 2026-03-24
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

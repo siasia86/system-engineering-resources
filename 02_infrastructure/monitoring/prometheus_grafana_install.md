@@ -202,7 +202,7 @@ tls_server_config:
   cert_file: /etc/prometheus/tls/server.crt
   key_file: /etc/prometheus/tls/server.key
 basic_auth_users:
-  # 비밀번호는 bcrypt 해시로 저장합니다 (예: htpasswd -nBC 10 "" 로 생성)
+  # 비밀번호는 bcrypt 해시로 저장합니다 (예: htpasswd -nBC 10 "" | tr -d ':\n' 로 생성)
   admin: <BCRYPT_HASH>
 ```
 
@@ -328,7 +328,7 @@ apiVersion: 1
 datasources:
   - name: Prometheus
     type: prometheus
-    url: http://prometheus:9090
+    url: http://localhost:9090   # Docker Compose에서는 http://prometheus:9090
     isDefault: true
     jsonData:
       timeInterval: 15s      # Prometheus scrape_interval과 맞춤
@@ -512,6 +512,7 @@ amtool check-config /etc/alertmanager/alertmanager.yml
 ```
 
 - Webhook URL은 비밀 정보입니다. Git에 커밋하지 말고 `slack_api_url_file`로 별도 파일에서 읽는 방식을 검토합니다.
+- Slack 앱으로 만든 incoming webhook은 `channel` 값을 무시하고 webhook에 정해진 채널로 보냅니다. `#alerts-critical`처럼 채널을 나누려면 채널별 webhook을 만들어 receiver마다 `api_url`을 지정합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -585,6 +586,7 @@ docker compose up -d
 # Grafana: http://SERVER_IP:3000 (admin / .env의 비밀번호)
 ```
 
+- 이 Compose의 `node_exporter`는 컨테이너 네트워크에서 실행되므로 `node_network_*` 값이 호스트가 아닌 컨테이너 인터페이스 값입니다. 호스트 지표가 필요하면 3절처럼 호스트에 직접 설치하거나 공식 README 방식(`--net=host --pid=host`, `/`를 `ro,rslave`로 마운트)을 씁니다.
 - Compose 안에서 `prometheus.yml`의 Alertmanager 주소는 `alertmanager:9093`, Grafana 데이터 소스 URL은 `http://prometheus:9090`처럼 서비스 이름을 씁니다.
 - `GF_SECURITY_ADMIN_PASSWORD`는 Grafana 데이터베이스가 처음 만들어질 때만 적용됩니다. 이후 변경은 UI나 `grafana cli admin reset-admin-password`로 합니다.
 
@@ -600,6 +602,7 @@ kube-prometheus-stack chart는 Prometheus Operator, Prometheus, Alertmanager, Gr
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm repo update
 
+# values 파일과 아래의 Grafana 관리자 Secret을 먼저 만든 뒤 설치합니다
 # 버전 확인: helm search repo prometheus-community/kube-prometheus-stack --versions
 helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
   --namespace monitoring \
@@ -838,6 +841,6 @@ promtool check rules /etc/prometheus/rules/node.yml
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

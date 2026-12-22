@@ -143,9 +143,10 @@ OpenAI의 평가 지침도 같은 방향입니다. 자료는 운영 기록·전�
 id: shell-log-rotate-001
 kind: regression            # capability | regression
 prompt: |
-  scripts/rotate.sh adds a --dry-run option that prints targets without deleting.
+  Add a --dry-run option to scripts/rotate.sh that prints each target as "would delete <path>" without deleting.
 setup:
   - git checkout --quiet fixtures/rotate-base
+  - rm -rf /tmp/eval-logs && mkdir -p /tmp/eval-logs && for i in 1 2 3 4 5; do touch -d '30 days ago' /tmp/eval-logs/app-$i.log; done
 graders:
   - type: code
     run: bash -n scripts/rotate.sh && shellcheck scripts/rotate.sh
@@ -219,6 +220,6 @@ metric: pass_pow_k
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -36,6 +36,8 @@ sudo apt-get install zoxide
 sudo dnf install zoxide
 ```
 
+RHEL·Rocky·AlmaLinux는 EPEL 저장소가 필요합니다. 2026-12-22 확인한 Fedora 패키지 페이지에는 EPEL 8·9만 있고 10은 없습니다.
+
 ### Arch Linux
 
 ```bash
@@ -95,7 +97,7 @@ source ~/.bashrc
 
 ### Fish
 
-Fish shell에서는 다음을 사용합니다.
+`~/.config/fish/config.fish` 마지막에 추가합니다.
 
 ```fish
 zoxide init fish | source
@@ -130,7 +132,7 @@ zoxide는 shell hook을 통해 디렉터리 이동을 기록합니다. 이후 �
 z project
 ```
 
-이름에 `project`가 포함된 경로 중 사용 빈도와 최근 사용 시점을 기준으로 적합한 경로로 이동합니다.
+이름에 `project`가 포함된 경로 중 사용 빈도와 최근 사용 시점을 기준으로 적합한 경로로 이동합니다. 마지막 검색어는 경로의 마지막 부분(디렉터리 이름)과 맞아야 하므로, `z work`는 `~/work/company/project`로 가지 않습니다.
 
 여러 단어를 지정하면 검색 범위를 좁힐 수 있습니다.
 
@@ -375,6 +377,6 @@ source ~/.zshrc
 
 **작성일**: 2026-08-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

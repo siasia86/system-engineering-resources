@@ -216,6 +216,7 @@ for f in (1, 5, 9):
 | `depsgraph_update_post`    | 장면 데이터 갱신 뒤 |
 
 - 시험한 것은 `frame_change_post`뿐입니다. 나머지는 `bpy.app.handlers` 목록 이름입니다.
+- 핸들러는 다른 `.blend` 파일을 열면 지워집니다. 계속 쓰려면 함수에 `@bpy.app.handlers.persistent`를 붙입니다.
 - 핸들러 안에서 무거운 작업을 하면 화면 조작이 느려집니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -294,6 +295,6 @@ import tomli_w
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

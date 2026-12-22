@@ -47,11 +47,11 @@ AWS Servers                   │  (hot: 30d)                         │
 
 ### 수집 계층 — Filebeat
 
-| 항목 | 내용                                       |
-|------|--------------------------------------------|
-| 역할 | IDC·AWS 서버 로그 수집 후 Logstash로 전송  |
-| IDC  | App / DB, OS / Infra 서버에 Filebeat 설치  |
-| AWS  | EC2 / ECS, Lambda Logs에서 Filebeat로 전송 |
+| 항목 | 내용                                                                                              |
+|------|---------------------------------------------------------------------------------------------------|
+| 역할 | IDC·AWS 서버 로그 수집 후 Logstash로 전송                                                         |
+| IDC  | App / DB, OS / Infra 서버에 Filebeat 설치                                                         |
+| AWS  | EC2 / ECS는 Filebeat, Lambda 로그는 CloudWatch Logs에서 가져옴(Filebeat `aws-cloudwatch` 입력 등) |
 
 IDC → AWS 구간은 Direct Connect 또는 Site-to-Site VPN을 사용합니다.
 
@@ -65,12 +65,12 @@ IDC → AWS 구간은 Direct Connect 또는 Site-to-Site VPN을 사용합니다.
 
 ### 단기 저장 — OpenSearch
 
-| 항목      | 내용                               |
-|-----------|------------------------------------|
-| 역할      | 최근 30일 로그 검색/분석           |
-| 인스턴스  | r6g.large.search × 3 (3 AZ)        |
-| 스토리지  | gp3 EBS 3TB (샤드 × 3 복제본)      |
-| 보관 기간 | 30일 후 인덱스 삭제 (ISM `delete`) |
+| 항목      | 내용                                   |
+|-----------|----------------------------------------|
+| 역할      | 최근 30일 로그 검색/분석               |
+| 인스턴스  | r6g.large.search × 3 (3 AZ)            |
+| 스토리지  | gp3 EBS 3TB (주 + 복제본 1, 여유 포함) |
+| 보관 기간 | 30일 후 인덱스 삭제 (ISM `delete`)     |
 
 🔵 OpenSearch ISM에는 인덱스를 S3로 옮기는 동작이 없습니다(`delete`·`snapshot` 등). S3 장기 보관본은 4절 흐름처럼 수집 단계에서 따로 적재하고, 인덱스 백업이 필요하면 ISM `snapshot` 동작으로 S3 스냅샷 저장소에 남깁니다.
 
@@ -184,6 +184,6 @@ OpenSearch는 30일만 보관하므로 연간·5년 누적 대신 상주 용량�
 
 **작성일**: 2026-06-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -843,8 +843,8 @@ from . import other  # 직접 실행 시 에러
 
 # 좋은 예: 절대 import 또는 패키지로 실행
 from mypackage import other
-# 또는
-python -m mypackage.module
+# 또는 터미널에서 패키지로 실행
+# python -m mypackage.module
 ```
 
 ### 실수 4: import * 남용
@@ -949,6 +949,6 @@ from .module import func1, func2
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

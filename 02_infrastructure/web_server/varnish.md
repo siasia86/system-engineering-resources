@@ -43,6 +43,8 @@ varnishd -V
 docker run -d --name varnish -p 80:80 -v $PWD/default.vcl:/etc/varnish/default.vcl:ro varnish:8
 ```
 
+배포판 패키지의 systemd 서비스는 80이 아니라 6081 포트에서 듣습니다(`-a :6081`). 5절의 주소를 `http://127.0.0.1:6081/`로 바꾸거나 `sudo systemctl edit --full varnish`에서 `-a :80`으로 고친 뒤 다시 시작합니다. `default.vcl`을 바꾼 뒤에는 `sudo systemctl reload varnish`로 적용합니다(컨테이너는 `docker restart varnish`). 패키지 버전은 배포판마다 달라 8.0이 아닐 수 있습니다.
+
 컨테이너 안의 `127.0.0.1`은 컨테이너 자신이므로, 3절 VCL의 `.host = "127.0.0.1"`로는 호스트나 다른 컨테이너의 뒤쪽 서버에 닿지 않습니다. 컨테이너로 실행할 때는 같은 Docker 네트워크의 서비스 이름(예: `.host = "web";`)을 쓰거나 `--network host`로 실행합니다.
 
 공식 이미지 문서는 `--ulimit memlock=-1:-1 --tmpfs /var/lib/varnish/varnishd:exec`를 함께 주기를 권장합니다. 2026-12-21 기준 공식 이미지의 유지 태그는 `9`·`9.1`·`9.0`·`fresh`·`old`·`stable`이며 `8` 태그는 더 이상 갱신 목록에 없으므로, 새로 구성할 때는 현재 태그를 확인합니다(출처: docker-library/official-images `library/varnish`).
@@ -98,6 +100,8 @@ varnishadm ban 'req.url ~ ^/news'                     # 해당 URL 캐시 무효
 
 ## 5. 검증
 
+컨테이너로 실행했으면 `varnishd`·`varnishstat`(4절의 `varnishlog`·`varnishadm` 포함)은 앞에 `docker exec varnish`를 붙입니다.
+
 | 순서 | 확인 내용    | 명령                                                   | 기대 결과            |
 |------|--------------|--------------------------------------------------------|----------------------|
 | 1    | 버전         | `varnishd -V`                                          | `varnish-8.0.x`      |
@@ -150,6 +154,6 @@ varnishadm ban 'req.url ~ ^/news'                     # 해당 URL 캐시 무효
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

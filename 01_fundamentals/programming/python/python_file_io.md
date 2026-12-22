@@ -216,7 +216,7 @@ with open('data.txt', 'w') as file:
 with open('data.txt', 'a') as file:
     file.write('추가 내용')
 
-# 파일이 없을 때만 생성
+# 파일이 없을 때만 생성 (이미 있으면 FileExistsError)
 with open('data.txt', 'x') as file:
     file.write('새 파일')
 ```
@@ -723,6 +723,6 @@ content = data_file.read_text()
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -85,6 +85,7 @@ echo 10 | sudo tee /proc/sys/vm/swappiness
 
 - 같은 파일 이름이 여러 디렉터리에 있으면 위쪽 디렉터리의 파일만 읽습니다. 패키지 기본 파일을 끄려면 `/etc/sysctl.d/`에 같은 이름으로 `/dev/null` 링크를 둡니다.
 - 서로 다른 파일은 모든 디렉터리를 합쳐 파일 이름 사전순으로 적용하고, 같은 키가 여러 번 나오면 나중 값이 남습니다. 그래서 관리자 설정은 `99-` 같은 큰 번호로 시작합니다.
+- `/etc/sysctl.conf`는 예외입니다. `sysctl --system`은 이 파일을 마지막에 적용하므로 같은 키가 있으면 `sysctl.d`의 값을 덮습니다. `systemd-sysctl`은 이 파일을 직접 읽지 않고 `/etc/sysctl.d/99-sysctl.conf` 링크가 있을 때(예: Ubuntu 24.04)만 반영하며, Debian 13은 읽지 않습니다. 새 설정은 `sysctl.d`에 둡니다.
 
 ### 3.2 적용 예
 
@@ -271,6 +272,6 @@ journalctl -u systemd-sysctl -b --no-pager
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

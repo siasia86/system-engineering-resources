@@ -229,7 +229,7 @@ db.users.updateOne({ _id: id }, {
 db.users.createIndex({ email: 1 });           // 오름차순
 db.users.createIndex({ created_at: -1 });     // 내림차순
 
-// 유니크 인덱스
+// 유니크 인덱스 (위 email_1과 키가 같아 그대로 실행하면 오류: db.users.dropIndex("email_1") 후 생성)
 db.users.createIndex({ email: 1 }, { unique: true });
 
 // 복합 인덱스
@@ -440,6 +440,6 @@ db.orders.stats();
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

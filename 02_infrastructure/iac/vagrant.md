@@ -304,10 +304,10 @@ Linux 대상 Ansible 테스트는 Docker(Molecule)로 수행하고, Windows 대�
 
 ### 운영 흐름
 
-1. B 서버(Windows)에서 `vagrant up` 실행 → Hyper-V VM 생성
+1. B 서버(Windows)에서 `vagrant up` 실행 → Hyper-V VM 생성 (VM은 External 가상 스위치에 연결. Default Switch는 B 서버 안의 NAT라 A 서버에서 접속할 수 없음)
 2. VM IP 확인 (`Get-VM | Get-VMNetworkAdapter | Select VMName, IPAddresses`)
 3. A 서버(Linux) inventory에 IP 등록
-4. A 서버에서 `ansible-playbook` 실행 → WinRM으로 VM 프로비저닝
+4. A 서버에서 `ansible-playbook` 실행 → WinRM으로 VM 프로비저닝 (A 서버 Ansible의 Python에 `pywinrm` 설치 필요)
 
 ### B 서버 설치 (PowerShell 관리자)
 

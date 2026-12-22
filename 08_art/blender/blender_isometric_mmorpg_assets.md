@@ -118,15 +118,15 @@
 
 ## 5. 렌더 도구
 
-| 도구                                     | 라이선스              | 버전·지원             | 특징                              | 근거                   |
-|------------------------------------------|-----------------------|-----------------------|-----------------------------------|------------------------|
-| [Sprite Sheet Generator][ssg]            | GPL-3.0-or-later      | 2.2.3, Blender 4.2+   | 애니메이션 → 시트, 아마추어 회전  | Blender Extensions API |
-| Sprite Sheet Maker                       | GPL-3.0-or-later      | 5.3.1, Blender 5.1+   | 3D → 2D 시트, 픽셀화 옵션         | 같음                   |
-| Isometric Scene Setup                    | GPL-3.0-or-later, MIT | 1.0.1, Blender 4.2+   | 쿼터뷰 장면 설정, 2D 노멀 맵 렌더 | 같음                   |
-| Sequenced Bake                           | GPL-3.0-or-later      | 1.2.1, Blender 5.0+   | 재질 시퀀스 베이크, 시트 생성     | 같음                   |
-| [Omnidirectional Isometric Render][omni] | 무료, 라이선스 미확인 | 미확인                | 쿼터뷰 여러 방향 → 시트           | itch.io(검색 발췌)     |
-| [2DFactory][2df]                         | 유료                  | Blender 5.2 지원 표기 | 방향 수 선택, JSON 메타데이터     | 판매 페이지(검색 발췌) |
-| [8 Directions Render Plugin][8dir]       | 미확인                | 3.6+, 2026-02 v2      | 8각 쿼터뷰 카메라 구성            | itch.io(검색 발췌)     |
+| 도구                                     | 라이선스              | 버전·지원             | 특징                                                                       | 근거                   |
+|------------------------------------------|-----------------------|-----------------------|----------------------------------------------------------------------------|------------------------|
+| [Sprite Sheet Generator][ssg]            | GPL-3.0-or-later      | 2.2.3, Blender 4.2+   | 애니메이션 → 시트, 아마추어 회전(자료 목록의 같은 이름 GitHub 도구와 별개) | Blender Extensions API |
+| Sprite Sheet Maker                       | GPL-3.0-or-later      | 5.3.1, Blender 5.1+   | 3D → 2D 시트, 픽셀화 옵션                                                  | 같음                   |
+| Isometric Scene Setup                    | GPL-3.0-or-later, MIT | 1.0.1, Blender 4.2+   | 쿼터뷰 장면 설정, 2D 노멀 맵 렌더                                          | 같음                   |
+| Sequenced Bake                           | GPL-3.0-or-later      | 1.2.1, Blender 5.0+   | 재질 시퀀스 베이크, 시트 생성                                              | 같음                   |
+| [Omnidirectional Isometric Render][omni] | 무료, 라이선스 미확인 | 미확인                | 쿼터뷰 여러 방향 → 시트                                                    | itch.io(검색 발췌)     |
+| [2DFactory][2df]                         | 유료                  | Blender 5.2 지원 표기 | 방향 수 선택, JSON 메타데이터                                              | 판매 페이지(검색 발췌) |
+| [8 Directions Render Plugin][8dir]       | 미확인                | 3.6+, 2026-02 v2      | 8각 쿼터뷰 카메라 구성                                                     | itch.io(검색 발췌)     |
 
 - Blender Extensions 항목은 Blender 안의 확장 설치로 받을 수 있습니다. 설치와 켜기 범위는 [Blender 애드온](./blender_addons.md)을 따릅니다.
 - 검색 발췌로만 확인한 도구는 판매·배포 페이지에서 라이선스와 지원 버전을 다시 확인합니다.
@@ -253,6 +253,6 @@
 
 **작성일**: 2026-12-08
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

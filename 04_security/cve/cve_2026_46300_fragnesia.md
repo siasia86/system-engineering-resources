@@ -138,8 +138,12 @@ sysctl user.max_user_namespaces                                   # 0 = userns �
 # Ubuntu / Debian
 sudo apt update && sudo apt dist-upgrade -y && sudo reboot
 
-# RHEL / CentOS / Amazon Linux
+# RHEL / CentOS / Amazon Linux 2
 sudo yum update kernel -y && sudo reboot
+
+# Amazon Linux 2023: 저장소가 릴리스 버전에 고정되므로 --releasever=latest를 붙임
+# 커널 6.12·6.18을 쓰면 패키지 이름이 kernel6.12·kernel6.18
+sudo dnf update kernel --releasever=latest -y && sudo reboot
 ```
 
 ### 임시 완화 (패치 적용 전)
@@ -254,6 +258,6 @@ curl -s "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-46300" 
 
 **작성일**: 2026-05-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

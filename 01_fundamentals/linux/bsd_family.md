@@ -34,14 +34,14 @@ BSD는 캘리포니아 대학교 버클리에서 만든 Unix 배포판(Berkeley 
 
 ## 2. Linux와 다른 점
 
-| 항목            | Linux                                | BSD                                               |
-|-----------------|--------------------------------------|---------------------------------------------------|
-| 구성            | 커널 + 배포판이 고른 사용자 프로그램 | 커널과 기본 시스템을 한 프로젝트가 함께 관리      |
-| 라이선스        | 커널은 GPLv2                         | BSD 라이선스 (상용 제품에 넣기 쉬움)              |
-| 추가 소프트웨어 | 배포판 저장소 (apt, dnf 등)          | 기본 시스템과 분리된 패키지·ports (`/usr/local`)  |
-| 서비스 관리     | 대부분 systemd                       | rc 스크립트 (`/etc/rc.conf`, `/etc/rc.d/`)        |
-| 기본 쉘·명령    | GNU coreutils, bash                  | BSD 버전 명령 (옵션이 GNU와 다른 경우가 있음), sh |
-| 방화벽          | netfilter (nftables·iptables)        | PF, IPFW(FreeBSD), NPF(NetBSD)                    |
+| 항목            | Linux                                | BSD                                                              |
+|-----------------|--------------------------------------|------------------------------------------------------------------|
+| 구성            | 커널 + 배포판이 고른 사용자 프로그램 | 커널과 기본 시스템을 한 프로젝트가 함께 관리                     |
+| 라이선스        | 커널은 GPLv2                         | BSD 라이선스 (상용 제품에 넣기 쉬움)                             |
+| 추가 소프트웨어 | 배포판 저장소 (apt, dnf 등)          | 기본 시스템과 분리된 패키지·ports (`/usr/local`)                 |
+| 서비스 관리     | 대부분 systemd                       | rc 스크립트 (`/etc/rc.conf`, `/etc/rc.d/`)                       |
+| 기본 쉘·명령    | GNU coreutils, bash                  | BSD 버전 명령 (옵션이 GNU와 다른 경우가 있음), sh(OpenBSD는 ksh) |
+| 방화벽          | netfilter (nftables·iptables)        | PF, IPFW(FreeBSD), NPF(NetBSD)                                   |
 
 GNU 옵션에 익숙하면 `sed -i`, `grep -P`, `date -d` 같은 옵션이 BSD에서 다르거나 없다는 점에 주의합니다.
 
@@ -51,15 +51,17 @@ GNU 옵션에 익숙하면 `sed -i`, `grep -P`, `date -d` 같은 옵션이 BSD�
 
 ## 3. 세 OS 비교
 
-| 항목             | FreeBSD                        | OpenBSD    | NetBSD                   |
-|------------------|--------------------------------|------------|--------------------------|
-| 패키지 설치      | `pkg install`                  | `pkg_add`  | `pkgin install` (pkgsrc) |
-| 소스 빌드        | ports (`/usr/ports`)           | ports      | pkgsrc                   |
-| 기본 시스템 갱신 | `freebsd-update fetch install` | `syspatch` | 새 버전 설치·빌드        |
-| 방화벽           | PF, IPFW, IPF                  | PF         | NPF                      |
-| 파일 시스템      | UFS, ZFS                       | FFS        | FFS, 그 밖에 여러 가지   |
-| 가상화·격리      | jail, bhyve                    | vmm        | NVMM, Xen                |
-| 릴리스 주기      | 부판을 계획에 따라 출시        | 6개월마다  | 주판과 그 갱신판         |
+| 항목             | FreeBSD                                                                      | OpenBSD    | NetBSD                   |
+|------------------|------------------------------------------------------------------------------|------------|--------------------------|
+| 패키지 설치      | `pkg install`                                                                | `pkg_add`  | `pkgin install` (pkgsrc) |
+| 소스 빌드        | ports (`/usr/ports`)                                                         | ports      | pkgsrc                   |
+| 기본 시스템 갱신 | `freebsd-update fetch install`, pkgbase 설치는 `pkg upgrade -r FreeBSD-base` | `syspatch` | 새 버전 설치·빌드        |
+| 방화벽           | PF, IPFW, IPF                                                                | PF         | NPF                      |
+| 파일 시스템      | UFS, ZFS                                                                     | FFS        | FFS, 그 밖에 여러 가지   |
+| 가상화·격리      | jail, bhyve                                                                  | vmm        | NVMM, Xen                |
+| 릴리스 주기      | 부판을 계획에 따라 출시                                                      | 6개월마다  | 주판과 그 갱신판         |
+
+FreeBSD 15부터는 기본 시스템을 패키지(pkgbase)로도 설치할 수 있고 갱신 도구가 설치 방식에 따라 다릅니다. `pkg which /usr/bin/uname`이 `FreeBSD-runtime-…` 패키지를 보여 주면 pkgbase, 데이터베이스에 없다고 나오면 배포 세트 설치입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -90,7 +92,7 @@ OpenBSD처럼 지원 기간이 짧은 OS는 버전 업그레이드를 정기 작
 | 네트워크 설정    | `ip addr`                | `ifconfig`                                         | `ifconfig`                     | `ifconfig`                    |
 | 방화벽 규칙 적용 | `nft -f`                 | `pfctl -f /etc/pf.conf` (PF)                       | `pfctl -f /etc/pf.conf`        | `npfctl reload`               |
 
-BSD의 서비스 설정은 `/etc/rc.conf`가 중심입니다. FreeBSD의 `sysrc`와 OpenBSD의 `rcctl`은 이 파일을 대신 고쳐 주는 도구입니다.
+BSD의 서비스 설정은 `/etc/rc.conf`가 중심입니다. FreeBSD의 `sysrc`는 `/etc/rc.conf`를, OpenBSD의 `rcctl`은 `/etc/rc.conf.local`을 대신 고쳐 줍니다. OpenBSD의 `/etc/rc.conf`는 기본값 파일이라 직접 고치지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -113,13 +115,13 @@ BSD의 서비스 설정은 `/etc/rc.conf`가 중심입니다. FreeBSD의 `sysrc`
 
 BSD 장비를 처음 받았을 때 아래 순서로 확인합니다.
 
-| 순서 | 확인 내용             | 명령                                                  | 기대 결과               |
-|------|-----------------------|-------------------------------------------------------|-------------------------|
-| 1    | OS와 버전             | `uname -a` (FreeBSD는 `freebsd-version -ku`도)        | OS 이름, 버전, 아키텍처 |
-| 2    | 지원 여부             | 4절 표와 공식 사이트의 지원 버전 비교                 | 지원 중인 버전          |
-| 3    | 남은 기본 시스템 패치 | FreeBSD `freebsd-update fetch`, OpenBSD `syspatch -c` | 적용할 패치 없음        |
-| 4    | 켜진 서비스           | `/etc/rc.conf` 확인, OpenBSD `rcctl ls on`            | 의도한 서비스만         |
-| 5    | 방화벽 규칙           | PF `pfctl -sr`, NetBSD `npfctl show`                  | 의도한 규칙이 적용됨    |
+| 순서 | 확인 내용             | 명령                                                                                              | 기대 결과               |
+|------|-----------------------|---------------------------------------------------------------------------------------------------|-------------------------|
+| 1    | OS와 버전             | `uname -a` (FreeBSD는 `freebsd-version -ku`도)                                                    | OS 이름, 버전, 아키텍처 |
+| 2    | 지원 여부             | 4절 표와 공식 사이트의 지원 버전 비교                                                             | 지원 중인 버전          |
+| 3    | 남은 기본 시스템 패치 | FreeBSD `freebsd-update fetch`(pkgbase는 `pkg upgrade -n -r FreeBSD-base`), OpenBSD `syspatch -c` | 적용할 패치 없음        |
+| 4    | 켜진 서비스           | `/etc/rc.conf` 확인(OpenBSD는 `rc.conf.local`도), `rcctl ls on`(OpenBSD)                          | 의도한 서비스만         |
+| 5    | 방화벽 규칙           | PF `pfctl -sr`, NetBSD `npfctl show`                                                              | 의도한 규칙이 적용됨    |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -158,6 +160,6 @@ BSD 장비를 처음 받았을 때 아래 순서로 확인합니다.
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

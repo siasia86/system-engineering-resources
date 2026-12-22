@@ -356,8 +356,8 @@ AI가 도구를 실행하기 전/후에 자동으로 실행되는 스크립트�
 
 ```bash
 /mcp                # 연결된 MCP 서버 상태 확인
-/mcp add            # MCP 서버 추가
-/mcp remove         # MCP 서버 제거
+/mcp add            # MCP 서버 추가 (조직 레지스트리 설정 시. 그 외에는 kiro-cli mcp add)
+/mcp remove         # MCP 서버 제거 (위와 같음)
 ```
 
 에이전트 설정 파일에서 MCP 서버를 정의합니다:
@@ -741,7 +741,7 @@ df -h
 ```
 
 - `autoAllowReadonly: true` 설정 시 읽기 전용 명령어(`ls`, `cat`, `grep` 등)는 확인 없이 자동 실행
-- 쓰기/변경 명령어는 `allowedTools`에 있어도 AI 판단 후 호출, 없으면 `y/n` 확인
+- 쓰기/변경 명령어도 `execute_bash`가 `allowedTools`에 있거나 trust된 상태면 확인 없이 실행되고, 아니면 `y/n` 확인 (`autoAllowReadonly`는 쓰기를 제한하지 않음)
 
 ```json
 "toolsSettings": {
@@ -761,8 +761,8 @@ df -h
 }
 ```
 
-- `allowedPaths` 로 쓰기 가능한 경로를 제한할 수 있음
-- 경로 외 파일 수정 시 차단됨
+- `allowedPaths` 는 확인 없이 쓸 수 있는(자동 승인) 경로 목록
+- 목록 밖 경로는 차단되지 않고 일반 승인 절차를 따름. 막으려면 `deniedPaths`를 씀
 
 ##### `use_aws` — AWS CLI 호출
 
@@ -776,7 +776,7 @@ aws cloudwatch get-metric-statistics ...
 ```
 
 - `allowedTools`에 `use_aws` 추가 시 확인 없이 자동 실행
-- 인프라 변경 작업(`terminate-instances` 등)은 `allowedTools`에서 제외 권장
+- `allowedTools`는 도구 단위라 변경 작업만 뺄 수 없음. `terminate-instances` 같은 변경 작업을 확인받으려면 `use_aws`를 `allowedTools`에 넣지 말고 `toolsSettings`의 `autoAllowReadonly`(조회만 자동)를 씀
 - 실행 전 `hooks.preToolUse`로 위험 명령어 차단 가능
 - 🟡 V3에는 내장 `use_aws` 도구가 없으므로 AWS 작업은 AWS MCP 서버를 연결해 사용합니다
 
@@ -1078,12 +1078,12 @@ Ready to exit [plan] agent to start your implementation? [y/n]: y
 
 #### `tools` vs `allowedTools` vs `prompt` vs `skill://`
 
-| 필드           | 역할                              | 값 형태                         | 없으면?                  |
-|----------------|-----------------------------------|---------------------------------|--------------------------|
-| `tools`        | 사용 가능한 도구 카테고리 활성화  | 카테고리명 (`shell`, `read` 등) | 해당 도구 자체를 못 씀   |
-| `allowedTools` | 사용자 확인 없이 자동 승인할 도구 | 실제 도구명 (`execute_bash` 등) | 매번 `y/n` 확인 프롬프트 |
-| `prompt`       | 에이전트 페르소나/정체성 정의     | 자유 텍스트                     | 기본 에이전트 동작       |
-| `resources`    | 스킬(행동 규칙) 또는 파일 참조    | `skill://xxx`, `file://xxx`     | 추가 규칙 없음           |
+| 필드           | 역할                              | 값 형태                             | 없으면?                  |
+|----------------|-----------------------------------|-------------------------------------|--------------------------|
+| `tools`        | 사용 가능한 도구 카테고리 활성화  | 도구 이름·별칭 (`shell`, `read` 등) | 해당 도구 자체를 못 씀   |
+| `allowedTools` | 사용자 확인 없이 자동 승인할 도구 | 실제 도구명 (`execute_bash` 등)     | 매번 `y/n` 확인 프롬프트 |
+| `prompt`       | 에이전트 페르소나/정체성 정의     | 자유 텍스트                         | 기본 에이전트 동작       |
+| `resources`    | 스킬(행동 규칙) 또는 파일 참조    | `skill://xxx`, `file://xxx`         | 추가 규칙 없음           |
 
 #### `resources` 자동 적용
 
@@ -1092,7 +1092,7 @@ Ready to exit [plan] agent to start your implementation? [y/n]: y
 
 ```json
 "resources": [
-  "skill://work-rules",        // 시작 시 이름·설명만 로드, 본문은 필요 시
+  "skill://~/.kiro/skills/work-rules/SKILL.md",  // 시작 시 이름·설명만 로드
   "file://~/.kiro/markdown/STYLE.md"  // 세션 시작 시 자동 로드
 ]
 ```
@@ -1129,6 +1129,8 @@ AI가 필요하다고 판단할 때만 호출되며, 자동으로 실행되지 �
 | `web`            | `web_search`, `web_fetch`             |
 
 🟡 `thinking`·`knowledge`·`delegate`는 카테고리가 아니라 도구 이름 그대로 `tools`에 넣습니다.
+
+🟡 위 묶음은 hooks matcher 그룹과 V3 카테고리 태그 기준입니다. 2.x 에이전트의 `tools`에서 `read`·`write`·`shell`·`aws`·`subagent`는 도구 하나의 별칭이므로 `grep`·`glob`·`code`·`web_search`·`web_fetch`는 이름을 따로 적습니다.
 
 실행 흐름:
 
@@ -1244,8 +1246,9 @@ kiro-cli settings chat.enableCheckpoint
 
 #### 예시: 인프라 운영 규칙 스킬
 
+`~/.kiro/skills/infra-rules/SKILL.md` 내용입니다. 첫 줄은 `---`여야 합니다.
+
 ```
-# ~/.kiro/skills/infra-rules/SKILL.md
 ---
 name: infra-rules
 description: Infrastructure operation rules for server tasks and deployments.
@@ -1440,7 +1443,7 @@ Total         2.5k
 | Context Window 줄이기     | 불필요한 파일/대화 정리                       |
 | MCP 서버 최소화           | 필요한 서버만 활성화                          |
 | `autoAllowReadonly: true` | 읽기 도구 승인 프롬프트 제거 → 흐름 끊김 방지 |
-| `/tools trust-all`        | 전체 승인 → 중단 없는 연속 작업               |
+| `/tools trust-all`        | 삭제·변경도 확인 없음, 격리 환경에서만        |
 
 
 [⬆ 목차로 돌아가기](#목차)
@@ -1518,10 +1521,11 @@ AI가 시작할 때 서버 정보를 자동으로 컨텍스트에 포함합니�
 ```bash
 #!/bin/bash
 # ~/.kiro/hooks/block-prd-write.sh
+# 저장 후 chmod +x 필요. 실행 권한이 없으면 차단되지 않고 경고만 남은 채 도구가 실행됨
 EVENT=$(cat)
 PATH_VALUE=$(echo "$EVENT" | jq -r '.tool_input.path // empty')
 
-if echo "$PATH_VALUE" | grep -q '/prd/\|/prd-'; then
+if echo "$PATH_VALUE" | grep -Eq '(^|/)prd[/-]'; then
   echo "❌ prd 환경 파일 쓰기 차단: $PATH_VALUE" >&2
   echo "prd 환경 파일 수정은 수동으로 진행하세요." >&2
   exit 2
@@ -1548,9 +1552,11 @@ exit 0
 ```bash
 #!/bin/bash
 # ~/.kiro/hooks/block-dangerous-cmd.sh
+# 저장 후 chmod +x 필요. 실행 권한이 없으면 차단되지 않고 경고만 남은 채 도구가 실행됨
 EVENT=$(cat)
 CMD=$(echo "$EVENT" | jq -r '.tool_input.command // empty')
 
+# 문자열 일치 방식이라 우회할 수 있음(rm -fr, rm -r -f 등). 보조 수단으로만 씀
 BLOCKED="rm -rf|mkfs|dd if=|shutdown|reboot|systemctl stop"
 if echo "$CMD" | grep -qE "$BLOCKED"; then
   echo "❌ 위험 명령어 차단: $CMD" >&2
@@ -1626,6 +1632,7 @@ exit 0
 ```bash
 #!/bin/bash
 # ~/.kiro/hooks/audit-log.sh
+# 저장 후 chmod +x 필요
 EVENT=$(cat)
 TOOL=$(echo "$EVENT" | jq -r '.tool_name')
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
@@ -2025,7 +2032,7 @@ aws ec2 describe-regions --query 'Regions[].RegionName' --output text \
   | xargs -P 8 -I {} bash -c '
     COUNT=$(aws ec2 describe-instances --region {} \
       --query "length(Reservations[].Instances[])" --output text 2>/dev/null)
-    echo "{}: ${COUNT:-0}"
+    echo "{}: ${COUNT:-error}"
   ' \
   | sort
 ```
@@ -2061,10 +2068,11 @@ ansible-playbook deploy.yml --forks 20
 
 ```bash
 # 리전별 EC2 조회를 Kiro CLI로 병렬 실행
+# use_aws를 trust하면 생성·삭제도 확인 없이 실행됨. 조회 전용 IAM 자격증명으로 실행
 REGIONS="us-east-1 ap-northeast-2 eu-west-1"
 for REGION in $REGIONS; do
   echo "$REGION 리전의 EC2 인스턴스 목록을 조회해줘" \
-    | kiro-cli chat --no-interactive --trust-tools=use_aws 2>/dev/null \
+    | kiro-cli chat --v2 --no-interactive --trust-tools=use_aws 2>/dev/null \
     > "result-${REGION}.txt" &
 done
 wait
@@ -2091,7 +2099,7 @@ cat result-*.txt
 
 ```bash
 # 비대화형 모드로 실행, 결과를 파일로 저장
-kiro-cli chat --no-interactive --trust-tools=fs_read \
+kiro-cli chat --v2 --no-interactive --trust-tools=fs_read \
   "$(git diff main..HEAD) 이 변경사항의 개선점을 검토해줘" \
   > review.log 2>&1
 ```
@@ -2113,10 +2121,12 @@ kiro-cli chat --no-interactive --trust-tools=fs_read \
 ```yaml
 code-review:
   stage: review
+  variables:
+    GIT_DEPTH: 0   # 얕은 clone이면 base 커밋이 없을 수 있음
   script:
     - git diff $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD > diff.patch
     - |
-      kiro-cli chat --no-interactive --trust-tools=fs_read \
+      kiro-cli chat --v2 --no-interactive --trust-tools=fs_read \
         "아래 diff 를 리뷰해줘. 보안, 성능, 코드 품질 관점에서 개선점을 정리해줘.
         $(cat diff.patch)" > review.log 2>&1
     - cat review.log
@@ -2130,12 +2140,13 @@ code-review:
 ### GitHub Actions 예시
 
 ```yaml
+# actions/checkout 단계에 fetch-depth: 0 필요 (기본 1이면 base 커밋이 없어 git diff 실패)
 - name: AI Code Review
   env:
     KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}
   run: |
     git diff ${{ github.event.pull_request.base.sha }}..HEAD > diff.patch
-    kiro-cli chat --no-interactive --trust-tools=fs_read \
+    kiro-cli chat --v2 --no-interactive --trust-tools=fs_read \
       "아래 diff 를 리뷰해줘. 보안, 성능, 코드 품질 관점에서 개선점을 정리해줘.
       $(cat diff.patch)" > review.log 2>&1
     cat review.log
@@ -2230,7 +2241,7 @@ kiro-cli mcp import --file servers.json workspace
       "timeout": 120000
     }
   },
-  "tools": ["@git", "@github/get_issues"],
+  "tools": ["@git", "@github/list_issues"],
   "allowedTools": ["@git/git_status", "@git/git_log"]
 }
 ```
@@ -2303,7 +2314,7 @@ kiro-cli mcp import --file servers.json workspace
 | MCP 서버 연결 실패             | 바이너리 미설치        | [섹션 16. MCP 트러블슈팅](#16-mcp-서버-연동) 참고 |
 | 설정 변경 후 반영 안 됨        | 세션 재시작 필요       | 채팅 종료 후 `kiro-cli chat` 재실행               |
 | `/code` 명령 동작 안 함        | LSP 미초기화           | `/code init` 실행                                 |
-| 도구 권한 거부                 | trust 미설정           | `/tools trust-all` 또는 `--trust-tools` 옵션      |
+| 도구 권한 거부                 | trust 미설정           | `/tools trust <도구>` 또는 `--trust-tools` 옵션   |
 | 스킬 파일 로드 안 됨           | YAML frontmatter 누락  | `---` 로 감싼 name/description 추가               |
 | 글로벌 에이전트 대신 로컬 적용 | 같은 이름 로컬 우선    | 파일명 확인 (대소문자 구분)                       |
 
@@ -2725,6 +2736,6 @@ kiro-cli chat --delete-session <ID>   # 대화 삭제
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

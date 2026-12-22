@@ -3,7 +3,7 @@
 
 Node.js는 JavaScript를 서버·명령줄에서 실행하는 런타임입니다. 운영 분야에서는 웹 프런트엔드 빌드(CI), 서버리스 함수, n8n 같은 자동화 도구, VS Code 확장·Claude Code 같은 CLI의 실행 환경으로 만납니다. 이 문서는 Python·Bash에 익숙한 SE가 외부 패키지 없이 표준 모듈만으로 호스트 목록(JSON)을 거르고 외부 명령과 HTTP를 호출하는 스크립트를 쓰고, 내장 테스트 러너로 검사하도록 썼습니다.
 
-- 기준 버전: Node.js 26.13.1 (Active LTS, 2026-11-10, npm 11.20.0) (2026-11-27 확인)
+- 기준 버전: Node.js 26.13.1 (Active LTS, 2026-11-10, npm 11.20.0) (2026-11-27 확인). 2026-12-22 확인 기준 26.x 최신은 26.15.1
 - 예제 시험: 2026-11-27 3~6절을 `node:26.13.1` 컨테이너에서 실행해 `node --check`, 실행·오류 종료 코드, 모르는 옵션 오류, `node --test`, `npm init -y`의 `type` 값을 확인
 
 ## 목차
@@ -41,7 +41,7 @@ Node.js는 JavaScript를 서버·명령줄에서 실행하는 런타임입니다
 ## 2. 설치
 
 ```bash
-NV=v26.13.1
+NV=v26.15.1   # 아래 예제 시험은 26.13.1. 26.15.0(2026-12-07)은 보안 릴리스
 curl -sSLO https://nodejs.org/dist/${NV}/node-${NV}-linux-x64.tar.xz
 curl -sSLO https://nodejs.org/dist/${NV}/SHASUMS256.txt
 grep " node-${NV}-linux-x64.tar.xz\$" SHASUMS256.txt | sha256sum -c -
@@ -85,8 +85,8 @@ async function main() {
   try {
     hosts = JSON.parse(await readFile(values.file, "utf8"));
   } catch (err) {
-    console.error(err.code === "ENOENT" ? `read: ${err.message}` : `json: ${err.message}`);
-    process.exit(err.code === "ENOENT" ? 1 : 2);
+    console.error(err.code ? `read: ${err.message}` : `json: ${err.message}`);
+    process.exit(err.code ? 1 : 2);
   }
   for (const h of filterByRole(hosts, values.role)) {
     console.log(`${h.name.padEnd(6)} ${h.ip.padEnd(12)} ${h.role}`);
@@ -211,7 +211,7 @@ npm ci                      # CI·서버: lock 파일 그대로 설치
 
 | 순서 | 확인 내용 | 방법                          | 기대 결과              |
 |------|-----------|-------------------------------|------------------------|
-| 1    | 설치      | `node -v`                     | `v26.13.1`             |
+| 1    | 설치      | `node -v`                     | `v26.15.1`             |
 | 2    | 문법      | `node --check hostlist.mjs`   | 출력 없음, 종료 코드 0 |
 | 3    | 테스트    | `node --test`                 | `fail 0`               |
 | 4    | 오류 처리 | 없는 파일로 실행 뒤 `echo $?` | 1                      |
@@ -263,6 +263,6 @@ npm ci                      # CI·서버: lock 파일 그대로 설치
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

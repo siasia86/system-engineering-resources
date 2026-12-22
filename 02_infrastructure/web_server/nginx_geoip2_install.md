@@ -109,7 +109,7 @@ echo 'load_module modules/ngx_http_geoip2_module.so;' \
 grep -q 'modules-enabled' /etc/nginx/nginx.conf || \
   sed -i '1s/^/include \/etc\/nginx\/modules-enabled\/*.conf;\n/' /etc/nginx/nginx.conf
 
-nginx -t && nginx -s reload
+nginx -t && systemctl reload-or-restart nginx
 ```
 
 ---
@@ -135,7 +135,8 @@ geoip2 /etc/nginx/geoip/GeoLite2-Country.mmdb {
 
 server {
     location / {
-        # 한국 외 차단 예시
+        # 한국 외 차단 예시. 사설 IP·DB에 없는 주소는 값이 비어 함께 차단됨
+        # 앞에 LB·CDN이 있으면 real_ip 설정으로 원래 주소를 먼저 복원
         if ($geoip2_country_code != "KR") {
             return 403;
         }
@@ -195,6 +196,6 @@ nginx -t
 
 **작성일**: 2026-05-20
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

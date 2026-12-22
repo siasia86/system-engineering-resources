@@ -65,7 +65,8 @@ npm install -g @getpaseo/cli
 paseo
 
 # 컨테이너(데몬과 웹 화면): 접속 비밀번호는 미리 환경 변수 PASEO_PASSWORD에 넣어 둠
-docker run -d --name paseo -p 6767:6767 \
+# -p에 127.0.0.1을 붙여 이 PC에서만 접속 (README 예시의 -p 6767:6767은 모든 네트워크에 열림)
+docker run -d --name paseo -p 127.0.0.1:6767:6767 \
   -e PASEO_PASSWORD \
   -v "$PWD/paseo-home:/home/paseo" -v "$PWD:/workspace" \
   ghcr.io/getpaseo/paseo:latest
@@ -74,7 +75,7 @@ docker run -d --name paseo -p 6767:6767 \
 npx skills add getpaseo/paseo
 ```
 
-- 🟡 미검증: 위 명령은 README 그대로이며 실행하지 않았습니다.
+- 🟡 미검증: 위 명령은 README를 따른 것이며(컨테이너의 게시 주소만 로컬로 좁힘) 실행하지 않았습니다.
 - 데몬이 쓰는 agent CLI(예: `claude`, `codex`)는 먼저 설치하고 로그인해 둡니다. Paseo는 "your local installation and existing Claude account"를 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -144,6 +145,6 @@ npx skills add getpaseo/paseo
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

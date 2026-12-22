@@ -255,6 +255,8 @@ cat > /etc/logrotate.d/mysql-slow << 'CONF'
     postrotate
         # 비대화식 실행이므로 자격증명은 root의 ~/.my.cnf [mysqladmin] 절이나
         # mysql_config_editor login-path로 제공합니다 (명령줄에 비밀번호를 쓰지 않음)
+        # systemd로 도는 logrotate에는 HOME이 없어 .mylogin.cnf를 찾지 못함
+        export HOME=/root
         mysqladmin --login-path=logrotate flush-logs slow
     endscript
 }
@@ -317,6 +319,6 @@ CONF
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

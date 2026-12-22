@@ -58,7 +58,7 @@ nice=+5 (낮은 우선순위): vruntime 증가 = 실제 시간 × 약 3.1   (더
 cat /sys/kernel/debug/sched/latency_ns          # 기본 6ms~24ms
 
 # 최소 실행 시간 (너무 잦은 컨텍스트 스위치 방지)
-cat /sys/kernel/debug/sched/min_granularity_ns  # 기본 0.75ms
+cat /sys/kernel/debug/sched/min_granularity_ns  # 기본 0.75ms~3ms (CPU 수에 따라)
 
 # 6.6 이상(EEVDF)은 위 두 값 대신 base_slice_ns 사용
 cat /sys/kernel/debug/sched/base_slice_ns
@@ -166,7 +166,7 @@ cat /proc/<pid>/status | grep ctxt
 # voluntary_ctxt_switches:    100   <- 자발적 (I/O 대기 등)
 # nonvoluntary_ctxt_switches:  10   <- 비자발적 (타임슬라이스 만료)
 
-# CPU별 실행 큐 길이
+# CPU별 사용률(mpstat)과 시스템 전체 실행 큐 길이(sar -q)
 mpstat -P ALL 1
 sar -q 1 5   # runq-sz 컬럼
 
@@ -178,9 +178,10 @@ cat /proc/schedstat
 
 ```bash
 # 컨텍스트 스위치 과다 시 — 타임슬라이스 늘리기 (5.13~6.5 debugfs 경로)
-echo 12000000 > /sys/kernel/debug/sched/latency_ns      # 12ms
-echo 1500000  > /sys/kernel/debug/sched/min_granularity_ns
-# 6.6 이상: echo 3000000 > /sys/kernel/debug/sched/base_slice_ns
+# 먼저 현재 값을 읽고 그보다 큰 값을 씀 (CPU 8개 이상이면 기본이 24ms·3ms)
+echo 48000000 > /sys/kernel/debug/sched/latency_ns      # 48ms
+echo 6000000  > /sys/kernel/debug/sched/min_granularity_ns
+# 6.6 이상: echo 6000000 > /sys/kernel/debug/sched/base_slice_ns
 
 # 실시간 프로세스가 CPU 독점 방지
 cat /proc/sys/kernel/sched_rt_runtime_us   # 기본 950000 (95%)
@@ -221,6 +222,6 @@ cat /proc/sys/kernel/sched_rt_runtime_us   # 기본 950000 (95%)
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

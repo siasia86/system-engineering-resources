@@ -99,7 +99,7 @@ Agent는 시작할 때 설정 파일을 `/opt/aws/amazon-cloudwatch-agent/etc/am
 
 ## 3. Agent 설정 파일
 
-설정 파일은 `agent`, `metrics`, `logs` 세 절로 나뉩니다. 직접 작성하거나 `amazon-cloudwatch-agent-config-wizard`로 만들 수 있습니다.
+설정 파일은 `agent`, `metrics`, `logs` 세 절로 나뉩니다. 직접 작성하거나 `amazon-cloudwatch-agent-config-wizard`로 만들 수 있습니다. 아래 예시는 2절 시작 명령이 읽는 `/opt/aws/amazon-cloudwatch-agent/etc/cloudwatch-agent.json`에 저장합니다.
 
 ```json
 {
@@ -160,6 +160,8 @@ Agent는 시작할 때 설정 파일을 `/opt/aws/amazon-cloudwatch-agent/etc/am
 | `drop_device`                 | 디스크 지표에서 장치 이름 차원을 뺌. 장치 이름이 바뀌어도 경보가 유지됨 |
 | `log_stream_name`             | `{instance_id}`, `{hostname}`, `{ip_address}` 등 변수 사용 가능         |
 | `retention_in_days`           | 로그 그룹 보존 기간. 지정하지 않은 새 로그 그룹은 만료 없음             |
+
+🟡 Amazon Linux 2023은 `rsyslog`를 기본 설치하지 않아 `/var/log/messages`가 없습니다. 파일이 있는 RHEL 계열에서도 보통 root만 읽을 수 있어 `cwagent` 계정으로는 수집되지 않으므로, 수집할 파일이 있는지와 읽기 권한을 먼저 확인합니다([AL2023 journal](https://docs.aws.amazon.com/linux/al2023/ug/journald.html)).
 
 🟡 이미 있는 로그 그룹에 `retention_in_days`를 지정하면 지정한 일수보다 오래된 로그가 삭제됩니다. 기존 로그 그룹에 적용하기 전에 보존 요구사항을 확인합니다.
 
@@ -239,6 +241,7 @@ aws sns subscribe --topic-arn arn:aws:sns:<리전>:<계정 ID>:ops-alerts \
     --protocol email --notification-endpoint ops@example.com
 
 # 2. 메모리 경보: 1분 주기, 5개 중 3개가 90% 초과면 ALARM
+#    Auto Scaling 그룹 인스턴스는 AutoScalingGroupName 차원도 지정 (list-metrics로 실제 차원 확인)
 aws cloudwatch put-metric-alarm \
     --alarm-name "prod-web01-mem-high" \
     --namespace CWAgent \
@@ -384,6 +387,6 @@ VPC에 인터넷 경로가 없는 사설 서브넷 인스턴스는 CloudWatch(`m
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

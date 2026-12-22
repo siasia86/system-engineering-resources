@@ -122,7 +122,7 @@ grep "rxrpc" /etc/modprobe.d/*.conf 2>/dev/null
 #       위 lsmod·blacklist 결과를 먼저 확인하고, 미로드이면서 blacklist가 없으면 실행하지 않습니다.
 python3 -c "
 import socket
-s=socket.socket(33,socket.SOCK_DGRAM,0)  # 33 = AF_RXRPC
+s=socket.socket(33,socket.SOCK_DGRAM,socket.AF_INET)  # 33 = AF_RXRPC, 셋째 인자는 전송 계열(PF_INET)
 print('AF_RXRPC: 소켓 생성 가능 (참고용)')
 s.close()
 " 2>/dev/null || echo "AF_RXRPC: 소켓 생성 실패 (참고용)"
@@ -144,8 +144,12 @@ rm -f dirty_frag_detect.py
 ### 즉시 패치
 
 ```bash
-# RHEL / CentOS / Amazon Linux
+# RHEL / CentOS / Amazon Linux 2
 sudo yum update kernel -y && sudo reboot
+
+# Amazon Linux 2023: 저장소가 릴리스 버전에 고정되므로 --releasever=latest를 붙임
+# 커널 6.12·6.18을 쓰면 패키지 이름이 kernel6.12·kernel6.18
+sudo dnf update kernel --releasever=latest -y && sudo reboot
 
 # Ubuntu / Debian
 sudo apt update && sudo apt dist-upgrade -y && sudo reboot
@@ -247,6 +251,6 @@ rm -f dirty_frag_detect.py
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

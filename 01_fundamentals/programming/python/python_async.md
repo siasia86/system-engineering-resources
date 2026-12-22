@@ -352,7 +352,7 @@ async def main():
 asyncio.run(main())
 ```
 
-🟡 `CancelledError`는 `asyncio.CancelledError` (Python 3.8+: `BaseException` 상속) 입니다. `except Exception`으로는 잡히지 않으므로 `except BaseException` 또는 별도 처리가 필요합니다.
+🟡 `asyncio.CancelledError`는 Python 3.8부터 `BaseException`을 상속하므로 `except Exception`에는 잡히지 않습니다. 정리 작업은 `try/finally`에 두거나 `except asyncio.CancelledError`로 따로 잡은 뒤 다시 던집니다. `except BaseException`은 `KeyboardInterrupt`·`SystemExit`까지 잡으므로 이 용도로 쓰지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -482,6 +482,6 @@ async def offload_fetch(url: str) -> str:
 
 **작성일**: 2026-08-09
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

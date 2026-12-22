@@ -41,7 +41,7 @@ Grafana OSS(무료)와 Infinity Datasource 플러그인을 사용하여 GitLab �
 ### Infinity 플러그인 설치
 
 ```bash
-grafana cli plugins install yesoreyeram-infinity-datasource
+sudo grafana cli plugins install yesoreyeram-infinity-datasource
 sudo systemctl restart grafana-server
 ```
 
@@ -195,7 +195,7 @@ date        | count
 
 ## 5. 유저별 Bar chart 패널
 
-Grafana 12 Heatmap은 table frame 입력 시 호환 문제가 있습니다. **Bar chart** 로 날짜별 커밋 수를 표현하는 것이 안정적입니다.
+Grafana 12 Heatmap은 table frame 입력 시 호환 문제가 있습니다. **Bar chart** 로 날짜별 커밋 수를 표현하는 것이 안정적입니다. 이 절은 4절의 events 쿼리가 아니라 Commits API(`/projects/<id>/repository/commits?per_page=100`) 쿼리를 쓰며, Columns에 `created_at`, `author_name`, `id`(표시 이름 `commit_id`)를 둡니다.
 
 ### Transform 설정 순서
 
@@ -277,9 +277,9 @@ Query B: /api/v4/users/12/events?action=pushed       → user2
 ```
 Dashboard → Add → Row         
 ├── Row: team-a               
-│   └── Heatmap panel (Query A)
+│   └── Bar chart (Query A)
 └── Row: team-b               
-    └── Heatmap panel (Query B)
+    └── Bar chart (Query B)
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -335,6 +335,6 @@ Dashboard → Add → Row
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

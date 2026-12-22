@@ -133,7 +133,7 @@ os.getcwd()                    # 현재 디렉토리
 os.chdir('/tmp')               # 디렉토리 이동
 os.listdir('/etc')             # 파일 목록 (리스트)
 os.makedirs('a/b/c', exist_ok=True)  # 재귀 생성
-os.removedirs('a/b/c')        # 재귀 삭제 (빈 디렉토리만)
+os.removedirs('a/b/c')        # c를 지운 뒤 비게 된 상위 b, a까지 삭제 (빈 디렉토리만)
 os.rename('old.txt', 'new.txt')
 
 # 디렉토리 트리 순회
@@ -201,7 +201,7 @@ shutil.make_archive('backup', 'gztar', '/var/log')   # backup.tar.gz
 shutil.unpack_archive('backup.zip', '/tmp/extracted')
 ```
 
-외부에서 받은 tar 파일은 `../`나 절대 경로 항목으로 대상 디렉터리 밖에 파일을 쓸 수 있습니다. 3.12부터 `filter='data'` 인자로 이런 항목을 거부할 수 있고, 3.14부터는 tar 해제의 기본 필터가 `'data'`입니다. 3.13 이하에서는 `shutil.unpack_archive(path, dst, filter='data')`처럼 명시합니다.
+외부에서 받은 tar 파일은 `../`나 절대 경로 항목으로 대상 디렉터리 밖에 파일을 쓸 수 있습니다. 3.12부터 `filter='data'` 인자로 이런 항목을 거부할 수 있고, 3.14부터는 tar 해제의 기본 필터가 `'data'`입니다. 3.13 이하에서는 `shutil.unpack_archive(path, dst, filter='data')`처럼 명시합니다. `filter`는 tar 전용이라 zip 파일에 주면 `TypeError`가 납니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -245,6 +245,7 @@ print(st.st_gid)         # 그룹 GID
 
 ```python
 import tempfile
+from pathlib import Path
 
 # 임시 파일 (자동 삭제)
 with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=True) as f:
@@ -361,6 +362,6 @@ def backup_config(config_path):
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

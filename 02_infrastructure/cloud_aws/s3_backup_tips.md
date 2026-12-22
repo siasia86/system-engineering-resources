@@ -50,6 +50,7 @@ aws s3api put-bucket-lifecycle-configuration \
 
 - `NoncurrentVersionExpiration`: 버전 관리를 켠 버킷에서 덮어쓰거나 지운 이전 버전을 정한 날짜 뒤에 지웁니다. 이 규칙이 없으면 이전 버전이 계속 쌓여 비용이 늘어납니다. Object Lock 보존 기간 안의 버전은 지워지지 않습니다.
 - `AbortIncompleteMultipartUpload`: 중간에 실패한 멀티파트 업로드의 조각을 정리합니다. 조각은 목록에 보이지 않지만 저장 비용이 붙습니다.
+- `put-bucket-lifecycle-configuration`은 버킷의 기존 수명 주기 규칙 전체를 바꿉니다. `aws s3api get-bucket-lifecycle-configuration`으로 확인하고 기존 규칙을 합쳐 적용합니다.
 - 128KB보다 작은 객체는 기본적으로 다른 Storage Class로 전환되지 않습니다. 작은 파일이 많다면 묶어서(tar) 올립니다.
 
 ### 압축 효과
@@ -404,9 +405,12 @@ def upload_with_retry(local_path, s3_key, retries=2, backoff=5, timeout=3600):
     """Exponential backoff retry."""
     cmd = ["aws", "s3", "cp", local_path, f"s3://{BUCKET}/{s3_key}"]
     for attempt in range(retries + 1):
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-        if result.returncode == 0:
-            return True
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+            if result.returncode == 0:
+                return True
+        except subprocess.TimeoutExpired:
+            logger.warning("upload timed out")
         if attempt < retries:
             wait = backoff * (2 ** attempt)  # 5, 10, ... (retries 횟수만큼)
             logger.warning(f"retry {attempt+1}/{retries} in {wait}s")
@@ -448,9 +452,9 @@ ORDER BY bs.backup_finish_date DESC;
 FILE_EXTENSIONS = [".bak"]
 UPLOAD_EXTENSIONS = [".bak"]
 
-# MSSQL 비압축 시: zstd 압축 후 업로드
-FILE_EXTENSIONS = [".bak"]
-UPLOAD_EXTENSIONS = [".tar.zst"]
+# MSSQL 비압축 시: zstd 압축 후 업로드 (위 두 줄 대신 사용)
+# FILE_EXTENSIONS = [".bak"]
+# UPLOAD_EXTENSIONS = [".tar.zst"]
 ```
 
 ### MySQL/PostgreSQL
@@ -478,6 +482,7 @@ UPLOAD_EXTENSIONS = [".tar.zst"]
 
 ```sql
 -- 1. 빠른 검증 (복원 없이, 매일 자동)
+-- WITH CHECKSUM 검증은 백업도 WITH CHECKSUM으로 만든 경우에만 됨 (아니면 오류)
 RESTORE VERIFYONLY
 FROM DISK = 'D:\backup\game_db_20260701.bak'
 WITH CHECKSUM;
@@ -491,7 +496,7 @@ WITH MOVE 'game_db' TO 'D:\verify\game_db.mdf',
      RECOVERY, REPLACE;
 
 DBCC CHECKDB ([game_db_verify]) WITH NO_INFOMSGS;
--- "CHECKDB found 0 allocation errors and 0 consistency errors."
+-- NO_INFOMSGS이므로 오류가 없으면 메시지 없이 끝남
 
 DROP DATABASE [game_db_verify];
 ```
@@ -500,10 +505,12 @@ DROP DATABASE [game_db_verify];
 
 ```bash
 # 1. xtrabackup 검증 (바이너리 백업, 매일 자동)
+# --compress로 만든 백업은 먼저: xtrabackup --decompress --target-dir=/backup/xtra_20260701/
 xtrabackup --prepare --target-dir=/backup/xtra_20260701/
 # "completed OK!"
 
-# 2. mysqldump 검증 (SQL 복원, 월 1회)
+# 2. mysqldump 검증 (SQL 복원, 월 1회). 운영 서버가 아닌 검증 서버에서 실행
+# --databases·--all-databases 덤프는 파일 안의 USE 문 때문에 원래 DB 이름에 덮어씀
 mysql -e "CREATE DATABASE game_db_verify;"
 mysql game_db_verify < /backup/game_db_20260701.sql
 mysqlcheck --check --databases game_db_verify
@@ -605,6 +612,6 @@ aws ec2 stop-instances --instance-ids i-verify-server
 
 **작성일**: 2026-07-01
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

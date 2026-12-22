@@ -155,16 +155,16 @@ KMS 키를 만들면 KMS가 연결된 CloudHSM 클러스터 안에 추출할 수
 
 키 저장소를 만들거나(`create-custom-key-store`) 고칠 때(`update-custom-key-store`), 그리고 키를 만들 때 서로 다른 가용 영역에 활성 HSM이 두 개 이상 있어야 합니다([CreateCustomKeyStore](https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateCustomKeyStore.html)·[UpdateCustomKeyStore](https://docs.aws.amazon.com/kms/latest/APIReference/API_UpdateCustomKeyStore.html) API 참조, 2026-12-21 확인). 연결(`connect-custom-key-store`)에는 활성 HSM이 하나 이상 필요합니다. 클러스터 ID나 `kmsuser` 암호를 바꾸는 `update-custom-key-store`는 키 저장소 연결을 끊은 상태에서만 할 수 있습니다.
 
-| 요건             | 내용                                                               |
-|------------------|--------------------------------------------------------------------|
-| 클러스터 상태    | 초기화되고 활성 상태                                               |
-| 계정·리전        | 키 저장소와 같은 계정·같은 리전                                    |
-| HSM 수           | 저장소 생성·수정과 키 생성 때 서로 다른 AZ에 활성 HSM 2개 이상     |
-| 전용 사용자      | 클러스터의 Crypto User(CU) `kmsuser`                               |
-| 신뢰 앵커 인증서 | 클러스터 초기화 때 만든 `customerCA.crt` 내용                      |
-| 서브넷 여유 IP   | 연결 시 클러스터의 각 사설 서브넷에 여유 IP 1개 이상(2개 권장)     |
-| 클러스터 연결    | 클러스터 1개에 키 저장소 1개. 다른 키 저장소와 백업 이력 공유 불가 |
-| 클러스터 교체    | 생성 후 변경 불가. 같은 백업 이력의 클러스터로만 대체              |
+| 요건             | 내용                                                                                |
+|------------------|-------------------------------------------------------------------------------------|
+| 클러스터 상태    | 초기화되고 활성 상태                                                                |
+| 계정·리전        | 키 저장소와 같은 계정·같은 리전                                                     |
+| HSM 수           | 저장소 생성·수정과 키 생성 때 서로 다른 AZ에 활성 HSM 2개 이상                      |
+| 전용 사용자      | 클러스터의 Crypto User(CU) `kmsuser`                                                |
+| 신뢰 앵커 인증서 | 클러스터 초기화 때 만든 `customerCA.crt` 내용(CloudHSM 문서의 `customerRootCA.crt`) |
+| 서브넷 여유 IP   | 연결 시 클러스터의 각 사설 서브넷에 여유 IP 1개 이상(2개 권장)                      |
+| 클러스터 연결    | 클러스터 1개에 키 저장소 1개. 다른 키 저장소와 백업 이력 공유 불가                  |
+| 클러스터 교체    | 생성 후 변경 불가. 같은 백업 이력의 클러스터로만 대체                               |
 
 ### `kmsuser` Crypto User
 
@@ -491,6 +491,6 @@ CloudHSM은 만든 HSM마다 종료할 때까지 시간 요금이 붙고 선불 
 
 **작성일**: 2026-12-15
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -22,6 +22,7 @@ win_host ansible_host=192.0.2.101
 [windows:vars]
 ansible_user=ansibleuser
 ansible_connection=ssh
+# Windows OpenSSH의 DefaultShell과 맞춤 (PowerShell로 바꾸지 않았으면 cmd)
 ansible_shell_type=powershell
 ansible_ssh_private_key_file=~/.ssh/id_ed25519
 ```
@@ -54,6 +55,8 @@ host_key_checking = False
 [privilege_escalation]
 become = True
 become_method = runas
+# runas는 become_user 지정 필요 (기본값 root는 Windows에 없음)
+become_user = SYSTEM
 ```
 
 ### WinRM HTTPS 연결 (운영 환경 권장)
@@ -135,8 +138,8 @@ ansible_winrm_ca_trust_path=/etc/ansible/certs/winrm-ca.pem
     src: files/config.ini
     dest: C:\myapp\config.ini
 
-# win_template은 ansible.builtin.template로 대체 (Windows 경로도 지원)
-- ansible.builtin.template:
+# Windows 대상에는 ansible.windows.win_template 사용 (ansible.builtin.template은 Linux·Unix 대상용)
+- ansible.windows.win_template:
     src: templates/app.conf.j2
     dest: C:\myapp\app.conf
 ```
@@ -180,7 +183,7 @@ ansible windows -m ansible.windows.win_shell -a 'Get-Service | Where-Object {$_.
 ansible windows -m ansible.windows.win_updates -a "state=searched"
 
 # 파일 복사
-ansible windows -m ansible.windows.win_copy -a "src=/tmp/test.txt dest=C:\\test.txt"
+ansible windows -m ansible.windows.win_copy -a 'src=/tmp/test.txt dest=C:\\test.txt'
 ```
 
 ---
@@ -197,7 +200,7 @@ ansible windows -m ansible.windows.win_copy -a "src=/tmp/test.txt dest=C:\\test.
     - name: OS 정보
       ansible.windows.win_shell: |
         chcp 65001 | Out-Null
-        systeminfo | findstr /C:"OS Name" /C:"OS Version" /C:"Total Physical Memory"
+        Get-CimInstance Win32_OperatingSystem | Format-List Caption, Version, TotalVisibleMemorySize
       register: result
 
     - name: 출력
@@ -268,6 +271,9 @@ ansible windows -m ansible.windows.win_shell -a "chcp 65001 | Out-Null; systemin
     ($keys -join "`n") + "`n",
     (New-Object System.Text.UTF8Encoding $false)
 )
+
+# 권한이 넓으면 sshd가 키를 거부하므로 Administrators·SYSTEM만 남김
+icacls.exe "C:\ProgramData\ssh\administrators_authorized_keys" /inheritance:r /grant "*S-1-5-32-544:F" /grant "SYSTEM:F"
 ```
 
 ### Administrators 그룹 계정 키 등록 위치
@@ -321,6 +327,6 @@ C:\ProgramData\ssh\administrators_authorized_keys
 
 **작성일**: 2026-05-19
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

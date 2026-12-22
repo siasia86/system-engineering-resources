@@ -128,7 +128,8 @@ Detached HEAD (분리된 상태):
 
 ```bash
 git reflog           # HEAD 이동 이력 (gc 기준 기본 90일, 도달 불가 항목은 30일)
-git checkout HEAD@{3}  # 3번째 이전 HEAD 위치로 이동
+git checkout HEAD@{3}  # 3번째 이전 HEAD 위치로 이동 (detached HEAD)
+git branch rescue <SHA>    # 복구: reflog에서 확인한 커밋을 새 브랜치로 보존
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -176,11 +177,11 @@ Untracked ──git add──> Staged ──git commit──> Committed
 
 ### `git reset` 3가지 모드
 
-| 옵션      | HEAD | Index | Working Dir | 용도                                 |
-|-----------|------|-------|-------------|--------------------------------------|
-| `--soft`  | 이동 | 유지  | 유지        | 커밋만 취소, 변경 스테이징 상태 유지 |
-| `--mixed` | 이동 | 리셋  | 유지        | 커밋+스테이징 취소 (기본값)          |
-| `--hard`  | 이동 | 리셋  | 리셋        | 모든 변경 삭제 (복구 주의)           |
+| 옵션      | HEAD | Index | Working Dir | 용도                                     |
+|-----------|------|-------|-------------|------------------------------------------|
+| `--soft`  | 이동 | 유지  | 유지        | 커밋만 취소, 변경 스테이징 상태 유지     |
+| `--mixed` | 이동 | 리셋  | 유지        | 커밋+스테이징 취소 (기본값)              |
+| `--hard`  | 이동 | 리셋  | 리셋        | 추적 파일의 미커밋 변경 삭제 (복구 주의) |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -206,7 +207,7 @@ Untracked ──git add──> Staged ──git commit──> Committed
 ### GitFlow 레이아웃
 
 ```
-main       ─────────────────────────────────── v1.0 ── v2.0
+main       ─────────────────────────────────── v1.0 ── v1.1
                                                  ^        ^
 develop    ──────────────────────────────────────┤        │
               ^             ^                    │        │
@@ -352,21 +353,15 @@ Git 훅은 특정 이벤트 발생 시 실행되는 스크립트입니다. `.git
 #!/bin/bash
 # .git/hooks/pre-commit (또는 core.hooksPath 경로)
 
-# Python 파일 lint 검사
-if git diff --cached --name-only | grep -q '\.py$'; then
-    # stash가 만들어지지 않으면(첫 커밋, git add -N 항목으로 인한 실패 등)
-    # pop이 이전 stash를 꺼내므로 새로 만든 경우에만 pop
-    stash_before=$(git rev-parse -q --verify refs/stash)
-    git stash -q --keep-index
-    stash_after=$(git rev-parse -q --verify refs/stash)
-    python3 -m flake8 $(git diff --cached --name-only | grep '\.py$')
-    status=$?
-    [ "$stash_before" != "$stash_after" ] && git stash pop -q
-    [ $status -ne 0 ] && echo "flake8 실패. 커밋 중단." && exit 1
-fi
+# Python 파일 lint 검사 (작업 트리를 건드리지 않고 Index의 내용을 검사, 삭제 파일 제외)
+status=0
+while IFS= read -r -d '' file; do
+    git show ":$file" | python3 -m flake8 --stdin-display-name "$file" - || status=1
+done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.py')
+[ "$status" -ne 0 ] && echo "flake8 실패. 커밋 중단." && exit 1
 
 # 시크릿 패턴 검사
-if git diff --cached | grep -qE "(password|secret|key)\s*=\s*[\"'][^\"']{8,}"; then
+if git diff --cached -U0 | grep -qiE "^\+.*(password|secret|key)\s*=\s*[\"'][^\"']{8,}"; then
     echo "시크릿 패턴 감지. 커밋 중단." && exit 1
 fi
 
@@ -378,6 +373,7 @@ exit 0
 ```bash
 # 저장소 루트에 hooks/ 디렉토리 생성 후
 git config core.hooksPath hooks/
+chmod +x hooks/pre-commit   # 실행 권한이 없으면 Git이 훅을 건너뜀
 ```
 
 이 설정은 `.git/config`에 저장되므로 각 팀원이 설정해야 합니다. `husky` 같은 도구로 자동화 가능합니다.
@@ -449,7 +445,7 @@ git rev-list --objects --all | \
     grep '^blob' | sort -k3 -rn | head -20
 
 # BFG Repo Cleaner로 대용량/시크릿 파일 이력에서 제거
-bfg --delete-files '*.pem' --no-blob-protection .
+bfg --delete-files '*.pem' .
 git reflog expire --expire=now --all
 git gc --prune=now --aggressive
 ```
@@ -489,6 +485,6 @@ Git 공식 문서는 `git filter-branch` 대신 별도 도구인 `git filter-rep
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

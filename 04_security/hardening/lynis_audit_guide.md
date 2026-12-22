@@ -300,7 +300,7 @@ Description=Lynis security audit
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c '/usr/bin/lynis audit system --cronjob --report-file /var/log/lynis/report-$$(date +%%Y%%m%%d).dat --log-file /var/log/lynis/lynis-$$(date +%%Y%%m%%d).log'
+ExecStart=/bin/sh -c 'lynis audit system --cronjob --report-file /var/log/lynis/report-$$(date +%%Y%%m%%d).dat --log-file /var/log/lynis/lynis-$$(date +%%Y%%m%%d).log'
 Nice=19
 IOSchedulingClass=idle
 ```
@@ -326,6 +326,7 @@ sudo systemctl enable --now lynis-audit.timer
 ```
 
 - systemd unit 안에서는 `%`를 `%%`로, `$`를 `$$`로 써야 쉘에 그대로 전달됩니다.
+- 실행 파일 위치는 패키지마다 다르므로(CISOfy deb는 `/usr/sbin/lynis`) 이름만 적어 찾게 합니다. tarball로 설치했으면 `cd /opt/lynis && ./lynis ...` 형태로 바꿉니다.
 - 점검은 파일을 많이 읽으므로 업무 시간대를 피하고 `Nice`·I/O 우선순위를 낮춥니다. 여러 서버가 동시에 돌지 않도록 `RandomizedDelaySec`를 둡니다.
 - 보고서와 로그에는 계정·패키지·설정 정보가 들어가므로 권한을 `0750` 이하로 두고, 보관 기간과 삭제 규칙을 정합니다.
 - `error-on-warnings=yes`면 경고가 있을 때 서비스가 실패 상태(종료 코드 78)로 남습니다. systemd 실패 알림이나 모니터링으로 감지할 수 있습니다.
@@ -341,6 +342,12 @@ sudo systemctl enable --now lynis-audit.timer
   vars:
     report: "/var/log/lynis/report-{{ ansible_facts['date_time']['date'] }}.dat"
   tasks:
+    - name: 보고서 디렉터리 생성
+      ansible.builtin.file:
+        path: /var/log/lynis
+        state: directory
+        mode: "0750"
+
     - name: Lynis 점검
       ansible.builtin.command: >
         lynis audit system --cronjob --report-file {{ report }}
@@ -463,6 +470,6 @@ diff <(items reports/web01-2026-11-01.dat) <(items reports/web01-2026-11-08.dat)
 
 **작성일**: 2026-11-05
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

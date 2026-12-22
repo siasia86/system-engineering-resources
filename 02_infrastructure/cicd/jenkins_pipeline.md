@@ -154,7 +154,7 @@ pipeline {
 
 ```groovy
 when {
-    branch 'main'                          // 브랜치 조건
+    branch 'main'                          // 브랜치 조건(Multibranch Pipeline)
     tag 'v*'                               // 태그 조건
     environment name: 'ENV', value: 'prod' // 환경변수 조건
     expression { return params.DEPLOY }    // Groovy 표현식
@@ -279,7 +279,7 @@ pipeline {
 }
 ```
 
-Jenkins 관리 → System → Global Pipeline Libraries에서 라이브러리 등록 필요.
+Jenkins 관리 → System → Global Trusted Pipeline Libraries에서 라이브러리 등록 필요.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -444,7 +444,7 @@ curl -s "http://localhost:8080/job/my-job/lastBuild/api/json" \
 | 지표           | 확인 방법                          |
 |----------------|------------------------------------|
 | 빌드 성공률    | Build History, Pipeline Graph View |
-| 빌드 시간 추이 | Build Time Trend 플러그인          |
+| 빌드 시간 추이 | Job 화면의 Build Time Trend        |
 | 큐 대기 시간   | Manage Jenkins -> Load Statistics  |
 | 에이전트 상태  | Manage Jenkins -> Nodes            |
 | 디스크 사용량  | JENKINS_HOME 모니터링 필수         |
@@ -712,6 +712,7 @@ pipeline {
 }
 ```
 
+- 이 예는 Multibranch Pipeline을 전제합니다. 일반 Pipeline 작업에는 `env.BRANCH_NAME`이 없어 `IMAGE_TAG`의 `replaceAll`에서 오류가 나고 `when { branch 'main' }` 단계는 건너뜁니다.
 - 모든 브랜치가 `latest`를 push하면 feature 브랜치 이미지가 운영 태그를 덮어쓰고, ECS가 scale-out·재시작할 때 그 이미지를 받습니다. 위 예는 `latest` push를 main으로 제한합니다.
 - `--force-new-deployment`는 task definition을 바꾸지 않고 다시 배포합니다. task definition이 `latest`를 가리킬 때만 새 이미지가 반영되므로, 되돌리기와 추적이 필요한 운영에서는 `IMAGE_TAG`로 새 task definition revision을 등록해 배포합니다.
 - ECR 저장소에 태그 불변성(`IMMUTABLE`)을 켜면 `latest`를 다시 push할 수 없습니다. 이때는 빌드별 태그로만 배포하거나, 특정 태그만 변경을 허용하는 제외 필터 설정(`IMMUTABLE_WITH_EXCLUSION`)을 검토합니다.
@@ -843,6 +844,8 @@ stage('Integration Test') {
 
 ### 빌드 상태 배지 (README)
 
+`buildStatus/icon` 주소는 Embeddable Build Status 플러그인을 설치해야 동작합니다.
+
 ```markdown
 [![Build Status](https://jenkins.example.com/buildStatus/icon?job=my-app%2Fmain)](https://jenkins.example.com/job/my-app/job/main/)
 ```
@@ -873,6 +876,6 @@ stage('Integration Test') {
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

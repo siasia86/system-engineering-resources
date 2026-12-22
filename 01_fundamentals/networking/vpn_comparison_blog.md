@@ -38,14 +38,14 @@
 
 출처: `_reference/vpn_protocol_official_notes.md`, `_reference/softether_official_notes.md`
 
-| 항목           | PPTP       | L2TP/IPsec     | IKEv2/IPsec  | OpenVPN     | WireGuard         | SoftEther SSL-VPN |
-|----------------|------------|----------------|--------------|-------------|-------------------|-------------------|
-| 암호화         | RC4 (취약) | AES-CBC/GCM    | AES-GCM      | AES-256-GCM | ChaCha20-Poly1305 | AES (TLS 1.3)     |
-| 키 교환        | 없음       | DH Group 1/2/5 | DH Group 14+ | DH (TLS)    | Curve25519        | TLS 핸드셰이크    |
-| PFS            | ❌         | 설정 시 가능   | 설정 시 가능 | TLS 모드 ✅ | ✅ 항상           | ✅ TLS 기반       |
-| 인증서 인증    | ❌         | 가능           | ✅           | ✅          | 공개키            | ✅ X.509          |
-| 알려진 취약점  | 크랙됨     | DH Group 취약  | 없음         | 없음        | 없음              | L2TP 모드 시 동일 |
-| 보안 감사 이력 | -          | -              | RFC 표준     | 20년+ 이력  | 2017 논문 공개    | 제한적            |
+| 항목           | PPTP       | L2TP/IPsec       | IKEv2/IPsec  | OpenVPN     | WireGuard         | SoftEther SSL-VPN |
+|----------------|------------|------------------|--------------|-------------|-------------------|-------------------|
+| 암호화         | RC4 (취약) | AES-CBC/GCM      | AES-GCM      | AES-256-GCM | ChaCha20-Poly1305 | AES (TLS 1.3)     |
+| 키 교환        | 없음       | DH (구성 의존)   | DH Group 14+ | DH (TLS)    | Curve25519        | TLS 핸드셰이크    |
+| PFS            | ❌         | 설정 시 가능     | 설정 시 가능 | TLS 모드 ✅ | ✅ 항상           | ✅ TLS 기반       |
+| 인증서 인증    | ❌         | 가능             | ✅           | ✅          | 공개키            | ✅ X.509          |
+| 알려진 취약점  | 크랙됨     | 구성에 따라 다름 | 없음         | 없음        | 없음              | L2TP 모드 시 동일 |
+| 보안 감사 이력 | -          | -                | RFC 표준     | 20년+ 이력  | 2017 논문 공개    | 제한적            |
 
 🔵 OpenVPN의 PFS는 TLS 모드에서 TLS 핸드셰이크가 임시 DH/ECDH 키 교환을 쓸 때 성립하며, TLS 1.2에서는 cipher suite에 따라 달라집니다. 정적 키 모드(`--secret`)에는 PFS가 없습니다. 자세한 내용은 [VPN 프로토콜 개념](vpn_protocol_concepts.md#보안--성능--운용성-종합-비교)을 참고합니다.
 
@@ -59,10 +59,10 @@
 |----------------|----------------|-------------|---------------|-----------|-------------------|
 | 헤더 오버헤드  | 가변           | 가변        | 가변          | 가변      | 가변 (TLS)        |
 | 핸드셰이크 RTT | 구현·인증 의존 | 기본 2 RTT  | TLS 협상 의존 | 1 RTT     | TLS 협상 의존     |
-| 커널 공간 처리 | ✅             | ✅          | ❌ 유저       | ✅ 5.6+   | ❌ 유저           |
+| 커널 공간 처리 | ✅             | ✅          | 🟡 DCO 시 ✅  | ✅ 5.6+   | ❌ 유저           |
 | CPU 부하       | 보통           | 낮음        | 높음          | 최저      | 보통              |
 | 병렬 TCP 연결  | 해당 없음      | 해당 없음   | 단일          | 해당 없음 | 1~32개            |
-| 데이터 압축    | 없음           | 없음        | 가능          | 없음      | zlib              |
+| 데이터 압축    | 없음           | 없음        | 2.7 송신 제거 | 없음      | zlib              |
 
 > SoftEther의 병렬 TCP 1~32개 구성은 공식 스펙 페이지(softether.org/3-spec) 명시 사항입니다.
 
@@ -77,7 +77,7 @@
 | 일반 NAT 뒤          | 🟡   | ✅ NAT-T   | ✅    | ✅         | ✅        | ✅ NAT-T   |
 | UDP 차단 (TCP only)  | 🟡   | ❌         | ❌    | ✅ TCP 443 | ❌        | ✅ TCP 443 |
 | HTTPS(443)만 허용    | ❌   | ❌         | ❌    | ✅         | ❌        | ✅         |
-| DPI(패킷 검사) 환경  | ❌   | ❌         | ❌    | 🟡         | 🟡        | ✅         |
+| DPI(패킷 검사) 환경  | ❌   | ❌         | ❌    | 🟡         | 🟡        | 🟡         |
 | ICMP/DNS만 통과 가능 | ❌   | ❌         | ❌    | ❌         | ❌        | ✅         |
 
 - SoftEther는 VPN over ICMP, VPN over DNS를 지원하여 가장 극단적인 방화벽 환경에서도 통과가 가능합니다.
@@ -88,23 +88,23 @@
 
 ## 5. 설정 난이도 비교
 
-| 항목               | L2TP/IPsec | IKEv2/IPsec | OpenVPN | WireGuard   | SoftEther        |
-|--------------------|------------|-------------|---------|-------------|------------------|
-| 서버 설정 난이도   | 높음       | 보통        | 보통    | 낮음        | 보통             |
-| 클라이언트 설치    | 불필요     | 불필요      | 필요    | 필요        | 필요 (or 불필요) |
-| 인증서 관리        | 선택       | 필수        | 필수    | 공개키 쌍   | 선택             |
-| 멀티 프로토콜 지원 | ❌         | ❌          | ❌      | ❌          | ✅               |
-| GUI 관리 도구      | ❌         | ❌          | ❌      | 일부        | ✅ Windows GUI   |
-| Linux CLI 관리     | strongSwan | strongSwan  | openvpn | wg/wg-quick | vpncmd           |
+| 항목               | L2TP/IPsec        | IKEv2/IPsec | OpenVPN | WireGuard   | SoftEther        |
+|--------------------|-------------------|-------------|---------|-------------|------------------|
+| 서버 설정 난이도   | 높음              | 보통        | 보통    | 낮음        | 보통             |
+| 클라이언트 설치    | 불필요            | 불필요      | 필요    | 필요        | 필요 (or 불필요) |
+| 인증서 관리        | 선택              | 필수        | 필수    | 공개키 쌍   | 선택             |
+| 멀티 프로토콜 지원 | ❌                | ❌          | ❌      | ❌          | ✅               |
+| GUI 관리 도구      | ❌                | ❌          | ❌      | 일부        | ✅ Windows GUI   |
+| Linux CLI 관리     | strongSwan+xl2tpd | strongSwan  | openvpn | wg/wg-quick | vpncmd           |
 
 SoftEther의 클라이언트 설치 여부는 프로토콜에 따라 다릅니다.
 
-| SoftEther 모드 | 클라이언트 설치 여부       | 대상 OS                       |
-|----------------|----------------------------|-------------------------------|
-| SSL-VPN        | vpnclient 필요             | Windows, Linux                |
-| L2TP/IPsec     | 불필요 (OS 기본 내장)      | Windows, macOS, iOS, Android  |
-| OpenVPN        | OpenVPN 클라이언트 필요    | Windows, Linux, macOS, 모바일 |
-| SSTP           | 불필요 (Windows 기본 내장) | Windows Vista 이상            |
+| SoftEther 모드 | 클라이언트 설치 여부       | 대상 OS                                |
+|----------------|----------------------------|----------------------------------------|
+| SSL-VPN        | vpnclient 필요             | Windows, Linux                         |
+| L2TP/IPsec     | 불필요 (OS 기본 내장)      | Windows, macOS, iOS (Android 12+ 불가) |
+| OpenVPN        | OpenVPN 클라이언트 필요    | Windows, Linux, macOS, 모바일          |
+| SSTP           | 불필요 (Windows 기본 내장) | Windows Vista 이상                     |
 
 ---
 
@@ -121,20 +121,20 @@ SoftEther의 클라이언트 설치 여부는 프로토콜에 따라 다릅니�
 
 ### 서버 간 터널 (Site-to-Site)
 
-| 상황                          | 권장                                        | 이유                              |
-|-------------------------------|---------------------------------------------|-----------------------------------|
-| IDC ↔ Cloud (AWS, GCP, Azure) | IKEv2/IPsec                                 | 클라우드 VPN 게이트웨이 기본 지원 |
-| 소규모 서버 간 직접 연결      | WireGuard                                   | 설정 단순, 고성능                 |
-| Cisco/Juniper 장비 포함       | IKEv2/IPsec                                 | 장비 호환성 최상                  |
-| L2 브리징 필요 (VLAN 확장)    | SoftEther (L2TPv3/IPsec 또는 EtherIP/IPsec) | L2 전달 지원                      |
+| 상황                          | 권장                                                     | 이유                              |
+|-------------------------------|----------------------------------------------------------|-----------------------------------|
+| IDC ↔ Cloud (AWS, GCP, Azure) | IKEv2/IPsec                                              | 클라우드 VPN 게이트웨이 기본 지원 |
+| 소규모 서버 간 직접 연결      | WireGuard                                                | 설정 단순, 고성능                 |
+| Cisco/Juniper 장비 포함       | IKEv2/IPsec                                              | 장비 호환성 최상                  |
+| L2 브리징 필요 (VLAN 확장)    | SoftEther (Cascade 연결, 타 장비는 L2TPv3·EtherIP/IPsec) | L2 전달 지원                      |
 
 ### 방화벽 우회 / 검열 환경
 
-| 상황                          | 권장                             | 이유                     |
-|-------------------------------|----------------------------------|--------------------------|
-| HTTPS(443)만 허용             | OpenVPN (TCP 443) 또는 SoftEther | 443 포트 통과 가능       |
-| DPI로 VPN 트래픽 탐지·차단    | SoftEther (HTTPS 모방)           | TLS 트래픽과 구분 어려움 |
-| 극단적 제한 (ICMP/DNS만 통과) | SoftEther (VPN over ICMP/DNS)    | 최후 수단                |
+| 상황                          | 권장                             | 이유                              |
+|-------------------------------|----------------------------------|-----------------------------------|
+| HTTPS(443)만 허용             | OpenVPN (TCP 443) 또는 SoftEther | 443 포트 통과 가능                |
+| DPI로 VPN 트래픽 탐지·차단    | SoftEther (HTTPS 모방)           | 식별이 더 어려우나 회피 보장 없음 |
+| 극단적 제한 (ICMP/DNS만 통과) | SoftEther (VPN over ICMP/DNS)    | 최후 수단                         |
 
 ### 고성능 / 저지연
 
@@ -182,11 +182,11 @@ SoftEther는 단일 서버에서 여러 VPN 프로토콜을 동시에 수신하�
 ## 8. 선택 플로우차트
 
 ```
-보안 요구사항이 높은가?
+현재 PPTP를 사용 중인가?
         |
-        +-- No --> PPTP? --> 즉시 사용 중단, IKEv2로 마이그레이션
+        +-- Yes --> 즉시 사용 중단, IKEv2로 마이그레이션
         |
-        +-- Yes
+        +-- No (신규 선택)
                 |
                 +-- 방화벽 우회가 필요한가?
                 |           |
@@ -241,6 +241,6 @@ SoftEther는 단일 서버에서 여러 VPN 프로토콜을 동시에 수신하�
 
 **작성일**: 2026-08-05
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

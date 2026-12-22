@@ -337,7 +337,7 @@ cargo build --release --target x86_64-unknown-linux-musl
 
 # 확인
 file target/x86_64-unknown-linux-musl/release/my-tool
-# statically linked
+# static-pie linked 또는 statically linked
 ```
 
 ### 바이너리 크기 최적화
@@ -485,6 +485,6 @@ fn run() -> Result<()> {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -245,12 +245,8 @@ END {
 
 ```bash
 sudo bpftrace -e '
-kprobe:tcp_connect {
-    printf("%s connecting to ", comm);
-}
-
 kretprobe:tcp_connect {
-    printf("result: %d\n", retval);
+    printf("%s tcp_connect result: %d\n", comm, (int32)retval);
 }'
 ```
 
@@ -366,7 +362,9 @@ END {
 }
 ```
 
-### 3. 네트워크 지연 측정
+### 3. TCP 송신 함수 지연 측정
+
+`tcp_sendmsg` 함수가 실행되는 시간이며 네트워크 왕복 지연이 아닙니다.
 
 ```bash
 #!/usr/bin/env bpftrace
@@ -604,6 +602,6 @@ profile:hz:999 # 높은 주파수 (높은 정확도)
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

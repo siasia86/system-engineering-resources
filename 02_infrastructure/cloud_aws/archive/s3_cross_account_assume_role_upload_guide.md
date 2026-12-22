@@ -1274,6 +1274,7 @@ aws s3 cp "$SRC" "$DEST" \
 `CRC64NVME`는 AWS CLI v2 2.23.0 이상에서 지원합니다([AWS CLI v2 CHANGELOG](https://github.com/aws/aws-cli/blob/v2/CHANGELOG.rst)). 이 버전부터는 옵션을 빼도 업로드에 CRC64NVME 체크섬이 기본으로 계산됩니다.
 
 ```bash
+chmod 755 /usr/local/bin/s3-backup.sh
 systemctl daemon-reload
 systemctl enable --now s3-backup.timer
 systemctl list-timers s3-backup.timer
@@ -1352,6 +1353,6 @@ systemctl list-timers s3-backup.timer
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

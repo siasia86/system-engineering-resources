@@ -71,6 +71,7 @@
 ### 3.6 Heroku
 
 - 읽은 요금 페이지에 무료 dyno가 없습니다. Eco는 월 $5로 계정 전체 Eco dyno가 1,000 dyno 시간을 나눠 쓰고, 30분 동안 웹 트래픽이 없으면 잠들며(잠든 동안은 시간 소모 없음), 시간을 다 쓰면 그달 남은 기간 모든 Eco dyno가 잠듭니다. 개인 계정 전용입니다.
+- Salesforce는 2026-02-06 Heroku 운영 방침 변경을 발표했습니다. 2026-12-04에 갱신한 공지 기준으로 카드 결제 고객의 가입·이용은 그대로이고, 새 Enterprise 계약은 제한적으로만 가능합니다([An update on Heroku](https://www.heroku.com/blog/an-update-on-heroku/)).
 - Basic은 요금 페이지에 월 $7(0.5GB, 상시)로 나와 있습니다. Heroku Postgres Essential-0은 월 $5(디스크 1GB, 연결 20).
 
 [⬆ 목차로 돌아가기](#목차)
@@ -136,6 +137,6 @@
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

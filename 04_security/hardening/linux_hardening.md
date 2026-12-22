@@ -18,7 +18,9 @@
 # SYN Flood 방어
 net.ipv4.tcp_syncookies = 1
 # IP Spoofing 방어 (1=strict, 비대칭 라우팅 환경은 2=loose)
+# all과 인터페이스 값 중 큰 값이 적용되므로 인터페이스 값이 2면 loose로 동작
 net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.rp_filter = 1
 # ICMP redirect 거부: 포워딩하지 않는 호스트는 all 또는 인터페이스 값 중 하나만 1이어도
 # 적용되므로 default(새 인터페이스)도 함께 0으로 설정
 net.ipv4.conf.all.accept_redirects = 0
@@ -44,7 +46,7 @@ fs.suid_dumpable = 0
 
 sysctl.d·sysctl.conf는 첫 비공백 문자가 `#`·`;`인 줄만 주석으로 처리하므로, 설명 주석은 값 뒤가 아니라 윗줄에 둡니다.
 
-`default` 값은 설정 이후에 생기는 인터페이스에만 적용됩니다. 이미 올라와 있는 인터페이스는 `sysctl -a 2>/dev/null | grep -E '\.(accept|send)_redirects'`로 인터페이스별 값을 확인하고, 1로 남아 있으면 `net.ipv4.conf.<인터페이스>.accept_redirects = 0`처럼 따로 지정합니다.
+`default` 값은 설정 이후에 생기는 인터페이스에만 적용됩니다. 이미 올라와 있는 인터페이스는 `sysctl -a 2>/dev/null | grep -E '\.(accept|send)_redirects'`로 인터페이스별 값을 확인하고, 1로 남아 있으면 `net.ipv4.conf.<인터페이스>.accept_redirects = 0`처럼 따로 지정합니다. `rp_filter`도 `sysctl -a 2>/dev/null | grep '\.rp_filter'`로 확인해, strict가 필요한 인터페이스 값이 2이면 `net.ipv4.conf.<인터페이스>.rp_filter = 1`을 함께 지정합니다.
 
 ```bash
 # 즉시 적용 (/etc/sysctl.d/ 하위 파일은 --system으로 적용)
@@ -65,10 +67,11 @@ sudo sysctl net.ipv4.tcp_syncookies
 systemctl list-units --type=service --state=running
 
 # 불필요 서비스 비활성화 예시
-sudo systemctl disable --now avahi-daemon
-sudo systemctl disable --now cups
+# socket·path 유닛이 있는 서비스는 함께 꺼야 다시 기동되지 않음 (NFSv3를 쓰면 rpcbind는 유지)
+sudo systemctl disable --now avahi-daemon.socket avahi-daemon.service
+sudo systemctl disable --now cups.socket cups.path cups.service
 sudo systemctl disable --now bluetooth
-sudo systemctl disable --now rpcbind
+sudo systemctl disable --now rpcbind.socket rpcbind.service
 
 # 설치된 불필요 패키지 제거 (Ubuntu)
 sudo apt purge telnet rsh-client rsh-redone-client nis talk
@@ -94,7 +97,7 @@ stat /etc/sudoers   # 440
 find / -perm /4000 -o -perm /2000 2>/dev/null | grep -v proc
 
 # world-writable 파일 확인
-find / -perm -002 -not -path "/proc/*" -not -path "/sys/*" 2>/dev/null
+find / -perm -002 -not -type l -not -path "/proc/*" -not -path "/sys/*" 2>/dev/null
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -159,6 +162,8 @@ sudo faillock --user Secureuser123
 sudo faillock --user Secureuser123 --reset
 ```
 
+> 🟡 PAM 설정을 잘못 고치면 SSH·콘솔 로그인과 sudo가 막힐 수 있습니다. root 셸 하나를 열어 둔 채 새 세션으로 로그인을 시험합니다.
+>
 > Debian/Ubuntu의 `/etc/pam.d/common-*`는 `pam-auth-update`가 관리합니다. 관리 구간에 모듈을 직접 추가하면 이후 `pam-auth-update`가 그 파일을 로컬 수정으로 보고 갱신하지 않으며, `--force`로 실행하면 수정본을 `.pam-old`로 저장하고 덮어씁니다.
 
 ```bash
@@ -242,6 +247,6 @@ sudo journalctl -k | grep apparmor | grep DENIED
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

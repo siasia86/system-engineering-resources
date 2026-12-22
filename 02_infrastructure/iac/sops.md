@@ -27,12 +27,12 @@ plain file ──sops encrypt──> file with ENC[...] values + sops metadata �
                  └── values encrypted (AES256-GCM)   └── age / PGP / AWS KMS / GCP KMS / Azure / Vault
 ```
 
-| 항목      | 내용                                                                                   |
-|-----------|----------------------------------------------------------------------------------------|
-| 하는 일   | 값만 암호화, 키 이름·주석·구조는 평문으로 둠. 파일 전체에 MAC을 붙여 변조를 막음       |
-| 파일 형식 | YAML, JSON, ENV(dotenv), INI, 그 밖의 파일은 통째로(binary)                            |
-| 키 방식   | age, PGP, AWS KMS, GCP KMS, Azure Key Vault, HuaweiCloud KMS, HashiCorp Vault(OpenBao) |
-| 라이선스  | MPL 2.0, CNCF Sandbox 프로젝트                                                         |
+| 항목      | 내용                                                                                                                                                                        |
+|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 하는 일   | 값만 암호화, 키 이름·구조는 평문으로 둠(주석은 암호화하지만 `encrypted_regex`로 범위를 좁히면 평문으로 남을 수 있어 비밀값을 적지 않음). 파일 전체에 MAC을 붙여 변조를 막음 |
+| 파일 형식 | YAML, JSON, ENV(dotenv), INI, 그 밖의 파일은 통째로(binary)                                                                                                                 |
+| 키 방식   | age, PGP, AWS KMS, GCP KMS, Azure Key Vault, HuaweiCloud KMS, HashiCorp Vault(OpenBao)                                                                                      |
+| 라이선스  | MPL 2.0, CNCF Sandbox 프로젝트                                                                                                                                              |
 
 - 파일마다 무작위 데이터 키를 만들어 값을 암호화하고, 그 데이터 키를 받는 사람(age 공개키 등)마다 따로 감싸 파일 끝 `sops:` 블록에 둡니다. 받는 사람 중 한 명의 비밀키만 있으면 풀 수 있습니다.
 - 비슷한 도구와의 차이:
@@ -304,6 +304,6 @@ sops rotate -i secrets/app.yaml
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

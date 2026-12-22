@@ -179,7 +179,7 @@ bintrail query --table orders --event-type DELETE \
 `binlog_rows_query_log_events=ON` 설정 시 query_text가 저장됩니다.
 
 ```bash
-bintrail query --schema shop --table orders --pk 123 --format json | jq '.query_text'
+bintrail query --schema shop --table orders --pk 123 --format json | jq '.[].query_text'
 # "UPDATE orders SET amount=0 WHERE id=123"
 ```
 
@@ -227,6 +227,6 @@ SET PERSIST binlog_rows_query_log_events = ON;
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

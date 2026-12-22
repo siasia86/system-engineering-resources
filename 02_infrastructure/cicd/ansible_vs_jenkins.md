@@ -70,6 +70,7 @@ Jenkins: CI/CD 파이프라인 및 빌드 자동화 도구
 ---
 - name: Deploy backup tool
   hosts: all
+  become: true
   tasks:
     - name: Copy script
       copy:
@@ -84,6 +85,8 @@ Jenkins: CI/CD 파이프라인 및 빌드 자동화 도구
     - name: Install packages
       pip:
         requirements: /opt/requirements.txt
+        virtualenv: /opt/backup-venv
+        virtualenv_command: python3 -m venv   # 시스템 pip 설치는 최신 Debian·Ubuntu에서 거부됨(PEP 668)
     
     - name: Start service
       systemd:
@@ -345,6 +348,7 @@ pipeline {
         src: "{{ playbook_dir }}/../backup.py"   # ansible/ 위 프로젝트 루트의 파일
         dest: "{{ install_dir }}/backup.py"
         mode: '0755'
+      notify: Restart backup
     
     - name: Copy requirements
       copy:
@@ -365,12 +369,15 @@ pipeline {
       template:
         src: templates/config.yaml.j2
         dest: "{{ install_dir }}/config.yaml"
+      notify: Restart backup
     
     - name: Create systemd service
       template:
         src: templates/backup.service.j2
         dest: /etc/systemd/system/backup.service
-      notify: Reload systemd
+      notify:
+        - Reload systemd
+        - Restart backup
     
     - name: Enable and start service
       systemd:
@@ -381,6 +388,12 @@ pipeline {
   handlers:
     - name: Reload systemd
       systemd:
+        daemon_reload: yes
+
+    - name: Restart backup
+      systemd:
+        name: backup
+        state: restarted
         daemon_reload: yes
 ```
 
@@ -682,6 +695,6 @@ pipeline {
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

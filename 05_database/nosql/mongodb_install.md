@@ -128,6 +128,8 @@ db.createUser({
 exit
 ```
 
+위 계정은 사용자 관리와 데이터 읽기·쓰기 권한만 있습니다. 7·8절의 `db.serverStatus()`·`db.currentOp()`에는 `clusterMonitor`, `db.setProfilingLevel()`에는 대상 DB의 `dbAdmin` 역할을 `db.grantRolesToUser()`로 추가해야 합니다.
+
 ### 4-2. 인증 활성화
 
 ```bash
@@ -380,6 +382,6 @@ mongosh --eval "db.currentOp()" -u Secureuser123 -p --authenticationDatabase adm
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -336,11 +336,11 @@ docker rm -f mycontainer && docker run -d --name mycontainer nginx
 
 ```dockerfile
 # ❌ 레이어 2개 — apt 캐시가 레이어에 남음 (487MB)
-RUN apt-get install -y gcc
+RUN apt-get update && apt-get install -y gcc
 RUN rm -rf /var/lib/apt/lists/*
 
 # ✅ 레이어 1개 — 레이어 확정 시점에 캐시 없음 (359MB)
-RUN apt-get install -y gcc && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y gcc && rm -rf /var/lib/apt/lists/*
 ```
 
 실측 결과 (Ubuntu 22.04 + gcc 기준):
@@ -405,6 +405,6 @@ docker system prune -a   # 볼륨 제외 3가지 + 미사용 네트워크 (볼�
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

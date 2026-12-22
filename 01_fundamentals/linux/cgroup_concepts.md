@@ -50,7 +50,7 @@ cgroup(Control Groups)은 Linux 커널이 프로세스 그룹별로 리소스를
 │  │   └── mysql.service/                                     │
 │  ├── user.slice/          (user sessions)                   │
 │  │   └── user-1000.slice/                                   │
-│  └── docker/              (containers)                      │
+│  └── docker/              (cgroupfs driver)                 │
 │      ├── <container_id>/                                    │
 │      └── <container_id>/                                    │
 └─────────────────────────────────────────────────────────────┘
@@ -269,6 +269,7 @@ ls -al /dev/sdb
 #                         major=8, minor=16 → "8:16"
 
 lsblk -o NAME,MAJ:MIN,SIZE,TYPE
+# io.max에는 파티션(예: 8:17)이 아니라 디스크 전체 번호(8:16)를 씀 — 파티션 번호는 거부됨
 ```
 
 #### io.max — 속도/IOPS 상한 (하드 제한)
@@ -367,6 +368,7 @@ systemctl show myapp.service | grep -i io
 
 ```bash
 # 1. cgroup 생성
+echo +io > /sys/fs/cgroup/cgroup.subtree_control   # io 컨트롤러 위임 (없으면 io.max 파일이 없음)
 mkdir /sys/fs/cgroup/mygroup
 
 # 2. io.max 설정
@@ -410,7 +412,8 @@ cat /sys/fs/cgroup/mygroup/io.max
 # 3. I/O 제한이 실제로 걸리는지 dd로 테스트
 #    현재 shell을 cgroup에 넣은 뒤 실행
 echo $$ > /sys/fs/cgroup/mygroup/cgroup.procs
-dd if=/dev/zero of=/tmp/testfile bs=1M count=500 oflag=direct 2>&1
+# of= 경로는 제한을 건 디스크(8:16)에 있는 파일시스템이어야 함. 다른 디스크면 제한이 보이지 않음
+dd if=/dev/zero of=/mnt/sdb/testfile bs=1M count=500 oflag=direct 2>&1
 # 제한 전: 수백 MB/s
 # 제한 후: ~100MB/s (io.max 설정값 근처)
 
@@ -553,7 +556,8 @@ sudo systemd-run --scope -p MemoryMax=256M -p CPUQuota=50% stress --cpu 4
 
 ```bash
 # libcgroup 2.0(2021)부터 cgexec 등 도구가 cgroup v2를 지원 — 이전 버전은 v1 전용
-sudo apt install cgroup-tools
+sudo apt install cgroup-tools stress
+sudo cgcreate -g cpu,memory:mytest   # cgexec는 그룹을 만들지 않음
 sudo cgexec -g cpu,memory:mytest stress --cpu 4 --vm 1 --vm-bytes 512M
 ```
 
@@ -644,9 +648,9 @@ ps -p 1 -o comm=
 
 ```bash
 # 호스트 부팅 옵션에 추가 — 재부팅 필요
-# /etc/default/grub
-GRUB_CMDLINE_LINUX="systemd.unified_cgroup_hierarchy=0"
-update-grub && reboot
+# /etc/default/grub 를 편집해 기존 값 뒤에 추가 (덮어쓰지 않음)
+# GRUB_CMDLINE_LINUX="<기존 값> systemd.unified_cgroup_hierarchy=0"
+sudo update-grub && sudo reboot
 
 # 확인
 stat -fc %T /sys/fs/cgroup/
@@ -726,7 +730,7 @@ dmesg | grep "Out of memory"
 docker inspect <container_id> | grep ExitCode
 
 # 255: PID 1 systemd가 치명적 오류로 종료한 경우가 많음 (docker logs로 확인)
-# 137: OOM kill (메모리 부족)
+# 137: SIGKILL (OOM kill, docker stop 시간 초과, docker kill 등. inspect의 OOMKilled로 구분)
 # 1:   일반 오류
 
 # cgroupv2 여부 확인
@@ -873,20 +877,21 @@ systemd-logind.service   loaded active running User Login Management
 ```bash
 # 1. cgroup 생성 및 io.max 설정 (10MB/s)
 mkdir -p /sys/fs/cgroup/testgroup
+# 8:0은 /dev/sda. /tmp가 있는 디스크 번호를 lsblk로 확인해 바꿈 (io.max가 없으면 echo +io > /sys/fs/cgroup/cgroup.subtree_control)
 echo '8:0 rbps=10485760 wbps=10485760' > /sys/fs/cgroup/testgroup/io.max
 
 # 설정 확인
 cat /sys/fs/cgroup/testgroup/io.max
 # 8:0 rbps=10485760 wbps=10485760 riops=max wiops=max
 
-# 2. 프로세스 등록 및 소속 cgroup 확인
+# 2. 제한 전 (testgroup 밖 — 등록 전에 측정)
+dd if=/dev/zero of=/tmp/testfile bs=1M count=100 oflag=direct 2>&1
+# 104857600 bytes copied, 0.036 s, 2.9 GB/s
+
+# 3. 프로세스 등록 및 소속 cgroup 확인
 echo $$ > /sys/fs/cgroup/testgroup/cgroup.procs
 cat /proc/$$/cgroup | grep '0::'
 # 0::/testgroup
-
-# 3. 제한 전 (testgroup 밖 — 2단계 등록 전에 실행)
-dd if=/dev/zero of=/tmp/testfile bs=1M count=100 oflag=direct 2>&1
-# 104857600 bytes copied, 0.036 s, 2.9 GB/s
 
 # 4. 제한 후 (testgroup 안 — echo $$ 로 등록 후)
 dd if=/dev/zero of=/tmp/testfile bs=1M count=100 oflag=direct 2>&1
@@ -942,6 +947,6 @@ rm -f /tmp/testfile
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -273,7 +273,7 @@ sudo pvresize /dev/md1
 sudo xfs_growfs /srv/data
 ```
 
-디스크를 모두 큰 용량으로 바꾼 뒤에는 하나씩 교체·재구축을 마치고 `mdadm --grow /dev/md0 --size=max`로 배열 크기를 늘립니다.
+디스크를 모두 큰 용량으로 바꾼 뒤에는 하나씩 교체·재구축을 마치고 `mdadm --grow /dev/md0 --size=max`로 배열 크기를 늘립니다. 이때 5절의 `sgdisk -R`로 옛 파티션 표를 그대로 복제하면 파티션 크기가 늘지 않으므로, 새 디스크에는 더 큰 파티션을 만들어 추가합니다.
 
 배열을 해체하는 절차입니다.
 
@@ -350,6 +350,6 @@ for d in /dev/sd[b-e]1; do sudo mdadm --examine "$d"; done > /var/tmp/md_examine
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

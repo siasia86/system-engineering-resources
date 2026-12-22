@@ -200,7 +200,7 @@ string forced = title!;   // 경고 억제 (신중히 사용)
 
 ```csharp
 string? s = null;
-Console.WriteLine(s?.Length);       // null
+Console.WriteLine(s?.Length);       // 결과가 null이라 빈 줄 출력
 Console.WriteLine(s?.Length ?? 0);  // 0
 s ??= "default";
 Console.WriteLine(s);               // "default"
@@ -364,6 +364,6 @@ public class Config
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

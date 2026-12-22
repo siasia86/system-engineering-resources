@@ -487,6 +487,8 @@ gdb -x gdb_script.py ./myapp
 
 ### 원격 디버깅
 
+🟡 `gdbserver`에는 인증과 암호화가 없어 포트에 접속할 수 있는 누구나 gdbserver를 실행한 사용자의 권한을 얻습니다. 공용 망에는 열지 않고, 신뢰할 수 없는 구간은 SSH로 연결합니다(클라이언트 gdb에서 `target remote | ssh -T user@192.168.1.100 gdbserver - ./myapp`).
+
 **서버 (대상 시스템):**
 ```bash
 gdbserver :1234 ./myapp
@@ -589,7 +591,7 @@ echo "$old" | sudo tee /proc/sys/kernel/yama/ptrace_scope
 ### 2. 로그 저장
 
 ```bash
-# 출력 로깅 (파일을 먼저 지정한 뒤 활성화, GDB 12 이전은 set logging on)
+# 출력 로깅 (파일을 먼저 지정한 뒤 활성화, GDB 11 이하는 set logging on)
 (gdb) set logging file debug.log
 (gdb) set logging enabled on
 ```
@@ -668,6 +670,6 @@ echo "$old" | sudo tee /proc/sys/kernel/yama/ptrace_scope
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

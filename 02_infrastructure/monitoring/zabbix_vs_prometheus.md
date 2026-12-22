@@ -114,16 +114,16 @@
 
 ## 5. 알림
 
-| 항목          | Zabbix                             | Prometheus                         |
-|---------------|------------------------------------|------------------------------------|
-| 알림 엔진     | 내장 (Trigger + Action)            | AlertManager (별도 컴포넌트)       |
-| 조건 정의     | Trigger expression (GUI)           | PromQL alert rules (YAML)          |
-| 에스컬레이션  | ✅ 다단계 (시간별 담당자 변경)     | ❌ (외부 도구로 구현)              |
-| 의존성 처리   | ✅ Trigger dependency              | ✅ inhibit_rules                   |
-| 그룹핑        | ❌                                 | ✅ group_by (AlertManager)         |
-| 알림 채널     | Email, Slack, Webhook, SMS, Script | Webhook 기반 (Slack, PagerDuty 등) |
-| 유지보수 기간 | ✅ Maintenance period              | ✅ Silence (AlertManager)          |
-| 자동 해제     | ✅ Recovery expression             | ✅ for 절 + resolve                |
+| 항목          | Zabbix                             | Prometheus                          |
+|---------------|------------------------------------|-------------------------------------|
+| 알림 엔진     | 내장 (Trigger + Action)            | AlertManager (별도 컴포넌트)        |
+| 조건 정의     | Trigger expression (GUI)           | PromQL alert rules (YAML)           |
+| 에스컬레이션  | ✅ 다단계 (시간별 담당자 변경)     | ❌ (외부 도구로 구현)               |
+| 의존성 처리   | ✅ Trigger dependency              | ✅ inhibit_rules                    |
+| 그룹핑        | ❌                                 | ✅ group_by (AlertManager)          |
+| 알림 채널     | Email, Slack, Webhook, SMS, Script | Email, Slack, PagerDuty, Webhook 등 |
+| 유지보수 기간 | ✅ Maintenance period              | ✅ Silence (AlertManager)           |
+| 자동 해제     | ✅ Recovery expression             | ✅ 조건 해소 시 resolved            |
 
 ## 6. 시각화
 
@@ -142,7 +142,7 @@
 | 수직 확장     | DB 스펙 증설                                                          | 메모리/디스크 증설                                                        |
 | 수평 확장     | Zabbix Proxy (원격 사이트별)                                          | Federation, Thanos, Mimir                                                 |
 | 모니터링 대상 | 공식 크기 예시: 10만 메트릭(16코어·64GiB), 100만 메트릭(32코어·96GiB) | 공식 FAQ: 활성 시계열 수천만 개까지 운용 가능 (메모리·디스크에 따라 다름) |
-| 멀티 테넌시   | ❌ (User Group으로 접근 제어)                                         | ✅ (Thanos/Mimir label 기반)                                              |
+| 멀티 테넌시   | ❌ (User Group으로 접근 제어)                                         | 🟡 (Prometheus 자체는 없음, Thanos Receive·Mimir의 테넌트 ID)             |
 | K8s 네이티브  | 🟡 (Helm chart 있지만 비주류)                                         | ✅ (kube-prometheus-stack 표준)                                           |
 
 ## 8. 운영 복잡도
@@ -248,6 +248,6 @@
 
 **작성일**: 2026-07-03
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

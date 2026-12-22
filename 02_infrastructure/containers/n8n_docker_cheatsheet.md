@@ -85,6 +85,12 @@ docker compose exec n8n n8n export:workflow --all --output=/home/node/.n8n/workf
 docker compose exec n8n n8n export:credentials --all --output=/home/node/.n8n/credentials/backup.json  # 모든 credentials 백업
 docker compose exec n8n n8n import:workflow --input=/home/node/.n8n/workflows/backup.json       # 워크플로우 복원 (가져온 워크플로우는 기본 비활성)
 docker compose exec n8n n8n import:credentials --input=/home/node/.n8n/credentials/backup.json   # credentials 복원
+
+# 위 백업 파일은 n8n_storage 볼륨 안에 있어 4절·8절의 볼륨 삭제 때 함께 지워지므로 호스트로 복사
+docker compose cp n8n:/home/node/.n8n/workflows/backup.json ./workflows-backup.json
+docker compose cp n8n:/home/node/.n8n/credentials/backup.json ./credentials-backup.json
+docker compose cp n8n:/home/node/.n8n/config ./n8n-config.bak                    # 암호화 키 포함, 접근을 제한해 따로 보관
+docker compose exec -T postgres pg_dump -U Secureuser123 -d n8n > n8n-db.sql    # DB 전체
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -135,7 +141,7 @@ volumes:
   n8n_storage:
 ```
 
-로그인은 처음 접속할 때 만드는 소유자 계정(User Management)으로 합니다. `N8N_BASIC_AUTH_*` 변수는 n8n 1.0에서 제거되었습니다.
+로그인은 처음 접속할 때 만드는 소유자 계정(User Management)으로 합니다. 계정을 만들기 전에는 접속한 누구나 소유자가 될 수 있으므로, 그 전까지 `ports`를 `127.0.0.1:5678:5678`로 두거나 방화벽으로 막습니다. `N8N_BASIC_AUTH_*` 변수는 n8n 1.0에서 제거되었습니다.
 
 ### n8n 1.x MySQL·MariaDB에서 옮기기
 
@@ -217,6 +223,6 @@ docker compose up -d
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

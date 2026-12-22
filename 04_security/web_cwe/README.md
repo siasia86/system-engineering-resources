@@ -180,7 +180,7 @@ max_file_uploads = 5
 </Directory>
 ```
 
-> `php_admin_flag`는 mod_php 전용 지시어라 PHP-FPM(`proxy_fcgi`) 환경에서는 httpd 설정 검사에서 오류가 납니다. 배포판 기본 설정(Ubuntu `php8.x.conf`·`php8.x-fpm.conf`, RHEL 계열 `php.conf`)은 `<FilesMatch>` 안의 `SetHandler`로 PHP를 연결하므로, 확장자 연결만 해제하는 `RemoveHandler`로는 실행이 막히지 않습니다. 적용 후 업로드 경로의 PHP 파일 요청이 실행되지 않는지 확인하고, 가능하면 DocumentRoot 밖에 저장합니다.
+> `php_admin_flag`는 mod_php 전용 지시어라 PHP-FPM(`proxy_fcgi`) 환경에서는 httpd 설정 검사에서 오류가 납니다. 배포판 기본 설정(Ubuntu `php8.x.conf`·`php8.x-fpm.conf`, RHEL 계열 `php.conf`)은 `<FilesMatch>` 안의 `SetHandler`로 PHP를 연결하므로, 확장자 연결만 해제하는 `RemoveHandler`로는 실행이 막히지 않습니다. PHP-FPM에서는 `<Directory>` 안에 `<FilesMatch "\.(php|phtml|phar)$">` `Require all denied` `</FilesMatch>`를 넣어 요청 자체를 거부합니다(`php_admin_flag` 줄은 뺌). 적용 후 업로드 경로의 PHP 파일 요청이 실행되지 않는지 확인하고, 가능하면 DocumentRoot 밖에 저장합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 

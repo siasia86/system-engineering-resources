@@ -186,7 +186,7 @@ mcp-proxy --port=8080 uvx mcp-server-fetch
 mcp-proxy --port=8080 --named-server fetch 'uvx mcp-server-fetch' --named-server fetch2 'uvx mcp-server-fetch'
 ```
 
-`0.0.0.0` 같은 전체 주소로 열려면 `--allowed-host`로 클라이언트가 쓸 Host 값을 지정해야 합니다. mcp-proxy 자체에는 클라이언트 인증 계층이 없으므로 외부에 열 때는 인증을 거는 reverse proxy 뒤에 둡니다.
+`0.0.0.0` 같은 전체 주소로 열려면 `--allowed-host`로 클라이언트가 쓸 Host 값을 지정해야 합니다. mcp-proxy는 기본 상태에서 클라이언트를 인증하지 않습니다. `MCP_PROXY_AUTH_TOKEN`(또는 `--auth-bearer-token`)으로 공유 Bearer 토큰을 요구할 수 있지만 사용자 구분이나 MCP OAuth는 아니므로, 외부에 열 때는 토큰을 켜고 TLS와 인증을 거는 reverse proxy 뒤에 둡니다.
 
 ### 여러 서버를 컨테이너로 묶기 (Docker MCP Gateway)
 
@@ -194,12 +194,13 @@ mcp-proxy --port=8080 --named-server fetch 'uvx mcp-server-fetch' --named-server
 docker mcp gateway run --port 8080 --transport streaming
 ```
 
-Docker Desktop 없이 쓰는 방법과 profile·catalog 지정은 README의 안내를 따릅니다.
+`streaming` 전송은 Bearer 토큰을 요구합니다. `MCP_GATEWAY_AUTH_TOKEN`으로 정하거나, 비워 두면 시작 로그에 나오는 토큰을 클라이언트의 `Authorization: Bearer` 헤더에 넣습니다. Docker Desktop 없이 쓰는 방법과 profile·catalog 지정은 README의 안내를 따릅니다.
 
 ### stdio 서버를 ContextForge로 연결
 
 ```bash
-python3 -m mcpgateway.translate --stdio "uvx mcp-server-git" --expose-sse --port 9000
+# 먼저 설치: pip install mcp-contextforge-gateway (가상 환경 권장)
+python3 -m mcpgateway.translate --stdio "uvx mcp-server-git" --expose-streamable-http --port 9000   # 접속 경로 /mcp
 ```
 
 ContextForge 본체는 JWT 서명 키와 인증 정보 암호화 키를 환경변수로 넣지 않으면 시작하지 않습니다. 키는 비밀 저장소에서 주입하고 설정 파일에 적지 않습니다.
@@ -307,6 +308,6 @@ Gemini CLI는 `settings.json`의 `mcpServers`에 `httpUrl`로 등록합니다.
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

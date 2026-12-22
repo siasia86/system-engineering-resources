@@ -83,6 +83,7 @@ SHOW SLAVE STATUS\G     -- 8.0.22 이전 (8.4에서 제거)
 # my.cnf
 [mysqld]
 server_id       = 1
+bind-address    = 127.0.0.1,10.0.1.10   # Replica 접속 허용 (Ubuntu 패키지 기본: 127.0.0.1)
 binlog_format   = ROW
 log_bin         = /var/log/mysql/mysql-bin.log
 binlog_expire_logs_seconds = 604800   # 7일
@@ -109,6 +110,7 @@ SHOW BINARY LOG STATUS\G
 mysqldump \
     --single-transaction \
     --source-data=2 \
+    --routines --events \
     --all-databases \
     -u root -p > dump.sql
 
@@ -227,6 +229,10 @@ SET GLOBAL rpl_semi_sync_source_timeout = 1000;  -- 1초 후 비동기 전환
 -- Replica
 INSTALL PLUGIN rpl_semi_sync_replica SONAME 'semisync_replica.so';
 SET GLOBAL rpl_semi_sync_replica_enabled = ON;
+-- 이미 복제 중이면 수신 스레드를 다시 시작해야 반동기로 등록됨
+STOP REPLICA IO_THREAD;
+START REPLICA IO_THREAD;
+-- SET GLOBAL은 재시작하면 사라지므로 양쪽 my.cnf에도 *_enabled = ON 설정
 ```
 
 ```sql
@@ -306,6 +312,7 @@ RESET REPLICA ALL;
 SET GLOBAL read_only = OFF;
 
 -- 3. 다른 Replica들을 새 Primary로 재연결 (새 Primary binlog의 대응 위치를 수동 계산)
+STOP REPLICA;
 CHANGE REPLICATION SOURCE TO
     SOURCE_HOST     = '10.0.1.11',   -- 새 Primary IP
     SOURCE_LOG_FILE = 'mysql-bin.000001',
@@ -318,12 +325,16 @@ START REPLICA;
 GTID 환경에서는 binlog 위치 계산이 불필요합니다.
 
 ```sql
--- 새 Primary 승격
+-- 새 Primary 승격 (받은 GTID가 가장 많은 Replica를 선택)
+STOP REPLICA IO_THREAD;
+-- 받은 트랜잭션을 모두 적용할 때까지 대기 (Replica_SQL_Running_State: ... waiting for more updates)
+SHOW REPLICA STATUS\G
 STOP REPLICA;
 RESET REPLICA ALL;
-SET GLOBAL read_only = OFF;
+SET GLOBAL read_only = OFF;   -- my.cnf의 read_only도 지워야 재시작 후 유지
 
 -- 나머지 Replica → 새 Primary 재연결
+STOP REPLICA;
 CHANGE REPLICATION SOURCE TO
     SOURCE_HOST         = '10.0.1.11',
     SOURCE_AUTO_POSITION = 1;
@@ -444,6 +455,7 @@ Primary (WAL sender)              Standby (WAL receiver)
 
 ```ini
 # postgresql.conf
+listen_addresses    = '*'       # Standby 접속 허용 (기본 localhost, pg_hba로 대상 제한)
 wal_level           = replica
 max_wal_senders     = 5
 wal_keep_size       = 1GB
@@ -464,6 +476,7 @@ CREATE USER repl WITH REPLICATION ENCRYPTED PASSWORD '<PASSWORD>';
 
 ```bash
 # pg_basebackup으로 초기 데이터 복사
+# Standby의 PostgreSQL을 멈춘 뒤 postgres 계정으로 실행, -D 대상은 비어 있어야 함
 pg_basebackup \
     -h 10.0.1.10 \
     -U repl \
@@ -500,6 +513,8 @@ SELECT now() - pg_last_xact_replay_timestamp() AS replication_lag;
 # postgresql.conf (Primary)
 synchronous_standby_names = 'FIRST 1 (standby1, standby2)'
 # FIRST 1: 우선순위가 가장 높은 Standby 1개 확인 후 커밋 (ANY 1: 아무 Standby 1개)
+# 괄호 안 이름은 Standby primary_conninfo의 application_name과 같아야 함
+# (예: application_name=standby1). 맞는 Standby가 없으면 커밋이 계속 대기
 ```
 
 ### Failover (PostgreSQL)
@@ -656,6 +671,6 @@ CHANGE REPLICATION SOURCE TO
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

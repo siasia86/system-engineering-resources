@@ -76,7 +76,7 @@ Blender는 약 4개월마다 새 버전을 내고, 1년에 한 번 LTS(Long-term
 압축판을 `/opt`에 풀고 실행 파일을 연결하는 방법이 배포판과 상관없이 같습니다.
 
 ```bash
-# 파일 이름은 내려받은 판에 맞게 바꿈
+# 파일 이름은 내려받은 판에 맞게 바꿈. 풀기 전에 아래 sha256 대조를 먼저 함
 VER=5.3.0
 sudo tar -xf "blender-${VER}-linux-x64.tar.xz" -C /opt
 sudo ln -sfn "/opt/blender-${VER}-linux-x64" /opt/blender
@@ -226,6 +226,6 @@ python -c "import bpy; print(bpy.app.version_string, bpy.app.build_date)"
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

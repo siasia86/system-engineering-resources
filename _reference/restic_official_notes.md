@@ -21,7 +21,7 @@ sources:
 
 ## 1. 버전과 프로젝트 범위
 
-- 공식 최신 릴리스 확인값: `v0.19.1`.
+- 공식 최신 릴리스 확인값: `v0.19.1`(2026-11-09). 2026-12-22 확인값은 `v0.20.0`(2026-11-19 공개, `restore` 보안 수정 포함).
 - Restic은 암호화된 Repository에 파일 Snapshot을 저장하는 백업 도구입니다.
 - Local, SFTP, REST Server, Amazon S3, S3-compatible storage 등 여러 Backend를 지원합니다.
 - Repository 접근에는 별도 비밀번호가 필요하며, Repository에는 여러 키를 둘 수 있습니다.

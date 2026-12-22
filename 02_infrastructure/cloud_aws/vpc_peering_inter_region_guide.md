@@ -467,6 +467,12 @@ aws ec2 delete-route --route-table-id <rtb-id> \
 aws ec2 delete-route --route-table-id <rtb-id> \
   --destination-cidr-block 10.0.0.0/16 --region ap-northeast-2
 
+# 2. 보안 그룹 인바운드 규칙 삭제 (Step 4에서 더한 규칙)
+aws ec2 revoke-security-group-ingress --group-id <버지니아-sg-id> \
+  --protocol all --cidr 10.1.0.0/16 --region us-east-1
+aws ec2 revoke-security-group-ingress --group-id <서울-sg-id> \
+  --protocol all --cidr 10.0.0.0/16 --region ap-northeast-2
+
 # 3. 연결 삭제와 확인
 aws ec2 delete-vpc-peering-connection \
   --vpc-peering-connection-id <pcx-xxxxxxxxx> --region us-east-1
@@ -500,6 +506,6 @@ aws ec2 describe-vpc-peering-connections \
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

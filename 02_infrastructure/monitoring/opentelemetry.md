@@ -149,6 +149,7 @@ docker logs otelcol 2>&1 | grep "Everything is ready"
 ## 4. 앱 계측 (Python)
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2
 ```
 
@@ -320,6 +321,6 @@ service:
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

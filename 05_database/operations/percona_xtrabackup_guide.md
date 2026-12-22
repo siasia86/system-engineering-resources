@@ -136,6 +136,7 @@ apt-get install percona-xtrabackup-80
 
 # 설치 (MySQL 8.4): pxb-84-lts 저장소를 켠 뒤 설치
 percona-release enable pxb-84-lts
+apt-get update
 apt-get install percona-xtrabackup-84
 ```
 
@@ -441,6 +442,7 @@ systemctl start mysqld
 **중요**: 
 - 마지막 증분을 제외한 모든 prepare에 `--apply-log-only` 사용
 - 마지막 증분에는 `--apply-log-only` 제거
+- `--prepare`는 백업 디렉터리를 직접 바꿉니다. 원본을 남기려면 Full을 복사해 복사본에 적용합니다. `--apply-log-only` 없이 prepare한 Full에는 증분을 더 적용할 수 없습니다
 
 ### 6.4 복원 검증
 
@@ -649,6 +651,17 @@ done
 echo ""
 echo "Starting restore..."
 
+# prepare는 백업 파일을 바꾸므로 복사본에서 실행 (원본 Full은 증분의 기준으로 남김)
+# 복사본만큼의 디스크 여유가 필요. 여기서 실패하면 MySQL은 건드리지 않음
+FULL_DIR="${BACKUP_BASE_DIR}/full/${RESTORE_FULL_DATE}"
+[ -f "${FULL_DIR}/xtrabackup_checkpoints" ] || { echo "Full backup not found: ${FULL_DIR} (tar.gz면 먼저 풀기)"; exit 1; }
+WORK_DIR="${BACKUP_BASE_DIR}/restore/work_$(date +%Y%m%d%H%M%S)"
+cp -a "${FULL_DIR}" "${WORK_DIR}"
+
+# Prepare
+xtrabackup --prepare \
+    --target-dir="${WORK_DIR}"
+
 # MySQL 중지
 systemctl stop mysqld || { echo "Failed to stop MySQL"; exit 1; }
 
@@ -657,13 +670,9 @@ if [ -d "${MYSQL_DATA_DIR}" ]; then
     mv "${MYSQL_DATA_DIR}" "${MYSQL_DATA_DIR}_backup_$(date +%Y%m%d%H%M%S)"
 fi
 
-# Prepare
-xtrabackup --prepare \
-    --target-dir="${BACKUP_BASE_DIR}/full/${RESTORE_FULL_DATE}"
-
 # Copy-back
 xtrabackup --copy-back \
-    --target-dir="${BACKUP_BASE_DIR}/full/${RESTORE_FULL_DATE}"
+    --target-dir="${WORK_DIR}"
 
 # 권한 설정
 chown -R mysql:mysql "${MYSQL_DATA_DIR}"
@@ -794,7 +803,7 @@ verify_lsn() {
 cleanup_old_backups() {
     log "Cleaning up incremental backups older than ${INC_RETENTION_DAYS} days"
     
-    find "${INC_BACKUP_DIR}" -type d -mtime +${INC_RETENTION_DAYS} -exec rm -rf {} + 2>/dev/null || true
+    find "${INC_BACKUP_DIR}" -mindepth 1 -maxdepth 1 -type d -mtime +${INC_RETENTION_DAYS} -exec rm -rf {} + 2>/dev/null || true
     
     log "Cleanup completed"
 }
@@ -828,6 +837,28 @@ for i in {10..1}; do
 done
 echo ""
 
+# prepare는 백업 파일을 바꾸므로 Full 복사본에 적용 (원본 Full은 다른 시각 복원과 다음 증분의 기준)
+# 복사본만큼의 디스크 여유가 필요. 여기서 실패하면 MySQL은 건드리지 않음
+FULL_DIR="${BACKUP_BASE_DIR}/full/${RESTORE_FULL_DATE}"
+INC_DIR="${BACKUP_BASE_DIR}/inc/${RESTORE_DATE}"
+[ -f "${FULL_DIR}/xtrabackup_checkpoints" ] || { echo "Full backup not found: ${FULL_DIR} (tar.gz면 먼저 풀기)"; exit 1; }
+[ -f "${INC_DIR}/xtrabackup_checkpoints" ] || { echo "Incremental backup not found: ${INC_DIR}"; exit 1; }
+WORK_DIR="${BACKUP_BASE_DIR}/restore/work_$(date +%Y%m%d%H%M%S)"
+cp -a "${FULL_DIR}" "${WORK_DIR}"
+
+# Prepare Full (--apply-log-only)
+echo "Preparing full backup..."
+xtrabackup --prepare --apply-log-only \
+    --target-dir="${WORK_DIR}"
+
+# Prepare Incremental (마지막이므로 --apply-log-only 제거)
+# 증분 원본도 바뀌므로 복사본을 사용
+echo "Preparing incremental backup..."
+cp -a "${INC_DIR}" "${WORK_DIR}_inc"
+xtrabackup --prepare \
+    --target-dir="${WORK_DIR}" \
+    --incremental-dir="${WORK_DIR}_inc"
+
 # MySQL 중지
 systemctl stop mysqld || { echo "Failed to stop MySQL"; exit 1; }
 
@@ -836,21 +867,10 @@ if [ -d "${MYSQL_DATA_DIR}" ]; then
     mv "${MYSQL_DATA_DIR}" "${MYSQL_DATA_DIR}_backup_$(date +%Y%m%d%H%M%S)"
 fi
 
-# Prepare Full (--apply-log-only)
-echo "Preparing full backup..."
-xtrabackup --prepare --apply-log-only \
-    --target-dir="${BACKUP_BASE_DIR}/full/${RESTORE_FULL_DATE}"
-
-# Prepare Incremental (마지막이므로 --apply-log-only 제거)
-echo "Preparing incremental backup..."
-xtrabackup --prepare \
-    --target-dir="${BACKUP_BASE_DIR}/full/${RESTORE_FULL_DATE}" \
-    --incremental-dir="${BACKUP_BASE_DIR}/inc/${RESTORE_DATE}"
-
 # Copy-back
 echo "Copying data back..."
 xtrabackup --copy-back \
-    --target-dir="${BACKUP_BASE_DIR}/full/${RESTORE_FULL_DATE}"
+    --target-dir="${WORK_DIR}"
 
 # 권한 설정
 chown -R mysql:mysql "${MYSQL_DATA_DIR}"
@@ -982,12 +1002,14 @@ chown -R mysql:mysql /var/lib/mysql
 # 1. 에러 로그 확인
 tail -100 /var/log/mysqld.log
 
-# 2. 백업 무결성 확인
-xtrabackup --prepare --target-dir=/backup/full/20240101-00
+# 2. 백업 무결성 확인 (원본에 prepare하면 증분을 더 적용할 수 없으므로 복사본에서)
+cp -a /backup/full/20240101-00 /backup/verify-20240101-00
+xtrabackup --prepare --target-dir=/backup/verify-20240101-00
 
 # 3. 기존 데이터로 롤백
 systemctl stop mysqld
-rm -rf /var/lib/mysql
+ls -d /var/lib/mysql_backup_*   # 되돌릴 디렉터리의 실제 이름을 먼저 확인
+mv /var/lib/mysql /var/lib/mysql_failed_restore
 mv /var/lib/mysql_backup_20240101 /var/lib/mysql
 systemctl start mysqld
 ```
@@ -1066,13 +1088,15 @@ chmod 600 /etc/xtrabackup/.password
 xtrabackup --user=backup --password=$(cat /etc/xtrabackup/.password) --backup
 
 # ✅ 더 좋은 예: MySQL 설정 파일 사용
-# /etc/xtrabackup/my.cnf
+( umask 077; cat > /etc/xtrabackup/my.cnf << 'EOF'
 [xtrabackup]
 user=backup
 password=<PASSWORD>
+EOF
+)
 
-xtrabackup --defaults-file=/etc/xtrabackup/my.cnf --backup
-chmod 600 /etc/xtrabackup/my.cnf
+# --defaults-file은 /etc/my.cnf(datadir 등)를 읽지 않으므로 extra-file 사용 (첫 인자)
+xtrabackup --defaults-extra-file=/etc/xtrabackup/my.cnf --backup
 ```
 
 #### 백업 파일 암호화
@@ -1229,11 +1253,13 @@ xtrabackup --decompress --target-dir=/backup/compressed
 #!/bin/bash
 # 백업을 원격 서버로 전송
 
+set -euo pipefail   # 로컬 백업이 실패하면 전송하지 않음
+
 # 1. 로컬 백업
 /usr/local/bin/xtrabackup-full.sh
 
-# 2. 원격 서버로 rsync
-rsync -avz --delete \
+# 2. 원격 서버로 rsync (--delete를 쓰면 로컬 유실·삭제가 원격 사본까지 지움)
+rsync -avz \
     /backup/ \
     backup-server:/remote-backup/mysql/ \
     --exclude='*.log'
@@ -1312,8 +1338,8 @@ xtrabackup --backup \
     --databases="db1 db2 db3" \
     --target-dir=/backup/partial
 
-# 주의: 복원 시 전체 복원 필요
-# 특정 DB만 복원은 mysqldump 권장
+# 주의: 부분 백업은 --copy-back으로 되돌리지 않음. --prepare --export 뒤
+# 테이블스페이스 import로 테이블 단위 복원 (특정 DB만 옮길 때는 mysqldump 권장)
 ```
 
 #### 특정 테이블 제외
@@ -1338,6 +1364,7 @@ cp -a /var/lib/mysql/mysql-bin.[0-9]* /backup/binlog_pitr/
 # 1단계 전에 6.2절의 prepare·datadir 비우기(mv로 보존) 절차를 먼저 수행하고,
 # copy-back 뒤에는 6.2절처럼 chown -R mysql:mysql /var/lib/mysql 수행
 xtrabackup --copy-back --target-dir=/backup/full/20240101-00
+chown -R mysql:mysql /var/lib/mysql
 
 # 2. MySQL 시작
 systemctl start mysqld
@@ -1458,12 +1485,15 @@ if [ ! -f "${BACKUP_DIR}/xtrabackup_checkpoints" ]; then
     exit 1
 fi
 
-# 2. Prepare 테스트
-xtrabackup --prepare --target-dir="${BACKUP_DIR}" 2>&1 | \
+# 2. Prepare 테스트 (원본을 prepare하면 이 Full에 증분을 적용할 수 없으므로 복사본에서)
+VERIFY_DIR=$(mktemp -d /backup/verify.XXXXXX)
+cp -a "${BACKUP_DIR}/." "${VERIFY_DIR}/"
+xtrabackup --prepare --target-dir="${VERIFY_DIR}" 2>&1 | \
     grep -q "completed OK" || {
-    echo "ERROR: Prepare failed"
+    echo "ERROR: Prepare failed (${VERIFY_DIR} 확인)"
     exit 1
 }
+rm -rf "${VERIFY_DIR}"
 
 # 3. 크기 확인 (너무 작으면 문제)
 MIN_SIZE_MB=1000
@@ -1488,6 +1518,8 @@ echo "✅ Backup verification passed"
 BACKUP_DATE=$(date +%Y%m%d)
 BACKUP_DIR="/backup/full/${BACKUP_DATE}-00"
 S3_BUCKET="s3://my-mysql-backups"
+
+set -euo pipefail   # 백업·압축·업로드가 실패하면 로컬 파일을 지우지 않고 중단
 
 # 1. 로컬 백업
 xtrabackup --backup --target-dir="${BACKUP_DIR}"
@@ -1731,7 +1763,8 @@ RETRY_DELAY=300  # 5분
 for i in $(seq 1 $MAX_RETRIES); do
     echo "Backup attempt $i of $MAX_RETRIES"
     
-    if xtrabackup --backup --target-dir=/backup/full/$(date +%Y%m%d); then
+    # 실패한 백업이 남긴 파일이 있으면 같은 디렉터리에 다시 쓸 수 없으므로 시각까지 붙임
+    if xtrabackup --backup --target-dir=/backup/full/$(date +%Y%m%d-%H%M%S); then
         echo "Backup succeeded on attempt $i"
         exit 0
     else
@@ -1863,6 +1896,7 @@ done
 ```bash
 #!/bin/bash
 # Point-in-Time Recovery 스크립트
+set -euo pipefail   # 중지·복사·prepare가 실패하면 다음 단계로 넘어가지 않음
 
 # 시나리오: 2024-01-15 14:30:00에 실수로 데이터 삭제
 # 목표: 2024-01-15 14:29:00 시점으로 복원
@@ -2087,7 +2121,7 @@ post_backup() {
         echo "Backup succeeded"
         
         # 백업 파일 권한 설정
-        chmod 600 /backup/full/$(date +%Y%m%d)-00/*
+        chmod -R go-rwx /backup/full/$(date +%Y%m%d)-00
         
         # 백업 메타데이터 저장
         cat > /backup/full/$(date +%Y%m%d)-00/backup_metadata.txt << EOF
@@ -2109,6 +2143,12 @@ EOF
 }
 
 # 메인 실행
+# 이미 있는 디렉터리면 백업이 실패하고 post_backup이 기존 백업까지 지우므로 먼저 중단
+if [ -e "/backup/full/$(date +%Y%m%d)-00" ]; then
+    echo "Backup directory already exists"
+    exit 1
+fi
+
 pre_backup
 
 xtrabackup --backup --target-dir=/backup/full/$(date +%Y%m%d)-00
@@ -2176,17 +2216,22 @@ echo "Report saved to: ${REPORT_FILE}"
 # 복원 시간 단축을 위한 사전 준비
 
 BACKUP_DIR="/backup/full/$(date +%Y%m%d)-00"
+PREPARED_DIR="/backup/prepared/$(date +%Y%m%d)-00"
 
-# 1. 백업 직후 prepare 실행 (복원 시간 단축)
+# 1. 백업 직후 복사본을 prepare (복원 시간 단축)
+# 원본을 prepare하면 그날의 증분을 적용할 수 없게 됨
 echo "Pre-preparing backup for faster restore..."
-xtrabackup --prepare --target-dir="${BACKUP_DIR}"
+mkdir -p /backup/prepared
+cp -a "${BACKUP_DIR}" "${PREPARED_DIR}" || exit 1
+xtrabackup --prepare --target-dir="${PREPARED_DIR}" || exit 1
 
 # 2. 복원 스크립트 미리 생성 및 테스트
 cat > /backup/restore/quick-restore-$(date +%Y%m%d).sh << 'RESTORE_SCRIPT'
 #!/bin/bash
 # Quick restore script (already prepared)
+set -euo pipefail
 
-BACKUP_DIR="/backup/full/BACKUP_DATE"
+BACKUP_DIR="/backup/prepared/BACKUP_DATE"
 
 # MySQL 중지
 systemctl stop mysqld
@@ -2236,7 +2281,7 @@ if [ ${USAGE} -ge ${THRESHOLD} ]; then
     fi
     
     # 2. 7일 이상 된 증분 백업 삭제
-    find ${BACKUP_DIR}/inc -type d -mtime +7 -exec rm -rf {} + 2>/dev/null
+    find ${BACKUP_DIR}/inc -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} + 2>/dev/null
     
     # 3. 로그 파일 정리
     find /var/log/xtrabackup -name "*.log" -mtime +30 -delete
@@ -2331,6 +2376,6 @@ cat ${RESULTS_FILE}
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

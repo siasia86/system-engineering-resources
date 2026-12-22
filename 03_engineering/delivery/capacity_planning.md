@@ -120,12 +120,12 @@ Example:
 
 ### Headroom 비율 가이드
 
-| 상황             | 권장 Headroom | 근거                           |
-|------------------|---------------|--------------------------------|
-| 정상 운영        | 30~50%        | Burst 흡수 + 배포 여유         |
-| 이벤트 전        | 50~100%       | 예측 불확실성 + Auto-scale lag |
-| AZ 장애 대비     | N+1 (33%)     | 3-AZ 중 1개 손실 시            |
-| Region 장애 대비 | N+1 (50%)     | 2-Region 중 1개 손실 시        |
+| 상황             | 권장 Headroom                  | 근거                           |
+|------------------|--------------------------------|--------------------------------|
+| 정상 운영        | 30~50%                         | Burst 흡수 + 배포 여유         |
+| 이벤트 전        | 50~100%                        | 예측 불확실성 + Auto-scale lag |
+| AZ 장애 대비     | N+1 (필요량의 1.5배, 여유 33%) | 3-AZ 중 1개 손실 시            |
+| Region 장애 대비 | N+1 (필요량의 2배, 여유 50%)   | 2-Region 중 1개 손실 시        |
 
 > AWS Well-Architected Framework (Reliability Pillar)에서 Multi-AZ는 N+1, Multi-Region은 Active-Active 또는 N+1 구성을 권장합니다.
 > — https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/
@@ -240,6 +240,6 @@ Example:
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

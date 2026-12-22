@@ -104,6 +104,7 @@ interface FastEthernet0/1
 ### 설정 — Cisco IOS
 
 ```
+! encapsulation 줄은 ISL도 지원하는 장비에만 있음 (2960 등은 생략)
 interface GigabitEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
@@ -293,6 +294,7 @@ interface FastEthernet0/1
 ### 설정 — Cisco IOS
 
 ```
+! VTP 1·2에서는 Transparent 모드여야 설정됨 (10절 Tip 6). PVLAN을 지원하지 않는 모델도 있음
 ! Primary VLAN
 vlan 100
  private-vlan primary
@@ -504,6 +506,9 @@ switchport trunk allowed vlan all
 
 ! GOOD: 필요한 VLAN만 명시
 switchport trunk allowed vlan 10,20,30
+
+! 운영 중인 Trunk에 VLAN을 더할 때는 add를 붙임 (없으면 허용 목록 전체가 바뀜)
+switchport trunk allowed vlan add 40
 ```
 
 불필요한 VLAN 트래픽이 Trunk를 통과하면 대역폭 낭비 + 보안 위험.
@@ -614,6 +619,6 @@ interface range FastEthernet0/20-24
 
 **작성일**: 2026-04-24
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

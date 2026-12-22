@@ -173,21 +173,22 @@ s.mount("http://", adapter)
 resp = s.get("https://api.example.com/v1/health", timeout=(3.05, 10))
 ```
 
-| 매개변수                     | 의미 (urllib3 문서 기준)                                               |
-|------------------------------|------------------------------------------------------------------------|
-| `total`                      | 전체 재시도 상한. 다른 횟수보다 우선                                   |
-| `connect`, `read`, `status`  | 오류 종류별 재시도 상한                                                |
-| `backoff_factor`             | 대기 = `backoff_factor * 2 ** (이전 재시도 횟수)`, 기본 0(대기 없음)   |
-| `backoff_max`                | 대기 상한, 기본 120초                                                  |
-| `status_forcelist`           | 재시도할 응답 상태 코드                                                |
-| `allowed_methods`            | 재시도할 메서드. 기본은 멱등 메서드(DELETE·GET·HEAD·OPTIONS·PUT·TRACE) |
-| `respect_retry_after_header` | 413·429·503의 `Retry-After` 헤더를 따름, 기본 True                     |
+| 매개변수                     | 의미 (urllib3 문서 기준)                                                                            |
+|------------------------------|-----------------------------------------------------------------------------------------------------|
+| `total`                      | 전체 재시도 상한. 다른 횟수보다 우선                                                                |
+| `connect`, `read`, `status`  | 오류 종류별 재시도 상한                                                                             |
+| `backoff_factor`             | 대기 = `backoff_factor * 2 ** (이전 재시도 횟수)`(2.x에서 첫 재시도는 대기 없음), 기본 0(대기 없음) |
+| `backoff_max`                | 대기 상한, 기본 120초                                                                               |
+| `status_forcelist`           | 재시도할 응답 상태 코드                                                                             |
+| `allowed_methods`            | 재시도할 메서드. 기본은 멱등 메서드(DELETE·GET·HEAD·OPTIONS·PUT·TRACE)                              |
+| `respect_retry_after_header` | 413·429·503의 `Retry-After` 헤더를 따름, 기본 True                                                  |
 
 판단 기준은 다음과 같습니다.
 
 - 멱등(idempotent)은 같은 요청을 여러 번 보내도 결과가 같다는 뜻입니다. POST처럼 멱등이 아닌 요청은 서버가 처리했는데 응답만 잃은 경우 중복 생성이 생기므로 기본적으로 재시도하지 않습니다. 서버가 멱등 키(idempotency key)를 지원할 때만 POST 재시도를 켭니다.
 - 400·401·403·404는 다시 보내도 결과가 같으므로 재시도 목록에 넣지 않습니다.
 - 백오프(backoff)는 실패할수록 대기를 늘리는 방식입니다. 여러 클라이언트가 동시에 재시도해 서버를 다시 넘어뜨리지 않도록 `backoff_jitter`(무작위 추가 대기)도 고려합니다.
+- 위 설정에서 재시도를 다 쓰면 응답 대신 예외가 납니다. `status_forcelist` 상태 코드는 `requests.exceptions.RetryError`(`raise_on_status=True` 기본), 읽기 timeout 반복은 `ReadTimeout`이 아니라 `ConnectionError`로 올라옵니다. 마지막 응답의 상태 코드를 직접 보려면 `Retry(..., raise_on_status=False)`를 줍니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -232,6 +233,7 @@ export no_proxy="localhost,127.0.0.1,.internal.example.com"
 
 ```python
 import urllib.request
+import requests
 print(urllib.request.getproxies())   # 현재 인식된 프록시 확인
 
 # requests에서 이 요청만 프록시 지정
@@ -290,6 +292,7 @@ def download(url: str, dest: str, sha256: str | None = None) -> None:
 #!/usr/bin/env python3
 """URL 목록의 HTTP 상태와 응답 시간을 점검합니다. 실패가 있으면 종료 코드 1."""
 from concurrent.futures import ThreadPoolExecutor
+import http.client
 import time
 import urllib.error
 import urllib.request
@@ -309,7 +312,7 @@ def check(url: str) -> tuple[str, int | None, float, str]:
             return url, resp.status, time.perf_counter() - start, ""
     except urllib.error.HTTPError as e:
         return url, e.code, time.perf_counter() - start, ""
-    except (urllib.error.URLError, OSError) as e:
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
         return url, None, time.perf_counter() - start, str(getattr(e, "reason", e))
 
 def main() -> int:
@@ -383,6 +386,6 @@ if __name__ == "__main__":
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

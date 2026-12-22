@@ -137,12 +137,12 @@ SELECT * FROM information_schema.innodb_trx;
 
 ### 백업 전략
 
-| 방식          | 도구                              | 특징                     |
-|---------------|-----------------------------------|--------------------------|
-| 논리 백업     | mysqldump, pg_dump                | 이식성 높음, 대용량 느림 |
-| 물리 백업     | Percona XtraBackup, pg_basebackup | 빠름, 온라인 가능        |
-| 스냅샷        | AWS RDS 스냅샷, LVM snapshot      | 즉시 복구 가능           |
-| 바이너리 로그 | binlog + 풀백업                   | Point-in-Time Recovery   |
+| 방식          | 도구                              | 특징                                              |
+|---------------|-----------------------------------|---------------------------------------------------|
+| 논리 백업     | mysqldump, pg_dump                | 이식성 높음, 대용량 느림                          |
+| 물리 백업     | Percona XtraBackup, pg_basebackup | 빠름, 온라인 가능                                 |
+| 스냅샷        | AWS RDS 스냅샷, LVM snapshot      | 빠른 시점 보관, 복구 시간은 방식·크기에 따라 다름 |
+| 바이너리 로그 | binlog + 풀백업                   | Point-in-Time Recovery                            |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -289,6 +289,6 @@ Sharding (수평 확장)
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

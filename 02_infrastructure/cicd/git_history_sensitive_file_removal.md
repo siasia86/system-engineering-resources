@@ -187,6 +187,8 @@ done < /tmp/remove_paths.txt
 
 ### 실행
 
+🟡 `--force`는 '새 클론이 아니면 중단'하는 안전 확인을 끕니다. `filter-repo`는 끝에 작업 트리를 새 이력으로 되돌리므로 커밋하지 않은 변경이 사라질 수 있습니다. 실행 전 `git status --short`가 비어 있는지와 `git stash list`를 확인합니다.
+
 ```bash
 cd "${REPO}"
 git filter-repo --invert-paths --paths-from-file /tmp/remove_paths.txt --force
@@ -279,6 +281,8 @@ git -C "${REPO}" push \
 ```
 
 `--force`는 조건 없이 덮어씁니다. `--force-with-lease`는 원격이 예상값일 때만 진행하므로 동시 변경을 잡아냅니다.
+
+옛 이력을 가리키는 원격 브랜치·태그가 하나라도 남으면 파일은 그대로 받아집니다. 영향받은 브랜치마다 위 명령을 반복하고, 태그도 다시 쓰였으면 `git push --force origin --tags`로 올립니다(원격의 같은 이름 태그를 덮어씀).
 
 ### 새 커밋이 있었다면
 
@@ -667,6 +671,6 @@ PY
 
 **작성일**: 2026-08-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

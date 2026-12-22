@@ -16,6 +16,7 @@ sources:
 ## 1. 판과 일정 (2026-11-27 확인)
 
 - dist index: v26.13.1(2026-11-10, LTS Lithium), v26.13.0(10-28), 27.0.0은 alpha(v27.0.0-alpha.0.2.0, 11-25). 24 계열 최신 LTS v24.22.3(Krypton).
+- 2026-12-22 확인(dist index): v26.15.1(12-17), 보안 릴리스 v26.15.0·v24.24.0·v22.24.0(12-07).
 - Release 일정: 26.x Active LTS(Active 2026-10-28, Maintenance 2027-10-20, 종료 2029-04-30), 24.x Maintenance LTS(종료 2028-04-30), 22.x Maintenance LTS(종료 2027-04-30).
 - `SHASUMS256.txt`에 `node-v26.13.1-linux-x64.tar.xz` sha256 `5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864`.
 

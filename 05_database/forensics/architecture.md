@@ -104,11 +104,11 @@ bintrail status
 
 ### 관리형 DB (RDS, Cloud SQL)
 
-| 플랫폼           | 추가 설정                                                      |
-|------------------|----------------------------------------------------------------|
-| Amazon RDS       | 파라미터 그룹에서 `binlog_format=ROW`, `binlog_row_image=FULL` |
-| Amazon Aurora    | 클러스터 파라미터 그룹 동일                                    |
-| Google Cloud SQL | `--enable-bin-log`(PITR) + `binlog_row_image=full` 플래그      |
+| 플랫폼           | 추가 설정                                                                                            |
+|------------------|------------------------------------------------------------------------------------------------------|
+| Amazon RDS       | 자동 백업 활성화(꺼지면 binlog 없음), 파라미터 그룹에서 `binlog_format=ROW`, `binlog_row_image=FULL` |
+| Amazon Aurora    | 클러스터 파라미터 그룹 동일                                                                          |
+| Google Cloud SQL | `--enable-bin-log`(PITR) + `binlog_row_image=full` 플래그                                            |
 
 복제 프로토콜로 접속하므로 binlog 파일 직접 접근이 불필요합니다. 관리형 DB에서도 동작합니다.
 
@@ -234,7 +234,7 @@ bintrail snapshot --schemas shop
 SET PERSIST binlog_row_metadata = 'FULL';
 ```
 
-이렇게 하면 스키마 변경을 자동 감지하여 corrupt 데이터 인덱싱을 방지합니다.
+RDS·Aurora에서는 `SET PERSIST` 대신 파라미터 그룹에서 설정합니다. 이렇게 하면 스키마 변경을 자동 감지하여 corrupt 데이터 인덱싱을 방지합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -310,6 +310,6 @@ bintrail doctor --index-dsn "..." --retain 30d
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -27,7 +27,7 @@ top
 
 ```bash
 # 기본 패키지
-top + tt mm 
+top    # 실행한 뒤 t 두 번, m 두 번 누름
 ```
 ![top+tt,mm](../../98_image/resource-utilization-monitoring/top_tt_mm.png)
 
@@ -294,7 +294,7 @@ for pid in $(pgrep -x game_server); do echo -1000 | sudo tee /proc/$pid/oom_scor
 - 게임 서버는 동시 접속자 수만큼 소켓 FD를 사용하므로 고갈에 주의해야 합니다.
 ```bash
 # 게임 서버 프로세스의 FD 사용 현황 (PID마다)
-for pid in $(pgrep -x game_server); do echo "$pid $(ls /proc/$pid/fd | wc -l)"; done
+for pid in $(pgrep -x game_server); do echo "$pid $(sudo ls /proc/$pid/fd | wc -l)"; done
 
 # 프로세스별 FD 제한 확인
 for pid in $(pgrep -x game_server); do echo "$pid $(grep 'open files' /proc/$pid/limits)"; done
@@ -396,6 +396,6 @@ zabbix → 30% (10:00에 수집했다면) 또는 95% (10:03에 수집했다면)
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -189,6 +189,8 @@ error_budget_policy:
 groups:
   - name: slo-api
     rules:
+      # 30일 범위는 Prometheus 보존 기간이 30일 이상이어야 함 (기본 15d, --storage.tsdb.retention.time)
+      # 2xx만 성공으로 세면 3xx·4xx 응답도 budget을 소모함. 서버 오류만 실패로 볼 때는 code!~"5.."
       - record: sli:availability:ratio_rate30d
         expr: |
           sum(rate(http_requests_total{code=~"2.."}[30d]))
@@ -218,6 +220,8 @@ groups:
 | 1h     | 14.4x     | 2%/hour          | 빠른 소진, 즉시 대응 |
 | 6h     | 6x        | 5%/6hours        | 중간 속도 소진       |
 | 3d     | 1x        | 10%/3days        | 느린 소진, 모니터링  |
+
+🟡 Workbook의 multiwindow 방식은 긴 창마다 1/12 길이의 짧은 창(1h+5m, 6h+30m, 3d+6h)을 함께 걸어 둘 다 기준을 넘을 때 알립니다. 위 규칙 예시는 1시간 창 하나만 씁니다.
 
 ### OpenSLO 정의
 
@@ -322,6 +326,6 @@ spec:
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

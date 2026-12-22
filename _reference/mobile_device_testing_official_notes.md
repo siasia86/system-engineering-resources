@@ -49,10 +49,10 @@ DeviceFarmer/stf 최신 release는 `v3.9.0`(2026-10-26)입니다(2026-11-09 재�
 
 ## 3. 관리형 서비스
 
-| 서비스            | 공식 확인 내용                                                 |
-|-------------------|----------------------------------------------------------------|
-| AWS Device Farm   | AWS 호스팅 실제 Android·iOS·Web 기기, Appium·XCTest, 병렬 실행 |
-| Firebase Test Lab | 클라우드 실제·가상 Android·iOS 기기, CLI·Game Loop             |
+| 서비스            | 공식 확인 내용                                                    |
+|-------------------|-------------------------------------------------------------------|
+| AWS Device Farm   | AWS 호스팅 실제 Android·iOS·Web 기기, Appium·XCTest, 병렬 실행    |
+| Firebase Test Lab | 클라우드 실제 Android·iOS 기기와 가상 Android 기기, CLI·Game Loop |
 
 AWS Device Farm 문서에는 Device Farm 서비스가 `us-west-2`에서 제공된다고 기재되어 있습니다. AWS 문서는 Android·iOS·Web 테스트, 원격 브라우저 접근, client-side Appium, service-side 병렬 실행을 설명합니다.
 

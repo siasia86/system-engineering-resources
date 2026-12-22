@@ -520,7 +520,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce   # RWO: 단일 노드 읽기/쓰기
-  storageClassName: gp3
+  storageClassName: gp3   # 클러스터에 있는 이름으로 (kubectl get storageclass)
   resources:
     requests:
       storage: 20Gi
@@ -570,6 +570,8 @@ resources:
 ```
 
 ### HPA (Horizontal Pod Autoscaler)
+
+CPU·메모리 지표를 쓰려면 metrics-server가 있어야 하고, 사용률은 대상 Pod의 `requests`를 기준으로 계산합니다.
 
 ```yaml
 apiVersion: autoscaling/v2
@@ -663,7 +665,7 @@ rules:
     verbs: ["get", "list", "watch"]
   - apiGroups: ["apps"]
     resources: ["deployments"]
-    verbs: ["get", "list", "watch", "update", "patch"]
+    verbs: ["get", "list", "watch"]
 ```
 
 ```yaml
@@ -764,7 +766,7 @@ kubectl rollout restart deployment/my-app
 kubectl run debug --image=nicolaka/netshoot -it --rm -- bash
 
 # 실행 중인 Pod에 임시 컨테이너를 붙여 대상 컨테이너의 프로세스 네임스페이스 공유
-kubectl debug -it my-pod --image=busybox --target=my-app
+kubectl debug -it my-pod --image=busybox --target=app
 ```
 
 ### 주의사항
@@ -814,6 +816,6 @@ kubectl debug -it my-pod --image=busybox --target=my-app
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -189,7 +189,7 @@ handle_signal() {
 
 trap 'handle_signal INT' INT
 trap 'handle_signal TERM' TERM
-trap 'echo "Script finished normally"' EXIT
+trap 'echo "Script exiting (exit code: $?)"' EXIT
 
 echo "Running... (Ctrl+C or 'kill $BASHPID' to stop)"
 echo "PID: $$"
@@ -264,23 +264,23 @@ cleanup() {
     fi
 }
 
-trap cleanup EXIT
 trap 'echo "Interrupted by user"; exit 130' INT
 
-# 중복 실행 방지
-if [ -f "$LOCK_FILE" ]; then
+# 중복 실행 방지 (noclobber로 확인과 생성을 한 번에 처리)
+if ! (set -o noclobber; echo $$ > "$LOCK_FILE") 2>/dev/null; then
     echo "Backup already running (lock file exists)"
     exit 1
 fi
 
-touch "$LOCK_FILE"
+# 락을 얻은 뒤에 EXIT trap 등록 (먼저 등록하면 중복 실행 쪽이 실행 중인 쪽의 락을 지움)
+trap cleanup EXIT
 echo "Lock acquired"
 
 echo "Starting backup..."
 echo "   Target: $BACKUP_FILE"
 
 # 백업 실행 (예시)
-mysqldump -u root -p database > "$BACKUP_FILE" 2>/dev/null || {
+mysqldump -u root -p database > "$BACKUP_FILE" || {
     echo "mysqldump failed"
     exit 1
 }
@@ -321,7 +321,7 @@ error_handler() {
 trap 'error_handler $LINENO "$BASH_COMMAND" $?' ERR
 
 echo "Step 1: Creating directory"
-mkdir /tmp/test_dir
+mkdir -p /tmp/test_dir
 
 echo "Step 2: Writing file"
 echo "data" > /tmp/test_dir/file.txt
@@ -346,16 +346,14 @@ cleanup() {
     echo "Lock released"
 }
 
-trap cleanup EXIT
-
-# 이미 실행 중인지 확인
-if [ -f "$LOCK_FILE" ]; then
+# 락 파일 생성 (noclobber로 확인과 생성을 한 번에 처리)
+if ! (set -o noclobber; echo $$ > "$LOCK_FILE") 2>/dev/null; then
     echo "Script is already running"
     exit 1
 fi
 
-# 락 파일 생성
-echo $$ > "$LOCK_FILE"
+# 락을 얻은 뒤에 trap 등록 (먼저 등록하면 중복 실행 쪽이 실행 중인 쪽의 락을 지움)
+trap cleanup EXIT
 echo "Lock acquired (PID: $$)"
 
 # 실제 작업
@@ -640,17 +638,17 @@ error_handler() {
 }
 
 # Trap 설정
-trap cleanup EXIT
 trap 'error_handler $LINENO "$BASH_COMMAND"' ERR
 trap 'log_warn "Interrupted by user"; exit 130' INT TERM
 
-# 중복 실행 방지
-if [ -f "$LOCK_FILE" ]; then
+# 중복 실행 방지 (noclobber로 확인과 생성을 한 번에 처리)
+if ! (set -o noclobber; echo $$ > "$LOCK_FILE") 2>/dev/null; then
     log_error "Script is already running"
     exit 1
 fi
 
-echo $$ > "$LOCK_FILE"
+# 락을 얻은 뒤에 EXIT trap 등록 (먼저 등록하면 중복 실행 쪽이 실행 중인 쪽의 락을 지움)
+trap cleanup EXIT
 
 # 임시 디렉토리 생성
 TEMP_DIR=$(mktemp -d)
@@ -750,8 +748,12 @@ handle_exit() {
     echo "Cleaning up..."
 }
 
-# 여러 시그널에 동일한 핸들러 적용
-trap handle_exit EXIT INT TERM HUP
+# 정리는 EXIT 한 곳에서 하고, 시그널 trap은 exit만 호출
+# (INT·TERM·HUP trap에서 exit하지 않으면 핸들러를 실행한 뒤 스크립트가 계속 진행)
+trap handle_exit EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 echo "Running... (Ctrl+C to stop)"
 sleep 30
@@ -910,7 +912,7 @@ false  # ERR trap 실행 후 스크립트 종료
 set -euo pipefail
 
 BACKUP_DIR=""
-ORIGINAL_FILE=""
+BACKUP_DONE=false
 
 rollback() {
     local exit_code=$?
@@ -918,9 +920,9 @@ rollback() {
     if [ $exit_code -ne 0 ]; then
         echo "Operation failed! Rolling back..."
         
-        if [ -n "$BACKUP_DIR" ] && [ -d "$BACKUP_DIR" ]; then
+        if [ "$BACKUP_DONE" = true ]; then   # 백업이 끝까지 된 경우에만 복원
             echo "  Restoring from backup..."
-            cp -r "$BACKUP_DIR"/* /target/dir/
+            cp -a "$BACKUP_DIR"/. /target/dir/   # 작업 중 새로 생긴 파일은 남음
             rm -rf "$BACKUP_DIR"
             echo "  OK Rollback completed"
         fi
@@ -936,7 +938,8 @@ trap rollback EXIT
 # 백업 생성
 BACKUP_DIR=$(mktemp -d)
 echo "Creating backup..."
-cp -r /target/dir/* "$BACKUP_DIR/"
+cp -a /target/dir/. "$BACKUP_DIR/"    # 숨김 파일·권한까지 복사
+BACKUP_DONE=true
 
 # 위험한 작업 수행
 echo "Performing operation..."
@@ -1410,7 +1413,9 @@ cleanup_connections() {
     done
 }
 
-trap cleanup_connections EXIT INT TERM
+trap cleanup_connections EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # SSH 터널 생성
 ssh -N -L 8080:localhost:80 server1 &  # -f를 함께 쓰면 $!가 실제 터널 PID와 달라짐
@@ -1476,7 +1481,9 @@ cleanup() {
     echo "All jobs stopped"
 }
 
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT    # 여기서 exit하지 않으면 정리 뒤에도 스크립트가 계속 진행
+trap 'exit 143' TERM
 
 # 병렬 작업 시작
 for i in {1..5}; do
@@ -1519,8 +1526,9 @@ rollback_config() {
 trap rollback_config ERR
 
 # 설정 백업
-CONFIG_BACKUP="${CONFIG_FILE}.backup.$$"
-cp "$CONFIG_FILE" "$CONFIG_BACKUP"
+backup="${CONFIG_FILE}.backup.$$"
+cp -p "$CONFIG_FILE" "$backup" || exit 1
+CONFIG_BACKUP="$backup"   # 복사가 성공한 뒤에만 지정 (불완전한 백업으로 원본을 덮지 않음)
 
 # 설정 수정
 echo "new_setting=value" >> "$CONFIG_FILE"
@@ -1626,6 +1634,6 @@ done
 
 **작성일**: 2026-04-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

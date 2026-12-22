@@ -137,7 +137,7 @@ systemctl reload apache2    # 무중단 설정 재로드
 `at` 명령어로 등록된 일회성 작업을 지정된 시간에 실행합니다. `cron`이 반복 작업을 처리하는 것과 달리 단발성 예약 실행에 사용합니다.
 
 ```bash
-echo "reboot" | at 02:00        # 새벽 2시에 재부팅 예약
+echo "/usr/local/bin/backup.sh" | at 02:00   # 새벽 2시에 한 번 실행
 atq                             # 예약된 작업 목록
 atrm <job_id>                   # 예약 취소
 ```
@@ -152,7 +152,7 @@ DB 쿼리 결과, 세션, API 응답 등을 메모리에 저장하여 반복 요
 - `-l 127.0.0.1` 옵션으로 로컬호스트만 바인딩 권장
 
 ```bash
-echo "stats" | nc 127.0.0.1 11211   # 통계 확인
+printf 'stats\r\nquit\r\n' | nc 127.0.0.1 11211   # 통계 확인 (quit으로 연결 종료)
 ```
 
 ---
@@ -210,7 +210,7 @@ nginx -s reload     # 무중단 설정 재로드
 
 ### `packagekitd` — 패키지 관리 추상화 데몬
 
-apt, yum 등 배포판별 패키지 관리자를 통합된 인터페이스로 제공합니다. GNOME Software, unattended-upgrades 등이 사용합니다.
+apt, yum 등 배포판별 패키지 관리자를 통합된 인터페이스로 제공합니다. GNOME Software 등이 사용합니다.
 
 ---
 
@@ -347,6 +347,6 @@ vnstat -d                   # 일별 통계
 
 **작성일**: 2026-05-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

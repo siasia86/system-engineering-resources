@@ -163,8 +163,8 @@ lsof -i @example.com
 ### 예제 1: 포트 사용 프로세스 찾기
 
 ```bash
-# 80 포트 사용 프로세스
-lsof -i :80
+# 80 포트 사용 프로세스 (sudo 없이 실행하면 다른 사용자의 프로세스는 오류 없이 빠짐)
+sudo lsof -i :80
 
 # 출력:
 # COMMAND  PID   USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
@@ -235,7 +235,7 @@ lsof +D /mnt/data
 # COMMAND  PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
 # bash    1234 user  cwd    DIR    8,2     4096    2 /mnt/data
 
-# 프로세스 종료 후 언마운트
+# 사용 중인 프로세스를 정리한 뒤 언마운트 (위처럼 cwd만 잡은 대화형 bash는 SIGTERM을 무시하므로 그 쉘에서 cd /)
 kill 1234
 umount /mnt/data
 ```
@@ -321,7 +321,7 @@ lsof -i -a -c nginx
 
 ```bash
 # 의심스러운 연결
-lsof -i -s TCP:ESTABLISHED | grep -v "known_ips"
+sudo lsof -nP -i -s TCP:ESTABLISHED | grep -vFf known_ips.txt   # known_ips.txt: 정상 상대 IP를 한 줄에 하나씩 (빈 줄 없이)
 
 # root가 연 파일
 lsof -u root
@@ -330,12 +330,12 @@ lsof -u root
 ### 5. 성능 모니터링
 
 ```bash
-# 파일 디스크립터 개수
-lsof -p <PID> | wc -l
+# 파일 디스크립터 개수 (lsof -p의 줄 수에는 cwd·txt·mem 항목과 머리글이 섞임)
+sudo ls /proc/<PID>/fd | wc -l
 
 # 프로세스별 FD 사용
 for pid in $(pgrep myapp); do
-    echo "PID $pid: $(lsof -p $pid | wc -l) FDs"
+    echo "PID $pid: $(sudo ls /proc/$pid/fd | wc -l) FDs"
 done
 ```
 
@@ -367,10 +367,10 @@ lsof -i | grep TCP
 lsof | awk '{print $2, $9}'
 
 # 큰 파일만
-lsof | awk '$7 > 1000000 {print $2, $9, $7}'
+lsof | awk '$7 ~ /^[0-9]+$/ && $7 > 1000000 {print $2, $9, $7}'
 
-# 포트별 개수
-lsof -i | awk '{print $9}' | sort | uniq -c
+# 로컬 포트별 개수
+sudo lsof -nP -i | awk 'NR>1 {split($9, a, "->"); sub(/.*:/, "", a[1]); print a[1]}' | sort | uniq -c
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -434,6 +434,7 @@ if [ -z "$PORT" ]; then
     exit 1
 fi
 
+# 다른 사용자의 소켓까지 보려면 sudo로 실행 (아니면 사용 중이어도 free로 나옴)
 PID=$(lsof -t -i :$PORT)
 
 if [ -z "$PID" ]; then
@@ -557,6 +558,6 @@ done
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

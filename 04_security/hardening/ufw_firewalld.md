@@ -54,7 +54,7 @@ sudo ufw allow 80,443/tcp               # 웹
 sudo ufw allow from 192.0.2.0/24 to any port 5432 proto tcp   # DB는 특정 대역만
 sudo ufw enable
 sudo ufw status numbered
-sudo ufw delete 3                       # 3번 규칙 삭제
+sudo ufw delete 3                       # 예: 아래 출력의 [3](DB 규칙)을 지움. 지울 때만 실행
 sudo ufw logging on                     # 차단 기록 (/var/log/ufw.log)
 ```
 
@@ -99,14 +99,14 @@ sudo firewall-cmd --zone=public --list-all
 
 ## 5. 명령 대응표
 
-| 작업             | ufw                           | firewalld                                       |
-|------------------|-------------------------------|-------------------------------------------------|
-| 상태             | `ufw status verbose`          | `firewall-cmd --state`, `--list-all`            |
-| 포트 허용        | `ufw allow 8080/tcp`          | `firewall-cmd --add-port=8080/tcp --permanent`  |
-| 서비스 허용      | `ufw allow OpenSSH`           | `firewall-cmd --add-service=ssh --permanent`    |
-| 특정 출발지 허용 | `ufw allow from 192.0.2.0/24` | rich rule 또는 `--zone=trusted --add-source=`   |
-| 규칙 삭제        | `ufw delete <번호>`           | `--remove-port`·`--remove-service` + `--reload` |
-| 끄기             | `ufw disable`                 | `systemctl stop firewalld`                      |
+| 작업             | ufw                           | firewalld                                                     |
+|------------------|-------------------------------|---------------------------------------------------------------|
+| 상태             | `ufw status verbose`          | `firewall-cmd --state`, `--list-all`                          |
+| 포트 허용        | `ufw allow 8080/tcp`          | `firewall-cmd --add-port=8080/tcp --permanent`                |
+| 서비스 허용      | `ufw allow OpenSSH`           | `firewall-cmd --add-service=ssh --permanent`                  |
+| 특정 출발지 허용 | `ufw allow from 192.0.2.0/24` | rich rule 또는 `--zone=trusted --add-source=`                 |
+| 규칙 삭제        | `ufw delete <번호>`           | `--remove-port`·`--remove-service` `--permanent` + `--reload` |
+| 끄기             | `ufw disable`                 | `systemctl disable --now firewalld`                           |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -114,14 +114,14 @@ sudo firewall-cmd --zone=public --list-all
 
 ## 6. 검증
 
-| 순서 | 확인 내용      | 명령                                                 | 기대 결과            |
-|------|----------------|------------------------------------------------------|----------------------|
-| 1    | 활성 상태      | `ufw status` / `firewall-cmd --state`                | `active` / `running` |
-| 2    | 규칙 목록      | `ufw status numbered` / `firewall-cmd --list-all`    | 의도한 포트·출발지만 |
-| 3    | 재부팅 후 유지 | 재부팅 뒤 2번 다시 실행                              | 같은 규칙            |
-| 4    | 허용 포트 도달 | 다른 PC에서 `nmap -sT -p 22,80 <서버>`               | `open`               |
-| 5    | 차단 포트      | 다른 PC에서 `nmap -sT -p 5432 <서버>` (허용 대역 밖) | `filtered`           |
-| 6    | 새 SSH 세션    | 활성화 뒤 새 터미널로 `ssh`                          | 접속됨               |
+| 순서 | 확인 내용      | 명령                                                         | 기대 결과            |
+|------|----------------|--------------------------------------------------------------|----------------------|
+| 1    | 활성 상태      | `ufw status` / `firewall-cmd --state`                        | `active` / `running` |
+| 2    | 규칙 목록      | `ufw status numbered` / `firewall-cmd --list-all`            | 의도한 포트·출발지만 |
+| 3    | 재부팅 후 유지 | 재부팅 뒤 2번 다시 실행                                      | 같은 규칙            |
+| 4    | 허용 포트 도달 | 다른 PC에서 `nmap -sT -p 22,80 <서버>` (서비스 수신 중일 때) | `open`               |
+| 5    | 차단 포트      | 다른 PC에서 `nmap -sT -p 5432 <서버>` (허용 대역 밖)         | `filtered`           |
+| 6    | 새 SSH 세션    | 활성화 뒤 새 터미널로 `ssh`                                  | 접속됨               |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -171,6 +171,6 @@ sudo firewall-cmd --zone=public --list-all
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

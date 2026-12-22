@@ -67,6 +67,7 @@ unset token
 pass show test/registry | docker login -u ci-user --password-stdin registry.example.com
 
 # 4) curl: 인증 정보를 설정 파일 형식으로 표준 입력에 전달
+api_user=ci-user   # 사용자 이름은 비밀이 아님
 printf 'user = "%s:%s"\n' "$api_user" "$(pass show test/api)" | curl -sS -K - https://api.example.com/v1/items
 
 # 5) 임시 파일이 꼭 필요하면 소유자 전용으로 만들고 반드시 지움
@@ -208,6 +209,6 @@ repos:
 
 **작성일**: 2026-12-01
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

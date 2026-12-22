@@ -101,8 +101,7 @@ services:
     image: confluentinc/cp-kafka:8.1.3
     hostname: kafka
     ports:
-      - "9092:9092"
-      - "9093:9093"
+      - "127.0.0.1:9092:9092"   # 인증 없는 PLAINTEXT라 로컬에만 공개 (controller 9093은 게시하지 않음)
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -122,7 +121,7 @@ services:
   kafka-ui:
     image: ghcr.io/kafbat/kafka-ui:latest   # provectuslabs/kafka-ui는 갱신 중단, 후속 fork
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"   # Kafka UI는 로그인 설정이 없어 로컬에만 공개
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
@@ -147,7 +146,7 @@ log.dirs=/var/lib/kafka/data
 num.partitions=3
 default.replication.factor=3
 
-# 메시지 보존: 7일 / 100GB / 세그먼트 1GB (properties는 줄 끝 주석을 값으로 읽음)
+# 메시지 보존: 7일 / 파티션당 100GB / 세그먼트 1GB (properties는 줄 끝 주석을 값으로 읽음)
 log.retention.hours=168
 log.retention.bytes=107374182400
 log.segment.bytes=1073741824
@@ -243,7 +242,7 @@ kafka-consumer-groups.sh --bootstrap-server localhost:9092 \
   --describe \
   --group my-consumer-group
 
-# 오프셋 리셋 (처음부터 재처리)
+# 오프셋 리셋 (처음부터 재처리) — 그룹의 Consumer를 모두 멈춘 뒤 실행, --execute 대신 --dry-run으로 먼저 확인
 kafka-consumer-groups.sh --bootstrap-server localhost:9092 \
   --group my-consumer-group \
   --topic my-topic \
@@ -315,7 +314,7 @@ consumer = Consumer({
     'bootstrap.servers': 'localhost:9092',
     'group.id': 'my-consumer-group',
     'auto.offset.reset': 'earliest',   # earliest | latest
-    'enable.auto.commit': False,        # 수동 커밋 (정확한 처리 보장)
+    'enable.auto.commit': False,        # 처리 후 수동 커밋 (at-least-once, 중복 처리 가능)
     'max.poll.interval.ms': 300000,
 })
 
@@ -365,7 +364,7 @@ finally:
 파티션 수 = max(처리량 목표 / 단일 파티션 처리량, Consumer 수)
 ```
 
-- 파티션 수는 늘릴 수 있지만 줄일 수 없습니다.
+- 파티션 수는 늘릴 수 있지만 줄일 수 없습니다. 늘리면 키와 파티션의 대응이 바뀌어, 늘리기 전후의 같은 키 순서는 보장되지 않습니다.
 - 파티션 수 > Consumer 수이면 일부 Consumer가 여러 파티션을 처리합니다.
 - 파티션 수 < Consumer 수이면 일부 Consumer가 유휴 상태가 됩니다.
 
@@ -475,8 +474,10 @@ kafka:
   volumes:
     - ./jmx-exporter:/opt/jmx-exporter:ro
   ports:
-    - "7071:7071"   # Prometheus가 http://kafka:7071/metrics 수집
+    - "127.0.0.1:7071:7071"   # 같은 Compose 네트워크의 Prometheus는 게시 없이 http://kafka:7071/metrics 수집
 ```
+
+`KAFKA_OPTS`는 컨테이너 안의 CLI 도구에도 적용되어, agent를 설정한 뒤에는 `kafka-topics` 등이 7071 포트 충돌(`Address already in use`)로 실패합니다. `docker compose exec -e KAFKA_OPTS= kafka kafka-topics ...`처럼 비우고 실행합니다.
 
 🟡 별도 프로세스로 도는 standalone exporter는 브로커의 원격 JMX(RMI) 포트(`KAFKA_JMX_PORT`)에 접속해야 합니다. 원격 JMX 포트를 인증·TLS 없이 열면 JMX를 통해 MBean 조작이 가능하므로, 원격 JVM을 꼭 수집해야 할 때만 쓰고 JMX 인증·SSL과 네트워크 제한을 함께 적용합니다.
 
@@ -490,7 +491,7 @@ kafka-configs.sh --bootstrap-server localhost:9092 \
   --entity-name my-topic \
   --add-config retention.ms=86400000
 
-# 크기 기반 보존 (10GB)
+# 크기 기반 보존 (파티션당 10GB, 토픽 전체는 파티션 수만큼)
 kafka-configs.sh --bootstrap-server localhost:9092 \
   --alter \
   --entity-type topics \
@@ -502,6 +503,8 @@ kafka-configs.sh --bootstrap-server localhost:9092 \
 
 ```bash
 # 파티션 재분배 계획 생성
+# topics.json 예: {"version":1,"topics":[{"topic":"my-topic"}]}
+# 출력의 'Proposed partition reassignment configuration' JSON을 reassignment.json으로 저장 (현재 배치 JSON은 되돌리기용으로 보관)
 kafka-reassign-partitions.sh \
   --bootstrap-server localhost:9092 \
   --topics-to-move-json-file topics.json \
@@ -602,6 +605,6 @@ except Exception as e:
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

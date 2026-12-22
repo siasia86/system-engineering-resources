@@ -82,7 +82,8 @@ sudo systemctl enable --now elasticsearch
 sudo systemctl status elasticsearch --no-pager | head -5
 
 # HTTPS + 인증 (8.x부터 기본)
-curl -s --cacert /etc/elasticsearch/certs/http_ca.crt \
+# /etc/elasticsearch는 root·elasticsearch만 읽을 수 있어 sudo 필요
+sudo curl -s --cacert /etc/elasticsearch/certs/http_ca.crt \
     -u elastic \
     https://localhost:9200
 # -u에 사용자만 주면 curl이 비밀번호를 입력받음 (명령줄에 쓰면 셸 기록·ps에 남음)
@@ -143,7 +144,7 @@ sudo /usr/share/elasticsearch/bin/elasticsearch-create-enrollment-token -s kiban
 
 ```bash
 # 8.x부터 기본적으로 TLS + 인증 활성화
-grep -E "xpack.security|xpack.security.http.ssl" /etc/elasticsearch/elasticsearch.yml
+sudo grep -E "xpack.security|xpack.security.http.ssl" /etc/elasticsearch/elasticsearch.yml
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -157,14 +158,18 @@ sudo vi /etc/elasticsearch/elasticsearch.yml
 ```
 
 ```yaml
+# 패키지 설치본에는 path.data·path.logs·xpack.security.enabled 등이 이미 있습니다.
+# 같은 키를 덧붙이면 기동에 실패하므로 있는 줄의 값을 고칩니다
+
 # 클러스터
 cluster.name: my-cluster
 node.name: node-1
 
 # 네트워크
-# 기본값은 루프백(localhost)만 허용. 원격 접속이 필요할 때만 서버 사설 IP를 지정하고,
-# 0.0.0.0은 방화벽으로 접근 대상을 제한하고 TLS·인증이 켜진 것을 확인한 뒤에만 씁니다
-network.host: 0.0.0.0
+# network.host 기본값은 루프백이지만, 패키지 자동 구성은 http.host: 0.0.0.0을 넣어
+# HTTP(9200)를 모든 인터페이스에 엽니다. 로컬만 받으려면 그 줄을 127.0.0.1로 바꿉니다.
+# 원격 노드 연결이 필요할 때만 서버 사설 IP를 지정합니다 (방화벽으로 접근 대상 제한)
+# network.host: 10.0.1.10
 http.port: 9200
 
 # 경로
@@ -195,6 +200,10 @@ sudo vi /etc/elasticsearch/jvm.options.d/heap.options
 ```
 
 ```bash
+# bootstrap.memory_lock: true를 쓰면 편집기에 아래 두 줄을 넣어 메모리 잠금을 허용
+#   [Service]
+#   LimitMEMLOCK=infinity
+sudo systemctl edit elasticsearch
 sudo systemctl restart elasticsearch
 ```
 
@@ -207,7 +216,9 @@ sudo systemctl restart elasticsearch
 ```bash
 # 환경 변수 설정 (편의)
 ES_URL="https://localhost:9200"
-ES_CERT="/etc/elasticsearch/certs/http_ca.crt"
+# 일반 사용자는 /etc/elasticsearch를 읽을 수 없으므로 CA 인증서(공개 정보)를 홈에 복사
+sudo install -m 644 /etc/elasticsearch/certs/http_ca.crt "$HOME/es_http_ca.crt"
+ES_CERT="$HOME/es_http_ca.crt"
 ES_NETRC="$HOME/.es_netrc"
 
 # 비밀번호는 권한 600 netrc 파일에 두고 --netrc-file로 읽음
@@ -325,6 +336,8 @@ docker compose up -d
 # 비밀번호가 curl 인자(프로세스 목록)에 남지 않도록 netrc 파일과 표준 입력으로 넘깁니다
 set -a; . ./.env; set +a
 ( umask 077; printf 'machine 127.0.0.1 login elastic password %s\n' "$ELASTIC_PASSWORD" > ./.es_netrc )
+# 기동까지 수십 초가 걸리므로 응답할 때까지 대기 (바로 요청하면 조용히 실패함)
+until curl -sf --netrc-file ./.es_netrc http://127.0.0.1:9200/_cluster/health >/dev/null; do sleep 5; done
 printf '{"password":"%s"}' "$KIBANA_PASSWORD" | \
     curl -s --netrc-file ./.es_netrc -X POST "http://127.0.0.1:9200/_security/user/kibana_system/_password" \
     -H 'Content-Type: application/json' --data-binary @-
@@ -343,7 +356,7 @@ docker compose restart kibana
 
 ### Tip 1: 인덱스 수명 주기 관리 (ILM)
 
-로그 인덱스는 ILM으로 자동 롤오버/삭제 설정을 권장합니다.
+로그 인덱스는 ILM으로 자동 롤오버/삭제 설정을 권장합니다. 정책은 만들기만 해서는 적용되지 않으며, 인덱스 템플릿의 `index.lifecycle.name`에 지정하고 rollover 대상은 data stream(또는 rollover alias)이어야 합니다.
 
 ```bash
 # ILM 정책 생성 (30일 후 삭제)
@@ -449,6 +462,6 @@ curl -s --cacert "$ES_CERT" --netrc-file "$ES_NETRC" "$ES_URL/_cluster/health?pr
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -22,6 +22,7 @@ sources:
 - Puppet 블로그(2024-11-07, "early 2025" 계획): 새 바이너리·패키지는 "a private, hardened, and controlled location". "There will be no license changes for the open source version of Puppet."(Apache 2.0). 개발자는 "free access to our hardened Puppet releases (up to 25 nodes)", 그 이상은 상용 라이선스.
 - Puppet Core 제품 페이지: "a hardened, vendor-backed version of Puppet", "free Developer License for use on up to 25 nodes".
 - GitHub `puppetlabs/puppet`: 마지막 커밋 2024-12-11, 마지막 릴리스 8.10.0·7.34.0(2024-10-22), 라이선스 Apache-2.0.
+- Puppet Core Developer Program License Agreement 2.1절(2026-12-22 확인): "non-commercial" 라이선스이며 모듈 개발·시험 목적. 운영 사용 권리를 주지 않음.
 - Puppet Core의 현재 판은 확인하지 않음(미확인).
 
 ## 2. OpenVox

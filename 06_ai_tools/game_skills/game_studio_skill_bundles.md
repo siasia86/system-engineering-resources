@@ -223,6 +223,7 @@ Unity·Unreal·Godot·HTML/JS용 게임 개발 scaffold입니다. 규칙·agent�
 
 ```bash
 git clone https://github.com/MRCalderon3D/everything-game-dev-code.git
+cd everything-game-dev-code
 npm run setup:hooks
 ```
 
@@ -375,6 +376,6 @@ GAT workflow의 현황판 명령입니다. 기획 단계(브레인스토밍 → 
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -67,13 +67,13 @@ Get-Counter @(
 
 ### 주요 카운터
 
-| 카운터                                              | 설명                | 정상           | 경고              | 위험           |
-|-----------------------------------------------------|---------------------|----------------|-------------------|----------------|
-| `\Memory\Available MBytes`                          | 사용 가능 메모리    | > 2048MB       | 1024~2048MB       | < 1024MB       |
-| `\Memory\% Committed Bytes In Use`                  | 커밋 사용률         | < 80%          | 80~90%            | > 90%          |
-| `\Memory\Pages Input/sec`                           | 페이지 인풋         | < 10 (1hr avg) | —                 | > 10 (1hr avg) |
-| `\Memory\Pool Nonpaged Bytes`                       | 비페이징 풀         | 모니터링       | 증가 추세 시 주의 | leak 의심      |
-| `\Hyper-V Dynamic Memory Balancer\Available Memory` | Hyper-V 가용 메모리 | > 5% 총 RAM    | —                 | < 5%           |
+| 카운터                                                 | 설명                | 정상           | 경고              | 위험           |
+|--------------------------------------------------------|---------------------|----------------|-------------------|----------------|
+| `\Memory\Available MBytes`                             | 사용 가능 메모리    | > 2048MB       | 1024~2048MB       | < 1024MB       |
+| `\Memory\% Committed Bytes In Use`                     | 커밋 사용률         | < 80%          | 80~90%            | > 90%          |
+| `\Memory\Pages Input/sec`                              | 페이지 인풋         | < 10 (1hr avg) | —                 | > 10 (1hr avg) |
+| `\Memory\Pool Nonpaged Bytes`                          | 비페이징 풀         | 모니터링       | 증가 추세 시 주의 | leak 의심      |
+| `\Hyper-V Dynamic Memory Balancer(*)\Available Memory` | Hyper-V 가용 메모리 | > 5% 총 RAM    | —                 | < 5%           |
 
 ### 명령어
 

@@ -55,7 +55,7 @@ tasks:
     notify: restart nginx              # handler 호출
     ignore_errors: true                # 실패 무시
     changed_when: false                # changed 상태 강제 설정
-    failed_when: result.rc != 0        # 실패 조건 커스텀
+    failed_when: result.rc | default(0) != 0   # 실패 조건 커스텀
     tags: install                      # 태그 (--tags 옵션으로 선택 실행)
     timeout: 30                        # task 타임아웃 (초)
     vars:                              # task 범위 변수
@@ -333,6 +333,6 @@ ansible all -m ansible.builtin.service -a "name=nginx state=restarted"
 
 **작성일**: 2026-05-19
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

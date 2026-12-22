@@ -190,12 +190,13 @@ export BAO_ADDR=http://127.0.0.1:8200/
 bao login            # 위의 dev root token 입력
 
 # 3) KV에 넣고 읽기 (값은 표준 입력으로 받아 셸 기록에 남기지 않음)
-bao kv put -mount=secret app-config password=-
+# 터미널에서 Enter·Ctrl+D로 직접 넣으면 줄바꿈까지 저장되므로 read로 받아 넘김
+read -rsp 'Password: ' PW; echo; printf '%s' "$PW" | bao kv put -mount=secret app-config password=-; unset PW
 bao kv get -mount=secret -field=password app-config
 
 # 4) userpass 인증 켜기
 bao auth enable userpass
-bao write auth/userpass/users/<user-name> password=-
+read -rsp 'Password: ' PW; echo; printf '%s' "$PW" | bao write auth/userpass/users/<user-name> password=-; unset PW
 ```
 
 - 값을 명령 인자로 넘기지 않고 `-`(표준 입력)로 받습니다. 인자는 셸 기록과 프로세스 목록에 남습니다([스크립트의 비밀 값 처리](secret_safe_script_patterns.md)).
@@ -221,7 +222,7 @@ bao write auth/userpass/users/<user-name> password=-
 
 1. 전체 Raft 스냅숏과 설정 파일을 백업하고, 복원 시험을 먼저 합니다.
 2. 쓰는 Auth Method·Secret Engine이 OpenBao 본체에 있는지 [3절](#3-vault와-달라진-점)과 대조합니다. 없는 플러그인의 mount는 건너뛰어지므로 외부 플러그인을 준비하거나 `bao secrets disable`·`bao auth disable`로 정리합니다.
-3. Follower 노드를 하나씩 OpenBao로 바꿉니다: `bao operator raft join`, `bao operator unseal`, `bao operator raft list-peers`로 확인.
+3. Follower 노드를 하나씩 바꿉니다. Vault를 멈추고 OpenBao를 새 저장 경로(권장)로 시작한 뒤(`disable_mlock` 설정은 제거) `bao operator raft join`, `bao operator unseal`을 실행하고, `bao operator raft list-peers`에서 Voter가 `true`가 된 것을 확인하고 다음 노드로 넘어갑니다.
 4. 마지막으로 Leader를 step-down한 뒤 바꿉니다.
 5. 클라이언트의 명령을 `vault`에서 `bao`로 바꾸고, 환경 변수는 `BAO_`로 옮깁니다(전환 기간에는 `VAULT_`도 읽음).
 
@@ -303,6 +304,6 @@ bao write auth/userpass/users/<user-name> password=-
 
 **작성일**: 2026-12-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

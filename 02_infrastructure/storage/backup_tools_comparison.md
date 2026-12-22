@@ -93,7 +93,7 @@
 `rsync`는 백업 제품이라기보다 파일 목록 비교와 차등 전송을 담당하는 기반 도구입니다.
 
 ```bash
-rsync -aHAX --delete --dry-run \
+rsync -aHAX --delete --dry-run --itemize-changes \
   /srv/source/ \
   backup.example.com:/srv/target/
 ```
@@ -150,6 +150,7 @@ backup.2  더 이전 Snapshot
 ```
 
 ```bash
+# daily·weekly는 rsnapshot.conf의 retain 이름이어야 함(기본 예시 설정은 alpha·beta·gamma)
 rsnapshot configtest
 rsnapshot daily
 rsnapshot weekly
@@ -193,6 +194,8 @@ BorgBackup은 Dedup·압축·인증 암호화를 사용하는 Archive 도구입�
 대표적인 흐름은 다음과 같습니다.
 
 ```bash
+borg init --encryption=repokey /backup/repository   # 최초 1회 (1.x)
+
 borg create --stats \
   /backup/repository::'{hostname}-{now}' \
   /etc /srv/application
@@ -585,6 +588,6 @@ S3 Versioning·IAM·Immutable 보존
 
 **작성일**: 2026-09-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

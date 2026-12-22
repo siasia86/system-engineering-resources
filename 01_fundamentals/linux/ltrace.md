@@ -706,7 +706,7 @@ ltrace -e 'malloc+calloc+realloc+free' -o mem.log myapp
 grep malloc mem.log | wc -l  # 할당 횟수
 grep free mem.log | wc -l    # 해제 횟수
 
-# 할당 > 해제 → 메모리 누수!
+# 할당 > 해제 → 누수 후보 (종료 때 해제하지 않는 메모리도 있으므로 valgrind로 확인)
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -757,7 +757,7 @@ sudo ltrace -p <PID>
 cat /proc/sys/kernel/yama/ptrace_scope
 # 1 = 제한됨
 
-# 임시 해제 (주의!)
+# sudo로 붙으면 값을 바꿀 필요가 없음(값 3 제외). 바꿨다면 끝난 뒤 원래 값(Ubuntu 기본 1)으로 되돌림
 echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
 ```
 
@@ -921,6 +921,6 @@ ltrace -c -p <PID>
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

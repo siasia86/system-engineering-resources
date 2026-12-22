@@ -49,7 +49,7 @@
 ## 4. 2차원 배열
 
 ```
-Row-major (C/Python):               Column-major (Fortran):
+Row-major (C/NumPy):                Column-major (Fortran):
 ┌───┬───┬───┐                      ┌───┬───┬───┐                       
 │ 1 │ 2 │ 3 │  → Memory: 1 2 3     │ 1 │ 2 │ 3 │  → Memory: 1 4 2 5 3 6
 ├───┼───┼───┤             4 5 6    ├───┼───┼───┤                       
@@ -204,6 +204,6 @@ def rotate(nums, k):
 
 **작성일**: 2026-04-04
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -52,36 +52,36 @@
 
 ### 4xx — Client Error
 
-| 코드 | 이름                        | 설명                                  |
-|------|-----------------------------|---------------------------------------|
-| 400  | Bad Request                 | 잘못된 요청 문법                      |
-| 401  | Unauthorized                | 인증 필요 (미인증)                    |
-| 402  | Payment Required            | 결제 필요 (예약됨)                    |
-| 403  | Forbidden                   | 권한 없음 (인증됐지만 접근 불가)      |
-| 404  | Not Found                   | 리소스 없음                           |
-| 405  | Method Not Allowed          | 허용되지 않는 HTTP 메서드             |
-| 406  | Not Acceptable              | Accept 헤더 조건 불충족               |
-| 407  | Proxy Auth Required         | 프록시 인증 필요                      |
-| 408  | Request Timeout             | 요청 시간 초과                        |
-| 409  | Conflict                    | 리소스 충돌 (중복 등)                 |
-| 410  | Gone                        | 리소스 영구 삭제됨                    |
-| 411  | Length Required             | Content-Length 헤더 필요              |
-| 412  | Precondition Failed         | 조건부 요청 실패                      |
-| 413  | Content Too Large           | 요청 본문이 너무 큼                   |
-| 414  | URI Too Long                | URI가 너무 김                         |
-| 415  | Unsupported Media Type      | 지원하지 않는 Content-Type            |
-| 416  | Range Not Satisfiable       | 요청 범위 처리 불가                   |
-| 417  | Expectation Failed          | Expect 헤더 조건 불충족               |
-| 421  | Misdirected Request         | 잘못된 서버로 요청                    |
-| 422  | Unprocessable Content       | 문법은 맞지만 처리 불가 (유효성 오류) |
-| 423  | Locked                      | 리소스 잠김 (WebDAV)                  |
-| 424  | Failed Dependency           | 이전 요청 실패로 인한 실패 (WebDAV)   |
-| 425  | Too Early                   | 재전송 공격 방지 (TLS Early Data)     |
-| 426  | Upgrade Required            | 프로토콜 업그레이드 필요              |
-| 428  | Precondition Required       | 조건부 요청 필수                      |
-| 429  | Too Many Requests           | 요청 횟수 초과 (Rate Limit)           |
-| 431  | Request Header Fields Large | 요청 헤더가 너무 큼                   |
-| 451  | Unavailable For Legal       | 법적 사유로 접근 불가                 |
+| 코드 | 이름                        | 설명                                       |
+|------|-----------------------------|--------------------------------------------|
+| 400  | Bad Request                 | 잘못된 요청 문법                           |
+| 401  | Unauthorized                | 인증 필요 (미인증)                         |
+| 402  | Payment Required            | 결제 필요 (예약됨)                         |
+| 403  | Forbidden                   | 접근 거부 (권한 부족 등, 인증 여부와 무관) |
+| 404  | Not Found                   | 리소스 없음                                |
+| 405  | Method Not Allowed          | 허용되지 않는 HTTP 메서드                  |
+| 406  | Not Acceptable              | Accept 헤더 조건 불충족                    |
+| 407  | Proxy Auth Required         | 프록시 인증 필요                           |
+| 408  | Request Timeout             | 요청 시간 초과                             |
+| 409  | Conflict                    | 리소스 충돌 (중복 등)                      |
+| 410  | Gone                        | 리소스 영구 삭제됨                         |
+| 411  | Length Required             | Content-Length 헤더 필요                   |
+| 412  | Precondition Failed         | 조건부 요청 실패                           |
+| 413  | Content Too Large           | 요청 본문이 너무 큼                        |
+| 414  | URI Too Long                | URI가 너무 김                              |
+| 415  | Unsupported Media Type      | 지원하지 않는 Content-Type                 |
+| 416  | Range Not Satisfiable       | 요청 범위 처리 불가                        |
+| 417  | Expectation Failed          | Expect 헤더 조건 불충족                    |
+| 421  | Misdirected Request         | 잘못된 서버로 요청                         |
+| 422  | Unprocessable Content       | 문법은 맞지만 처리 불가 (유효성 오류)      |
+| 423  | Locked                      | 리소스 잠김 (WebDAV)                       |
+| 424  | Failed Dependency           | 이전 요청 실패로 인한 실패 (WebDAV)        |
+| 425  | Too Early                   | 재전송 공격 방지 (TLS Early Data)          |
+| 426  | Upgrade Required            | 프로토콜 업그레이드 필요                   |
+| 428  | Precondition Required       | 조건부 요청 필수                           |
+| 429  | Too Many Requests           | 요청 횟수 초과 (Rate Limit)                |
+| 431  | Request Header Fields Large | 요청 헤더가 너무 큼                        |
+| 451  | Unavailable For Legal       | 법적 사유로 접근 불가                      |
 
 ### 5xx — Server Error
 
@@ -297,24 +297,24 @@
 
 ### curl 종료 코드 (Exit Code)
 
-| 코드 | 설명                                     |
-|------|------------------------------------------|
-| 0    | 성공                                     |
-| 1    | Unsupported protocol                     |
-| 3    | URL malformed                            |
-| 5    | Couldn't resolve proxy                   |
-| 6    | Couldn't resolve host                    |
-| 7    | Failed to connect to host                |
-| 22   | HTTP page not retrieved (4xx/5xx)        |
-| 23   | Write error                              |
-| 26   | Read error                               |
-| 28   | Operation timeout                        |
-| 35   | SSL connect error                        |
-| 47   | Too many redirects                       |
-| 51   | 사용 안 함 (7.62.0부터 60으로 통합)      |
-| 52   | Server returned nothing                  |
-| 56   | Failure in receiving network data        |
-| 60   | SSL peer certificate verification failed |
+| 코드 | 설명                                         |
+|------|----------------------------------------------|
+| 0    | 성공                                         |
+| 1    | Unsupported protocol                         |
+| 3    | URL malformed                                |
+| 5    | Couldn't resolve proxy                       |
+| 6    | Couldn't resolve host                        |
+| 7    | Failed to connect to host                    |
+| 22   | HTTP 400 이상 응답 (`-f`·`--fail` 사용 시만) |
+| 23   | Write error                                  |
+| 26   | Read error                                   |
+| 28   | Operation timeout                            |
+| 35   | SSL connect error                            |
+| 47   | Too many redirects                           |
+| 51   | 사용 안 함 (7.62.0부터 60으로 통합)          |
+| 52   | Server returned nothing                      |
+| 56   | Failure in receiving network data            |
+| 60   | SSL peer certificate verification failed     |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -344,6 +344,6 @@
 
 **작성일**: 2026-05-26
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

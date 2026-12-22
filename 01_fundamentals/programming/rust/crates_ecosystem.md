@@ -84,7 +84,7 @@ strip = true
 | `nix`               | POSIX 시스템 콜       | 안전한 libc 래퍼      |
 | `signal-hook`       | 시그널 처리           | SIGTERM, SIGINT       |
 | `walkdir`           | 디렉터리 재귀 순회    | 빠르고 간결           |
-| `notify`            | 파일시스템 변경 감시  | inotify 래퍼          |
+| `notify`            | 파일시스템 변경 감시  | OS 감시 API 래퍼      |
 | `sysinfo`           | 시스템 정보 수집      | CPU, 메모리, 프로세스 |
 | `bollard`           | Docker API 클라이언트 | 컨테이너 관리         |
 | `russh`             | SSH 클라이언트        | 원격 명령 실행        |
@@ -286,7 +286,7 @@ serde = { version = "1", features = ["derive"] }
 
 ```toml
 [features]
-# serde_json·serde_yaml·toml은 optional = true 의존성 (edition 2024는 암묵적 feature가 없어 dep: 표기)
+# serde_json·serde_yaml·toml은 optional = true 의존성 ([features]에서 dep:로 쓰면 같은 이름의 암묵적 feature가 만들어지지 않음)
 # serde_yaml은 유지보수가 끝났으므로 새 프로젝트는 유지 중인 YAML 크레이트를 확인해 고름
 default = ["json"]
 json = ["dep:serde_json"]
@@ -328,7 +328,7 @@ cargo audit --deny warnings
 | 정규식    | `regex`                               | 로그 파싱               |
 | 시간      | `chrono`                              | 포맷, 파싱, 계산        |
 | 시스템    | `nix`, `sysinfo`                      | POSIX, 시스템 정보      |
-| 파일 감시 | `notify`                              | inotify 래퍼            |
+| 파일 감시 | `notify`                              | OS 감시 API 래퍼        |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -342,7 +342,7 @@ cargo audit --deny warnings
 - Cargo Book: [doc.rust-lang.org/cargo](https://doc.rust-lang.org/cargo/) — ★★★☆☆
 - Cargo Book - rust-version: [doc.rust-lang.org/cargo/reference/rust-version.html](https://doc.rust-lang.org/cargo/reference/rust-version.html) — ★★★☆☆
 - Edition Guide - Rust 2024: [doc.rust-lang.org/edition-guide/rust-2024](https://doc.rust-lang.org/edition-guide/rust-2024/index.html) — ★★★☆☆
-- Edition Guide - Rust 2024 Cargo 변경: [doc.rust-lang.org/edition-guide/rust-2024/cargo.html](https://doc.rust-lang.org/edition-guide/rust-2024/cargo.html) — ★★★☆☆ (확인일 2026-12-14, 옛 implicit features 페이지는 404)
+- Cargo Book - Optional dependencies (`dep:`): [doc.rust-lang.org/cargo/reference/features.html](https://doc.rust-lang.org/cargo/reference/features.html#optional-dependencies) — ★★★☆☆
 - Edition Guide - Transitioning to a new edition: [doc.rust-lang.org/edition-guide](https://doc.rust-lang.org/edition-guide/editions/transitioning-an-existing-project-to-a-new-edition.html) — ★★★☆☆
 
 ---
@@ -360,6 +360,6 @@ cargo audit --deny warnings
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

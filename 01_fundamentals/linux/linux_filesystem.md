@@ -116,7 +116,7 @@ stat /etc/fstab
 df -i
 
 # ext4 inode 내부 구조 (debugfs)
-sudo debugfs -R "stat <inode_number>" /dev/sda1
+sudo debugfs -R "stat <12345>" /dev/sda1   # inode 번호(예: 12345)는 < >를 그대로 붙여 씀. 없으면 경로로 해석
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -144,7 +144,7 @@ ext4는 Linux에서 가장 널리 사용되는 범용 파일시스템입니다. 
 ### 생성 및 튜닝
 
 ```bash
-# 파일시스템 생성
+# 파일시스템 생성 (mkfs는 대상의 기존 데이터를 지움. lsblk -f로 먼저 확인)
 sudo mkfs.ext4 /dev/sdb1
 
 # 라벨 지정
@@ -154,7 +154,7 @@ sudo mkfs.ext4 -L "data" /dev/sdb1
 sudo tune2fs -l /dev/sdb1 | grep "Reserved block count"
 sudo tune2fs -m 1 /dev/sdb1    # 1%로 변경 (데이터 디스크)
 
-# 저널 모드 확인
+# 기본 마운트 옵션 확인 (journal_data 계열이 없으면 ordered. 현재 적용된 모드는 7절 참고)
 sudo tune2fs -l /dev/sdb1 | grep "Default mount options"
 
 # 기능 활성화 (언마운트 후 e2fsck -f를 먼저 실행. 최근 mkfs.ext4는 metadata_csum이 기본)
@@ -338,9 +338,9 @@ Btrfs (CoW):
 ### ext4 저널 모드 변경
 
 ```bash
-# 현재 모드 확인
-cat /proc/mounts | grep "sdb1"
-# /dev/sdb1 /mnt/data ext4 rw,relatime,data=ordered 0 0
+# 현재 모드 확인 (기본값인 data=ordered는 /proc/mounts에 표시되지 않음)
+grep data= /proc/fs/ext4/sdb1/options
+# data=ordered
 
 # writeback으로 변경 (remount로는 data 모드를 바꿀 수 없음 — 언마운트 후 다시 마운트)
 sudo umount /mnt/data
@@ -428,6 +428,8 @@ findmnt --real
 ## 9. 파일시스템 관리
 
 ### 생성 (mkfs)
+
+🟡 `mkfs`는 대상 장치의 기존 데이터를 지웁니다. `lsblk -f`로 장치 이름·마운트 상태·기존 파일시스템을 확인한 뒤 실행합니다.
 
 ```bash
 # ext4
@@ -559,8 +561,9 @@ sudo find / -xdev -printf '%h\n' | sort | uniq -c | sort -rn | head -20
 dmesg | grep -i "ext4\|xfs\|error\|readonly"
 journalctl -k | grep -i filesystem
 
-# ext4 복구
+# ext4 복구 (dmesg의 I/O error·SMART 이상이 있으면 먼저 디스크를 백업·복제)
 sudo umount /dev/sdb1
+sudo fsck.ext4 -n /dev/sdb1   # 먼저 검사만
 sudo fsck.ext4 -y /dev/sdb1
 
 # XFS 복구
@@ -608,8 +611,8 @@ sudo xfs_db -r -c frag /dev/sdb1
 |---------------------|---------|---------------------------|
 | Ubuntu 20.04+       | ext4    | -                         |
 | Debian 12+          | ext4    | -                         |
-| RHEL 7 / Rocky 8, 9 | XFS     | -                         |
-| AlmaLinux 8, 9      | XFS     | -                         |
+| RHEL 7+ / Rocky 8+  | XFS     | -                         |
+| AlmaLinux 8+        | XFS     | -                         |
 | openSUSE Tumbleweed | Btrfs   | -                         |
 | SLES 12+            | Btrfs   | -                         |
 | Fedora 33+          | Btrfs   | 데스크톱 에디션·스핀 기준 |
@@ -646,6 +649,6 @@ sudo xfs_db -r -c frag /dev/sdb1
 
 **작성일**: 2026-07-17
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

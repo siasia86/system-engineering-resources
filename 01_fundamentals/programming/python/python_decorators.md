@@ -119,9 +119,9 @@ import time
 
 def timer(func):
     def wrapper(*args, **kwargs):
-        start = time.time()
+        start = time.perf_counter()
         result = func(*args, **kwargs)
-        end = time.time()
+        end = time.perf_counter()
         print(f"{func.__name__} 실행 시간: {end - start:.4f}초")
         return result
     return wrapper
@@ -375,7 +375,7 @@ expensive_operation(1)  # 캐시 사용
 ### 타입 검사 데코레이터
 
 ```python
-def validate_types(**expected_types):
+def validate_types(**expected_types):  # 키워드로 넘긴 인자만 검사 (위치 인자는 통과)
     def decorator(func):
         def wrapper(*args, **kwargs):
             for arg_name, expected_type in expected_types.items():
@@ -520,7 +520,7 @@ def rate_limit(max_calls, period):
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
-            now = time.time()
+            now = time.monotonic()
             calls[:] = [c for c in calls if c > now - period]
             
             if len(calls) >= max_calls:
@@ -626,9 +626,9 @@ class Profiler:
     def profile(cls, func):
         @wraps(func)
         def wrapper(*args, **kwargs):
-            start = time.time()
+            start = time.perf_counter()
             result = func(*args, **kwargs)
-            elapsed = time.time() - start
+            elapsed = time.perf_counter() - start
             
             cls.stats[func.__name__]["calls"] += 1
             cls.stats[func.__name__]["total_time"] += elapsed
@@ -930,9 +930,9 @@ def timer(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         import time
-        start = time.time()
+        start = time.perf_counter()
         result = func(*args, **kwargs)
-        print(f"시간: {time.time() - start:.4f}초")
+        print(f"시간: {time.perf_counter() - start:.4f}초")
         return result
     return wrapper
 
@@ -1151,6 +1151,6 @@ def expensive_function(n):
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

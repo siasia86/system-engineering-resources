@@ -159,6 +159,8 @@ aws s3api put-object-lock-configuration \
 
 #### CLI — Compliance 모드 (365일)
 
+🔴 이 설정 뒤에 올리는 객체 버전은 365일 동안 root도 삭제하거나 보존 기간을 줄일 수 없고 저장 요금이 계속 붙습니다. 시험 버킷에서는 위 Governance 예시를 쓰고, 실행 전에 [7절 체크리스트](#compliance-모드-설정-전-체크리스트)를 확인합니다.
+
 ```bash
 aws s3api put-object-lock-configuration \
   --bucket my-lock-bucket \
@@ -176,13 +178,13 @@ aws s3api put-object-lock-configuration \
 ### 4.3 개별 객체 보존 설정
 
 ```bash
-# 특정 객체에 Retention 적용
+# 특정 객체에 Retention 적용 (RetainUntilDate는 현재보다 뒤 시각)
 aws s3api put-object-retention \
   --bucket my-lock-bucket \
   --key backup/2026-07-01/data.tar.zst \
   --retention '{
     "Mode": "GOVERNANCE",
-    "RetainUntilDate": "2026-08-01T00:00:00Z"
+    "RetainUntilDate": "<YYYY-MM-DDT00:00:00Z>"
   }'
 ```
 
@@ -355,15 +357,15 @@ Defense in depth:
 
 ## 7. 트러블슈팅
 
-| 오류                                                  | 원인                                  | 해결                                                                       |
-|-------------------------------------------------------|---------------------------------------|----------------------------------------------------------------------------|
-| `AccessDenied` on DeleteObject                        | Retention 기간 내 삭제 시도           | 보존 기간 만료 대기 또는 Governance 우회                                   |
-| `InvalidRequest: Object Lock not enabled`             | Object Lock 미활성화 버킷에 보존 설정 | 버전 관리 활성화 후 `put-object-lock-configuration`                        |
-| `ObjectLockConfigurationNotFoundError`                | 설정 조회 실패                        | Object Lock 미활성화 버킷                                                  |
-| Lifecycle 삭제 안 됨                                  | Retention 기간 > Lifecycle Days       | 현재 버전 만료는 삭제 마커만 추가, 잠긴 버전 영구 삭제는 Retention 만료 후 |
-| 버전 용량 계속 증가                                   | `s3 cp` 반복 실행                     | `s3 sync` 또는 사전 비교 로직 추가                                         |
-| Compliance 모드 해제 불가                             | 설계상 의도된 동작                    | 보존 기간 만료까지 대기 (방법 없음)                                        |
-| `OperationAborted: conflicting conditional operation` | 동시 Retention 변경                   | 재시도 (경합 상태)                                                         |
+| 오류                                                          | 원인                                  | 해결                                                                       |
+|---------------------------------------------------------------|---------------------------------------|----------------------------------------------------------------------------|
+| `AccessDenied` on DeleteObject                                | Retention 기간 내 삭제 시도           | 보존 기간 만료 대기 또는 Governance 우회                                   |
+| `InvalidRequest: Bucket is missing Object Lock Configuration` | Object Lock 미활성화 버킷에 보존 설정 | 버전 관리 활성화 후 `put-object-lock-configuration`                        |
+| `ObjectLockConfigurationNotFoundError`                        | 설정 조회 실패                        | Object Lock 미활성화 버킷                                                  |
+| Lifecycle 삭제 안 됨                                          | Retention 기간 > Lifecycle Days       | 현재 버전 만료는 삭제 마커만 추가, 잠긴 버전 영구 삭제는 Retention 만료 후 |
+| 버전 용량 계속 증가                                           | `s3 cp` 반복 실행                     | `s3 sync` 또는 사전 비교 로직 추가                                         |
+| Compliance 모드 해제 불가                                     | 설계상 의도된 동작                    | 보존 기간 만료까지 대기 (방법 없음)                                        |
+| `OperationAborted: conflicting conditional operation`         | 동시 Retention 변경                   | 재시도 (경합 상태)                                                         |
 
 ### Compliance 모드 설정 전 체크리스트
 
@@ -387,6 +389,6 @@ Defense in depth:
 
 **작성일**: 2026-07-01
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

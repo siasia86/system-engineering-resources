@@ -202,7 +202,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["al2023-ami-*-x86_64"]
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 }
 
@@ -299,7 +299,7 @@ terraform output public_ip
 ### 상태 조작
 
 ```bash
-# 기존 리소스를 State에 import (코드 없이 생성된 리소스)
+# 기존 리소스를 State에 import (코드 밖에서 만든 리소스. 같은 주소의 resource 블록을 먼저 작성)
 terraform import aws_instance.web i-0123456789abcdef0
 
 # v1.5+: import 블록 (HCL로 선언, terraform plan에서 미리 확인 가능)
@@ -519,6 +519,8 @@ resource "aws_instance" "web" {
 
 ### VPC + EC2 + RDS 기본 구성
 
+일부만 보인 예시입니다. 그대로 `terraform validate`를 통과하지 않습니다. EC2 인스턴스, `data "aws_availability_zones"`, DB subnet group(서로 다른 AZ의 private subnet 2개), DB 보안 그룹, public route table과 연결은 따로 작성합니다.
+
 ```hcl
 # VPC
 resource "aws_vpc" "main" {
@@ -582,6 +584,8 @@ resource "aws_db_instance" "main" {
   vpc_security_group_ids = [aws_security_group.db.id]
 
   skip_final_snapshot = var.env != "prod"
+  # skip_final_snapshot = false(prod)면 스냅샷 이름이 없을 때 삭제가 실패
+  final_snapshot_identifier = "${local.name_prefix}-db-final"
   deletion_protection = var.env == "prod"
 
   tags = local.common_tags
@@ -634,6 +638,9 @@ variable "db_password_once" {
 .terraform/
 *.tfstate
 *.tfstate.backup
+# plan 파일에는 비밀값이 평문으로 들어감
+tfplan
+*.tfplan
 # 비밀값이 들어갈 수 있는 변수 파일은 기본 제외
 *.tfvars
 *.tfvars.json
@@ -750,6 +757,6 @@ terraform show -json
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

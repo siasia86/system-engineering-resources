@@ -158,6 +158,7 @@ aws s3 ls s3://my-bucket/
 role_arn = arn:aws:iam::<ACCOUNT-ID-2>:role/backup-writer
 credential_source = Ec2InstanceMetadata
 role_session_name = ec2-backup-session
+region = ap-northeast-2
 ```
 
 ```bash
@@ -433,7 +434,7 @@ aws sts get-caller-identity
 | `InvalidClientTokenId`                                                 | 자격증명을 인식하지 못함. SessionToken 누락·불일치를 먼저 확인                                                        | 키 ID·`AWS_SESSION_TOKEN`을 같은 AssumeRole 결과로 설정했는지 확인                                                                   |
 | `AccessDenied` on s3:Put                                               | S3 PutObject 또는 KMS 권한/ARN 오류                                                                                   | Role Policy와 KMS 권한 확인                                                                                                          |
 | `AccessDenied` on kms:*                                                | KMS IAM/Key Policy 또는 키 ARN 오류                                                                                   | Role과 KMS Key Policy 모두 확인                                                                                                      |
-| `ExpiredTokenException`                                                | 임시 자격증명 만료                                                                                                    | AssumeRole 재호출하여 갱신                                                                                                           |
+| `ExpiredToken`·`ExpiredTokenException`                                 | 임시 자격증명 만료                                                                                                    | AssumeRole 재호출하여 갱신                                                                                                           |
 | `AccessDenied` + ExternalId                                            | Trust Policy 조건과 값 불일치                                                                                         | ExternalId 조건과 호출값 확인                                                                                                        |
 | `Connect timeout on endpoint URL: "https://sts.<리전>.amazonaws.com/"` | 권한이 아니라 네트워크 경로 문제. 보안 그룹 아웃바운드 443이 막혔거나, 인터넷 경로(NAT)·STS Interface Endpoint가 없음 | `curl -s -o /dev/null -w '%{http_code}' https://sts.<리전>.amazonaws.com/`이 `000`이면 경로 문제. 보안 그룹 아웃바운드와 라우팅 확인 |
 
@@ -470,6 +471,6 @@ aws sts get-caller-identity
 
 **작성일**: 2026-08-12
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

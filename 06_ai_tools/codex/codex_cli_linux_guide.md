@@ -167,7 +167,8 @@ API key 인증은 ChatGPT 플랜에 포함된 Codex 사용량을 사용하지 �
 
 ```bash
 ls -l ~/.codex/auth.json 2>/dev/null || true
-grep -RniE 'OPENAI_API_KEY|CODEX_API_KEY|CODEX_ACCESS_TOKEN' . --exclude-dir=.git || true
+# 키 값이 화면에 출력되지 않도록 파일 이름만 확인
+grep -RliE 'OPENAI_API_KEY|CODEX_API_KEY|CODEX_ACCESS_TOKEN' . --exclude-dir=.git || true
 ```
 
 `~/.codex/auth.json`이 존재하면 자격증명 저장 파일로 취급합니다. Git에 추가하지 않고, 백업·로그·화면 공유 대상에서도 제외합니다.
@@ -635,6 +636,6 @@ codex --help
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

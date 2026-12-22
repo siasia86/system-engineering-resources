@@ -70,9 +70,9 @@ catch (SqlException ex) when (ex.Number == 1205) // 교착 상태
     await Task.Delay(100);
     // 재시도 로직
 }
-catch (SqlException ex) when (ex.Number == 547)  // FK 위반
+catch (SqlException ex) when (ex.Number == 547)  // 제약 조건(FK·CHECK) 위반
 {
-    throw new ValidationException("참조 무결성 위반", ex);
+    throw new ValidationException("제약 조건 위반", ex);
 }
 ```
 
@@ -438,6 +438,6 @@ catch (Exception ex)
 
 **작성일**: 2026-08-08
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

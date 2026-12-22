@@ -116,8 +116,12 @@ lsmod | grep "^algif_aead" | awk '{print "used:", $3}'
 ### 즉시 패치
 
 ```bash
-# RHEL / CentOS / Amazon Linux
+# RHEL / CentOS / Amazon Linux 2
 sudo yum update kernel -y && sudo reboot
+
+# Amazon Linux 2023: 저장소가 릴리스 버전에 고정되므로 --releasever=latest를 붙임
+# 커널 6.12·6.18을 쓰면 패키지 이름이 kernel6.12·kernel6.18
+sudo dnf update kernel --releasever=latest -y && sudo reboot
 
 # Ubuntu / Debian
 sudo apt update && sudo apt dist-upgrade -y && sudo reboot
@@ -229,6 +233,6 @@ for v in sorted(linux,key=lambda x:x['dateAdded'],reverse=True)[:5]:
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

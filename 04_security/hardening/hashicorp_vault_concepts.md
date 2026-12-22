@@ -259,6 +259,7 @@ AWS KMS 키의 영구 삭제는 일반적인 백업 복원으로 되돌릴 수 �
 
 ```bash
 # 삭제 예약 상태에서만 취소 가능 — 승인된 복구 절차에서 실행
+# 취소해도 키는 Disabled 상태로 남으므로 아래 enable-key까지 실행해야 Unseal에 쓸 수 있음
 aws kms cancel-key-deletion \
     --key-id "$KEY_ARN" \
     --region "$REGION"
@@ -389,7 +390,7 @@ secret/data/prd/app
 | `list`     | LIST            | 경로 하위 키 목록 조회 가능                                   |
 | `deny`     | 없음            | 다른 capability와 무관하게 접근 차단                          |
 
-🟡 `deny`는 다른 Policy가 동일 경로에 더 넓은 권한을 허용하더라도 항상 우선합니다. 여러 Policy가 겹치는 경로에서는 `deny`가 있는지 먼저 확인해야 합니다.
+🟡 `deny`는 다른 Policy가 동일 경로에 더 넓은 권한을 허용하더라도 항상 우선합니다. 여러 Policy가 겹치는 경로에서는 `deny`가 있는지 먼저 확인해야 합니다. 서로 다른 path 패턴(`*`, `+`)이 한 요청에 함께 맞으면 가장 구체적인 패턴의 규칙만 적용되므로, 넓은 패턴의 `deny`는 더 구체적인 패턴의 허용을 막지 못합니다.
 
 ## 6. Secret Engine
 
@@ -563,6 +564,6 @@ AWS 단일 환경에서 일반 Secret만 관리한다면 AWS Secrets Manager의 
 
 **작성일**: 2026-08-20
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

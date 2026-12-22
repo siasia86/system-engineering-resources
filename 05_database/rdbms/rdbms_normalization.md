@@ -158,6 +158,7 @@ ALTER TABLE orders ADD COLUMN username VARCHAR(100);
 
 ```sql
 -- users 테이블에 order_count 컬럼 추가
+-- 기존 행은 0으로 채워지므로 기존 주문 수는 UPDATE로 한 번 반영
 ALTER TABLE users ADD COLUMN order_count INT DEFAULT 0;
 
 -- 주문 생성 시 트리거로 갱신 (MySQL 문법)
@@ -222,6 +223,6 @@ FOR EACH ROW
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

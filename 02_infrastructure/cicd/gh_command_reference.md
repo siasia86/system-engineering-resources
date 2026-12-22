@@ -19,8 +19,14 @@ GitHub 작업을 터미널에서 수행하는 공식 CLI 도구입니다. PR, Is
 ### Linux (RHEL/Rocky/Fedora)
 
 ```bash
+# DNF4 (RHEL·Rocky)
 sudo dnf install 'dnf-command(config-manager)'
 sudo dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo
+sudo dnf install gh
+
+# DNF5 (Fedora 41+)
+sudo dnf install dnf5-plugins
+sudo dnf config-manager addrepo --from-repofile=https://cli.github.com/packages/rpm/gh-cli.repo
 sudo dnf install gh
 ```
 
@@ -128,7 +134,7 @@ Scope(범위)는 **토큰이 접근할 수 있는 권한의 범위**입니다. G
 
 ```
 scope: repo               → 코드 저장소 전체 접근 (읽기+쓰기)
-scope: workflow           → GitHub Actions 실행/관리
+scope: workflow           → 워크플로 파일(.github/workflows) 추가·수정
 scope: write:packages     → 패키지 업로드
 scope: read:org           → 조직 멤버 목록 확인
 scope: admin:public_key   → SSH 인증 키 등록/삭제
@@ -145,7 +151,7 @@ repo (최상위 — private repo 전체 접근)
 
 write:packages
 ├── read:packages       패키지 읽기
-└── (write)             패키지 업로드/삭제
+└── (write)             패키지 업로드 (삭제는 delete:packages)
 
 admin:org
 ├── write:org           org 설정 변경
@@ -164,18 +170,18 @@ admin:ssh_signing_key (커밋 서명 키)
 
 ### 필요 scope 표
 
-| 작업               | 필요 scope              | 설명                                |
-|--------------------|-------------------------|-------------------------------------|
-| PR/Issue 관리      | `repo`                  | private repo 코드+이슈+PR 전체 접근 |
-| public repo만 접근 | `public_repo`           | public repo 한정 (최소 권한)        |
-| Workflow 실행      | `workflow`              | Actions .yml 수정 + 수동 실행       |
-| 패키지 업로드      | `write:packages`        | GHCR, npm 등 패키지 레지스트리      |
-| SSH 인증 키 등록   | `admin:public_key`      | 계정에 SSH 인증 키 추가/삭제        |
-| org 멤버 확인      | `read:org`              | 조직 멤버 목록 읽기                 |
-| 커밋 서명 키 등록  | `admin:ssh_signing_key` | SSH 커밋 서명 키 관리               |
-| Secret 설정        | `repo`                  | Actions secrets 관리                |
-| Gist 생성          | `gist`                  | Gist 생성/수정                      |
-| 알림 관리          | `notifications`         | 알림 읽기/구독 관리                 |
+| 작업               | 필요 scope              | 설명                                        |
+|--------------------|-------------------------|---------------------------------------------|
+| PR/Issue 관리      | `repo`                  | private repo 코드+이슈+PR 전체 접근         |
+| public repo만 접근 | `public_repo`           | public repo 한정 (최소 권한)                |
+| Workflow 실행      | `workflow`              | Actions .yml 추가·수정 (수동 실행은 `repo`) |
+| 패키지 업로드      | `write:packages`        | GHCR, npm 등 패키지 레지스트리              |
+| SSH 인증 키 등록   | `admin:public_key`      | 계정에 SSH 인증 키 추가/삭제                |
+| org 멤버 확인      | `read:org`              | 조직 멤버 목록 읽기                         |
+| 커밋 서명 키 등록  | `admin:ssh_signing_key` | SSH 커밋 서명 키 관리                       |
+| Secret 설정        | `repo`                  | Actions secrets 관리                        |
+| Gist 생성          | `gist`                  | Gist 생성/수정                              |
+| 알림 관리          | `notifications`         | 알림 읽기/구독 관리                         |
 
 ### 현재 토큰 scope 확인
 
@@ -195,12 +201,12 @@ gh auth refresh --scopes repo,workflow,write:packages
 
 ### 최소 권한 원칙
 
-| 용도                 | 권장 scope                 | 이유                       |
-|----------------------|----------------------------|----------------------------|
-| 일상 작업 (PR/Issue) | `repo, workflow, read:org` | 대부분의 gh 명령 커버      |
-| Actions 연동 전용    | `repo, workflow`           | Actions 실행에 필요한 최소 |
-| 읽기 전용            | `public_repo, read:org`    | 조회만 (쓰기 불가)         |
-| 패키지 push 추가     | `+ write:packages`         | Docker 이미지 push 등      |
+| 용도                 | 권장 scope                   | 이유                                               |
+|----------------------|------------------------------|----------------------------------------------------|
+| 일상 작업 (PR/Issue) | `repo, workflow, read:org`   | 대부분의 gh 명령 커버                              |
+| Actions 연동 전용    | `repo, workflow`             | 실행은 `repo`, 워크플로 파일 수정 시 `workflow`    |
+| 읽기 전용            | Fine-grained PAT의 Read 권한 | classic scope로는 안 됨(`public_repo`는 쓰기 가능) |
+| 패키지 push 추가     | `+ write:packages`           | Docker 이미지 push 등                              |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -402,7 +408,7 @@ gh issue create
 gh issue create --title "버그: 로그인 실패" --body "재현 방법..." --label "bug"
 
 # 템플릿 사용
-gh issue create --template "bug_report.md"
+gh issue create --template "Bug Report"     # 파일 이름이 아니라 템플릿의 name 값
 
 # assignee 지정
 gh issue create --title "작업" --assignee @me
@@ -613,7 +619,7 @@ gh repo list --json name,isPrivate --jq '.[] | select(.isPrivate) | .name'
 # 별칭 등록
 gh alias set prc 'pr create --draft'
 gh alias set prl 'pr list --author @me'
-gh alias set co 'pr checkout'
+# co (= pr checkout)는 기본 별칭으로 이미 있음
 
 # 사용
 gh prc --title "WIP: 기능"
@@ -804,7 +810,7 @@ GitHub은 2023년부터 Classic PAT 대신 **Fine-grained PAT**을 권장합니�
 | 항목        | Classic PAT                                      | Fine-grained PAT                                    |
 |-------------|--------------------------------------------------|-----------------------------------------------------|
 | 권한 단위   | Scope (broad)                                    | Permission (granular)                               |
-| 저장소 범위 | 모든 repo 또는 전체                              | 특정 repo 선택 가능                                 |
+| 저장소 범위 | 접근 가능한 모든 repo                            | 특정 repo 선택 가능                                 |
 | 만료        | 무기한 가능                                      | 무기한 가능 (org·enterprise 수명 정책으로 제한)     |
 | org 승인    | 불필요                                           | org 관리자 승인 필요 (설정 가능)                    |
 | 감사        | 제한적                                           | 세부 권한별 감사 로그                               |
@@ -821,7 +827,7 @@ Repository permissions:
   Secrets: Read and write         ← Secret 설정
 
 Account permissions:
-  SSH signing keys: Read and write  ← SSH 키 관리
+  SSH signing keys: Read and write  ← 커밋 서명용 SSH 키 (인증 키는 Git SSH keys)
 ```
 
 ### gh에서 Fine-grained PAT 사용
@@ -910,7 +916,7 @@ gh pr create --fill
 
 ```bash
 # 모든 열린 PR의 CI 상태 확인
-gh pr list --json number,title,statusCheckRollup --jq   '.[] | "\(.number) \(.title) → \(.statusCheckRollup[0].conclusion // "pending")"'
+gh pr list --json number,title,statusCheckRollup --jq '.[] | "\(.number) \(.title) → \([.statusCheckRollup[] | .conclusion // .state] | join(","))"'
 
 # 리뷰 대기 중인 PR 수
 gh pr list --search "review-requested:@me" --json number --jq 'length'
@@ -938,7 +944,7 @@ gh pr create --fill
 
 ```bash
 # org의 모든 repo에서 특정 workflow 실행
-gh repo list my-org --json name --jq '.[].name' | while read repo; do
+gh repo list my-org --limit 1000 --json name --jq '.[].name' | while read repo; do
   gh workflow run ci.yml --repo "my-org/$repo" 2>/dev/null && echo "✓ $repo"
 done
 ```
@@ -949,18 +955,18 @@ done
 
 ## 13. 트러블슈팅
 
-| 오류                                | 원인                       | 해결                                                            |
-|-------------------------------------|----------------------------|-----------------------------------------------------------------|
-| `HTTP 401: Bad credentials`         | 토큰 만료 또는 무효        | `gh auth login` 재인증                                          |
-| `HTTP 403: Resource not accessible` | scope/permission 부족      | `gh auth refresh --scopes` 또는 Fine-grained PAT 권한 추가      |
-| `HTTP 403: secondary rate limit`    | 단시간 과다 요청           | 1~2분 대기 후 재시도, `--paginate` 시 간격 추가                 |
-| `HTTP 422: Validation Failed`       | PR 제목/body 규칙 위반     | branch protection 규칙 확인                                     |
-| `could not determine base repo`     | git remote 미설정          | `gh repo set-default owner/repo`                                |
-| `GraphQL: Resource not accessible`  | Fine-grained PAT 권한 부족 | 필요 permission 추가 발급                                       |
-| 2FA 강제 오류                       | org이 2FA 필수 설정        | `gh auth login` (브라우저 인증 사용)                            |
-| proxy 환경 접속 불가                | HTTPS_PROXY 미설정         | `export HTTPS_PROXY=http://proxy:8080`                          |
-| SSL certificate error               | 사내 인증서 문제           | 사내 CA를 운영체제 신뢰 저장소에 등록 또는 `SSL_CERT_FILE` 지정 |
-| `gh: command not found`             | PATH 미등록                | `which gh` 확인, shell rc 파일에 PATH 추가                      |
+| 오류                                | 원인                                                  | 해결                                                            |
+|-------------------------------------|-------------------------------------------------------|-----------------------------------------------------------------|
+| `HTTP 401: Bad credentials`         | 토큰 만료 또는 무효                                   | `gh auth login` 재인증                                          |
+| `HTTP 403: Resource not accessible` | scope/permission 부족                                 | `gh auth refresh --scopes` 또는 Fine-grained PAT 권한 추가      |
+| `HTTP 403: secondary rate limit`    | 단시간 과다 요청                                      | 1~2분 대기 후 재시도, `--paginate` 시 간격 추가                 |
+| `HTTP 422: Validation Failed`       | 요청 값 오류 (같은 PR이 이미 있음, 커밋 차이 없음 등) | 오류 메시지의 `errors` 항목 확인                                |
+| `could not determine base repo`     | git remote 미설정                                     | `gh repo set-default owner/repo`                                |
+| `GraphQL: Resource not accessible`  | Fine-grained PAT 권한 부족                            | 필요 permission 추가 발급                                       |
+| 2FA 강제 오류                       | org이 2FA 필수 설정                                   | `gh auth login` (브라우저 인증 사용)                            |
+| proxy 환경 접속 불가                | HTTPS_PROXY 미설정                                    | `export HTTPS_PROXY=http://proxy:8080`                          |
+| SSL certificate error               | 사내 인증서 문제                                      | 사내 CA를 운영체제 신뢰 저장소에 등록 또는 `SSL_CERT_FILE` 지정 |
+| `gh: command not found`             | PATH 미등록                                           | `which gh` 확인, shell rc 파일에 PATH 추가                      |
 
 ### rate limit 확인
 
@@ -1015,6 +1021,6 @@ gh auth login
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

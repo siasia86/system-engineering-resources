@@ -87,7 +87,8 @@ openssl s_client -connect app.example.com:443 -servername app.example.com \
 # 체인 전체 확인 (중간 CA 만료 여부)
 openssl s_client -connect app.example.com:443 -servername app.example.com -showcerts </dev/null 2>/dev/null \
   | awk '/BEGIN CERT/,/END CERT/' > chain.pem
-openssl crl2pkcs7 -nocrl -certfile chain.pem | openssl pkcs7 -print_certs -noout
+openssl crl2pkcs7 -nocrl -certfile chain.pem | openssl pkcs7 -print_certs -text -noout \
+  | grep -E 'Subject:|Not After'
 
 # STARTTLS (smtp, imap, pop3, ldap, postgres, mysql 등)
 openssl s_client -connect mail.example.com:587 -starttls smtp </dev/null 2>/dev/null \
@@ -183,7 +184,7 @@ CRIT	203.0.113.10:443	www.example.com	24	Nov 30 02:11:50 2026 GMT	62 (hostname m
 CRIT	203.0.113.12:443	down.example.com	-	-	연결 또는 handshake 실패
 ```
 
-사내 CA를 `CA_FILE`로 지정하지 않으면 사내 인증서는 `21 (unable to verify the first certificate)`로 위험 판정됩니다.
+사내 CA를 `CA_FILE`로 지정하지 않으면 사내 인증서는 `21 (unable to verify the first certificate)`나 `20 (unable to get local issuer certificate)` 같은 검증 오류(서버가 보내는 체인에 따라 다름)로 위험 판정됩니다.
 
 - 남은 일수는 소수점을 버린 값입니다. 이 스크립트는 서버 인증서(leaf)만 판정하므로 중간 CA 만료는 3절의 체인 확인이나 5절의 blackbox_exporter로 봅니다.
 - `date -d`는 GNU date 기준입니다. macOS·BSD에서는 `date -j -f` 형식으로 바꿔야 합니다.
@@ -229,7 +230,7 @@ modules:
       query_response:
         - expect: "^220 "
         - send: "EHLO prober\r"
-        - expect: "^250-STARTTLS"
+        - expect: "^250[- ]STARTTLS"
         - send: "STARTTLS\r"
         - expect: "^220"
         - starttls: true
@@ -418,6 +419,6 @@ LIVE=$(openssl s_client -connect 127.0.0.1:443 -servername app.example.com </dev
 
 **작성일**: 2026-11-05
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

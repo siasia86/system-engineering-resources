@@ -469,7 +469,7 @@ with change_dir("/tmp"):
 ```python
 from contextlib import contextmanager
 import time
-import psutil
+import psutil  # 외부 패키지: pip install psutil
 import os
 
 @contextmanager
@@ -872,6 +872,6 @@ class GoodContext:
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

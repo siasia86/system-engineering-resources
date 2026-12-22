@@ -451,7 +451,7 @@ fn disk_free(path: &str) -> io::Result<(u64, u64)> {
 
 ```toml
 [dependencies]
-nix = { version = "0.31", features = ["fs", "process", "signal"] }
+nix = { version = "0.31", features = ["fs", "process", "signal", "user"] }
 ```
 
 ```rust
@@ -586,6 +586,6 @@ fn ensure_single_instance(pid_file: &str) -> io::Result<()> {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -281,8 +281,10 @@ with open('output.txt', 'w', encoding='utf-8') as f:
 ```
 
 ```powershell
-# PowerShell: 인코딩 지정하여 저장
+# Windows PowerShell 5.1 (한국어 Windows): Default = CP949, UTF8은 BOM 포함
 Get-Content input.txt -Encoding Default | Set-Content output.txt -Encoding UTF8
+# PowerShell 7: Default가 UTF-8이므로 코드 페이지를 지정
+Get-Content input.txt -Encoding 949 | Set-Content output.txt -Encoding utf8
 ```
 
 ### 5-3. 깨진 문자 복구
@@ -414,11 +416,11 @@ for char in text:
 +----------------------------+------------------+---------------------------+
 ```
 
-표의 열은 증상(Symptom)·원인(Cause)·해결(Fix)입니다. `가 → ê°€`는 UTF-8 바이트 `EA B0 80`을 CP1252(Windows-1252)로 읽은 결과이며, ISO-8859-1(Latin-1)로 읽으면 `0x80`이 제어 문자(U+0080)가 되어 `€`가 보이지 않습니다.
+표의 열은 증상(Symptom)·원인(Cause)·해결(Fix)입니다. `가 → ê°€`는 UTF-8 바이트 `EA B0 80`을 CP1252(Windows-1252)로 읽은 결과이며, ISO-8859-1(Latin-1)로 읽으면 `0x80`이 제어 문자(U+0080)가 되어 `€`가 보이지 않습니다. `?????`처럼 이미 `?`(0x3F)로 바뀌어 저장된 데이터는 다시 읽어도 복구되지 않습니다. `xxd`로 바이트가 `3f`인지 확인하고, 그렇다면 원본에서 다시 가져옵니다.
 
 ### 6-4. 파일 인코딩 일괄 변환 스크립트
 
-🟡 `file`은 EUC-KR 파일을 보통 `charset=iso-8859-1`로 보고합니다(Ubuntu 24.04 `file` 5.45에서 확인). 그래서 아래 조건은 실제 Latin-1 파일도 함께 변환하며, 원본을 덮어쓰므로 다시 실행하면 이미 바꾼 파일은 건너뛰지만 잘못 바꾼 파일은 되돌릴 수 없습니다. 실행 전에 디렉터리를 백업하고 결과를 몇 개 열어 확인합니다.
+🟡 `file`은 EUC-KR 파일을 보통 `charset=iso-8859-1`로 보고합니다(Ubuntu 24.04 `file` 5.45에서 확인). 그래서 아래 조건은 실제 Latin-1 파일도 함께 변환하며, 원본을 덮어쓰므로 다시 실행하면 이미 바꾼 파일은 건너뛰지만 잘못 바꾼 파일은 되돌릴 수 없습니다. 실행 전에 디렉터리를 백업하고 결과를 몇 개 열어 확인합니다. CP949 확장 글자(`똠` 등)가 든 파일은 `unknown-8bit`으로 보고되어 이 조건에서 빠질 수 있으므로 `file -bi` 결과를 따로 확인합니다.
 
 ```bash
 #!/bin/bash
@@ -426,8 +428,13 @@ for char in text:
 find . -name "*.txt" -type f | while IFS= read -r f; do
     encoding=$(file -bi "$f" | grep -oP 'charset=\K[^ ]+')
     if [ "$encoding" = "euc-kr" ] || [ "$encoding" = "iso-8859-1" ]; then
-        iconv -f euc-kr -t utf-8 "$f" > "${f}.tmp" && mv "${f}.tmp" "$f"
-        echo "converted: $f"
+        if iconv -f cp949 -t utf-8 "$f" > "${f}.tmp"; then   # CP949는 EUC-KR의 상위 집합
+            mv "${f}.tmp" "$f"
+            echo "converted: $f"
+        else
+            rm -f "${f}.tmp"
+            echo "failed: $f" >&2
+        fi
     fi
 done
 ```
@@ -486,6 +493,6 @@ done
 
 **작성일**: 2026-04-03
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

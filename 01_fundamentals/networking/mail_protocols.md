@@ -211,6 +211,7 @@ Dovecot 2.3(Ubuntu 24.04 등)은 이름이 다릅니다(미실행, 2.4 이전 �
 | `ssl_server_cert_file`     | `ssl_cert = </etc/ssl/mail/cert.pem` |
 | `ssl_server_key_file`      | `ssl_key = </etc/ssl/mail/key.pem`   |
 | `passdb pam { }`           | `passdb { driver = pam }`            |
+| `userdb passwd { }`        | `userdb { driver = passwd }`         |
 | `dovecot_config_version`   | 없음                                 |
 
 ```bash
@@ -341,6 +342,6 @@ sudo doveadm mailbox status -u bob "messages unseen" INBOX
 
 **작성일**: 2026-11-24
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

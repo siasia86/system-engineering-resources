@@ -260,16 +260,16 @@ use prometheus_client::registry::Registry;
 
 ### 인프라 프로젝트에서의 Rust
 
-| 프로젝트       | 조직    | 용도                           |
-|----------------|---------|--------------------------------|
-| Firecracker    | AWS     | Lambda/Fargate 마이크로 VM     |
-| Bottlerocket   | AWS     | 컨테이너 전용 OS               |
-| tikv           | PingCAP | 분산 KV 스토리지 (TiDB 백엔드) |
-| Vector         | Datadog | 로그/메트릭 파이프라인         |
-| Linkerd2-proxy | Buoyant | 서비스 메시 프록시             |
-| Quilkin        | Google  | 게임 서버 프록시               |
-| Stratisd       | Red Hat | 스토리지 관리 데몬             |
-| sudo-rs        | ISRG    | sudo 재구현 (메모리 안전)      |
+| 프로젝트       | 조직                     | 용도                           |
+|----------------|--------------------------|--------------------------------|
+| Firecracker    | AWS                      | Lambda/Fargate 마이크로 VM     |
+| Bottlerocket   | AWS                      | 컨테이너 전용 OS               |
+| tikv           | PingCAP                  | 분산 KV 스토리지 (TiDB 백엔드) |
+| Vector         | Datadog                  | 로그/메트릭 파이프라인         |
+| Linkerd2-proxy | Buoyant                  | 서비스 메시 프록시             |
+| Quilkin        | Google                   | 게임 서버 프록시               |
+| Stratisd       | Red Hat                  | 스토리지 관리 데몬             |
+| sudo-rs        | Trifecta Tech Foundation | sudo 재구현 (메모리 안전)      |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -335,6 +335,6 @@ use prometheus_client::registry::Registry;
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

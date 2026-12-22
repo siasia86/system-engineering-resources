@@ -245,10 +245,10 @@ import yaml
 from pathlib import Path
 
 def load_config(env='dev'):
-    base = yaml.safe_load(Path('config.yml').read_text())
+    base = yaml.safe_load(Path('config.yml').read_text(encoding='utf-8'))
     env_file = Path(f'config.{env}.yml')
     if env_file.exists():
-        override = yaml.safe_load(env_file.read_text()) or {}
+        override = yaml.safe_load(env_file.read_text(encoding='utf-8')) or {}
         base.update(override)   # 얕은 병합: 중첩 dict는 통째로 교체됨
     return base
 
@@ -300,6 +300,6 @@ config = load_config('prd')
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

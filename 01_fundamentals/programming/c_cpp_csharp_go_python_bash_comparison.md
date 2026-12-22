@@ -1165,7 +1165,7 @@ dotnet publish            # 배포 패키지
 
 ### Go
 ```bash
-go build                  # 빌드
+go build -o app           # 빌드
 ./app                     # 실행
 ```
 - 단일 바이너리
@@ -1260,6 +1260,6 @@ Bash ―― Python ―― Go ―― C# ―――――― C ―――――― C
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

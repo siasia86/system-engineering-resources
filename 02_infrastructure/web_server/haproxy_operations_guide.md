@@ -251,7 +251,7 @@ frontend fe_web
 - `crt`에 디렉터리를 주면 안의 인증서를 모두 읽고 SNI로 고릅니다.
 - 3.4 기본 `ssl-min-ver`는 TLSv1.2입니다. 암호 목록은 [Mozilla SSL Configuration Generator](https://ssl-config.mozilla.org/)의 HAProxy 항목을 기준으로 합니다.
 - `option forwardfor`는 `X-Forwarded-For`를 붙입니다. 앞에 CDN·다른 프록시가 있으면 신뢰할 대역만 받아들이도록 서버 쪽 설정도 맞춥니다([CDN·프록시와 원본 IP](../../01_fundamentals/networking/cdn_proxy_origin_ip.md)).
-- 인증서 교체는 파일을 바꾸고 reload합니다. 만료 감시는 [TLS 인증서 만료 감시](../../04_security/hardening/tls_certificate_expiry_monitoring.md)를 봅니다. 3.2부터 있는 내장 ACME 자동 갱신은 [HAProxy ACME 가이드](./haproxy_acme_guide.md)에서 다룹니다.
+- 인증서 교체는 파일을 바꾸고 reload합니다. certbot 같은 외부 클라이언트는 갱신해도 이 PEM을 다시 만들지 않으므로 갱신 훅(certbot은 `/etc/letsencrypt/renewal-hooks/deploy/`)에서 PEM 생성과 reload를 실행합니다. 만료 감시는 [TLS 인증서 만료 감시](../../04_security/hardening/tls_certificate_expiry_monitoring.md)를 봅니다. 3.2부터 있는 내장 ACME 자동 갱신은 [HAProxy ACME 가이드](./haproxy_acme_guide.md)에서 다룹니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -418,6 +418,6 @@ api "show sess"          # 현재 세션 목록 (많으면 주의)
 
 **작성일**: 2026-11-06
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

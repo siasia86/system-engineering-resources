@@ -476,15 +476,15 @@ fn main() {
 
 ## 8. 요약
 
-| 예제                | 핵심 크레이트           | SE 활용                 |
-|---------------------|-------------------------|-------------------------|
-| 디스크 모니터       | std::process            | 용량 경보               |
-| 로그 파서           | regex, std::collections | 장애 분석, 통계         |
-| 인벤토리 수집       | serde_json, /proc       | 자산 관리, Ansible 대체 |
-| Prometheus Exporter | axum, tokio             | 커스텀 모니터링         |
-| 설정 diff           | std::collections        | 변경 관리               |
-| 파일 무결성         | sha2, walkdir           | 보안 감사, AIDE 대체    |
-| 배치 SSH            | std::process, thread    | 일괄 명령 실행          |
+| 예제                | 핵심 크레이트           | SE 활용                                     |
+|---------------------|-------------------------|---------------------------------------------|
+| 디스크 모니터       | std::process            | 용량 경보                                   |
+| 로그 파서           | regex, std::collections | 장애 분석, 통계                             |
+| 인벤토리 수집       | serde_json, /proc       | 자산 관리                                   |
+| Prometheus Exporter | axum, tokio             | 커스텀 모니터링                             |
+| 설정 diff           | std::collections        | 변경 관리                                   |
+| 파일 무결성         | sha2, walkdir           | 간이 변조 확인 (새 파일·권한 변경은 미탐지) |
+| 배치 SSH            | std::process, thread    | 일괄 명령 실행                              |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -513,6 +513,6 @@ fn main() {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

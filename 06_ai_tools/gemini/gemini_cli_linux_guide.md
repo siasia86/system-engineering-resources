@@ -263,7 +263,7 @@ cat build.log | gemini -p "실패 원인을 3줄로 요약"
 gemini -p "README의 깨진 링크 목록" -o json > result.json
 
 # 이벤트 스트림 (init, message, tool_use, tool_result, error, result)
-gemini -p "테스트 실행 후 실패만 보고" -o stream-json --approval-mode plan
+gemini -p "테스트 코드를 읽고 실패할 수 있는 부분을 보고" -o stream-json
 ```
 
 | 종료 코드 | 의미               |
@@ -274,6 +274,7 @@ gemini -p "테스트 실행 후 실패만 보고" -o stream-json --approval-mode
 | 53        | 턴 한도 초과       |
 
 - headless에서 확인이 필요한 도구는 승인 모드나 정책으로 허용하지 않으면 거부됩니다. CI에는 필요한 명령만 `allow` 정책으로 엽니다.
+- 🟠 headless 실행에서 `--approval-mode plan`을 끝까지 읽기 전용이라고 믿지 않습니다. 비대화형에서는 계획을 마치고 plan 모드를 나갈 때 YOLO 모드로 자동 전환되어 확인 없이 구현을 실행합니다.
 - 그 밖의 옵션: `-m` 모델, `--include-directories a,b` 작업 범위 추가, `-r latest` 세션 재개, `-i` 프롬프트 실행 후 대화형으로 계속.
 - GitHub Actions에는 `google-github-actions/run-gemini-cli`(v0.1.22)를 씁니다. 키는 저장소 secret으로 주고, Google Cloud는 Workload Identity 연동을 우선합니다. 설정 명령은 `/setup-github`입니다.
 
@@ -372,6 +373,6 @@ prompt = """
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

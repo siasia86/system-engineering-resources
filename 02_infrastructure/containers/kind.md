@@ -68,6 +68,7 @@ kind version
 kubectl이 없으면 Kubernetes 공식 안내대로 설치합니다. 버전은 클러스터 Kubernetes 버전과 앞뒤 한 단계 안에서 맞춥니다.
 
 ```bash
+# x86_64 기준. arm64 호스트는 아래 URL의 amd64를 arm64로 바꿈
 KVER=$(curl -Ls https://dl.k8s.io/release/stable.txt)
 curl -LO "https://dl.k8s.io/release/${KVER}/bin/linux/amd64/kubectl"
 curl -LO "https://dl.k8s.io/release/${KVER}/bin/linux/amd64/kubectl.sha256"
@@ -174,8 +175,8 @@ curl http://127.0.0.1:8080/                  # nginx 시작 페이지
 포트 연결 없이 잠깐 확인할 때는 `kubectl port-forward`를 씁니다.
 
 ```bash
-kubectl port-forward deployment/web 8081:80
-curl http://127.0.0.1:8081/
+kubectl port-forward deployment/web 8081:80   # 끝낼 때까지 터미널을 차지함
+curl http://127.0.0.1:8081/                   # 다른 터미널에서 실행
 ```
 
 LoadBalancer 형식 Service와 Ingress는 kind 공식 문서의 LoadBalancer(cloud-provider-kind)·Ingress 안내대로 추가 구성이 필요합니다.
@@ -218,6 +219,8 @@ kind delete cluster --name test
 
 ## 8. 검증
 
+6~8번은 4~6절의 `lab` 클러스터 기준입니다. 7절을 실행했다면 먼저 `kubectl config use-context kind-lab`으로 돌아갑니다.
+
 | 순서 | 확인 내용     | 명령                                             | 기대 결과                          |
 |------|---------------|--------------------------------------------------|------------------------------------|
 | 1    | 설치          | `kind version`, `kubectl version --client`       | 버전 번호                          |
@@ -236,15 +239,15 @@ kind delete cluster --name test
 
 ## 9. 트러블슈팅
 
-| 증상                                          | 원인                                          | 해결 방법                                              |
-|-----------------------------------------------|-----------------------------------------------|--------------------------------------------------------|
-| 노드 여럿일 때 Pod 오류 `too many open files` | 호스트 inotify 한도 (namespace로 나뉘지 않음) | 아래 sysctl 값으로 올림                                |
-| `permission denied` (Docker 소켓)             | 사용자가 docker 그룹이 아님                   | docker 그룹 추가 후 재로그인, 또는 rootless 구성       |
-| `ErrImagePull` (로컬에서 빌드한 이미지)       | 노드에 이미지가 없음                          | `kind load docker-image`, 고정 태그 사용 (6절)         |
-| 호스트에서 NodePort로 접속 안 됨              | 포트 연결을 만들지 않음                       | `extraPortMappings`로 다시 만들기, 또는 `port-forward` |
-| 클러스터 생성 중 시간 초과                    | 메모리 부족, 노드 이미지 받는 중              | `docker stats` 확인, 노드 수 줄이기                    |
-| AppArmor 환경에서 이상 동작                   | AppArmor 프로필이 노드 컨테이너를 제한        | kind known issues의 AppArmor 항목 참고                 |
-| 클러스터 대역이 사내망과 겹침                 | 기본 Pod·Service·Docker 대역 충돌             | `networking.podSubnet`·`serviceSubnet` 지정            |
+| 증상                                          | 원인                                          | 해결 방법                                                          |
+|-----------------------------------------------|-----------------------------------------------|--------------------------------------------------------------------|
+| 노드 여럿일 때 Pod 오류 `too many open files` | 호스트 inotify 한도 (namespace로 나뉘지 않음) | 아래 sysctl 값으로 올림                                            |
+| `permission denied` (Docker 소켓)             | 사용자가 docker 그룹이 아님                   | docker 그룹 추가 후 재로그인(root와 같은 권한), 또는 rootless 구성 |
+| `ErrImagePull` (로컬에서 빌드한 이미지)       | 노드에 이미지가 없음                          | `kind load docker-image`, 고정 태그 사용 (6절)                     |
+| 호스트에서 NodePort로 접속 안 됨              | 포트 연결을 만들지 않음                       | `extraPortMappings`로 다시 만들기, 또는 `port-forward`             |
+| 클러스터 생성 중 시간 초과                    | 메모리 부족, 노드 이미지 받는 중              | `docker stats` 확인, 노드 수 줄이기                                |
+| AppArmor 환경에서 이상 동작                   | AppArmor 프로필이 노드 컨테이너를 제한        | kind known issues의 AppArmor 항목 참고                             |
+| 클러스터 대역이 사내망과 겹침                 | 기본 Pod·Service·Docker 대역 충돌             | `networking.podSubnet`·`serviceSubnet` 지정                        |
 
 inotify 한도 (kind 공식 known issues의 권장 값):
 
@@ -294,6 +297,6 @@ sudo sysctl fs.inotify.max_user_instances=512
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

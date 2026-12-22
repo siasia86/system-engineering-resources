@@ -148,7 +148,7 @@ curl -sS -o /dev/null -D - -H 'Origin: https://untrusted.example.org' https://ap
   | grep -i '^access-control-'
 ```
 
-알 수 없는 Host 예시의 `-k`는 기본 서버 인증서가 해당 Host와 다른 경우에도 HTTP 응답 코드를 보기 위한 것이며, 인증서 판정에는 사용하지 않습니다.
+알 수 없는 Host 예시의 `-k`는 기본 서버 인증서가 해당 Host와 다른 경우에도 HTTP 응답 코드를 보기 위한 것이며, 인증서 판정에는 사용하지 않습니다. 기본 서버가 `return 444`처럼 응답 없이 연결을 닫으면 `curl`은 코드 `000`과 오류(`Empty reply` 등)를 출력하며, 이것도 거부로 판정합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -204,6 +204,6 @@ curl -sS -o /dev/null -D - -H 'Origin: https://untrusted.example.org' https://ap
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

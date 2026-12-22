@@ -100,6 +100,7 @@ RFC 3227은 사라지기 쉬운 순서로 수집하라고 권합니다. 서버 �
 | 6    | 디스크(로그, 설정)                   | 4~8절                               |
 
 ```bash
+# root 권한 셸에서 실행 (일반 사용자는 다른 계정의 프로세스·소켓 정보가 빠짐)
 date -u; uptime
 w; who -a
 ss -tunap
@@ -139,7 +140,7 @@ getent group sudo wheel
 
 ```bash
 # 모든 사용자의 authorized_keys 위치·변경 시각
-for h in /root $(awk -F: '$6 ~ /^\/home/ {print $6}' /etc/passwd); do
+for h in $(awk -F: '{print $6}' /etc/passwd | sort -u); do
   sudo ls -la --time-style=full-iso "$h/.ssh/" 2>/dev/null
 done
 
@@ -159,6 +160,8 @@ lastlog | grep -v 'Never'  # 계정별 마지막 로그인
 
 🟡 `wtmp`·`btmp`·`lastlog`는 root 권한으로 쉽게 지울 수 있습니다. 비어 있거나 기간이 끊겨 있으면 그것 자체가 흔적입니다. 중앙 수집 로그와 대조합니다.
 
+Debian 13(trixie)은 `last`·`lastb`·`lastlog`를 기본으로 제공하지 않습니다. `wtmpdb`가 설치되어 있으면 `wtmpdb last`, 없으면 `lslogins`(실패 기록은 `lslogins --failed`)와 8절의 journal 로그로 확인합니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ---
@@ -170,7 +173,7 @@ lastlog | grep -v 'Never'  # 계정별 마지막 로그인
 | 징후                                      | 확인 방법                                            |
 |-------------------------------------------|------------------------------------------------------|
 | 실행 파일이 삭제된 채 실행 중             | `sudo ls -l /proc/*/exe 2>/dev/null \| grep deleted` |
-| `/tmp`, `/dev/shm`, `/var/tmp`에서 실행   | `ls -l /proc/<PID>/exe`                              |
+| `/tmp`, `/dev/shm`, `/var/tmp`에서 실행   | `sudo ls -l /proc/<PID>/exe`                         |
 | 이름은 커널 스레드 같지만 부모가 1이나 쉘 | `ps -o pid,ppid,user,cmd -p <PID>`                   |
 | 웹 서버·DB 계정이 쉘을 띄움               | `ps auxwwf`에서 트리 확인                            |
 | 알 수 없는 프로세스가 외부로 연결         | `ss -tunap`                                          |
@@ -180,9 +183,9 @@ lastlog | grep -v 'Never'  # 계정별 마지막 로그인
 
 ```bash
 PID=1234
-ls -l /proc/$PID/exe            # 실행 파일 경로 (deleted 표시 확인)
+sudo ls -l /proc/$PID/exe       # 실행 파일 경로 (deleted 표시 확인)
 tr '\0' ' ' < /proc/$PID/cmdline; echo
-ls -l /proc/$PID/cwd            # 작업 디렉터리
+sudo ls -l /proc/$PID/cwd       # 작업 디렉터리
 sudo ls -l /proc/$PID/fd        # 열린 파일·소켓
 sudo cat /proc/$PID/environ | tr '\0' '\n'
 sudo sha256sum /proc/$PID/exe   # 삭제된 실행 파일도 해시 가능
@@ -235,7 +238,7 @@ sudo lsof -nP -i                   # 소켓을 연 프로세스 (교차 확인)
 ```bash
 # 최근 7일 안에 바뀐 시스템 설정·실행 파일 (읽기만 하는 검색)
 sudo find /etc /usr/bin /usr/sbin /usr/lib/systemd /etc/systemd \
-  -xdev -newermt "$(date -d '7 days ago' +%F)" -ls 2>/dev/null | head -100
+  -xdev -newermt "$(date -d '7 days ago' +%F)" -ls 2>/dev/null
 ```
 
 변경 시각(mtime)은 공격자가 바꿀 수 있습니다. 시각만으로 판단하지 말고 패키지 검증·해시 비교(7절)와 함께 봅니다.
@@ -251,11 +254,12 @@ sudo find /etc /usr/bin /usr/sbin /usr/lib/systemd /etc/systemd \
 패키지 관리자가 설치한 파일을 설치 당시 정보와 비교합니다.
 
 ```bash
+# 점검 PC에서 실행. 앞부분만 자르면 뒤쪽 실행 파일 변경을 놓치므로 전체를 저장
 # RHEL 계열: 바뀐 파일만 출력
-sudo rpm -Va 2>/dev/null | head -100
+ssh admin@192.0.2.10 'sudo rpm -Va' > case01_rpm_verify.txt
 
 # Debian 계열
-sudo dpkg --verify 2>/dev/null | head -100
+ssh admin@192.0.2.10 'sudo dpkg --verify' > case01_dpkg_verify.txt
 ```
 
 `rpm -V` 출력의 앞 글자 묶음은 바뀐 속성을 뜻합니다.
@@ -399,6 +403,6 @@ sudo journalctl --since "3 days ago" -o short-iso | cut -c1-13 | uniq -c
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

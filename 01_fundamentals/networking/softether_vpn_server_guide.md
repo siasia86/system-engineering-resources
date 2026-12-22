@@ -141,7 +141,7 @@ chmod 700 /opt/vpnserver/vpnserver
 /opt/vpnserver/vpncmd 127.0.0.1 /SERVER
 ```
 
-처음 접속 시 패스워드 미설정 상태이므로 빈 칸으로 Enter.
+처음 접속 시 패스워드 미설정 상태이므로 빈 칸으로 Enter. 설정 전에는 원격에서도 빈 패스워드로 서버 관리자 접속이 되므로, 방화벽·보안 그룹을 열기 전에 바로 설정합니다.
 
 ### 서버 관리자 패스워드 설정
 
@@ -279,7 +279,7 @@ unzip /home/user/openvpn_config.zip -d /home/user/openvpn_config/
 iptables -A INPUT -p tcp --dport 443  -j ACCEPT
 iptables -A INPUT -p tcp --dport 992  -j ACCEPT
 iptables -A INPUT -p tcp --dport 1194 -j ACCEPT
-iptables -A INPUT -p tcp --dport 5555 -j ACCEPT
+iptables -A INPUT -p tcp --dport 5555 -s 198.51.100.25 -j ACCEPT   # 관리 포트: 관리자 IP만 (예시 주소)
 
 # L2TP/IPsec
 iptables -A INPUT -p udp --dport 500  -j ACCEPT
@@ -309,11 +309,11 @@ iptables -t nat -A POSTROUTING -s 192.168.30.0/24 -o eth0 -j MASQUERADE
 ### iptables 규칙 영구 저장
 
 ```bash
-# Ubuntu
+# Ubuntu (설치하면 ufw 패키지가 제거됨. ufw를 쓰는 서버는 ufw allow로 대신 설정)
 apt install -y iptables-persistent
 netfilter-persistent save
 
-# Rocky Linux
+# Rocky Linux (firewalld를 끄고 iptables만 쓰는 경우. firewalld를 쓰면 아래 절)
 dnf install -y iptables-services
 service iptables save
 systemctl enable iptables
@@ -325,13 +325,15 @@ systemctl enable iptables
 firewall-cmd --permanent --add-port=443/tcp
 firewall-cmd --permanent --add-port=992/tcp
 firewall-cmd --permanent --add-port=1194/tcp
-firewall-cmd --permanent --add-port=5555/tcp
+firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="198.51.100.25" port port="5555" protocol="tcp" accept'   # 관리자 IP만
 firewall-cmd --permanent --add-port=500/udp
 firewall-cmd --permanent --add-port=4500/udp
 firewall-cmd --permanent --add-protocol=esp
 firewall-cmd --permanent --add-port=1194/udp
 firewall-cmd --reload
 ```
+
+🟡 관리 접속(vpncmd)은 5555뿐 아니라 443·992·1194 등 모든 TCP 리스너에서 받습니다. 관리 원본 IP를 제한하려면 `/opt/vpnserver/adminip.txt`에 `127.0.0.1`과 허용할 IP를 한 줄씩 적습니다(파일이 있으면 적지 않은 주소는 거부).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -456,7 +458,7 @@ tail -f /opt/vpnserver/server_log/vpn_*.log
 ss -tlnp | grep 443
 ```
 
-443 포트가 nginx/apache와 충돌하는 경우 443 리스너를 삭제하고 992로 운영합니다. 992는 설치 시 만들어지는 기본 리스너(443·992·1194·5555)라 이미 있으면 `ListenerCreate 992`가 "The listener of the specified port number already exists." 오류를 내므로, `ListenerList`로 확인하고 목록에 없을 때만 `ListenerCreate 992`를 실행합니다:
+443 포트가 nginx/apache와 충돌하는 경우 443 리스너를 삭제하고 992로 운영합니다. vpncmd는 포트를 생략하면 443으로 접속하므로 이때는 `vpncmd 127.0.0.1:5555 /SERVER`(또는 `:992`)를 씁니다. 992는 설치 시 만들어지는 기본 리스너(443·992·1194·5555)라 이미 있으면 `ListenerCreate 992`가 "The listener of the specified port number already exists." 오류를 내므로, `ListenerList`로 확인하고 목록에 없을 때만 `ListenerCreate 992`를 실행합니다:
 
 ```
 VPN Server> ListenerDelete 443
@@ -556,6 +558,6 @@ VPN Server> Flush
 
 **작성일**: 2026-08-05
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

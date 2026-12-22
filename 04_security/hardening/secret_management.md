@@ -84,6 +84,7 @@ aws secretsmanager update-secret \
 rm -f secret.json
 
 # 자동 교체 활성화 (Lambda 사용)
+# Lambda에 secretsmanager.amazonaws.com의 lambda:InvokeFunction을 허용하는 resource policy가 먼저 있어야 함
 # RotateImmediately 기본값이 true라 옵션을 생략하면 즉시 한 번 교체됨
 # 일정만 설정하고 다음 교체 창까지 기다리려면 --no-rotate-immediately 지정
 aws secretsmanager rotate-secret \
@@ -126,7 +127,7 @@ wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/sha
 echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
 sudo apt update && sudo apt install vault
 
-# 개발 서버 시작 (테스트용)
+# 개발 서버 시작 (테스트용, 전면에서 계속 실행되므로 이후 명령은 다른 터미널에서)
 vault server -dev
 
 # 환경 변수 설정
@@ -172,7 +173,7 @@ vault write -f database/rotate-root/my-db
 # role 생성 (발급 전 필수)
 vault write database/roles/app-role \
     db_name=my-db \
-    creation_statements="CREATE USER '{{name}}'@'%' IDENTIFIED BY '{{password}}'; GRANT SELECT ON *.* TO '{{name}}'@'%';" \
+    creation_statements="CREATE USER '{{name}}'@'%' IDENTIFIED BY '{{password}}'; GRANT SELECT ON appdb.* TO '{{name}}'@'%';" \
     default_ttl=1h \
     max_ttl=24h
 
@@ -361,7 +362,7 @@ Secret이 Git 이력이나 로그에 노출되면 먼저 자격증명을 폐기�
 # git 커밋 전 시크릿 스캔 (gitleaks, --redact로 출력에서 찾은 값을 가림)
 gitleaks git --redact --verbose .
 
-# pre-commit hook 등록
+# pre-commit hook 등록 (기존 .git/hooks/pre-commit은 덮어씀. core.hooksPath를 설정한 저장소에서는 실행되지 않음)
 cat > .git/hooks/pre-commit << 'EOF'
 #!/bin/bash
 gitleaks git --staged --redact --verbose
@@ -401,6 +402,6 @@ chmod +x .git/hooks/pre-commit
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

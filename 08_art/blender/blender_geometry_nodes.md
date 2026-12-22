@@ -109,7 +109,7 @@ Python에서 값 넣기 (5.3에서 바뀜):
 ```python
 import bpy
 
-mod = bpy.context.object.modifiers["GeometryNodes"]
+mod = bpy.context.object.modifiers["GeometryNodes"]  # 화면에서 만든 기본 이름(8절 스크립트는 "GN")
 ident = "Socket_2"                      # 입력 소켓 식별자 (node_group.interface에서 확인)
 getattr(mod.properties.inputs, ident).value = 20.0
 ```
@@ -239,6 +239,6 @@ obj.modifiers.new("GN", "NODES").node_group = ng
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

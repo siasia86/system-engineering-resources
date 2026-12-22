@@ -63,8 +63,9 @@ root로 실행하지 않고 전용 계정을 씁니다. 직접 설치하면 syst
 | `logs`    | `catalina.out`, 접근 로그                     |
 
 ```bash
-/opt/tomcat/bin/version.sh            # Server number: 11.0.x, JVM Version
-curl -sI http://127.0.0.1:8080/        # 응답 확인
+sudo -u tomcat /opt/tomcat/bin/version.sh   # Server number: 11.0.x, JVM Version
+sudo -u tomcat /opt/tomcat/bin/startup.sh   # 직접 설치한 경우 시작 (컨테이너는 이미 실행 중)
+curl -sI http://127.0.0.1:8080/             # 응답 확인
 ```
 
 공식 컨테이너 이미지는 `webapps`가 비어 있어 루트(`/`) 요청이 404입니다. 예제·관리 앱은 `webapps.dist`에 있고, 운영에서는 옮기지 않는 편이 안전합니다.
@@ -76,9 +77,12 @@ curl -sI http://127.0.0.1:8080/        # 응답 확인
 ## 4. 앱 배포
 
 ```bash
-cp myapp.war /opt/tomcat/webapps/      # 자동으로 풀려 /myapp 경로로 배포
-cp myapp.war /opt/tomcat/webapps/ROOT.war   # 루트(/)로 배포하려면 ROOT
-tail -f /opt/tomcat/logs/catalina.out  # 배포 로그
+# /myapp 경로로 배포 (자동으로 풀림)
+sudo install -o tomcat -g tomcat -m 640 myapp.war /opt/tomcat/webapps/
+# 루트(/)로 배포하려면 ROOT.war. 직접 설치는 배포 파일에 든 ROOT 디렉터리를 먼저 지움 (남아 있으면 기본 화면이 계속 나옴)
+sudo rm -rf /opt/tomcat/webapps/ROOT
+sudo install -o tomcat -g tomcat -m 640 myapp.war /opt/tomcat/webapps/ROOT.war
+sudo tail -f /opt/tomcat/logs/catalina.out   # 배포 로그
 ```
 
 컨테이너는 이미지 안에 WAR를 넣어 새 이미지를 만듭니다.
@@ -94,19 +98,21 @@ COPY myapp.war /usr/local/tomcat/webapps/ROOT.war
 
 ## 5. 운영 설정
 
-| 항목        | 설정                                                                   |
-|-------------|------------------------------------------------------------------------|
-| 메모리      | `bin/setenv.sh`에 `CATALINA_OPTS="-Xms512m -Xmx1g"` 등                 |
-| 관리 앱     | 운영에서는 `manager`·`host-manager`를 배포하지 않거나 접근 주소를 제한 |
-| 앞단 프록시 | Nginx·HAProxy가 TLS를 처리하고 Tomcat 8080으로 전달                    |
-| 종료 포트   | `server.xml`의 shutdown 포트(기본 8005)는 외부에 열지 않음             |
-| 로그        | `catalina.out`이 계속 커지므로 logrotate 등으로 관리                   |
+| 항목        | 설정                                                                                                       |
+|-------------|------------------------------------------------------------------------------------------------------------|
+| 메모리      | `bin/setenv.sh`에 `CATALINA_OPTS="-Xms512m -Xmx1g"` 등                                                     |
+| 관리 앱     | 직접 설치한 `webapps`에 든 `manager`·`host-manager`·`examples`·`docs`는 운영에서 지우거나 접근 주소를 제한 |
+| 앞단 프록시 | Nginx·HAProxy가 TLS를 처리하고 Tomcat 8080으로 전달                                                        |
+| 종료 포트   | `server.xml`의 shutdown 포트(기본 8005)는 외부에 열지 않음                                                 |
+| 로그        | `catalina.out`이 계속 커지므로 logrotate 등으로 관리                                                       |
 
 [⬆ 목차로 돌아가기](#목차)
 
 ---
 
 ## 6. 검증
+
+경로는 `/opt/tomcat` 기준입니다. 직접 설치에서는 `sudo`가 필요합니다(`tomcat` 계정 전용 디렉터리이고, `ss`의 프로세스 이름도 권한이 있어야 보임). 컨테이너는 1·3번 명령 앞에 `docker exec tomcat`을 붙이고 5번 로그는 `docker logs tomcat`으로 봅니다.
 
 | 순서 | 확인 내용      | 명령                                                              | 기대 결과                   |
 |------|----------------|-------------------------------------------------------------------|-----------------------------|
@@ -163,6 +169,6 @@ COPY myapp.war /usr/local/tomcat/webapps/ROOT.war
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

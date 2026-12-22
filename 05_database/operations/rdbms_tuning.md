@@ -52,7 +52,7 @@ Low Impact
 ```bash
 # 1. 문제 식별: 어디가 느린가?
 mysqladmin extended-status | grep -i 'slow\|threads\|connections'
-SHOW GLOBAL STATUS LIKE 'Slow_queries';
+mysql -e "SHOW GLOBAL STATUS LIKE 'Slow_queries';"
 
 # 2. 슬로우 쿼리 분석: 왜 느린가?
 mysqldumpslow -s t /var/log/mysql/slow.log | head -20
@@ -106,7 +106,7 @@ SELECT id, customer_name, amount FROM orders WHERE id = 123;
 -- 날짜 범위 조건 프루닝: RANGE COLUMNS(열 직접 비교) 또는 YEAR()·TO_DAYS()·TO_SECONDS()·UNIX_TIMESTAMP() 식에서 지원
 -- (YEAR()*100+MONTH() 같은 조합 식은 범위 프루닝 대상 아님)
 -- 주의: 기존 테이블에 파티션을 거는 ALTER는 테이블 전체를 복사하며 그동안 쓰기가 막힘.
--- PK·UNIQUE 키에 created_at이 포함돼야 하므로 운영 테이블은 점검 시간이나 온라인 스키마 변경 도구로 진행
+-- InnoDB 파티션 테이블은 외래 키를 지원하지 않고, PK·UNIQUE 키에 created_at이 포함돼야 하므로 운영 테이블은 점검 시간이나 온라인 스키마 변경 도구로 진행
 ALTER TABLE orders PARTITION BY RANGE COLUMNS (created_at) (
     PARTITION p202601 VALUES LESS THAN ('2026-02-01'),
     PARTITION p202602 VALUES LESS THAN ('2026-03-01'),
@@ -158,14 +158,14 @@ ON orders(customer_id, status, amount, created_at);
 
 ### 쿼리 리팩터링
 
-| 느린 패턴                  | 빠른 패턴           |
-|----------------------------|---------------------|
-| `SELECT *`                 | 필요 컬럼만 명시    |
-| `IN (SELECT ...)` 서브쿼리 | `JOIN`              |
-| `OR` 조건                  | `UNION ALL`         |
-| `LIKE '%keyword%'`         | Full-Text Index     |
-| `ORDER BY RAND()`          | 사전 랜덤 ID 테이블 |
-| `COUNT(*)` 매번            | summary 테이블 캐시 |
+| 느린 패턴                  | 빠른 패턴                                     |
+|----------------------------|-----------------------------------------------|
+| `SELECT *`                 | 필요 컬럼만 명시                              |
+| `IN (SELECT ...)` 서브쿼리 | `JOIN`                                        |
+| `OR` 조건                  | `UNION` (결과가 겹치지 않을 때만 `UNION ALL`) |
+| `LIKE '%keyword%'`         | Full-Text Index                               |
+| `ORDER BY RAND()`          | 사전 랜덤 ID 테이블                           |
+| `COUNT(*)` 매번            | summary 테이블 캐시                           |
 
 ```sql
 -- 느릴 수 있음: IN 서브쿼리 (비상관, 옵티마이저가 세미조인으로 바꾸지 못할 때)
@@ -254,7 +254,7 @@ SELECT
 ### OS 튜닝 (Linux)
 
 ```bash
-# /etc/sysctl.conf (줄 끝 주석은 값으로 읽히므로 주석은 별도 줄에 둡니다)
+# /etc/sysctl.d/99-db.conf (줄 끝 주석은 값으로 읽히므로 주석은 별도 줄에 둡니다)
 # swap 최소화 (DB는 swap 사용 금지)
 vm.swappiness = 1
 # dirty page 비율 제한
@@ -264,6 +264,7 @@ vm.dirty_background_ratio = 5
 # 연결 대기 큐
 net.core.somaxconn = 4096
 
+# 아래 두 명령은 sysctl 설정 파일에 넣지 않고 셸에서 실행 (스케줄러 변경은 root 필요, 재부팅하면 원래 값)
 # I/O 스케줄러 (SSD)
 echo none > /sys/block/sda/queue/scheduler
 
@@ -354,6 +355,6 @@ ORDER BY SUM_TIMER_WAIT DESC LIMIT 10;
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

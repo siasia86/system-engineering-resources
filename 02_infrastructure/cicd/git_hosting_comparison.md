@@ -63,14 +63,14 @@ Git 저장소 호스팅 서비스 세 가지를 운영 관점에서 비교하고
 
 ## 4. 이전할 때 확인할 것
 
-| 항목         | 확인 내용                                                                     |
-|--------------|-------------------------------------------------------------------------------|
-| 저장소 이력  | `git clone --mirror` 후 새 원격에 `git push --mirror`로 모든 브랜치·태그 이전 |
-| 대용량 파일  | Git LFS 객체는 따로 옮겨야 함 (`git lfs fetch --all`, `git lfs push --all`)   |
-| 이슈·PR·위키 | 서비스마다 가져오기 도구가 다르고 일부 정보는 옮겨지지 않을 수 있음           |
-| CI 정의      | 정의 파일 형식이 달라 다시 작성 (2절 표)                                      |
-| 비밀값       | CI 변수·토큰은 옮겨지지 않으므로 새 서비스에서 다시 등록                      |
-| 연동         | 웹훅, 배포 키, 외부 서비스 연결 다시 설정                                     |
+| 항목         | 확인 내용                                                                                          |
+|--------------|----------------------------------------------------------------------------------------------------|
+| 저장소 이력  | `git clone --mirror` 후 새 원격에 `git push --mirror`로 모든 브랜치·태그 이전                      |
+| 대용량 파일  | Git LFS 객체는 따로 옮겨야 함 (`git lfs fetch --all origin`, `git lfs push --all <새 저장소 URL>`) |
+| 이슈·PR·위키 | 서비스마다 가져오기 도구가 다르고 일부 정보는 옮겨지지 않을 수 있음                                |
+| CI 정의      | 정의 파일 형식이 달라 다시 작성 (2절 표)                                                           |
+| 비밀값       | CI 변수·토큰은 옮겨지지 않으므로 새 서비스에서 다시 등록                                           |
+| 연동         | 웹훅, 배포 키, 외부 서비스 연결 다시 설정                                                          |
 
 ```bash
 git clone --mirror git@old.example.com:team/app.git
@@ -79,7 +79,7 @@ git remote set-url --push origin git@new.example.com:team/app.git
 git push --mirror
 ```
 
-🟡 `--mirror`로 복제하면 `refs/pull/*`(GitHub)·`refs/merge-requests/*`(GitLab) 같은 서비스 전용 참조도 함께 받습니다. 새 서비스가 이런 숨은 참조의 push를 거부하면 `git push --mirror`가 일부 실패하므로, 그때는 `git push origin 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'`처럼 브랜치·태그만 지정해 보냅니다. `--mirror` push는 새 원격에만 있는 참조를 지우므로 비어 있는 새 저장소에만 씁니다.
+🟡 `--mirror`로 복제하면 `refs/pull/*`(GitHub)·`refs/merge-requests/*`(GitLab) 같은 서비스 전용 참조도 함께 받습니다. 새 서비스가 이런 숨은 참조의 push를 거부하면 `git push --mirror`가 일부 실패하므로, 그때는 `git push git@new.example.com:team/app.git 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'`처럼 새 원격 URL에 브랜치·태그만 지정해 보냅니다(`--mirror`로 복제한 `origin`에 참조를 지정하면 `--mirror can't be combined with refspecs` 오류가 납니다). `--mirror` push는 새 원격에만 있는 참조를 지우므로 비어 있는 새 저장소에만 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -129,6 +129,6 @@ git push --mirror
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

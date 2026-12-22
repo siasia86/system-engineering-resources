@@ -153,6 +153,7 @@ exporters:
 ```
 
 ```bash
+docker rm -f jaeger      # 2절의 시험 컨테이너가 있으면 지움(같은 이름은 다시 만들 수 없음)
 docker volume create jaeger-badger
 # 이미지 사용자(10001)가 쓸 수 있게 볼륨 소유자를 맞춤
 docker run --rm -v jaeger-badger:/badger alpine chown 10001:10001 /badger
@@ -273,6 +274,6 @@ curl -s 127.0.0.1:16686/api/v3/traces/<trace_id>
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

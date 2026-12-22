@@ -84,6 +84,10 @@ packer {
       source  = "github.com/hashicorp/hyperv"
       version = "~> 1"
     }
+    vagrant = {
+      source  = "github.com/hashicorp/vagrant"
+      version = "~> 1"
+    }
   }
 }
 
@@ -367,12 +371,12 @@ Remove-Item -Recurse packer_cache
 
 ### 디버깅
 
-| 레벨                 | 방법                                         |
-|----------------------|----------------------------------------------|
-| 로그 상세            | `$env:PACKER_LOG=1; packer build file.hcl`   |
-| VM 콘솔 확인         | `vmconnect.exe localhost <vm_name>`          |
-| SSH 직접 테스트      | `ssh vagrant@<ip>` (빌드 중 VM이 떠 있을 때) |
-| 빌드 중단 시 VM 정리 | `Remove-VM -Name packer-* -Force`            |
+| 레벨                 | 방법                                                           |
+|----------------------|----------------------------------------------------------------|
+| 로그 상세            | `$env:PACKER_LOG=1; packer build file.hcl`                     |
+| VM 콘솔 확인         | `vmconnect.exe localhost <vm_name>`                            |
+| SSH 직접 테스트      | `ssh vagrant@<ip>` (빌드 중 VM이 떠 있을 때)                   |
+| 빌드 중단 시 VM 정리 | `Get-VM packer-*`로 확인 뒤 `Remove-VM -Name <VM 이름> -Force` |
 
 ---
 
@@ -407,6 +411,6 @@ Remove-Item -Recurse packer_cache
 
 **작성일**: 2026-06-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

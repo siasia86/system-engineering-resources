@@ -292,9 +292,10 @@ mod tests {
 ### mockall 크레이트
 
 ```rust
+#[cfg(test)]
 use mockall::automock;
 
-#[automock]
+#[cfg_attr(test, automock)]
 trait Database {
     fn get_server_count(&self) -> u32;
     fn is_connected(&self) -> bool;
@@ -398,13 +399,13 @@ async fn test_timeout() {
 
 ## 8. 요약
 
-| 테스트 유형 | 위치            | 실행 명령           | 용도           |
-|-------------|-----------------|---------------------|----------------|
-| 단위 테스트 | `src/*.rs` 내부 | `cargo test --lib`  | 함수/모듈 단위 |
-| 통합 테스트 | `tests/*.rs`    | `cargo test --test` | 모듈 간 연동   |
-| 문서 테스트 | `///` 주석 코드 | `cargo test --doc`  | 문서 예제 검증 |
-| CLI 테스트  | `tests/`        | `cargo test`        | 바이너리 동작  |
-| 벤치마크    | `benches/*.rs`  | `cargo bench`       | 성능 측정      |
+| 테스트 유형 | 위치            | 실행 명령                  | 용도           |
+|-------------|-----------------|----------------------------|----------------|
+| 단위 테스트 | `src/*.rs` 내부 | `cargo test --lib`         | 함수/모듈 단위 |
+| 통합 테스트 | `tests/*.rs`    | `cargo test --test <name>` | 모듈 간 연동   |
+| 문서 테스트 | `///` 주석 코드 | `cargo test --doc`         | 문서 예제 검증 |
+| CLI 테스트  | `tests/`        | `cargo test`               | 바이너리 동작  |
+| 벤치마크    | `benches/*.rs`  | `cargo bench`              | 성능 측정      |
 
 ### 테스트 작성 원칙
 
@@ -444,6 +445,6 @@ async fn test_timeout() {
 
 **작성일**: 2026-07-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

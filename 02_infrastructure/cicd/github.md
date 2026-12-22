@@ -64,7 +64,7 @@ gh auth status
 ## 4. 저장소와 Pull Request
 
 ```bash
-gh repo create myapp --private --clone       # 저장소 만들고 내려받기
+gh repo create myapp --private --add-readme --clone   # README가 있는 main으로 만들고 내려받기
 cd myapp
 git switch -c feature/login                  # 작업 브랜치
 # ... 수정 ...
@@ -88,6 +88,8 @@ gh pr merge --squash --delete-branch         # 검토가 끝나면 병합
 ## 5. 브랜치 보호
 
 저장소 Settings > Rules > Rulesets(또는 Branches의 branch protection)에서 `main`에 다음을 걸어 둡니다. Rulesets와 branch protection은 함께 적용되며, 해당하는 규칙이 모두 적용됩니다.
+
+🟡 GitHub Free에서는 ruleset과 branch protection을 공개 저장소에만 쓸 수 있습니다. 4절처럼 비공개 저장소를 보호하려면 GitHub Pro·Team 이상이 필요합니다. 또 classic branch protection은 기본적으로 관리자에게 적용되지 않으므로, 관리자 계정까지 막으려면 **Do not allow bypassing the above settings**를 켭니다.
 
 | 규칙                   | 효과                             |
 |------------------------|----------------------------------|
@@ -178,6 +180,6 @@ HTTPS나 API 자동화에는 비밀번호 대신 토큰을 씁니다.
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

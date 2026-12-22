@@ -126,7 +126,7 @@ exit
 | 24.04 | systemd     | LTS (2029-05까지)                                      |
 
 1. 부팅 시 GRUB 메뉴에서 커널 선택 → `e` 키
-2. `linux` 줄에서 `ro quiet splash` 를 `rw init=/bin/bash` 로 변경
+2. `linux` 줄에서 `ro`를 `rw init=/bin/bash`로 바꾸고, `quiet splash`가 있으면 삭제
 3. `Ctrl + x` 로 부팅
 4. root shell 진입 후:
 
@@ -187,6 +187,6 @@ reboot -f
 
 **작성일**: 2026-04-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -140,7 +140,7 @@ Server Core                      Desktop Experience
 | MS 권장     | **권장** (보안·경량화)                 | 필요한 경우에만       |
 | 전환        | 설치 후 전환 불가 (2016+, 재설치 필요) | 동일                  |
 
-🟡 일부 기능(Remote Desktop Services, Print Server, Windows Search 등)은 Desktop Experience로 설치했을 때만 제공됩니다. 역할 계획 단계에서 설치 옵션을 먼저 정합니다.
+🟡 일부 기능(Remote Desktop Session Host·Gateway·Web Access, Internet Printing, Windows Search 등)은 Desktop Experience로 설치했을 때만 제공됩니다. 역할 계획 단계에서 설치 옵션을 먼저 정합니다.
 
 🟡 Microsoft 공식 권장은 **Server Core**입니다. Desktop Experience는 GUI가 필요한 레거시 도구 호환이 필요한 경우에 선택합니다.
 
@@ -490,6 +490,8 @@ Credential Guard 구성
 ### Shielded VM (보호된 가상 머신)
 
 악의적인 Hyper-V 관리자나 침해된 호스트로부터 VM을 보호하는 기능입니다. Shielded VM을 실행하는 호스트(Guarded Host)는 Datacenter 에디션이어야 합니다.
+
+🟡 Microsoft의 제거·폐기 기능 목록(2026-11-16 갱신)은 Shielded VM이 Windows Server 2028(프리뷰)에서 제거된다고 적고 대안으로 Trusted VM을 안내합니다. 새로 도입하기 전에 확인합니다.
 
 ```text
 일반 Hyper-V 환경
@@ -958,13 +960,13 @@ Process isolation (namespace)          Hyper-V isolation (VM)
 
 ### 업데이트 도구
 
-| 도구                                  | 특징                                                   |
-|---------------------------------------|--------------------------------------------------------|
-| Windows Update (단독)                 | 인터넷 연결 서버가 직접 받음                           |
-| Windows Server Update Services (WSUS) | 사내 승인·지연·그룹별 배포. Windows Server 역할로 제공 |
-| Microsoft Configuration Manager       | 가장 세밀한 제어(승인·대상·대역폭·배포 시간)           |
-| Azure Update Manager                  | Azure VM과 Azure Arc 연결 서버의 업데이트 평가·배포    |
-| SConfig                               | Server Core 단일 서버의 업데이트 설정·설치             |
+| 도구                                  | 특징                                                                                             |
+|---------------------------------------|--------------------------------------------------------------------------------------------------|
+| Windows Update (단독)                 | 인터넷 연결 서버가 직접 받음                                                                     |
+| Windows Server Update Services (WSUS) | 사내 승인·지연·그룹별 배포. Windows Server 역할로 제공 (신규 개발 중단, 2028에서 역할 제거 예정) |
+| Microsoft Configuration Manager       | 가장 세밀한 제어(승인·대상·대역폭·배포 시간)                                                     |
+| Azure Update Manager                  | Azure VM과 Azure Arc 연결 서버의 업데이트 평가·배포                                              |
+| SConfig                               | Server Core 단일 서버의 업데이트 설정·설치                                                       |
 
 🟡 월간 누적 업데이트(Cumulative Update)는 보안·비보안 수정을 함께 포함하며 보통 재부팅이 필요합니다. 재부팅을 줄이려면 아래 Hotpatch를 검토합니다.
 
@@ -1100,10 +1102,10 @@ AD DS는 일부 작업을 단일 DC에서만 처리합니다. 이 역할을 FSMO
 
 ### 인증 프로토콜
 
-| 프로토콜     | 사용 환경                      | 특징                                 |
-|--------------|--------------------------------|--------------------------------------|
-| **Kerberos** | 도메인 환경 (기본)             | 티켓 기반, 상호 인증, 안전           |
-| **NTLM**     | 워크그룹, 레거시, IP 직접 접속 | Challenge-Response, 서버 신원 미검증 |
+| 프로토콜     | 사용 환경                      | 특징                                                           |
+|--------------|--------------------------------|----------------------------------------------------------------|
+| **Kerberos** | 도메인 환경 (기본)             | 티켓 기반, 상호 인증, 안전                                     |
+| **NTLM**     | 워크그룹, 레거시, IP 직접 접속 | Challenge-Response, 서버 신원 미검증. 폐기 예정(NTLMv1은 제거) |
 
 ```text
 Kerberos 인증 흐름
@@ -1162,7 +1164,7 @@ Get-GPO -All | Select-Object DisplayName, GpoStatus
 gpupdate /force
 
 # 사용자 계정 조회
-Get-ADUser -Filter * -Properties * | Select-Object Name, SamAccountName, Enabled
+Get-ADUser -Filter * | Select-Object Name, SamAccountName, Enabled
 
 # 컴퓨터 계정 조회
 Get-ADComputer -Filter * | Select-Object Name, OperatingSystem
@@ -1208,6 +1210,7 @@ Get-ADComputer -Filter * | Select-Object Name, OperatingSystem
 - Microsoft: [Locks and limits in Windows Server](https://learn.microsoft.com/en-us/windows-server/get-started/locks-limits) — ★★★☆☆ (확인일 2026-12-14)
 - Microsoft: [What's new in Windows Server 2025](https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025) — ★★★☆☆ (확인일 2026-12-14)
 - Microsoft: [Windows Server Servicing Channels](https://learn.microsoft.com/en-us/windows-server/get-started/servicing-channels-comparison) — ★★★☆☆ (확인일 2026-12-14)
+- Microsoft: [Features removed or no longer developed in Windows Server](https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server) — ★★★☆☆ (확인일 2026-12-22)
 - Microsoft: [Resilient File System (ReFS) overview](https://learn.microsoft.com/en-us/windows-server/storage/refs/refs-overview) — ★★★☆☆ (확인일 2026-12-14)
 - Microsoft: [Storage Spaces Direct overview](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-direct-overview) — ★★★☆☆
 - Microsoft: [Deploy Storage Spaces on a stand-alone server](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/deploy-standalone-storage-spaces) — ★★★☆☆
@@ -1245,6 +1248,6 @@ Get-ADComputer -Filter * | Select-Object Name, OperatingSystem
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

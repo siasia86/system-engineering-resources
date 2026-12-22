@@ -120,7 +120,7 @@ server {
 
 server {
     listen 443 ssl;
-    http2 on;
+    http2 on;                      # nginx 1.25.1 이상. 그 전 판(Ubuntu 24.04의 1.24 등)은 listen 443 ssl http2;
     server_name web.example.com;
 
     ssl_certificate     /etc/nginx/tls/fullchain.pem;   # 서버 인증서 + 중간 인증서
@@ -206,6 +206,6 @@ server {
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

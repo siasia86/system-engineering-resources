@@ -141,10 +141,10 @@ docker run -d --cgroupns host --pid host --name dd-agent \
 
 앱을 OpenTelemetry SDK로 계측하고 Collector에서 보낼 곳만 바꾸면, SaaS를 옮겨도 앱을 다시 계측하지 않습니다. Collector 기본 구성은 [OpenTelemetry](./opentelemetry.md) 3절을 봅니다.
 
-| SaaS      | OTLP 주소 (예)                                          | 프로토콜        | 인증 헤더                             |
-|-----------|---------------------------------------------------------|-----------------|---------------------------------------|
-| New Relic | `https://otlp.nr-data.net` (EU `otlp.eu01.nr-data.net`) | gRPC·HTTP       | `api-key: <라이선스 키>`              |
-| Dynatrace | `https://<환경 ID>.live.dynatrace.com/api/v2/otlp`      | HTTP/protobuf만 | `Authorization: Bearer <플랫폼 토큰>` |
+| SaaS      | OTLP 주소 (예)                                                                    | 프로토콜        | 인증 헤더                             |
+|-----------|-----------------------------------------------------------------------------------|-----------------|---------------------------------------|
+| New Relic | `https://otlp.nr-data.net` (EU `otlp.eu01.nr-data.net`, JP `otlp.jp.nr-data.net`) | gRPC·HTTP       | `api-key: <라이선스 키>`              |
+| Dynatrace | `https://<환경 ID>.live.dynatrace.com/api/v2/otlp`                                | HTTP/protobuf만 | `Authorization: Bearer <플랫폼 토큰>` |
 
 ```yaml
 # Collector exporter 예 (키는 환경 변수에서 읽음)
@@ -159,8 +159,9 @@ exporters:
       Authorization: "Bearer ${env:DT_PLATFORM_TOKEN}"
 ```
 
+- Dynatrace는 지표를 delta temporality로만 받습니다. cumulative 카운터·히스토그램은 수집되지 않으므로 SDK에 `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta`를 두거나 Collector의 `cumulativetodelta` processor를 씁니다.
 - Dynatrace 토큰에는 `openpipeline:traces:ingest`(지표·로그도 보내면 `metrics`·`logs`) 권한이 필요합니다. 브라우저 주소의 환경 ID에 붙은 `.apps`는 빼고 씁니다.
-- New Relic은 속성 값 4,095자, 요청 1MB 같은 제한이 있어 넘는 값은 잘립니다.
+- New Relic은 4,095자를 넘는 속성 값은 자르고, 1MB를 넘는 요청은 거부합니다.
 - 위 exporter는 계정이 없어 실제로 보내 보지 않았습니다. `validate`로 설정 문법만 확인했습니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -214,6 +215,6 @@ exporters:
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

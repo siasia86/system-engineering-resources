@@ -163,7 +163,7 @@ sudo systemctl enable --now mysqld
 
 ### 3-4. 임시 root 패스워드 확인
 
-MySQL 최초 시작 시 임시 패스워드가 생성됩니다.
+MySQL 공식 저장소(방법 B)로 설치하면 최초 시작 때 임시 패스워드가 생성됩니다. AppStream(방법 A) 패키지는 root 패스워드가 빈 상태로 초기화되므로 이 절을 건너뛰고 4-1에서 새 패스워드를 정합니다.
 
 ```bash
 sudo grep 'temporary password' /var/log/mysqld.log
@@ -209,7 +209,7 @@ sudo mysql_secure_installation
 ```
 Securing the MySQL server deployment.
 
-Enter password for user root:          # 임시 패스워드 입력 (Rocky) 또는 엔터 (Ubuntu)
+Enter password for user root:          # 임시 패스워드(공식 RPM) 또는 엔터(Ubuntu·AppStream)
 
 New password: <PASSWORD>       # 새 root 패스워드 설정 (RPM 설치는 validate_password 기본 정책 적용)
 Re-enter new password: <PASSWORD>
@@ -279,7 +279,7 @@ port             = 3306
 datadir          = /var/lib/mysql
 # socket 경로는 배포판 패키지 기본값을 그대로 둡니다
 # Ubuntu: /var/run/mysqld/mysqld.sock, Rocky(AppStream·MySQL 공식 RPM): /var/lib/mysql/mysql.sock
-socket           = /var/run/mysqld/mysqld.sock
+# socket         = /var/run/mysqld/mysqld.sock
 
 # 문자셋
 character-set-server  = utf8mb4
@@ -308,6 +308,9 @@ binlog_expire_logs_seconds = 604800
 ```
 
 ```bash
+# Rocky에서 MySQL 공식 RPM을 쓰면 /var/log/mysql이 없어 log_bin·slow log 때문에 기동 실패
+sudo test -d /var/log/mysql || { sudo install -d -o mysql -g mysql -m 750 /var/log/mysql; sudo restorecon -Rv /var/log/mysql; }
+
 sudo systemctl restart mysql   # Ubuntu
 sudo systemctl restart mysqld  # Rocky
 ```
@@ -402,7 +405,7 @@ SHOW VARIABLES LIKE 'log_bin';
 | `Table 'mysql.user' doesn't exist`  | 초기화 미완료                  | 빈 datadir에서만 `--initialize` (표 아래 참고)      |
 | `InnoDB: Cannot allocate memory`    | `innodb_buffer_pool_size` 과다 | RAM의 50~70% 이하로 조정                            |
 | `Too many connections`              | `max_connections` 초과         | `SET GLOBAL max_connections = 300;`                 |
-| Rocky: `mysqld.log` 에 임시 PW 없음 | 이미 초기화된 상태             | `--init-file`로 root PW 재설정 (표 아래 참고)       |
+| Rocky: `mysqld.log` 에 임시 PW 없음 | AppStream 패키지 또는 초기화됨 | AppStream은 빈 PW, 그 밖은 `--init-file` 재설정     |
 
 🟡 `mysqld --initialize`는 비어 있는 데이터 디렉터리에서만 실행합니다. 데이터 디렉터리에 파일이 있으면 `--initialize specified but the data directory exists. Aborting.` 오류로 끝나고, 디렉터리를 지우거나 비우면 기존 데이터가 사라집니다. 이미 초기화되어 데이터가 있는데 root 패스워드를 모르면 다시 초기화하지 않고 `--init-file`로 재설정합니다. `ALTER USER 'root'@'localhost' IDENTIFIED BY '새 패스워드';` 한 줄을 담은 파일을 `mysql` 사용자만 읽을 수 있게 두고, 서버를 `--init-file=<파일>`로 한 번 시작(root 계정으로 시작하면 `--user=mysql`도 지정)한 뒤 파일을 지우고 정상 재시작합니다. `--skip-grant-tables` 절차도 있지만 그동안 누구나 패스워드 없이 모든 권한으로 접속할 수 있습니다([How to Reset the Root Password](https://dev.mysql.com/doc/refman/8.4/en/resetting-permissions.html)).
 
@@ -485,7 +488,7 @@ DROP USER 'Secureuser123'@'localhost';
 ### 백업 / 복원
 
 ```bash
-# 백업 (Ubuntu: auth_socket 환경에서는 sudo 필요)
+# 백업 (Ubuntu auth_socket은 sudo 필요, 패스워드 인증인 RHEL 계열은 root 뒤에 -p 추가)
 # --single-transaction: InnoDB를 잠그지 않고 일관된 시점으로 덤프, --routines --events: 기본 제외 객체 포함
 sudo mysqldump -u root --single-transaction --routines --events mydb > mydb_$(date +%Y%m%d).sql
 
@@ -499,7 +502,7 @@ sudo mysql -u root mydb < mydb_20260504.sql
 ### 서비스 관리
 
 ```bash
-sudo systemctl start|stop|restart|status mysql
+sudo systemctl status mysql              # status 자리에 start·stop·restart (RHEL 계열 서비스명은 mysqld)
 sudo mysqladmin -u root -p status        # 간단 상태
 sudo mysqladmin -u root -p processlist   # 실행 중인 쿼리
 ```
@@ -540,6 +543,6 @@ sudo mysqladmin -u root -p processlist   # 실행 중인 쿼리
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -83,7 +83,7 @@ systemd collector를 켜되 필요한 유닛만 남기는 예입니다.
 ```bash
 /usr/local/bin/node_exporter \
   --collector.systemd \
-  --collector.systemd.unit-include='(sshd|nginx|docker)\.service' \
+  --collector.systemd.unit-include='(ssh|sshd|nginx|docker)\.service' \
   --collector.textfile.directory=/var/lib/node_exporter/textfile \
   --collector.filesystem.mount-points-exclude='^/(dev|proc|run|sys|var/lib/docker/.+)($|/)'
 ```
@@ -308,6 +308,8 @@ basic_auth_users:
   prometheus: <BCRYPT_HASH>
 ```
 
+TLS·기본 인증을 켜면 6절 scrape job에 `scheme: https`, `basic_auth`, 필요하면 `tls_config`(`ca_file`)를 함께 넣습니다. 넣지 않으면 `up`이 0이 됩니다.
+
 ```bash
 # 방화벽 예 (firewalld): Prometheus 서버 192.0.2.5만 허용
 sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.0.2.5/32" port port="9100" protocol="tcp" accept'
@@ -381,6 +383,6 @@ sudo firewall-cmd --reload
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

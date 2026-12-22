@@ -82,8 +82,8 @@ Jenkins              │
 | 컨테이너 런타임   | Docker Engine            | v29.9.3   | Build, share, and run containerized applications    |
 | 컨테이너 구성     | Docker Compose           | v5.7.0    | Multi-container application definition              |
 | 오케스트레이션    | Kubernetes               | v1.37.2   | Automated container deployment, scaling, management |
-| K8s 패키지 관리   | Helm                     | v4.3.1    | The package manager for Kubernetes                  |
-| GitOps CD         | ArgoCD                   | v3.6.3    | Declarative GitOps CD tool for Kubernetes           |
+| K8s 패키지 관리   | Helm                     | v4.3.3    | The package manager for Kubernetes                  |
+| GitOps CD         | ArgoCD                   | v3.6.7    | Declarative GitOps CD tool for Kubernetes           |
 | CI/CD             | GitHub Actions / Jenkins | —         | Automate any workflow / Build great things          |
 | 메트릭 수집       | Prometheus               | v3.16.0   | Open source monitoring and alerting toolkit         |
 | 시각화            | Grafana                  | v13.3.0   | Full-stack observability platform                   |
@@ -217,8 +217,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t myapp .
-      - run: docker push myapp
+      - run: docker build -t registry.example.com/myapp:${{ github.sha }} .
+      # 앞에 레지스트리 로그인 step 필요 (예: docker/login-action)
+      - run: docker push registry.example.com/myapp:${{ github.sha }}
 ```
 
 - 공식: [github.com/features/actions](https://github.com/features/actions)
@@ -326,6 +327,6 @@ Grafana (dashboards)    Alertmanager (Slack/Email)
 
 **작성일**: 2026-05-26
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

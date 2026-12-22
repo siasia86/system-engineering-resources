@@ -22,7 +22,7 @@ S3 버킷 생성 시 선택하는 주요 옵션을 Web Console 기준으로 정�
 |-----------------|------------------------------------|---------------------------------------|
 | 스토리지 클래스 | S3 Standard, IA, Glacier 등 전체   | S3 Express One Zone 전용              |
 | 가용 영역       | 리전 내 다중 AZ                    | 단일 AZ                               |
-| 지연 시간       | 일반 (수십 ms)                     | 한 자릿수 ms (10배 빠름)              |
+| 지연 시간       | 일반 (수십 ms)                     | 한 자릿수 ms (최대 10배)              |
 | 내구성          | 99.999999999% (11 nine)            | 수치 미기재 (단일 AZ 안에만 저장)     |
 | 가격            | 낮음                               | 높음 (성능 프리미엄)                  |
 | Object Lock     | ✅ 지원                            | ❌ 미지원                             |
@@ -109,11 +109,12 @@ aws s3api create-bucket \
 ```
 
 ```bash
-# Terraform 예시 (이름 조합만)
-bucket = "${var.purpose}-${data.aws_caller_identity.current.account_id}-${var.region}-an"
+# Terraform 예시 (aws_s3_bucket 인수, aws provider 6.37.0 이상)
+bucket           = "${var.purpose}-${data.aws_caller_identity.current.account_id}-${var.region}-an"
+bucket_namespace = "account-regional"
 ```
 
-🟡 Terraform aws provider가 버킷 네임스페이스 지정을 지원하는지는 확인하지 못했습니다. 이름만 위처럼 만들고 네임스페이스를 지정하지 않으면 계정 리전 네임스페이스가 적용되지 않으므로, 사용하는 provider 버전 문서에서 해당 인수를 확인한 뒤 씁니다. CloudFormation은 `BucketNamespace: "account-regional"` 속성을 지원합니다.
+🟡 Terraform aws provider는 6.37.0부터 `aws_s3_bucket`의 `bucket_namespace` 인수를 지원하며 기본값은 `global`입니다. 이름만 위처럼 만들고 `bucket_namespace = "account-regional"`을 지정하지 않으면 계정 리전 네임스페이스가 적용되지 않습니다. CloudFormation은 `BucketNamespace: "account-regional"` 속성을 지원합니다.
 
 ### 이름 규칙 제약
 
@@ -375,6 +376,6 @@ SSE-KMS 버킷에 Cross-account로 접근할 때 권한이 누락되기 쉬운 �
 
 **작성일**: 2026-08-12
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

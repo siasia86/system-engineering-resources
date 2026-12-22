@@ -131,7 +131,7 @@ curl -sS -v -o /dev/null -o /dev/null \
 printf 'GET / HTTP/1.1\r\nConnection: close\r\n\r\n' | nc 192.0.2.10 80
 ```
 
-ALPN 결과는 `openssl s_client -connect 192.0.2.10:443 -servername www.example.com -alpn h2,http/1.1 -brief`로도 확인할 수 있습니다.
+ALPN 결과는 `openssl s_client -connect 192.0.2.10:443 -servername www.example.com -alpn h2,http/1.1 -brief </dev/null`로도 확인할 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -192,6 +192,6 @@ ALPN 결과는 `openssl s_client -connect 192.0.2.10:443 -servername www.example
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

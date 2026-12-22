@@ -54,14 +54,14 @@ MySQL 8.4 매뉴얼의 Table 18.1은 MyISAM·Memory·InnoDB·Archive·NDB 5개 �
 | Compressed data     | Yes    | Yes†   | No     | Yes     | No    | No    | No        | Yes†  | No        |
 | Data caches         | Yes    | No     | N/A    | No      | Yes   | No    | No        | No    | No        |
 | Foreign key support | Yes    | No     | No     | No      | Yes   | No    | No        | No    | No        |
-| Full-text search    | Yes    | Yes    | No     | No      | No    | No    | No        | Yes   | No        |
+| Full-text search    | Yes    | Yes    | No     | No      | No    | No    | No        | No    | No        |
 | Hash indexes        | AHI‡   | No     | Yes    | No      | Yes   | No    | No        | No    | No        |
 | Locking granularity | Row    | Table  | Table  | Row     | Row   | Table | Row       | Table | Row       |
 | MVCC                | Yes    | No     | No     | No      | No    | No    | No        | No    | No        |
 | Storage limits      | 64TB   | 256TB  | RAM    | None    | 384EB | OS    | None      | 256TB | OS        |
 | Transactions        | Yes    | No     | No     | No      | Yes   | No    | No        | No    | No        |
 | XA transactions     | Yes    | No     | No     | No      | No    | No    | No        | No    | No        |
-| Geospatial indexing | Yes    | Yes    | No     | No      | No    | No    | No        | Yes   | No        |
+| Geospatial indexing | Yes    | Yes    | No     | No      | No    | No    | No        | No    | No        |
 
 - `†` MyISAM compressed: myisampack으로 압축, read-only
 - `‡` 공식 표 값은 No(note 8)이며, InnoDB는 Adaptive Hash Index 기능에서 내부적으로 hash index를 사용

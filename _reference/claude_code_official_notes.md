@@ -113,7 +113,7 @@ sources:
 - 권장 설치(native): `curl -fsSL https://claude.ai/install.sh | bash` (macOS·Linux·WSL). 자동 업데이트됩니다.
 - 패키지 관리자: Homebrew `brew install --cask claude-code`(stable) 또는 `claude-code@latest`, WinGet `Anthropic.ClaudeCode`, apt·dnf·apk 저장소(`downloads.claude.ai/claude-code/{apt,rpm,apk}/{stable,latest}`). 패키지 관리자 설치는 기본적으로 자동 업데이트되지 않습니다.
 - 저장소 서명 키 fingerprint: `31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE`.
-- npm 설치: `npm install -g @anthropic-ai/claude-code` (Node.js 22 이상).
+- npm 설치: `npm install -g @anthropic-ai/claude-code` (Node.js 18 이상).
 - 확인: `claude --version`, 진단: `claude doctor`(세션 없이 읽기 전용 점검).
 - 업데이트 채널: `autoUpdatesChannel`을 `latest`(기본) 또는 `stable`(약 1주 지연, 큰 회귀 제외)로 설정. `minimumVersion`으로 하한 고정. 자동 업데이트 끄기는 `DISABLE_AUTOUPDATER=1`, 모든 업데이트 차단은 `DISABLE_UPDATES`.
 - native 설치는 `~/.local/bin/claude`를 `~/.local/share/claude/versions/` 안으로 연결하는 symlink로 관리합니다.

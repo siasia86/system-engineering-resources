@@ -249,6 +249,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7   # ./deploy.sh를 받음. 작업 폴더를 정리하므로 download보다 먼저
       - uses: actions/download-artifact@v8
         with:
           name: build-output
@@ -292,6 +293,8 @@ jobs:
       APP_ENV: production
 
     steps:
+      - uses: actions/checkout@v7   # ./deploy.sh를 받음
+
       - name: Deploy
         env:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
@@ -350,6 +353,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    permissions:
+      id-token: write   # OIDC (호출하는 job에도 필요)
+      contents: read
     steps:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -373,6 +379,9 @@ jobs:
   # build job(outputs.image_tag 제공) 정의는 생략
   deploy-stg:
     needs: build
+    permissions:
+      id-token: write
+      contents: read
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: stg
@@ -382,6 +391,9 @@ jobs:
 
   deploy-prod:
     needs: [build, deploy-stg]
+    permissions:
+      id-token: write
+      contents: read
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: prod
@@ -466,6 +478,7 @@ jobs:
 }
 ```
 
+- 먼저 AWS IAM에 OIDC 자격 증명 공급자를 한 번 만듭니다(Provider URL `https://token.actions.githubusercontent.com`, Audience `sts.amazonaws.com`). 없으면 Role 인계가 실패합니다.
 - `sub`를 `repo:myorg/myrepo:*`로 두면 그 저장소의 모든 branch·PR·environment가 Role을 맡을 수 있습니다. 운영 Role은 `repo:myorg/myrepo:ref:refs/heads/main`이나 `repo:myorg/myrepo:environment:prod`처럼 좁힙니다. `sub` 조건 없이 `aud`만 검사하면 다른 저장소의 워크플로도 Role을 맡을 수 있습니다.
 - environment를 쓰는 job은 토큰의 `sub`가 `repo:<org>/<repo>:environment:<이름>` 형식이 되므로 branch 기준 조건과 맞지 않습니다. `pull_request` 이벤트는 `repo:<org>/<repo>:pull_request`, 태그는 `repo:<org>/<repo>:ref:refs/tags/<태그>` 형식입니다.
 - 위 형식은 이전(이름 기반) 형식입니다. GitHub.com에서 2026-07-15 이후 만든 저장소와 이후 이름 변경·이전된 저장소, 그리고 opt-in한 저장소는 소유자·저장소 ID가 들어간 불변 형식(`repo:<org>@<owner_id>/<repo>@<repo_id>:ref:refs/heads/main`)을 씁니다. 이때 `repo:myorg/myrepo:*` 조건은 일치하지 않으므로 저장소가 쓰는 형식에 맞춰 신뢰 정책을 작성합니다(GHES는 해당 없음).
@@ -683,6 +696,6 @@ concurrency:
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

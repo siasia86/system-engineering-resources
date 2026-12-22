@@ -123,9 +123,9 @@ curl -sfL https://get.k3s.io | K3S_URL=https://<SERVER_IP>:6443 \
 mkdir -p ~/.kube
 sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
 sudo chown $(id -u):$(id -g) ~/.kube/config
-
-# 또는 환경변수로 지정
-export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+chmod 600 ~/.kube/config
+# k3s에 딸린 kubectl은 KUBECONFIG가 없으면 /etc/rancher/k3s/k3s.yaml(root 전용)을 읽으므로 복사본을 지정
+export KUBECONFIG=~/.kube/config
 ```
 
 ### 제거
@@ -217,6 +217,7 @@ spec:
 curl -sfL https://get.k3s.io | sh -s - --disable servicelb
 
 kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.16.2/config/manifests/metallb-native.yaml
+# 설치만으로는 외부 IP가 배정되지 않음: IPAddressPool과 L2Advertisement(또는 BGP 설정)를 만들어야 함
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -254,6 +255,7 @@ ls /var/lib/rancher/k3s/storage/
 
 ```bash
 # Longhorn 설치 (멀티 노드 환경)
+# 설치 전: 모든 노드에 open-iscsi 필요 (Ubuntu: sudo apt install -y open-iscsi)
 kubectl apply -f https://raw.githubusercontent.com/longhorn/longhorn/v1.12.2/deploy/longhorn.yaml
 
 # 기본 StorageClass 변경
@@ -328,6 +330,8 @@ tls-san:
   - k3s.example.com
 node-label:
   - "role=master"
+# 외부 데이터스토어를 쓸 때 (--datastore-endpoint 대신, 설치 전에 이 파일에 적음)
+# datastore-endpoint: "postgres://k3s:<DB_PASSWORD>@192.0.2.1:5432/k3s"
 ```
 
 ```bash
@@ -338,7 +342,7 @@ sudo k3s ctr images import my-image.tar
 sudo cp -a /var/lib/rancher/k3s/server/db ~/k3s-backup-db
 sudo cp -a /var/lib/rancher/k3s/server/token ~/k3s-backup-token
 
-# 클러스터 백업 (etcd)
+# 클러스터 백업 (etcd) — 복원에는 server/token 값도 필요하므로 함께 보관
 sudo k3s etcd-snapshot save --name k3s-snapshot
 ```
 
@@ -385,6 +389,6 @@ sudo k3s etcd-snapshot save --name k3s-snapshot
 
 **작성일**: 2026-05-13
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

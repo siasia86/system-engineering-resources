@@ -649,7 +649,7 @@ http_requests_total
 
 - Prometheus 자체에는 클러스터링 기능이 없습니다. 일반적인 HA는 **같은 설정의 Prometheus 두 대가 같은 대상을 각각 스크래핑**하는 구성입니다.
 - 두 서버의 데이터는 스크래핑 시점이 달라 완전히 같지 않습니다. 조회 계층(Thanos Querier, Mimir 등)에서 `external_labels`의 replica 레이블로 중복을 제거합니다.
-- 두 서버 모두 알림을 보내므로, 같은 알림의 중복 통지는 Alertmanager가 제거합니다.
+- 두 서버 모두 알림을 보내고, 레이블이 완전히 같은 알림의 중복 통지는 Alertmanager가 제거합니다. `external_labels`는 알림에도 붙으므로 replica 레이블을 `alerting.alert_relabel_configs`에서 지워야 합니다. 지우지 않으면 서로 다른 알림으로 보고 두 번 통지합니다.
 
 ### Alertmanager
 
@@ -715,6 +715,6 @@ http_requests_total
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

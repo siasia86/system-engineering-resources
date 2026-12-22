@@ -81,6 +81,8 @@ dig +short TXT example.com | grep spf1
 ### 3.1 키 만들기와 DNS 등록
 
 ```bash
+sudo apt install opendkim opendkim-tools   # opendkim-genkey는 opendkim-tools에 있음
+sudo mkdir -p /etc/opendkim/keys           # 디렉터리가 없으면 genkey가 실패함
 sudo opendkim-genkey -b 2048 -d example.com -s s1 -D /etc/opendkim/keys
 sudo chown opendkim:opendkim /etc/opendkim/keys/s1.private
 sudo chmod 600 /etc/opendkim/keys/s1.private
@@ -393,6 +395,6 @@ swaks -s mail.example.com -p 25 -f someone@example.net -t bob@example.com --h-Fr
 
 **작성일**: 2026-11-24
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

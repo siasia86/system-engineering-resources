@@ -289,6 +289,9 @@ Developer A (from r10)                Developer B (from r10)
 <<<<<<< .mine
 def login(user, pwd):
     return authenticate(user, pwd)   # my change
+||||||| .r210
+def login(user, pwd):
+    return check(user, pwd)          # before both changes
 =======
 def login(username, password):
     return auth.verify(username, password)   # server change
@@ -302,8 +305,8 @@ SVN은 BASE(공통 조상), 내 변경, 서버 변경을 비교하여 자동 병
 ```
 BASE (r10)        My change         Server change (r11)
 main.py           main.py           main.py
-  line10: A  ->   line10: B   AND    line25: C
-  line25: X        line25: X          line10: A
+  line10: A  ->   line10: B   AND    line10: A
+  line25: X        line25: X          line25: C
 
 Result: line10=B, line25=C (auto merge success)
 ```
@@ -460,7 +463,9 @@ Monthly           : full dump to offsite (S3, tape)
 #!/bin/bash
 # /usr/local/bin/svn_incr_backup.sh
 # Dump only revisions added since the last run, then record the new last revision.
-# Initialize the state file once after a full dump: svnlook youngest /srv/svn/myrepo > /var/svn/last_backup_rev
+# Initialize once. Read the revision BEFORE the full dump so commits made during the dump are not skipped:
+#   N=$(svnlook youngest /srv/svn/myrepo)
+#   svnadmin dump /srv/svn/myrepo -r 0:"$N" > /backup/svn/myrepo_full.svndump && echo "$N" > /var/svn/last_backup_rev
 set -euo pipefail
 
 REPO=/srv/svn/myrepo
@@ -474,7 +479,7 @@ if [ "$YOUNGEST" -le "$LAST" ]; then
 fi
 
 svnadmin dump "$REPO" -r "$((LAST + 1)):${YOUNGEST}" --incremental \
-    > "/backup/svn/myrepo_incr_$(date +%Y%m%d).svndump"
+    > "/backup/svn/myrepo_incr_$(date +%Y%m%d)_r$((LAST + 1))-${YOUNGEST}.svndump"
 echo "$YOUNGEST" > "$STATE"
 ```
 
@@ -510,6 +515,6 @@ echo "$YOUNGEST" > "$STATE"
 
 **작성일**: 2026-07-29
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

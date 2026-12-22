@@ -111,10 +111,11 @@ AI로 그림을 만들 때 화풍이 흔들리지 않게 하려면, 화풍을 �
 
 ### 4.1 색과 면적 비율
 
-대표 색 추출에는 [color-thief](https://github.com/lokesh/color-thief)(JavaScript, MIT)가 널리 쓰입니다. 다만 color-thief는 대표 색만 돌려주고 **면적 비율은 주지 않습니다.** 비율까지 필요하면 색을 양자화한 뒤 색마다 픽셀 수를 세면 됩니다. 아래는 Pillow만 쓰는 예제입니다.
+대표 색 추출에는 [color-thief](https://github.com/lokesh/color-thief)(JavaScript, MIT)가 널리 쓰입니다. color-thief 3.x가 돌려주는 `Color` 객체에는 전체에서 차지하는 비율(`proportion`)도 있습니다. Python에서 같은 값을 뽑으려면 색을 양자화한 뒤 색마다 픽셀 수를 세면 됩니다. 아래는 Pillow만 쓰는 예제입니다.
 
 ```python
 #!/usr/bin/env python3
+# palette_stats.py
 """기준 이미지에서 대표 색(hex)과 면적 비율, 명도·채도 통계를 뽑아 출력한다."""
 import argparse
 import colorsys
@@ -296,6 +297,6 @@ art-consistency의 "생성마다 QA" 원칙을 숫자 기준으로 바꾼 흐름
 
 **작성일**: 2026-12-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

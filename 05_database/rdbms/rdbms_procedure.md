@@ -243,8 +243,14 @@ BEGIN
     END;
 
     START TRANSACTION;
-        UPDATE accounts SET balance = balance - amount WHERE id = from_id;
+        UPDATE accounts SET balance = balance - amount WHERE id = from_id AND balance >= amount;
+        IF ROW_COUNT() <> 1 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'source account missing or low balance';
+        END IF;
         UPDATE accounts SET balance = balance + amount WHERE id = to_id;
+        IF ROW_COUNT() <> 1 THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'target account missing';
+        END IF;
     COMMIT;
 END$$
 DELIMITER ;
@@ -388,13 +394,20 @@ CREATE PROCEDURE update_salary(
 )
 BEGIN
     DECLARE v_old_salary DECIMAL(10,2);
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
 
-    SELECT salary INTO v_old_salary FROM employees WHERE emp_id = p_emp_id;
+    START TRANSACTION;  -- 변경과 감사 기록을 함께 반영
+    SELECT salary INTO v_old_salary FROM employees WHERE emp_id = p_emp_id FOR UPDATE;
 
     UPDATE employees SET salary = p_new_salary WHERE emp_id = p_emp_id;
 
     INSERT INTO salary_audit (emp_id, old_salary, new_salary, changed_at, changed_by)
-    VALUES (p_emp_id, v_old_salary, p_new_salary, NOW(), CURRENT_USER());
+    VALUES (p_emp_id, v_old_salary, p_new_salary, NOW(), USER());  -- CURRENT_USER()는 프로시저 정의자(DEFINER) 계정을 반환
+    COMMIT;
 END$$
 DELIMITER ;
 ```
@@ -424,6 +437,6 @@ DELIMITER ;
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

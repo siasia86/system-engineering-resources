@@ -23,6 +23,8 @@ gitleaks는 git 저장소에서 API 키, 패스워드, 토큰 등 민감 정보�
 | 최신 버전 | v8.30.1 (2026-11-03 확인)            |
 | GitHub    | https://github.com/gitleaks/gitleaks |
 
+🟡 공식 README는 Gitleaks가 기능 개발을 마쳤고 이후 릴리스는 보안 패치만이라고 알립니다(개발자의 후속 도구: Betterleaks). 새로 도입할 때 함께 검토합니다.
+
 ### 주요 기능
 
 - git 커밋 히스토리 전체 스캔
@@ -656,6 +658,8 @@ gitleaks:
     name: zricethezav/gitleaks:v8.30.1
     entrypoint: [""]  # 이미지 ENTRYPOINT가 gitleaks라 script 실행을 위해 비움
   stage: test
+  variables:
+    GIT_DEPTH: 0  # 기본 shallow clone(새 프로젝트 20)이면 최근 커밋만 검사함
   script:
     - gitleaks git --redact --no-banner -v .
   allow_failure: false
@@ -672,12 +676,11 @@ gitleaks:
 🟡 v8.30.1의 baseline 비교는 finding의 `Match`와 `Secret` 필드에 의존할 수 있습니다. baseline 파일에는 민감정보가 포함될 수 있으므로 저장소에 commit하지 않고, 접근 권한을 제한한 별도 경로에서 관리합니다. baseline은 기존 탐지를 숨길 뿐 실제 자격증명을 폐기·교체하지 않습니다.
 
 ```bash
-# baseline 생성 (기존 탐지 결과 저장)
-gitleaks git -r baseline.json -f json
-chmod 600 baseline.json
+# baseline 생성 (기존 탐지 결과 저장). 저장소 밖에 처음부터 소유자 전용으로 만듦
+(umask 077; gitleaks git -r "$HOME/gitleaks-baseline.json" -f json)
 
 # baseline 기준으로 신규 탐지만 검사
-gitleaks git --baseline-path baseline.json
+gitleaks git --baseline-path "$HOME/gitleaks-baseline.json"
 ```
 
 ### 탐지 결과 분석
@@ -751,6 +754,6 @@ for r in rules: print(r)
 
 **작성일**: 2026-05-08
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

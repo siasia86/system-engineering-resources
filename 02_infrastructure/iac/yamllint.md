@@ -169,7 +169,7 @@ rules:
 | 명령줄에서 바로 지정 | `yamllint -d relaxed bad.yml`   |
 | 검사 제외 경로       | `ignore:` (gitignore 형식)      |
 
-`relaxed` 프리셋은 들여쓰기·공백 규칙을 대부분 warning으로 낮춥니다. 3-1 파일을 `-d relaxed`로 검사하면 중복 키와 문법 오류만 error로 남습니다.
+`relaxed` 프리셋은 들여쓰기·공백 규칙을 대부분 warning으로 낮춥니다. 3-1 파일을 `-d relaxed`로 검사하면 줄 끝 공백, 중복 키, 문법 오류만 error로 남습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -359,6 +359,6 @@ repos:
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

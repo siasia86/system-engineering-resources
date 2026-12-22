@@ -84,10 +84,10 @@ if (fork() == 0) {
 # FIFO 생성
 mkfifo /tmp/myfifo
 
-# 프로세스 A (쓰기)
+# 프로세스 A (쓰기, 터미널 1) — 읽는 쪽이 열 때까지 블록
 echo "hello" > /tmp/myfifo
 
-# 프로세스 B (읽기) — A가 쓸 때까지 블록
+# 프로세스 B (읽기, 터미널 2)
 cat /tmp/myfifo
 
 # 확인
@@ -152,7 +152,7 @@ ipcrm -m <shmid>   # 공유 메모리 삭제
 ipcrm -s <semid>   # 세마포어 삭제
 ipcrm -q <msqid>   # 메시지 큐 삭제
 
-# 전체 삭제 (주의)
+# 전체 삭제 (주의: 사용 중인 세그먼트도 삭제 표시됨. DB 등이 실행 중이면 장애)
 ipcs -m | awk 'NR>3 {print $2}' | xargs -I{} ipcrm -m {}
 ```
 
@@ -207,6 +207,7 @@ ipcs -s
 #include <sys/sem.h>
 
 int semid = semget(IPC_PRIVATE, 1, IPC_CREAT | 0666);
+semctl(semid, 0, SETVAL, 1);    // 초기값 1. Linux는 0으로 만들므로 설정 없이 P 연산하면 계속 대기
 
 struct sembuf sb = {0, -1, 0};  // 세마포어 0번, -1 (P 연산, 잠금)
 semop(semid, &sb, 1);
@@ -359,7 +360,7 @@ IPC namespace는 System V IPC와 POSIX 메시지 큐를 격리합니다.
 ls -al /proc/$$/ns/ipc
 
 # 새 IPC namespace에서 실행
-unshare --ipc bash
+sudo unshare --ipc bash
 
 # 격리 확인 — 호스트에서 만든 공유 메모리가 보이지 않음
 ipcs -m   # 비어있음
@@ -374,8 +375,9 @@ docker run ubuntu ipcs -m   # 비어있음
 # 호스트 IPC namespace 공유 (성능 최적화, 보안 주의)
 docker run --ipc=host ubuntu ipcs -m   # 호스트 IPC 객체 보임
 
-# 다른 컨테이너와 IPC 공유
-docker run --ipc=container:<name> ubuntu
+# 다른 컨테이너와 IPC 공유 (대상은 --ipc=shareable로 시작해야 함. 기본 private에는 합류 불가)
+docker run -d --name <name> --ipc=shareable ubuntu sleep infinity
+docker run --ipc=container:<name> ubuntu ipcs -m
 ```
 
 🟡 `--ipc=host`는 컨테이너가 호스트의 공유 메모리에 접근할 수 있어 보안 위험이 있습니다. 성능이 중요한 경우(예: GPU 공유 메모리)에만 사용합니다.
@@ -394,7 +396,7 @@ docker run --ipc=container:<name> ubuntu
 # 좀비 IPC 객체 확인 (nattch=0 이면 연결된 프로세스 없음)
 ipcs -m | awk 'NR>3 && $6==0 {print $2}'
 
-# 일괄 정리
+# 일괄 정리 (nattch=0이어도 일부러 남긴 것일 수 있음. ipcs -m -p로 만든 PID를 확인한 뒤)
 ipcs -m | awk 'NR>3 && $6==0 {print $2}' | xargs -I{} ipcrm -m {}
 
 # /dev/shm 잔존 파일 확인
@@ -419,8 +421,8 @@ cat /proc/sys/kernel/msgmnb    # 큐 최대 크기
 
 # Linux 3.16+는 shmmax·shmall 기본값이 ULONG_MAX - 2^24로 사실상 무제한이라 보통 조정 불필요
 # 오래된 커널에서만 필요 시 조정 (현대 커널에서 값을 지정하면 오히려 한도가 낮아짐)
-echo "kernel.shmmax=68719476736" | sudo tee /etc/sysctl.d/90-ipc.conf  # 64GB
-sudo sysctl --system
+# echo "kernel.shmmax=68719476736" | sudo tee /etc/sysctl.d/90-ipc.conf  # 64GB
+# sudo sysctl --system
 ```
 
 ### strace로 IPC 호출 추적
@@ -495,6 +497,6 @@ Network
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -206,7 +206,7 @@ tar -czf "$tmp" -C "$(dirname "$src")" "$(basename "$src")"
 mv "$tmp" "$dest/$name"
 echo "created: $dest/$name"
 
-find "$dest" -name "$(basename "$src")_*.tar.gz" -mtime +"$keep" -print -delete
+find "$dest" -name "$(basename "$src")_????????_??????.tar.gz" -mtime +"$keep" -print -delete
 ```
 
 ```bash
@@ -308,6 +308,6 @@ shellcheck -f gcc bad.sh               # 파일:행:열: 등급: 설명 [SC번�
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

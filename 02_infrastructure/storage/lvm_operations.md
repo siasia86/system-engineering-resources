@@ -185,7 +185,7 @@ ext4 축소 예입니다.
 sudo umount /srv/log
 # -r 사용 시 fsadm이 e2fsck와 resize2fs를 거쳐 파일시스템을 먼저 줄임
 sudo lvreduce -r -L 50G vg_data/lv_log
-sudo mount /srv/log
+sudo mount /dev/vg_data/lv_log /srv/log   # lv_log에 ext4를 만들어 쓰던 경우
 df -h /srv/log
 ```
 
@@ -312,13 +312,13 @@ sudo pvremove /dev/sdb
 
 ## 9. 장애 대응
 
-| 증상                                    | 확인                                   | 대응                                                     |
-|-----------------------------------------|----------------------------------------|----------------------------------------------------------|
-| 부팅 후 LV가 안 보임                    | `vgs`, `lvs`, `lsblk`                  | `vgchange -ay vg_data`로 활성화                          |
-| `WARNING: Device for PV ... not found`  | `pvs`에서 `unknown device` 표시        | 디스크 연결 확인. 영구 고장이면 백업에서 복구            |
-| 스냅샷 Invalid                          | `lvs`에서 스냅샷 상태 확인             | 스냅샷 삭제 후 크기를 늘려 다시 생성                     |
-| thin pool 가득 참                       | `lvs -o data_percent,metadata_percent` | VG에 PV 추가 후 `lvextend`로 pool 확장                   |
-| 다른 서버로 디스크 옮긴 뒤 VG 이름 충돌 | `vgs` 결과에 같은 이름 두 개           | `vgimportclone` 또는 `vgrename`(UUID 지정)으로 이름 변경 |
+| 증상                                    | 확인                                   | 대응                                                                               |
+|-----------------------------------------|----------------------------------------|------------------------------------------------------------------------------------|
+| 부팅 후 LV가 안 보임                    | `vgs`, `lvs`, `lsblk`                  | `vgchange -ay vg_data`로 활성화                                                    |
+| `WARNING: Device for PV ... not found`  | `pvs`에서 `unknown device` 표시        | 디스크 연결 확인. 영구 고장이면 백업에서 복구                                      |
+| 스냅샷 Invalid                          | `lvs`에서 스냅샷 상태 확인             | 스냅샷 삭제 후 크기를 늘려 다시 생성                                               |
+| thin pool 가득 참                       | `lvs -o data_percent,metadata_percent` | VG에 PV 추가 후 `lvextend`로 pool 확장(metadata가 찼으면 `--poolmetadatasize +1G`) |
+| 다른 서버로 디스크 옮긴 뒤 VG 이름 충돌 | `vgs` 결과에 같은 이름 두 개           | `vgrename`(UUID 지정)으로 이름 변경. PV까지 복제한 디스크는 `vgimportclone`        |
 
 LVM 메타데이터는 `/etc/lvm/backup/`(최신)과 `/etc/lvm/archive/`(변경 이력)에 자동 저장됩니다. 실수로 LV를 지운 직후 같은 PV에 새로 쓰기가 없었다면 `vgcfgrestore`로 메타데이터를 되돌려 복구할 가능성이 있습니다.
 
@@ -382,6 +382,6 @@ sudo vgchange -ay vg_data
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

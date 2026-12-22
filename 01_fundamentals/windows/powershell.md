@@ -44,9 +44,11 @@
 ### 2-1. Windows
 
 ```powershell
-winget install --id Microsoft.PowerShell --source winget
+winget install --id Microsoft.PowerShell --source winget --version 7.6.11.0 --installer-type wix   # LTS(7.6), MSI
 pwsh -Version
 ```
+
+`--version`·`--installer-type`을 빼면 최신 Stable(7.7)의 MSIX가 설치됩니다. 7.7부터는 MSI가 없고, MSIX 설치본은 WinRM 원격 접속 대상이 될 수 없으며 `C:\Program Files\PowerShell\7`에 설치되지 않아 7절의 SSH 서브시스템 경로와도 맞지 않습니다. 서버에는 MSI를 씁니다. `winget`은 Windows Server 2022 이하에 없으므로 GitHub release의 `PowerShell-7.6.11-win-x64.msi`를 내려받아 설치합니다. 버전은 2026-12-22 확인값이며 최신 7.6 패치로 바꿉니다.
 
 ### 2-2. Ubuntu (Microsoft 저장소)
 
@@ -55,7 +57,7 @@ pwsh -Version
 curl -fsSLO "https://packages.microsoft.com/config/ubuntu/${VERSION_ID}/packages-microsoft-prod.deb"
 sudo dpkg -i packages-microsoft-prod.deb && rm packages-microsoft-prod.deb
 sudo apt-get update
-sudo apt-get install -y powershell
+sudo apt-get install -y powershell       # 최신 Stable. LTS는 powershell-lts (22.04·24.04 저장소, 26.04에는 아직 없음)
 pwsh -Version
 ```
 
@@ -147,11 +149,11 @@ Set-StrictMode -Version Latest          # 정의되지 않은 변수 사용 등�
 $ErrorActionPreference = 'Stop'         # 종료되지 않는 오류도 멈추게 (기본값 Continue)
 
 try {
-    $items = Get-ChildItem -Path $Path -File
+    $items = @(Get-ChildItem -Path $Path -File)
     Write-Output "files: $($items.Count)"
 }
 catch {
-    Write-Error "failed: $($_.Exception.Message)"
+    Write-Error "failed: $($_.Exception.Message)" -ErrorAction Continue   # Stop이면 여기서 끝나 exit에 닿지 않음
     exit 1
 }
 ```
@@ -272,6 +274,6 @@ SSH 원격은 대상의 `sshd_config`에 PowerShell 서브시스템(Linux `Subsy
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -194,7 +194,7 @@ Physical CPU
 | Affinity/pinning   | vCPU·프로세스를 특정 논리 CPU에 고정                       | 스케줄러 선택폭과 NUMA locality를 함께 확인합니다.              |
 | Compatibility mode | VM에 공통 CPU 기능만 노출                                  | 호스트 이동은 쉬워지지만 최신 CPU feature는 숨겨질 수 있습니다. |
 
-Hyper-V Processor Compatibility와 VMware EVC는 VM의 호스트 이동성과 CPU feature 호환성을 위한 기능입니다. 실제 CPU의 성능·발열·BIOS·메모리 토폴로지를 검증하거나 에뮬레이션하지는 않습니다.
+Hyper-V Processor Compatibility와 VMware EVC는 VM의 호스트 이동성과 CPU feature 호환성을 위한 기능입니다. 이 기능을 켜도 Intel과 AMD 호스트 사이의 실행 중 이동은 할 수 없습니다. 실제 CPU의 성능·발열·BIOS·메모리 토폴로지를 검증하거나 에뮬레이션하지는 않습니다.
 
 ### 가상화 CPU 확인 예제
 
@@ -205,12 +205,12 @@ taskset -cp <PID>
 ps -o pid,psr,pcpu,comm -p <PID>
 ```
 
-Hyper-V에서는 VM의 virtual NUMA 상태와 vCPU 구성을 확인합니다.
+Hyper-V에서는 호스트의 NUMA node 구성과 VM의 vCPU·virtual NUMA 설정을 확인합니다.
 
 ```powershell
-Get-VMNumaNodeStatus -VMName "<VMName>"
+Get-VMHostNumaNode
 Get-VMProcessor -VMName "<VMName>" |
-    Select-Object VMName, Count, HwThreadCountPerCore
+    Select-Object VMName, Count, HwThreadCountPerCore, MaximumCountPerNumaNode
 ```
 
 VM 내부의 CPU 사용률만 보지 말고 Hypervisor의 CPU ready·steal·경합 지표를 같은 시간대에 확인해야 합니다.
@@ -472,6 +472,6 @@ Get-Counter '\System\Processor Queue Length'
 
 **작성일**: 2026-08-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

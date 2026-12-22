@@ -95,6 +95,8 @@ molecule init scenario
 
 ```bash
 # Molecule 26.x에는 --driver-name 옵션이 없음 — 생성 후 molecule.yml에서 driver 지정
+# 함께 생기는 create.yml·destroy.yml은 빈 자리표시자이고 플러그인 내장 playbook보다 우선하므로
+# docker·vagrant 드라이버를 쓸 때는 지웁니다. molecule.yml은 7·8절, converge.yml은 6절처럼 바꿉니다
 molecule init scenario
 molecule init scenario vagrant
 ```
@@ -225,6 +227,8 @@ provisioner:
 
 Windows Server 등 컨테이너로 재현 불가한 환경에 사용합니다.
 
+🟡 아래처럼 box 이름으로 내려받는 HCP Vagrant Registry는 2026-12-31에 운영을 마칩니다. 그 뒤에는 box를 직접 호스팅합니다([VM 이미지 버전 관리](./vm_image_versioning.md)).
+
 ```yaml
 # molecule/vagrant/molecule.yml
 driver:
@@ -348,6 +352,7 @@ ansible-galaxy role init roles/ssh_setup
 # 2. role 안에 molecule 시나리오 생성
 cd roles/ssh_setup
 molecule init scenario
+# create.yml·destroy.yml 삭제, molecule.yml·converge.yml은 6·7절처럼 수정 (4절 주의)
 
 # 3. playbook은 role 호출만
 # playbooks/site.yml
@@ -410,6 +415,6 @@ jobs:
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

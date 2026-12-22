@@ -191,6 +191,7 @@ log_statement = 'none'
 
 ```sql
 -- pg_stat_statements 확장 (상위 슬로우 쿼리)
+-- shared_preload_libraries에 등록해 재시작한 뒤 CREATE EXTENSION pg_stat_statements; 필요
 SELECT query, calls, mean_exec_time, total_exec_time
 FROM pg_stat_statements
 ORDER BY mean_exec_time DESC
@@ -321,6 +322,6 @@ ANALYZE orders;                -- PostgreSQL (VACUUM ANALYZE는 정리 작업까
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

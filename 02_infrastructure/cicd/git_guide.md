@@ -582,7 +582,7 @@ git config --global --list | grep -E "merge|pull"
 > `pull.rebase true` 설정 시 `git pull`은 내부적으로 `git fetch` + `git rebase`로 동작합니다.
 > 로컬 커밋이 원격 커밋 위에 재배치되므로 히스토리가 선형으로 유지됩니다.
 
-🟡 `merge.ff only` 설정 후 분기된 브랜치를 merge하면 오류가 발생합니다. 이 경우 `git pull --no-ff` 또는 `git merge --no-ff`로 명시적으로 merge commit을 생성해야 합니다.
+🟡 `merge.ff only` 설정 후 분기된 브랜치를 merge하면 오류가 발생합니다. 이 경우 rebase하거나, merge commit이 필요하면 `git pull --no-rebase --no-ff` 또는 `git merge --no-ff`를 씁니다. `pull.rebase true`에서 `git pull --no-ff`만 주면 rebase합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -858,6 +858,8 @@ git -C /path/to/destination push --tags origin
 
 `--all`과 `--tags`는 브랜치와 태그가 가리키는 커밋 history를 함께 전송합니다. 새 원격 저장소에 초기 `README.md` 커밋이 있으면 fast-forward가 거부될 수 있으므로, 바로 `--force`를 사용하지 말고 두 history를 병합할지 먼저 결정합니다.
 
+🟡 `--all`은 로컬 브랜치(`refs/heads/*`)만 보냅니다. `git branch -r`에만 보이는 브랜치는 원격 URL을 바꾸기 전에 `git switch --track origin/<branch>`로 로컬 브랜치를 만들어야 옮겨집니다.
+
 ### 복사·이전 검증
 
 ```bash
@@ -1003,6 +1005,6 @@ sudo chown -R $(whoami):$(whoami) /path/to/repo
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

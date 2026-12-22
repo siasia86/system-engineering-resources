@@ -222,14 +222,14 @@ curl -s -H 'Content-Type: application/json-rpc' -H "Authorization: Bearer $ZBX_T
 
 ## 7. 검증
 
-| 순서 | 확인 내용     | 명령·방법                                                                       | 기대 결과                         |
-|------|---------------|---------------------------------------------------------------------------------|-----------------------------------|
-| 1    | 컨테이너      | `docker compose ps`                                                             | 4개 모두 `Up`                     |
-| 2    | 서버 기동     | `docker compose logs zabbix-server \| grep 'Starting Zabbix Server'`            | `Zabbix 8.0.0`                    |
-| 3    | API           | `apiinfo.version` 호출 (5절 curl에서 method만 바꾸고 토큰 헤더 없이)            | `"result":"8.0.0"`                |
-| 4    | 에이전트 응답 | `docker compose exec zabbix-server zabbix_get -s zabbix-agent -k agent.version` | `8.0.0`                           |
-| 5    | 호스트 가용성 | Hosts 목록의 ZBX 표시                                                           | 초록색                            |
-| 6    | 원격 호스트   | 서버에서 `zabbix_get -s <호스트> -k system.uptime`                              | 숫자 (거부되면 `Server=` 값 확인) |
+| 순서 | 확인 내용     | 명령·방법                                                                               | 기대 결과                         |
+|------|---------------|-----------------------------------------------------------------------------------------|-----------------------------------|
+| 1    | 컨테이너      | `docker compose ps`                                                                     | 4개 모두 `Up`                     |
+| 2    | 서버 기동     | `docker compose logs zabbix-server \| grep 'Starting Zabbix Server'`                    | `Zabbix 8.0.0`                    |
+| 3    | API           | `apiinfo.version` 호출 (5절 curl에서 `method`를 바꾸고 `params`는 `{}`, 토큰 헤더 없이) | `"result":"8.0.0"`                |
+| 4    | 에이전트 응답 | `docker compose exec zabbix-server zabbix_get -s zabbix-agent -k agent.version`         | `8.0.0`                           |
+| 5    | 호스트 가용성 | Hosts 목록의 ZBX 표시                                                                   | 초록색                            |
+| 6    | 원격 호스트   | 서버에서 `zabbix_get -s <호스트> -k system.uptime`                                      | 숫자 (거부되면 `Server=` 값 확인) |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -282,6 +282,6 @@ curl -s -H 'Content-Type: application/json-rpc' -H "Authorization: Bearer $ZBX_T
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

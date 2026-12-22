@@ -158,17 +158,17 @@ sudo apt-get install -y linux-cloud-tools-virtual    # Ubuntu: KVP 데몬 (RHEL 
 
 ## 6. 운영 명령
 
-| 목적              | 명령                                                                                                   |
-|-------------------|--------------------------------------------------------------------------------------------------------|
-| 목록·상태         | `Get-VM`                                                                                               |
-| 시작·종료         | `Start-VM -Name <VM>`, `Stop-VM -Name <VM>` (게스트 종료 요청)                                         |
-| 강제 종료         | `Stop-VM -Name <VM> -TurnOff`                                                                          |
-| VM IP             | `Get-VMNetworkAdapter -VMName <VM> \| Select-Object VMName, IPAddresses`                               |
-| CPU·메모리 변경   | `Set-VMProcessor -VMName <VM> -Count 4`, `Set-VMMemory -VMName <VM> -StartupBytes 4GB` (종료 상태에서) |
-| 디스크 늘리기     | `Resize-VHD -Path <vhdx> -SizeBytes 80GB` 후 게스트에서 파티션 확장                                    |
-| 자동 시작         | `Set-VM -Name <VM> -AutomaticStartAction Start -AutomaticStopAction ShutDown`                          |
-| 내보내기·가져오기 | `Export-VM -Name <VM> -Path D:\Export`, `Import-VM -Path <vmcx> -Copy -GenerateNewId`                  |
-| 삭제              | `Remove-VM -Name <VM> -Force` (VHDX 파일은 남으므로 따로 지움)                                         |
+| 목적              | 명령                                                                                                     |
+|-------------------|----------------------------------------------------------------------------------------------------------|
+| 목록·상태         | `Get-VM`                                                                                                 |
+| 시작·종료         | `Start-VM -Name <VM>`, `Stop-VM -Name <VM>` (게스트 종료 요청)                                           |
+| 강제 종료         | `Stop-VM -Name <VM> -TurnOff`                                                                            |
+| VM IP             | `Get-VMNetworkAdapter -VMName <VM> \| Select-Object VMName, IPAddresses`                                 |
+| CPU·메모리 변경   | `Set-VMProcessor -VMName <VM> -Count 4`, `Set-VMMemory -VMName <VM> -StartupBytes 4GB` (종료 상태에서)   |
+| 디스크 늘리기     | `Resize-VHD -Path <vhdx> -SizeBytes 80GB` 후 게스트에서 파티션 확장 (체크포인트가 있으면 먼저 삭제·병합) |
+| 자동 시작         | `Set-VM -Name <VM> -AutomaticStartAction Start -AutomaticStopAction ShutDown`                            |
+| 내보내기·가져오기 | `Export-VM -Name <VM> -Path D:\Export`, `Import-VM -Path <vmcx> -Copy -GenerateNewId`                    |
+| 삭제              | `Remove-VM -Name <VM> -Force` (VHDX 파일은 남으므로 따로 지움)                                           |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -311,6 +311,6 @@ grep -c -E 'vmx|svm' /proc/cpuinfo       # 0보다 크면 노출됨
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

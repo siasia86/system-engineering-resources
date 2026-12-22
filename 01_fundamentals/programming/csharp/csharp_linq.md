@@ -215,7 +215,7 @@ numbers.Add(10); // snapshot에 반영되지 않음
 
 지연 실행 쿼리는 열거할 때마다 다시 실행됩니다. 같은 `IEnumerable<T>`에 `Count()`와 `foreach`를 차례로 쓰면 원본을 두 번 순회하고, `IQueryable`이면 DB 쿼리도 두 번 나갑니다. 여러 번 쓸 결과는 `ToList()`로 한 번 구체화합니다.
 
-🟡 EF Core `IQueryable`에서는 지연 실행이 DB 쿼리 최적화에 활용됩니다. `ToList()` 호출 전까지 SQL이 생성되지 않습니다.
+🟡 EF Core `IQueryable`에서는 지연 실행이 DB 쿼리 최적화에 활용됩니다. `foreach`·`ToList()`·`Count()`처럼 결과를 요구하기 전까지 SQL이 실행되지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -278,6 +278,6 @@ var combined = names.Zip(ages, (name, age) => $"{name}({age})");
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

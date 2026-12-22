@@ -244,7 +244,7 @@ sudo auditctl -l | grep 'never,task'
 # 하나로 합친 규칙
 -a always,exit -F arch=b64 -S openat -S truncate -F success=0
 # /etc 아래만 보면 되는 경우 파일 시스템 감시로 처리
--a always,exit -S openat -S truncate -F dir=/etc -F success=0
+-a always,exit -F arch=b64 -S openat -S truncate -F dir=/etc -F success=0
 ```
 
 ### 이벤트 유실 확인
@@ -427,6 +427,6 @@ RHEL 7 이후 계열의 `auditd.service`는 `RefuseManualStop=yes`로 설정되�
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

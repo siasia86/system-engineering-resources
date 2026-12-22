@@ -110,6 +110,7 @@ global
     log /dev/log local0
     log /dev/log local1 notice
     chroot /var/lib/haproxy
+    # RHEL 계열 패키지에는 /run/haproxy가 없음: /var/lib/haproxy/stats를 쓰고 아래 socat 경로도 바꿈
     stats socket /run/haproxy/admin.sock mode 660 level admin
     maxconn 50000
     user haproxy
@@ -128,6 +129,7 @@ defaults
     timeout connect  5s
     timeout client   30s
     timeout server   30s
+    # errorfile 경로는 Debian/Ubuntu 패키지 기준. RHEL 계열은 /usr/share/haproxy/ 아래
     errorfile 400 /etc/haproxy/errors/400.http
     errorfile 503 /etc/haproxy/errors/503.http
 ```
@@ -224,6 +226,9 @@ backend static_back
 
 ```bash
 # 인증서 + 키를 하나의 PEM 파일로 합치기
+# certbot 갱신은 이 PEM을 다시 만들지 않으므로 /etc/letsencrypt/renewal-hooks/deploy/ 에
+# 아래 생성 명령과 systemctl reload haproxy를 넣은 스크립트를 둠
+sudo mkdir -p /etc/haproxy/certs
 sudo cat /etc/letsencrypt/live/example.com/fullchain.pem \
          /etc/letsencrypt/live/example.com/privkey.pem \
     | sudo tee /etc/haproxy/certs/example.com.pem > /dev/null
@@ -242,6 +247,8 @@ frontend https_front
 
     default_backend web_back
 ```
+
+6절의 `http_front`도 `*:80`을 bind하므로 함께 두지 않고 이 frontend로 바꿉니다. 둘 다 두면 일부 평문 요청이 HTTPS로 넘어가지 않을 수 있습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -344,6 +351,6 @@ sudo tail -50 /var/log/haproxy.log
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

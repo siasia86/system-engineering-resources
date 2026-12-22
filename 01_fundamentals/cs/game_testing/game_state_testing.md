@@ -37,7 +37,7 @@
    │ start
    v
 [진행 중] ── complete ──> [완료]
-   │                         │
+   │
    └── cancel ─────────────> [취소]
 ```
 
@@ -145,6 +145,6 @@ Unity Test Framework나 Firebase Game Loop는 특정 클라이언트 실행 환�
 
 **작성일**: 2026-09-15
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

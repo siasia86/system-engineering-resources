@@ -134,7 +134,7 @@ Overview 창 **Threads** 탭의 상태:
 | 문맥             | 담는 것                                                               | 설정 위치                                             |
 |------------------|-----------------------------------------------------------------------|-------------------------------------------------------|
 | 프로젝트 메모리  | 요구사항·결정·주의점. `MEMORY.md` 색인을 스레드가 시작할 때 읽음      | 대화에서 "기억해" 요청, **Project settings > Memory** |
-| 프로젝트 지침    | 새 스레드와 조정자에게 보내는 글, 최대 16,000자                       | **Project settings > Memory > Project instructions**  |
+| 프로젝트 지침    | 새 스레드와 조정자에게 보내는 글, 최대 16,000자                       | **Project settings > General > Project instructions** |
 | 저장소·파일·환경 | 스레드가 clone하는 저장소, `/mnt/project-files`의 파일, 클라우드 환경 | **Project settings > Environment**, Context 탭        |
 
 - 프로젝트 메모리는 내 컴퓨터의 Claude Code auto memory와도, 저장소의 `CLAUDE.md`와도 별개입니다. 저장소 규칙은 그 저장소의 `CLAUDE.md`에, 프로젝트 전체 메모는 프로젝트 메모리에 둡니다.
@@ -240,6 +240,6 @@ Overview 창 **Threads** 탭의 상태:
 
 **작성일**: 2026-11-26
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -1,7 +1,7 @@
 # Blender MCP와 게임 아트 skill
 <!-- reference: _reference/blender_game_art_official_notes.md -->
 
-AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D 모델, 맵, 소품, 이펙트, 리깅·애니메이션)를 만드는 도구 17개를 정리합니다. 도구는 세 갈래입니다. Blender를 원격 조작하는 MCP 서버, 작업 절차를 알려 주는 skill, 3D 생성 서비스를 Blender에 붙이는 애드온입니다. 여기에 Blender 대신 코드로 모델링하는 엔진 1개(5절)를 더했습니다. 2026-12-08에 GitHub API와 공식 페이지로 확인하고 2026-12-21에 GitHub 저장소의 별·라이선스·최근 갱신을 다시 확인한 조사 문서이며, 설치·실행·생성해 본 결과는 아닙니다.
+AI coding agent(Claude Code, Codex 등)로 Blender를 다뤄 게임 아트(3D 모델, 맵, 소품, 이펙트, 리깅·애니메이션)를 만드는 도구 17개를 정리합니다. 도구는 세 갈래입니다. Blender를 원격 조작하는 MCP 서버, 작업 절차를 알려 주는 skill, 3D 생성 서비스를 Blender에 붙이는 애드온입니다. 17개 중 1개는 Blender 대신 코드로 모델링하는 엔진입니다(5절). 2026-12-08에 GitHub API와 공식 페이지로 확인하고 2026-12-21에 GitHub 저장소의 별·라이선스·최근 갱신을 다시 확인한 조사 문서이며, 설치·실행·생성해 본 결과는 아닙니다.
 
 - 전체 분류는 [게임 제작 agent skill 개요](./game_dev_agent_skills_overview.md), 스프라이트·VFX skill은 [게임 에셋 제작 agent skill](./game_asset_agent_skills.md)에 있습니다.
 - Blender 자체 작업 흐름은 [게임 맵·아이템 제작 흐름](../../08_art/blender/blender_game_asset_workflow.md), [게임 이펙트 리소스](../../08_art/blender/blender_game_vfx.md), [게임 캐릭터 동작](../../08_art/blender/blender_game_character_motion.md)에 있습니다.
@@ -211,6 +211,6 @@ flange = box(4, 2, 0.4)
 
 **작성일**: 2026-12-05
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

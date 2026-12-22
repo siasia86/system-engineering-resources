@@ -144,8 +144,9 @@ aws wafv2 create-web-acl \
     --region ap-northeast-2
 ```
 
+`waf-rules.json` — AWS 관리형 규칙 사용
+
 ```json
-// waf-rules.json — AWS 관리형 규칙 사용
 [
     {
         "Name": "AWSManagedRulesCommonRuleSet",
@@ -336,6 +337,6 @@ aws securityhub get-findings \
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-16
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

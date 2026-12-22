@@ -150,7 +150,7 @@ sudo systemctl status nginx --no-pager | head -5
 
 ```nginx
 # /etc/nginx/nginx.conf
-user www-data;
+user www-data;                  # Ubuntu 기본 패키지. nginx.org·RHEL 패키지는 nginx
 worker_processes auto;          # CPU 코어 수에 맞게 자동 설정
 pid /run/nginx.pid;
 
@@ -200,6 +200,8 @@ sudo nginx -s reload
 ---
 
 ## 5. 가상 호스트 (Server Block)
+
+`sites-available`·`sites-enabled`는 Ubuntu 기본 저장소 패키지(방법 A)에 있는 배치입니다. nginx.org 저장소와 RHEL 패키지는 같은 `server` 블록을 `/etc/nginx/conf.d/example.com.conf`에 두고 심볼릭 링크는 만들지 않습니다.
 
 ### 정적 사이트
 
@@ -318,7 +320,7 @@ sudo certbot renew --dry-run
 
 ### SSL 설정 (수동)
 
-🟡 Nginx 1.25.1+에서 `listen` 줄의 `http2` 파라미터는 deprecated입니다. `http2 on;` 별도 디렉티브를 사용합니다.
+🟡 Nginx 1.25.1+에서 `listen` 줄의 `http2` 파라미터는 deprecated입니다. `http2 on;` 별도 디렉티브를 사용합니다. 1.25.0 이하(Ubuntu 24.04 기본 저장소의 1.24 등)는 `http2 on;`을 모르므로 `listen 443 ssl http2;`로 씁니다.
 
 ```nginx
 server {
@@ -371,6 +373,7 @@ server {
 
 ```bash
 # 공통 proxy 헤더를 snippet으로 분리
+sudo mkdir -p /etc/nginx/snippets
 sudo tee /etc/nginx/snippets/proxy-params.conf << 'EOF'
 proxy_http_version 1.1;
 proxy_set_header Host              $host;
@@ -392,7 +395,7 @@ location /admin {
     deny all;
 }
 
-# Rate Limiting
+# Rate Limiting (limit_req_zone은 http 블록, location은 server 블록에 둠)
 limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
 location /api/ {
     limit_req zone=api burst=20 nodelay;
@@ -465,6 +468,6 @@ ps aux | grep nginx
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

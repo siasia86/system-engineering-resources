@@ -212,7 +212,7 @@ gunzip -c all_20261116.sql.gz | mysql --defaults-extra-file=/root/.my.admin.cnf
 
 # 다른 이름의 DB로 복원 (--databases 없이 받은 덤프만 가능)
 mysql -e "CREATE DATABASE appdb_restore"
-mysql appdb_restore < orders_data.sql
+mysql appdb_restore < appdb.sql
 ```
 
 🟡 주의: `--databases`나 `--all-databases`로 받은 덤프에는 `USE appdb` 문이 있어 원래 이름의 DB에 씁니다. `--add-drop-database`나 `--add-drop-table`이 들어간 덤프는 기존 객체를 DROP합니다. 운영 서버에 적용하기 전에 파일 머리 부분을 확인하거나 별도 서버에 먼저 복원합니다.
@@ -368,6 +368,6 @@ mysqlbinlog --read-from-remote-server --host=192.0.2.10 --user=binlog_backup -p 
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

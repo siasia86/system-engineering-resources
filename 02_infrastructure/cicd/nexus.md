@@ -206,6 +206,11 @@ curl -fsS -u "$AUTH" -H 'Content-Type: application/json' \
 
 ```bash
 curl -fsS -u "$AUTH" -H 'Content-Type: application/json' \
+  -d '{"name":"pypi-hosted","online":true,
+       "storage":{"blobStoreName":"default","strictContentTypeValidation":true,"writePolicy":"allow_once"}}' \
+  $NEXUS/service/rest/v1/repositories/pypi/hosted
+
+curl -fsS -u "$AUTH" -H 'Content-Type: application/json' \
   -d '{"name":"pypi-proxy","online":true,
        "storage":{"blobStoreName":"default","strictContentTypeValidation":true},
        "proxy":{"remoteUrl":"https://pypi.org","contentMaxAge":1440,"metadataMaxAge":1440},
@@ -220,7 +225,7 @@ curl -fsS -u "$AUTH" -H 'Content-Type: application/json' \
   $NEXUS/service/rest/v1/repositories/pypi/group
 ```
 
-group의 구성원 순서가 조회 순서입니다. 사내 패키지 이름이 외부와 겹칠 수 있으면 hosted를 앞에 둡니다(group 생성 전에 `pypi-hosted`를 같은 방식으로 만들어 둠).
+group의 구성원 순서가 조회 순서입니다. 사내 패키지 이름이 외부와 겹칠 수 있으면 hosted를 앞에 둡니다(위 첫 명령의 `pypi-hosted`가 group보다 먼저 있어야 함).
 
 ### 4.3 Docker hosted
 
@@ -454,6 +459,6 @@ docker exec nexus ls -l /nexus-data/backup                   # nexus-<날짜-시
 
 **작성일**: 2026-11-24
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

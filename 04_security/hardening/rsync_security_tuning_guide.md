@@ -142,7 +142,7 @@ rsync -a --partial --delay-updates \
 
 ## 4. rsync daemon hardening
 
-daemon은 네트워크 클라이언트에 module 경로를 노출합니다. 직접 사용할 때는 사설 인터페이스·방화벽·module 권한을 함께 제한합니다. 아래 예시는 수신 전용 module입니다.
+daemon은 네트워크 클라이언트에 module 경로를 노출합니다. 직접 사용할 때는 사설 인터페이스·방화벽·module 권한을 함께 제한합니다. 아래 예시는 수신 전용 module입니다. daemon은 `rsync` 계정으로 파일을 쓰므로 그 계정과, `rsync`가 쓸 수 있는 module 경로를 먼저 준비합니다. 3절처럼 `lsync` 소유 `0750`으로 만든 디렉터리에는 쓰지 못합니다.
 
 ### `/etc/rsyncd.conf` 예시
 
@@ -207,8 +207,8 @@ daemon 인증은 전송 암호화가 아닙니다. TCP `873` 경로가 신뢰할
 export RSYNC_SSL_CA_CERT=/etc/ssl/certs/backup-ca-chain.pem
 
 rsync-ssl -a --dry-run --itemize-changes \
-    rsync://backup.example.com:874/backup-in/ \
-    /srv/restore-test/
+    /srv/test-data/ \
+    rsync://rsync-in@backup.example.com:874/backup-in/
 ```
 
 `RSYNC_SSL_CA_CERT`를 설정하면 서버 인증서의 CA chain과 접속 hostname을 검증합니다. stunnel backend의 hostname 검증과 아래 `RSYNC_SSL_ALLOW_INSECURE_STUNNEL`·`RSYNC_SSL_SKIP_HOSTNAME_CHECK`는 rsync 3.5.0부터 적용됩니다. 다음 설정은 암호화만 사용하고 peer 인증을 약화하므로 운영 환경에서 사용하지 않습니다.
@@ -237,6 +237,8 @@ backup client ── TLS :874 ──> HAProxy/Nginx ── rsync :873 ──> lo
 ```
 
 backend의 873 포트는 proxy만 접근할 수 있게 둡니다.
+
+proxy를 거치면 daemon에는 proxy의 주소가 접속 주소로 보이므로, 4절의 `hosts allow = 192.0.2.10`을 그대로 두면 접속이 거부됩니다. `hosts allow`를 proxy 주소로 바꾸고 client IP 제한은 proxy에서 하거나, proxy가 PROXY protocol을 보내게 하고 daemon 전역에 `proxy protocol = yes`와 `proxy protocol hosts = <proxy 주소>`(3.5.0부터, 없으면 모두 거부)를 설정합니다.
 
 같은 호스트에 proxy와 daemon을 배치하면 daemon을 loopback에만 바인딩하고, 다른 호스트라면 backend port에 proxy source만 접근하도록 firewall을 설정합니다. TLS proxy의 인증서 개인키는 proxy 계정과 운영 관리자만 읽을 수 있어야 합니다.
 
@@ -479,6 +481,6 @@ SSH 키 교체는 기존 키를 먼저 삭제하지 않습니다. 새 제한 키
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

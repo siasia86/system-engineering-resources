@@ -16,6 +16,7 @@ sources:
 
 - go.dev/dl JSON의 안정 판: go1.27.4, go1.26.11.
 - "Each major Go release is supported until there are two newer major releases."
+- 2026-12-22 확인(release history): go1.27.5(2026-12-08)는 `encoding/json`·`net/http` 등의 보안 수정을 포함합니다.
 
 ## 2. 컨테이너 시험 (golang:1.27.4)
 

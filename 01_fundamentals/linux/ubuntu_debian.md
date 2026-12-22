@@ -134,6 +134,12 @@ URIs: http://deb.debian.org/debian
 Suites: trixie trixie-updates
 Components: main
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.debian.org/debian-security
+Suites: trixie-security
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 ```
 
 외부 저장소를 더할 때는 서명 키를 따로 두고 `Signed-By`로 그 저장소에만 연결합니다. `apt-key`는 더 이상 쓰지 않습니다.
@@ -278,6 +284,6 @@ Debian은 버전마다 릴리스 노트에 따로 확인할 사항이 있으므�
 
 **작성일**: 2026-11-23
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

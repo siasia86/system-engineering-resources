@@ -115,7 +115,7 @@ description: >
 
 ```markdown
 ---
-name: infra-operation-rules
+name: infra-rules
 description: >
   Defines safe operation rules for infrastructure tasks.
   Use when executing server changes, deployments, or destructive operations.
@@ -164,8 +164,8 @@ description: >
 
 ```json
 "resources": [
-  "skill://work-rules",
-  "skill://infra-operation-rules",
+  "skill://~/.kiro/skills/work-rules/SKILL.md",
+  "skill://~/.kiro/skills/infra-rules/SKILL.md",
   "file://~/.kiro/markdown/STYLE.md"
 ]
 ```
@@ -200,15 +200,15 @@ Agent는 Skill, 도구 권한, 페르소나를 묶은 JSON 설정 파일입니�
   "name": "infra",
   "description": "인프라 운영 전용 에이전트",
   "prompt": "시스템 엔지니어로서 답변해라. 서버 운영, 모니터링, IaC 중심.",
-  "tools": ["shell", "read", "write", "aws"],
+  "tools": ["shell", "read", "write", "aws", "grep", "glob"],
   "allowedTools": ["fs_read", "grep", "glob"],
   "toolsSettings": {
     "execute_bash": { "autoAllowReadonly": true },
     "fs_write": { "allowedPaths": ["~/ansible/**", "~/terraform/**"] }
   },
   "resources": [
-    "skill://work-rules",
-    "skill://infra-operation-rules",
+    "skill://~/.kiro/skills/work-rules/SKILL.md",
+    "skill://~/.kiro/skills/infra-rules/SKILL.md",
     "file://~/.kiro/markdown/STYLE.md"
   ],
   "hooks": {
@@ -272,11 +272,11 @@ Step 2: is the tool listed in allowedTools?
   "name": "infra",
   "description": "서버 운영, 모니터링, IaC 작업 전용",
   "prompt": "Senior infrastructure engineer. Focus on server operations, monitoring, IaC.",
-  "tools": ["shell", "read", "write", "aws"],
+  "tools": ["shell", "read", "write", "aws", "grep", "glob"],
   "allowedTools": ["fs_read", "grep", "glob"],
   "resources": [
-    "skill://work-rules",
-    "skill://infra-operation-rules",
+    "skill://~/.kiro/skills/work-rules/SKILL.md",
+    "skill://~/.kiro/skills/infra-rules/SKILL.md",
     "file://~/.kiro/markdown/STYLE.md"
   ],
   "keyboardShortcut": "ctrl+shift+i"
@@ -289,7 +289,7 @@ Step 2: is the tool listed in allowedTools?
 {
   "name": "readonly",
   "description": "파일 수정·명령 실행 불가 — 조회 전용",
-  "tools": ["read"],
+  "tools": ["read", "grep", "glob"],
   "allowedTools": ["fs_read", "grep", "glob"],
   "keyboardShortcut": "ctrl+shift+r"
 }
@@ -302,11 +302,11 @@ Step 2: is the tool listed in allowedTools?
   "name": "markdown-writer",
   "description": "Markdown 문서 작성 및 수정 전용",
   "prompt": "Technical writer. Follow STYLE.md rules exactly.",
-  "tools": ["read", "write", "shell"],
+  "tools": ["read", "write", "shell", "grep", "glob"],
   "allowedTools": ["fs_read", "grep", "glob", "fs_write"],
   "resources": [
-    "skill://work-rules",
-    "skill://readme-template",
+    "skill://~/.kiro/skills/work-rules/SKILL.md",
+    "skill://~/.kiro/skills/readme-template/SKILL.md",
     "file://~/.kiro/markdown/STYLE.md"
   ]
 }
@@ -359,10 +359,10 @@ Prompt는 `@<name>` 또는 `/prompts get <name>`으로 호출하는 재사용 �
 ### 5.2 기본 형식
 
 ```markdown
-<!-- ~/.kiro/prompts/ansible-review.md -->
 ---
 description: Ansible playbook 코드 리뷰
 ---
+<!-- ~/.kiro/prompts/ansible-review.md -->
 
 아래 Ansible playbook을 리뷰해줘:
 
@@ -389,10 +389,10 @@ $ARGUMENTS
 #### 배포 전 확인
 
 ```markdown
-<!-- ~/.kiro/prompts/deploy-check.md -->
 ---
 description: 배포 전 체크리스트 확인
 ---
+<!-- ~/.kiro/prompts/deploy-check.md -->
 
 배포 전 아래 항목을 순서대로 확인해줘:
 
@@ -407,10 +407,10 @@ description: 배포 전 체크리스트 확인
 #### 장애 분석
 
 ```markdown
-<!-- ~/.kiro/prompts/incident-analysis.md -->
 ---
 description: 장애 원인 분석
 ---
+<!-- ~/.kiro/prompts/incident-analysis.md -->
 
 아래 로그를 분석하고 원인과 조치 방법을 정리해줘:
 
@@ -501,10 +501,11 @@ Hook 스크립트는 JSON 형식의 이벤트 데이터를 STDIN으로 받습니
 ```bash
 #!/bin/bash
 # ~/.kiro/hooks/block-prd-write.sh
+# 저장 후 chmod +x 필요. 실행 권한이 없으면 차단되지 않고 경고만 남은 채 도구가 실행됨
 EVENT=$(cat)
 PATH_VALUE=$(echo "$EVENT" | jq -r '.tool_input.path // empty')
 
-if echo "$PATH_VALUE" | grep -q '/prd/\|/prd-'; then
+if echo "$PATH_VALUE" | grep -Eq '(^|/)prd[/-]'; then
   echo "prd 환경 파일 쓰기 차단: $PATH_VALUE" >&2
   echo "prd 환경 파일 수정은 수동으로 진행하세요." >&2
   exit 2
@@ -531,9 +532,11 @@ exit 0
 ```bash
 #!/bin/bash
 # ~/.kiro/hooks/block-dangerous-cmd.sh
+# 저장 후 chmod +x 필요. 실행 권한이 없으면 차단되지 않고 경고만 남은 채 도구가 실행됨
 EVENT=$(cat)
 CMD=$(echo "$EVENT" | jq -r '.tool_input.command // empty')
 
+# 문자열 일치 방식이라 우회할 수 있음(rm -fr, rm -r -f 등). 보조 수단으로만 씀
 BLOCKED="rm -rf|mkfs|dd if=|shutdown|reboot|systemctl stop"
 if echo "$CMD" | grep -qE "$BLOCKED"; then
   echo "위험 명령어 차단: $CMD" >&2
@@ -548,6 +551,7 @@ exit 0
 ```bash
 #!/bin/bash
 # ~/.kiro/hooks/audit-log.sh
+# 저장 후 chmod +x 필요
 EVENT=$(cat)
 TOOL=$(echo "$EVENT" | jq -r '.tool_name')
 TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')

@@ -182,13 +182,13 @@ docker run --ipc=host ...
 UID/GID 매핑을 격리합니다. 컨테이너 안의 root(UID 0)를 호스트의 비특권 사용자로 매핑할 수 있습니다.
 
 ```
-Container:  root (UID 0)  →  Host: nobody (UID 65534)
+Container:  root (UID 0)  →  Host: unprivileged user (UID 100000)
 ```
 
 ```bash
 # /proc/[pid]/uid_map 으로 매핑 확인
 cat /proc/<pid>/uid_map
-# 0  65534  1   ← 컨테이너 UID 0 = 호스트 UID 65534
+# 0  100000  65536   ← userns-remap 예: 컨테이너 UID 0 = 호스트 UID 100000
 
 # Docker rootless 모드가 user namespace 활용
 # 호스트 root 권한 없이 컨테이너 실행 가능
@@ -243,7 +243,7 @@ static int child_fn(void *arg) {
 
 int main() {
     char stack[1024 * 1024];
-    int flags = CLONE_NEWPID | CLONE_NEWUTS | SIGCHLD;
+    int flags = CLONE_NEWPID | CLONE_NEWUTS | SIGCHLD;  // root로 실행해야 함 (일반 사용자는 clone이 EPERM으로 -1)
 
     pid_t pid = clone(child_fn, stack + sizeof(stack), flags, NULL);
     printf("Child PID (outside ns): %d\n", pid);  // 실제 PID
@@ -521,7 +521,7 @@ sudo readlink /proc/*/ns/pid 2>/dev/null | sort -u | wc -l
 🟡 user namespace를 활성화하면 비특권 사용자도 다른 namespace를 생성할 수 있습니다. 보안 정책에 따라 `kernel.unprivileged_userns_clone=0`으로 제한할 수 있습니다. 이 값은 Debian·Ubuntu 계열 커널 패치의 sysctl이며, upstream 커널에서는 `user.max_user_namespaces`로 생성 개수를 제한합니다.
 
 ```bash
-# user namespace 비활성화 (보안 강화)
+# 비특권 user namespace 비활성화 (rootless Docker·Podman, 일부 브라우저 샌드박스가 동작하지 않게 됨)
 sudo sysctl -w kernel.unprivileged_userns_clone=0
 
 # 영구 적용
@@ -560,6 +560,6 @@ sudo sysctl --system
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

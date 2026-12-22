@@ -568,7 +568,8 @@ datefmt=%Y-%m-%d %H:%M:%S
 ```python
 import logging.config
 
-logging.config.fileConfig("logging.conf")
+# disable_existing_loggers 기본값 True는 먼저 만든 로거(import한 모듈)를 끔
+logging.config.fileConfig("logging.conf", disable_existing_loggers=False)
 logger = logging.getLogger(__name__)
 logger.info("설정 파일 사용")
 ```
@@ -579,6 +580,7 @@ import logging.config
 
 config = {
     "version": 1,
+    "disable_existing_loggers": False,  # 기본값 True는 먼저 만든 로거(import한 모듈)를 끔
     "formatters": {
         "default": {
             "format": "%(asctime)s - %(levelname)s - %(message)s",
@@ -933,6 +935,6 @@ logger.error("에러 발생")
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

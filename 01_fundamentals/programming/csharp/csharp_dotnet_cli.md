@@ -149,6 +149,9 @@ dotnet restore
 ```bash
 # 재현 가능한 빌드를 위한 잠금 파일 생성
 dotnet restore --use-lock-file
+
+# CI: 잠금 파일과 참조가 다르면 갱신하지 않고 실패
+dotnet restore --locked-mode
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -211,11 +214,11 @@ dotnet publish -c Release -r linux-x64 \
 
 ### 테스트 프레임워크
 
-| 프레임워크 | 패키지               | 특징                          |
-|------------|----------------------|-------------------------------|
-| xUnit      | `xunit`              | 커뮤니티 주도, 병렬 실행      |
-| NUnit      | `NUnit`              | 풍부한 어설션, 오래된 생태계  |
-| MSTest     | `MSTest.TestAdapter` | Microsoft 공식, Visual Studio |
+| 프레임워크 | 패키지   | 특징                          |
+|------------|----------|-------------------------------|
+| xUnit      | `xunit`  | 커뮤니티 주도, 병렬 실행      |
+| NUnit      | `NUnit`  | 풍부한 어설션, 오래된 생태계  |
+| MSTest     | `MSTest` | Microsoft 공식, Visual Studio |
 
 ### xUnit 기본 구조
 
@@ -290,6 +293,6 @@ dotnet test --collect:"XPlat Code Coverage"   # 코드 커버리지
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -120,14 +120,14 @@ UPDATE active_users SET status = 'inactive' WHERE user_id = 1;
 
 ### DML 가능 조건 (Simple View 기준)
 
-| 조건                    | INSERT | UPDATE | DELETE |
-|-------------------------|--------|--------|--------|
-| 단일 테이블 기반        | ✅     | ✅     | ✅     |
-| DISTINCT 없음           | ✅     | ✅     | ✅     |
-| 집계 함수 없음          | ✅     | ✅     | ✅     |
-| GROUP BY / HAVING 없음  | ✅     | ✅     | ✅     |
-| UNION 없음              | ✅     | ✅     | ✅     |
-| NOT NULL 컬럼 모두 포함 | ✅     | -      | -      |
+| 조건                      | INSERT | UPDATE | DELETE |
+|---------------------------|--------|--------|--------|
+| 단일 테이블 기반          | ✅     | ✅     | ✅     |
+| DISTINCT 없음             | ✅     | ✅     | ✅     |
+| 집계 함수 없음            | ✅     | ✅     | ✅     |
+| GROUP BY / HAVING 없음    | ✅     | ✅     | ✅     |
+| UNION 없음                | ✅     | ✅     | ✅     |
+| 기본값 없는 NOT NULL 포함 | ✅     | -      | -      |
 
 ### INSTEAD OF Trigger (Complex View DML 우회)
 
@@ -345,6 +345,6 @@ CREATE UNIQUE INDEX ON dashboard_stats (date);
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

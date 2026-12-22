@@ -316,7 +316,7 @@ pattern = re.compile(
     r'(?P<ip>\S+)\s+\S+\s+\S+\s+'
     r'\[(?P<date>[^\]]+)\]\s+'
     r'"(?P<method>\w+)\s+(?P<path>\S+)\s+\S+"\s+'
-    r'(?P<status>\d+)\s+(?P<size>\d+)'
+    r'(?P<status>\d+)\s+(?P<size>\d+|-)'  # 본문이 없으면 크기가 '-'
 )
 
 match = pattern.search(log)
@@ -392,6 +392,6 @@ def mask_sensitive(text):
 
 **작성일**: 2026-04-20
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

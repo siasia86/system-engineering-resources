@@ -249,6 +249,8 @@ spec:
             sum(rate(http_requests_total{service="{{args.service-name}}"}[5m]))
 ```
 
+🟡 위 쿼리는 stable과 canary를 합친 서비스 전체 성공률이라 5절의 "canary와 control을 나눌 것"을 만족하지 않습니다(10% canary의 오류율 5%는 전체에서 0.5%로 묻힘). 운영에서는 Rollout의 `args`에 `valueFrom: {podTemplateHashValue: Latest}`로 canary hash를 넘기고, 지표의 해당 label(수집 설정에 따라 예: `rollouts_pod_template_hash`)로 거릅니다.
+
 AnalysisRun 결과는 Successful(계속), Failed(중단·롤백), Inconclusive(일시 중지) 세 가지입니다. `failureLimit`을 넘는 실패가 나오면 rollout이 중단되고 stable 버전으로 돌아갑니다.
 
 ### kubectl 플러그인 명령
@@ -344,6 +346,6 @@ kubectl argo rollouts undo web                           # 직전 revision으로
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

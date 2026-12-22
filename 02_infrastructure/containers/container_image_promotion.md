@@ -30,7 +30,7 @@ CI 빌드 1회 → dev 레지스트리   app:1.4.0-3f2a9c1  (digest A)
 ```
 
 - 예제의 단계 이름과 레지스트리 수는 설명용입니다. 레지스트리 하나에 단계 태그만 쓰는 조직도, 단계마다 레지스트리를 두는 조직도 있습니다.
-- 명령의 `reg-dev:5000`, `reg-prod:5000`은 시험용 이름이며 `registry.example.com` 같은 실제 주소로 바꿔 씁니다. 시험 레지스트리는 HTTP라 `--insecure`·`--allow-http-registry`를 붙였고, HTTPS 레지스트리에서는 빼야 합니다.
+- 명령의 `reg-dev:5000`, `reg-prod:5000`은 시험용 이름이며 `registry.example.com` 같은 실제 주소로 바꿔 씁니다. 시험 레지스트리는 HTTP라 시험 때 crane에는 `--insecure`, cosign에는 `--allow-http-registry`, syft에는 `SYFT_REGISTRY_INSECURE_USE_HTTP=true`를 더했으며, 아래 명령에는 적지 않았습니다. HTTP 레지스트리로 따라 할 때만 더합니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -139,12 +139,12 @@ reg-prod:5000/app:1.4.0: digest: sha256:9deaef37...  size: 546
 prod 1.4.0 sha256:9deaef37...
 ```
 
-| 도구          | 명령 예                                                          | 특징                                  |
-|---------------|------------------------------------------------------------------|---------------------------------------|
-| crane         | `crane copy SRC@DIGEST DST:TAG`                                  | digest 유지, `-n`으로 기존 태그 보호  |
-| skopeo        | `skopeo copy --all --preserve-digests docker://SRC docker://DST` | 유지 못 하면 실패, `sync`로 여러 태그 |
-| docker buildx | `docker buildx imagetools create -t DST SRC@DIGEST`              | Docker만 있는 환경                    |
-| oras          | `oras copy -r SRC DST`                                           | 서명 등 연결된 artifact까지 복사      |
+| 도구          | 명령 예                                                                  | 특징                                  |
+|---------------|--------------------------------------------------------------------------|---------------------------------------|
+| crane         | `crane copy SRC@DIGEST DST:TAG`                                          | digest 유지, `-n`으로 기존 태그 보호  |
+| skopeo        | `skopeo copy --all --preserve-digests docker://SRC docker://DST`         | 유지 못 하면 실패, `sync`로 여러 태그 |
+| docker buildx | `docker buildx imagetools create --prefer-index=false -t DST SRC@DIGEST` | Docker만 있는 환경                    |
+| oras          | `oras copy -r SRC DST`                                                   | 서명 등 연결된 artifact까지 복사      |
 
 - 승격 원본은 태그가 아니라 digest로 지정합니다. 승격 도중 원본 태그가 바뀌어도 시험한 이미지가 올라갑니다.
 - `crane copy -n`은 대상 태그가 이미 있으면 거부합니다. 시험에서는 대상 태그가 같은 digest를 가리킬 때도 "refusing to clobber existing tag"로 rc=1이었습니다. 승격 작업을 다시 실행할 수 있게 하려면 먼저 대상 digest를 비교해 같으면 건너뜁니다.
@@ -347,6 +347,6 @@ registry garbage-collect --delete-untagged /etc/distribution/config.yml
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -32,7 +32,7 @@ Kubernetes에서 Pod가 뜨지 않거나, 계속 재시작하거나, Service로 
 ```
 
 ```bash
-# 정상이 아닌 Pod만 보기 (STATUS가 Running·Completed가 아닌 것)
+# phase가 Running·Succeeded가 아닌 Pod만 (CrashLoopBackOff처럼 phase가 Running인 Pod는 빠짐)
 kubectl get pods -A --field-selector=status.phase!=Running,status.phase!=Succeeded
 
 # 네임스페이스 이벤트를 시간순으로
@@ -337,7 +337,7 @@ kubectl get networkpolicy -n <ns>
 
 - `--target`은 지정한 컨테이너의 프로세스 네임스페이스에 붙어 그 프로세스를 볼 수 있게 합니다. 런타임이 지원하지 않으면 프로세스가 보이지 않을 수 있습니다.
 - 임시 컨테이너를 추가하려면 `pods/ephemeralcontainers` 하위 리소스에 대한 `update`/`patch` 권한이 필요하고, 추가한 임시 컨테이너는 Pod를 지울 때까지 남습니다.
-- `--profile`로 보안 설정을 고릅니다: `legacy`(지정하지 않을 때 기본, 지원 중단 예정), `general`, `baseline`, `restricted`, `netadmin`, `sysadmin`.
+- `--profile`로 보안 설정을 고릅니다: `general`(kubectl 1.36부터 기본), `baseline`, `restricted`, `netadmin`, `sysadmin`. 1.35 이하 kubectl의 기본은 `legacy`입니다.
 - 노드 디버그 Pod는 호스트 IPC·Network·PID 네임스페이스를 쓰지만 privileged가 아닙니다. 루트 권한이 필요하면 `--profile=sysadmin`을 씁니다.
 
 🟡 `sysadmin` 프로필과 노드 디버그는 노드 전체 권한에 가깝습니다. 운영 클러스터에서는 사용 기록을 남기고, 끝나면 `kubectl delete pod <node-debugger-pod>`로 바로 지웁니다.
@@ -426,6 +426,6 @@ kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

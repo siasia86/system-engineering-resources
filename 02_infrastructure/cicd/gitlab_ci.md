@@ -339,7 +339,7 @@ spec:
 python-test:
   stage: $[[ inputs.stage ]]
   image: python:$[[ inputs.python_version ]]-slim
-  script: [pytest -q]
+  script: [pip install pytest, pytest -q]
 ```
 
 ```yaml
@@ -592,6 +592,6 @@ sudo gitlab-runner --debug run      # 서비스를 멈춘 상태에서 전경 �
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

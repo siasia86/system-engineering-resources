@@ -218,7 +218,7 @@ zpool status
 zpool list
 zfs list
 zfs get all pool/dataset
-zpool scrub pool
+sudo zpool scrub pool
 ```
 
 ## 4. 저장소 계층과 구성
@@ -275,6 +275,7 @@ findmnt
 ```text
 mkfs.*
 zpool create
+zpool add
 zpool destroy
 btrfs device add/remove
 xfs_growfs
@@ -440,6 +441,6 @@ RPO(Recovery Point Objective)는 허용 가능한 데이터 손실 시점이고,
 
 **작성일**: 2026-09-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

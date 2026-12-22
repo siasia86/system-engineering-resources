@@ -173,7 +173,7 @@ docker service create --name app \
 
 - secret은 컨테이너 안 `/run/secrets/<이름>`에 읽기 전용 tmpfs로 붙습니다(시험: `tmpfs on /run/secrets/db_pw type tmpfs (ro,...)`). config는 지정한 경로에 파일로 붙습니다.
 - `docker secret inspect`에는 값이 나오지 않습니다(`{"Name":"db_pw","Labels":{}}`).
-- 사용 중인 secret은 지울 수 없습니다(`secret 'db_pw' is in use by the following service: sc`). 값을 바꿀 때는 새 이름(`db_pw_v2`)으로 만들고 `docker service update --secret-rm db_pw --secret-add source=db_pw_v2,target=db_pw`로 바꿉니다.
+- 사용 중인 secret은 지울 수 없습니다(`secret 'db_pw' is in use by the following service: sc`). 값을 바꿀 때는 새 이름(`db_pw_v2`)으로 만들고 `docker service update --secret-rm db_pw --secret-add source=db_pw_v2,target=db_pw <서비스>`로 바꿉니다.
 - secret은 manager의 Raft 로그에 암호화돼 저장됩니다. manager 디스크까지 보호하려면 autolock(8절)을 씁니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -313,6 +313,6 @@ docker swarm unlock-key                  # 현재 키 보기 (manager에서)
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

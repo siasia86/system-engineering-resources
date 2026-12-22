@@ -711,13 +711,13 @@ print(list(safe_gen(data)))
 import time
 
 def measure_gen():
-    start = time.time()
+    start = time.perf_counter()
     gen = (x**2 for x in range(1000000))
-    print(f"생성 시간: {time.time() - start:.6f}초")
+    print(f"생성 시간: {time.perf_counter() - start:.6f}초")
     
-    start = time.time()
+    start = time.perf_counter()
     result = list(gen)
-    print(f"소비 시간: {time.time() - start:.6f}초")
+    print(f"소비 시간: {time.perf_counter() - start:.6f}초")
 
 measure_gen()
 # 생성 시간: 0.000002초 (즉시)
@@ -858,6 +858,6 @@ count = sum(1 for _ in gen)
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

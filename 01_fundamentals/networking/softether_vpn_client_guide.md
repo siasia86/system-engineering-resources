@@ -227,13 +227,13 @@ VPN Client> AccountCertSet myconn /LOADCERT:/etc/vpn/client.crt /LOADKEY:/etc/vp
 서버 인증서를 검증하면 MITM 공격을 방어할 수 있습니다.
 
 ```
-# 서버 CA 인증서 등록
-VPN Client> AccountServerCertSet myconn /LOADCERT:/etc/vpn/server-ca.crt
+# 서버가 제시하는 인증서 자체를 등록 (루트 CA로 검증하려면 CertAdd)
+VPN Client> AccountServerCertSet myconn /LOADCERT:/etc/vpn/server.crt
 
 # 검증 활성화
 VPN Client> AccountServerCertEnable myconn
 
-# 검증 비활성화 (자체 서명 인증서 환경)
+# 검증 비활성화: 중간자 공격에 노출되므로 시험에만 사용 (자체 서명 서버도 인증서를 등록하면 검증 가능)
 VPN Client> AccountServerCertDisable myconn
 ```
 
@@ -288,7 +288,7 @@ dhclient vpn_vpn0
 
 ```bash
 ip addr show vpn_vpn0
-ping -c 3 192.0.2.1
+ping -c 3 192.168.30.1   # VPN 안쪽 주소로 확인 (SecureNAT 게이트웨이 예)
 ```
 
 ### Full Tunnel 라우팅
@@ -303,24 +303,24 @@ ip route show default
 GW=$(ip route show default | awk '/via/{print $3; exit}')
 ip route add 192.0.2.1 via "$GW"
 
-# 기본 경로를 VPN NIC으로 변경
+# 기본 경로를 VPN 안 게이트웨이로 변경 (192.168.30.1은 SecureNAT 기본값)
 ip route del default
-ip route add default dev vpn_vpn0
+ip route add default via 192.168.30.1 dev vpn_vpn0
 ```
 
-🟡 Full Tunnel 적용 시 VPN 서버 IP 경로를 먼저 추가하지 않으면 VPN 연결이 끊깁니다.
+🟡 Full Tunnel 적용 시 VPN 서버 IP 경로를 먼저 추가하지 않으면 VPN 연결이 끊깁니다. SSH로 접속한 원격 서버는 작업자 원본 IP 경로도 먼저 고정해야 합니다([서버 작업 가이드 6절](./softether_vpn_linux_server_ops.md#6-라우팅)).
 
 ### Split Tunnel 라우팅
 
 특정 대역만 VPN으로 라우팅하고 나머지는 기존 경로를 유지합니다.
 
 ```bash
-# 사내망(10.0.0.0/8)만 VPN으로 라우팅
-ip route add 10.0.0.0/8 dev vpn_vpn0
+# 사내망(10.0.0.0/8)만 VPN으로 라우팅. VPN NIC과 다른 대역은 VPN 안 게이트웨이를 지정
+ip route add 10.0.0.0/8 via 192.168.30.1 dev vpn_vpn0
 
 # 여러 대역 추가
-ip route add 172.16.0.0/12 dev vpn_vpn0
-ip route add 192.168.0.0/16 dev vpn_vpn0
+ip route add 172.16.0.0/12 via 192.168.30.1 dev vpn_vpn0
+ip route add 192.168.0.0/16 via 192.168.30.1 dev vpn_vpn0
 ```
 
 ### 라우팅 확인
@@ -422,9 +422,9 @@ cd /opt/vpnclient && ./vpncmd
 |------------------------------------------------|---------------------------|
 | `AccountServerCertEnable <name>`               | 서버 인증서 검증 활성화   |
 | `AccountServerCertDisable <name>`              | 서버 인증서 검증 비활성화 |
-| `AccountServerCertSet <name> /LOADCERT:<path>` | 서버 CA 인증서 등록       |
-| `AccountServerCertGet <name>`                  | 서버 CA 인증서 확인       |
-| `AccountServerCertDelete <name>`               | 서버 CA 인증서 삭제       |
+| `AccountServerCertSet <name> /LOADCERT:<path>` | 서버 개별 인증서 등록     |
+| `AccountServerCertGet <name>`                  | 서버 개별 인증서 확인     |
+| `AccountServerCertDelete <name>`               | 서버 개별 인증서 삭제     |
 
 #### 연결 제어
 
@@ -462,13 +462,13 @@ VPN Client> NicCreate vpn0
 
 # 계정 생성 (대화형)
 VPN Client> AccountCreate my_vpn
-Destination VPN Server Host Name and Port Number: vpn.example.com:80
+Destination VPN Server Host Name and Port Number: vpn.example.com:443
 Destination Virtual Hub Name: VPN
 Connecting User Name: Secureuser123
 Used Virtual Network Adapter Name: vpn0
 
 # 또는 한 줄로
-VPN Client> AccountCreate my_vpn /SERVER:vpn.example.com:80 /HUB:VPN /USERNAME:Secureuser123 /NICNAME:vpn0
+VPN Client> AccountCreate my_vpn /SERVER:vpn.example.com:443 /HUB:VPN /USERNAME:Secureuser123 /NICNAME:vpn0
 
 # 패스워드 설정 (standard: 일반 / radius: RADIUS+OTP)
 VPN Client> AccountPasswordSet my_vpn /PASSWORD:<PASSWORD><OTP> /TYPE:radius
@@ -539,8 +539,7 @@ modprobe tun
 ```bash
 # 수동 IP 설정
 ip addr add 10.0.0.100/24 dev vpn_vpn0
-ip link set vpn_vpn0 up
-ip route add 10.0.0.0/24 dev vpn_vpn0
+ip link set vpn_vpn0 up   # 10.0.0.0/24 경로는 커널이 자동으로 추가
 ```
 
 ### 인증 실패
@@ -613,11 +612,11 @@ VPN Client> KeepSet /HOST:keepalive.softether.org:80 /PROTOCOL:udp /INTERVAL:50
 SoftEther Server의 리스너 포트 우선순위 순서로 시도합니다.
 
 ```
-# 443 차단 → 992 시도
-VPN Client> AccountCreate myconn /SERVER:192.0.2.1:992 /HUB:VPN /USERNAME:Secureuser123 /NICNAME:vpn0
+# 443 차단 → 992 시도 (기존 계정의 접속 대상만 변경)
+VPN Client> AccountSet myconn /SERVER:192.0.2.1:992 /HUB:VPN
 
 # 992 차단 → 1194 시도
-VPN Client> AccountCreate myconn /SERVER:192.0.2.1:1194 /HUB:VPN /USERNAME:Secureuser123 /NICNAME:vpn0
+VPN Client> AccountSet myconn /SERVER:192.0.2.1:1194 /HUB:VPN
 ```
 
 🟡 포트 변경은 서버가 해당 포트에 리스너를 열어 두고 있는 경우에만 동작합니다.
@@ -634,9 +633,9 @@ ip route show default
 GW=$(ip route show default | awk '/via/{print $3; exit}')
 ip route add 192.0.2.1 via "$GW"
 
-# 기본 경로를 VPN NIC으로 변경
+# 기본 경로를 VPN 안 게이트웨이로 변경 (원격 서버는 작업자 원본 IP 경로도 먼저 고정)
 ip route del default
-ip route add default dev vpn_vpn0
+ip route add default via 192.168.30.1 dev vpn_vpn0
 ```
 
 ### vpncmd 접속 불가 (Connection refused)
@@ -679,7 +678,7 @@ SoftEther Server에서 L2TP 활성화 후, 각 OS 기본 VPN 클라이언트로 
 # Linux에서 strongSwan으로 L2TP/IPsec 접속 예시
 apt install -y strongswan xl2tpd
 
-# /etc/ipsec.conf
+# /etc/ipsec.conf (아래 명령은 ipsec.conf·ipsec.secrets를 덮어쓰므로 먼저 백업. IPsec 구간만이며 xl2tpd·PPP 설정은 별도)
 cat << 'IPSEC' > /etc/ipsec.conf
 conn softether-l2tp
   authby=secret
@@ -750,6 +749,6 @@ ip addr show tun0
 
 **작성일**: 2026-05-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

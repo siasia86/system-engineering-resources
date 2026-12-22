@@ -28,6 +28,7 @@ CentOS 5.x에서는 EXT4 도구가 e2fsprogs와 **별도 패키지**로 분리�
 | **e4fsprogs** | **1.41.12-4.el5_10** | **EXT4**  | fsck.ext4, tune4fs |
 
 - RPM: `https://vault.centos.org/5.11/os/i386/CentOS/e4fsprogs-1.41.12-4.el5_10.i386.rpm`
+- x86_64 서버는 `https://vault.centos.org/5.11/os/x86_64/CentOS/e4fsprogs-1.41.12-4.el5_10.x86_64.rpm`을 씁니다
 - 두 패키지가 충돌 없이 동시 설치됩니다
 - EXT4 파일시스템에 e2fsck(1.39)를 사용하면 호환성 문제 발생 가능
 
@@ -145,7 +146,7 @@ mount /data01/server/log
 # 백업 superblock 위치 확인
 # 🟡 -n은 "실제로 만들지 않음" 옵션입니다. -n을 빠뜨리면 파일 시스템을 새로 만들어 데이터가 지워집니다.
 # 포맷 당시와 다른 옵션(블록 크기 등)을 쓰면 위치가 다르게 나올 수 있습니다.
-mkfs.ext4 -n /dev/sdb | grep -i superblock
+mkfs.ext4 -n /dev/sdb    # 출력 끝 "Superblock backups stored on blocks" 아래 줄의 번호를 사용
 # 백업 superblock으로 검사
 fsck.ext4 -b 32768 -fy /dev/sdb
 
@@ -154,8 +155,9 @@ rpm -q e4fsprogs
 # e4fsprogs-1.41.12-4.el5_10
 
 # 5. 미설치 시 설치
+# 지원 종료로 기본 미러는 동작하지 않으므로 yum 저장소 주소(baseurl)를 vault.centos.org로 바꾼 뒤 실행
 yum install e4fsprogs
-# 또는 오프라인
+# 또는 다른 장비에서 RPM을 받아 옮긴 뒤 설치 (x86_64는 .x86_64.rpm)
 rpm -ivh e4fsprogs-1.41.12-4.el5_10.i386.rpm
 ```
 

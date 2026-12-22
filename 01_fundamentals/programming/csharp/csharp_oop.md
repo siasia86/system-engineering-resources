@@ -239,6 +239,16 @@ foreach (var shape in shapes)
     };
     Console.WriteLine(info);
 }
+
+// Rectangle: Circle처럼 IShape를 구현
+public class Rectangle : IShape
+{
+    public double Width { get; }
+    public double Height { get; }
+    public Rectangle(double width, double height) => (Width, Height) = (width, height);
+    public double Area() => Width * Height;
+    public double Perimeter() => 2 * (Width + Height);
+}
 ```
 
 ### as / is 연산자
@@ -318,6 +328,6 @@ public T Max<T>(T a, T b) where T : IComparable<T>
 
 **작성일**: 2026-08-02
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

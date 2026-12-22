@@ -90,8 +90,8 @@ valgrind --tool=cachegrind --cache-sim=yes ./myapp
 # 결과 분석
 cg_annotate cachegrind.out.12345
 
-# 특정 파일만
-cg_annotate cachegrind.out.12345 myapp.c
+# 여러 실행 결과 합산 (인자는 모두 cachegrind 출력 파일)
+cg_annotate cachegrind.out.12345 cachegrind.out.12346
 ```
 
 **출력:**
@@ -350,9 +350,9 @@ valgrind --leak-check=full --track-origins=yes ./myapp
 **생성:**
 ```bash
 # 억제 파일 생성
-valgrind --gen-suppressions=all ./myapp 2> myapp.supp
+valgrind --leak-check=full --gen-suppressions=all ./myapp 2> myapp.supp
 
-# 편집
+# 편집: ==PID== 로그 줄과 프로그램 출력은 지우고 { } 블록만 남김 (그대로 쓰면 문법 오류)
 vim myapp.supp
 ```
 
@@ -531,6 +531,6 @@ grep "ERROR SUMMARY" valgrind.log
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

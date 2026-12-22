@@ -241,16 +241,16 @@ VPN 쪽 DHCP 서버(SecureNAT 등)는 사내 대역 경로를 classless static r
 
 ### Split Tunnel
 
-사내망 대역만 VPN으로 보냅니다. 대역을 더 넓히지 말고 실제 작업에 필요한 범위만 추가합니다.
-
-```bash
-ip route add 10.20.0.0/16 dev vpn_vpn0
-```
-
-VPN 안에 게이트웨이가 따로 있으면 경유지를 지정합니다.
+사내망 대역만 VPN으로 보냅니다. 대역을 더 넓히지 말고 실제 작업에 필요한 범위만 추가합니다. 사내망이 `vpn_vpn0` 주소와 다른 대역이면 VPN 안 게이트웨이를 경유지로 지정합니다(예시 `192.168.30.1`은 SecureNAT 기본값, 실제 값은 서버 관리자에게 확인).
 
 ```bash
 ip route add 10.20.0.0/16 via 192.168.30.1 dev vpn_vpn0
+```
+
+대상이 `vpn_vpn0`과 같은 L2 대역(브리지)에 있을 때만 경유지 없이 추가합니다.
+
+```bash
+ip route add 10.20.0.0/16 dev vpn_vpn0
 ```
 
 ### 확인
@@ -268,7 +268,10 @@ ip route get 198.51.100.25     # 작업자 원본 IP: dev eth0 이어야 함
 GW=$(ip route show default | awk '/via/{print $3; exit}')
 ip route add 192.0.2.1/32 via "$GW"          # VPN 서버
 ip route add 198.51.100.25/32 via "$GW"      # 작업자 원본 IP (SSH 유지)
-ip route replace default dev vpn_vpn0
+ip route replace default via 192.168.30.1 dev vpn_vpn0
+
+# 원복 (10절 down은 기본 경로를 되돌리지 않음. GW 값을 따로 적어 둠)
+# ip route replace default via "$GW" dev eth0
 ```
 
 🟡 다른 관리 경로(모니터링, 백업, 배포 서버)도 공인망으로 들어오면 같은 방식으로 고정해야 합니다. 원격 서버에서는 Split Tunnel을 우선합니다.
@@ -435,6 +438,7 @@ ACCOUNT=work_vpn
 NIC=vpn_vpn0
 VPN_ADDR=192.168.30.50/24       # 서버 관리자에게 받은 고정 IP, DHCP면 dhcp
 ROUTES=(10.20.0.0/16)           # VPN으로 보낼 대역
+VPN_GW=192.168.30.1             # VPN 안 게이트웨이, 대상이 같은 L2면 빈 값
 # DHCP: 기본 경로·DNS·hostname·NTP를 받지 않음
 # 서버가 내려 주는 경로도 막으려면 -O classless_static_routes -O ms_classless_static_routes 추가
 DHCPCD_OPTS=(-4 -G -t 30 -C resolv.conf -C hostname -C ntp.conf -C timesyncd.conf)
@@ -478,7 +482,7 @@ up() {
     fi
     ip -brief addr show "${NIC}"
     for r in "${ROUTES[@]}"; do
-        ip route replace "${r}" dev "${NIC}"
+        ip route replace "${r}" ${VPN_GW:+via "${VPN_GW}"} dev "${NIC}"
     done
     log "연결 완료"
     ip route show dev "${NIC}"
@@ -516,7 +520,7 @@ vpn-work.sh up
 ```
 
 - `Session Established`는 `AccountStatusGet` 출력의 세션 상태 문자열입니다. 4.44 Build 9807에서는 `Connection Completed (Session Established)`로 나옵니다. 버전에 따라 문구가 다르면 실제 출력에 맞춰 고칩니다.
-- `VPN_ADDR=dhcp`이면 `dhcpcd`가 주소를 받고 `down`에서 반납합니다. 처음에는 `ROUTES`를 VPN 대역(예: `192.168.30.0/24`)만 두고, 서버가 내려 준 경로를 [5절](#서버가-내려-주는-경로)대로 확인한 뒤 필요한 대역을 더합니다.
+- `VPN_ADDR=dhcp`이면 `dhcpcd`가 주소를 받고 `down`에서 반납합니다. 처음에는 `ROUTES`를 VPN 대역(예: `192.168.30.0/24`)만 두고 `VPN_GW`를 비우며, 서버가 내려 준 경로를 [5절](#서버가-내려-주는-경로)대로 확인한 뒤 필요한 대역을 더합니다.
 - 고정 IP·대역 값을 정하기 전에는 실행되지 않게, 설치할 때 두 값을 `CHANGE_ME`로 두고 `case` 앞에서 그 값이면 종료하는 검사를 넣어 두면 안전합니다.
 - `/dev/shm` 파일도 실행 중에는 root가 읽을 수 있습니다. 공용 서버라면 vpncmd 대화 모드에서 직접 입력하는 편이 낫습니다.
 - `vpnclient` 서비스 자체는 [클라이언트 가이드 6절](./softether_vpn_client_guide.md#6-systemd-서비스-등록)처럼 systemd로 띄워 두고, 이 스크립트는 계정 연결만 다룹니다.
@@ -594,6 +598,6 @@ pgrep -a dhcpcd                             # DHCP를 썼다면 vpn_vpn0용 dhcp
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

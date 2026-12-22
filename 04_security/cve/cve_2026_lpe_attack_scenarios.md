@@ -134,8 +134,12 @@ Copy Fail(CVE-2026-31431) 발견자 Xint 블로그 원문:
 # Ubuntu / Debian
 sudo apt update && sudo apt dist-upgrade -y && sudo reboot
 
-# RHEL / CentOS / Amazon Linux
+# RHEL / CentOS / Amazon Linux 2
 sudo yum update kernel -y && sudo reboot
+
+# Amazon Linux 2023: 저장소가 릴리스 버전에 고정되므로 --releasever=latest를 붙임
+# 커널 6.12·6.18을 쓰면 패키지 이름이 kernel6.12·kernel6.18
+sudo dnf update kernel --releasever=latest -y && sudo reboot
 ```
 
 ### 컨테이너 환경 추가 대응
@@ -165,7 +169,7 @@ sudo -l -U postgres 2>/dev/null
 
 ## 6. 임시 조치 후 침해 여부 확인
 
-임시 조치(모듈 blacklist)는 **추가 공격을 막는 것**입니다. Copy Fail 공개 이후 이미 침해됐을 가능성을 별도로 확인해야 합니다.
+임시 조치(모듈 blacklist)는 **추가 공격을 막는 것**입니다. Copy Fail 공개 이후 이미 침해됐을 가능성을 별도로 확인해야 합니다. 아래 명령은 root(`sudo -i`)로 실행합니다. 일반 계정으로는 `lastb`·`auth.log`·다른 계정의 crontab을 읽지 못하고 `journalctl`·`ss`는 일부만 보여, 흔적이 없는 것으로 잘못 판단할 수 있습니다.
 
 아래 확인 기간의 시작일은 CVE-2026-31431의 **CVE 등재일 2026-04-22**(CVE 레코드 `datePublished`, NVD 게시일 동일)입니다. 상세 기술·PoC 공개일(2026-04-29)보다 이르므로 보수적인 기준입니다. Dirty Frag·Fragnesia·DirtyClone을 함께 점검할 때는 대상 CVE 공개일 중 가장 이른 날짜를 시작일로 씁니다. 로그 보존 기간이 그보다 짧으면 남아 있는 가장 오래된 기록부터 봅니다.
 
@@ -290,6 +294,6 @@ ls -la /etc/cron* /var/spool/cron/crontabs/ 2>/dev/null
 
 **작성일**: 2026-05-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -239,22 +239,22 @@ Get-NetFirewallProfile | Format-Table Name, Enabled, DefaultInboundAction, Defau
 # 현재 네트워크 연결이 어떤 프로필인지
 Get-NetConnectionProfile
 
-# 특정 포트를 허용하는 인바운드 규칙 찾기
-Get-NetFirewallPortFilter -Protocol TCP |
+# 특정 포트를 지정한 인바운드 규칙 찾기 (ActiveStore = 로컬 + GPO 적용 결과. 생략하면 로컬 저장소만 봄)
+Get-NetFirewallPortFilter -PolicyStore ActiveStore -Protocol TCP |
   Where-Object LocalPort -eq 443 |
-  Get-NetFirewallRule |
+  Get-NetFirewallRule -PolicyStore ActiveStore |
   Where-Object { $_.Enabled -eq 'True' -and $_.Direction -eq 'Inbound' } |
   Format-Table DisplayName, Profile, Action
 ```
 
 자주 보는 원인:
 
-| 원인                                         | 확인 방법                                          |
-|----------------------------------------------|----------------------------------------------------|
-| 연결 프로필이 Public으로 잡혀 규칙이 안 맞음 | `Get-NetConnectionProfile`의 `NetworkCategory`     |
-| 규칙이 특정 프로필에만 적용됨                | 규칙의 `Profile` 열                                |
-| 규칙이 특정 프로그램에만 적용됨              | `Get-NetFirewallApplicationFilter`로 프로그램 경로 |
-| 그룹 정책(GPO)이 로컬 규칙을 덮음            | `gpresult /r`, 규칙의 `PolicyStoreSource`          |
+| 원인                                         | 확인 방법                                                                |
+|----------------------------------------------|--------------------------------------------------------------------------|
+| 연결 프로필이 Public으로 잡혀 규칙이 안 맞음 | `Get-NetConnectionProfile`의 `NetworkCategory`                           |
+| 규칙이 특정 프로필에만 적용됨                | 규칙의 `Profile` 열                                                      |
+| 규칙이 특정 프로그램에만 적용됨              | `Get-NetFirewallApplicationFilter`로 프로그램 경로                       |
+| 그룹 정책(GPO)이 로컬 규칙을 덮음            | `gpresult /r`, `-PolicyStore ActiveStore` 조회의 `PolicyStoreSourceType` |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -347,6 +347,6 @@ pcapng 변환 시에는 드롭 정보와 구성 요소 정보가 빠집니다. �
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -146,8 +146,8 @@ echo 1 > /proc/sys/net/ipv4/ip_forward
 
 # sysctl -w도 런타임 변경이며 재부팅 시 초기화됨
 sysctl -w net.ipv4.ip_forward=1
-# 영구 적용은 /etc/sysctl.conf(또는 /etc/sysctl.d/*.conf)에 기록한 뒤 반영
-sysctl -p  # /etc/sysctl.conf 적용
+# 영구 적용은 /etc/sysctl.d/*.conf에 기록 (Debian 13은 부팅 때 /etc/sysctl.conf를 읽지 않음)
+sysctl --system  # 설정 파일 전체를 다시 적용
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -307,13 +307,13 @@ echo none | sudo tee /sys/block/nvme0n1/queue/scheduler
 
 ```bash
 # IP 포워딩 비활성화 확인 (라우터가 아닌 서버)
-cat /proc/sys/net/ipv4/ip_forward  # 0이어야 정상
+cat /proc/sys/net/ipv4/ip_forward  # 0이어야 정상 (Docker·Kubernetes 노드는 1이 필요)
 
 # SYN 쿠키 활성화 확인 (SYN Flood 방어)
 cat /proc/sys/net/ipv4/tcp_syncookies  # 1이어야 정상
 
 # ICMP 리다이렉트 비활성화 확인
-cat /proc/sys/net/ipv4/conf/all/accept_redirects  # 0이어야 정상
+grep . /proc/sys/net/ipv4/conf/*/accept_redirects  # 모두 0이어야 정상 (라우터가 아니면 all·인터페이스 중 하나만 1이어도 수신)
 
 # 커널 포인터 노출 방지
 cat /proc/sys/kernel/kptr_restrict  # 1 또는 2 권장
@@ -331,7 +331,7 @@ cat /proc/sys/kernel/kptr_restrict  # 1 또는 2 권장
 # 임시 (재부팅 시 초기화)
 echo 1 > /proc/sys/net/ipv4/ip_forward
 
-# 영구 (/etc/sysctl.conf 또는 /etc/sysctl.d/*.conf)
+# 영구 (/etc/sysctl.d/*.conf)
 echo "net.ipv4.ip_forward = 1" | sudo tee /etc/sysctl.d/99-custom.conf
 sudo sysctl -p /etc/sysctl.d/99-custom.conf
 ```
@@ -370,8 +370,8 @@ cat /proc/buddyinfo
 # interrupt stats (IRQ 분산 확인)
 watch -n1 cat /proc/interrupts
 
-# /sys 파일 변경 감지 (inotify)
-inotifywait -m /sys/block/sda/queue/scheduler
+# /sys 값 변화 확인 (inotify(7)은 /proc·/sys를 감시할 수 없는 대상으로 적으므로 주기적으로 읽음)
+watch -n1 cat /sys/block/sda/queue/scheduler
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -401,6 +401,6 @@ inotifywait -m /sys/block/sda/queue/scheduler
 
 **작성일**: 2026-05-15
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -150,8 +150,12 @@ static_resources:
 docker run --rm -v "$PWD/envoy.yaml:/etc/envoy/envoy.yaml:ro" \
   envoyproxy/envoy:v1.40.2 --mode validate -c /etc/envoy/envoy.yaml
 
+# 설정의 api1·api2·web1·web2 이름이 풀리도록 같은 네트워크에 시험 백엔드를 띄움
+docker network create envoynet
+for n in api1 api2 web1 web2; do docker run -d --name $n --network envoynet traefik/whoami; done
+
 # 실행 (관리 포트는 로컬에만)
-docker run -d --name envoy \
+docker run -d --name envoy --network envoynet \
   -p 10000:10000 -p 127.0.0.1:9901:9901 \
   -v "$PWD/envoy.yaml:/etc/envoy/envoy.yaml:ro" \
   envoyproxy/envoy:v1.40.2
@@ -293,6 +297,6 @@ curl -s http://127.0.0.1:9901/stats | grep -E "cluster.api.(health_check|members
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

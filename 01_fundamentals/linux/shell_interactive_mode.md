@@ -48,7 +48,7 @@ if [ -n "$PS1" ]; then
     echo "interactive"
 fi
 
-# 방법 3: tty 연결 여부
+# 방법 3: 표준 입력이 터미널인지 확인 (interactive 판정과 다름: 터미널에서 실행한 스크립트도 참)
 if tty -s; then
     echo "interactive"
 fi
@@ -180,7 +180,7 @@ source /etc/profile.d/local_bin.sh
 #!/bin/bash
 # cron 스크립트 상단에 명시적으로 source
 source /etc/profile
-source ~/.bashrc 2>/dev/null || true
+# ~/.bashrc에는 의존하지 않음 (Debian·Ubuntu 기본 파일은 non-interactive면 앞부분에서 return)
 
 # 또는 필요한 것만
 export PATH=$PATH:/usr/local/bin
@@ -283,7 +283,7 @@ bash -x -l -c 'exit' 2>&1 | grep "^\+"
 ### cron 디버깅 황금 패턴
 
 ```bash
-# crontab에서 환경 덤프
+# crontab에서 환경 덤프 (확인 후 이 줄과 파일을 지움. 환경 변수에 비밀 값이 있을 수 있음)
 * * * * * env > /tmp/cron_env.txt
 
 # 실제 cron 환경 확인 후 스크립트에 동일하게 적용
@@ -343,6 +343,6 @@ sudo rm /etc/profile.d/my_setting.sh
 
 **작성일**: 2026-04-28
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

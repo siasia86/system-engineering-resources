@@ -149,7 +149,7 @@ non-HTTP 프로토콜(TCP/UDP)을 Cloudflare Proxy로 보호. ASN 불필요.
 | 적합 대상 | 게임서버, SSH, RDP, 메일서버          |
 | 한계      | 포트 단위 설정, 포트 많으면 비용 증가 |
 
-> Pro·Business는 SSH·Minecraft(Business는 RDP 포함) 앱 1개만 쓸 수 있고, 임의 TCP/UDP 포트는 Enterprise 유료 추가 기능입니다.
+> Pro·Business는 SSH·Minecraft(Business는 RDP 포함) 앱을 각각 1개씩 쓸 수 있고, 임의 TCP/UDP 포트는 Enterprise 유료 추가 기능입니다.
 
 ### 4-3. Magic Transit
 
@@ -178,14 +178,14 @@ L3/L4 전체 트래픽 보호. 자체 /24 이상 IP 대역(BYOIP)을 쓰거나 /
 
 ## 5. 서비스 선택 가이드
 
-| 상황                    | 추천                      | ASN    |
-|-------------------------|---------------------------|--------|
-| 웹서비스만 운영         | DNS/Proxy                 | 불필요 |
-| 게임서버 몇 대 보호     | Spectrum                  | 불필요 |
-| non-HTTP 포트 다수      | Spectrum (비용 검토)      | 불필요 |
-| 전체 네트워크 DDoS 방어 | Magic Transit             | 불필요 |
-| ISP 이중화 + DDoS 방어  | Magic Transit + 멀티호밍  | 필요   |
-| 소규모, 비용 최소화     | DNS/Proxy + Spectrum 조합 | 불필요 |
+| 상황                    | 추천                                  | ASN    |
+|-------------------------|---------------------------------------|--------|
+| 웹서비스만 운영         | DNS/Proxy                             | 불필요 |
+| 게임서버 몇 대 보호     | Spectrum (Minecraft 외는 Enterprise)  | 불필요 |
+| non-HTTP 포트 다수      | Spectrum (비용 검토)                  | 불필요 |
+| 전체 네트워크 DDoS 방어 | Magic Transit                         | 불필요 |
+| ISP 이중화 + DDoS 방어  | Magic Transit + 멀티호밍              | 필요   |
+| 소규모, 비용 최소화     | DNS/Proxy + Spectrum(SSH·Minecraft만) | 불필요 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -239,30 +239,30 @@ ASN이 있으면 Cloudflare 외에도 직접 제어 가능한 방법이 생깁�
 
 ## 8. 결론
 
-| 서비스                        | L3/L4 방어 | L7 방어 | ASN 필요 | 최소 비용 (월)           | 특징                                  |
-|-------------------------------|------------|---------|----------|--------------------------|---------------------------------------|
-| Cloudflare (Proxy)            | ✅         | ✅      | ❌       | Free~                    | 가장 접근성 좋음, 무료 플랜           |
-| Cloudflare Spectrum           | ✅         | ❌      | ❌       | 전송량 과금              | non-HTTP 보호                         |
-| Cloudflare Magic Transit      | ✅         | ❌      | ❌       | ~수천$                   | 전체 IP 대역 보호                     |
-| AWS Shield Standard           | ✅         | ❌      | ❌       | 무료 (AWS 사용 시)       | AWS 인프라 자동 적용                  |
-| AWS Shield Advanced           | ✅         | ✅      | ❌       | $3,000                   | DRT 전담팀 지원, 비용 보호            |
-| Akamai Prolexic               | ✅         | ✅      | △        | Enterprise 협의          | 대규모 Scrubbing, 금융권 다수 사용    |
-| Akamai App & API Protector    | ❌         | ✅      | ❌       | Enterprise 협의          | WAF + Bot 관리 통합                   |
-| Azure DDoS Protection         | ✅         | ❌      | ❌       | ~$2,944 (기본 플랜 기준) | Azure 리소스 자동 보호                |
-| 국내 ISP 클린존 (KT/SKB/LGU+) | ✅         | △       | ❌       | 약 50만 ~ 200만          | IDC 회선 부가서비스, 별도 장비 불필요 |
+| 서비스                        | L3/L4 방어 | L7 방어 | ASN 필요 | 최소 비용 (월)                                          | 특징                                      |
+|-------------------------------|------------|---------|----------|---------------------------------------------------------|-------------------------------------------|
+| Cloudflare (Proxy)            | ✅         | ✅      | ❌       | Free~                                                   | 가장 접근성 좋음, 무료 플랜               |
+| Cloudflare Spectrum           | ✅         | ❌      | ❌       | 전송량 과금                                             | non-HTTP 보호                             |
+| Cloudflare Magic Transit      | ✅         | ❌      | ❌       | ~수천$                                                  | 전체 IP 대역 보호                         |
+| AWS Shield Standard           | ✅         | ❌      | ❌       | 무료 (AWS 사용 시)                                      | AWS 인프라 자동 적용                      |
+| AWS Shield Advanced           | ✅         | ✅      | ❌       | $3,000                                                  | SRT(Shield Response Team) 지원, 비용 보호 |
+| Akamai Prolexic               | ✅         | ✅      | △        | Enterprise 협의                                         | 대규모 Scrubbing, 금융권 다수 사용        |
+| Akamai App & API Protector    | ❌         | ✅      | ❌       | Enterprise 협의                                         | WAF + Bot 관리 통합                       |
+| Azure DDoS Protection         | ✅         | ❌      | ❌       | ~$2,944 (Network Protection), IP Protection은 IP당 $199 | Azure 리소스 자동 보호                    |
+| 국내 ISP 클린존 (KT/SKB/LGU+) | ✅         | △       | ❌       | 약 50만 ~ 200만                                         | IDC 회선 부가서비스, 별도 장비 불필요     |
 
 > Akamai Prolexic Routed(GRE)는 광고 가능한 IPv4 /24(IPv6 /48) 이상 주소 블록과 BGP로 경로를 광고할 수 있는 능력, GRE를 지원하는 장비를 요구합니다. 그보다 작거나 흩어진 주소, 클라우드 원본은 IP anycast 방식의 Prolexic IP Protect를 안내합니다. Akamai 제품 페이지에는 자체 ASN 필수 여부가 적혀 있지 않으므로(2026-12-21 확인) 계약 전에 Akamai에 확인합니다.
 
 ### 선택 기준
 
-| 상황                   | 추천                                          |
-|------------------------|-----------------------------------------------|
-| AWS 기반 서비스        | AWS Shield (Standard 무료, 대규모면 Advanced) |
-| Azure 기반 서비스      | Azure DDoS Protection                         |
-| IDC + 웹서비스 위주    | Cloudflare DNS/Proxy (비용 대비 효율적)       |
-| IDC + 게임서버         | Cloudflare Spectrum 또는 ISP 클린존           |
-| 금융/대기업 + 자체 IDC | Akamai Prolexic 또는 Cloudflare Magic Transit |
-| 국내 IDC + 간단한 방어 | ISP 클린존 (KT DDoS 방어, SKB 클린존 등)      |
+| 상황                   | 추천                                                                     |
+|------------------------|--------------------------------------------------------------------------|
+| AWS 기반 서비스        | AWS Shield (Standard 무료, 대규모면 Advanced)                            |
+| Azure 기반 서비스      | Azure DDoS Protection                                                    |
+| IDC + 웹서비스 위주    | Cloudflare DNS/Proxy (비용 대비 효율적)                                  |
+| IDC + 게임서버         | Cloudflare Spectrum(Minecraft 외 게임 포트는 Enterprise) 또는 ISP 클린존 |
+| 금융/대기업 + 자체 IDC | Akamai Prolexic 또는 Cloudflare Magic Transit                            |
+| 국내 IDC + 간단한 방어 | ISP 클린존 (KT DDoS 방어, SKB 클린존 등)                                 |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -284,12 +284,12 @@ Router A ----X---- Router B
          (BFD: 50ms interval × 3 missed = 150ms)
 ```
 
-| 항목             | BGP만 사용                      | BGP + BFD                        |
-|------------------|---------------------------------|----------------------------------|
-| 장애 감지 시간   | 90~180초 (기본 Hold Timer 기준) | 50ms ~ 1초                       |
-| 동작 방식        | Keepalive 메시지 타임아웃       | 전용 경량 패킷으로 상시 헬스체크 |
-| 오버헤드         | 낮음                            | 매우 낮음 (패킷이 작음)          |
-| 게임 서비스 영향 | 장애 시 1분 이상 접속 불가      | 1초 이내 백업 회선 전환          |
+| 항목             | BGP만 사용                      | BGP + BFD                                      |
+|------------------|---------------------------------|------------------------------------------------|
+| 장애 감지 시간   | 90~180초 (기본 Hold Timer 기준) | 50ms ~ 1초                                     |
+| 동작 방식        | Keepalive 메시지 타임아웃       | 전용 경량 패킷으로 상시 헬스체크               |
+| 오버헤드         | 낮음                            | 매우 낮음 (패킷이 작음)                        |
+| 게임 서비스 영향 | 장애 시 1분 이상 접속 불가      | 1초 이내 감지 (전환 완료는 BGP 수렴 시간 추가) |
 
 ### 9-1. ISP 구간별 BFD 지원 여부
 
@@ -383,6 +383,6 @@ Router A ----X---- Router B
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

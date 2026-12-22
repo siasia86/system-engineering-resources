@@ -185,6 +185,7 @@ bundle install                       # Gemfile.lock 생성 (설치)
 bundle exec rubocop hostlist.rb      # 프로젝트에 고정된 판으로 실행
 ```
 
+- 배포판 패키지 Ruby처럼 시스템 gem 디렉터리에 쓰기 권한이 없으면 `bundle install`이 권한 오류를 낼 수 있습니다. 이때는 `bundle config set --local path vendor/bundle`로 프로젝트 안에 설치합니다(미시험).
 - `Gemfile`과 `Gemfile.lock`을 함께 커밋하면 다른 서버에서도 같은 버전을 설치합니다(Python의 lock 파일과 같은 역할).
 - Ruby 4.0.10 기본 설치에서 `require "webrick"`은 `cannot load such file -- webrick`로 실패했습니다. 예전 자료의 `ruby -run -e httpd` 같은 간이 웹 서버 예시는 webrick gem을 따로 설치해야 합니다.
 
@@ -265,6 +266,6 @@ bundle exec rubocop hostlist.rb      # 프로젝트에 고정된 판으로 실�
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

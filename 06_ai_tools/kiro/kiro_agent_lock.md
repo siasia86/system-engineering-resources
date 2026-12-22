@@ -41,7 +41,7 @@ task: ansible playbook 수정
 ```
 .kiro/skills/kiro-lock/SKILL.md    # lock 규칙 정의
 .kiro/skills/work-rules/SKILL.md   # "lock 필수" 참조 추가
-.kiro/agents/*.json                 # resources에 skill://kiro-lock 추가
+.kiro/agents/*.json                 # resources에 skill://.kiro/skills/kiro-lock/SKILL.md 추가
 ```
 
 ### 적용 대상 판별
@@ -101,6 +101,11 @@ else
     cat .kiro-lock 2>/dev/null || echo "lock 파일 읽기 권한 없음" >&2
 fi
 
+```
+
+해제는 작업을 끝낸 뒤 **자기가 lock을 획득한 경우에만** 따로 실행합니다. 위 블록에 붙여 실행하면 획득에 실패해도 다른 agent의 lock이 지워집니다.
+
+```bash
 # lock 해제
 rm -f .kiro-lock
 ```
@@ -154,21 +159,21 @@ python mutex.py --agent Agent_01 --release --changes "Added validate_input()"
 
 ## 6. 비교
 
-| 항목             | .kiro-lock (스킬)   | BEXAI/Mutex          | flock (OS)         |
-|------------------|---------------------|----------------------|--------------------|
-| 설치             | 없음 (스킬 파일만)  | Python 스크립트 필요 | 시스템 내장        |
-| Lock 단위        | 프로젝트 전체       | 파일 단위            | 파일 단위          |
-| 가시성           | ✅ 파일 내용 확인   | ✅ JSON + CLI        | ❌ 종료 시 소멸    |
-| 비정상 종료 대응 | stale 판정 (30분)   | stale 판정 (5분)     | ✅ 커널 자동 해제  |
-| Race condition   | 있음 (advisory)     | 없음 (fcntl atomic)  | 없음 (atomic)      |
-| Agent 인식       | ✅ 스킬로 읽기 가능 | ❌ 별도 호출 필요    | ❌ agent 인식 불가 |
-| 적합 시나리오    | 소규모 팀 협업      | 다수 agent 동시 실행 | 프로세스 레벨 차단 |
+| 항목             | .kiro-lock (스킬)          | BEXAI/Mutex          | flock (OS)         |
+|------------------|----------------------------|----------------------|--------------------|
+| 설치             | 없음 (스킬 파일만)         | Python 스크립트 필요 | 시스템 내장        |
+| Lock 단위        | 프로젝트 전체              | 파일 단위            | 파일 단위          |
+| 가시성           | ✅ 파일 내용 확인          | ✅ JSON + CLI        | ❌ 종료 시 소멸    |
+| 비정상 종료 대응 | stale 판정 (30분)          | stale 판정 (5분)     | ✅ 커널 자동 해제  |
+| Race condition   | 획득은 atomic, 강제력 없음 | 없음 (fcntl atomic)  | 없음 (atomic)      |
+| Agent 인식       | ✅ 스킬로 읽기 가능        | ❌ 별도 호출 필요    | ❌ agent 인식 불가 |
+| 적합 시나리오    | 소규모 팀 협업             | 다수 agent 동시 실행 | 프로세스 레벨 차단 |
 
 ### 선택 기준
 
 - **소규모 팀 + kiro 간 협업** → `.kiro-lock` 스킬 방식 (현재 구현)
 - **다수 agent 동시 실행 + 파일 단위 lock** → BEXAI/Mutex
-- **OS 레벨 원천 차단** → `flock` 래퍼 스크립트
+- **OS 잠금으로 직렬화** → `flock` 래퍼 스크립트(advisory라 래퍼를 거치지 않는 프로세스는 막지 못함)
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -195,6 +200,6 @@ python mutex.py --agent Agent_01 --release --changes "Added validate_input()"
 
 **작성일**: 2026-06-09
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

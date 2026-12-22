@@ -98,7 +98,7 @@ $IPT -A INPUT -m limit --limit 5/min -j LOG --log-prefix "iptables-DROP: "
 $IPT -A INPUT -j DROP
 ```
 
-> 이 룰셋은 IPv4(`iptables`)에만 적용되며 IPv6는 `ip6tables` 또는 nftables `inet` 테이블로 따로 설정해야 합니다. 원격(SSH)으로 적용하면 초기화와 DROP 정책 사이에 접속이 끊길 수 있으므로 콘솔 접근을 확보하거나, 확인 응답이 없으면 이전 규칙으로 되돌리는 `iptables-apply`로 적용합니다.
+> 이 룰셋은 IPv4(`iptables`)에만 적용되며 IPv6는 `ip6tables` 또는 nftables `inet` 테이블로 따로 설정해야 합니다. 원격(SSH)으로 적용하면 초기화와 DROP 정책 사이에 접속이 끊길 수 있으므로 콘솔 접근을 확보하거나, 확인 응답이 없으면 이전 규칙으로 되돌리는 `iptables-apply`로 적용합니다. 위처럼 스크립트로 만든 룰셋은 파일 인자가 아니라 `-c`로 실행합니다(`sudo iptables-apply -c ./firewall.sh`, 스크립트에 실행 권한 필요). `-F`·`-X`와 `FORWARD` DROP은 Docker·libvirt·fail2ban 등이 만든 `filter` 테이블 규칙도 지우거나 막으므로, 이런 서비스가 있는 서버에는 그대로 적용하지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -263,6 +263,6 @@ iptables-translate -A INPUT -p tcp --dport 22 -j ACCEPT
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

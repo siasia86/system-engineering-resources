@@ -15,6 +15,8 @@
 
 ### 사고 대응 순서
 
+🟡 이 문서의 명령은 인덱스 DB 접속 정보(`--index-dsn`, 필수)를 `BINTRAIL_INDEX_DSN` 환경 변수나 `.bintrail.env`로 준 상태를 전제로 합니다. `--since`·`--until`·`--at`의 시각은 UTC로 해석되므로 다른 시간대는 `2026-07-06T23:00:00+09:00`처럼 씁니다. `recover`·`recover-cascade`는 `--output 파일` 또는 `--dry-run`(화면 출력) 중 하나가 있어야 실행됩니다.
+
 ```
 1. 사고 인지
    "DELETE FROM orders WHERE customer_id = 100 실행됨"
@@ -26,10 +28,10 @@
    bintrail query --schema shop --table orders --event-type DELETE --since '2026-07-06 14:00'
 
 4. 복구 SQL 생성
-   bintrail recover --schema shop --table orders --pks 100,101,102
+   bintrail recover --schema shop --table orders --pks 100,101,102 --output recover.sql
 
-5. 검증
-   bintrail verify --tables shop.orders
+5. 검증 (recover.sql 내용 확인 + 인덱스·baseline 점검)
+   bintrail verify --baseline-dir /data/baselines --tables shop.orders
 
 6. 적용
    mysql -h prod < recover.sql
@@ -59,7 +61,7 @@
 bintrail query --schema shop --table orders --pk 123 --event-type DELETE
 
 # 복구 SQL 생성 (INSERT문)
-bintrail recover --schema shop --table orders --pk 123
+bintrail recover --schema shop --table orders --pk 123 --dry-run
 # 출력:
 # INSERT INTO `shop`.`orders` (`id`, `customer_id`, `amount`, `status`, `created_at`)
 # VALUES (123, 456, 50000, 'active', '2026-07-01 10:00:00');
@@ -72,7 +74,7 @@ bintrail recover --schema shop --table orders --pk 123
 bintrail query --schema shop --table orders --pk 123 --event-type UPDATE
 
 # 특정 시점 이후의 변경을 되돌려 그 이전 값으로 복원
-bintrail recover --schema shop --table orders --pk 123 --since '2026-07-06 14:00'
+bintrail recover --schema shop --table orders --pk 123 --since '2026-07-06 14:00' --dry-run
 # 출력:
 # UPDATE `shop`.`orders` SET `amount` = 50000, `status` = 'active'
 # WHERE `id` = 123;
@@ -82,15 +84,16 @@ bintrail recover --schema shop --table orders --pk 123 --since '2026-07-06 14:00
 
 ```bash
 # PK 여러 개 지정 (--pks, 쉼표 구분)
-bintrail recover --schema shop --table orders --pks 123,124,125,126
+bintrail recover --schema shop --table orders --pks 123,124,125,126 --dry-run
 
 # 시간 범위 내 모든 DELETE 복구
 bintrail recover --schema shop --table orders \
   --event-type DELETE \
-  --since '2026-07-06 14:00' --until '2026-07-06 14:05'
+  --since '2026-07-06 14:00' --until '2026-07-06 14:05' --dry-run
+# 되돌릴 이벤트가 1,000건(--limit 기본값)을 넘으면 최근 것만 처리하고 경고하므로 --limit을 늘림
 
 # 파일로 출력
-bintrail recover --schema shop --table orders --pks 123,124,125 > recover.sql
+bintrail recover --schema shop --table orders --pks 123,124,125 --output recover.sql
 ```
 
 ### 출력 형식
@@ -125,7 +128,7 @@ MySQL 9.6부터는 FK 검사와 CASCADE를 SQL 계층에서 처리하며(`innodb
 ### 복구 방법
 
 ```bash
-bintrail recover-cascade --schema shop --table customers --pk 456
+bintrail recover-cascade --schema shop --table customers --pk 456 --dry-run
 
 # 출력:
 # -- Parent row:
@@ -149,7 +152,7 @@ bintrail recover-cascade --schema shop --table customers --pk 456
 ```
 
 ```bash
-bintrail recover-cascade --schema shop --table customers --pk 456
+bintrail recover-cascade --schema shop --table customers --pk 456 --dry-run
 # → SET NULL된 컬럼도 원래 값으로 복원하는 UPDATE 생성
 # UPDATE `shop`.`orders` SET `customer_id` = 456 WHERE `id` = 1001 AND `customer_id` IS NULL;
 ```
@@ -173,14 +176,13 @@ bintrail recover-cascade --schema shop --table customers --pk 456
 baseline(스냅샷) + 이후 변경 이벤트를 적용하여 특정 시점의 테이블 전체를 재구성합니다.
 
 ```bash
-# 특정 시점의 테이블 전체 상태
-bintrail reconstruct --schema shop --table orders --at '2026-07-06 14:00'
+# 특정 시점의 테이블 전체 (mydumper 호환 덤프로 출력, --schema/--table 대신 --tables)
+bintrail reconstruct --baseline-dir /data/baselines --tables shop.orders \
+  --at '2026-07-06 14:00' --output-format mydumper --output /data/restore
 
-# 특정 행만
-bintrail reconstruct --schema shop --table orders --pk 123 --at '2026-07-06 14:00'
-
-# mydumper 호환 형식으로 출력
-bintrail reconstruct --schema shop --table orders --at '2026-07-06 14:00' --output-format mydumper
+# 특정 행만 (--pk-columns에 PK 컬럼 이름)
+bintrail reconstruct --baseline-dir /data/baselines --schema shop --table orders \
+  --pk 123 --pk-columns id --at '2026-07-06 14:00'
 ```
 
 ### 동작 원리
@@ -206,7 +208,7 @@ bintrail baseline --input /tmp/mydumper-output --output /data/baselines
 # baseline 목록
 bintrail status --index-dsn "..." --baseline-dir /data/baselines
 
-# baseline 없으면? → 인덱스 시작 시점부터의 모든 이벤트를 합산 (느림)
+# baseline 위치(--baseline-dir·--baseline-s3)가 없으면 CLI reconstruct·content verify는 실행되지 않음
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -257,7 +259,7 @@ bintrail verify --index-dsn "..." --baseline-dir /data/baselines --tables shop.o
 # ✓ 1,234,567 rows verified, 0 mismatches, 0 gaps
 
 # 실제 원본 DB와 직접 비교 (live-source)
-bintrail verify --source-dsn "..." --index-dsn "..." --tables shop.orders
+bintrail verify --source-dsn "..." --index-dsn "..." --baseline-dir /data/baselines --tables shop.orders
 ```
 
 ### 검증 대상
@@ -296,15 +298,17 @@ UPDATE orders SET amount = 0;  -- WHERE 빠뜨림
 ```bash
 # 1. 변경 범위 확인
 bintrail query --schema shop --table orders --event-type UPDATE --since '2026-07-06 14:30' \
-  --changed-column amount | wc -l
-# 50,000건
+  --changed-column amount --limit 100000 --format json | jq length
+# 50000 (query의 --limit 기본값은 100)
 
 # 2. 복구 SQL 생성 (원래 amount로 되돌리기)
 bintrail recover --schema shop --table orders --event-type UPDATE \
-  --since '2026-07-06 14:30' --until '2026-07-06 14:31' > recover_amount.sql
+  --since '2026-07-06 14:30' --until '2026-07-06 14:31' \
+  --limit 100000 --output recover_amount.sql
+# --limit 기본값은 1000: 5만 건을 그대로 실행하면 최근 1,000건만 되돌림
 
 # 3. 확인
-head -5 recover_amount.sql
+grep -m5 '^UPDATE' recover_amount.sql
 # UPDATE `shop`.`orders` SET `amount` = 50000 WHERE `id` = 1;
 # UPDATE `shop`.`orders` SET `amount` = 30000 WHERE `id` = 2;
 
@@ -319,10 +323,10 @@ mysql -h prod shop < recover_amount.sql
 bintrail query --schema shop --table customers --pk 456 --event-type DELETE
 
 # 2. CASCADE 포함 전체 복구
-bintrail recover-cascade --schema shop --table customers --pk 456 > recover_customer.sql
+bintrail recover-cascade --schema shop --table customers --pk 456 --output recover_customer.sql
 
 # 3. FK 순서 확인 (부모 먼저)
-head -3 recover_customer.sql
+grep -m3 '^INSERT' recover_customer.sql
 # INSERT INTO customers ...  (부모)
 # INSERT INTO orders ...     (자식)
 # INSERT INTO payments ...   (손자)
@@ -335,7 +339,7 @@ mysql -h prod shop < recover_customer.sql
 
 ```bash
 # CLI
-bintrail reconstruct --schema shop --table orders --pk 123 --at '2026-07-05 09:00'
+bintrail reconstruct --baseline-dir /data/baselines --schema shop --table orders --pk 123 --pk-columns id --at '2026-07-05 09:00'
 
 # SQL (ProxySQL 경유)
 mysql -h proxy -P 6033 -e "SELECT * FROM orders WHERE id=123 AS OF '2026-07-05 09:00'"
@@ -381,6 +385,6 @@ bintrail who-changed --schema shop --table orders --pk 123
 
 **작성일**: 2026-07-06
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -140,7 +140,9 @@ if (!in_array($cmd, $allowed)) {
     die("허용되지 않은 명령어");
 }
 
-// 대응 2: 인자는 escapeshellarg()로 이스케이프 (escapeshellcmd()는 인자 추가 주입을 막지 못하므로 인자 처리에 쓰지 않음)
+// 대응 2: 형식을 검증한 뒤 인자를 escapeshellarg()로 이스케이프 (escapeshellcmd()는 인자 추가 주입을 막지 못하므로 인자 처리에 쓰지 않음)
+// escapeshellarg()만으로는 "-f" 같은 옵션 주입을 막지 못함
+if (!filter_var($_GET['host'], FILTER_VALIDATE_IP)) { die("잘못된 IP"); }
 $host = escapeshellarg($_GET['host']);
 $output = shell_exec("ping -c 3 $host");
 
@@ -153,7 +155,7 @@ $files = scandir($dir);
 ### WAF 규칙 (ModSecurity 예시)
 
 ```
-SecRule ARGS "@rx [;|`$()]" "id:1001,deny,status:403,msg:'Command Injection attempt'"
+SecRule ARGS "@rx [;|&`$()\n]" "id:1001,deny,status:403,msg:'Command Injection attempt'"
 ```
 
 ### 서버 설정
@@ -194,6 +196,6 @@ SecRule ARGS "@rx [;|`$()]" "id:1001,deny,status:403,msg:'Command Injection atte
 
 **작성일**: 2026-07-02
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

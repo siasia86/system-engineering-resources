@@ -190,6 +190,7 @@ npx skills add zenstory-ai/novel-to-game -g -y -a claude-code -s '*'
 
 ```bash
 git clone https://github.com/kociden/sakurai-skill.git
+mkdir -p ~/.claude/skills
 cp -r sakurai-skill/skills/sakurai ~/.claude/skills/
 ```
 
@@ -251,6 +252,6 @@ cp -r sakurai-skill/skills/sakurai ~/.claude/skills/
 
 **작성일**: 2026-12-02
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

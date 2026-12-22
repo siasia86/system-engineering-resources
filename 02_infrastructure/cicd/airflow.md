@@ -29,7 +29,7 @@ Apache Airflow는 **워크플로를 코드로 정의, 스케줄링, 모니터링
 └─────────────────────────────────────────────────────────┘
 ```
 
-- DAG 파일(Python)을 Scheduler가 파싱하여 Executor → Worker로 실행
+- DAG 파일(Python)을 DAG Processor가 파싱하고, Scheduler가 Executor → Worker로 실행
 - Metadata DB에 상태를 저장
 
 - DAG(Directed Acyclic Graph): 작업 흐름을 Python 코드로 정의
@@ -45,8 +45,8 @@ Apache Airflow는 **워크플로를 코드로 정의, 스케줄링, 모니터링
 ```
 ┌──────────────┐   ┌──────────────┐   ┌──────────────────┐
 │  API Server  │   │  Scheduler   │   │    Executor      │
-│  (UI/API)    │   │  (DAG Parse, │   │  (LocalExecutor/ │
-│              │   │   Schedule)  │   │   CeleryExecutor)│
+│  (UI/API)    │   │  (Schedule)  │   │  (LocalExecutor/ │
+│              │   │              │   │   CeleryExecutor)│
 └──────┬───────┘   └──────┬───────┘   └────────┬─────────┘
        │                  │                    │
        └──────────────────┼────────────────────┘
@@ -58,7 +58,8 @@ Apache Airflow는 **워크플로를 코드로 정의, 스케줄링, 모니터링
                  └─────────────────┘
 ```
 
-- Scheduler: DAG 파싱 및 스케줄링
+- Scheduler: 스케줄링
+- DAG Processor: DAG 파일 파싱. Airflow 3부터 `airflow dag-processor`를 따로 띄워야 하며, 없으면 DAG가 나타나지 않음
 - Executor: 실행 방식 결정 (Local, Celery, Kubernetes 등)
 
 ### Executor 유형
@@ -272,6 +273,8 @@ t3.set_downstream(t4)
 
 Airflow 2.2+에서 `execution_date` → `data_interval_start`/`data_interval_end` 로 변경.
 
+🟡 Airflow 3는 `create_cron_data_intervals` 기본값이 `False`라서 cron 문자열 schedule의 `data_interval_start`와 `data_interval_end`가 같은 시각(실행 시점)입니다. 구간이 필요하면 `[scheduler] create_cron_data_intervals = True`로 두거나 `CronDataIntervalTimetable`을 지정합니다.
+
 ```python
 # 2.2+ 권장
 @task
@@ -323,6 +326,7 @@ airflow dags list-import-errors
 ### pip 설치
 
 ```bash
+# constraints 파일 이름의 3.11은 사용하는 Python 버전으로 바꿈
 pip install "apache-airflow==3.4.0" \
   --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.11.txt"
 
@@ -370,7 +374,7 @@ expose_config = False
 ### 설계
 
 - `catchup=False` 기본 설정: 과거 미실행 DAG Run 자동 생성 방지.
-- DAG 파일 파싱 시간 최소화: import 최상단에 무거운 라이브러리 로드 금지. DAG 파일은 Scheduler가 주기적으로 파싱함.
+- DAG 파일 파싱 시간 최소화: import 최상단에 무거운 라이브러리 로드 금지. DAG 파일은 DAG Processor가 주기적으로 파싱함.
 - XCom은 소량 데이터만: 대용량 데이터는 S3/DB에 저장하고 경로만 XCom으로 전달.
 - `max_active_runs_per_dag = 1`: 동일 DAG 중복 실행 방지.
 
@@ -534,6 +538,7 @@ push_task >> pull_task
 
 ```python
 from airflow.sdk import dag, task
+from datetime import datetime
 
 @dag(schedule='@daily', start_date=datetime(2026, 1, 1), catchup=False)
 def pipeline():
@@ -599,8 +604,9 @@ def cleanup_xcom(context, session=None):
 ```
 
 ```bash
-# 태스크 상태 초기화(태스크가 다시 실행됨): XCom을 바로 지우는 명령은 아님
-airflow tasks clear my_dag --start-date 2026-01-01 --end-date 2026-04-01
+# 기준 시각보다 오래된 XCom 행 삭제. 먼저 --dry-run으로 확인하고 DB를 백업한 뒤 옵션을 빼고 실행
+airflow db clean --tables xcom --clean-before-timestamp '2026-01-01' --dry-run
+# airflow tasks clear는 XCom 정리용이 아님 (해당 기간의 태스크가 다시 실행됨)
 ```
 
 | 항목      | 내용                                                                    |
@@ -683,6 +689,8 @@ export AIRFLOW_VAR_API_KEY='<API_KEY>'
 
 ```python
 # webserver_config.py
+# Airflow 3 기본 인증 관리자(SimpleAuthManager)는 이 파일을 쓰지 않음.
+# apache-airflow-providers-fab를 설치하고 아래 airflow.cfg의 auth_manager를 FabAuthManager로 지정해야 적용됨
 from flask_appbuilder.security.manager import AUTH_OAUTH
 
 AUTH_TYPE = AUTH_OAUTH
@@ -693,6 +701,7 @@ OAUTH_PROVIDERS = [
         'remote_app': {
             'client_id': 'YOUR_CLIENT_ID',
             'client_secret': 'YOUR_CLIENT_SECRET',
+            'client_kwargs': {'scope': 'openid email profile'},
             'api_base_url': 'https://www.googleapis.com/oauth2/v2/',
             'request_token_url': None,
             'access_token_url': 'https://accounts.google.com/o/oauth2/token',
@@ -711,6 +720,7 @@ expose_config = False
 secret_key = <SECRET_KEY>
 
 [core]
+auth_manager = airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
 hide_sensitive_var_conn_fields = True
 
 [fab]
@@ -726,18 +736,22 @@ expose_hostname = False
 ### 핵심 파라미터
 
 ```ini
-# airflow.cfg [core]
-parallelism = 32                  # 전체 동시 실행 Task 수 (Airflow 전체)
-max_active_tasks_per_dag = 16     # DAG당 동시 실행 Task 수
-max_active_runs_per_dag = 1       # DAG당 동시 실행 DAG Run 수
+# airflow.cfg (값 뒤에 # 주석을 붙이면 값의 일부로 읽히므로 주석은 별도 줄에)
+[core]
+# 전체 동시 실행 Task 수 (Airflow 전체)
+parallelism = 32
+# DAG당 동시 실행 Task 수
+max_active_tasks_per_dag = 16
+# DAG당 동시 실행 DAG Run 수
+max_active_runs_per_dag = 1
 
-# [dag_processor]
+[dag_processor]
 # DAG 파일 스캔 주기 (초) — 줄이면 CPU 증가
 refresh_interval = 30
 # DAG 파일 재파싱 최소 간격
 min_file_process_interval = 30
 
-# [scheduler]
+[scheduler]
 max_dagruns_to_create_per_loop = 10
 ```
 
@@ -756,7 +770,7 @@ airflow celery worker --concurrency 16   # Worker당 동시 Task 수
 
 ### DAG 파싱 최적화
 
-DAG 파일은 Scheduler가 주기적으로 파싱합니다. 파싱 시간이 길면 스케줄링 지연이 발생합니다.
+DAG 파일은 DAG Processor가 주기적으로 파싱합니다. 파싱 시간이 길면 스케줄링 지연이 발생합니다.
 
 ```python
 # 나쁜 예: DAG 파일 최상단에서 무거운 작업
@@ -846,6 +860,6 @@ airflow tasks states-for-dag-run my_dag manual__2026-04-27T00:00:00+00:00
 
 **작성일**: 2026-04-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -309,8 +309,8 @@ bao login
 bao secrets enable -path=secret kv-v2
 
 # 값 넣기: 값은 '-'로 표준 입력에서 받아 셸 기록에 남기지 않음
-bao kv put -mount=secret myapp/db password=-
-# (값 입력 후 Enter, Ctrl+D)
+# 터미널에서 Enter·Ctrl+D로 직접 넣으면 값이 화면에 보이고 줄바꿈까지 저장되므로 read로 받아 넘김
+read -rsp 'Password: ' PW; echo; printf '%s' "$PW" | bao kv put -mount=secret myapp/db password=-; unset PW
 
 # 읽기
 bao kv get -mount=secret myapp/db
@@ -337,14 +337,14 @@ EOF
 
 # 2) userpass 인증과 관리자 계정
 bao auth enable userpass
-bao write auth/userpass/users/<admin-user> password=- policies=admin
-# (비밀번호 입력 후 Enter, Ctrl+D)
+read -rsp 'Password: ' PW; echo; printf '%s' "$PW" | bao write auth/userpass/users/<admin-user> password=- policies=admin; unset PW
 
-# 3) 새 계정으로 로그인되는지 먼저 확인
+# 3) 새 계정으로 로그인되는지 먼저 확인 (-no-store: 저장된 root token 로그인을 덮어쓰지 않음)
+bao login -method=userpass -no-store username=<admin-user>
+
+# 4) 3)이 성공하면 지금 로그인한 root token을 폐기하고 새 계정으로 로그인 (token을 명령 인자로 쓰지 않음)
+bao token revoke -self
 bao login -method=userpass username=<admin-user>
-
-# 4) 확인되면 root token 폐기
-bao token revoke <root-token>
 ```
 
 - root token이 다시 필요하면 Unseal Key 보유자들이 `bao operator generate-root`로 새로 만듭니다.
@@ -451,6 +451,6 @@ sudo rm -rf /opt/openbao /etc/openbao
 
 **작성일**: 2026-12-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

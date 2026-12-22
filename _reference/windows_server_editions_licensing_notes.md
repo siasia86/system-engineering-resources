@@ -137,7 +137,7 @@ sources:
 
 ### 미활성화(Unactivated) 상태 제한
 
-30일 유예 기간 이후 키가 없는 경우:
+30일 유예 기간 이후 키가 없는 경우(아래 화면·업데이트 동작은 공식 문서에서 확인되지 않음. 본문 7절 기준을 따름):
 
 - 배경화면 검은색으로 변경 (1시간마다 반복)
 - 우측 하단 "Windows 정품 인증" 워터마크 표시
@@ -201,7 +201,7 @@ DISM /online /Get-CurrentEdition
 ```cmd
 :: 에디션 및 버전 확인
 winver
-systeminfo | findstr /i "OS Name"
+systeminfo | findstr /b "OS"
 
 :: 라이선스 상태 확인
 slmgr /dli

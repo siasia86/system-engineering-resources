@@ -283,7 +283,7 @@ generated/
 
 ```bash
 protoc --version
-protoc --descriptor_set_out=/tmp/inventory.pb proto/inventory/v1/host.proto
+protoc -I proto --descriptor_set_out=/tmp/inventory.pb proto/inventory/v1/host.proto
 ```
 
 CI에는 다음 검증을 포함합니다.
@@ -325,6 +325,6 @@ CI에는 다음 검증을 포함합니다.
 
 **작성일**: 2026-09-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

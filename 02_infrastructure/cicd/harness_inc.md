@@ -105,6 +105,8 @@ stages:
                     duration: 5m     # 5분간 메트릭 검증
             # Canary Delete step으로 canary workload 정리 후 전체 배포
             - step:
+                type: K8sCanaryDelete
+            - step:
                 type: K8sRollingDeploy
 ```
 
@@ -243,6 +245,6 @@ pipeline:
 
 **작성일**: 2026-06-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

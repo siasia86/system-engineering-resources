@@ -151,7 +151,7 @@ RUN --mount=type=bind,target=. go build -o /app/server ./cmd/server
 ```dockerfile
 # syntax=docker/dockerfile:1
 
-ARG GO_VERSION=1.23
+ARG GO_VERSION=1.27
 
 FROM golang:${GO_VERSION} AS build
 WORKDIR /src
@@ -190,19 +190,19 @@ docker build -t app:1.0 .               # 마지막 단계(runtime) 빌드
 
 ## 6. 지시어별 작성 기준
 
-| 지시어             | 기준                                                                                        |
-|--------------------|---------------------------------------------------------------------------------------------|
-| `RUN` (apt)        | `apt-get update`와 `install`을 한 `RUN`에 쓰고, 같은 `RUN`에서 `/var/lib/apt/lists/*` 삭제  |
-| `RUN` (파이프)     | 파이프는 마지막 명령의 종료 코드만 봅니다. `set -o pipefail &&`를 앞에 붙임                 |
-| 여러 줄 인자       | 패키지는 한 줄에 하나씩 알파벳 순으로 정렬해 diff 검토를 쉽게 함                            |
-| `COPY` / `ADD`     | 일반 복사는 `COPY`. `ADD`는 원격 파일·Git 소스에 쓰고 `--checksum`으로 검증                 |
-| `COPY --chown`     | 지정하지 않으면 복사된 파일 소유자는 UID/GID 0(root)                                        |
-| `ENV`              | 레이어마다 남으므로 뒤에서 지워도 이전 레이어에 값이 남음. 임시 값은 한 `RUN` 안에서만 사용 |
-| `WORKDIR`          | 절대 경로 사용. `RUN cd ...` 대신 사용                                                      |
-| `ENTRYPOINT`/`CMD` | exec 형식(JSON 배열) 사용. 주 명령은 `ENTRYPOINT`, 기본 인자는 `CMD`                        |
-| `USER`             | 서비스는 non-root로 실행. UID/GID를 명시                                                    |
-| `EXPOSE`           | 앱이 듣는 포트를 문서화하는 용도. 실제 공개는 실행할 때 `-p`로 정함                         |
-| `LABEL`            | 버전·출처·라이선스 메타데이터. 공백이 있는 값은 따옴표로 감쌈                               |
+| 지시어             | 기준                                                                                                                                                              |
+|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `RUN` (apt)        | `apt-get update`와 `install`을 한 `RUN`에 쓰고, 같은 `RUN`에서 `/var/lib/apt/lists/*` 삭제                                                                        |
+| `RUN` (파이프)     | 파이프는 마지막 명령의 종료 코드만 봅니다. `set -o pipefail &&`를 앞에 붙임. `/bin/sh`가 dash인 Debian 계열은 `RUN ["/bin/bash", "-c", "set -o pipefail && ..."]` |
+| 여러 줄 인자       | 패키지는 한 줄에 하나씩 알파벳 순으로 정렬해 diff 검토를 쉽게 함                                                                                                  |
+| `COPY` / `ADD`     | 일반 복사는 `COPY`. `ADD`는 원격 파일·Git 소스에 쓰고 `--checksum`으로 검증                                                                                       |
+| `COPY --chown`     | 지정하지 않으면 복사된 파일 소유자는 UID/GID 0(root)                                                                                                              |
+| `ENV`              | 레이어마다 남으므로 뒤에서 지워도 이전 레이어에 값이 남음. 임시 값은 한 `RUN` 안에서만 사용                                                                       |
+| `WORKDIR`          | 절대 경로 사용. `RUN cd ...` 대신 사용                                                                                                                            |
+| `ENTRYPOINT`/`CMD` | exec 형식(JSON 배열) 사용. 주 명령은 `ENTRYPOINT`, 기본 인자는 `CMD`                                                                                              |
+| `USER`             | 서비스는 non-root로 실행. UID/GID를 명시                                                                                                                          |
+| `EXPOSE`           | 앱이 듣는 포트를 문서화하는 용도. 실제 공개는 실행할 때 `-p`로 정함                                                                                               |
+| `LABEL`            | 버전·출처·라이선스 메타데이터. 공백이 있는 값은 따옴표로 감쌈                                                                                                     |
 
 ```dockerfile
 FROM debian:bookworm-slim
@@ -318,7 +318,7 @@ docker build --progress=plain .
 docker history registry.example.com/team/app:1.0
 ```
 
-CI처럼 매번 새 빌더에서 빌드하면 로컬 캐시가 없으므로 레지스트리에 캐시를 저장해 재사용합니다.
+CI처럼 매번 새 빌더에서 빌드하면 로컬 캐시가 없으므로 레지스트리에 캐시를 저장해 재사용합니다. 기본 `docker` 드라이버는 containerd 이미지 저장소를 켠 경우에만 레지스트리 캐시를 지원하므로, 그렇지 않으면 `docker buildx create --use`로 `docker-container` 빌더를 먼저 만듭니다.
 
 ```bash
 docker buildx build \
@@ -383,6 +383,6 @@ Dockerfile 변경을 검토할 때 아래 항목을 차례로 확인합니다.
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -158,7 +158,7 @@ aws ec2 describe-route-tables --route-table-ids rtb-xxxxxxxx \
 # 기대: pl-xxxxxxxx  active
 ```
 
-- `--route-table-ids`에는 EC2가 속한 서브넷의 라우트 테이블을 모두 넣습니다. 빠진 라우트 테이블의 서브넷은 Endpoint를 거치지 않습니다.
+- `--route-table-ids`에는 EC2가 속한 서브넷의 라우트 테이블을 모두 넣습니다. 빠진 라우트 테이블의 서브넷은 Endpoint를 거치지 않습니다. 위 조회 결과의 어느 행에도 EC2 서브넷 ID가 없으면 그 서브넷은 VPC의 기본(main) 라우트 테이블을 씁니다.
 - 생성하면 라우트 테이블에 S3 prefix list(`pl-xxxxxxxx`) 경로가 자동으로 추가됩니다.
 
 **원문 인용과 풀이**
@@ -549,6 +549,7 @@ aws s3api get-bucket-encryption --bucket <B계정 버킷> \
 
 1. B계정 콘솔 → **S3** → 대상 버킷 선택
 2. **Permissions**(권한) 탭 → **Object Ownership**(객체 소유권)이 **Bucket owner enforced**(버킷 소유자 적용)인지 확인(다르면 [객체 소유권](#객체-소유권) 참고)
+3. 🔴 같은 탭의 **Bucket policy**(버킷 정책)에 이미 문장이 있으면 지우지 않고, 아래 정책의 문장만 기존 `Statement` 배열에 더합니다. 콘솔 저장과 `put-bucket-policy`는 정책 전체를 바꿔 쓰므로, 아래 정책만 붙여 넣으면 기존 허용·거부 문장이 사라집니다. 바꾸기 전에 `aws s3api get-bucket-policy --bucket <B계정 버킷> --query Policy --output text > bucket-policy.before.json`으로 백업합니다.
 
 ### 버킷 정책
 
@@ -1196,8 +1197,10 @@ Pre-signed URL 하나는 PUT 한 번에 해당하므로 파일 하나는 5GB까�
 ```python
 # B계정 자격증명으로 실행: 업로드용 URL 생성 (유효 1시간)
 import boto3
+from botocore.config import Config
 
-s3 = boto3.client("s3", region_name="<리전>")
+# SigV4 지정: 지정하지 않으면 us-east-1 등 일부 리전은 SigV2 URL이 만들어져 SSE-KMS 버킷 업로드가 실패
+s3 = boto3.client("s3", region_name="<리전>", config=Config(signature_version="s3v4"))
 url = s3.generate_presigned_url(
     ClientMethod="put_object",
     Params={"Bucket": "<B계정 버킷>", "Key": "<업로드 경로>/data.tar.gz"},
@@ -1239,6 +1242,7 @@ curl --fail -T data.tar.gz "<받은 URL>"
 예: `<B계정 버킷>`이 `amzn-s3-demo-bucket`, `<업로드 경로>`가 `incoming`이면 `"Resource": "arn:aws:s3:::amzn-s3-demo-bucket/incoming/*"`입니다. 끝의 `/*`는 그 경로 아래의 모든 객체를 뜻하며, 경로 앞에 `/`를 더 붙이지 않습니다.
 
 - 시각은 UTC로 적습니다.
+- 같은 Role을 만료 없이 허용하는 문장(4절의 `AllowUploadFromAccountARoleViaVpce` 등)이 남아 있으면 이 만료는 효과가 없습니다. 임시 작업이면 그 문장을 이 문장으로 바꿉니다.
 - 효력이 끝나도 문장은 정책에 남으므로, 작업이 끝나면 지웁니다. A계정 Role에 더한 정책도 함께 지웁니다.
 
 #### Gateway Endpoint는 필요한가
@@ -1586,6 +1590,6 @@ B계정 Role을 맡아 올리던 구성([AssumeRole 가이드](archive/s3_cross_
 
 **작성일**: 2026-04-08
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

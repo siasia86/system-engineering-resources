@@ -210,7 +210,8 @@ route:
 receivers:
   - name: 'team-slack'
     slack_configs:
-      - channel: '#alerts'
+      - api_url_file: /etc/alertmanager/slack_webhook_url   # Slack Incoming Webhook URL을 담은 파일
+        channel: '#alerts'
         text: '{{ .CommonAnnotations.summary }}'
 ```
 
@@ -283,13 +284,14 @@ test:
 build:
   stage: build
   script:
-    - docker build -t myapp:$CI_COMMIT_SHA .
-    - docker push myapp:$CI_COMMIT_SHA
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .   # Runner에서 Docker를 쓸 수 있어야 함
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
 
 deploy:
   stage: deploy
   script:
-    - kubectl set image deployment/myapp myapp=myapp:$CI_COMMIT_SHA
+    - kubectl set image deployment/myapp myapp=$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
   only:
     - main
 ```
@@ -307,6 +309,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      # 골격 예시: 레지스트리 push와 클러스터 인증(kubeconfig) 단계를 더해야 동작
       - uses: actions/checkout@v7
       
       - name: Build
@@ -469,11 +472,12 @@ kubectl rollout undo deployment/myapp
 ```hcl
 # main.tf
 terraform {
-  required_version = ">= 1.0"
+  required_version = ">= 1.11"
   
   backend "s3" {
     bucket = "terraform-state"
     key    = "prod/terraform.tfstate"
+    use_lockfile = true # 동시 apply 잠금
     region = "ap-northeast-2"
   }
 }
@@ -520,7 +524,7 @@ resource "aws_db_instance" "main" {
   allocated_storage = 100
   
   db_name  = "myapp"
-  username = "admin"
+  username = "dbadmin" # admin은 PostgreSQL 예약어라 RDS가 거부
   password = var.db_password
   
   multi_az               = true
@@ -797,7 +801,7 @@ perf report
 
 **데이터베이스 최적화**
 ```sql
--- 슬로우 쿼리 분석
+-- 슬로우 쿼리 분석 (slow_query_log=ON, log_output=TABLE일 때만 이 테이블에 쌓임)
 SELECT * FROM mysql.slow_log ORDER BY query_time DESC LIMIT 10;
 
 -- 인덱스 추가
@@ -932,12 +936,13 @@ class CapacityPlanner:
         y = df['cpu_usage'].values
         
         self.model.fit(X, y)
+        self.last_day = df['day'].max()
         
         return self.model
     
     def predict_usage(self, months=3):
         """미래 사용량 예측"""
-        future_days = months * 30
+        future_days = self.last_day + months * 30  # 마지막 관측일 이후를 예측
         prediction = self.model.predict([[future_days]])
         
         return prediction[0]
@@ -1003,6 +1008,7 @@ class CapacityPlanner:
 **인시던트 자동화**
 ```python
 # incident_manager.py
+from datetime import datetime
 from enum import Enum
 
 class Severity(Enum):
@@ -1079,7 +1085,7 @@ def deployment_created(spec, name, namespace, **kwargs):
 
 @kopf.on.update('apps', 'v1', 'deployments')
 def deployment_updated(spec, name, namespace, **kwargs):
-    """Deployment 업데이트 시 검증"""
+    """Deployment 업데이트 뒤 검사 (이미 적용된 뒤라 변경을 막지 못함. 막으려면 @kopf.on.validate 어드미션 웹훅)"""
     # 리소스 제한 확인
     if not has_resource_limits(spec):
         raise kopf.PermanentError("Resource limits required")
@@ -1181,6 +1187,7 @@ class SecretsManager:
     
     def rotate_secret(self, name):
         """시크릿 로테이션"""
+        # 주의: update_secret은 저장된 값만 바꿈. DB 등 대상 시스템의 비밀번호를 함께 바꾸지 않으면 접속 실패
         # 새 시크릿 생성
         new_secret = generate_secure_password()
         
@@ -1869,7 +1876,7 @@ Site Reliability Engineer | ABC Company | 2023-2025
    → 영향 파악 → 완화 조치 → 근본 원인 분석 → 포스트모템
 
 3. "Kubernetes에서 Pod가 재시작되는 이유는?"
-   → OOMKilled, CrashLoopBackOff, Liveness Probe 실패
+   → OOMKilled, 프로세스 비정상 종료(반복되면 CrashLoopBackOff), Liveness Probe 실패
 
 4. "데이터베이스 성능 최적화 방법은?"
    → 인덱스, 쿼리 최적화, 캐싱, 복제, 샤딩
@@ -2105,6 +2112,6 @@ Staff/Principal (8년+):
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -29,11 +29,11 @@ Packer 빌드 (판 1.1.0, commit 3f2a9c1)
         v
 파일 저장소 (HTTP)
   ├─ boxes/app/1.1.0/app-1.1.0-libvirt-amd64.box   ← 한 번 올리면 바꾸지 않음
-  └─ catalog/app/metadata.json                     ← 판이 늘 때마다 갱신
+  └─ box-catalog/app/metadata.json                 ← 판이 늘 때마다 갱신
         |
         v
 Vagrant 사용자
-  config.vm.box_url     = ".../catalog/app/metadata.json"
+  config.vm.box_url     = ".../box-catalog/app/metadata.json"
   config.vm.box_version = "~> 1.1.0"
 ```
 
@@ -189,7 +189,7 @@ vagrant box remove example/app --box-version 1.0.0 --provider libvirt
 
 ## 7. Packer로 버전과 체크섬 기록
 
-실제 VM 빌더(qemu, hyperv-iso, virtualbox-iso 등) 뒤에 `vagrant` → `checksum` → `manifest` 후처리기를 이어 씁니다. 빌더 설정은 [Packer 문서](./packer.md)를 따릅니다.
+실제 VM 빌더(qemu, hyperv-iso, virtualbox-iso 등) 뒤에 `vagrant` → `checksum` → `manifest` 후처리기를 이어 씁니다. 빌더 설정은 [Packer 문서](./packer.md)를 따릅니다. `vagrant` 후처리기는 별도 plugin이므로 `required_plugins`에 `github.com/hashicorp/vagrant`를 넣고 `packer init`을 실행합니다.
 
 ```hcl
 variable "version" { type = string }
@@ -255,7 +255,7 @@ manifest 결과(시험 출력 일부):
 
 ## 8. catalog 갱신 스크립트
 
-빌드 뒤 catalog에 새 버전을 추가하는 예입니다. 이미 있는 버전·provider·아키텍처는 덮어쓰지 않고 실패합니다.
+빌드 뒤 catalog에 새 버전을 추가하는 예(`add_box_version.py`로 저장)입니다. 이미 있는 버전·provider·아키텍처는 덮어쓰지 않고 실패합니다.
 
 ```python
 #!/usr/bin/env python3
@@ -402,6 +402,6 @@ images/app/1.1.0/packer-manifest.json
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

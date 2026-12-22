@@ -332,6 +332,7 @@ Remove-Item Env:\PKR_VAR_admin_password
 Store 앱이 사용자별로 갱신되면 sysprep가 실패하므로, 일반화 전에 자동 내려받기를 막습니다. Microsoft는 이미지를 만드는 동안 인터넷 연결을 끊거나 자동 업데이트를 끄라고 안내합니다.
 
 ```powershell
+# scripts/configure-base.ps1
 $ErrorActionPreference = 'Stop'
 
 # Store 앱 자동 내려받기 끄기 (2 = 끔)
@@ -350,6 +351,7 @@ Set-ItemProperty -Path $cloud -Name DisableWindowsConsumerFeatures -Type DWord -
 ### 5-2. sysprep 준비
 
 ```powershell
+# scripts/prepare-sysprep.ps1
 $ErrorActionPreference = 'Stop'
 $target = 'C:\Windows\System32\Sysprep\unattend.xml'
 
@@ -385,6 +387,7 @@ Get-AppxPackage -AllUsers | Where-Object {
 ```
 
 - 응답 파일 ISO에 `autounattend.xml`과 `unattend.xml`을 함께 담으면, 설치 단계에서는 `Autounattend.xml`만 찾으므로 섞이지 않습니다.
+- 🟡 위 스크립트는 3-1에서 켠 WinRM Basic 인증·비암호화 허용·서비스 자동 시작을 되돌리지 않습니다. 배포 VM에 설정이 남을 수 있으므로 `SetupComplete.cmd`에 되돌리는 줄을 더하거나 배포 뒤 정책으로 끕니다(이 문서에서 시험하지 않음). Packer 접속이 끊기므로 provisioner에서 바로 되돌리지 않습니다.
 - `SetupComplete.cmd`는 SYSTEM 권한으로 한 번 실행되고, 설치 프로그램은 종료 코드를 확인하지 않습니다. 결과는 `C:\Windows\Panther\UnattendGC\Setupact.log`에 남습니다.
 - 위 정리 스크립트로 첫 부팅 뒤 Sysprep·Panther 응답 파일, sysprep 예약 작업, 스크립트 자신이 모두 지워진 사례가 보고되었습니다([보고], 이 저장소에서 미재현).
 - 🟡 **OEM 제품 키로 정품 인증되는 경우 `SetupComplete.cmd`는 실행되지 않습니다**(Enterprise·Windows Server 제외). 이때는 응답 파일이 남으므로 첫 로그온 명령(`FirstLogonCommands`)이나 배포 뒤 관리 도구로 지우는 단계를 따로 둡니다(이 대안은 미시험).
@@ -405,6 +408,7 @@ Get-AppxPackage -AllUsers | Where-Object {
 - 설치 프로그램은 각 구성 패스가 끝날 때 캐시된 응답 파일에서 민감 정보를 지운다고 하지만, Microsoft는 배포 전에 `%WINDIR%\Panther`의 캐시를 지우라고 따로 안내합니다.
 - 🟡 일반화 VHDX에는 첫 부팅 전까지 OOBE 응답 파일이 들어 있습니다. VHDX 사본은 비밀번호와 같은 수준으로 보관합니다.
 - `packer build -debug`는 WinRM 접속용 비밀번호를 화면에 보여 줄 수 있습니다. 로그를 공유하기 전에 확인합니다.
+- `sysprep /generalize`는 기본 Administrator 계정을 다음 부팅에서 비활성화하지만 클라이언트판에서는 암호를 지우지 않습니다. 빌드용 암호가 배포 VM에 남으므로 그 계정을 다시 켜려면 암호부터 바꿉니다.
 
 ## 7. 결과물 다루기
 
@@ -421,7 +425,7 @@ Get-AppxPackage -AllUsers | Where-Object {
 | 항목               | 확인 방법                                                                                                                                                                                                                                                               |
 |--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | 빌드 결과          | Packer 종료 코드 0, `<output_directory>/Virtual Hard Disks`에 VHDX                                                                                                                                                                                                      |
-| 일반화 완료        | 같은 읽기 전용 마운트로 `Windows\System32\Sysprep\Panther\setupact.log` 끝에 일반화 성공 줄과 `Sysprep_succeeded.tag` 생성 기록, 이어서 종료 호출 기록. `setuperr.log`에 줄이 있으면 내용을 따로 확인                                                                   |
+| 일반화 완료        | 켜지 않은 사본을 읽기 전용으로 마운트해 `Windows\System32\Sysprep\Panther\setupact.log` 끝에 일반화 성공 줄과 `Sysprep_succeeded.tag` 생성 기록, 이어서 종료 호출 기록. `setuperr.log`에 줄이 있으면 내용을 따로 확인                                                   |
 | 일반화 상태        | 켜지 않은 사본을 `Mount-DiskImage -Access ReadOnly`(관리자)로 붙여 `Windows\Setup\State\State.ini`의 `ImageState` 확인 후 바로 뗌. 일반화 뒤 OOBE 대기 상태로 `IMAGE_STATE_GENERALIZE_RESEAL_TO_OOBE`가 보고됨([보고], 공식 문서와 미대조)                              |
 | 배포 사본 첫 부팅  | OOBE 화면 없이 로그온 화면까지 진행, 응답 파일의 계정으로 로그온                                                                                                                                                                                                        |
 | 새 VM 부팅         | 켜기 전 사본을 복사(SHA-256 일치 확인)해 새 Gen2 VM(보안 부팅, vTPM)을 만들고, 첫 부팅과 게스트 재시작(`Restart-VM -Type Reboot`) 모두 자동 복구 화면 없이 로그온 화면까지 가는지 확인. vTPM은 호스트에서 `Get-VMSecurity`의 `TpmEnabled`, VM 안에서 `Get-Tpm`으로 확인 |
@@ -497,6 +501,6 @@ TPM이 없는 호스트에서 시험할 때 쓰는 설치 검사 우회 레지�
 
 **작성일**: 2026-11-28
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

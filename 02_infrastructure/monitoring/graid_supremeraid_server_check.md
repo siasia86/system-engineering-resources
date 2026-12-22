@@ -735,14 +735,14 @@ graid-mgr show notification
 
 ### 모니터링 항목
 
-| SMART 필드           | 의미               | 교체 기준      |
-|----------------------|--------------------|----------------|
-| `percentage_used`    | 수명 소모율 (%)    | > 90%          |
-| `available_spare`    | 예비 영역 잔여 (%) | < 10%          |
-| `media_errors`       | 미디어 오류 횟수   | > 0 (모니터링) |
-| `critical_warning`   | 치명적 경고 비트맵 | != 0           |
-| `temperature`        | 현재 온도          | > 75°C         |
-| `data_units_written` | 총 쓰기량          | TBW 80% 도달   |
+| SMART 필드           | 의미               | 교체 기준                    |
+|----------------------|--------------------|------------------------------|
+| `percentage_used`    | 수명 소모율 (%)    | > 90%                        |
+| `available_spare`    | 예비 영역 잔여 (%) | < 10%                        |
+| `media_errors`       | 미디어 오류 횟수   | > 0 (모니터링)               |
+| `critical_warning`   | 치명적 경고 비트맵 | != 0                         |
+| `temperature`        | 현재 온도          | > 75°C (교체 아닌 냉각 점검) |
+| `data_units_written` | 총 쓰기량          | TBW 80% 도달                 |
 
 ### 쓰기량 계산 (TB)
 
@@ -949,6 +949,6 @@ SupremeRAID는 NVIDIA 드라이버 위에서 동작합니다. 릴리스마다 �
 
 **작성일**: 2026-07-10
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

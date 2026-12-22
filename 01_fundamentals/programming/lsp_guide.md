@@ -212,6 +212,7 @@ Ansible playbook, role, task 작성 지원.
 **설치**
 
 ```bash
+# Node.js 24 이상 필요 (26.6.0 기준, 2026-12-22 확인)
 npm install -g @ansible/ansible-language-server
 ```
 
@@ -391,6 +392,6 @@ vim.lsp.enable({ 'terraformls', 'bashls', 'yamlls', 'pyright', 'ansiblels' })
 
 **작성일**: 2026-04-08
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

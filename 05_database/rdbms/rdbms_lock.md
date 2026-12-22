@@ -69,8 +69,9 @@ SELECT * FROM t WHERE id = 5 FOR UPDATE;
 -- Gap Lock: (5, 10) 사이 간격에 Lock → id=7 INSERT 차단
 SELECT * FROM t WHERE id > 5 AND id < 10 FOR UPDATE;
 
--- Next-Key Lock: (-∞, 1], (1, 5], (5, 10], (10, 20], (20, +∞)
--- REPEATABLE READ 기본 동작
+-- Next-Key Lock 단위 구간: (-∞, 1], (1, 5], (5, 10], (10, 20], (20, +∞)
+-- REPEATABLE READ 기본 동작. 아래 조회는 전체 구간이 아니라
+-- id=5 Record Lock + (5, 10] Next-Key Lock (MySQL 8.4, id가 PK일 때)
 SELECT * FROM t WHERE id BETWEEN 5 AND 10 FOR UPDATE;
 ```
 
@@ -274,6 +275,6 @@ WHERE order_id = 1 AND version = 3;
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

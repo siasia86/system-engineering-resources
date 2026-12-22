@@ -489,7 +489,7 @@ RAID 10 (Mirror + Stripe)
 | Raw 용량      | 디스크 수 × 디스크 용량                 |
 | Usable 용량   | Raw × RAID 효율 × (1 - 스냅샷 예약)     |
 | 일일 증가량   | 현재 사용량 / 운영 일수                 |
-| 여유 공간     | Usable × 0.7~0.8 (70~80%에서 증설 검토) |
+| 증설 검토선   | Usable × 0.7~0.8 (70~80%에서 증설 검토) |
 | 3년 필요 용량 | 현재 + (일일 증가량 × 1095) + 버퍼 20%  |
 
 ### 성능 계획
@@ -543,14 +543,14 @@ cat /sys/class/fc_host/host*/port_name
 
 ### AWS 스토리지 매핑
 
-| 온프레미스 | AWS 대응          | 접근 레벨 | 용도                 |
-|------------|-------------------|-----------|----------------------|
-| DAS        | EBS (gp3, io2)    | Block     | EC2 인스턴스 디스크  |
-| DAS (NVMe) | Instance Store    | Block     | 임시, 고성능 캐시    |
-| SAN        | EBS io2 Block Exp | Block     | 다중 EC2 공유 블록   |
-| NAS (NFS)  | EFS               | File      | 다중 EC2/EKS 공유    |
-| NAS (SMB)  | FSx for Windows   | File      | Windows 파일 공유    |
-| Object     | S3                | Object    | 백업, 아카이브, 정적 |
+| 온프레미스 | AWS 대응          | 접근 레벨 | 용도                                                      |
+|------------|-------------------|-----------|-----------------------------------------------------------|
+| DAS        | EBS (gp3, io2)    | Block     | EC2 인스턴스 디스크                                       |
+| DAS (NVMe) | Instance Store    | Block     | 임시, 고성능 캐시                                         |
+| SAN        | EBS io2 Block Exp | Block     | Multi-Attach 공유 블록(같은 AZ, 클러스터 파일시스템 필요) |
+| NAS (NFS)  | EFS               | File      | 다중 EC2/EKS 공유                                         |
+| NAS (SMB)  | FSx for Windows   | File      | Windows 파일 공유                                         |
+| Object     | S3                | Object    | 백업, 아카이브, 정적                                      |
 
 ### 클라우드 스토리지 선택
 
@@ -576,7 +576,7 @@ cat /sys/class/fc_host/host*/port_name
 sudo iostat -xdm 1 5
 
 # 디스크별 latency (r_await·w_await > 10ms 주의, 열 위치는 sysstat 버전마다 달라 헤더 이름으로 찾음)
-sudo iostat -dx | awk '/^Device/{for(i=1;i<=NF;i++) c[$i]=i; next} NF && c["r_await"] {print $1, "r_await="$c["r_await"]"ms", "w_await="$c["w_await"]"ms", "util="$NF"%"}'
+sudo iostat -dxy 1 1 | awk '/^Device/{for(i=1;i<=NF;i++) c[$i]=i; next} NF && c["r_await"] {print $1, "r_await="$c["r_await"]"ms", "w_await="$c["w_await"]"ms", "util="$NF"%"}'
 
 # I/O 대기 프로세스
 sudo iotop -oP
@@ -627,7 +627,7 @@ sudo umount -f /mnt/nfs
 sudo mount -t nfs -o vers=4 192.0.2.1:/share/data /mnt/nfs
 
 # NFS 지연 확인
-time dd if=/mnt/nfs/testfile of=/dev/null bs=1M count=100
+time dd if=/mnt/nfs/testfile of=/dev/null bs=1M count=100 iflag=direct
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -660,6 +660,6 @@ time dd if=/mnt/nfs/testfile of=/dev/null bs=1M count=100
 
 **작성일**: 2026-07-24
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -1,7 +1,7 @@
 # ArgoCD
 <!-- reference: _reference/argocd_official_notes.md -->
 
-- 기준 버전: Argo CD v3.6.3 (2026-11-24), Helm 차트 `argo/argo-cd` 10.20.0 (2026-11-27 확인). 2026-12-21 기준 최신은 Argo CD v3.6.7(2026-12-15)·차트 10.20.12(GitHub releases 확인, 미시험)
+- 기준 버전: Argo CD v3.6.3 (2026-11-24), Helm 차트 `argo/argo-cd` 10.20.0 (2026-11-27 확인). 2026-12-22 확인 기준 최신은 Argo CD v3.6.7(2026-12-15, repo-server 원격 명령 실행 취약점 수정판)·차트 10.20.12(appVersion v3.6.6)입니다. 4·11절 설치 명령은 보안 수정을 위해 v3.6.7로 적었으며 v3.6.7은 미시험
 - 예제 시험: 2026-11-27 4절 매니페스트 설치(server-side)와 5·6절 자동 동기화·selfHeal, `argocd --core` 조회를 kind v0.33.0(Kubernetes v1.37.0)에서 확인. Helm 차트 설치, HA 구성, SSO·RBAC·알림, App of Apps, Image Updater는 미실행
 
 ## 목차
@@ -99,11 +99,12 @@ ArgoCD는 Kubernetes를 위한 GitOps 기반 CD(Continuous Delivery) 도구. Git
 ```bash
 kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts \
-  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml
+  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 kubectl -n argocd rollout status deploy/argocd-server
 ```
 
 - `--server-side`를 빼면 `The CustomResourceDefinition "applicationsets.argoproj.io" is invalid: metadata.annotations: Too long: may not be more than 262144 bytes`로 실패합니다(v3.6.3 시험). 공식 설치·업그레이드 명령도 `--server-side --force-conflicts`를 씁니다.
+- 🔴 v3.6.7·v3.5.13·v3.4.19보다 낮은 판은 repo-server에서 임의 명령이 실행되는 Critical 취약점(GHSA-32j2-vqvw-hj3m, GHSA-43vj-mr2c-f2gw, 2026-12-15 공개)이 있습니다. 이미 설치했으면 올립니다.
 - `install.yaml`은 시험·평가용 단일 replica 구성입니다. 운영은 `manifests/ha/install.yaml`을 씁니다. API 서버·UI 없이 컨트롤러만 두는 `core-install.yaml`도 있습니다.
 - 시험에서 Deployment 6개(applicationset-controller, dex-server, notifications-controller, redis, repo-server, server)와 StatefulSet `argocd-application-controller`가 떴습니다.
 
@@ -117,10 +118,11 @@ kubectl create namespace argocd
 helm repo add argo https://argoproj.github.io/argo-helm
 helm repo update
 
-# 차트 10.20.0 = Argo CD v3.6.3 (판 목록: helm search repo argo/argo-cd --versions)
+# 차트 10.20.12의 기본 판은 v3.6.6(취약)이라 이미지 태그를 v3.6.7로 덮어씀 (판 목록: helm search repo argo/argo-cd --versions)
 helm install argocd argo/argo-cd \
   --namespace argocd \
-  --version 10.20.0
+  --version 10.20.12 \
+  --set global.image.tag=v3.6.7
 ```
 
 - 차트 기본 `server.service.type`은 `ClusterIP`입니다. `LoadBalancer`로 바꾸면 UI/API가 외부에 노출될 수 있으므로 10절 주의사항대로 내부 Ingress·VPN 뒤에 둡니다.
@@ -141,7 +143,7 @@ argocd account update-password
 
 ```bash
 # Linux (서버와 같은 판으로 고정)
-curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/download/v3.6.3/argocd-linux-amd64
+curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/download/v3.6.7/argocd-linux-amd64
 chmod +x argocd
 sudo mv argocd /usr/local/bin/
 
@@ -204,14 +206,16 @@ argocd app get my-app
 # 수동 Sync
 argocd app sync my-app
 
-# Sync 강제 (리소스 재생성)
+# Sync 강제: 리소스를 삭제 후 다시 만들 수 있어 서비스 중단 가능. diff 확인 후 사용
 argocd app sync my-app --force
 
 # 특정 리소스만 Sync
 argocd app sync my-app --resource apps:Deployment:my-app
 
-# 롤백
-argocd app rollback my-app <REVISION>
+# 롤백: 자동 Sync가 켜져 있으면 거부되므로 먼저 끔. ID는 history 출력의 번호
+argocd app set my-app --sync-policy none
+argocd app history my-app
+argocd app rollback my-app <HISTORY_ID>
 
 # 삭제 (K8s 리소스 포함)
 argocd app delete my-app --cascade
@@ -232,8 +236,10 @@ spec:
         auth:
           enabled: true
           password: "<PASSWORD>"   # 운영은 auth.existingSecret으로 Secret 참조
-      valueFiles:
-        - values-prod.yaml
+      # valueFiles는 chart 안의 파일만 가리킴(없는 파일이면 Sync 실패).
+      # Git에 둔 values 파일은 sources(다중 소스)의 $values 참조로 지정
+      # valueFiles:
+      #   - values-prod.yaml
 ```
 
 ### Kustomize 소스
@@ -394,7 +400,8 @@ spec:
     - group: ''
       kind: Service
 
-  # Sync 허용 시간대 (매일 01:10부터 1시간)
+  # Sync 허용 시간대 (매일 01:10 UTC부터 1시간, timeZone으로 변경)
+  # 창 밖에서는 수동 Sync도 막힘 (manualSync: true로 허용)
   syncWindows:
     - kind: allow
       schedule: '10 1 * * *'
@@ -538,7 +545,7 @@ argocd app get podinfo --core
 | 3.5     | v1.36, v1.35, v1.34, v1.33 |
 | 3.4     | v1.35, v1.34, v1.33, v1.32 |
 
-- 최근 minor 버전 세 개만 patch를 받고, 그보다 오래된 버전은 EOL입니다. 2026-11-24에 v3.6.3·v3.5.9·v3.4.15가 함께 나왔습니다.
+- 최근 minor 버전 세 개만 patch를 받고, 그보다 오래된 버전은 EOL입니다. 2026-12-15에 보안 수정판 v3.6.7·v3.5.13·v3.4.19가 나왔습니다. v3.6.6부터는 Helm chart의 `values.schema.json`에 있는 외부 `$ref`(`http`·`https`·`file`)가 거부됩니다.
 - minor 버전을 건너뛰어 올릴 때는 사이의 업그레이드 문서를 모두 읽습니다. 3.4 → 3.6에서 볼 점:
 
 | 구간      | 주요 변경                                                                                                                                                                               |
@@ -549,7 +556,7 @@ argocd app get podinfo --core
 ```bash
 # 업그레이드도 같은 방식 (판만 바꿈)
 kubectl apply -n argocd --server-side --force-conflicts \
-  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml
+  -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -590,6 +597,6 @@ kubectl apply -n argocd --server-side --force-conflicts \
 
 **작성일**: 2026-05-10
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

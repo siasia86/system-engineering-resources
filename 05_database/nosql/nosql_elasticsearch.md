@@ -394,6 +394,8 @@ PUT /_index_template/applogs_template
 
 ### Tip 3: ILM (Index Lifecycle Management)
 
+정책은 만들기만 해서는 적용되지 않습니다. 인덱스 템플릿의 `settings`에 `"index.lifecycle.name": "logs_policy"`를 지정하고, `rollover`를 쓰려면 data stream(템플릿에 `"data_stream": {}`)이나 rollover alias가 필요합니다.
+
 ```http
 # 로그 인덱스 자동 관리
 PUT /_ilm/policy/logs_policy
@@ -452,6 +454,6 @@ PUT /korean_index
 
 **작성일**: 2026-04-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

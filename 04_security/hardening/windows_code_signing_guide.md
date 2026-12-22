@@ -330,6 +330,11 @@ jobs:
           $bad = Get-ChildItem build -Recurse -Include *.exe,*.dll |
                  Get-AuthenticodeSignature | Where-Object Status -ne 'Valid'
           if ($bad) { $bad | Format-Table Path, Status; exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-build-signed
+          path: build
 ```
 
 🟡 `azure/login`과의 조합, `files-folder-recurse` 값 형식은 Action 저장소의 OIDC 안내 문서에서 사용하는 버전에 맞춰 확인합니다. 위 예는 Action README의 기본 예에 검증 단계를 더한 것이며 실제 실행은 하지 않았습니다.
@@ -473,6 +478,6 @@ jobs:
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -180,8 +180,12 @@ Claude Code의 설정 파일(`settings.json`)을 자세히 정리합니다. 설�
     "deny": [
       "Bash(git push --force*)",
       "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
       "Bash(git push --delete *)",
       "Bash(git push * --delete *)",
+      "Bash(git push -d *)",
+      "Bash(git push * -d *)",
       "Read(./.env)",
       "Read(./.env.*)"
     ],
@@ -350,6 +354,6 @@ hook은 종료 코드와 표준 출력으로 결과를 알립니다. 보호용 h
 
 **작성일**: 2026-11-19
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

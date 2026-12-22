@@ -55,11 +55,13 @@ openssl ecparam -name prime256v1 -genkey -noout -out server.key
 
 # CSR 생성
 openssl req -new -key server.key -out server.csr \
-    -subj "/C=KR/ST=Seoul/O=Example/CN=example.com"
+    -subj "/C=KR/ST=Seoul/O=Example/CN=example.com" \
+    -addext "subjectAltName=DNS:example.com"
 
 # 자체 서명 인증서 생성 (테스트용, 365일)
 openssl req -x509 -newkey rsa:4096 -keyout server.key -out server.crt \
-    -days 365 -nodes -subj "/CN=example.com"
+    -days 365 -nodes -subj "/CN=example.com" \
+    -addext "subjectAltName=DNS:example.com"
 
 # 인증서 정보 확인
 openssl x509 -in server.crt -text -noout
@@ -96,13 +98,14 @@ sudo certbot --nginx -d example.com -d www.example.com
 sudo certbot certonly --standalone -d example.com
 
 # 발급 (DNS Challenge, 와일드카드)
+# --manual 발급분은 auth hook이 없으면 certbot renew로 갱신되지 않음 (DNS 플러그인이나 hook을 사용)
 sudo certbot certonly --manual --preferred-challenges dns \
     -d "*.example.com" -d example.com
 
 # 갱신 테스트
 sudo certbot renew --dry-run
 
-# 자동 갱신 (cron)
+# 자동 갱신 (cron). apt 패키지는 certbot.timer가 함께 설치되므로 systemctl list-timers로 먼저 확인
 0 3 * * * /usr/bin/certbot renew --quiet --post-hook "systemctl reload nginx"
 ```
 
@@ -144,7 +147,7 @@ server {
     # ssl_stapling_verify on;
     # ssl_trusted_certificate /etc/ssl/certs/ca-chain.pem;
 
-    # HSTS (6개월)
+    # HSTS (6개월). includeSubDomains는 모든 하위 도메인이 HTTPS일 때만 (브라우저가 기억해 되돌리기 어려움)
     add_header Strict-Transport-Security "max-age=15768000; includeSubDomains" always;
 
     # 세션 캐시
@@ -259,6 +262,6 @@ git clone --depth 1 https://github.com/testssl/testssl.sh.git
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

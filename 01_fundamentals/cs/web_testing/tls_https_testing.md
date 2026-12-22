@@ -132,7 +132,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' --tls-max 1.2 https://www.example.com/
 testssl.sh -p -S -h https://www.example.com
 ```
 
-로컬 OpenSSL이 구버전 프로토콜을 빌드에서 제외했으면 구버전 거부 테스트가 클라이언트 쪽에서 실패하므로, 결과를 판정하기 전에 클라이언트 지원 범위를 먼저 확인합니다.
+로컬 OpenSSL이 구버전 프로토콜을 빌드에서 제외했으면 구버전 거부 테스트가 클라이언트 쪽에서 실패하므로, 결과를 판정하기 전에 클라이언트 지원 범위를 먼저 확인합니다. 빌드에 포함되어 있어도 OpenSSL 3.x의 기본 보안 수준에서는 TLS 1.0·1.1을 협상하지 못하므로, 구버전 거부는 `openssl s_client -connect 192.0.2.10:443 -servername www.example.com -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' </dev/null`처럼 보안 수준을 낮춰 확인합니다(배포판 정책에 따라 이것도 막힐 수 있습니다).
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -191,6 +191,6 @@ testssl.sh -p -S -h https://www.example.com
 
 **작성일**: 2026-10-27
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

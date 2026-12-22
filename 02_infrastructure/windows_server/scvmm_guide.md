@@ -301,7 +301,7 @@ Add-SCVMHost `
     -VMHostGroup (Get-SCVMHostGroup -Name "All Hosts")
 
 # 호스트 전체 목록 확인
-Get-SCVMHost | Select-Object Name, OperatingSystem, CPUCount, MemoryAvailableMB
+Get-SCVMHost | Select-Object Name, OperatingSystem, LogicalCPUCount, AvailableMemory
 ```
 
 ### 베어메탈 물리 서버 배포
@@ -321,6 +321,7 @@ Empty physical server
 
 ```powershell
 # 베어메탈 서버를 Hyper-V 호스트로 프로비저닝
+# 대상 서버에 OS를 새로 설치하므로 기존 디스크 데이터가 지워짐. BMC 주소를 확인하고 실행
 # (사전 조건: VMM에 PXE 서버 추가, 호스트 프로필 생성)
 $bmcAccount  = Get-SCRunAsAccount -Name "BMC-Admin"
 $computer    = Find-SCComputer -BMCAddress "192.0.2.100" -BMCRunAsAccount $bmcAccount -BMCProtocol "IPMI"
@@ -342,7 +343,7 @@ New-SCVMHost `
 ```powershell
 # VM을 다른 호스트로 이동
 Move-SCVirtualMachine `
-    -VM "web-server-01" `
+    -VM (Get-SCVirtualMachine -Name "web-server-01") `
     -VMHost (Get-SCVMHost -ComputerName "hyperv-host02.example.com")
 ```
 
@@ -367,7 +368,7 @@ New-SCVirtualMachine `
     -Path "C:\VMs"
 
 # VM 시작
-Start-SCVirtualMachine -VM "web-server-01"
+Start-SCVirtualMachine -VM (Get-SCVirtualMachine -Name "web-server-01")
 ```
 
 ### VM 기본 관리
@@ -376,21 +377,22 @@ Start-SCVirtualMachine -VM "web-server-01"
 # VM 전체 목록
 Get-SCVirtualMachine | Select-Object Name, Status, HostName
 
-# VM 시작/중지/재시작
-Start-SCVirtualMachine   -VM "web-server-01"
-Stop-SCVirtualMachine    -VM "web-server-01"
-Restart-SCVirtualMachine -VM "web-server-01"
-
-# VM 삭제
-Remove-SCVirtualMachine -VM "web-server-01"
+# VM 시작/재시작/중지 (-VM에는 VM 개체를 넘김)
+$vm = Get-SCVirtualMachine -Name "web-server-01"
+Start-SCVirtualMachine -VM $vm
+Reset-SCVirtualMachine -VM $vm    # 실행 중인 VM을 강제로 껐다 켬. 정상 재부팅은 Stop 후 Start
+Stop-SCVirtualMachine  -VM $vm    # 게스트 종료 (강제 전원 끄기는 -Force)
 
 # VM 스냅샷 생성
-New-SCVMCheckpoint -VM "web-server-01" -Name "before-patch"
+New-SCVMCheckpoint -VM $vm -Name "before-patch"
 
 # 스냅샷 복원 (Get-SCVMCheckpoint에는 -Name이 없어 이름으로 거름)
-$checkpoint = Get-SCVMCheckpoint -VM (Get-SCVirtualMachine -Name "web-server-01") |
+$checkpoint = Get-SCVMCheckpoint -VM $vm |
     Where-Object { $_.Name -eq "before-patch" }
 Restore-SCVMCheckpoint -VMCheckpoint $checkpoint
+
+# VM 삭제 (디스크 파일까지 지워지므로 필요할 때만 따로 실행. 파일을 남기려면 -SkipFileRemoval)
+# Remove-SCVirtualMachine -VM $vm
 ```
 
 ### VMware 연동 (제한적)
@@ -477,7 +479,7 @@ Import-Module VirtualMachineManager
 $vmmServer = Get-SCVMMServer -ComputerName "scvmm-server.example.com"
 
 # VM 일괄 생성 예시
-$hosts    = Get-SCVMHost | Where-Object { $_.MemoryAvailableMB -gt 4096 }
+$hosts    = Get-SCVMHost | Where-Object { $_.AvailableMemory -gt 4096 }
 $template = Get-SCVMTemplate -Name "WS2022-Template"
 
 # $Host는 PowerShell 상수 자동 변수이므로 반복 변수 이름으로 쓰지 않음
@@ -496,7 +498,7 @@ foreach ($targetHost in $hosts) {
 
 SCVMM 없이 Ansible로 Hyper-V를 직접 관리하는 패턴입니다.
 
-```yaml
+```ini
 # inventory.ini
 [hyperv_hosts]
 hyperv-host01.example.com
@@ -564,7 +566,7 @@ resource "hyperv_machine_instance" "web_server" {
 
 ```powershell
 # 호스트 리소스 현황
-Get-SCVMHost | Select-Object Name, CPUUtilization, MemoryAvailableMB, OverallState
+Get-SCVMHost | Select-Object Name, CPUUtilization, AvailableMemory, OverallState
 
 # VM 상태 전체 조회
 Get-SCVirtualMachine | Select-Object Name, Status, HostName, CPUCount, Memory
@@ -578,7 +580,7 @@ Get-SCVMHost | ForEach-Object {
     [PSCustomObject]@{
         Host    = $_.Name
         VMCount = $vmCount
-        MemFree = "$($_.MemoryAvailableMB) MB"
+        MemFree = "$($_.AvailableMemory) MB"
     }
 }
 ```
@@ -684,6 +686,6 @@ SCVMM + Azure Arc
 
 **작성일**: 2026-08-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

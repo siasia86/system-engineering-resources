@@ -349,6 +349,8 @@ Restic은 MinIO를 S3-compatible Backend로 사용할 수 있습니다.
 ```bash
 export RESTIC_REPOSITORY='s3:https://minio.example.com/restic/server-a'
 export RESTIC_PASSWORD_FILE='/etc/restic/server-a.password'
+export AWS_ACCESS_KEY_ID='<ACCESS_KEY>'          # MinIO 백업 계정
+export AWS_SECRET_ACCESS_KEY='<SECRET_KEY>'      # history에 남지 않게 별도 파일에서 읽는 것을 권장
 
 restic init
 restic backup /srv/data
@@ -370,6 +372,7 @@ restic snapshots
 ### rclone
 
 ```bash
+# minio: 원격은 rclone config에서 S3(provider Minio) 유형으로 먼저 만듦
 rclone copy /srv/archive minio:backup/archive
 rclone check /srv/archive minio:backup/archive
 ```
@@ -532,6 +535,6 @@ mc retention info --default minio/backup
 
 **작성일**: 2026-09-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

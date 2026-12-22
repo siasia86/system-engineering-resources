@@ -54,8 +54,9 @@ Linux 서버의 로그는 크게 systemd-journald가 관리하는 바이너리 �
 | `journalctl -x`                   | 메시지 카탈로그 설명 추가                  |
 
 ```bash
-# 어제 오후 nginx 오류만
-journalctl -u nginx --since "yesterday 13:00" --until "yesterday 18:00" -p warning
+# 어제 오후 nginx 경고 이상
+d=$(date -d yesterday +%F)
+journalctl -u nginx --since "$d 13:00" --until "$d 18:00" -p warning
 
 # 여러 유닛 함께
 journalctl -u nginx -u php-fpm -b
@@ -150,7 +151,7 @@ sudo systemctl restart systemd-journald
 
 ```bash
 # 필요한 로그 보관
-journalctl --since "2 days ago" -o short-iso > /root/journal_backup.txt
+sudo journalctl --since "2 days ago" -o short-iso | sudo tee /root/journal_backup.txt >/dev/null
 
 # 현재 파일 보관 처리 후 정리
 sudo journalctl --rotate
@@ -218,7 +219,7 @@ logrotate는 실행될 때마다 상태 파일의 시각과 설정 주기를 비
     su myapp adm
     sharedscripts
     postrotate
-        systemctl kill -s HUP --kill-whom=main myapp.service >/dev/null 2>&1 || true
+        systemctl kill -s HUP --kill-who=main myapp.service >/dev/null 2>&1 || true
     endscript
 }
 ```
@@ -254,8 +255,8 @@ sudo logrotate -d /etc/logrotate.d/myapp
 # 상세 출력과 함께 강제 순환 (주기와 상관없이 실행)
 sudo logrotate -v -f /etc/logrotate.d/myapp
 
-# 마지막 순환 기록
-grep myapp /var/lib/logrotate/status
+# 마지막 순환 기록 (RHEL 계열은 /var/lib/logrotate/logrotate.status)
+sudo grep myapp /var/lib/logrotate/status
 
 # 최근 실행 결과
 journalctl -u logrotate.service -n 30 --no-pager
@@ -340,6 +341,6 @@ sudo lsof +L1 | grep -i log
 
 **작성일**: 2026-11-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

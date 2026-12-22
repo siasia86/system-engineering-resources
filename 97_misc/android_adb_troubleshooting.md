@@ -40,6 +40,8 @@ ADB logcat은 **읽기 전용 로그 조회**입니다. 시스템을 변조하�
 설정 → 개발자 옵션 → USB 디버깅 활성화
 ```
 
+🟡 삼성 One UI 6.1.1 이상은 `설정 → 보안 및 개인정보 보호 → 보안 위험 자동 차단`이 USB 케이블 명령을 차단합니다(출고 때 이 버전인 기기는 기본 켜짐). USB 디버깅 항목이 눌리지 않거나 `adb`가 연결되지 않으면 작업하는 동안만 끄고 끝나면 다시 켭니다.
+
 ### ADB 설치 (PC)
 
 ```bash
@@ -80,7 +82,7 @@ adb logcat
 ### 특정 앱 로그 필터링 (PID 기반)
 
 ```bash
-# Clash of Clans
+# Clash of Clans (앱이 실행 중일 때만 동작. 이미 꺼졌으면 adb logcat -b crash -d 로 확인)
 adb logcat --pid=$(adb shell pidof com.supercell.clashofclans)
 
 # 패키지명 확인 방법
@@ -114,7 +116,7 @@ adb shell ls /data/anr/ 2>/dev/null
 ### 로그 파일로 저장
 
 ```bash
-# 5분간 로그 수집 후 자동 종료
+# 5분간 로그 수집 후 자동 종료 (macOS는 timeout이 기본에 없음: coreutils의 gtimeout 사용)
 timeout 300 adb logcat > crash_log_$(date +%Y%m%d_%H%M%S).txt
 
 # 크래시 발생 직전 버퍼 덤프 (현재 버퍼 내용만)
@@ -226,6 +228,6 @@ adb bugreport bugreport_$(date +%Y%m%d).zip
 
 **작성일**: 2026-07-16
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

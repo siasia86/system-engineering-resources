@@ -151,7 +151,7 @@ sudo systemctl enable nginx
 
 **실습 과제:**
 1. Apache 설치 및 기본 페이지 확인
-2. Nginx 설치 및 설정
+2. Nginx 설치 및 설정 (Apache와 같은 서버면 80번 포트가 겹치므로 Apache를 중지하거나 포트 변경)
 3. 가상 호스트 설정
 4. SSL 인증서 설정 (Let's Encrypt)
 
@@ -228,7 +228,8 @@ tar -czf backup_$(date +%Y%m%d).tar.gz /data
 tar -xzf backup.tar.gz
 
 # 증분 백업
-tar -czf backup.tar.gz --listed-incremental=snapshot.file /data
+# 회차마다 다른 파일명 사용 (같은 이름이면 전체 백업이 증분분으로 덮어써짐)
+tar -czf backup_$(date +%Y%m%d_%H%M%S).tar.gz --listed-incremental=snapshot.file /data
 ```
 
 **rsync 백업**
@@ -239,7 +240,7 @@ rsync -av /source/ /backup/
 # 원격 백업
 rsync -av /source/ user@remote:/backup/
 
-# 삭제된 파일도 동기화
+# 삭제된 파일도 동기화 (원본에 없는 파일은 백업에서도 삭제됨. 먼저 -n 옵션으로 확인)
 rsync -av --delete /source/ /backup/
 ```
 
@@ -253,7 +254,8 @@ DATE=$(date +%Y%m%d_%H%M%S)
 SOURCE="/var/www"
 
 # 백업 실행
-tar -czf $BACKUP_DIR/backup_$DATE.tar.gz $SOURCE
+# 백업이 실패하면 중단 (오래된 백업까지 지워지지 않게 함)
+tar -czf $BACKUP_DIR/backup_$DATE.tar.gz $SOURCE || { echo "Backup failed: $DATE" >> /var/log/backup.log; exit 1; }
 
 # 7일 이상 된 백업 삭제
 find $BACKUP_DIR -name "backup_*.tar.gz" -mtime +7 -delete
@@ -348,7 +350,7 @@ fi
 **KVM/QEMU**
 ```bash
 # 설치
-sudo apt-get install qemu-kvm libvirt-daemon-system
+sudo apt-get install qemu-kvm libvirt-daemon-system virtinst   # virt-install 명령은 virtinst 패키지
 
 # VM 생성
 virt-install --name vm01 \
@@ -369,7 +371,7 @@ virsh shutdown vm01
 
 **LVM** (Logical Volume Manager)
 ```bash
-# 물리 볼륨 생성
+# 물리 볼륨 생성 (/dev/sdb의 기존 데이터는 잃는다고 보고, lsblk로 장치 확인)
 pvcreate /dev/sdb
 
 # 볼륨 그룹 생성
@@ -391,7 +393,7 @@ resize2fs /dev/vg_data/lv_data
 
 **RAID**
 ```bash
-# RAID 1 생성
+# RAID 1 생성 (/dev/sdb·/dev/sdc의 기존 데이터가 지워짐. 위 LVM 예시와 같은 디스크를 함께 쓰지 않음)
 mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sdb /dev/sdc
 
 # 상태 확인
@@ -437,9 +439,9 @@ sysctl -a
 # 설정 변경
 sysctl -w net.ipv4.tcp_max_syn_backlog=4096
 
-# 영구 설정
-echo "net.ipv4.tcp_max_syn_backlog = 4096" >> /etc/sysctl.conf
-sysctl -p
+# 영구 설정 (Debian 13 등은 부팅 때 /etc/sysctl.conf를 읽지 않으므로 sysctl.d에 둠)
+echo "net.ipv4.tcp_max_syn_backlog = 4096" >> /etc/sysctl.d/99-tuning.conf
+sysctl --system
 ```
 
 **주요 튜닝 파라미터**
@@ -499,11 +501,6 @@ backend http_back
 iptables -A INPUT -i lo -j ACCEPT
 iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 
-# 기본 정책
-iptables -P INPUT DROP
-iptables -P FORWARD DROP
-iptables -P OUTPUT ACCEPT
-
 # SSH 허용
 iptables -A INPUT -p tcp --dport 22 -j ACCEPT
 
@@ -511,7 +508,12 @@ iptables -A INPUT -p tcp --dport 22 -j ACCEPT
 iptables -A INPUT -p tcp --dport 80 -j ACCEPT
 iptables -A INPUT -p tcp --dport 443 -j ACCEPT
 
-# 저장
+# 기본 정책 (허용 규칙을 넣은 뒤에 변경)
+iptables -P INPUT DROP
+iptables -P FORWARD DROP
+iptables -P OUTPUT ACCEPT
+
+# 저장 (Debian·Ubuntu는 iptables-persistent 패키지가 이 파일을 부팅 때 읽음)
 iptables-save > /etc/iptables/rules.v4
 ```
 
@@ -522,6 +524,9 @@ Port 2222                    # 기본 포트 변경 (위 방화벽 22번 규칙�
 PermitRootLogin no           # root 로그인 금지
 PasswordAuthentication no    # 패스워드 인증 금지
 PubkeyAuthentication yes     # 키 인증만 허용
+# 적용 전 sshd -t 검사, 실제 값은 sshd -T로 확인(sshd_config.d/ 파일이 우선할 수 있음)
+# Ubuntu 24.04는 포트 변경 후 systemctl daemon-reload && systemctl restart ssh.socket
+# 새 접속이 되는 것을 확인하기 전에는 기존 접속을 닫지 않음
 ```
 
 **fail2ban**
@@ -612,12 +617,14 @@ scrape_configs:
 ### 자동화 기초
 
 **Ansible**
-```yaml
+```ini
 # inventory
 [webservers]
 web01 ansible_host=192.168.1.10
 web02 ansible_host=192.168.1.11
+```
 
+```yaml
 # playbook.yml
 ---
 - name: Configure web servers
@@ -720,7 +727,7 @@ relay-log = mysql-relay-bin
 **백업 전략**
 ```bash
 # Full 백업
-mysqldump --all-databases > full_backup.sql
+mysqldump --all-databases --single-transaction --source-data=2 > full_backup.sql   # 증분 적용 시작 위치 기록(InnoDB 기준)
 
 # 증분 백업 (바이너리 로그)
 mysqlbinlog mysql-bin.000001 > incremental.sql
@@ -1332,6 +1339,6 @@ SE → IT Manager
 
 **작성일**: 2026-03-25
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

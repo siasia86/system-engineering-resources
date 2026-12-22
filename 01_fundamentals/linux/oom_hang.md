@@ -178,7 +178,7 @@ swap 파일은 파일시스템에 따라 `fallocate`로 만든 파일을 쓸 수
 echo -1000 > /proc/<pid>/oom_score_adj
 
 # 영구 (systemd 서비스)
-# /etc/systemd/system/<service>.service
+# /etc/systemd/system/<service>.service.d/oom.conf (drop-in, systemctl edit <service>로도 만듦)
 # [Service]
 # OOMScoreAdjust=-500
 systemctl daemon-reload
@@ -347,6 +347,6 @@ sudo smem -r -k | head -15
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

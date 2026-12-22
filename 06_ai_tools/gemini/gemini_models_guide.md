@@ -70,7 +70,7 @@ Gemini API 유료 등급 가격(1M 토큰당, USD)입니다. 2026-12-01부터 �
 | 몇 시간 걸리는 background 작업, 깊은 조사, 보안 감사 | Carbon              | `medium`~`high` |
 | Neon `xhigh`로도 해결되지 않는 문제                  | Carbon              | `high`          |
 | 번역·요약·JSON 추출, 1초 미만 응답 목표              | 3.5 Flash-Lite      | `minimal`(기본) |
-| 라벨·예/아니오·점수만 필요한 분류                    | `gemini-decision-1` | 해당 없음       |
+| 라벨·예/아니오·점수만 필요한 분류                    | `gemini-decision-2` | 해당 없음       |
 | 하위 에이전트의 병렬 작업, 문서 처리 파이프라인      | Hydrogen            | `low`~`medium`  |
 
 🟡 위 표는 공식 선택 기준(choosing-a-model 페이지의 모델별 용도와 "Before switching to a larger or smaller model, tune thinking_level.")을 바탕으로 정리한 이 문서의 출발점입니다. 실제 선택은 자기 작업으로 비교해 정합니다.
@@ -239,6 +239,6 @@ export GEMINI_MODEL=gemini-4-hydrogen
 
 **작성일**: 2026-11-30
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

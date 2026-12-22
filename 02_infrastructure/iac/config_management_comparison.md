@@ -38,16 +38,16 @@ push (agentless)                         pull (agent)
 
 ## 2. 한눈에 비교
 
-| 항목          | Ansible                                   | Chef                               | Puppet / OpenVox                                  | Salt                                    |
-|---------------|-------------------------------------------|------------------------------------|---------------------------------------------------|-----------------------------------------|
-| 작성 언어     | YAML(playbook) + Jinja2                   | Ruby DSL(recipe)                   | Puppet DSL(manifest)                              | YAML(SLS) + Jinja2                      |
-| 방식          | push, agent 없음(SSH)                     | pull(agent), 단독 실행 가능        | pull(agent), 단독 `puppet apply` 가능             | push·pull 모두(minion), SSH 방식도 있음 |
-| 서버          | 없음(AWX·AAP는 선택)                      | Chef Infra Server                  | Puppet Server / openvox-server                    | Salt master                             |
-| 단독 실행     | `ansible-playbook -i localhost, -c local` | `chef-client --local-mode`         | `puppet apply`                                    | `salt-call --local`                     |
-| 미리 보기     | `--check --diff`                          | `--why-run`                        | `--noop`                                          | `test=True`                             |
-| 최신 버전     | ansible-core 2.22.0(2026-11-02)           | 19.5.19(2026-11-24 태그)           | OpenVox 9.5.0·8.34.0(2026-11-19)                  | 3008.5(2026-10-26), 3007.17, 3006.30    |
-| 소스 라이선스 | GPL-3.0                                   | Apache-2.0                         | Apache-2.0(Puppet, OpenVox 저장소)                | Apache-2.0                              |
-| 배포 조건     | 제한 없음                                 | 공식 배포판 내려받기에 라이선스 키 | Puppet은 비공개 배포(무료 25노드), OpenVox는 공개 | 공개, 저장소가 Broadcom Artifactory     |
+| 항목          | Ansible                                   | Chef                               | Puppet / OpenVox                                         | Salt                                    |
+|---------------|-------------------------------------------|------------------------------------|----------------------------------------------------------|-----------------------------------------|
+| 작성 언어     | YAML(playbook) + Jinja2                   | Ruby DSL(recipe)                   | Puppet DSL(manifest)                                     | YAML(SLS) + Jinja2                      |
+| 방식          | push, agent 없음(SSH)                     | pull(agent), 단독 실행 가능        | pull(agent), 단독 `puppet apply` 가능                    | push·pull 모두(minion), SSH 방식도 있음 |
+| 서버          | 없음(AWX·AAP는 선택)                      | Chef Infra Server                  | Puppet Server / openvox-server                           | Salt master                             |
+| 단독 실행     | `ansible-playbook -i localhost, -c local` | `chef-client --local-mode`         | `puppet apply`                                           | `salt-call --local`                     |
+| 미리 보기     | `--check --diff`                          | `--why-run`                        | `--noop`                                                 | `test=True`                             |
+| 최신 버전     | ansible-core 2.22.0(2026-11-02)           | 19.5.19(2026-11-24 태그)           | OpenVox 9.5.0·8.34.0(2026-11-19)                         | 3008.5(2026-10-26), 3007.17, 3006.30    |
+| 소스 라이선스 | GPL-3.0                                   | Apache-2.0                         | Apache-2.0(Puppet, OpenVox 저장소)                       | Apache-2.0                              |
+| 배포 조건     | 제한 없음                                 | 공식 배포판 내려받기에 라이선스 키 | Puppet은 비공개 배포(개발·시험용만 무료), OpenVox는 공개 | 공개, 저장소가 Broadcom Artifactory     |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -132,8 +132,8 @@ app_conf:
 ```
 
 ```bash
-salt-call --local state.apply test=True    # 미리 보기
-salt-call --local state.apply
+salt-call --local state.apply web test=True    # 미리 보기
+salt-call --local state.apply web
 ```
 
 - 시험 결과: pillar에 `port: 9090`을 두면 파일에 `port=9090`. 재적용은 `Succeeded: 2`에 변경 없음. YAML 오류는 `Rendering SLS 'base:web' failed: mapping values are not allowed in this context`.
@@ -147,7 +147,7 @@ salt-call --local state.apply
 
 ### 4.1 Puppet과 OpenVox
 
-- Perforce(Puppet 소유사)는 2024-11-07 공지에서 2025년 초부터 새 오픈소스 Puppet 바이너리·패키지를 비공개 저장소로 옮긴다고 밝혔습니다. 소스는 Apache 2.0을 유지하고, 개발자는 EULA 아래 25노드까지 무료로 받을 수 있으며 그 이상은 상용 라이선스가 필요합니다. 이 배포판 이름이 Puppet Core입니다.
+- Perforce(Puppet 소유사)는 2024-11-07 공지에서 2025년 초부터 새 오픈소스 Puppet 바이너리·패키지를 비공개 저장소로 옮긴다고 밝혔습니다. 소스는 Apache 2.0을 유지하고, 개발자는 EULA 아래 25노드까지 무료로 받을 수 있으며 그 이상은 상용 라이선스가 필요합니다. 무료 Developer License는 비상업 용도의 모듈 개발·시험용이므로(EULA 2.1절) 운영 서버에는 상용 라이선스가 필요합니다. 이 배포판 이름이 Puppet Core입니다.
 - 공개 저장소 `puppetlabs/puppet`의 마지막 커밋은 2024-12이고, GitHub 릴리스의 마지막은 8.10.0(2024-10-22)입니다.
 - Vox Pupuli 커뮤니티가 만든 OpenVox가 공개 패키지를 이어 냅니다. 설치 문서는 "As of release 8.11, OpenVox is functionally equivalent to Puppet; the command names are the same"라고 하고, Puppet과 같은 서버에 함께 설치할 수는 없습니다.
 - 패키지: `openvox-agent`, `openvox-server`, `openvoxdb`, `openvoxdb-termini`, `openbolt`. 저장소 패키지는 `openvox9-release`가 기본이고 `openvox8-release`는 EOL까지 중요·보안 수정만 받습니다.
@@ -182,13 +182,13 @@ salt-call --local state.apply
 
 ## 5. 고르는 기준
 
-| 상황                                                    | 먼저 볼 도구             | 이유                                                        |
-|---------------------------------------------------------|--------------------------|-------------------------------------------------------------|
-| 대상 서버에 agent를 두기 어렵다, 작은 규모로 시작       | Ansible                  | SSH만 있으면 됨, YAML                                       |
-| 수천 대에 같은 설정을 계속 유지(설정이 틀어지면 되돌림) | Puppet/OpenVox, Salt     | agent가 주기적으로 적용, 보고서                             |
-| 이벤트에 바로 반응(로그·상태 변화 → 조치)               | Salt                     | 이벤트 버스, reactor                                        |
-| Ruby에 익숙한 팀, 기존 Chef 자산이 많음                 | Chef                     | 기존 cookbook 재사용. 19의 라이선스 키 조건 확인            |
-| 기존 Puppet 오픈소스를 쓰고 있음                        | OpenVox 또는 Puppet Core | 25노드 이하는 Puppet Core 무료, 그 이상은 OpenVox 또는 상용 |
+| 상황                                                    | 먼저 볼 도구             | 이유                                                            |
+|---------------------------------------------------------|--------------------------|-----------------------------------------------------------------|
+| 대상 서버에 agent를 두기 어렵다, 작은 규모로 시작       | Ansible                  | SSH만 있으면 됨, YAML                                           |
+| 수천 대에 같은 설정을 계속 유지(설정이 틀어지면 되돌림) | Puppet/OpenVox, Salt     | agent가 주기적으로 적용, 보고서                                 |
+| 이벤트에 바로 반응(로그·상태 변화 → 조치)               | Salt                     | 이벤트 버스, reactor                                            |
+| Ruby에 익숙한 팀, 기존 Chef 자산이 많음                 | Chef                     | 기존 cookbook 재사용. 19의 라이선스 키 조건 확인                |
+| 기존 Puppet 오픈소스를 쓰고 있음                        | OpenVox 또는 Puppet Core | 운영은 OpenVox 또는 상용 Puppet Core. 무료 25노드는 개발·시험용 |
 
 - 이미 Ansible을 쓰는 팀이 새 도구를 들일 이유는 주로 "agent로 계속 맞추기"가 필요할 때입니다. Ansible도 주기 실행(cron, AWX 일정)으로 비슷하게 할 수 있습니다.
 - 바꾸기 전에 라이선스·배포 조건을 운영 규모(노드 수)에 맞춰 확인합니다.
@@ -202,7 +202,7 @@ salt-call --local state.apply
 | 순서 | 확인 내용 | Puppet / OpenVox                   | Salt                                   |
 |------|-----------|------------------------------------|----------------------------------------|
 | 1    | 버전      | `puppet --version` → 8.34.0        | `salt-call --version` → 3008.5 (Argon) |
-| 2    | 문법      | `puppet parser validate`           | `state.apply test=True`                |
+| 2    | 문법      | `puppet parser validate`           | `state.apply web test=True`            |
 | 3    | 미리 보기 | `--noop`에 `(noop)` 표시           | `Result: None`                         |
 | 4    | 적용      | `--detailed-exitcodes` 종료 코드 2 | `Succeeded: 2 (changed=2)`             |
 | 5    | 멱등      | 다시 적용 종료 코드 0              | 다시 적용 `changed` 없음               |
@@ -243,6 +243,6 @@ salt-call --local state.apply
 
 **작성일**: 2026-11-27
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

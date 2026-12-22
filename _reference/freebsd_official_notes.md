@@ -38,6 +38,8 @@ sources:
 | 기본 시스템 갱신 | `freebsd-update fetch` → `freebsd-update install`, 커널 패치면 재부팅                          | Handbook updating  |
 | 기본 방화벽      | PF, IPFW, IPFILTER(IPF) 세 가지가 기본 시스템에 포함                                           | Handbook firewalls |
 
+- 2026-12-22 확인: 15.2가 2026-12-15에 출시되어 운영 판입니다(releases, 15.2R 공지). 15.2 갱신 안내는 배포 세트 설치에 `freebsd-update`, pkgbase 설치에 `pkg upgrade -r FreeBSD-base`를 씁니다(https://www.freebsd.org/releases/15.2R/upgrading/).
+
 ## 3. 검증 기록
 
 - 1차: freebsd.org releases·security 페이지와 Handbook에서 판·날짜·정책·명령을 확인했습니다.

@@ -191,7 +191,7 @@ opensnoop-bpfcc -p <pid>
 tcpconnect-bpfcc
 tcpaccept-bpfcc
 
-# 권한 상승 시도 감사
+# capability 검사 추적 (어떤 프로세스가 어떤 권한을 검사받는지)
 capable-bpfcc
 ```
 
@@ -243,6 +243,6 @@ grep CONFIG_DEBUG_INFO_BTF= /boot/config-$(uname -r)
 
 **작성일**: 2026-05-21
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

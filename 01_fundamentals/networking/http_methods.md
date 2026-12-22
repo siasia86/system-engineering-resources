@@ -734,7 +734,7 @@ Authorization: Bearer <ACCESS_TOKEN>
 - 인증된 사용자만 삭제 가능
 - 소유자 또는 관리자 권한 확인
 - 중요 리소스는 소프트 삭제 고려
-- 삭제 전 확인 단계 추가 (2단계 인증)
+- 삭제 전 확인 단계 추가 (재확인 또는 추가 인증)
 
 ### 4. CORS 설정
 ```javascript
@@ -774,7 +774,7 @@ app.post('/api/products', (req, res) => {
   const { name, price, stock } = req.body;
   
   // 필수 필드 검증
-  if (!name || !price) {
+  if (!name || price === undefined) {
     return res.status(400).json({
       error: 'name과 price는 필수입니다'
     });
@@ -930,6 +930,6 @@ Response: 500 Internal Server Error
 
 **작성일**: 2026-04-14
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

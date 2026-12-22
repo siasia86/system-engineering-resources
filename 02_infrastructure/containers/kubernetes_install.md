@@ -58,6 +58,7 @@ sudo systemctl status k3s --no-pager | head -5
 mkdir -p ~/.kube
 sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
 sudo chown $USER:$USER ~/.kube/config
+export KUBECONFIG=~/.kube/config   # k3s에 딸린 kubectl은 지정이 없으면 root 전용 k3s.yaml을 읽음
 
 kubectl get nodes
 ```
@@ -93,6 +94,8 @@ curl -sfL https://get.k3s.io | \
 
 ### 3-1. 사전 준비 (모든 노드)
 
+3절 명령은 Ubuntu·Debian(apt) 기준입니다. Rocky 등 RPM 계열은 kubeadm 설치 문서의 dnf 절차를 따릅니다.
+
 ```bash
 # swap 비활성화
 sudo swapoff -a
@@ -119,7 +122,7 @@ sudo sysctl --system
 
 ```bash
 sudo apt install containerd -y
-# Kubernetes 1.36부터 containerd 1.x는 지원되지 않음(1.35가 마지막): containerd --version이 2.0 이상인지 확인
+# containerd --version이 2.0 이상인지 확인 (1.x를 위한 kubelet의 cgroup driver 대체 동작은 Kubernetes 1.38에서 제거 예정)
 # 배포판 패키지가 1.x이면 Docker 저장소의 containerd.io 패키지나 containerd GitHub release로 2.x를 설치
 sudo mkdir -p /etc/containerd
 containerd config default | sudo tee /etc/containerd/config.toml
@@ -146,6 +149,8 @@ sudo apt-mark hold kubelet kubeadm kubectl   # 자동 업그레이드 방지
 ### 3-4. Control Plane 초기화
 
 ```bash
+# Control Plane을 나중에 늘릴(HA) 수 있으면 --control-plane-endpoint=<DNS 또는 LB 주소>:6443 도 지정
+# (이 옵션 없이 만든 클러스터는 kubeadm의 HA 전환 미지원)
 sudo kubeadm init \
     --pod-network-cidr=10.244.0.0/16 \
     --apiserver-advertise-address=10.0.1.10
@@ -167,8 +172,8 @@ sudo kubeadm join 10.0.1.10:6443 \
     --token <token> \
     --discovery-token-ca-cert-hash sha256:<hash>
 
-# 토큰 만료 시 재생성
-kubeadm token create --print-join-command
+# 토큰 만료 시 Control Plane 노드에서 재생성
+sudo kubeadm token create --print-join-command
 ```
 
 [⬆ 목차로 돌아가기](#목차)
@@ -378,7 +383,7 @@ sudo journalctl -u kubelet -f
 - k3s Requirements: [docs.k3s.io/installation/requirements](https://docs.k3s.io/installation/requirements) — ★★★☆☆
 - Kubernetes Releases (지원 버전): [kubernetes.io/releases](https://kubernetes.io/releases/) — ★★★☆☆
 - Kubernetes v1.34 블로그(containerd 1.x 지원 일정, `kubelet_cri_losing_support` 지표): [Kubernetes v1.34: Autoconfiguration for Node Cgroup Driver Goes GA](https://kubernetes.io/blog/2025/09/12/kubernetes-v1-34-cri-cgroup-driver-lookup-now-ga/) — ★★★☆☆
-- KEP-4033 (containerd 1.x 지원은 1.35까지, 1.36에서 제거): [github.com/kubernetes/enhancements](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4033-group-driver-detection-over-cri) — ★★★☆☆
+- KEP-4033 (cgroup driver 대체 동작 제거 시점, 2026-05 개정으로 1.38): [github.com/kubernetes/enhancements](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4033-group-driver-detection-over-cri) — ★★★☆☆
 
 ---
 
@@ -395,6 +400,6 @@ sudo journalctl -u kubelet -f
 
 **작성일**: 2026-05-04
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

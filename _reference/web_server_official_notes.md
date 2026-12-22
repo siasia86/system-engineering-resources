@@ -73,7 +73,7 @@ sources:
 
 ```nginx
 autoindex off;                              # 디렉토리 리스팅 차단
-location ~ /\. { deny all; }               # 숨김 파일(.htaccess 등) 차단
+location ~ /\.(?!well-known/) { deny all; } # 숨김 파일 차단(ACME용 .well-known 제외)
 location ~ \.(conf|sql|env)$ { deny all; } # 설정파일 접근 차단
 ```
 
@@ -144,12 +144,12 @@ location ~ \.(conf|sql|env)$ { deny all; } # 설정파일 접근 차단
 
 ### 보안 설정
 
-| 항목                       | 설정                       | 근거                   |
-|----------------------------|----------------------------|------------------------|
-| SSLProtocol                | all -SSLv3 -TLSv1 -TLSv1.1 | TLS 1.2+ 강제          |
-| SSLCipherSuite             | Mozilla Intermediate       | ssl-config.mozilla.org |
-| Header set X-Frame-Options | DENY                       | Clickjacking 방지      |
-| FileETag                   | None                       | inode 정보 노출 방지   |
+| 항목                       | 설정                       | 근거                                                  |
+|----------------------------|----------------------------|-------------------------------------------------------|
+| SSLProtocol                | all -SSLv3 -TLSv1 -TLSv1.1 | TLS 1.2+ 강제                                         |
+| SSLCipherSuite             | Mozilla Intermediate       | ssl-config.mozilla.org                                |
+| Header set X-Frame-Options | DENY                       | Clickjacking 방지                                     |
+| FileETag                   | None                       | ETag 비활성화. 2.4 기본값 `MTime Size`에는 inode 없음 |
 
 - 출처: https://httpd.apache.org/docs/2.4/mod/mod_ssl.html
 
