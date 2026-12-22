@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- SpannerCG 문서 3종 추가 (2026-12-22, 사용자 직접 요청 "스패너 CG (Google MCP) web 확인 및 .md 개념 문서, 설치 문서, 가이드 문서 작성"): [개념](../06_ai_tools/spannercg/spannercg_concepts.md)·[설치](../06_ai_tools/spannercg/spannercg_install.md)·[가이드](../06_ai_tools/spannercg/spannercg_guide.md)와 [검증 노트](../_reference/spannercg_official_notes.md)를 새로 씀. "CG"는 2026-12-19 소개된 Spanner Code Graph(`cloudspannerecosystem/spannercg`, npm 0.1.19)이며 Google 관리형 Spanner MCP 서버와 구분함. 공식 블로그·codelab·문서·가격표와 v0.1.19 소스를 대조했고 설치·색인·MCP 연결은 실행하지 않음
 - OpenBao 설치 문서 시험 범위 갱신 (2026-12-22, 사용자 "반영하기"): [설치 가이드](../04_security/hardening/openbao_install.md) 첫머리 안내를 설치 스크립트의 추가 시험 결과에 맞춤. 설치·기동 Rocky Linux 9.8·10.2와 Ubuntu 22.04·24.04·26.04, 방화벽 허용·차단 접속 Ubuntu 24.04·Rocky 10.2, SELinux Enforcing Rocky 9.8(AVC 거부 0건, 전용 정책 격리는 아님). Debian·Fedora·RHEL과 7절 이후는 미시험. 근거는 다른 저장소의 검증 기록 대조이며 이 세션이 VM에서 실행한 것은 아님
 - 변경 이력의 내부망 주소 값 가림 (2026-12-22, 사용자 결정 "자리표시로 바꾸기"): 2026-11-09 D5 기록에 적혀 있던 바꾸기 전 주소 값을 `<내부 대역>`·`<내부 주소>`로 바꿈. 추적 파일의 다른 위치에는 없음. Git 이력에는 남음
 - REV-03 전체 문서 3회 검토 (2026-12-22, 사용자 직접 요청 "전체 문서 3회 review"): `.md` 785개를 묶음으로 나눠 하위 에이전트가 읽고 수정안을 내면 이 세션이 반영. 1회 명령·사실 정확성(`673ae55`, 1,068건), 2회 일관성·구조·공개 범위·한국어(`d67afeb`, 약 890건), 3회 앞선 수정 재검증과 처음 읽는 사람 관점(`ef5e600`, 521건). 확신이 낮은 수정안은 바뀌는 부분을 훑고, 보안 권고·출시일·지원 일정 일부는 1차 자료로 확인. 근거가 약한 시험 가격·임계치 수정 8건은 제외. 검사: 링크 3,674개 깨짐 0, 스타일·헤딩 0건, gitleaks 통과. 문서의 명령은 실행하지 않았고, 3회 수정분은 기계 검사(코드 블록 문법 비교 포함)만 함

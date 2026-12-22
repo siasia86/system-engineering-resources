@@ -12,6 +12,7 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 | [gemini/](./gemini/)                   | Gemini 개념·모델·CLI·API                                                         | 4       |
 | [kiro/](./kiro/)                       | Kiro CLI 명령·설정·모델·lock                                                     | 3       |
 | [jev/](./jev/)                         | Jev 개념과 사용                                                                  | 2       |
+| [spannercg/](./spannercg/)             | Google SpannerCG(code graph MCP) 개념·설치·가이드                                | 3       |
 | [agent_workspace/](./agent_workspace/) | herdr·Orca·Zed·Paseo·T3 Code·opencode 도구별 안내                                | 6       |
 | [game_skills/](./game_skills/)         | 게임 제작 agent skill·MCP 조사                                                   | 7       |
 
@@ -29,6 +30,7 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 - [agent_skills_cross_tool_portability.md](./agent_skills_cross_tool_portability.md) — 같은 skill을 Claude Code·Codex·Gemini CLI에서 함께 쓰기(경로, frontmatter 호환, 공통 배치, MCP 배포)
 - [mcp_protocol_guide.md](./mcp_protocol_guide.md) — MCP 구조·전송·인증·보안 점검
 - [mcp_gateway_guide.md](./mcp_gateway_guide.md) — MCP gateway 구성 방식·사양 요구·오픈소스와 관리형 비교·운영 점검
+- spannercg/: [개념](./spannercg/spannercg_concepts.md), [설치](./spannercg/spannercg_install.md), [가이드](./spannercg/spannercg_guide.md) — 코드 그래프를 Spanner에 두고 MCP로 조회하는 SpannerCG
 - [ai_generated_infra_code_review.md](./ai_generated_infra_code_review.md) — AI가 만든 인프라 코드의 자동 검사와 사람 검토 기준
 - [claude/claude_code_concepts.md](./claude/claude_code_concepts.md) — Claude Code 구성 요소, 사용 환경, 권한 모드, 계정과 비용
 - [claude/claude_code_cli_linux_guide.md](./claude/claude_code_cli_linux_guide.md) — Claude Code Linux 설치·인증·권한 규칙·비대화형 실행
@@ -73,6 +75,6 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 
 **작성일**: 2026-12-08
 
-**마지막 업데이트**: 2026-12-14
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.
