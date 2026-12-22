@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- 옮김 기록 `backup_tools_comparison.md` 행 닫음 (2026-12-22, 사용자 결정 "링크 고치기"): 비공개 저장소 문서의 옛 경로 링크 2건을 그 저장소에서 새 경로로 고치고 [옮김 기록](MOVED.md) 행을 정리됨으로 바꿈. [TODO](TODO.md)의 결정 행 삭제
 - 관리 기록 정리 (2026-12-22, 05 총괄 요청): [옮김 기록](MOVED.md)의 `tcpdump_examples.md` 행을 정리됨으로 닫고 `backup_tools_comparison.md` 행은 옛 링크 2건이 있어 열어 둠. [인계](HANDOFF.md)의 기준·최근 완료·대기 결정·승인 범위를 현재 상태로 고치고, [TODO](TODO.md)에 결정 1건과 대기 1건을 더하고, [적용 기록](APPLICATION.md)에 지침 병합과 검사 설정 교체를 추가. 지침 변경과 파일 삭제는 없음
 - 검사 설정 공통 허용식 교체 (2026-12-22, `d4e94b2`): `.gitleaks.toml`의 공통 구간 9개 식을 공통 원본의 12개 전체 일치 식으로 바꿔, 자리표시자를 일부로 포함한 값이 통과하지 않게 함. 현장 구간은 그대로. gitleaks 8.30.1 이력 12건(교체 전과 같음)·현재 파일 0건, CI 성공
 - SpannerCG 문서 3종 추가 (2026-12-22, 사용자 직접 요청 "스패너 CG (Google MCP) web 확인 및 .md 개념 문서, 설치 문서, 가이드 문서 작성"): [개념](../06_ai_tools/spannercg/spannercg_concepts.md)·[설치](../06_ai_tools/spannercg/spannercg_install.md)·[가이드](../06_ai_tools/spannercg/spannercg_guide.md)와 [검증 노트](../_reference/spannercg_official_notes.md)를 새로 씀. "CG"는 2026-12-19 소개된 Spanner Code Graph(`cloudspannerecosystem/spannercg`, npm 0.1.19)이며 Google 관리형 Spanner MCP 서버와 구분함. 공식 블로그·codelab·문서·가격표와 v0.1.19 소스를 대조했고 설치·색인·MCP 연결은 실행하지 않음
