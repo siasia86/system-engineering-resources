@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- STR-01 옛 자리 안내 삭제 (2026-12-22, 사용자 승인): 관찰 유예가 끝나고 다른 저장소의 현행 링크가 0건이라 `06_career/README.md`를 지움. [옮김 기록](MOVED.md) 두 행을 정리됨으로 닫고 [삭제 기록](REMOVED.md)에 복원 명령을 추가, [TODO](TODO.md)의 STR-01 행 삭제
 - TODO·인계 정리 (2026-12-21, 05 총괄 요청 "TODO·PLAN 정리와 남은 작업 진행"): [인계](HANDOFF.md) 진행 중 행의 끝난 REV-01 경과를 지우고 최근 완료만 남김. 다음 기한 행에서 지난 관찰 유예 2건(2026-12-16·12-17) 삭제. [TODO](TODO.md)의 STR-01을 외부 참조 확인 결과(현행 링크 0건)와 함께 사용자 승인 대기로 바꾸고, 답 기록이 없는 REV-01 3번 상단 안내 결정을 대기 행으로 옮김. PLAN은 끝난 항목이 이미 7절 표로 줄어 있어 바꾸지 않음
 - OpenBao 설치 문서 시험 결과 반영 (2026-12-21): 같은 절차를 자동화한 설치 스크립트가 Rocky Linux 10.2·Ubuntu 26.04 시험 VM에서 설치·기동·`bao status`까지 통과한 결과(다른 세션 보고와 그 저장소 검증 기록 대조)를 [설치 가이드](../04_security/hardening/openbao_install.md) 첫머리 안내에 반영하고, 준비물에 최소 설치에서 없던 gpg·openssl 설치 명령을 더함. 7절 이후와 SAN 없는 인증서의 실패는 여전히 미실행
 - OpenBao 개념·설치 문서 추가 (2026-12-21, 사용자 요청 "개념 문서도 추가하고, 초보가 따라하는 install 문서 작성"): [OpenBao 개념](../04_security/hardening/openbao_concepts.md)(Storage·Seal·OCI 플러그인·Namespaces·선언형 구성·Token)과 [OpenBao 설치 가이드](../04_security/hardening/openbao_install.md)(v2.7.4 deb·rpm 받기와 체크섬·GPG 검증, 패키지 설치, SAN 있는 TLS 인증서, 서비스 시작, 초기화·Unseal, 첫 Secret, root token 폐기, 문제 해결, 제거)를 새로 씀. 패키지 구성은 v2.7.4 `.release/` 원본(nfpm·설정·systemd unit·설치 스크립트)과 대조했고 설치 명령은 실행하지 않음. 패키지 기본 저장소가 PebbleDB(v2.7.0+)인 것을 확인해 [OpenBao 가이드](../04_security/hardening/openbao_guide.md)의 "Raft와 PostgreSQL만 남음"을 정정하고 [검증 노트](../_reference/openbao_official_notes.md)에 패키지 구성 절을 더함
@@ -1314,6 +1315,6 @@
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-21
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.

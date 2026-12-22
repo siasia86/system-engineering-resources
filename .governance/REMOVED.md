@@ -8,11 +8,12 @@ Git에서 추적하던 파일을 지운 기록입니다. 지운 파일은 아래
 | `TODO.md`·`PLAN.md`·`CHANGELOG.md`(루트)             | 3       | 2026-10-27            | MAIN-20261027-05 | `.governance/`로 옮긴 뒤 둔 이전 위치 연결 안내([옮김 기록](MOVED.md))                               | `fd488d4`     | `git checkout fd488d4 -- TODO.md PLAN.md CHANGELOG.md`                         |
 | `TODO2.md`(루트)                                     | 1       | 2026-08~2026-10       | —                | 31·00·30·51 저장소 구조와 governance 공급 설계 과제(미착수 작업 목록)                                | `e773983`     | `git checkout e773983 -- TODO2.md`                                             |
 | `06_ai_tools/claude/claude_skills_catalog.md`        | 1       | 2026-10-15~2026-12-08 | PRIV-01          | 작성 환경의 개인 스킬 16개 목록과 운영 절차가 들어 있어 비공개 저장소로 이동(2026-12-09 사용자 결정) | `8c47c30`     | `git checkout 8c47c30 -- 06_ai_tools/claude/claude_skills_catalog.md`          |
+| `06_career/README.md`                                | 1       | 2026-12-08~2026-12-20 | STR-01           | `06_ai_tools/`·`09_career/`로 옮긴 뒤 둔 옛 자리 안내([옮김 기록](MOVED.md), 2026-12-22 사용자 승인) | `69e5a2e`     | `git checkout 69e5a2e -- 06_career/README.md`                                  |
 
 ---
 
 **작성일**: 2026-11-13
 
-**마지막 업데이트**: 2026-12-09
+**마지막 업데이트**: 2026-12-22
 
 © 2026 siasia86. Licensed under CC BY 4.0.
