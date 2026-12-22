@@ -7,15 +7,18 @@ useDefault = true
 [[allowlists]]
 description = "documented placeholders only"
 regexes = [
-    '''Secureuser123''',
-    '''SecurePassword123''',
-    '''SecureKey123''',
-    '''SecureToken123''',
-    '''SecureDbName123''',
-    '''user@example\.com''',
-    '''192\.0\.2\.\d+''',
-    '''198\.51\.100\.\d+''',
-    '''203\.0\.113\.\d+''',
+    '''^SecurePassword123$''',
+    '''^SecureKey123$''',
+    '''^SecureToken123$''',
+    '''^Secureuser123$''',
+    '''^SecureDbName123$''',
+    '''^(?:admin|elastic|Secureuser123):SecurePassword123$''',
+    '''^"(?:admin|elastic|Secureuser123):SecurePassword123"$''',
+    '''^'(?:admin|elastic|Secureuser123):SecurePassword123'$''',
+    '''^user@example\.com$''',
+    '''^192\.0\.2\.\d+$''',
+    '''^198\.51\.100\.\d+$''',
+    '''^203\.0\.113\.\d+$''',
 ]
 
 # BEGIN CONSUMER LOCAL
