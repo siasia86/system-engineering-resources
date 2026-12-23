@@ -7,7 +7,7 @@
 | 디렉터리                             | 설명                                                                                                                                            | 문서 수 |
 |--------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|---------|
 | [containers/](./containers/)         | 컨테이너 — Docker, Compose, Swarm, Dockerfile, Podman, 런타임, Kubernetes, Helm, 관리형·메시 비교                                               | 21      |
-| [cicd/](./cicd/)                     | CI/CD — ArgoCD, FluxCD, Ansible, Jenkins, GitHub Actions, GitLab CI, Airflow                                                                    | 25      |
+| [cicd/](./cicd/)                     | CI/CD — ArgoCD, FluxCD, Ansible, Jenkins, GitHub Actions, GitLab CI, Airflow                                                                    | 28      |
 | [iac/](./iac/)                       | Infrastructure as Code — Ansible, Terraform, Pulumi, CDK, SOPS, 설정 관리 비교                                                                  | 20      |
 | [monitoring/](./monitoring/)         | 모니터링 — Prometheus, Grafana, Zabbix, OpenTelemetry, Jaeger, 시스템 메트릭                                                                    | 13      |
 | [cloud_aws/](./cloud_aws/)           | AWS 클라우드 — 개요, 약어·이름 규칙, 리전 코드, 사업자·서버리스·PaaS 비교, VPC, VPC Endpoint, S3, S3 암호화, Network Firewall, CloudWatch, 백업 | 21      |
@@ -45,6 +45,6 @@
 
 **작성일**: 2026-07-07
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 © 2026 siasia86. Licensed under CC BY 4.0.

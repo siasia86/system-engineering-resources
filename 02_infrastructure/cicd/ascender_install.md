@@ -9,7 +9,8 @@ Ascender(AWX를 바탕으로 만든 Ansible 웹 UI·API)를 Linux 서버 한 대
 > - 같은 구성(k3s 단일 노드, 고친 Operator 이미지, PostgreSQL 18, Traefik 443)은 Ubuntu 24.04 VM(4 vCPU·8GB)에서 한 번 설치에 성공한 관찰이 있습니다. 이 문서의 명령을 그대로 실행해 확인한 것은 아니므로 버려도 되는 시험 VM에서 먼저 따라 합니다.
 > - 같은 시험에서 재부팅 뒤 34초 만에 API가 응답하고 작업 1건이 성공한 것(한 번), `AscenderBackup`이 약 1분에 끝나고 서버 밖 사본의 SHA-256과 DB 목록이 맞은 것을 관찰했습니다.
 > - 같은 시험에서 네임스페이스를 지운 뒤 백업으로 되살리는 복원이 한 번 성공한 것을 관찰했습니다([9절 복원](#복원)). 이 시험은 [4절](#4-operator-이미지-고치기)의 두 수정을 모두 넣은 이미지로 했습니다.
-> - 확인하지 않음: 브라우저 로그인, 다른 클러스터로의 복원, 업그레이드
+> - 같은 시험 환경에서 브라우저로 관리자 로그인이 되는 것을 확인했습니다(2026-12-23).
+> - 확인하지 않음: 다른 클러스터로의 복원, 다른 판으로 업그레이드
 
 ## 목차
 
@@ -220,7 +221,7 @@ sudo k3s kubectl apply -f ascender.yaml
 | `admin_user`                | 생략하면 `admin`                                                                     |
 | `extra_settings`            | `CSRF_TRUSTED_ORIGINS`에 브라우저로 접속할 `https` 주소를 넣음                       |
 
-`CSRF_TRUSTED_ORIGINS`를 넣는 이유: TLS를 Traefik에서 끝내면 Ascender는 요청을 HTTP로 보는데, 25.7.1 기본값에는 프록시의 HTTPS 표시를 믿는 설정(`SECURE_PROXY_SSL_HEADER`)이 없고 신뢰 출처 목록도 비어 있습니다. 이 상태에서는 브라우저의 로그인 같은 `POST`가 CSRF 검사에서 거부될 수 있습니다. 소스와 Django 문서로 판단한 것이며 브라우저로 확인하지는 않았습니다. 공식 설치 프로그램도 이 값을 넣습니다. 접속 이름을 바꾸면 함께 바꿉니다.
+`CSRF_TRUSTED_ORIGINS`를 넣는 이유: TLS를 Traefik에서 끝내면 Ascender는 요청을 HTTP로 보는데, 25.7.1 기본값에는 프록시의 HTTPS 표시를 믿는 설정(`SECURE_PROXY_SSL_HEADER`)이 없고 신뢰 출처 목록도 비어 있습니다. 이 상태에서는 브라우저의 로그인 같은 `POST`가 CSRF 검사에서 거부될 수 있습니다. 소스와 Django 문서로 판단해 넣은 값이며, 이 값이 없을 때 로그인이 거부되는지는 시험하지 않았습니다. 공식 설치 프로그램도 이 값을 넣습니다. 접속 이름을 바꾸면 함께 바꿉니다.
 
 진행은 Operator 로그로 봅니다. 처음에는 이미지를 받느라 몇 분 걸립니다.
 
@@ -382,6 +383,6 @@ CIQ의 [ascender-install](https://github.com/ctrliq/ascender-install)은 설정 
 
 **작성일**: 2026-12-22
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 © 2026 siasia86. Licensed under CC BY 4.0.

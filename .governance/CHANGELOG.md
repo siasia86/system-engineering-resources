@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- Ascender 개념·가이드 분리 (2026-12-23, 사용자 직접 요청): [개념](../02_infrastructure/cicd/ascender_concepts.md)을 새로 쓰고 [가이드](../02_infrastructure/cicd/ascender_guide.md)를 첫 작업·API 실행·권한·승인·비밀값·운영·문제 해결 순서로 다시 씀. 예제 playbook은 문법 검사와 localhost 실행, API 경로는 25.7.1 소스로 확인함. 요청 세션이 알린 브라우저 관리자 로그인 확인을 [설치](../02_infrastructure/cicd/ascender_install.md)와 검증 노트에 반영
 - OpenBao 가이드에 용도별 활용 절 추가 (2026-12-23, 사용자 직접 요청): [OpenBao 가이드](../04_security/hardening/openbao_guide.md) 10절에 일반 인프라와 게임 서비스 용도, 넣지 않거나 주의할 것, 더 챙길 것, 도입 순서를 넣고 뒤 절 번호를 11~13으로 바꿈([Ascender 가이드](../02_infrastructure/cicd/ascender_guide.md)의 링크 1곳 수정). 내장 DB plugin 목록과 코드 서명 키의 하드웨어 보관 요건은 공식 원문으로 확인했고 구성은 실행하지 않음
 - 인프라 민감 정보 관리 문서 추가 (2026-12-23, 사용자 직접 요청): [새 문서](../04_security/hardening/infra_secrets_management.md)는 도구 사용법을 기존 문서에 맡기고 대상별 보관 기준, SSH CA, Docker·Vagrant·인증서, 중앙 저장소 도입 때 따라오는 일, 유출 대응을 정리함. SSH CA 서명과 Docker build secret은 로컬에서 실행 확인, OpenBao·Vagrant·Docker context는 공식 문서 근거이며 미실행
 - TLS 인증서 자동화 문서 (2026-12-23, 사용자 직접 요청): [TLS 인증서 자동화 가이드](../02_infrastructure/web_server/tls_cert_automation_guide.md)를 새로 씀(방식 선택, Let's Encrypt DNS-01, Apache·nginx 배포 스크립트 2개, 구매 인증서, CA 혼용과 CAA). 스크립트는 `nginx:1.30` 컨테이너에서 시험했고 certbot 발급·SSH 배포는 실행하지 않음. [근거 노트](../_reference/tls_cert_lifecycle_official_notes.md)와 만료 감시 가이드의 연결을 갱신
