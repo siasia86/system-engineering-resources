@@ -3,6 +3,8 @@
 
 HashiCorp Vault의 구성요소와 Secret 수명주기는 [HashiCorp Vault 개념](hashicorp_vault_concepts.md)에서 별도로 설명합니다. 암호화·해싱의 차이와 키 관리 원칙은 [암호화와 해싱 개념](encryption_hashing_concepts.md)에 있습니다.
 
+무엇을 어디에 둘지부터 정하려면 [인프라 민감 정보 관리](infra_secrets_management.md)를 먼저 봅니다.
+
 ## 목차
 
 | 섹션                                                                                                                               |
@@ -403,6 +405,6 @@ chmod +x .git/hooks/pre-commit
 
 **작성일**: 2026-05-03
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 © 2026 siasia86. Licensed under CC BY 4.0.

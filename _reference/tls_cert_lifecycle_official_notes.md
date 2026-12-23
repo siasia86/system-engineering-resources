@@ -6,7 +6,7 @@ tags:
   - certificate
   - monitoring
   - acme
-last_checked: 2026-11-09
+last_checked: 2026-12-23
 sources:
   - https://github.com/cabforum/servercert/blob/main/docs/BR.md
   - https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/
@@ -24,6 +24,14 @@ sources:
   - https://github.com/cert-manager/cert-manager/blob/v1.21.3/internal/collectors/certificate_collector.go
   - https://docs.aws.amazon.com/acm/latest/userguide/supported-events.html
   - https://docs.aws.amazon.com/acm/latest/userguide/cloudwatch-metrics.html
+  - https://eff-certbot.readthedocs.io/en/stable/using.html
+  - https://letsencrypt.org/docs/challenge-types/
+  - https://letsencrypt.org/docs/rate-limits/
+  - https://letsencrypt.org/docs/caa/
+  - https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/specifying-conditions-route53.html
+  - https://github.com/certbot/certbot/tree/main/certbot-dns-route53
+  - https://github.com/acmesh-official/acme.sh/wiki/DNS-alias-mode
+  - https://support.sectigo.com/Com_KnowledgeDetailPage?Id=kA01N000000zFMO
 ---
 
 # TLS Certificate Lifecycle Official Notes
@@ -66,3 +74,12 @@ TLS Baseline Requirements v2.3.1(2026-10-04) 원문 6.3.2·4.2.1 표를 직접 �
 - 가이드 4절 스크립트를 스크래치 폴더의 임시 CA·인증서(25·20·3일)와 localhost `openssl s_server`로 시험했습니다. 정상·경고·위험, 호스트 이름 불일치(`62 (hostname mismatch)`), 사내 CA 미지정(`21 (unable to verify the first certificate)`), 연결 실패가 의도대로 판정되었고 종료 코드는 최악 결과(2)와 정상(0)이 맞았습니다.
 - `openssl x509 -checkend`는 기간 안 만료면 1, 아니면 0을 반환했습니다. 지문 비교와 체인 출력 명령도 같은 환경에서 동작했습니다.
 - STARTTLS 대상, blackbox_exporter·Zabbix·cert-manager·ACM 설정과 알림 규칙은 실행하지 않았습니다.
+
+## 6. 발급 자동화와 CAA (확인일: 2026-12-23)
+
+- certbot: `renewal-hooks/deploy`의 실행 파일은 3.2.0부터 모든 하위 명령에서 실행되고, 그 전에는 `renew`에서만 실행됩니다. hook에는 `RENEWED_LINEAGE`가 전달됩니다.
+- Let's Encrypt: DNS API의 전체 권한을 웹 서버에 두지 말고 좁은 권한이나 별도 검증 서버를 쓰라고 안내합니다. 등록 도메인당 7일 50장이며 ARI 갱신은 제한에서 빠집니다.
+- Route 53: `route53:ChangeResourceRecordSetsRecordTypes`·`...NormalizedRecordNames` 조건 키로 변경 범위를 좁힐 수 있습니다. certbot-dns-route53은 `ListHostedZones`·`GetChange`·`ChangeResourceRecordSets`를 요구합니다.
+- acme.sh는 `--challenge-alias`로 CNAME 위임 검증을 지원합니다. certbot 플러그인의 CNAME 지원은 확인하지 않았습니다.
+- CAA: Let's Encrypt는 `letsencrypt.org`, Sectigo는 `sectigo.com`(`trust-provider.com`·`usertrust.com`도 인정, `comodo.com`·`comodoca.com`은 과도기 값). Sectigo 값은 지원 문서와 CP/CPS 검색 결과로 확인했습니다.
+- 배포 스크립트는 `nginx:1.30`(1.30.7) 컨테이너에서 시험했고 certbot 발급·SSH 배포는 실행하지 않았습니다.

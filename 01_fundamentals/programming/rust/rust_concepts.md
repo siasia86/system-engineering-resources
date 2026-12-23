@@ -66,9 +66,139 @@ Linux 커널 문서에도 Rust 항목이 따로 있어, 커널의 일부를 Rust
                     +-------------------------------+
 ```
 
-- 타입 검사와 빌림 검사(borrow check)를 통과하지 못하면 실행 파일이 만들어지지 않습니다.
-- 결과물은 대상 플랫폼의 기계어입니다. 실행하는 쪽에 Rust를 설치하지 않아도 됩니다. 다만 Linux 기본 대상(`*-linux-gnu`)의 실행 파일은 glibc에 의존합니다([가이드 5절](rust_guide.md#5-배포)).
-- 컴파일이 일을 많이 하는 만큼 빌드 시간은 긴 편입니다. 개발 중에는 `cargo check`로 검사만 해서 시간을 줄입니다.
+| 단계             | 하는 일                                 | 여기서 걸리는 오류 예          |
+|------------------|-----------------------------------------|--------------------------------|
+| 1. parse         | 글자를 읽어 문법 구조(트리)로 바꿈      | 세미콜론이나 괄호 누락         |
+| 2. type check    | 값의 타입이 맞는지 확인                 | 숫자 자리에 문자열을 넣음      |
+| 3. borrow check  | 소유권과 빌림 규칙을 지켰는지 확인      | 소유권을 넘긴 변수를 다시 사용 |
+| 4. LLVM code gen | CPU가 이해하는 기계어로 번역하고 최적화 | 거의 없음                      |
+| 5. link          | 번역된 조각과 라이브러리를 하나로 묶음  | 필요한 라이브러리를 찾지 못함  |
+
+그림과 표는 흐름을 이해하기 위한 요약입니다. 실제 컴파일러는 매크로 확장과 이름 해석을 하고, `HIR`·`MIR`이라는 중간 표현을 거치며 위 검사를 진행합니다. 앞 단계의 오류가 있으면 뒤 단계의 오류는 아직 보이지 않을 수 있으므로, 하나를 고치면 새 오류가 나오는 일이 자연스럽습니다.
+
+### main.rs: 소스 파일
+
+사람이 작성한 텍스트 파일입니다. 컴퓨터의 CPU는 이 글자를 바로 실행하지 못합니다. 보통은 `cargo build`가 컴파일러 `rustc`를 불러 주며, 파일 하나라면 `rustc main.rs`로 직접 부를 수도 있습니다.
+
+### 1. parse: 문법 읽기
+
+글자를 `let`, `a`, `=`, `1` 같은 낱말(token)로 자른 뒤, 낱말의 관계를 나타내는 트리(AST, 추상 구문 트리)를 만듭니다. 이 단계는 뜻을 따지지 않고 문장의 모양이 문법에 맞는지만 봅니다.
+
+```rust
+fn main() {
+    let a = 1
+    let b = 2;
+}
+```
+
+```text
+error: expected `;`, found keyword `let`
+ --> main.rs:2:14
+  |
+2 |     let a = 1
+  |              ^ help: add `;` here
+3 |     let b = 2;
+  |     --- unexpected token
+```
+
+### 2. type check: 타입 확인
+
+각 값의 타입을 정하고, 정해진 타입끼리 맞는지 확인합니다. `let total = 5;`처럼 타입을 적지 않아도 컴파일러가 쓰임새를 보고 추론합니다. 어떤 타입이 어떤 동작(trait)을 제공하는지도 여기서 확인합니다.
+
+```rust
+fn main() {
+    let count: i32 = "3";
+}
+```
+
+```text
+error[E0308]: mismatched types
+ --> main.rs:2:22
+  |
+2 |     let count: i32 = "3";
+  |                ---   ^^^ expected `i32`, found `&str`
+  |                |
+  |                expected due to this
+```
+
+Rust는 문자열을 숫자로 알아서 바꾸지 않습니다. 바꾸려면 `"3".parse::<i32>()`처럼 코드로 적고, 실패할 수 있으므로 결과를 처리합니다.
+
+### 3. borrow check: 소유권과 빌림 확인
+
+코드를 실행 순서가 드러나는 중간 표현(`MIR`)으로 바꾼 뒤, 값이 어디로 옮겨졌고 어디에서 빌려 쓰는지를 따라갑니다. 이미 넘겨준 값을 다시 쓰거나, 읽는 중인 값을 고치면 거부합니다. 컴파일할 때만 하는 검사라 실행 속도에는 비용이 없습니다.
+
+```rust
+fn main() {
+    let a = String::from("hi");
+    let b = a;               // 소유권이 b로 옮겨짐
+    println!("{a} {b}");     // a는 더 쓸 수 없음
+}
+```
+
+```text
+error[E0382]: borrow of moved value: `a`
+ --> main.rs:4:16
+  |
+2 |     let a = String::from("hi");
+  |         - move occurs because `a` has type `String`, which does not implement the `Copy` trait
+3 |     let b = a;
+  |             - value moved here
+4 |     println!("{a} {b}");
+  |                ^ value borrowed here after move
+```
+
+원리는 [4절](#4-안전성의-원리)과 [소유권과 빌림](rust_ownership_borrowing.md)에서 설명합니다.
+
+### 4. LLVM code gen: 기계어 만들기
+
+여기까지 통과한 코드를 `LLVM IR`이라는 낮은 수준의 표현으로 바꾸고, LLVM이 최적화해 대상 CPU의 기계어(object 파일)를 만듭니다. LLVM은 C·C++ 컴파일러인 Clang도 쓰는 컴파일 도구 모음입니다.
+
+- 제네릭 코드는 실제로 쓰인 타입마다 따로 만들어집니다(단형화, monomorphization). 실행은 빠르지만 빌드 시간과 파일 크기가 늘 수 있습니다.
+- `cargo build`는 최적화를 거의 하지 않아 빨리 끝나고, `cargo build --release`는 오래 걸리는 대신 실행이 빠른 코드를 만듭니다.
+- 코드의 잘못은 대부분 앞 단계에서 걸립니다. 여기서 `internal compiler error`가 나오면 컴파일러 결함일 가능성이 큽니다.
+
+### 5. link: 하나로 묶기
+
+object 파일과 표준 라이브러리, 외부 라이브러리를 묶어 실행 파일 하나를 만듭니다. 이 작업은 링커가 하며, Linux에서는 `rustc`가 `cc`를 불러 링커를 실행합니다. 그래서 C 컴파일러가 없는 시스템에서는 ``error: linker `cc` not found``가 납니다([설치 가이드 12절](rust_install.md#12-문제-해결)).
+
+이름만 선언하고 실제 코드는 어디에도 없는 함수를 부르면, 앞의 검사는 모두 통과하고 여기서 실패합니다.
+
+```rust
+unsafe extern "C" {
+    fn not_there() -> i32;
+}
+
+fn main() {
+    println!("{}", unsafe { not_there() });
+}
+```
+
+```text
+error: linking with `cc` failed: exit status: 1
+  |
+  = note: rust-lld: error: undefined symbol: not_there
+```
+
+### binary: 실행 파일
+
+결과물은 대상 플랫폼의 기계어입니다. 실행하는 쪽에 Rust를 설치하지 않아도 됩니다. 다만 Linux 기본 대상(`*-linux-gnu`)의 실행 파일은 glibc에 의존하며([가이드 5절](rust_guide.md#5-배포)), 다른 OS나 CPU에서는 그대로 실행되지 않습니다.
+
+### 직접 확인하기
+
+`--emit`을 주면 중간 산출물을 파일로 남깁니다.
+
+```bash
+rustc --edition 2024 -O --emit=mir,llvm-ir,obj,link main.rs
+```
+
+| 파일       | 내용                       |
+|------------|----------------------------|
+| `main.mir` | 빌림 검사에 쓰는 중간 표현 |
+| `main.ll`  | LLVM IR                    |
+| `main.o`   | 링크하기 전의 기계어       |
+| `main`     | 실행 파일                  |
+
+컴파일이 여러 일을 하므로 빌드 시간은 긴 편입니다. 개발 중에는 `cargo check`를 쓰면 1~3단계의 검사만 하고 4·5단계를 건너뛰어 빠릅니다. 대신 위의 링크 오류처럼 뒤 단계에서만 나오는 오류는 `cargo build`를 해야 보입니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -233,6 +363,7 @@ fn main() {
 - Rust 공식 사이트: [rust-lang.org](https://rust-lang.org/) — ★★★☆☆
 - The Rust Programming Language: [doc.rust-lang.org/book](https://doc.rust-lang.org/book/) — ★★★☆☆
 - Edition Guide: [doc.rust-lang.org/edition-guide](https://doc.rust-lang.org/edition-guide/editions/) — ★★★☆☆
+- 컴파일 단계: [Rust Compiler Development Guide](https://rustc-dev-guide.rust-lang.org/overview.html) — ★★★☆☆
 - 릴리스 채널: [Book appendix G](https://doc.rust-lang.org/book/appendix-07-nightly-rust.html) — ★★★☆☆
 - Linux 커널의 Rust 문서: [docs.kernel.org/rust](https://docs.kernel.org/rust/index.html) — ★★☆☆☆
 

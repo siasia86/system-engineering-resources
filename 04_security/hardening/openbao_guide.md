@@ -3,13 +3,14 @@
 
 ## 목차
 
-| 단계 | 섹션                                                                                                                                   |
-|------|----------------------------------------------------------------------------------------------------------------------------------------|
-| 기본 | [1. 개요](#1-개요) / [2. Vault와의 관계](#2-vault와의-관계)                                                                            |
-| 비교 | [3. Vault와 달라진 점](#3-vault와-달라진-점) / [4. 호환성](#4-호환성)                                                                  |
-| 구성 | [5. 설치](#5-설치) / [6. Storage와 Seal 선택](#6-storage와-seal-선택) / [7. 빠른 시작](#7-빠른-시작)                                   |
-| 운영 | [8. Vault에서 옮기기](#8-vault에서-옮기기) / [9. 도입 판단 기준](#9-도입-판단-기준) / [10. 운영에서 확인할 것](#10-운영에서-확인할-것) |
-| 참고 | [11. 관련 문서](#11-관련-문서) / [12. 용어 정리](#12-용어-정리)                                                                        |
+| 단계 | 섹션                                                                                                 |
+|------|------------------------------------------------------------------------------------------------------|
+| 기본 | [1. 개요](#1-개요) / [2. Vault와의 관계](#2-vault와의-관계)                                          |
+| 비교 | [3. Vault와 달라진 점](#3-vault와-달라진-점) / [4. 호환성](#4-호환성)                                |
+| 구성 | [5. 설치](#5-설치) / [6. Storage와 Seal 선택](#6-storage와-seal-선택) / [7. 빠른 시작](#7-빠른-시작) |
+| 운영 | [8. Vault에서 옮기기](#8-vault에서-옮기기) / [9. 도입 판단 기준](#9-도입-판단-기준)                  |
+| 활용 | [10. 용도별 활용](#10-용도별-활용) / [11. 운영에서 확인할 것](#11-운영에서-확인할-것)                |
+| 참고 | [12. 관련 문서](#12-관련-문서) / [13. 용어 정리](#13-용어-정리)                                      |
 
 ---
 
@@ -247,7 +248,70 @@ read -rsp 'Password: ' PW; echo; printf '%s' "$PW" | bao write auth/userpass/use
 
 ---
 
-## 10. 운영에서 확인할 것
+## 10. 용도별 활용
+
+어디에 OpenBao를 쓸지 용도별로 정리합니다. 도구를 고르는 기준 전반은 [인프라 민감 정보 관리](infra_secrets_management.md)를 봅니다. 이 절의 구성은 실행해 확인하지 않았습니다.
+
+### 일반 인프라
+
+| 용도                        | 적합성      | 방법                                               |
+|-----------------------------|-------------|----------------------------------------------------|
+| Ansible의 비밀번호·토큰     | 잘 맞음     | KV에 두고 실행할 때 AppRole로 조회                 |
+| Ansible의 SSH 접속 키       | 잘 맞음     | 키를 보관하기보다 SSH secrets engine으로 짧게 서명 |
+| Docker 배포 비밀값·registry | 맞음        | CI나 OpenBao Agent가 실행 시점에 주입              |
+| Docker 원격 접속            | 저장 불필요 | SSH context를 쓰고 SSH 방식으로 관리               |
+| Vagrant                     | 거의 불필요 | 로컬 VM은 장비마다 키를 자동 생성                  |
+| 구매한 SSL 인증서 보관      | 맞음        | KV에 두고 접근 권한과 감사 로그 적용               |
+| 사내 SSL 인증서             | 잘 맞음     | 보관이 아니라 PKI secrets engine으로 발급·갱신     |
+
+### 게임 서비스
+
+| 용도                  | 예                                                                                         | 방법                                    |
+|-----------------------|--------------------------------------------------------------------------------------------|-----------------------------------------|
+| 플랫폼·스토어 키      | Steam publisher Web API 키, Google Play 서비스 계정, App Store Connect `.p8`, 결제 검증 키 | KV, 타이틀별 권한 분리, 감사 로그       |
+| 게임 DB 계정          | 운영자·DBA의 임시 접속, 서버용 계정                                                        | database secrets engine의 만료 계정     |
+| 게임 서버 설정 비밀값 | DB 접속 문자열, 서버 간 인증 키, 운영툴 API 키                                             | 배포·기동 때 OpenBao Agent로 주입       |
+| 외부 연동 토큰        | 푸시(FCM·APNs), CDN 갱신, 안티치트, 분석, 알림 webhook                                     | KV, 교체 담당자 지정                    |
+| 빌드·패치 서명        | Android keystore, 패치 목록 서명 키                                                        | 파일 보관은 KV, 서명만 필요하면 transit |
+| 결제·개인정보 암호화  | 저장 데이터의 암호화 키와 교체                                                             | transit (키를 꺼내지 않고 암복호화)     |
+| 장비 관리 계정        | IDC BMC, 스위치, 방화벽, Windows 서버 관리자                                               | KV, 비상 계정은 따로 통제               |
+| 서버 간 통신 인증서   | 게임·매칭·채팅 서버의 mTLS                                                                 | PKI secrets engine으로 짧은 수명 발급   |
+
+### 넣지 않거나 주의할 것
+
+| 대상                      | 이유와 대안                                                                                                                               |
+|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| 공인 코드 서명 키         | 2023-06-01부터 하드웨어 암호 모듈에서 생성·보관·사용해야 함. HSM이나 서명 서비스를 씀([Windows 코드 서명](windows_code_signing_guide.md)) |
+| 게임 클라이언트에 넣는 키 | 배포되는 순간 비밀이 아님. 서버에서 검증하는 구조로 바꿈                                                                                  |
+| 유저 비밀번호             | 보관 대상이 아님. DB에 해시로 저장([암호화와 해싱](encryption_hashing_concepts.md))                                                       |
+| 개인 SSH 개인 키          | 중앙에 모으지 않음. 각자 보관하고 SSH CA로 서명                                                                                           |
+| 지원하지 않는 DB          | 내장 DB plugin은 Cassandra, InfluxDB, MySQL/MariaDB, PostgreSQL, Valkey. MSSQL 등은 custom plugin 여부를 먼저 확인                        |
+| KV에 넣은 인증서          | 만료를 알려 주지 않음. [만료 감시](tls_certificate_expiry_monitoring.md)를 따로 둠                                                        |
+
+### 게임 서비스에서 더 챙길 것
+
+- **실행 중 의존하지 않게 합니다.** 게임 서버는 기동할 때 받아 메모리에 두고, 접속·전투 같은 처리 경로에서 조회하지 않습니다.
+- **한꺼번에 뜨는 상황을 시험합니다.** 오픈이나 점검 직후에는 모든 서버가 동시에 비밀값을 요청합니다.
+- **환경과 타이틀을 나눕니다.** dev·QA·live, 타이틀, 리전을 경로와 policy로 분리하고 개발자가 live 값을 읽지 못하게 합니다.
+- **동적 DB 계정은 연결 풀과 함께 시험합니다.** 계정이 만료될 때 새 계정으로 다시 연결하지 못하면 장애가 됩니다. 처음에는 사람 접속에만 적용합니다.
+- **점검·이벤트 일정과 만료를 대조합니다.** token, `secret_id`, 인증서가 이벤트 기간에 만료되지 않게 미리 교체합니다.
+- **외주사·퍼블리셔 접근을 따로 관리합니다.** 별도 인증과 경로를 주고 계약이 끝나면 회수합니다.
+- **봉인과 비상 절차를 점검 시간에 연습합니다.** 재시작하면 봉인된 상태로 뜹니다([11절](#11-운영에서-확인할-것)).
+
+### 도입 순서
+
+```text
++--------------------+    +------------------+    +------------------+    +--------------+
+| platform & payment | -> | inject config at | -> | temporary DB     | -> | server mTLS  |
+| keys into KV       |    | deploy time      |    | users for humans |    | certificates |
++--------------------+    +------------------+    +------------------+    +--------------+
+```
+
+[⬆ 목차로 돌아가기](#목차)
+
+---
+
+## 11. 운영에서 확인할 것
 
 Shamir Seal과 AppRole을 쓰는 서버에서 놓치기 쉬운 항목입니다. 2.7.4 시험 환경의 관찰을 공식 문서와 맞춰 적었습니다(2026-12-22). 이 저장소에서는 실행하지 않았습니다.
 
@@ -278,17 +342,18 @@ Shamir Seal과 AppRole을 쓰는 서버에서 놓치기 쉬운 항목입니다. 
 
 ---
 
-## 11. 관련 문서
+## 12. 관련 문서
 
 - OpenBao 고유 개념(Storage·Seal·플러그인·Namespaces·선언형 구성): [OpenBao 개념](openbao_concepts.md)
 - 단일 서버 따라 하는 설치: [OpenBao 설치 가이드](openbao_install.md)
 - Vault 개념(Barrier·Shamir·Secret Engine·Policy): [HashiCorp Vault 개념](hashicorp_vault_concepts.md)
 - Vault 설치·초기화·TLS: [HashiCorp Vault 설치 가이드](vault_install.md)
 - Secret Store 비교와 위협 모델: [시크릿 관리](secret_management.md)
+- 무엇을 어디에 둘지: [인프라 민감 정보 관리](infra_secrets_management.md)
 - Kubernetes에서 외부 Secret 저장소 연결: [Kubernetes 시크릿 관리](../cloud/kubernetes_secrets_management.md)
 - 공식 문서 검증 노트: [_reference/openbao_official_notes.md](../../_reference/openbao_official_notes.md)
 
-## 12. 용어 정리
+## 13. 용어 정리
 
 | 용어                  | 정의                                                                       |
 |-----------------------|----------------------------------------------------------------------------|
@@ -307,6 +372,10 @@ Shamir Seal과 AppRole을 쓰는 서버에서 놓치기 쉬운 항목입니다. 
 
 ## 참고 자료
 
+- OpenBao database secrets engine: [openbao.org/docs/secrets/databases](https://openbao.org/docs/secrets/databases/) — ★★★☆☆
+- OpenBao transit secrets engine: [openbao.org/docs/secrets/transit](https://openbao.org/docs/secrets/transit/) — ★★★☆☆
+- OpenBao Agent: [openbao.org/docs/agent-and-proxy/agent](https://openbao.org/docs/agent-and-proxy/agent/) — ★★★☆☆
+- Code Signing Baseline Requirements 6.2.7.4: [github.com/cabforum/code-signing](https://github.com/cabforum/code-signing/blob/main/docs/CSBR.md) — ★★★☆☆
 - OpenBao 공식 사이트: [openbao.org](https://openbao.org/) — ★★★☆☆
 - OpenBao 저장소·릴리스(v2.7.4, 2026-12-17): [github.com/openbao/openbao](https://github.com/openbao/openbao/releases) — ★★★☆☆
 - OpenBao 설치: [openbao.org/docs/install](https://openbao.org/docs/install/) — ★★★☆☆
@@ -337,6 +406,6 @@ Shamir Seal과 AppRole을 쓰는 서버에서 놓치기 쉬운 항목입니다. 
 
 **작성일**: 2026-12-21
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 © 2026 siasia86. Licensed under CC BY 4.0.

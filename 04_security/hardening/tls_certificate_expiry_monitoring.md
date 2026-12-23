@@ -16,7 +16,7 @@
 
 인증서 만료는 원인이 단순하지만 서비스 전체를 멈추는 장애입니다. 갱신 자동화가 조용히 실패하거나, 디스크의 인증서는 바뀌었는데 서버가 다시 읽지 않았거나, 아무도 모르는 인증서가 남아 있을 때 생깁니다. 이 문서는 운영 인프라에서 실제로 제공 중인 인증서를 관측하고, 갱신 자동화가 동작하는지 확인하는 방법을 다룹니다.
 
-인증서 기본 구조와 발급은 [TLS/SSL 가이드](./tls_ssl_guide.md), 웹 서버의 TLS 설정 시험은 [TLS/HTTPS 테스트](../../01_fundamentals/cs/web_testing/tls_https_testing.md)에서 다룹니다.
+발급과 배포를 자동화하는 방법은 [TLS 인증서 자동화 가이드](../../02_infrastructure/web_server/tls_cert_automation_guide.md)를 봅니다. 인증서 기본 구조와 발급은 [TLS/SSL 가이드](./tls_ssl_guide.md), 웹 서버의 TLS 설정 시험은 [TLS/HTTPS 테스트](../../01_fundamentals/cs/web_testing/tls_https_testing.md)에서 다룹니다.
 
 ### 왜 지금 감시를 다시 설계해야 하나
 
@@ -419,6 +419,6 @@ LIVE=$(openssl s_client -connect 127.0.0.1:443 -servername app.example.com </dev
 
 **작성일**: 2026-11-05
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -355,6 +355,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [HAProxy 운영 가이드](02_infrastructure/web_server/haproxy_operations_guide.md)      | 변경 절차, Runtime API, 장애 확인 |
 | [HAProxy + Keepalived 이중화](02_infrastructure/web_server/haproxy_keepalived_ha.md) | VRRP VIP 전환, peers 동기화       |
 | [HAProxy ACME 자동 갱신](02_infrastructure/web_server/haproxy_acme_guide.md)         | 내장 ACME, 인증서 저장, 갱신 감시 |
+| [TLS 인증서 자동화](02_infrastructure/web_server/tls_cert_automation_guide.md)       | Let's Encrypt DNS-01, 배포, CAA   |
 | [Envoy](02_infrastructure/web_server/envoy.md)                                       | 정적 설정, 상태 검사, 처리율 제한 |
 
 [⬆ 목차로 돌아가기](#목차)
@@ -430,6 +431,7 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [rsync 보안·튜닝](04_security/hardening/rsync_security_tuning_guide.md)                     | SSH 제한, daemon hardening, 성능         |
 | [TLS/SSL](04_security/hardening/tls_ssl_guide.md)                                           | 인증서, Let's Encrypt, mTLS              |
 | [암호화와 해싱 개념](04_security/hardening/encryption_hashing_concepts.md)                  | 선택 기준, HMAC·서명, 키 관리            |
+| [인프라 민감 정보 관리](04_security/hardening/infra_secrets_management.md)                  | 키·토큰·인증서 보관                      |
 | [시크릿 관리](04_security/hardening/secret_management.md)                                   | Vault, AWS Secrets Manager               |
 | [HashiCorp Vault 개념](04_security/hardening/hashicorp_vault_concepts.md)                   | Barrier, Shamir, Secret Engine, Policy   |
 | [취약점 스캔](04_security/hardening/vulnerability_scanning.md)                              | nmap, trivy, lynis                       |
