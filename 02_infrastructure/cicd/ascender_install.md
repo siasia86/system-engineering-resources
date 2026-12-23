@@ -8,7 +8,7 @@ Ascender(AWX를 바탕으로 만든 Ansible 웹 UI·API)를 Linux 서버 한 대
 > - 25.7.1 Operator 이미지는 새 설치에서 관리자 계정이 만들어지지 않는 결함이 있어, 이 문서는 고친 이미지를 직접 만들어 씁니다([4절](#4-operator-이미지-고치기)). 새 판이 나왔으면 [릴리스 목록](https://github.com/ctrliq/ascender-operator/releases)을 먼저 확인합니다.
 > - 같은 구성(k3s 단일 노드, 고친 Operator 이미지, PostgreSQL 18, Traefik 443)은 Ubuntu 24.04 VM(4 vCPU·8GB)에서 한 번 설치에 성공한 관찰이 있습니다. 이 문서의 명령을 그대로 실행해 확인한 것은 아니므로 버려도 되는 시험 VM에서 먼저 따라 합니다.
 > - 같은 시험에서 재부팅 뒤 34초 만에 API가 응답하고 작업 1건이 성공한 것(한 번), `AscenderBackup`이 약 1분에 끝나고 서버 밖 사본의 SHA-256과 DB 목록이 맞은 것을 관찰했습니다.
-> - 같은 시험에서 네임스페이스를 지운 뒤 백업으로 되살리는 복원이 한 번 성공한 것을 관찰했습니다([9절 복원](#복원)).
+> - 같은 시험에서 네임스페이스를 지운 뒤 백업으로 되살리는 복원이 한 번 성공한 것을 관찰했습니다([9절 복원](#복원)). 이 시험은 [4절](#4-operator-이미지-고치기)의 두 수정을 모두 넣은 이미지로 했습니다.
 > - 확인하지 않음: 브라우저 로그인, 다른 클러스터로의 복원, 업그레이드
 
 ## 목차
@@ -90,7 +90,9 @@ sudo k3s secrets-encrypt status           # Encryption Status: Enabled
 
 25.7.1 Operator 이미지에는 `kubernetes.core` 7.0.0이 들어 있는데, 이 판에서 없어진 `return_code` 값을 Operator가 3개 파일 6곳에서 읽습니다. 새 설치에서는 Pod가 모두 정상으로 보여도 `admin` 계정이 만들어지지 않습니다. 공식 저장소는 이 수정([ascender-operator#80](https://github.com/ctrliq/ascender-operator/pull/80))을 `devel` branch에 병합했지만 확인일 현재 담긴 릴리스가 없습니다.
 
-공식 이미지를 digest로 고정하고 그 줄만 고친 이미지를 만듭니다.
+복원에도 결함이 하나 있습니다. `roles/restore/tasks/postgres.yml`이 `pipefail` 아래에서 `cat tower.db | pg_restore`를 실행해, 데이터가 다 들어간 뒤에도 141로 실패하고 복원이 반복될 수 있습니다([ascender-operator#85](https://github.com/ctrliq/ascender-operator/issues/85), 확인일 현재 열림). issue의 제안대로 파일을 `pg_restore`의 표준 입력으로 바로 넘기게 바꿉니다.
+
+공식 이미지를 digest로 고정하고 이 두 가지만 고친 이미지를 만듭니다.
 
 ```bash
 cat > Containerfile <<'EOF'
@@ -101,7 +103,11 @@ RUN cd "${HOME}" \
       roles/installer/tasks/initialize_django.yml \
       roles/installer/tasks/drain_control_nodes.yml \
       roles/restore/tasks/init.yml \
- && ! grep -rn 'return_code' roles
+ && ! grep -rn 'return_code' roles \
+ && test "$(grep -c 'cat {{ backup_dir }}/tower.db |' roles/restore/tasks/postgres.yml)" = 1 \
+ && sed -i 's#cat {{ backup_dir }}/tower.db | \(.*\) {{ pg_restore }}$#\1 {{ pg_restore }} < {{ backup_dir }}/tower.db#' \
+      roles/restore/tasks/postgres.yml \
+ && grep -q '{{ pg_restore }} < {{ backup_dir }}/tower.db$' roles/restore/tasks/postgres.yml
 USER 1001
 EOF
 ```
@@ -113,7 +119,7 @@ sudo k3s ctr images ls | grep ascender-operator
 ```
 
 - digest는 `25.7.1` 태그가 2026-12-22에 가리키던 값입니다. 태그는 바뀔 수 있으므로 digest로 받습니다.
-- 마지막 `grep`에서 `return_code`가 남으면 build가 실패합니다. 원본 구조가 달라졌다는 뜻이므로 고친 이미지를 쓰지 말고 릴리스 상태를 다시 확인합니다.
+- `return_code`가 남거나 복원 명령 줄이 예상과 다르면 build가 실패합니다. 원본 구조가 달라졌다는 뜻이므로 고친 이미지를 쓰지 말고 릴리스 상태를 다시 확인합니다.
 - 노드가 여러 대이면 모든 노드에 이미지를 넣거나 사설 레지스트리에 올립니다.
 
 [⬆ 목차로 돌아가기](#목차)
@@ -273,7 +279,7 @@ spec:
 1. 백업의 `status.backupDirectory`를 적고, 그 디렉터리의 파일 3개(`awx_object`, `secrets.yml`, `tower.db`)를 서버 밖에 복사했는지 확인합니다. `ascender.yaml`도 보관합니다.
 2. Operator가 켜진 상태에서 `AscenderBackup`, `Ascender`, 네임스페이스 순으로 삭제합니다. 시험에서는 멈춤 없이 17초에 끝났습니다.
 3. [5절](#5-operator-설치)대로 네임스페이스와 Operator만 다시 만듭니다. `Ascender` 리소스와 [6절](#6-인증서와-비밀값-만들기)의 비밀값은 만들지 않습니다. 백업에 Ingress TLS Secret까지 들어 있습니다.
-4. 새 PVC를 만들고 백업 디렉터리째 파일 3개를 넣습니다. 넣는 방법은 저장소 종류에 따라 다릅니다(예: PVC를 mount한 임시 Pod에 `kubectl cp`).
+4. 새 PVC를 만들고 백업 디렉터리째 파일 3개를 넣습니다. 넣는 방법은 저장소 종류에 따라 다릅니다(예: PVC를 mount한 임시 Pod에 `kubectl cp`). 넣은 뒤 디렉터리째 소유자를 `26:0`으로, 디렉터리 권한을 `700`으로 맞춥니다. 복원 Pod는 PostgreSQL 계정(UID 26)으로 읽으며, `secrets.yml`·`awx_object`는 권한이 `600`이라 소유자가 다르면 읽지 못할 수 있습니다(소유자를 바꾸지 않은 경우는 시험하지 않음).
 5. `AscenderRestore`를 적용합니다. `backup_dir`은 복원 Pod에서 보이는 경로이며 PVC는 `/backups`에 mount됩니다.
 
 ```yaml
@@ -288,7 +294,7 @@ spec:
   backup_dir: /backups/<백업 디렉터리 이름>
 ```
 
-시험 결과(덤프 약 2MB의 작은 DB, 이미지를 이미 받아 둔 상태):
+시험 결과([4절](#4-operator-이미지-고치기)의 두 수정을 넣은 이미지, 덤프 약 2MB의 작은 DB, 이미지를 이미 받아 둔 상태):
 
 | 항목            | 관찰                                                            |
 |-----------------|-----------------------------------------------------------------|
@@ -299,7 +305,7 @@ spec:
 
 - 복원된 `Ascender` 리소스에는 `secret_key_secret`, `postgres_configuration_secret`, `broadcast_websocket_secret`이 추가되어 원래 `ascender.yaml`과 차이가 납니다. 25.7.1 Operator 코드에서는 이 필드가 없어도 기본 이름의 Secret이 있으면 그것을 씁니다(원래 정의를 다시 적용해 보지는 않았습니다).
 - 복원에 쓴 PVC에는 암호화 키가 든 평문 백업이 남습니다. 복원을 확인한 뒤 지웁니다.
-- 25.7.1에는 dump가 다 들어간 뒤에도 `pg_restore` 단계가 141로 실패해 복원이 반복될 수 있는 문제([ascender-operator#85](https://github.com/ctrliq/ascender-operator/issues/85), 확인일 현재 열림)가 보고되어 있습니다. 이 시험에서는 나타나지 않았지만 큰 DB에서도 괜찮다는 근거는 아닙니다.
+- 공식 이미지나 `return_code`만 고친 이미지의 복원은 이 시험에서 확인하지 않았습니다. [ascender-operator#85](https://github.com/ctrliq/ascender-operator/issues/85)은 1.9MB 덤프에서 4번 모두 141이 났고 0.9MB 덤프는 통과했다고 보고합니다. 덤프에 따라 달라지므로 한 번 통과했다고 고치지 않은 이미지를 믿지 않습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -310,6 +316,7 @@ spec:
 | 증상                                                  | 원인                                   | 조치                                                |
 |-------------------------------------------------------|----------------------------------------|-----------------------------------------------------|
 | Pod는 정상인데 `admin` 로그인 401, Operator 로그 실패 | 고치지 않은 25.7.1 Operator 이미지     | 4·5절의 이미지를 쓰는지 `describe pod`로 확인       |
+| 복원이 rc 141로 실패하고 반복됨                       | 고치지 않은 복원 명령 줄(#85)          | [4절](#4-operator-이미지-고치기)의 이미지를 사용    |
 | Operator `ImagePullBackOff`                           | 가져온 이미지 이름·태그 불일치         | `k3s ctr images ls`와 `kustomization.yaml` 대조     |
 | PostgreSQL Pod가 권한 오류로 재시작                   | 볼륨이 root 소유                       | `postgres_data_volume_init: true`                   |
 | 443 접속 안 됨                                        | Ingress 미생성, TLS Secret 이름 불일치 | `kubectl -n ascender get ingress`, Secret 이름 확인 |
