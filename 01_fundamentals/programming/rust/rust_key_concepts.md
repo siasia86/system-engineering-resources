@@ -450,7 +450,7 @@ fn main() {
 | 동시성 모델 | 세밀한 제어 필요              | goroutine으로 충분        |
 | 생태계      | 시스템/인프라 도구            | 웹 서버, DevOps 도구      |
 
-> SE 실무 선택 기준 상세는 [rust_roadmap_for_se.md](../rust_roadmap_for_se.md) 참조.
+> 인프라 업무 기준의 선택 기준은 [rust_roadmap_for_se.md](../rust_roadmap_for_se.md) 참조.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -488,6 +488,6 @@ fn main() {
 
 **작성일**: 2026-07-31
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 © 2026 siasia86. Licensed under CC BY 4.0.

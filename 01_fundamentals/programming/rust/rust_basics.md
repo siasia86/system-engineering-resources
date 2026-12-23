@@ -1,7 +1,7 @@
 # Rust 기초 문법
 <!-- reference: _reference/rust_official_notes.md -->
 
-변수, 타입, 문자열, 제어문, 함수, 구조체, 열거형, 컬렉션, 모듈까지 Rust 문법의 기초를 bash·python과 비교하며 정리합니다. 소유권·빌림은 이 문서에서 필요한 만큼만 다루고 [소유권과 빌림](./ownership_borrowing.md)에서 자세히 설명합니다. 개발 환경 설치는 [전환 가이드 3절](./rust_for_bash_python_se.md#3-개발-환경)을 참고합니다.
+변수, 타입, 문자열, 제어문, 함수, 구조체, 열거형, 컬렉션, 모듈까지 Rust 문법의 기초를 bash·python과 비교하며 정리합니다. 소유권·빌림은 이 문서에서 필요한 만큼만 다루고 [소유권과 빌림](./ownership_borrowing.md)에서 자세히 설명합니다. 개발 환경 설치는 [Rust 설치 가이드](./rust_install.md)를, 프로그램을 따라 만드는 흐름은 [Rust 기초 가이드](./rust_beginner_guide.md)를 봅니다.
 
 ## 목차
 
@@ -690,6 +690,6 @@ alerts=2
 
 **작성일**: 2026-11-18
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 © 2026 siasia86. Licensed under CC BY 4.0.

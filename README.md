@@ -147,7 +147,11 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [Python 가이드](01_fundamentals/programming/python/)                               | 클래스~subprocess (31개)        |
 | [uv 가이드](01_fundamentals/programming/python/python_uv.md)                       | uv로 버전·가상환경 관리         |
 | [C# 가이드](01_fundamentals/programming/csharp/)                                   | async, LINQ, OOP, 예외 처리     |
-| [Rust 가이드](01_fundamentals/programming/rust/)                                   | 소유권, 동시성, 오류 처리       |
+| [Rust 문서 목차](01_fundamentals/programming/rust/)                                | 주제별 분류, 학습 순서          |
+| [Rust 개념](01_fundamentals/programming/rust/rust_concepts.md)                     | 특징, 안전성 원리, 선택 기준    |
+| [Rust 설치](01_fundamentals/programming/rust/rust_install.md)                      | rustup, 오프라인, 컨테이너      |
+| [Rust 기초 가이드](01_fundamentals/programming/rust/rust_beginner_guide.md)        | 작은 프로그램 따라 만들기       |
+| [Rust 가이드](01_fundamentals/programming/rust/rust_guide.md)                      | 의존성, 품질, 배포, CI          |
 | [Go 입문](01_fundamentals/programming/go_for_se.md)                                | SE용 CLI, 정적·교차 빌드        |
 | [Ruby 입문](01_fundamentals/programming/ruby_for_se.md)                            | 스크립트, Bundler, Chef·Vagrant |
 | [Node.js 입문](01_fundamentals/programming/nodejs_for_se.md)                       | 표준 모듈 스크립트, node:test   |
@@ -763,6 +767,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 © 2026 siasia86. Licensed under CC BY 4.0.

@@ -7,7 +7,7 @@ tags:
   - systems-programming
   - cargo
   - crates
-last_checked: 2026-11-18
+last_checked: 2026-12-23
 sources:
   - https://doc.rust-lang.org/book/
   - https://doc.rust-lang.org/std/
@@ -20,6 +20,14 @@ sources:
   - https://doc.rust-lang.org/cargo/reference/rust-version.html
   - https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/
   - https://static.rust-lang.org/dist/channel-rust-stable.toml
+  - https://rust-lang.org/tools/install/
+  - https://rust-lang.github.io/rustup/installation/index.html
+  - https://rust-lang.github.io/rustup/installation/windows-msvc.html
+  - https://rust-lang.github.io/rustup/installation/other.html
+  - https://rust-lang.github.io/rustup/concepts/profiles.html
+  - https://forge.rust-lang.org/infra/other-installation-methods.html
+  - https://doc.rust-lang.org/cargo/reference/profiles.html
+  - https://rust-analyzer.github.io/book/installation.html
 ---
 
 # Rust 공식 문서 참조 노트
@@ -289,3 +297,24 @@ static RE: LazyLock<Regex> = LazyLock::new(|| {
 
 1.100 상세(2026-11-12 공지): `!`(never) 타입을 어디서나 이름으로 쓸 수 있게 안정화, `std::alloc::Allocator` 트레이트, `core::mem::DropGuard`, unsafe 함수 `std::mem::conjure_zst`가 추가되었습니다. Cargo는 `.cargo/config.toml`의 `global-min-publish-age`로 최근 게시된 의존성 판을 해석에서 제외할 수 있습니다. nix 0.32.0은 crates.io에서 판만 확인했고 변경 내용은 미확인이며, [시스템 프로그래밍](../01_fundamentals/programming/rust/system_programming.md) 예시는 `0.31`로 고정되어 있습니다.
 
+
+## 10. 설치·도구 (확인일: 2026-12-23)
+
+- 최신 stable은 1.100.1(2026-11-27 배포 목록). 1~9절의 크레이트 표는 2026-11-18 확인분입니다.
+- 설치: Unix는 `sh.rustup.rs` 스크립트, Windows는 `rustup-init.exe`. MSVC 대상은 Visual Studio의 C++ 빌드 도구가 필요하며, 자동 설치되는 Community 판은 모든 용도에 무료가 아닙니다.
+- profile: `minimal`은 `rustc`·`rust-std`·`cargo`, `default`는 `rust-docs`·`rustfmt`·`clippy` 추가.
+- 패키지 관리자: Debian 13·Ubuntu 24.04부터 `apt install rustup`. rustup 프로젝트는 이 패키지들을 관리하지 않습니다.
+- 인터넷이 없는 환경에는 rustup이 맞지 않으며 standalone 설치 파일을 씁니다.
+- Cargo 기본값: `dev`는 `opt-level=0`·`overflow-checks=true`·`codegen-units=256`, `release`는 `opt-level=3`·`overflow-checks=false`·`codegen-units=16`.
+- 공식 `rust:1.100-slim` 이미지(rustc 1.100.0)에는 `clippy`·`rustfmt` 구성 요소가 설치되어 있지 않았습니다(2026-12-23 로컬 이미지 확인).
+
+문서 예제를 컴파일한 판(2026-12-23, rustc 1.100.0, 문서가 정한 판 범위에서 해석된 값):
+
+| 크레이트 | 판      | 크레이트          | 판     |
+|----------|---------|-------------------|--------|
+| tokio    | 1.55.0  | axum              | 0.8.9  |
+| serde    | 1.0.230 | reqwest           | 0.13.5 |
+| clap     | 4.6.10  | hickory-resolver  | 0.26.4 |
+| anyhow   | 1.0.105 | thiserror         | 2.0.23 |
+| nix      | 0.31.4  | signal-hook       | 0.4.6  |
+| chrono   | 0.4.46  | prometheus-client | 0.26.0 |
