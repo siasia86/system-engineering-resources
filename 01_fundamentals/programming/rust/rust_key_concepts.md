@@ -469,9 +469,9 @@ fn main() {
 - C++ moved-from 상태: [cppreference std::move](https://en.cppreference.com/w/cpp/utility/move) — ★★☆☆☆
 - std::result (Results must be used, `#[must_use]` 경고): [doc.rust-lang.org/std/result](https://doc.rust-lang.org/std/result/index.html) — ★★★☆☆
 - JLS 11.2 Compile-Time Checking of Exceptions: [docs.oracle.com/javase/specs/jls/se21](https://docs.oracle.com/javase/specs/jls/se21/html/jls-11.html#jls-11.2) — ★★★☆☆
-- [ownership_borrowing.md](./ownership_borrowing.md)
-- [traits_generics.md](./traits_generics.md)
-- [concurrency.md](./concurrency.md)
+- [rust_ownership_borrowing.md](./rust_ownership_borrowing.md)
+- [rust_traits_generics.md](./rust_traits_generics.md)
+- [rust_concurrency.md](./rust_concurrency.md)
 
 ---
 

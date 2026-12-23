@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- Rust 문서 이름 통일 (2026-12-23, 사용자 직접 요청): `python` 폴더의 `python_<주제>.md`에 맞춰 `01_fundamentals/programming/rust/`의 접두어 없는 문서 10개를 `rust_<주제>.md`로 바꾸고 저장소 안 링크를 고침. `README.md`와 이미 `rust_`인 문서, 상위 폴더의 `rust_roadmap_for_se.md`는 그대로 둠. [옮김 기록](MOVED.md)에 행 추가
 - DO-19 Rust 문서 4종과 범용화 (2026-12-23, 사용자 직접 요청): [개념](../01_fundamentals/programming/rust/rust_concepts.md)·[설치](../01_fundamentals/programming/rust/rust_install.md)·[기초 가이드](../01_fundamentals/programming/rust/rust_beginner_guide.md)·[가이드](../01_fundamentals/programming/rust/rust_guide.md)를 새로 쓰고, 기존 문서의 SE 전용 제목·소개를 범용으로 바꿔 [목차](../01_fundamentals/programming/rust/README.md)를 다시 묶음(파일 이름은 유지). 기초 가이드의 코드 4단계와 시험 4개, 컴파일 오류 4종은 `rust:1.100-slim` 컨테이너에서 확인. 기존 문서의 외부 크레이트 없는 코드 블록 105개 중 91개가 컴파일됐고 나머지는 앞 블록을 생략한 조각. 이어서 사용자 확인("확인 진행") 뒤 crates.io에서 의존성을 받아 네트워크를 끈 컨테이너에서 기존 문서의 코드 블록 160개를 타입 검사함: 의사 코드(`...`) 1개를 빼고 159개 통과(조각 블록은 빠진 정의를 임시로 채움), deprecation 경고 없음. 시험 블록과 `clap` 블록, 웹 서버 2개는 실행까지 확인. 문서 코드 수정은 없음. OS 설치 명령, `fmt`·`clippy`는 실행하지 않음
 - DO-18 Ascender 복원 전제 정정 (2026-12-22, 요청 세션의 정정·요청): `21785f8`의 [Ascender 설치](../02_infrastructure/cicd/ascender_install.md)는 복원 시험에 쓴 이미지가 복원 명령 줄([ascender-operator#85](https://github.com/ctrliq/ascender-operator/issues/85))도 고친 것이라는 전제와 백업 파일 소유자 설정이 빠져 있었음. 4절 이미지 고치기에 그 줄을 더하고 9절·10절과 [검증 노트](../_reference/ascender_official_notes.md)를 맞춤. 추가한 `sed`·검사 줄은 25.7.1 태그 소스 사본에서 실행했고, 이미지 build와 복원은 실행하지 않음
 - DO-18 Ascender 복원 관찰 반영 (2026-12-22, 요청 세션의 시험 결과 알림): [Ascender 설치](../02_infrastructure/cicd/ascender_install.md) 9절에 복원 순서·`AscenderRestore` 예시·시험 결과를 더하고 [검증 노트](../_reference/ascender_official_notes.md)를 맞춤. 필드 이름·백업 파일 이름·기본 Secret 이름은 25.7.1 Operator 소스로 대조함. 문서의 명령과 YAML은 실행하지 않았고, 브라우저 로그인·다른 클러스터 복원·업그레이드는 미확인
@@ -1327,6 +1328,6 @@
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 © 2026 siasia86. Licensed under CC BY 4.0.

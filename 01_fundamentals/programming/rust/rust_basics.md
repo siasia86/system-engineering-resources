@@ -1,7 +1,7 @@
 # Rust 기초 문법
 <!-- reference: _reference/rust_official_notes.md -->
 
-변수, 타입, 문자열, 제어문, 함수, 구조체, 열거형, 컬렉션, 모듈까지 Rust 문법의 기초를 bash·python과 비교하며 정리합니다. 소유권·빌림은 이 문서에서 필요한 만큼만 다루고 [소유권과 빌림](./ownership_borrowing.md)에서 자세히 설명합니다. 개발 환경 설치는 [Rust 설치 가이드](./rust_install.md)를, 프로그램을 따라 만드는 흐름은 [Rust 기초 가이드](./rust_beginner_guide.md)를 봅니다.
+변수, 타입, 문자열, 제어문, 함수, 구조체, 열거형, 컬렉션, 모듈까지 Rust 문법의 기초를 bash·python과 비교하며 정리합니다. 소유권·빌림은 이 문서에서 필요한 만큼만 다루고 [소유권과 빌림](./rust_ownership_borrowing.md)에서 자세히 설명합니다. 개발 환경 설치는 [Rust 설치 가이드](./rust_install.md)를, 프로그램을 따라 만드는 흐름은 [Rust 기초 가이드](./rust_beginner_guide.md)를 봅니다.
 
 ## 목차
 
@@ -291,7 +291,7 @@ c=2
 | 기본값·키워드 인수 | 지원           | 없음. 구조체나 빌더 패턴으로 대신         |
 | 여러 값 반환       | 튜플           | 튜플 `(a, b)`                             |
 
-`&'static str`은 "프로그램이 끝날 때까지 살아 있는 문자열 참조"로, 문자열 리터럴을 반환할 때 쓰는 타입입니다. 수명(`'static` 같은 표기)은 [소유권과 빌림](./ownership_borrowing.md)에서 다룹니다.
+`&'static str`은 "프로그램이 끝날 때까지 살아 있는 문자열 참조"로, 문자열 리터럴을 반환할 때 쓰는 타입입니다. 수명(`'static` 같은 표기)은 [소유권과 빌림](./rust_ownership_borrowing.md)에서 다룹니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -342,14 +342,14 @@ Server { name: "web01", port: 443, healthy: false }
 same=false
 ```
 
-| 항목        | python                | Rust                                                                  |
-|-------------|-----------------------|-----------------------------------------------------------------------|
-| 정의        | `class`, `@dataclass` | `struct` + `impl`                                                     |
-| 생성자      | `__init__`            | 관례상 `fn new(...) -> Self`                                          |
-| 자기 자신   | `self`                | `&self` (읽기), `&mut self` (수정), `self` (소비)                     |
-| 출력용 표현 | `__repr__`            | `#[derive(Debug)]` 후 `{:?}`                                          |
-| 비교        | `__eq__`              | `#[derive(PartialEq)]`                                                |
-| 상속        | 클래스 상속           | 없음. 공통 동작은 트레이트([트레이트와 제네릭](./traits_generics.md)) |
+| 항목        | python                | Rust                                                                       |
+|-------------|-----------------------|----------------------------------------------------------------------------|
+| 정의        | `class`, `@dataclass` | `struct` + `impl`                                                          |
+| 생성자      | `__init__`            | 관례상 `fn new(...) -> Self`                                               |
+| 자기 자신   | `self`                | `&self` (읽기), `&mut self` (수정), `self` (소비)                          |
+| 출력용 표현 | `__repr__`            | `#[derive(Debug)]` 후 `{:?}`                                               |
+| 비교        | `__eq__`              | `#[derive(PartialEq)]`                                                     |
+| 상속        | 클래스 상속           | 없음. 공통 동작은 트레이트([트레이트와 제네릭](./rust_traits_generics.md)) |
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -437,7 +437,7 @@ ssh=22
 ftp=0
 ```
 
-실패 이유까지 전달하는 `Result<T, E>`와 `?` 연산자는 [오류 처리](./error_handling.md)에서 다룹니다.
+실패 이유까지 전달하는 `Result<T, E>`와 `?` 연산자는 [오류 처리](./rust_error_handling.md)에서 다룹니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -654,12 +654,12 @@ alerts=2
 
 ### 다음 단계
 
-| 순서 | 문서                                      | 이 문서와의 관계                                 |
-|------|-------------------------------------------|--------------------------------------------------|
-| 1    | [소유권과 빌림](./ownership_borrowing.md) | `&`, `&mut`, `.clone()`, `'static`이 왜 필요한지 |
-| 2    | [오류 처리](./error_handling.md)          | `unwrap` 대신 `Result`와 `?`                     |
-| 3    | [트레이트와 제네릭](./traits_generics.md) | `derive`, 공통 동작, 제네릭 함수                 |
-| 4    | [Rust 핵심 개념](./rust_key_concepts.md)  | 타입·메모리 모델 전체 정리                       |
+| 순서 | 문서                                           | 이 문서와의 관계                                 |
+|------|------------------------------------------------|--------------------------------------------------|
+| 1    | [소유권과 빌림](./rust_ownership_borrowing.md) | `&`, `&mut`, `.clone()`, `'static`이 왜 필요한지 |
+| 2    | [오류 처리](./rust_error_handling.md)          | `unwrap` 대신 `Result`와 `?`                     |
+| 3    | [트레이트와 제네릭](./rust_traits_generics.md) | `derive`, 공통 동작, 제네릭 함수                 |
+| 4    | [Rust 핵심 개념](./rust_key_concepts.md)       | 타입·메모리 모델 전체 정리                       |
 
 [⬆ 목차로 돌아가기](#목차)
 

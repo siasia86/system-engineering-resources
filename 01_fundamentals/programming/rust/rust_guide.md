@@ -37,7 +37,7 @@ myapp/
 
 - 실행 파일이라도 핵심 로직을 `lib.rs`에 두면 시험과 재사용이 쉽습니다. `main.rs`에는 인수 해석, 입출력, 종료 코드만 둡니다.
 - 파일 하나가 커지면 모듈로 나눕니다. `mod config;`는 `src/config.rs`(또는 `src/config/mod.rs`)를 읽습니다.
-- 여러 package를 함께 관리하면 workspace를 씁니다([크레이트 생태계](crates_ecosystem.md)).
+- 여러 package를 함께 관리하면 workspace를 씁니다([크레이트 생태계](rust_crates_ecosystem.md)).
 
 `tests/`의 파일은 라이브러리를 외부 사용자처럼 가져와 시험합니다.
 
@@ -165,7 +165,7 @@ cargo build --release --target x86_64-unknown-linux-musl
 
 ### 다른 플랫폼용
 
-`rustup target add`는 그 대상의 표준 라이브러리만 받습니다. 링커와 C 라이브러리는 대상에 맞는 것을 따로 준비해야 합니다. 대상별 지원 수준은 [Platform Support](https://doc.rust-lang.org/rustc/platform-support.html)에 있습니다. 컨테이너를 이용하는 방법은 [CLI 도구 개발](cli_tools.md#7-크로스-컴파일)을 봅니다.
+`rustup target add`는 그 대상의 표준 라이브러리만 받습니다. 링커와 C 라이브러리는 대상에 맞는 것을 따로 준비해야 합니다. 대상별 지원 수준은 [Platform Support](https://doc.rust-lang.org/rustc/platform-support.html)에 있습니다. 컨테이너를 이용하는 방법은 [CLI 도구 개발](rust_cli_tools.md#7-크로스-컴파일)을 봅니다.
 
 ### 라이브러리를 crates.io에 공개
 
@@ -192,7 +192,7 @@ cargo publish --dry-run
 | 실행이 느림        | 먼저 `--release`인지 확인한 뒤 profiler로 측정            |
 | 빌드 상태가 이상함 | `cargo clean` 뒤 다시 빌드(`target` 폴더 삭제)            |
 
-운영 중인 프로그램은 `unwrap()`으로 끝내기보다 `Result`를 돌려주고, 사용자에게 무엇을 하다가 실패했는지 알려 줍니다([오류 처리](error_handling.md)).
+운영 중인 프로그램은 `unwrap()`으로 끝내기보다 `Result`를 돌려주고, 사용자에게 무엇을 하다가 실패했는지 알려 줍니다([오류 처리](rust_error_handling.md)).
 
 [⬆ 목차로 돌아가기](#목차)
 

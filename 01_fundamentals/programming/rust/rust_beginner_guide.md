@@ -441,7 +441,7 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 - `#[cfg(test)]` 부분은 시험할 때만 컴파일됩니다.
 - `assert_eq!`는 두 값이 같은지, `assert!`는 조건이 참인지 확인합니다. 비교하려고 타입에 `#[derive(Debug, PartialEq)]`를 붙였습니다.
 
-시험 방법은 [테스트](testing.md)에서 더 다룹니다.
+시험 방법은 [테스트](rust_testing.md)에서 더 다룹니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -547,12 +547,12 @@ error[E0308]: mismatched types
 | 남은 항목만 보는 `list` 옵션 | 반복자의 `filter`         |
 | 저장 파일 경로를 환경 변수로 | `std::env::var`, `Option` |
 
-| 더 읽을 문서                            | 내용                          |
-|-----------------------------------------|-------------------------------|
-| [Rust 가이드](rust_guide.md)            | 의존성, 품질 검사, 배포       |
-| [소유권과 빌림](ownership_borrowing.md) | 8절 오류의 원리               |
-| [오류 처리](error_handling.md)          | `Result`, `?`, 오류 타입 설계 |
-| [CLI 도구 개발](cli_tools.md)           | 인수 해석 크레이트 `clap`     |
+| 더 읽을 문서                                 | 내용                          |
+|----------------------------------------------|-------------------------------|
+| [Rust 가이드](rust_guide.md)                 | 의존성, 품질 검사, 배포       |
+| [소유권과 빌림](rust_ownership_borrowing.md) | 8절 오류의 원리               |
+| [오류 처리](rust_error_handling.md)          | `Result`, `?`, 오류 타입 설계 |
+| [CLI 도구 개발](rust_cli_tools.md)           | 인수 해석 크레이트 `clap`     |
 
 [⬆ 목차로 돌아가기](#목차)
 

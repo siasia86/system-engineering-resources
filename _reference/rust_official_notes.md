@@ -295,7 +295,7 @@ static RE: LazyLock<Regex> = LazyLock::new(|| {
 | 1.85      | edition 2024 출시                  |
 | 1.100     | `!` 타입·Allocator·DropGuard       |
 
-1.100 상세(2026-11-12 공지): `!`(never) 타입을 어디서나 이름으로 쓸 수 있게 안정화, `std::alloc::Allocator` 트레이트, `core::mem::DropGuard`, unsafe 함수 `std::mem::conjure_zst`가 추가되었습니다. Cargo는 `.cargo/config.toml`의 `global-min-publish-age`로 최근 게시된 의존성 판을 해석에서 제외할 수 있습니다. nix 0.32.0은 crates.io에서 판만 확인했고 변경 내용은 미확인이며, [시스템 프로그래밍](../01_fundamentals/programming/rust/system_programming.md) 예시는 `0.31`로 고정되어 있습니다.
+1.100 상세(2026-11-12 공지): `!`(never) 타입을 어디서나 이름으로 쓸 수 있게 안정화, `std::alloc::Allocator` 트레이트, `core::mem::DropGuard`, unsafe 함수 `std::mem::conjure_zst`가 추가되었습니다. Cargo는 `.cargo/config.toml`의 `global-min-publish-age`로 최근 게시된 의존성 판을 해석에서 제외할 수 있습니다. nix 0.32.0은 crates.io에서 판만 확인했고 변경 내용은 미확인이며, [시스템 프로그래밍](../01_fundamentals/programming/rust/rust_system_programming.md) 예시는 `0.31`로 고정되어 있습니다.
 
 
 ## 10. 설치·도구 (확인일: 2026-12-23)
