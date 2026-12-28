@@ -4,7 +4,7 @@
 
 NAS 등록, 사용자 관리, `비밀번호 + TOTP` 2단계 인증, 운영 점검을 다룹니다. 설치는 [FreeRADIUS 설치](freeradius_install.md), 원리는 [FreeRADIUS 개념](freeradius_concepts.md)을 봅니다.
 
-> 설정은 3.2.x 공식 원본과 대조해 썼고 **실행해 확인하지 않았습니다**(2026-12-28). 경로는 Ubuntu 기준입니다. 시험 서버에서 확인한 뒤 적용합니다. 주소 `192.0.2.x`는 문서용 값입니다.
+> Ubuntu 24.04 컨테이너(패키지 `3.2.5+dfsg-3~ubuntu24.04.4`)에서 1·2·4절의 설정과 `radtest` 결과, 3절의 hash 비밀번호·거부를 확인했습니다(2026-12-28). systemd 서비스 아래 실행, VLAN 속성, accounting, RHEL 계열은 **확인하지 않았습니다**. 시험 서버에서 확인한 뒤 적용합니다. 주소 `192.0.2.x`는 문서용 값입니다.
 
 ## 목차
 
@@ -53,7 +53,8 @@ BlastRADIUS 대응 설정입니다. 전역 값은 `radiusd.conf`의 `security` �
 
 - `require_message_authenticator = yes`이면 `limit_proxy_state`는 적용되지 않습니다.
 - `auto`로 바뀐 값은 서버를 다시 시작하면 유지되지 않습니다. 확인이 끝나면 `yes`로 고정합니다.
-- 3.2.x 원본의 전역 기본값은 `require_message_authenticator = yes`, `limit_proxy_state = auto`입니다. 배포판 패키지의 값은 설치한 파일에서 확인합니다.
+- 3.2.x 원본의 전역 기본값은 `require_message_authenticator = yes`, `limit_proxy_state = auto`이지만 Ubuntu 24.04 패키지는 **둘 다 `auto`**였습니다. 설치한 파일에서 확인합니다.
+- `auto`는 속성 없는 첫 요청을 받고 로그에 `BlastRADIUS check` 경고를 남깁니다. `yes`로 버린 요청은 `-X` 출력에 `Receive - Insecure packet`으로 나옵니다.
 - NAS가 이 속성을 보내지 않으면 `no`로 낮추기 전에 NAS 갱신·설정 변경을 먼저 검토합니다. 낮춘 상태는 응답 위조에 취약합니다.
 
 ```bash
@@ -94,7 +95,7 @@ openssl passwd -6
 
 Linux 계정의 비밀번호와 Google Authenticator 호환 TOTP를 PAM으로 확인합니다. 사용자는 비밀번호 칸 하나에 `비밀번호` 뒤에 6자리 코드를 붙여 입력합니다. NAS가 **PAP**로 보내야 합니다.
 
-> FreeRADIUS의 `pam` module 설정 파일은 메모리 누수 때문에 PAM을 인증에 쓰지 말 것을 권합니다. 쓴다면 메모리 사용량을 감시합니다. 프로젝트 원본의 Debian 서비스 파일에는 `MemoryMax=2G`와 실패 시 재시작이 있습니다.
+> FreeRADIUS의 `pam` module 설정 파일은 메모리 누수 때문에 PAM을 인증에 쓰지 말 것을 권합니다. 쓴다면 메모리 사용량을 감시합니다. Ubuntu 24.04 패키지의 서비스 파일에는 `MemoryMax=2G`와 실패 시 재시작이 있습니다.
 
 ### 패키지와 module
 
@@ -140,6 +141,7 @@ sudo -u freerad google-authenticator -t -d -f -r 3 -R 30 -w 3 -s /var/lib/freera
 ```
 
 - `-t` TOTP, `-d` 같은 코드 재사용 금지, `-r 3 -R 30` 30초에 3번, `-w 3` 앞뒤 코드 허용.
+- 명령은 앱에 등록한 뒤 **표시되는 6자리 코드를 입력하라고 묻습니다**(`-f`를 줘도 물음). 사용자가 입력해 확인합니다. 터미널이 없는 자동화에서만 `-C`(확인 생략)를 씁니다.
 - 화면의 QR 코드와 비상 코드는 본인에게만 전달하고 저장하지 않습니다.
 
 ### 확인
@@ -149,6 +151,17 @@ sudo freeradius -CX | tail -n 3
 sudo systemctl restart freeradius
 radtest alice '<비밀번호><OTP>' 127.0.0.1 0 '<localhost 공유 비밀>'
 ```
+
+시험에서 아래 경우는 모두 `Access-Reject`였습니다.
+
+| 경우                                               | 이유                            |
+|----------------------------------------------------|---------------------------------|
+| 성공한 코드를 다시 사용                            | `-d`                            |
+| 틀린 코드, 틀린 비밀번호, 코드 없이 비밀번호만     | 두 요소 모두 필요               |
+| 비밀 파일이 없는 계정                              | `nullok` 없음                   |
+| 비밀 파일 디렉터리에 쓸 수 없음                    | PAM module이 파일을 갱신해야 함 |
+| 30초에 3번을 넘긴 뒤의 올바른 값(31초 뒤에는 허용) | `-r 3 -R 30`                    |
+| `usermod --lock --expiredate 1`로 잠근 계정        | PAM account 검사                |
 
 ### 해제와 되돌리기
 
