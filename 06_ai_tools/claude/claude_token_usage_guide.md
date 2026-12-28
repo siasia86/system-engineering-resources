@@ -141,15 +141,17 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 ## 7. 줄이는 방법
 
-| 방법                                    | 이유                                                    |
-|-----------------------------------------|---------------------------------------------------------|
-| 일상 작업은 Sonnet, 단순 작업은 Haiku   | 턴당 소비가 작음. subagent에는 `model: haiku` 지정 가능 |
-| effort 낮추기(`/effort`)                | 생각·도구 호출·답이 모두 줄어듦                         |
-| 작업이 바뀌면 `/clear`, 길면 `/compact` | 턴마다 다시 보내는 문맥이 작아짐                        |
-| `CLAUDE.md`를 200줄 아래로              | 모든 턴의 입력에 들어감                                 |
-| 쓰지 않는 MCP 서버 끄기, 지연 로딩      | 도구 정의가 문맥을 차지함                               |
-| hook으로 긴 출력 거르기                 | 로그 전체가 문맥에 쌓이지 않음                          |
-| 병렬 agent 수 줄이기                    | agent team은 plan 모드에서 일반 세션의 약 7배를 씀      |
+| 방법                                    | 이유                                                                                |
+|-----------------------------------------|-------------------------------------------------------------------------------------|
+| 일상 작업은 Sonnet, 단순 작업은 Haiku   | 턴당 소비가 작음. subagent에는 `model: haiku` 지정 가능                             |
+| effort 낮추기(`/effort`)                | 생각·도구 호출·답이 모두 줄어듦                                                     |
+| 작업이 바뀌면 `/clear`, 길면 `/compact` | 턴마다 다시 보내는 문맥이 작아짐                                                    |
+| `CLAUDE.md`를 200줄 아래로              | 모든 턴의 입력에 들어감                                                             |
+| 쓰지 않는 MCP 서버 끄기, 지연 로딩      | 도구 정의가 문맥을 차지함                                                           |
+| hook으로 긴 출력 거르기                 | 로그 전체가 문맥에 쌓이지 않음                                                      |
+| 병렬 agent 수 줄이기                    | agent마다 문맥이 따로 듦. agent team은 teammate가 plan 모드일 때 일반 세션의 약 7배 |
+
+agent team은 한 세션(lead)이 별도 Claude Code 인스턴스(teammate)를 띄워 공유 작업 목록과 메시지로 함께 일하는 실험 기능입니다(기본 꺼짐). 위 "약 7배"는 teammate들이 plan 모드(계획을 먼저 승인받고 구현)로 돌 때 팀 전체를 일반 세션 하나와 비교한 공식 수치이며, teammate 수와 실행 시간에 따라 달라집니다. 다른 조건의 배수는 공개돼 있지 않습니다.
 
 사용자가 시키지 않아도 쓰는 토큰이 있습니다: 세션 요약과 쉬는 동안의 compaction, 다음 요청 제안, 예약 작업, 백그라운드 명령 확인, 목표(goal) 확인입니다.
 
@@ -190,6 +192,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 - Token counting: [platform.claude.com/docs/en/build-with-claude/token-counting](https://platform.claude.com/docs/en/build-with-claude/token-counting) — ★★★☆☆ (확인일 2026-12-28)
 - Context windows: [platform.claude.com/docs/en/build-with-claude/context-windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) — ★★★☆☆ (확인일 2026-12-28)
 - Manage costs effectively: [code.claude.com/docs/en/costs](https://code.claude.com/docs/en/costs) — ★★★☆☆ (확인일 2026-12-28)
+- Agent teams: [code.claude.com/docs/en/agent-teams](https://code.claude.com/docs/en/agent-teams) — ★★★☆☆ (확인일 2026-12-28)
 - Understanding usage and length limits: [support.claude.com/en/articles/11647753](https://support.claude.com/en/articles/11647753-understanding-usage-and-length-limits) — ★★★☆☆ (확인일 2026-12-28)
 - Plans & Pricing: [claude.com/pricing](https://claude.com/pricing) — ★★★☆☆ (확인일 2026-12-08)
 - Using Claude Code with your Pro or Max plan: [support.claude.com/en/articles/11145838](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan) — ★★★☆☆ (확인일 2026-12-28)
