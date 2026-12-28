@@ -4,7 +4,7 @@
 
 처음 설치하는 사람이 Linux 서버에 FreeRADIUS를 설치하고 `radtest`로 `Access-Accept`를 받을 때까지 따라 하는 문서입니다. 원리는 [FreeRADIUS 개념](freeradius_concepts.md), NAS 등록·2단계 인증은 [FreeRADIUS 가이드](freeradius_guide.md)를 봅니다.
 
-> Ubuntu 24.04 컨테이너(패키지 `3.2.5+dfsg-3~ubuntu24.04.4`)에서 2절의 패키지 설치와 4절의 시험 사용자·`radtest`를 실행해 확인했습니다(2026-12-28). systemd 서비스 제어, 방화벽, 제거, Rocky Linux는 **확인하지 않았습니다**. 버려도 되는 시험 VM에서 먼저 따라 합니다. 공유 비밀과 비밀번호의 `<...>`는 실제 값으로 바꿉니다.
+> Ubuntu 24.04 컨테이너(패키지 `3.2.5+dfsg-3~ubuntu24.04.4`)와 Rocky Linux 10 컨테이너(`3.2.8`)에서 2절의 패키지 설치와 4절의 시험 사용자·`radtest`를 실행해 확인했습니다(2026-12-28). systemd 서비스 제어, 방화벽, 제거, Rocky 9는 **확인하지 않았습니다**. 버려도 되는 시험 VM에서 먼저 따라 합니다. 공유 비밀과 비밀번호의 `<...>`는 실제 값으로 바꿉니다.
 
 ## 목차
 
@@ -43,11 +43,12 @@ systemctl status freeradius --no-pager
 ```bash
 sudo dnf install -y freeradius freeradius-utils
 radiusd -v | head -n 3
+sudo -u radiusd /etc/raddb/certs/bootstrap
 sudo radiusd -XC | tail -n 3
 sudo systemctl enable --now radiusd
 ```
 
-시작에 실패하면 `sudo radiusd -X`의 마지막 오류를 봅니다. EAP용 시험 인증서가 없어 멈추는 경우가 있습니다.
+Rocky Linux 10 패키지는 EAP용 시험 인증서를 만들어 두지 않아, `bootstrap`을 실행하기 전에는 `radiusd -XC`가 `server.pem`이 없다며 실패했습니다. `bootstrap` 중 `.cnf` 파일의 `chmod` 경고는 결과에 영향이 없었습니다. 이 인증서는 시험용이므로 EAP를 운영에 쓰면 실제 인증서로 바꿉니다. 그 밖의 시작 실패는 `sudo radiusd -X`의 마지막 오류를 봅니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -61,7 +62,7 @@ sudo systemctl enable --now radiusd
 | 실행 계정 | `freerad`              | `radiusd`          |
 | 로그      | `/var/log/freeradius/` | `/var/log/radius/` |
 
-Ubuntu 24.04 패키지와 프로젝트 원본의 Red Hat 서비스 파일은 설정 디렉터리를 **읽기 전용**으로 묶습니다. 서비스가 실행 중에 써야 하는 파일(OTP 비밀 파일 등)은 설정 디렉터리 밖에 둡니다.
+Ubuntu 24.04 패키지의 서비스 파일은 설정 디렉터리를 **읽기 전용**으로 묶습니다(Rocky 10 패키지의 서비스 파일에는 그 설정이 없었습니다). 서비스가 실행 중에 써야 하는 파일(OTP 비밀 파일 등)은 어느 배포판이든 설정 디렉터리 밖에 둡니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -143,6 +144,7 @@ accounting을 쓰면 1813도 같은 방식으로 엽니다. 방화벽과 `client
 | 요청을 받았는데 버림            | 공유 비밀, `require_message_authenticator` 설정과 NAS의 지원                                         |
 | `Access-Reject`                 | `-X` 출력에서 사용자를 찾았는지, 어느 `Auth-Type`을 골랐는지                                         |
 | 설정을 고친 뒤 시작 실패        | `sudo freeradius -CX`가 알려 주는 파일과 줄                                                          |
+| Rocky에서 `server.pem` 없음     | [2절](#2-설치)의 `bootstrap` 실행                                                                    |
 | client를 추가했더니 시작 실패   | `Failed to add duplicate client`: 같은 주소의 블록이 둘. 기본 `localhost`(127.0.0.1)와 겹치는지 확인 |
 
 [⬆ 목차로 돌아가기](#목차)

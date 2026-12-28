@@ -57,7 +57,7 @@ v3.2.x branch 원본 기준입니다. Ubuntu 24.04 패키지는 `require_message
 | 시작 전 검사 | `-Cx -lstdout`                                  | `-Cx -lstdout`                    |
 | 기타         | `NoNewPrivileges`, `PrivateTmp`, `MemoryMax=2G` | 같음                              |
 
-출처: `debian/freeradius.service`, `debian/freeradius-common.postinst`, `redhat/radiusd.service`.
+출처: `debian/freeradius.service`, `debian/freeradius-common.postinst`, `redhat/radiusd.service`. 프로젝트 원본 기준이며 배포판 패키지는 다를 수 있습니다(6절).
 
 ## 4. PAM과 TOTP
 
@@ -72,21 +72,25 @@ v3.2.x branch 원본 기준입니다. Ubuntu 24.04 패키지는 `require_message
 ## 5. 확인하지 못한 것
 
 - systemd 서비스 아래 실행, 방화벽, accounting, VLAN 속성.
-- Rocky Linux·RHEL 설치와 PAM OTP 구성, SELinux 동작.
+- Rocky Linux·RHEL의 SELinux 동작, Rocky 9의 3.0.x 구성.
 
 ## 6. 실행 확인
 
-2026-12-28에 Ubuntu 24.04 컨테이너(systemd 없음)에서 `freerad` 계정으로 `freeradius -X`를 실행해 확인했습니다.
+2026-12-28에 Ubuntu 24.04와 Rocky Linux 10.2 컨테이너(systemd 없음)에서 서비스 계정으로 `-X` 실행해 확인했습니다. 표시가 없는 행은 Ubuntu 결과입니다.
 
-| 항목                    | 결과                                                                 |
-|-------------------------|----------------------------------------------------------------------|
-| 패키지 값               | `security` 두 값 `auto`, `user = freerad`, `freerad`는 `shadow` 그룹 |
-| 서비스 파일             | `ReadOnlyDirectories=/etc/freeradius/`                               |
-| 설치 절차               | `testing123`·hash 비밀번호 `Accept`, `Auth-Type := Reject` 거부      |
-| 같은 주소의 client 2개  | `-CX`에서 `Failed to add duplicate client`                           |
-| PAM + TOTP              | 정상 값 `Accept`. 재사용·틀린 값·파일 없음·쓰기 불가·횟수 초과 거부  |
-| `google-authenticator`  | `-f`가 있어도 확인 코드를 물음. `-C`로 생략                          |
-| `Message-Authenticator` | `yes` 또는 `limit_proxy_state = yes`에서 속성 없는 요청을 버림       |
+| 항목                    | 결과                                                                        |
+|-------------------------|-----------------------------------------------------------------------------|
+| 패키지 값               | `security` 두 값 `auto`, `user = freerad`, `freerad`는 `shadow` 그룹        |
+| 서비스 파일             | `ReadOnlyDirectories=/etc/freeradius/`                                      |
+| 설치 절차               | `testing123`·hash 비밀번호 `Accept`, `Auth-Type := Reject` 거부             |
+| 같은 주소의 client 2개  | `-CX`에서 `Failed to add duplicate client`                                  |
+| PAM + TOTP              | 정상 값 `Accept`. 재사용·틀린 값·파일 없음·쓰기 불가·횟수 초과 거부         |
+| `google-authenticator`  | `-f`가 있어도 확인 코드를 물음. `-C`로 생략                                 |
+| `Message-Authenticator` | `yes` 또는 `limit_proxy_state = yes`에서 속성 없는 요청을 버림              |
+| Rocky 10 설치 직후      | EAP `server.pem`이 없어 `-XC` 실패. `radiusd`로 `bootstrap` 실행 뒤 통과    |
+| Rocky 10 서비스 파일    | `ReadOnlyDirectories` 없음. `ExecStartPre=/usr/sbin/radiusd -C`             |
+| Rocky 10 PAM + TOTP     | `radiusd`는 `pam_unix` 실패. `shadow` 그룹 읽기 또는 root 실행이면 `Accept` |
+| 거절 뒤의 두 번째 서버  | SoftEther VPN 4.44는 첫 서버의 `Reject` 뒤 다음 서버에 다시 물음            |
 
 ## 참고 자료
 

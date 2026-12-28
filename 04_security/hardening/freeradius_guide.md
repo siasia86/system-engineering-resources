@@ -4,7 +4,7 @@
 
 NAS 등록, 사용자 관리, `비밀번호 + TOTP` 2단계 인증, 운영 점검을 다룹니다. 설치는 [FreeRADIUS 설치](freeradius_install.md), 원리는 [FreeRADIUS 개념](freeradius_concepts.md)을 봅니다.
 
-> Ubuntu 24.04 컨테이너(패키지 `3.2.5+dfsg-3~ubuntu24.04.4`)에서 1·2·4절의 설정과 `radtest` 결과, 3절의 hash 비밀번호·거부를 확인했습니다(2026-12-28). systemd 서비스 아래 실행, VLAN 속성, accounting, RHEL 계열은 **확인하지 않았습니다**. 시험 서버에서 확인한 뒤 적용합니다. 주소 `192.0.2.x`는 문서용 값입니다.
+> Ubuntu 24.04 컨테이너(패키지 `3.2.5+dfsg-3~ubuntu24.04.4`)에서 1·2·4절의 설정과 `radtest` 결과, 3절의 hash 비밀번호·거부를 확인했습니다(2026-12-28). Rocky Linux 10 컨테이너(`3.2.8`)에서는 4절의 PAM+TOTP를 확인했습니다. systemd 서비스 아래 실행, SELinux, VLAN 속성, accounting은 **확인하지 않았습니다**. 시험 서버에서 확인한 뒤 적용합니다. 주소 `192.0.2.x`는 문서용 값입니다.
 
 ## 목차
 
@@ -53,7 +53,7 @@ BlastRADIUS 대응 설정입니다. 전역 값은 `radiusd.conf`의 `security` �
 
 - `require_message_authenticator = yes`이면 `limit_proxy_state`는 적용되지 않습니다.
 - `auto`로 바뀐 값은 서버를 다시 시작하면 유지되지 않습니다. 확인이 끝나면 `yes`로 고정합니다.
-- 3.2.x 원본의 전역 기본값은 `require_message_authenticator = yes`, `limit_proxy_state = auto`이지만 Ubuntu 24.04 패키지는 **둘 다 `auto`**였습니다. 설치한 파일에서 확인합니다.
+- 3.2.x 원본의 전역 기본값은 `require_message_authenticator = yes`, `limit_proxy_state = auto`이지만 Ubuntu 24.04와 Rocky Linux 10 패키지는 **둘 다 `auto`**였습니다. 설치한 파일에서 확인합니다.
 - `auto`는 속성 없는 첫 요청을 받고 로그에 `BlastRADIUS check` 경고를 남깁니다. `yes`로 버린 요청은 `-X` 출력에 `Receive - Insecure packet`으로 나옵니다.
 - NAS가 이 속성을 보내지 않으면 `no`로 낮추기 전에 NAS 갱신·설정 변경을 먼저 검토합니다. 낮춘 상태는 응답 위조에 취약합니다.
 
@@ -171,7 +171,31 @@ radtest alice '<비밀번호><OTP>' 127.0.0.1 0 '<localhost 공유 비밀>'
 | 휴대폰 분실   | 비밀 파일을 다시 만들어 새 QR 전달                                        |
 | 구성 되돌리기 | `DEFAULT` 줄과 `mods-enabled/pam` 링크 제거, PAM 원본 복원, 서비스 재시작 |
 
-RHEL 계열은 PAM module 패키지 저장소, 비밀 파일 경로(`/var/lib/radiusd/otp`), 계정(`radiusd`), SELinux 정책이 다르며 확인하지 않았습니다.
+### RHEL 계열(Rocky Linux 10)
+
+경로·계정·패키지가 다릅니다. PAM 설정 3줄은 `secret=`과 `user=`만 아래 값으로 바꿔 씁니다.
+
+```bash
+sudo dnf install -y epel-release
+sudo dnf install -y google-authenticator
+sudo ln -s ../mods-available/pam /etc/raddb/mods-enabled/pam
+```
+
+| 항목      | Ubuntu                        | Rocky Linux 10               |
+|-----------|-------------------------------|------------------------------|
+| module    | `libpam-google-authenticator` | `google-authenticator`(EPEL) |
+| 설정 경로 | `/etc/freeradius/3.0/`        | `/etc/raddb/`                |
+| 비밀 파일 | `/var/lib/freeradius/otp`     | `/var/lib/radiusd/otp`       |
+| 계정      | `freerad`                     | `radiusd`                    |
+
+`radiusd` 계정은 `/etc/shadow`를 읽지 못해, 위 구성만으로는 `pam_authenticate failed: Authentication service cannot retrieve authentication info`로 거부됩니다. 아래 두 방법은 컨테이너에서 인증에 성공했지만 각각 보안 비용이 있습니다. 바꾼 뒤에는 `radiusd`를 다시 시작합니다.
+
+| 방법                      | 바꾸는 것                                                                                               | 비용                                                                                       |
+|---------------------------|---------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| `shadow` 그룹에 읽기 허용 | `groupadd -r shadow`, `chgrp shadow /etc/shadow`, `chmod 040 /etc/shadow`, `usermod -aG shadow radiusd` | `radiusd`가 침해되면 모든 hash 노출. 패키지 갱신·점검 도구가 권한을 되돌릴 수 있음(미확인) |
+| `radiusd`를 root로 실행   | `radiusd.conf`의 `user`·`group`을 `root`로                                                              | 데몬의 취약점이 곧 root 권한                                                               |
+
+계정이 LDAP·AD에 있으면 SSSD를 거치는 PAM이나 LDAP module을 먼저 검토합니다(시험하지 않음). SELinux가 enforcing인 호스트의 동작은 컨테이너라 확인하지 못했습니다.
 
 [⬆ 목차로 돌아가기](#목차)
 
@@ -204,18 +228,21 @@ auth_goodpass = no
 | 갱신           | 배포판 보안 공지 확인, 갱신 전 설정 백업과 `-CX` 검사             |
 | 백업           | 설정 디렉터리와 OTP 비밀 파일. 백업본도 비밀 자료로 보호          |
 
+**두 번째 서버를 둘 때의 주의.** NAS에 따라 첫 서버가 **거절해도** 다음 서버에 다시 묻습니다(SoftEther VPN 4.44에서 확인). 한쪽에서만 계정을 잠그면 다른 쪽에서 허용되므로 계정·잠금·회수를 모든 서버에 같이 적용합니다. TOTP의 재사용 금지와 횟수 제한은 비밀 파일에 기록되므로 서버마다 파일이 따로면 공유되지 않습니다. 사용하는 NAS에서 거절 뒤의 동작을 확인합니다.
+
 [⬆ 목차로 돌아가기](#목차)
 
 ## 7. 문제 해결
 
-| 증상                                     | 원인 후보와 확인                                                        |
-|------------------------------------------|-------------------------------------------------------------------------|
-| NAS에서 시간 초과, 서버 로그에 요청 있음 | `Message-Authenticator` 요구로 버림, 공유 비밀 불일치                   |
-| `radtest`는 되는데 NAS에서 거부          | NAS가 CHAP·MS-CHAPv2로 보냄, 사용자 이름에 realm이 붙음                 |
-| `-X`에서는 되는데 서비스에서는 거부      | 비밀 파일이 읽기 전용 경로에 있음, 파일 소유자·권한                     |
-| PAM 인증이 항상 실패                     | `id freerad`에 `shadow` 없음, `DEFAULT Auth-Type := PAM` 위치, OTP 시각 |
-| 코드가 맞는데 가끔 실패                  | 같은 코드 재사용, 30초에 3번 제한, 시각 차이                            |
-| 시작 실패                                | `sudo freeradius -CX`의 파일·줄, 같은 주소의 `client` 중복              |
+| 증상                                            | 원인 후보와 확인                                                             |
+|-------------------------------------------------|------------------------------------------------------------------------------|
+| NAS에서 시간 초과, 서버 로그에 요청 있음        | `Message-Authenticator` 요구로 버림, 공유 비밀 불일치                        |
+| `radtest`는 되는데 NAS에서 거부                 | NAS가 CHAP·MS-CHAPv2로 보냄, 사용자 이름에 realm이 붙음                      |
+| `-X`에서는 되는데 서비스에서는 거부             | 비밀 파일이 읽기 전용 경로에 있음, 파일 소유자·권한                          |
+| PAM 인증이 항상 실패                            | `id freerad`에 `shadow` 없음, `DEFAULT Auth-Type := PAM` 위치, OTP 시각      |
+| 코드가 맞는데 가끔 실패                         | 같은 코드 재사용, 30초에 3번 제한, 시각 차이                                 |
+| Rocky에서 `cannot retrieve authentication info` | `radiusd`가 `/etc/shadow`를 읽지 못함([4절](#4-비밀번호와-totp)의 RHEL 계열) |
+| 시작 실패                                       | `sudo freeradius -CX`의 파일·줄, 같은 주소의 `client` 중복                   |
 
 [⬆ 목차로 돌아가기](#목차)
 

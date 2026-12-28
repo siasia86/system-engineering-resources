@@ -189,7 +189,9 @@ VPN Server/VPN> SecureNatStatusGet
 
 ## 5. L2TP/IPsec 활성화
 
-Windows, macOS, iOS 기본 내장 VPN 클라이언트와 호환됩니다. Android 12 이상에는 내장 L2TP 클라이언트가 없습니다.
+Windows, macOS, iOS 기본 내장 VPN 클라이언트와 호환됩니다. Android 12 이상에서는 내장 L2TP/IPsec 접속 설정을 새로 만들 수 없습니다.
+
+> 🔵 L2TP는 지원이 줄어드는 방식입니다. Windows Server 2025의 VPN 서버(RRAS)는 [새 구성에서 L2TP 접속을 기본으로 받지 않고](https://learn.microsoft.com/en-us/windows-server/remote/remote-access/configure-vpn-protocols), [이후 Windows Server 버전에서는 제거](https://support.microsoft.com/servicing/os/windows/docs/2026/10/l2tp-pptp-removal-article)됩니다(2026-10-30 발표). SoftEther 서버에 대한 제한은 아닙니다(2026-12-28 확인). 새로 구성한다면 SoftEther VPN Client나 OpenVPN을 먼저 검토합니다.
 
 ### vpncmd에서 활성화
 
@@ -246,8 +248,10 @@ Default Virtual HUB in a case of omitting the HUB on the Username: VPN
 
 ```
 VPN Server> OpenVpnEnable yes /PORTS:1194
-VPN Server> OpenVpnMakeConfig /home/user/openvpn_config.zip
+VPN Server> OpenVpnMakeConfig openvpn_config.zip
 ```
+
+vpncmd는 `/`로 시작하는 인자를 옵션으로 읽어 절대 경로를 받지 않습니다. 파일 이름만 적으면 `vpncmd`를 실행한 디렉터리에 저장됩니다.
 
 > 생성된 zip 파일 안에 OS별 `.ovpn` 파일이 포함됩니다.
 
