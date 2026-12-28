@@ -534,6 +534,7 @@ VPN Server> Flush
 
 ## 참고 자료
 
+- [FreeRADIUS 가이드](../../04_security/hardening/freeradius_guide.md) — RADIUS 인증과 TOTP
 - SoftEther VPN 공식 레퍼런스: [softether.org/4-docs/1-manual](https://www.softether.org/4-docs/1-manual) — ★★★☆☆
 - SoftEther How-to 가이드: [softether.org/4-docs/2-howto](https://www.softether.org/4-docs/2-howto) — ★★★☆☆
 - vpncmd 서버 명령 레퍼런스(IPsecEnable PSK 길이, KeepGet 등): [softether.org 6.3](https://www.softether.org/4-docs/1-manual/6._Command_Line_Management_Utility_Manual/6.3_VPN_Server_%2F%2F_VPN_Bridge_Management_Command_Reference_%28For_Entire_Server%29) — ★★★☆☆
@@ -561,6 +562,6 @@ VPN Server> Flush
 
 **작성일**: 2026-08-05
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-28
 
 © 2026 siasia86. Licensed under CC BY 4.0.

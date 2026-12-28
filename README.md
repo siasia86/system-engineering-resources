@@ -455,6 +455,9 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [OpenBao 가이드](04_security/hardening/openbao_guide.md)                                    | Vault 포크 차이, 설치, Vault에서 옮기기  |
 | [OpenBao 개념](04_security/hardening/openbao_concepts.md)                                   | Storage·Seal·플러그인·Namespaces         |
 | [OpenBao 설치](04_security/hardening/openbao_install.md)                                    | 단일 서버 따라 하는 설치                 |
+| [FreeRADIUS 개념](04_security/hardening/freeradius_concepts.md)                             | RADIUS 흐름·인증 방식·구간 보호          |
+| [FreeRADIUS 설치](04_security/hardening/freeradius_install.md)                              | 설치와 첫 radtest                        |
+| [FreeRADIUS 가이드](04_security/hardening/freeradius_guide.md)                              | NAS 등록·TOTP·운영 점검                  |
 | [Windows OpenSSH](04_security/hardening/windows_openssh_install.md)                         | Windows SSH 서버 설치                    |
 | [Windows 코드 서명](04_security/hardening/windows_code_signing_guide.md)                    | 게임 배포, SmartScreen·UAC               |
 
