@@ -335,6 +335,8 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [Linux 파일시스템 비교](02_infrastructure/storage/linux_filesystem_comparison.md)             | ext4·XFS·Btrfs·ZFS         |
 | [백업 도구 비교](02_infrastructure/storage/backup_tools_comparison.md)                        | 백업 솔루션·도구 비교      |
 | [Restic 백업·복구](02_infrastructure/storage/restic_backup.md)                                | 암호화 증분 백업·복구      |
+| [rsync 개념](02_infrastructure/storage/rsync_concepts.md)                                     | 델타 전송·판정·삭제 원리   |
+| [rsync 가이드](02_infrastructure/storage/rsync_guide.md)                                      | 옵션·조합·lsyncd 설정      |
 | [MinIO Object Storage](02_infrastructure/storage/minio_object_storage.md)                     | S3 호환 객체 스토리지      |
 | [LVM 운영](02_infrastructure/storage/lvm_operations.md)                                       | PV·VG·LV, 확장·스냅샷·Thin |
 | [mdadm 소프트웨어 RAID](02_infrastructure/storage/mdadm_software_raid.md)                     | 구성·디스크 교체·scrub     |

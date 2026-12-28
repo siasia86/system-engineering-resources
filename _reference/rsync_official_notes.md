@@ -7,7 +7,7 @@ tags:
   - backup
   - ssh
   - security
-last_checked: 2026-11-16
+last_checked: 2026-12-28
 sources:
   - https://rsync.samba.org/documentation.html
   - https://download.samba.org/pub/rsync/rsync.1
@@ -19,6 +19,10 @@ sources:
   - https://api.github.com/repos/RsyncProject/rsync/releases/latest
   - https://github.com/RsyncProject/rsync/blob/master/SECURITY.md
   - https://man.openbsd.org/sshd
+  - https://github.com/lsyncd/lsyncd
+  - https://lsyncd.github.io/lsyncd/manual/config/layer4/
+  - https://lsyncd.github.io/lsyncd/manual/config/file/
+  - https://lsyncd.github.io/lsyncd/manual/invoking/
 ---
 
 # rsync 공식 보안 참조 노트
@@ -32,13 +36,15 @@ sources:
 | [3. rsync daemon 보안 설정](#3-rsync-daemon-보안-설정) |
 | [4. SSH 기반 제한 전송](#4-ssh-기반-제한-전송)         |
 | [5. TLS와 운영 검증](#5-tls와-운영-검증)               |
+| [6. 옵션 동작 확인](#6-옵션-동작-확인)                 |
+| [7. lsyncd 설정 확인](#7-lsyncd-설정-확인)             |
 
 ## 1. 버전 현황
 
 | 항목        | 버전·상태               | 확인일     |
 |-------------|-------------------------|------------|
-| rsync       | 3.5.2                   | 2026-11-16 |
-| 최신 릴리스 | `v3.5.2`, 2026-11-04    | 2026-11-16 |
+| rsync       | 3.5.2                   | 2026-12-28 |
+| 최신 릴리스 | `v3.5.2`, 2026-11-04    | 2026-12-28 |
 | 지원 정책   | 현재 릴리스만 적극 지원 | 2026-09-14 |
 
 - (2026-11-16 확인: 최신 릴리스는 `v3.5.2`(NEWS 기준 2026-11-04)이며 GitHub 릴리스 노트와 NEWS가 CVE-2026-119741 등 3.5.1 이후 발견된 문제의 수정을 명시합니다.)
@@ -223,6 +229,41 @@ chown -R lsync:lsync /home/lsync/.ssh
 - `use chroot`가 실패하도록 설정된 환경에서는 chroot 경계가 사라질 수 있으므로 daemon 로그와 시작 결과를 확인합니다.
 - 최신 rsync의 보안 개선이 구형 배포판 패키지에 존재한다고 가정하지 않습니다. 실제 실행 파일 버전과 지원 옵션을 확인합니다.
 
+## 6. 옵션 동작 확인
+
+2026-12-28에 rsync 3.2.8의 설명서와 로컬 실행(같은 장비 안의 복사)으로 확인했습니다. SSH·daemon 경유 전송은 시험하지 않았습니다.
+
+| 항목                      | 확인 내용                                                                             |
+|---------------------------|---------------------------------------------------------------------------------------|
+| `--skip-compress`         | 현재 어떤 압축 방식도 파일별 수준 변경을 지원하지 않아 효과 없음(3.5.x 설명서도 같음) |
+| `--bwlimit`               | 단위가 없으면 1024바이트 단위                                                         |
+| `--compress-level`        | zstd -131072~22(기본 3), zlib·zlibx 1~9(기본 6)                                       |
+| 같은 크기·시각, 다른 내용 | 기본은 건너뜀, `-c`는 전송                                                            |
+| `--delete`와 `src/*` 원본 | 대상 최상위의 여분 파일이 남음                                                        |
+| 빈 원본과 `--delete`      | 대상 전체 삭제. 없는 원본은 exit 23, 삭제 없음                                        |
+| `--max-delete=1`          | 1개 삭제 뒤 exit 25                                                                   |
+| 중단(`--bwlimit=1m`, INT) | 기본은 남기지 않음, `--partial`은 대상 이름, `--delay-updates`는 `.~tmp~`             |
+| `--files-from`과 `-a`     | 디렉터리 안을 복사하지 않음. `-r` 필요                                                |
+| 로컬 복사                 | 기본 whole-file. `--no-whole-file`에서 델타 전송                                      |
+
+도입 버전(NEWS): `--mkpath`·`--stop-after`·`--stop-at` 3.2.3, `--fsync`와 기본 인자 보호(`--old-args`로 해제) 3.2.4.
+
+## 7. lsyncd 설정 확인
+
+lsyncd 2.3.1(2022-11-17 릴리스)의 설명서와 소스를 2026-12-28에 확인했습니다. 실행 시험은 하지 않았습니다.
+
+| 항목                   | 확인 내용                                                                              |
+|------------------------|----------------------------------------------------------------------------------------|
+| `default.lua`          | `maxProcesses = 1`, `maxDelays = 1000`                                                 |
+| `default-rsync.lua`    | `delay = 15`, `delete = true`, rsync 기본 키는 `binary`·`links`·`times`·`protect_args` |
+| `default-rsyncssh.lua` | `maxProcesses`가 1이 아니면 오류                                                       |
+| 삭제 인자              | 실행 중 삭제에 `--delete --ignore-errors`                                              |
+| 허용하지 않는 rsync 키 | `partial`(`_extra`로 전달)                                                             |
+| `settings` 키          | `logfile`, `statusFile`, `nodaemon`, `maxProcesses`, `maxDelays` 등                    |
+| 설명서와 소스의 차이   | 설명서의 기본 명령 예시는 소스(`-r --delete --ignore-errors --force`)와 다름           |
+
+`settings.maxProcesses`의 기본값은 확인하지 못했습니다.
+
 ## 참고 자료
 
 - rsync Documentation: [rsync.samba.org/documentation.html](https://rsync.samba.org/documentation.html) — ★★★☆☆
@@ -233,3 +274,5 @@ chown -R lsync:lsync /home/lsync/.ssh
 - rsync NEWS: [download.samba.org/pub/rsync/NEWS](https://download.samba.org/pub/rsync/NEWS) — ★★★☆☆
 - rsync Security Policy: [github.com/RsyncProject/rsync/SECURITY.md](https://github.com/RsyncProject/rsync/blob/master/SECURITY.md) — ★★★☆☆
 - OpenSSH `sshd`: [man.openbsd.org/sshd](https://man.openbsd.org/sshd) — ★★★☆☆
+- lsyncd: [github.com/lsyncd/lsyncd](https://github.com/lsyncd/lsyncd) — ★★★☆☆
+- lsyncd 설정 문서: [lsyncd.github.io/lsyncd](https://lsyncd.github.io/lsyncd/manual/config/layer4/) — ★★★☆☆

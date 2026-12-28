@@ -255,19 +255,19 @@ proxy를 거치면 daemon에는 proxy의 주소가 접속 주소로 보이므로
 
 ### 주요 옵션과 trade-off
 
-| 옵션                           | 효과                                       | 주의사항                                          |
-|--------------------------------|--------------------------------------------|---------------------------------------------------|
-| `--compress-choice=zstd`       | WAN에서 전송량 감소                        | CPU 사용량과 양단 지원 버전 확인                  |
-| `--skip-compress=LIST`         | 이미 압축된 확장자 재압축 방지             | 데이터 유형별 목록 검증 필요                      |
-| `--bwlimit=RATE`               | socket I/O 대역폭 제한                     | 백업 완료 시간이 늘어날 수 있음                   |
-| `--whole-file`                 | delta 계산 없이 전체 파일 전송             | 대역폭을 더 사용하며 대용량 변경 파일에 주의      |
-| `--no-whole-file`              | local transfer의 whole-file 기본 동작 해제 | 보통 더 느리며 측정 후 사용                       |
-| `--partial-dir=.rsync-partial` | 중단 파일을 별도 staging 영역에 보관       | 잔여 파일 정리·권한·디스크 여유 필요              |
-| `--delay-updates`              | 완료된 갱신 파일을 마지막에 연속 배치      | 전체 목록 메모리·추가 공간 필요, 전체 원자성 없음 |
-| `--inplace`                    | 대상 파일 갱신 방식                        | 중단 시 부분 상태 노출, 원자 교체 아님            |
-| `--numeric-ids`                | 이름 조회 없이 UID/GID 숫자 유지           | 양단의 ID 정책을 사전에 확인                      |
-| `--timeout=SECONDS`            | 데이터 I/O 무응답 시간 제한                | 느린 회선을 실패로 오판하지 않도록 설정           |
-| `--contimeout=SECONDS`         | daemon 연결 수립 시간 제한                 | SSH remote-shell에는 동일하게 적용되지 않음       |
+| 옵션                           | 효과                                                         | 주의사항                                          |
+|--------------------------------|--------------------------------------------------------------|---------------------------------------------------|
+| `--compress-choice=zstd`       | WAN에서 전송량 감소                                          | CPU 사용량과 양단 지원 버전 확인                  |
+| `--skip-compress=LIST`         | 효과 없음(현재 압축 방식은 파일별 수준 변경을 지원하지 않음) | 이미 압축된 데이터는 `-z`를 끔                    |
+| `--bwlimit=RATE`               | socket I/O 대역폭 제한                                       | 백업 완료 시간이 늘어날 수 있음                   |
+| `--whole-file`                 | delta 계산 없이 전체 파일 전송                               | 대역폭을 더 사용하며 대용량 변경 파일에 주의      |
+| `--no-whole-file`              | local transfer의 whole-file 기본 동작 해제                   | 보통 더 느리며 측정 후 사용                       |
+| `--partial-dir=.rsync-partial` | 중단 파일을 별도 staging 영역에 보관                         | 잔여 파일 정리·권한·디스크 여유 필요              |
+| `--delay-updates`              | 완료된 갱신 파일을 마지막에 연속 배치                        | 전체 목록 메모리·추가 공간 필요, 전체 원자성 없음 |
+| `--inplace`                    | 대상 파일 갱신 방식                                          | 중단 시 부분 상태 노출, 원자 교체 아님            |
+| `--numeric-ids`                | 이름 조회 없이 UID/GID 숫자 유지                             | 양단의 ID 정책을 사전에 확인                      |
+| `--timeout=SECONDS`            | 데이터 I/O 무응답 시간 제한                                  | 느린 회선을 실패로 오판하지 않도록 설정           |
+| `--contimeout=SECONDS`         | daemon 연결 수립 시간 제한                                   | SSH remote-shell에는 동일하게 적용되지 않음       |
 
 ### 환경별 시작점
 
@@ -275,7 +275,7 @@ proxy를 거치면 daemon에는 proxy의 주소가 접속 주소로 보이므로
 |--------------------------|--------------------------------------------------------------------------|
 | 같은 LAN, 작은 파일 다수 | 압축 없이 baseline 측정, `--info=progress2,stats2`, 디스크 I/O 관찰      |
 | WAN, 텍스트·로그 중심    | `--compress-choice=zstd`, 보수적인 `--bwlimit`, `--partial-dir` 검토     |
-| 이미 압축된 백업 파일    | 압축 비활성화 또는 `--skip-compress` 목록으로 CPU 절약                   |
+| 이미 압축된 백업 파일    | 압축 비활성화(`-z`를 쓰지 않음)로 CPU 절약                               |
 | 대용량 파일, 공간 부족   | `--partial-dir`와 디스크 여유 확인, `--inplace`는 복원 정책 검토 후 사용 |
 | 갱신 파일 노출 시점 단축 | `--delay-updates`, 추가 공간과 동일 파일시스템 rename 가능 여부 확인     |
 
@@ -463,6 +463,8 @@ SSH 키 교체는 기존 키를 먼저 삭제하지 않습니다. 새 제한 키
 ## 참고 자료
 
 - [rsync 공식 보안 참조 노트](../../_reference/rsync_official_notes.md)
+- [rsync 개념](../../02_infrastructure/storage/rsync_concepts.md)
+- [rsync 가이드: 옵션과 조합](../../02_infrastructure/storage/rsync_guide.md)
 - rsync Documentation: [rsync.samba.org/documentation.html](https://rsync.samba.org/documentation.html) — ★★★☆☆
 - rsync Manual: [download.samba.org/pub/rsync/rsync.1](https://download.samba.org/pub/rsync/rsync.1) — ★★★☆☆
 - rsync Daemon Configuration: [download.samba.org/pub/rsync/rsyncd.conf.5](https://download.samba.org/pub/rsync/rsyncd.conf.5) — ★★★☆☆
@@ -486,6 +488,6 @@ SSH 키 교체는 기존 키를 먼저 삭제하지 않습니다. 새 제한 키
 
 **작성일**: 2026-09-14
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-28
 
 © 2026 siasia86. Licensed under CC BY 4.0.

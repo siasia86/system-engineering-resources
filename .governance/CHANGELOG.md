@@ -7,6 +7,7 @@
 ## [Unreleased]
 
 - Claude 토큰 사용량·클라우드 작업 환경 문서 (2026-12-28, 사용자 직접 요청): [토큰 사용량 가이드](../06_ai_tools/claude/claude_token_usage_guide.md)와 [클라우드 작업 환경](../06_ai_tools/claude/claude_code_cloud_environment_guide.md)을 새로 쓰고 [모델 가이드](../06_ai_tools/claude/claude_models_guide.md)를 Opus·Sonnet 5.6 기준으로 갱신. 공식 문서 대조만 했고 요청 비용 측정·클라우드 세션 실행은 하지 않음
+- rsync 개념·가이드 문서 추가 (2026-12-28, 사용자 직접 요청): [개념](../02_infrastructure/storage/rsync_concepts.md), [가이드](../02_infrastructure/storage/rsync_guide.md)(옵션 설명, 상황별 조합, lsyncd 설정). 옵션 동작은 rsync 3.2.8 로컬 실행으로 확인, SSH·daemon 전송과 lsyncd 실행은 미시험. 튜닝 가이드의 `--skip-compress` 효과 서술 2곳 정정.
 - Ascender 개념·가이드 분리 (2026-12-23, 사용자 직접 요청): [개념](../02_infrastructure/cicd/ascender_concepts.md)을 새로 쓰고 [가이드](../02_infrastructure/cicd/ascender_guide.md)를 첫 작업·API 실행·권한·승인·비밀값·운영·문제 해결 순서로 다시 씀. 예제 playbook은 문법 검사와 localhost 실행, API 경로는 25.7.1 소스로 확인함. 요청 세션이 알린 브라우저 관리자 로그인 확인을 [설치](../02_infrastructure/cicd/ascender_install.md)와 검증 노트에 반영
 - OpenBao 가이드에 용도별 활용 절 추가 (2026-12-23, 사용자 직접 요청): [OpenBao 가이드](../04_security/hardening/openbao_guide.md) 10절에 일반 인프라와 게임 서비스 용도, 넣지 않거나 주의할 것, 더 챙길 것, 도입 순서를 넣고 뒤 절 번호를 11~13으로 바꿈([Ascender 가이드](../02_infrastructure/cicd/ascender_guide.md)의 링크 1곳 수정). 내장 DB plugin 목록과 코드 서명 키의 하드웨어 보관 요건은 공식 원문으로 확인했고 구성은 실행하지 않음
 - 인프라 민감 정보 관리 문서 추가 (2026-12-23, 사용자 직접 요청): [새 문서](../04_security/hardening/infra_secrets_management.md)는 도구 사용법을 기존 문서에 맡기고 대상별 보관 기준, SSH CA, Docker·Vagrant·인증서, 중앙 저장소 도입 때 따라오는 일, 유출 대응을 정리함. SSH CA 서명과 Docker build secret은 로컬에서 실행 확인, OpenBao·Vagrant·Docker context는 공식 문서 근거이며 미실행

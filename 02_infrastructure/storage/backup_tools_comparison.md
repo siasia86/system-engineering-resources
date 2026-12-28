@@ -569,6 +569,7 @@ S3 Versioning·IAM·Immutable 보존
 - Bareos: [bareos.com](https://www.bareos.com/) — ★★★☆☆
 - rclone: [rclone.org](https://rclone.org/) — ★★★☆☆
 - [Restic 백업·복구 가이드](./restic_backup.md)
+- [rsync 가이드](./rsync_guide.md)
 - [백업 도구 공식 참조 노트](../../_reference/backup_tools_official_notes.md)
 - [Restic 공식 참조 노트](../../_reference/restic_official_notes.md)
 - [rsync 공식 참조 노트](../../_reference/rsync_official_notes.md)
