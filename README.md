@@ -587,6 +587,8 @@ AI 코딩 도구·agent 사용법과 게임 제작 agent skill. 도구와 무관
 | [Claude Code auto 모드 분류기](06_ai_tools/claude/claude_code_auto_mode_classifier.md)                 | 판단 순서, 기본 차단·허용, 설정                   |
 | [Claude Code 권한 설정 가이드](06_ai_tools/claude/claude_code_permissions_guide.md)                    | 상황별 구성, 막혔을 때 원인 구분                  |
 | [Claude 모델 가이드](06_ai_tools/claude/claude_models_guide.md)                                        | 라인업, 가격, 작업별 선택, Mythos                 |
+| [Claude 토큰 사용량 가이드](06_ai_tools/claude/claude_token_usage_guide.md)                            | 모델·effort별 사용량, 비용 계산, 구독 한도        |
+| [Claude Code 클라우드 작업 환경](06_ai_tools/claude/claude_code_cloud_environment_guide.md)            | 네트워크, 비밀값, setup script, VM                |
 | [쓸 만한 Claude 스킬 고르기](06_ai_tools/claude/claude_skills_selection_guide.md)                      | 세 가지 구분, 상황별 선택, 주의할 스킬            |
 | [Codex 공통 개념](06_ai_tools/codex/codex_concepts.md)                                                 | 동작 원리, 수정 예시, 설정과 권한                 |
 | [Codex CLI Linux 가이드](06_ai_tools/codex/codex_cli_linux_guide.md)                                   | TUI, 로컬 작업, 비대화형 실행                     |
@@ -770,6 +772,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-23
+**마지막 업데이트**: 2026-12-28
 
 © 2026 siasia86. Licensed under CC BY 4.0.

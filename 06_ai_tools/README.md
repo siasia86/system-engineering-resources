@@ -7,7 +7,7 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 | 위치                                   | 설명                                                                             | 문서 수 |
 |----------------------------------------|----------------------------------------------------------------------------------|---------|
 | (이 폴더)                              | 공통 문서 — 도구 비교, harness·loop engineering, MCP, agent 운영 도구, 요청 양식 | 13      |
-| [claude/](./claude/)                   | Claude Code 개념·설치·사용·데스크톱·설정·권한·확장·모델·skill                    | 13      |
+| [claude/](./claude/)                   | Claude Code 개념·설치·사용·데스크톱·설정·권한·확장·모델·토큰·클라우드·skill      | 15      |
 | [codex/](./codex/)                     | Codex 개념·CLI·GUI·IDE·API·skill                                                 | 8       |
 | [gemini/](./gemini/)                   | Gemini 개념·모델·CLI·API                                                         | 4       |
 | [kiro/](./kiro/)                       | Kiro CLI 명령·설정·모델·lock                                                     | 3       |
@@ -44,6 +44,8 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 - [claude/claude_code_auto_mode_classifier.md](./claude/claude_code_auto_mode_classifier.md) — auto 모드 분류기: 판단 순서, 기본 차단·허용, 사용자 의도, 막혔을 때, `autoMode` 설정
 - [claude/claude_code_permissions_guide.md](./claude/claude_code_permissions_guide.md) — 상황별 권한 구성, 규칙·auto·sandbox·hook·관리 설정 순서, 막혔을 때 원인 구분
 - [claude/claude_models_guide.md](./claude/claude_models_guide.md) — Claude 모델 라인업·가격·작업별 선택·폐기 일정·제한 제공 Mythos
+- [claude/claude_token_usage_guide.md](./claude/claude_token_usage_guide.md) — 모델·effort별 토큰 사용량과 비용 계산 예, 구독 한도, 확인·절약 방법
+- [claude/claude_code_cloud_environment_guide.md](./claude/claude_code_cloud_environment_guide.md) — 클라우드 세션 환경: 네트워크, 비밀값, setup script, VM 사양, 넘어오는 설정
 - [claude/claude_skills_selection_guide.md](./claude/claude_skills_selection_guide.md) — 쓸 만한 스킬 고르기: 기본 제공·버전에 따라 다름·설치해야 씀 구분, 상황별 선택, 주의할 설정 변경 스킬
 - [codex/codex_concepts.md](./codex/codex_concepts.md) — Codex 동작 원리, 수정 예시, 설정과 권한, 학습 순서
 - [codex/codex_cli_linux_guide.md](./codex/codex_cli_linux_guide.md) — Codex CLI Linux 설치·인증·샌드박스·자동화
@@ -75,6 +77,6 @@ AI 코딩 도구와 agent의 사용법을 도구별로 정리합니다. Claude·
 
 **작성일**: 2026-12-08
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-28
 
 © 2026 siasia86. Licensed under CC BY 4.0.

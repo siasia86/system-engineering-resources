@@ -7,7 +7,7 @@ tags:
   - anthropic
   - ai-agent
   - cli
-last_checked: 2026-12-08
+last_checked: 2026-12-28
 sources:
   - https://code.claude.com/docs/llms.txt
   - https://code.claude.com/docs/en/overview.md
@@ -64,22 +64,22 @@ sources:
 - CLI 도움말·실제 실행 대조는 하지 않았고 명령·옵션은 공식 문서 기준입니다.
 - 문서에 버전 조건이 붙은 기능은 해당 버전을 함께 기록합니다. 예: 내장 기본 권한 모드 `auto`는 v2.1.283 이상.
 
-## 2. 모델 라인업 (platform.claude.com, 확인일 2026-12-08)
+## 2. 모델 라인업 (platform.claude.com, 확인일 2026-12-28)
 
-| 모델              | API ID              | 입력 / 출력 (1M 토큰당)                 | 컨텍스트 | 최대 출력 | 기본 effort | 지연      |
-|-------------------|---------------------|-----------------------------------------|----------|-----------|-------------|-----------|
-| Claude Fable 5.2  | `claude-fable-5-2`  | $8 / $40                                | 1M       | 128K      | `high`      | 보통      |
-| Claude Opus 5.5   | `claude-opus-5-5`   | $4 / $20                                | 1M       | 128K      | `medium`    | 보통      |
-| Claude Sonnet 5.5 | `claude-sonnet-5-5` | $2 / $10                                | 1M       | 128K      | `high`      | 빠름      |
-| Claude Haiku 5.5  | `claude-haiku-5-5`  | $0.10 / $0.50 (프롬프트 100K 토큰 이하) | 1M       | 128K      | `medium`    | 가장 빠름 |
+| 모델              | API ID              | 입력 / 출력 (1M 토큰당)                 | 컨텍스트 | 최대 출력 | API 기본 effort | 지식 기준일 |
+|-------------------|---------------------|-----------------------------------------|----------|-----------|-----------------|-------------|
+| Claude Fable 5.2  | `claude-fable-5-2`  | $8 / $40                                | 1M       | 128K      | `high`          | 2026-06     |
+| Claude Opus 5.6   | `claude-opus-5-6`   | $4 / $20                                | 1M       | 128K      | `medium`        | 2026-10     |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6` | $2 / $10                                | 1M       | 128K      | `medium`        | 2026-10     |
+| Claude Haiku 5.5  | `claude-haiku-5-5`  | $0.10 / $0.50 (프롬프트 100K 토큰 이하) | 1M       | 128K      | `medium`        | 2026-06     |
 
-- 공식 권장: 대부분의 작업은 Opus 5.5로 시작하고, 어려운 추론·장시간 에이전트 작업이나 높은 effort의 Opus 5.5로 부족할 때 Fable 5.2를 사용합니다.
-- Haiku 5.5는 프롬프트가 100,000 토큰을 넘으면 $0.50 / $2.50으로 가격이 올라갑니다.
-- 네 모델 모두 지식 기준일(reliable knowledge cutoff)은 2026년 6월입니다.
-- Bedrock ID는 `anthropic.` 접두사를 붙입니다(예: `anthropic.claude-opus-5-5`, Fable 5.2는 `global.anthropic.claude-fable-5-2`). Google Cloud·Microsoft Foundry·Claude Platform on AWS는 API ID를 그대로 씁니다.
-- 4.6 세대부터 날짜 없는 ID 자체가 고정 스냅샷입니다.
-- Batch API는 50% 할인, 캐시 읽기는 기본 입력가의 10%입니다(Fable 5.2·5.1 2.5%, Opus 5.5·Sonnet 5.5 5%).
-- fast mode(Claude API): Fable 5.2·Mythos 5.2 $16 / $80, Opus 5.5 $8 / $40, Opus 5 $10 / $50(Opus 5는 research preview).
+- 공식 권장: 대부분의 작업은 Opus 5.6으로 시작하고, 어려운 추론·장시간 에이전트 작업이나 effort를 올린 Opus 5.6이 평가에서 부족하면 Fable 5.2.
+- 캐시 쓰기(5분 / 1시간)·읽기(1M 토큰당): Fable 5.2 $10 / $16 / $0.20, Opus 5.6 $5 / $8 / $0.20, Sonnet 5.6 $2.50 / $4 / $0.10, Haiku 5.5 $0.125 / $0.20 / $0.01(100K 초과 $0.625 / $1 / $0.05, 입력 $0.50·출력 $2.50). Haiku의 프롬프트 길이는 캐시 토큰 포함, 요청마다 판정.
+- Batch API 50% 할인. 4.6 이상은(Haiku 5.5 제외) 1M 전 구간 정가. `inference_geo: "us"`는 1.1배. 4.7 이상 새 tokenizer는 같은 텍스트에 약 30% 많은 토큰.
+- fast mode: Fable 5.2 $16 / $80, Opus 5.6 $8 / $40, Opus 5 $10 / $50. Sonnet·Haiku 가격 없음.
+- 도구 사용 시스템 프롬프트(auto/none): Opus·Sonnet 5.6 285, Haiku 5.5 286 토큰. 웹 검색 1,000회당 $10.
+- effort: 답·도구 호출·생각 전체에 영향을 주는 신호. 생각 토큰은 출력으로 과금(표시 여부와 무관).
+- Bedrock ID: `global.anthropic.claude-opus-5-6`·`claude-sonnet-5-6`·`claude-fable-5-2`, `anthropic.claude-haiku-5-5`. Google Cloud·Foundry·Claude Platform on AWS는 API ID.
 - Claude Mythos: choosing-a-model 원문 "**Claude Mythos 5.2** (`claude-mythos-5-2`) offers the same capabilities only to organizations verified through Anthropic's verification programs, such as the Cyber Verification Program." 5.2 발표 원문 "Claude Fable and Claude Mythos are the same underlying model."
   - 판: 5.2(2026-11-09, $8 / $40, 지식 기준 2026-06), 5.1(2026-09-01, $10 / $50, 2026-06), 5(2026-06-09, $10 / $50, 2026-01). 사양·가격은 같은 판 Fable과 같음(1M, 128K, adaptive thinking 상시, API 기본 effort `high`). fast mode는 5.2만($16 / $80).
   - ID: Claude API·Google Cloud·Foundry는 `claude-mythos-5-2` 등, Bedrock은 `global.anthropic.claude-mythos-5-2`, `anthropic.claude-mythos-5-1`, `anthropic.claude-mythos-5`.
@@ -87,8 +87,9 @@ sources:
   - 접근: CVP(사이버)·LSVP(생명과학). CVP 등급 Defense(조직·개인, Pro 이상·API)·Red Team(조직, 최대 75명, Enterprise·API)·Specialized(조직, 최대 25명, 미국 정부와 심사). Free 제외, 데이터 보관 필수(CVP 안내 2026-10-06 갱신본). 2026-12-15부터 Defense Access도 피싱 방지 MFA 필수, 고정·장기 API 키 불가. Mythos 등급 트래픽 30일 보관은 현재 CVP 안내에서 찾지 못해 미확인.
   - 시스템 카드(5.2): "Direct access to Claude Mythos 5.2 is limited to vetted individuals and organizations through our trusted access programs." CB-1 보호 적용.
   - Claude Code: model-config 문서에 Mythos 별칭·환경 변수 없음. 전체 ID 지정 가능 여부 미확인. Fable 안전 분류기가 막으면 자동 모델 전환.
-- 사용 가능한 이전 모델(legacy): Fable 5.1·5, Opus 5, Opus 4.8·4.7·4.6, Sonnet 5, Sonnet 4.6, Haiku 4.5.
-- 폐기 일정: Opus 4.5(`claude-opus-4-5-20251101`)는 2026-11-23 폐기 예고, 2027-01-22 종료 예정, 대체 `claude-opus-5-5`. Sonnet 4.5(`claude-sonnet-4-5-20250929`)는 2026-11-30 종료(Bedrock bedrock-runtime 예외), 대체 `claude-sonnet-5-5`. Opus 4.1은 종료(Google Cloud·Bedrock 예외), Sonnet 4·Opus 4는 종료(Google Cloud 예외).
+- 이전 모델(Active): Fable 5.1·5, Opus 5.5·5, Opus 4.8·4.7·4.6, Sonnet 5.5·5, Sonnet 4.6, Haiku 4.5.
+- 종료하지 않는 최소 날짜: Fable 5.2 2027-11-09, Opus·Sonnet 5.6 2027-12-21, Opus 5.5 2027-09-22, Sonnet 5.5 2027-09-28, Haiku 5.5 2027-10-07. 공개 모델은 종료 60일 전 고지.
+- 폐기 일정: Opus 4.5(`claude-opus-4-5-20251101`) 2026-11-23 폐기 예고, 2027-01-22 종료 예정, 대체 `claude-opus-5-6`(보관 요건이 안 되면 `claude-opus-5-5`). Sonnet 4.5 2026-11-30 종료(Bedrock bedrock-runtime 예외), 대체 `claude-sonnet-5-6`. Opus 4.1·Sonnet 4·Opus 4 종료(일부 제공자 예외).
 
 ## 3. 구독과 비용 (claude.com/pricing, code.claude.com/costs)
 
@@ -215,8 +216,9 @@ sources:
 ## 10. 모델 설정 (model-config)
 
 - 별칭: `default`, `best`, `fable`, `opus`, `sonnet`, `haiku`, `sonnet[1m]`, `opus[1m]`, `opusplan`(plan 모드는 opus, 실행은 sonnet).
-- Anthropic API에서 별칭이 가리키는 모델: `opus` → Opus 5.5, `sonnet` → Sonnet 5.5, `haiku` → Haiku 5.5, `fable` → Fable 5.2. 제공자마다 다르며, `sonnet`은 Amazon Bedrock에서 Sonnet 4.5, Claude Platform on AWS에서 Sonnet 4.6, Mantle 단독에서 Sonnet 5, Agent Platform·Foundry에서 Sonnet 5.5(v2.1.332 이전은 Sonnet 4.5)입니다. Anthropic API 밖에서 `haiku`는 Haiku 4.5입니다.
-- effort 단계: Fable 모델, Opus 5.5·Sonnet 5.5·Haiku 5.5·Opus 5·Sonnet 5·Opus 4.8·Opus 4.7은 `low`·`medium`·`high`·`xhigh`·`max`. Opus 4.6·Sonnet 4.6은 `xhigh` 없음. Claude Code 기본 effort는 Fable 5.2·Opus 5.5·Sonnet 5.5·Haiku 5.5가 `medium`, Opus 4.7이 `xhigh`, 그 밖은 `high`.
+- 별칭 대상(2026-12-28): Anthropic API에서 `opus` → Opus 5.6, `sonnet` → Sonnet 5.6, `haiku` → Haiku 5.5, `fable` → Fable 5.2. Claude Platform on AWS·Google Cloud·Bedrock·Foundry도 `opus`·`sonnet`은 5.6, `haiku`는 Haiku 4.5. Opus·Sonnet 5.6은 v2.1.354 이상.
+- 기본 모델: Pro·Max·Ultra·Team·Anthropic API Opus 5.6, Enterprise Opus 5.5(조직이 허용하면 5.6), Foundry·`setup-token`(저장된 로그인 없음) Sonnet 5.6. Fable은 기본 모델 아님.
+- effort 단계: Fable, Opus 4.7 이상, Sonnet 5 이상, Haiku 5.5는 `low`~`max`. Opus 4.6·Sonnet 4.6은 `xhigh` 없음. Claude Code 기본 effort는 Fable 5.2·Opus 5.5 이상·Sonnet 5.5 이상·Haiku 5.5가 `medium`, Opus 4.7이 `xhigh`, 그 밖은 `high`.
 - 별칭 대상 고정: `ANTHROPIC_DEFAULT_{SONNET,OPUS,HAIKU,FABLE}_MODEL`.
 
 ## 11. 사용 환경 (platforms)
@@ -238,9 +240,23 @@ sources:
 - 갱신(2026-12-22): 현재 Projects 문서는 로컬 폴더 연결에 데스크톱 앱의 **Remote Control** 드롭다운을 **Continue and start new sessions** 또는 **Only start new sessions**로 두라고 안내합니다. 위 설정 이름은 2026-12-08 기준입니다(https://code.claude.com/docs/en/claude-projects).
 - Code Mode (code-mode, 확인일 2026-12-08): 실험 기능, 기본 꺼짐. Claude가 여러 도구 호출을 담은 JavaScript를 쓰고 `REPL` 도구가 실행. 요구: v2.1.323 이상(클라우드 제공자 v2.1.331), 터미널 대화형 `claude`만(VS Code·데스크톱 앱·클라우드 세션 불가), 모델 Opus 5.5·Sonnet 5.5·Haiku 5.5·Fable 5.2, gateway·Claude for Government·HIPAA·ZDR 불가. 켜기 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`(프로젝트 설정에서는 무시, 어디든 `0`이면 꺼짐, managed settings로 막기만 가능). auto 분류기는 코드 단위로 검토. 함께 쓸 때 OpenTelemetry 이벤트·지표 v2.1.329 이상, tracing v2.1.333 이상. 코드는 10분 제한, 백그라운드 최대 2시간. Remote Control·Chrome·computer use·connector 파일 전송과 함께 못 씀. 문서: [Code Mode](../06_ai_tools/claude/claude_code_mode.md). 실행 시험 없음.
 
+### 클라우드 세션 (claude-code-on-the-web·web-quickstart·cloud-environments·share-sessions, 확인일 2026-12-28)
+
+- 세션마다 새 VM(Ubuntu 24.04, x86_64, 상한 약 4 vCPU·16GB RAM·30GB 디스크). 별도 VM 요금 없이 플랜 한도 사용. Pro·Max·Ultra·Team·Claude Code 좌석의 Enterprise.
+- 네트워크 수준 None·Limited(기본, Allow package managers 켜짐)·Full. 예전 Trusted는 Limited로 열림. GitHub는 전용 proxy(branch 삭제·branch 밖 push 거부, GraphQL 거부).
+- 환경 변수는 환경 사용자 모두가 읽음. 비밀값은 network secrets. setup script는 시작 전 root 실행, 약 5분·64KB, 캐시 약 2일.
+- 저장소의 `CLAUDE.md`·rules·skills·agents·commands·`.mcp.json`·deny/ask·hook(저장소 1개)은 적용, `~/.claude/`는 미적용.
+- 유휴 VM은 일시 정지 뒤 회수될 수 있고 VM에만 있던 파일은 사라짐. ZDR·CMEK 조직 불가.
+
+### 사용량 (costs·support 도움말, 확인일 2026-12-28)
+
+- 기업 배포 평균: 활동일당 약 $13, 월 $150~250, 90%는 활동일당 $30 미만. agent team은 plan 모드에서 약 7배.
+- 5시간 한도와 주간 한도. Max·Ultra는 Fable 주간 한도 별도. 모델·effort가 소비에 영향, Opus는 Sonnet보다 턴당 몇 배(비율 수치 없음).
+
 ## 12. 검증 기록
 
 - 대조 방법: code.claude.com과 platform.claude.com 문서의 `.md` 원문을 내려받아 항목별로 대조하고, 판은 GitHub 릴리스 API와 npm 레지스트리, 공식 저장소 수치는 GitHub API(`anthropics/skills`, `anthropics/claude-plugins-official`의 목록 파일)로 확인합니다. 요금제는 claude.com/pricing 본문으로 확인합니다.
+- 추가 대조(2026-12-28): models overview·pricing·effort·thinking·token-counting·context-windows·model-deprecations, model-config·costs·claude-code-on-the-web·web-quickstart·cloud-environments·share-sessions, support 도움말 3건(11647753·11145838·14552983). web-fetch 요약 도구로 읽었고 model-config 끝부분과 token-counting 끝부분은 원문 대조가 아닙니다. 클라우드 세션 실행 시험 없음.
 - 최근 대조(2026-12-08): models overview·pricing·model-deprecations·choosing-a-model·Mythos 5.2 model page, CVP 안내, claude.com/pricing, setup·authentication·platforms·permission-modes·settings·settings-reference·permissions·hooks·memory·skills·hooks-guide·sub-agents·mcp·headless·model-config·costs·interactive-mode·common-workflows·checkpointing·commands·cli-reference·plugins(install·overview)·desktop·desktop-linux·claude-projects·code-mode.
 - 사이드바 섹션 구성(Pinned·Routines·Sessions·사용자 그룹)은 공식 문서에 없어 데스크톱 앱 화면에서 관찰한 내용입니다.
 - 미검증: 터미널 명령, 직접 설치·로그인, 단축키 동작, 권한 규칙 예시의 실제 일치 여부, Code Mode·스킬·plugin 실행은 하지 않았습니다.
@@ -281,6 +297,6 @@ sources:
 
 **작성일**: 2026-10-14
 
-**마지막 업데이트**: 2026-12-08
+**마지막 업데이트**: 2026-12-28
 
 © 2026 siasia86. Licensed under CC BY 4.0.

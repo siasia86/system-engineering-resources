@@ -40,7 +40,7 @@ sources:
 | Chaos/FinOps                                              | `_reference/chaos_finops_official_notes.md`                 | principlesofchaos.org / finops.org                                                                 | 2026-11-16 |
 | CPU 시스템 운영                                           | `_reference/cpu_system_engineering_official_notes.md`       | NUMA·스케줄링·가상화·CPU 호환성                                                                    | 2026-08-21 |
 | Charset/Encoding                                          | `_reference/charset_encoding_official_notes.md`             | RFC 3629, Unicode 18.0                                                                             | 2026-11-09 |
-| Claude Code                                               | `_reference/claude_code_official_notes.md`                  | v2.1.339·모델 5.5/Fable 5.2·Mythos·권한·설정·hook·확장·앱·Code Mode·Projects·스킬 25개·plugin 마켓 | 2026-12-08 |
+| Claude Code                                               | `_reference/claude_code_official_notes.md`                  | v2.1.339·모델 5.6·Mythos·권한·설정·hook·확장·앱·Projects·사용량·클라우드·스킬·plugin               | 2026-12-28 |
 | Codex CLI                                                 | `_reference/codex_cli_official_notes.md`                    | Skills 설정·plugin; v0.174.0                                                                       | 2026-12-08 |
 | Gemini                                                    | `_reference/gemini_official_notes.md`                       | Gemini 4 라인업·가격·폐기, Interactions API·SDK 3.8.0, Gemini CLI v0.72.1, Argon 폐기              | 2026-12-08 |
 | 에이전트 지침 파일                                        | `_reference/agent_instruction_files_official_notes.md`      | AGENTS.md·Codex·Claude Code 비교, 버전 표기 없음                                                   | 2026-11-13 |
@@ -235,6 +235,6 @@ sources:
 
 **작성일**: 2026-05-22
 
-**마지막 업데이트**: 2026-12-23
+**마지막 업데이트**: 2026-12-28
 
 © 2026 siasia86. Licensed under CC BY 4.0.
