@@ -46,7 +46,9 @@ MAIN-20261027-06에서 중앙 profile(31 `origin/main` `e6ada74` 기준, 32 prof
 
 ## 10. 관리 문서 양식 병합 — 2026-12-29
 
-중앙 profile 31 `df2ea87`의 common 계층에서 바뀐 문장을 GOVERNANCE·INDEX·`.governance/README.md`·PLAN·ISSUE·TODO·HANDOFF·CHANGELOG·verification에 손으로 옮겼습니다. 남긴 차이: 현장의 절 번호와 저장소 고유 내용(PLAN·HANDOFF·TODO의 구성, verification의 검사 명령·예외 표, CHANGELOG의 `[Unreleased]` 방식)을 유지하고, GOVERNANCE 7절의 검사 예외 자리는 현장 verification 2절로 적었습니다. AGENTS의 바뀐 문장과 `CLAUDE.md`(claude 계층)는 병합하지 않았습니다. 복구는 이 변경 commit의 `git revert`입니다.
+중앙 profile 31 `df2ea87`의 common 계층에서 바뀐 문장을 GOVERNANCE·INDEX·`.governance/README.md`·PLAN·ISSUE·TODO·HANDOFF·CHANGELOG·verification에 손으로 옮겼습니다. 남긴 차이: 현장의 절 번호와 저장소 고유 내용(PLAN·HANDOFF·TODO의 구성, verification의 검사 명령·예외 표, CHANGELOG의 `[Unreleased]` 방식)을 유지하고, GOVERNANCE 7절의 검사 예외 자리는 현장 verification 2절로 적었습니다. 복구는 이 변경 commit의 `git revert`입니다.
+
+같은 날 사용자 확인을 받아 claude 계층을 더했습니다. `CLAUDE.md`를 중앙 원문으로 두고 AGENTS 2절의 `common+claude` 문단과 「수정과 마무리」 4항 끝 문장을 병합했습니다. 적용 계층은 4절의 common 단독에서 common·claude로 바뀌며 Codex 계층은 그대로 선택하지 않습니다. 새 세션이 `CLAUDE.md`를 읽는지는 확인하지 않았습니다. 복구는 이 추가 commit의 `git revert`입니다.
 
 ---
 

@@ -9,6 +9,7 @@
 ```text
 32_system-engineering-resources/
 ├── AGENTS.md                    작업 진입
+├── CLAUDE.md                    Claude Code 연결
 ├── README.md                    저장소 안내
 └── .governance/
     ├── README.md                관리 진입
@@ -28,7 +29,7 @@
     └── local/                   Git 제외
 ```
 
-이 tree는 실제 파일과 맞춥니다. 현장의 기존 선택·실제 경로·상태·이력을 보존해 필요한 부분만 수동 병합하며 없는 파일이나 빈 폴더 생성을 강제하지 않습니다. 이 현장은 common 계층만 선택해 `.codex/repository-guidance.md`를 두지 않습니다([적용 기록](APPLICATION.md) 4절). 선택한 계층의 catalog 필수·선택 파일 계약은 유지합니다. [관리 공간 배치 안내](https://github.com/siasia86/31_governances/blob/main/apply/common/template/governance_layout.md)를 따릅니다.
+이 tree는 실제 파일과 맞춥니다. 현장의 기존 선택·실제 경로·상태·이력을 보존해 필요한 부분만 수동 병합하며 없는 파일이나 빈 폴더 생성을 강제하지 않습니다. 이 현장은 common·claude 계층을 선택해 `CLAUDE.md`를 두며, Codex 계층은 선택하지 않아 `.codex/repository-guidance.md`를 두지 않습니다([적용 기록](APPLICATION.md) 4·10절). 선택한 계층의 catalog 필수·선택 파일 계약은 유지합니다. [관리 공간 배치 안내](https://github.com/siasia86/31_governances/blob/main/apply/common/template/governance_layout.md)를 따릅니다.
 
 ## 2. 작업별 읽기 조건
 
