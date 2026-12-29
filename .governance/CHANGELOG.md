@@ -1,11 +1,12 @@
-# Changelog
+# 32_system-engineering-resources 변경 이력
 
-이 프로젝트의 주요 변경 사항을 기록합니다.
+이 저장소에서 끝난 변경을 적습니다. 최신이 위입니다. 끝나지 않은 일은 [TODO](TODO.md)와 [PLAN](PLAN.md)에 있습니다. 새 항목은 `[Unreleased]` 절 맨 위에 날짜를 넣어 적고, 이미 쓴 항목의 제목과 순서는 바꾸지 않습니다. 버전 절의 규칙은 [변경 사항 기록 방법](#변경-사항-기록-방법)에 있습니다.
 
 ---
 
 ## [Unreleased]
 
+- 관리 문서 양식 병합 (2026-12-29): 중앙 원본의 바뀐 문장을 `.governance/` 문서에 옮기고, [계획](PLAN.md) 1~3절의 책임 경계를 [운영 기준](GOVERNANCE.md) 2절로 옮겨 줄임(절 번호 유지). [루트 README](../README.md)는 소개에 AI·그래픽·커리어와 시작할 곳을 더하고, gstack 행을 AI Tools 표로 옮기고(파일 위치 그대로), `LICENSE.md`를 연결. 끝난 기록과 열린 항목·보류·재개 조건은 바꾸지 않음. 병합 세부는 [적용 기록](APPLICATION.md) 10절.
 - 관리 기록 정리 (2026-12-29, 사용자 지시): [인계](HANDOFF.md)에서 끝난 작업의 나열과 끝난 결정·삭제 경과를 빼고, [계획](PLAN.md) 7절의 끝난 계획 표를 안내 문장으로 줄이고, [TODO](TODO.md)의 REV-03 결정에서 2026-12-28에 갱신한 Claude 모델 가이드를 뺌. 문서의 미시험 항목은 TODO 대기 행으로 모음. [인계](HANDOFF.md)의 옮김 기록 기한에 2027-01-13·01-15를 더하고 TODO의 `.codex/config.toml` 줄에 Codex 회신을 반영. CI 내려받기 토큰 만료일을 2027-11-30으로 정정(GitHub secret 갱신 시각 2026-12-05 확인, 만료일은 당시 기록). 뺀 작업의 근거는 아래 각 항목에 있음
 - Claude 토큰 사용량·클라우드 작업 환경 문서 (2026-12-28, 사용자 직접 요청): [토큰 사용량 가이드](../06_ai_tools/claude/claude_token_usage_guide.md)와 [클라우드 작업 환경](../06_ai_tools/claude/claude_code_cloud_environment_guide.md)을 새로 쓰고 [모델 가이드](../06_ai_tools/claude/claude_models_guide.md)를 Opus·Sonnet 5.6 기준으로 갱신. 공식 문서 대조만 했고 요청 비용 측정·클라우드 세션 실행은 하지 않음
 - FreeRADIUS 개념·설치·가이드 문서 추가 (2026-12-28, 사용자 직접 요청): [개념](../04_security/hardening/freeradius_concepts.md), [설치](../04_security/hardening/freeradius_install.md), [가이드](../04_security/hardening/freeradius_guide.md), 검증 노트. 공식 설정 원본·패키지 정보를 대조하고 Ubuntu 24.04·Rocky 10 컨테이너에서 설치·PAM+TOTP를 시험함. systemd·SELinux는 미시험. [SoftEther 서버 가이드](../01_fundamentals/networking/softether_vpn_server_guide.md)의 `OpenVpnMakeConfig` 절대 경로 예시를 고치고 L2TP의 Android·Windows Server 제약 안내를 더함.
@@ -1338,6 +1339,6 @@
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-28
+**마지막 업데이트**: 2026-12-29
 
 © 2026 siasia86. Licensed under CC BY 4.0.

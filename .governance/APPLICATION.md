@@ -44,10 +44,14 @@ MAIN-20261027-06에서 중앙 profile(31 `origin/main` `e6ada74` 기준, 32 prof
 
 중앙 profile 31 `592524c`의 `.gitleaks.toml` 공통 `regexes` 12개를 병합하고 현장 구간의 허용 목록과 규칙은 유지했습니다(`d4e94b2`). gitleaks 8.30.1 이력 탐지는 교체 전과 같은 12건, 현재 파일은 0건입니다. 복구는 이 commit의 `git revert`입니다.
 
+## 10. 관리 문서 양식 병합 — 2026-12-29
+
+중앙 profile 31 `df2ea87`의 common 계층에서 바뀐 문장을 GOVERNANCE·INDEX·`.governance/README.md`·PLAN·ISSUE·TODO·HANDOFF·CHANGELOG·verification에 손으로 옮겼습니다. 남긴 차이: 현장의 절 번호와 저장소 고유 내용(PLAN·HANDOFF·TODO의 구성, verification의 검사 명령·예외 표, CHANGELOG의 `[Unreleased]` 방식)을 유지하고, GOVERNANCE 7절의 검사 예외 자리는 현장 verification 2절로 적었습니다. AGENTS의 바뀐 문장과 `CLAUDE.md`(claude 계층)는 병합하지 않았습니다. 복구는 이 변경 commit의 `git revert`입니다.
+
 ---
 
 **작성일**: 2026-10-04
 
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-29
 
 © 2026 siasia86. Licensed under CC BY 4.0.

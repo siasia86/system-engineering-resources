@@ -2,7 +2,7 @@
 
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
-Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세스 등 시스템 엔지니어링 관련 학습 자료 저장소.
+Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세스, AI 도구, 그래픽, 커리어 등 시스템 엔지니어링 관련 학습 자료 저장소. 처음이라면 [추천 학습 순서](#추천-학습-순서)에서 시작합니다.
 
 ## 목차
 
@@ -274,7 +274,6 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [게임 인프라 KPI](02_infrastructure/monitoring/game_infra_kpi_presentation.md)           | 운영 핵심 지표                        |
 | [Grafana Heatmap](02_infrastructure/monitoring/grafana_gitlab_heatmap.md)                | GitLab 커밋 히트맵                    |
 | [GRAID SupremeRAID 점검](02_infrastructure/monitoring/graid_supremeraid_server_check.md) | GPU RAID 점검 가이드                  |
-| [gstack](02_infrastructure/monitoring/gstack.md)                                         | Claude Code용 skill 묶음              |
 
 ### Cloud (AWS)
 
@@ -595,6 +594,7 @@ AI 코딩 도구·agent 사용법과 게임 제작 agent skill. 도구와 무관
 | [Claude 토큰 사용량 가이드](06_ai_tools/claude/claude_token_usage_guide.md)                            | 모델·effort별 사용량, 비용 계산, 구독 한도        |
 | [Claude Code 클라우드 작업 환경](06_ai_tools/claude/claude_code_cloud_environment_guide.md)            | 네트워크, 비밀값, setup script, VM                |
 | [쓸 만한 Claude 스킬 고르기](06_ai_tools/claude/claude_skills_selection_guide.md)                      | 세 가지 구분, 상황별 선택, 주의할 스킬            |
+| [gstack](02_infrastructure/monitoring/gstack.md)                                                       | Claude Code용 skill 묶음                          |
 | [Codex 공통 개념](06_ai_tools/codex/codex_concepts.md)                                                 | 동작 원리, 수정 예시, 설정과 권한                 |
 | [Codex CLI Linux 가이드](06_ai_tools/codex/codex_cli_linux_guide.md)                                   | TUI, 로컬 작업, 비대화형 실행                     |
 | [Codex Skills 설정 가이드](06_ai_tools/codex/codex_skills_setup_guide.md)                              | skill 작성·설치·호출·비활성화, 참고 URL           |
@@ -720,6 +720,7 @@ AX(AI 전환) 환경 구축 참고 자료. 도구와 무관한 환경 구축 방
 | 문서                                                                                                               | 설명                                                               |
 |--------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
 | [라이선스 가이드](license_guide.md)                                                                                | MIT/Apache/GPL/CC 라이선스 비교, 선택 가이드                       |
+| [저장소 라이선스](LICENSE.md)                                                                                      | 문서·코드·이미지에 적용하는 라이선스                               |
 | [유사 레포 비교](97_misc/similar_repos.md)                                                                         | 벤치마킹, 차별화 전략                                              |
 | [모바일 게임 사전 오픈 부하 테스트](03_engineering/delivery/game_service_testing/mobile_game_load_testing_plan.md) | Node.js·C#·Unity 기반 게임 서비스 부하 테스트 계획                 |
 | [모바일 게임 기기 테스트 솔루션](97_misc/mobile_game_device_testing_solutions.md)                                  | DeviceFarmer·Appium·Maestro·AWS Device Farm·Firebase Test Lab 비교 |
@@ -770,13 +771,13 @@ sia-readme-inventory-check README.md
 ![Actions](https://img.shields.io/github/actions/workflow/status/siasia86/system-engineering-resources/update-date.yml)
 
 <!-- P31-GOVERNANCE-ENTRY BEGIN -->
-저장소 관리 문서와 실제 상태 위치는 [.governance 진입](.governance/README.md)에서 확인합니다. 기존 업무 자료·기록은 원래 위치를 유지합니다.
+저장소 관리 문서와 실제 상태 위치는 [.governance 진입](.governance/README.md)에서 확인합니다.
 <!-- P31-GOVERNANCE-ENTRY END -->
 
 ---
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-28
+**마지막 업데이트**: 2026-12-29
 
 © 2026 siasia86. Licensed under CC BY 4.0.

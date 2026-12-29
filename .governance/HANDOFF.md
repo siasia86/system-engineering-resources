@@ -1,6 +1,8 @@
 # 32_system-engineering-resources 인수인계
 
-기준: 2026-12-29, main 작업 전 `0de9104`
+다음 세션이 이어서 일하는 데 필요한 것만 적습니다. 상태의 원본은 [TODO](TODO.md)이고 끝난 결과는 [완료 기록](CHANGELOG.md)에 있습니다.
+
+기준: 2026-12-29, main 작업 전 `cd99bc5`
 
 ## 1. 재개 경로
 

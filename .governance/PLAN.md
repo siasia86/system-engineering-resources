@@ -1,6 +1,6 @@
-# 32 `system-engineering-resources` 문서 repository 계획
+# 32_system-engineering-resources 작업 계획
 
-32 repository는 Linux·네트워크·보안·데이터베이스·인프라·SRE 등 시스템 엔지니어링 학습 자료를 구조화하고 검증하는 문서 repository입니다. 30 `sia_scripts`는 공용 Markdown checker와 release artifact를 제공하고, 31 `governances`는 공통 repository·infrastructure·security policy를 관리하며, 32는 문서 내용과 checker consumer profile을 관리합니다. Kiro·Claude 공개 mirror는 35 `agent-skill`에서 관리합니다.
+여러 단계로 나눠 하는 작업의 순서, 검증, 복구를 적습니다. 지금 상태와 다음 행동은 [TODO](TODO.md)에 있습니다. 이 저장소에서 지킬 경계는 [운영 기준 1절](GOVERNANCE.md#1-대상과-권한)에 있습니다.
 
 ## 목차
 
@@ -14,83 +14,15 @@
 
 ## 1. Repository 목적
 
-32는 다음 목적의 system engineering 문서 repository입니다.
-
-- Linux·Windows 운영체제와 시스템 내부 구조 학습.
-- 네트워크·보안·데이터베이스·인프라 도구 학습.
-- Ansible·Docker·Kubernetes·CI/CD·Cloud·Monitoring 운영 문서 관리.
-- SRE·debugging·testing·incident 대응 절차 정리.
-- 문서 간 링크·헤딩·표·README inventory 품질 유지.
-
-주요 영역은 다음과 같습니다.
-
-```text
-01_fundamentals
-02_infrastructure
-03_engineering
-04_security
-05_database
-06_ai_tools
-07_ai_transformation
-08_art
-09_career
-96_scripts
-97_misc
-98_image
-_reference
-```
-
-각 문서는 학습·운영 목적과 대상 독자가 명확해야 하며, 특정 도구 전환 기록이 repository 전체 구조를 대표하지 않도록 합니다.
+저장소 소개와 영역 목록은 [루트 README](../README.md)에 있습니다. 문서마다 지킬 작성 기준은 5절에 있습니다.
 
 ## 2. 30 통합 역할
 
-30과 32의 책임 경계는 다음과 같습니다.
-
-```text
-30 sia_scripts
-  공용 checker source·test·release·CI·Ansible 운영
-          |
-          v
-32 system-engineering-resources
-  학습 문서·checker profile·30 release consumer
-```
-
-### 30에서 관리
-
-- `sia-md-style-check`, `sia-md-heading-check`, `sia-md-link-check` source.
-- unit test와 regression fixture.
-- release builder·manifest·SHA-256 checksum.
-- GitHub Actions source·security·release 검증.
-- 공용 설치·CI·rollback contract.
-
-### 32에서 관리
-
-- 학습 문서 source와 문서 taxonomy.
-- `.md-style-check.sia_scripts.toml` repository-local checker profile.
-- 30 release version·checksum을 사용하는 consumer workflow.
-- 문서별 예외와 repository-local 검증 결과.
-- README inventory와 문서 간 연결성.
-
-32 checker exception을 30 source에 하드코딩하지 않습니다. 30은 contract를 제공하고 32는 실제 profile을 유지합니다. 공통 governance policy는 31에서 참조하고, Kiro·Claude mirror는 35에서 참조합니다.
+30·31·35와의 책임 경계는 [운영 기준 2절](GOVERNANCE.md#2-책임과-변경-보존)에 있습니다.
 
 ## 3. 관리 범위
 
-### 포함
-
-- 문서 신규 작성·수정·분류·목차 갱신.
-- 기술 내용의 source·version·환경 전제 확인.
-- 문서 간 내부 링크와 README inventory 유지.
-- 30 release consumer version·checksum 갱신.
-- 32 checker profile과 workflow 유지.
-- 문서 변경의 rollback과 변경 이력 기록.
-
-### 제외
-
-- 30 checker source·test·release builder의 직접 수정.
-- 32 repository에 checker source를 복사해 별도 유지하는 방식.
-- 32 문서 내용을 특정 도구 전환 작업의 부속 문서로 취급하는 방식.
-- 실제 대상 host 배포를 일반 문서 변경에 포함하는 방식.
-- 승인되지 않은 artifact 또는 credential을 문서에 기록하는 방식.
+대상과 제외 범위는 [운영 기준](GOVERNANCE.md) 1절·2절에, 문서 작업 순서는 5절에 있습니다.
 
 ## 4. 현재 상태
 
@@ -118,6 +50,7 @@ sha256:     53749376656bc4e638cece58b001fa83de29fd18dcdef17bcb110f9b73a01a2d
 ### 문서 작성·수정
 
 - 새 문서는 적절한 영역과 파일명 규칙에 맞게 배치합니다.
+- 각 문서는 학습·운영 목적과 대상 독자를 분명히 하고, 특정 도구 전환 기록이 저장소 전체 구조를 대표하지 않게 씁니다.
 - 문서 첫 등장 기술 용어와 약어를 설명합니다.
 - 명령어·설정·경로는 실제 실행 가능성을 확인합니다.
 - 예시 credential은 표준 placeholder를 사용합니다.
@@ -188,13 +121,13 @@ local 환경에 wrapper가 없으면 승인된 30 artifact를 먼저 설치합�
 
 기존 release tag와 artifact를 force update하거나 삭제하지 않습니다.
 
-32 문서 repository 운영의 다음 작업 목록은 30 `.governance/PLAN.md`의 "32 system-engineering-resources 후속 작업" 섹션에서 관리합니다. 이 문서와 중복 기록하지 않습니다.
+30 release 연계의 후속 작업은 30 `.governance/PLAN.md`의 "32 system-engineering-resources 후속 작업" 절이 원본이고, 32 문서 작업은 [TODO](TODO.md)에서 관리합니다. 이 문서에 중복 기록하지 않습니다.
 
 ---
 
 ## 7. 직접 요청 계획
 
-진행 중인 큰 계획은 없습니다. 끝난 계획(DO-07·DO-10·DO-11)의 문서·시험 범위는 [완료 기록](CHANGELOG.md)에 있고, 시험하지 못한 항목은 [TODO](TODO.md) 1절에 둡니다. 새 큰 계획이 생기면 이 절에 추가하고, 끝나면 완료 기록으로 옮깁니다.
+진행 중인 큰 계획은 없습니다. 끝난 계획(DO-07·DO-10·DO-11)의 문서·시험 범위는 [완료 기록](CHANGELOG.md)에 있고, 시험하지 못한 항목은 [TODO](TODO.md) 1절에 둡니다. 새 큰 계획이 생기면 이 절에 추가하고, 끝나면 완료 기록으로 옮깁니다. 계획을 적었다고 실행이 승인된 것은 아니며 실제 실행은 사용자의 요청과 승인 범위를 따릅니다.
 
 ---
 

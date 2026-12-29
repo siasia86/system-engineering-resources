@@ -1,6 +1,6 @@
-# TODO
+# 32_system-engineering-resources 작업 목록
 
-레포 잔여 이슈 및 향후 작업 목록입니다.
+이 저장소에서 끝나지 않은 일과 다음 행동을 적습니다. 실행 순서와 복구는 [PLAN](PLAN.md), 원인과 영향은 [ISSUE](ISSUE.md), 끝난 일은 [CHANGELOG](CHANGELOG.md)에 있습니다.
 
 🟡 완료된 항목은 `CHANGELOG.md`로 이동합니다. TODO에는 미완료 항목만 유지합니다.
 
