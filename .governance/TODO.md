@@ -25,7 +25,7 @@
 | 대기 | DO-03 문서 실기 확인       | 05 DO-03 배정, 요청 00 세션(직접 요청 경로)         | 2026-12-05 00 실기 결과 반영(kind 4~8절, systemd 포함 컨테이너 5·7절, Hyper-V 조회·체크포인트). 남은 것: Hyper-V 3·4·5·8절과 9절 5번(운영 호스트라 미실행), Docker macvlan 7절(Hyper-V 게스트의 MAC 스푸핑 필요, 원격 접속 끊김 위험으로 미실행). 전용 시험 호스트가 생기면 00 세션에 다시 요청 |
 | 대기 | DO-18 Ascender 미확인 항목 | 다른 세션의 직접 요청(2026-12-22)                   | 다른 클러스터 복원·업그레이드는 요청 쪽도 미확인(같은 클러스터 복원은 2026-12-22, 브라우저 로그인은 2026-12-23 반영). 결과를 받으면 [설치](../02_infrastructure/cicd/ascender_install.md)·[가이드](../02_infrastructure/cicd/ascender_guide.md)에 반영                                          |
 | 대기 | 문서의 미시험 항목         | 각 작업의 [완료 기록](CHANGELOG.md)                 | FreeRADIUS의 systemd·재부팅·SELinux·VLAN·accounting, rsync의 SSH·daemon 전송과 lsyncd, Rust 문서의 OS 설치 명령·`fmt`·`clippy`, SpannerCG 설치 명령, Windows 골든 이미지 실제 빌드(DO-11). 시험 VM이나 대상 호스트가 있으면 확인해 문서에 반영                                                  |
-| 대기 | `.codex/config.toml` 확인  | [AGENTS](../AGENTS.md) 「수정과 마무리」 끝 문단    | 이 파일을 실행·검증에 쓰는 도구의 회신 기록이 아직 없음. 회신을 근거로 시험 방법·검토 창구·인계 경로를 확인해 여기에 적으면 유지 종료                                                                                                                                                           |
+| 대기 | `.codex/config.toml` 확인  | [AGENTS](../AGENTS.md) 「수정과 마무리」 끝 문단    | 2026-12-29 Codex 회신: 파일은 추적 중이며 실제 선택은 미확인. 확인 담당이 정해지면 적용 출처를 대조하고 시험 방법·검토 창구·인계 경로를 여기에 적음                                                                                                                                             |
 
 ### 검사 예외 파일
 
