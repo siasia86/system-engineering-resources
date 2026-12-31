@@ -50,10 +50,14 @@ MAIN-20261027-06에서 중앙 profile(31 `origin/main` `e6ada74` 기준, 32 prof
 
 같은 날 사용자 확인을 받아 claude 계층을 더했습니다. `CLAUDE.md`를 중앙 원문으로 두고 AGENTS 2절의 `common+claude` 문단과 「수정과 마무리」 4항 끝 문장을 병합했습니다. 적용 계층은 4절의 common 단독에서 common·claude로 바뀌며 Codex 계층은 그대로 선택하지 않습니다. 새 세션이 `CLAUDE.md`를 읽는지는 확인하지 않았습니다. 복구는 이 추가 commit의 `git revert`입니다.
 
+## 11. 설정 파일 보존 문장 병합 — 2026-12-31
+
+중앙 profile 31 `9ed757b`의 AGENTS 「수정과 마무리」 끝 문단을 사용자 확인 뒤 병합했습니다. `.codex/config.toml`의 유지 문장은 Codex 전용 파일 보존 문장으로 바뀌었고 설정 파일은 고치지 않았습니다. [TODO](TODO.md) 1절의 해당 줄은 시험 방법·검토 창구·인계 경로와 남은 확인을 담아 유지합니다. 복구는 이 commit의 `git revert`입니다.
+
 ---
 
 **작성일**: 2026-10-04
 
-**마지막 업데이트**: 2026-12-29
+**마지막 업데이트**: 2026-12-31
 
 © 2026 siasia86. Licensed under CC BY 4.0.

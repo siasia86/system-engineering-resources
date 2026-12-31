@@ -6,6 +6,7 @@
 
 ## [Unreleased]
 
+- Codex 설정 파일 보존 문장 병합 (2026-12-31, 사용자 확인): [AGENTS](../AGENTS.md) 「수정과 마무리」 끝 문단을 중앙 원본에 맞춤. `.codex/config.toml`은 출처를 대조해(2026-09-21 `ccc7aa0`) 시험 방법·검토 창구·인계 경로를 [TODO](TODO.md)에 적었고 고치지 않음. 실제 선택은 미확인. 되돌리기는 이 commit revert.
 - 관리 문서 양식 병합 (2026-12-29): 중앙 원본의 바뀐 문장을 `.governance/` 문서에 옮기고, [계획](PLAN.md) 1~3절의 책임 경계를 [운영 기준](GOVERNANCE.md) 2절로 옮겨 줄임(절 번호 유지). [루트 README](../README.md)는 소개에 AI·그래픽·커리어와 시작할 곳을 더하고, gstack 행을 AI Tools 표로 옮기고(파일 위치 그대로), `LICENSE.md`를 연결. 끝난 기록과 열린 항목·보류·재개 조건은 바꾸지 않음. 병합 세부는 [적용 기록](APPLICATION.md) 10절. 사용자 확인 뒤 [CLAUDE.md](../CLAUDE.md)를 두고 [AGENTS](../AGENTS.md)에 claude 계층 읽기 조건과 검토 문장 1개를 더함.
 - 관리 기록 정리 (2026-12-29, 사용자 지시): [인계](HANDOFF.md)에서 끝난 작업의 나열과 끝난 결정·삭제 경과를 빼고, [계획](PLAN.md) 7절의 끝난 계획 표를 안내 문장으로 줄이고, [TODO](TODO.md)의 REV-03 결정에서 2026-12-28에 갱신한 Claude 모델 가이드를 뺌. 문서의 미시험 항목은 TODO 대기 행으로 모음. [인계](HANDOFF.md)의 옮김 기록 기한에 2027-01-13·01-15를 더하고 TODO의 `.codex/config.toml` 줄에 Codex 회신을 반영. CI 내려받기 토큰 만료일을 2027-11-30으로 정정(GitHub secret 갱신 시각 2026-12-05 확인, 만료일은 당시 기록). 뺀 작업의 근거는 아래 각 항목에 있음
 - Claude 토큰 사용량·클라우드 작업 환경 문서 (2026-12-28, 사용자 직접 요청): [토큰 사용량 가이드](../06_ai_tools/claude/claude_token_usage_guide.md)와 [클라우드 작업 환경](../06_ai_tools/claude/claude_code_cloud_environment_guide.md)을 새로 쓰고 [모델 가이드](../06_ai_tools/claude/claude_models_guide.md)를 Opus·Sonnet 5.6 기준으로 갱신. 공식 문서 대조만 했고 요청 비용 측정·클라우드 세션 실행은 하지 않음
@@ -1339,6 +1340,6 @@
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-29
+**마지막 업데이트**: 2026-12-31
 
 © 2026 siasia86. Licensed under CC BY 4.0.
