@@ -152,6 +152,8 @@ Linux, 네트워크, 보안, 데이터베이스, 인프라 도구, SRE 프로세
 | [Rust 설치](01_fundamentals/programming/rust/rust_install.md)                      | rustup, 오프라인, 컨테이너      |
 | [Rust 기초 가이드](01_fundamentals/programming/rust/rust_beginner_guide.md)        | 작은 프로그램 따라 만들기       |
 | [Rust 가이드](01_fundamentals/programming/rust/rust_guide.md)                      | 의존성, 품질, 배포, CI          |
+| [Blood 문서 목차](01_fundamentals/programming/blood/)                              | 초기 시험판, 코딩 에이전트 지원 |
+| [Rattle 문서 목차](01_fundamentals/programming/rattle/)                            | 계약 증명 연구 언어             |
 | [Go 입문](01_fundamentals/programming/go_for_se.md)                                | SE용 CLI, 정적·교차 빌드        |
 | [Ruby 입문](01_fundamentals/programming/ruby_for_se.md)                            | 스크립트, Bundler, Chef·Vagrant |
 | [Node.js 입문](01_fundamentals/programming/nodejs_for_se.md)                       | 표준 모듈 스크립트, node:test   |
@@ -778,6 +780,6 @@ sia-readme-inventory-check README.md
 
 **작성일**: 2026-03-11
 
-**마지막 업데이트**: 2026-12-29
+**마지막 업데이트**: 2027-01-01
 
 © 2026 siasia86. Licensed under CC BY 4.0.
